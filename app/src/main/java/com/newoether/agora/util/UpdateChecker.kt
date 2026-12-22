@@ -36,7 +36,7 @@ object UpdateChecker {
     suspend fun check(currentVersion: String): UpdateInfo? = withContext(Dispatchers.IO) {
         try {
             val request = Request.Builder()
-                .url("https://api.github.com/repos/newo-ether/Agora/releases/latest")
+                .url("https://api.github.com/repos/K80-DEV/NOIR-Mobile/releases/latest")
                 .header("Accept", "application/vnd.github+json")
                 .build()
 
