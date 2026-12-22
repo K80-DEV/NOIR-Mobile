@@ -29,6 +29,12 @@ internal data class NoirBinding(
     val linked: Boolean get() = revision != null || confirmed > 0
 }
 
+/** The copy that replaces the other one when the user resolves a chat by hand. */
+internal enum class NoirKeep { PHONE, NOIR }
+
+/** Sync stopped without changing either copy. [chats] holds the IDs the user can resolve or unlink. */
+internal class NoirReviewException(val chats: Set<String>, message: String) : IllegalStateException(message)
+
 internal class NoirSyncCoordinator(
     context: Context,
     repository: ConversationRepository,
@@ -38,13 +44,14 @@ internal class NoirSyncCoordinator(
     transfers: ConversationSettingsTransferCoordinator,
 ) {
     private val archive = NoirArchiveHistory(context, repository, settings, memory, skills, transfers)
+    private val transfer = NoirTransfer(context, archive)
     private val legacy = NoirLocalHistory(repository)
     private val library = NoirSyncLibrary(memory, settings)
     private val metadata = context.getSharedPreferences("noir_sync_links", Context.MODE_PRIVATE)
     private val lock = Mutex()
 
-    suspend fun links(api: NoirSyncApi, account: String): List<NoirBinding> = withContext(Dispatchers.IO) {
-        lock.withLock { load(key(api, account)) }
+    suspend fun links(account: String): List<NoirBinding> = withContext(Dispatchers.IO) {
+        lock.withLock { load(key(account)) }
     }
 
     suspend fun syncLocal(api: NoirSyncApi, account: String, localId: String): Int =
@@ -53,9 +60,21 @@ internal class NoirSyncCoordinator(
     suspend fun syncRemote(api: NoirSyncApi, account: String, remoteId: String): Int =
         operate(api, account, remoteId = remoteId)
 
+    /** Replaces one copy of a chat with the other, even when both changed or the link was lost. */
+    suspend fun resolve(api: NoirSyncApi, account: String, localId: String, keep: NoirKeep): Int =
+        operate(api, account, localId = localId, keep = keep)
+
+    /** Forgets the link and leaves both copies as they are. [id] can be the Android or the NOIR ID. */
+    suspend fun unlink(account: String, id: String) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val key = key(account)
+            save(key, load(key).filterNot { it.localId == id || it.remoteId == id })
+        }
+    }
+
     suspend fun syncLibrary(api: NoirSyncApi, account: String): Int = withContext(Dispatchers.IO) {
         lock.withLock {
-            val key = "library:" + key(api, account)
+            val key = "library:" + key(account)
             val baseline = metadata.getString(key, null)?.let { Json.decodeFromString<Map<String, String>>(it) }.orEmpty()
             library.sync(api, baseline) { hashes ->
                 check(metadata.edit().putString(key, Json.encodeToString(hashes)).commit()) {
@@ -66,31 +85,42 @@ internal class NoirSyncCoordinator(
     }
 
     suspend fun syncAll(api: NoirSyncApi, account: String, localIds: List<String>): Int {
-        val existing = links(api, account)
-        val remoteIds = mutableSetOf<String>()
+        val existing = links(account)
+        val revisions = mutableMapOf<String, String?>()
         var cursor: String? = null
         do {
             val page = api.list(cursor)
             check(page.account == account)
-            remoteIds.addAll(page.items.map { it.id })
+            page.items.associateTo(revisions) { it.id to it.revision }
             cursor = page.next
         } while (cursor != null)
         val failures = mutableListOf<String>()
+        val review = mutableSetOf<String>()
         suspend fun attempt(block: suspend () -> Int): Int = try {
             block()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
             failures += failure.message.orEmpty()
+            if (failure is NoirReviewException) review += failure.chats
             0
         }
         val covered = existing.filter { it.localId in localIds }.mapTo(mutableSetOf()) { it.remoteId }
         covered.addAll(localIds)
         var updated = 0
-        for (id in localIds) updated += attempt { syncLocal(api, account, id) }
-        for (id in remoteIds - covered) updated += attempt { syncRemote(api, account, id) }
+        // A chat that is unchanged on both sides needs no further request.
+        val current = existing.filter { link ->
+            link.revision != null && link.pending == null && link.revision == revisions[link.remoteId] &&
+                link.stamp != null && runCatching { archive.change(link.localId) }.getOrNull() == link.stamp
+        }.mapTo(mutableSetOf()) { it.localId }
+        for (id in localIds - current) updated += attempt { syncLocal(api, account, id) }
+        for (id in revisions.keys - covered) updated += attempt { syncRemote(api, account, id) }
         updated += attempt { syncLibrary(api, account) }
-        check(failures.isEmpty()) { "$updated items synced. ${failures.size} operations need review. ${failures.first()}" }
+        if (failures.isNotEmpty()) {
+            throw NoirReviewException(
+                review, "$updated items synced. ${failures.size} operations need review. ${failures.first()}",
+            )
+        }
         return updated
     }
 
@@ -99,9 +129,10 @@ internal class NoirSyncCoordinator(
         account: String,
         localId: String? = null,
         remoteId: String? = null,
+        keep: NoirKeep? = null,
     ): Int = withContext(Dispatchers.IO) {
         lock.withLock {
-            val key = key(api, account)
+            val key = key(account)
             val bindings = load(key)
             val id = checkNotNull(localId ?: remoteId)
             var pair = bindings.firstOrNull { it.localId == localId || it.remoteId == remoteId }
@@ -109,56 +140,83 @@ internal class NoirSyncCoordinator(
             fun save(pair: NoirBinding) = save(key, bindings.filterNot {
                 it.localId == pair.localId || it.remoteId == pair.remoteId
             } + pair)
-            var here = archive.marker(pair.localId)
-            val there = api.archiveState(pair.remoteId)
-            if (pair.pending != null && pair.pending == there?.operation) {
-                pair = pair.copy(stamp = pair.pendingStamp, revision = checkNotNull(there).revision, pending = null, pendingStamp = null)
-                save(pair)
-            }
-            check(here != null || there != null) { "The conversation is no longer available." }
-            check(!pair.linked || (here != null && there != null)) {
-                "One copy was deleted. The remaining copy was kept."
-            }
-            val push = if (pair.revision == null) {
-                if (here != null && there != null) {
-                    check(pair.confirmed > 0 && legacy.snapshot(pair.localId)?.messages == api.thread(pair.remoteId)?.messages) {
-                        "Both copies already contain history. Both copies were kept."
+            var pulled = false
+            // A merge happens on NOIR during the upload. The second pass then fetches the result.
+            repeat(3) {
+                val here = archive.marker(pair.localId)
+                val change = archive.change(pair.localId)
+                val there = api.archiveState(pair.remoteId)
+                if (pair.pending != null && pair.pending == there?.operation) {
+                    pair = pair.accepted(there)
+                    save(pair)
+                }
+                check(here != null || there != null) { "The conversation is no longer available." }
+                fun requireAgreement(agreed: Boolean, message: String) {
+                    if (!agreed) throw NoirReviewException(setOf(pair.localId, pair.remoteId), message)
+                }
+                requireAgreement(!pair.linked || (here != null && there != null),
+                    "One copy was deleted. The remaining copy was kept. Unlink this chat to sync it again.")
+                val choice = keep.takeUnless { pulled }
+                val push = if (choice != null) {
+                    check(here != null && there != null) { "This chat no longer has two copies to choose from." }
+                    choice == NoirKeep.PHONE
+                } else if (pair.revision == null) {
+                    if (here != null && there != null) {
+                        requireAgreement(
+                            pair.confirmed > 0 && legacy.snapshot(pair.localId)?.messages == api.thread(pair.remoteId)?.messages,
+                            "Both copies already contain history. Both copies were kept.",
+                        )
                     }
-                }
-                here != null
-            } else {
-                val deviceChanged = here != pair.stamp
-                val serverChanged = there?.revision != pair.revision
-                check(!(deviceChanged && serverChanged)) {
-                    "This chat changed on both Android and NOIR. Both copies were kept."
-                }
-                if (!deviceChanged && !serverChanged) return@withLock 0
-                deviceChanged
-            }
-            val file = archive.temp()
-            try {
-                val revision = if (push) {
-                    val expected = checkNotNull(here)
-                    archive.export(pair.localId, pair.remoteId, file, expected)
-                    val operation = UUID.randomUUID().toString().replace("-", "")
-                    save(pair.copy(pending = operation, pendingStamp = expected))
-                    api.upload(pair.remoteId, there?.revision, operation, file).revision
+                    here != null
                 } else {
-                    val downloaded = api.download(pair.remoteId, file)
-                    archive.restore(pair.remoteId, pair.localId, file, here)
-                    here = archive.marker(pair.localId)
-                    downloaded
+                    val deviceChanged = change != pair.stamp
+                    if (!deviceChanged && there?.revision == pair.revision) return@withLock if (pulled) 1 else 0
+                    deviceChanged
                 }
-                save(pair.copy(stamp = here, revision = revision, pending = null, pendingStamp = null))
-                1
-            } finally {
-                file.delete()
+                try {
+                    if (push) {
+                        val operation = UUID.randomUUID().toString().replace("-", "")
+                        // With the last common revision as its base, NOIR can merge changes from both sides.
+                        val base = if (choice != null || pair.revision == null) there?.revision else pair.revision
+                        val expected = checkNotNull(change)
+                        val sent = transfer.upload(api, pair.localId, pair.remoteId, checkNotNull(here), base, operation) {
+                            pair = pair.copy(pending = operation, pendingStamp = expected)
+                            save(pair)
+                        }
+                        pair = pair.accepted(sent.copy(operation = operation))
+                        save(pair)
+                        if (!sent.merged) return@withLock 1
+                    } else {
+                        val revision = try {
+                            transfer.download(api, pair.remoteId, pair.localId, here)
+                        } catch (failure: NoirHttpException) {
+                            if (choice == null || failure.status != HTTP_CONFLICT) throw failure
+                            // NOIR rewrote its history, so its version cannot carry the older branches.
+                            transfer.download(api, pair.remoteId, pair.localId, here, native = true)
+                        }
+                        pair = pair.copy(stamp = archive.change(pair.localId), revision = revision,
+                            pending = null, pendingStamp = null)
+                        save(pair)
+                        return@withLock 1
+                    }
+                } catch (failure: NoirHttpException) {
+                    if (failure.status == HTTP_CONFLICT) requireAgreement(false, failure.message.orEmpty())
+                    throw failure
+                }
+                pulled = true
             }
+            error("This chat keeps changing. Sync it again later.")
         }
     }
 
-    private fun key(api: NoirSyncApi, account: String): String =
-        Json.encodeToString(listOf(api.address, account))
+    /** After a merge the phone holds its own upload, which NOIR remembers under the operation ID. */
+    private fun NoirBinding.accepted(state: NoirArchiveRevision) = copy(
+        stamp = pendingStamp, revision = if (state.merged) state.operation else state.revision,
+        pending = null, pendingStamp = null,
+    )
+
+    /** The account ID is unique, so a server keeps its links when its address changes. */
+    private fun key(account: String): String = "account:$account"
 
     private fun load(key: String): List<NoirBinding> =
         metadata.getString(key, null)?.let { Json.decodeFromString<List<NoirBinding>>(it) }.orEmpty()
@@ -167,5 +225,9 @@ internal class NoirSyncCoordinator(
         check(metadata.edit().putString(key, Json.encodeToString(bindings)).commit()) {
             "Could not save NOIR sync links on this device."
         }
+    }
+
+    private companion object {
+        const val HTTP_CONFLICT = 412
     }
 }

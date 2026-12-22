@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_sync_description">Entre para sincronizar conversas e dados da conta com seu servidor NOIR.</string>
+    <string name="noir_sync_limit">Sincroniza conversas com anexos e histórico quando as respostas terminam. As alterações dos dois lados são mescladas. Se a mesma conversa continuou nos dois lados, você escolhe qual versão manter.</string>
+    <string name="noir_sync_certificate_pick">Escolher certificado do servidor</string>
+    <string name="noir_sync_certificate_selected">Certificado do servidor selecionado</string>
+    <string name="noir_sync_certificate_info">Use o certificado público copiado diretamente do seu servidor NOIR.</string>
+    <string name="noir_sync_certificate_error">Escolha um arquivo válido de certificado público do servidor.</string>
+    <string name="noir_sync_address">URL HTTPS do servidor NOIR</string>
+    <string name="noir_sync_username">Nome de usuário</string>
+    <string name="noir_sync_password">Senha</string>
+    <string name="noir_sync_sign_in">Entrar</string>
+    <string name="noir_sync_sign_out">Sair</string>
+    <string name="noir_sync_device">Neste dispositivo</string>
+    <string name="noir_sync_server">No seu servidor NOIR</string>
+    <string name="noir_sync_publish">Enviar para o NOIR</string>
+    <string name="noir_sync_pull">Adicionar ao dispositivo</string>
+    <string name="noir_sync_now">Sincronizar</string>
+    <string name="noir_sync_current">As duas cópias estão atualizadas.</string>
+    <string name="noir_sync_all">Sincronizar todas as conversas e dados da conta</string>
+    <string name="noir_sync_library">Sincronizar dados da conta</string>
+    <string name="noir_sync_refresh">Atualizar</string>
+    <string name="noir_sync_more">Carregar mais conversas</string>
+    <string name="noir_sync_back">Voltar</string>
+    <string name="noir_sync_options">Opções</string>
+    <string name="noir_sync_options_info">Manter uma versão substitui a outra permanentemente. Desvincular não altera nenhuma cópia.</string>
+    <string name="noir_sync_options_info_server">Esta conversa não está mais neste dispositivo. Desvincule-a para adicioná-la novamente. A cópia do servidor não é alterada.</string>
+    <string name="noir_sync_keep_phone">Substituir NOIR pela versão do telefone</string>
+    <string name="noir_sync_keep_noir">Substituir o telefone pela versão do NOIR</string>
+    <string name="noir_sync_unlink">Desvincular</string>
+    <string name="noir_sync_error">Não foi possível concluir a sincronização com o NOIR.</string>
+    <string name="noir_tensor_model_import_desc">Escolha um arquivo GGUF ou um modelo de conversa .litertlm criado para o chip Google Tensor do seu Pixel.</string>
+    <string name="noir_model_import_error">Não foi possível importar o modelo</string>
+    <string name="noir_tensor_model_import_error">Escolha um arquivo GGUF válido ou um arquivo .litertlm compatível com a TPU do Pixel. Projetores de visão precisam de GGUF.</string>
+    <string name="noir_theme_controls">Este tema NOIR define as cores e o modo claro ou escuro.</string>
+    <string name="noir_upstream_links">Projeto Agora original</string>
+    <string name="noir_upstream_updates">Versões do Agora original</string>
+    <plurals name="noir_sync_updated">
+        <item quantity="one">%d item sincronizado.</item>
+        <item quantity="many">%d itens sincronizados.</item>
+        <item quantity="other">%d itens sincronizados.</item>
+    </plurals>
+</resources>

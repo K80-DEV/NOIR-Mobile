@@ -27,7 +27,11 @@ class SettingsResourceContractTest {
         directory.listFiles().orEmpty().filter { it.extension == "xml" }.forEach { file ->
             val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
             val strings = document.getElementsByTagName("string")
-            repeat(strings.length) { add((strings.item(it) as Element).getAttribute("name")) }
+            for (index in 0 until strings.length) {
+                val string = strings.item(index) as Element
+                // Names such as the NOIR themes are marked as the same in every language.
+                if (string.getAttribute("translatable") != "false") add(string.getAttribute("name"))
+            }
         }
     }
 }

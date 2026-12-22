@@ -14,8 +14,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import okhttp3.RequestBody.Companion.asRequestBody
-import java.io.File
 import java.io.IOException
 import java.security.KeyStore
 import java.security.cert.CertificateFactory
@@ -32,10 +30,21 @@ internal data class NoirMessage(val role: String, val text: String)
 internal data class NoirThread(val id: String, val title: String, val revision: String, val messages: List<NoirMessage>)
 
 @Serializable
-internal data class NoirConversation(val id: String, val title: String)
+internal data class NoirConversation(val id: String, val title: String, val revision: String? = null)
 
 @Serializable
-internal data class NoirArchiveRevision(val revision: String, val operation: String? = null)
+internal data class NoirArchiveRevision(
+    val revision: String,
+    val operation: String? = null,
+    /** NOIR added its own changes to the upload, so the phone still has to fetch the result. */
+    val merged: Boolean = false,
+)
+
+@Serializable
+private data class NoirPieceNames(val pieces: List<String>)
+
+@Serializable
+private data class NoirMissing(val missing: List<String>)
 
 @Serializable
 internal data class NoirPage(val account: String, val items: List<NoirConversation>, val next: String? = null)
@@ -143,32 +152,65 @@ internal class NoirSyncApi private constructor(
         }
     }
 
-    suspend fun download(id: String, dest: File) = withContext(Dispatchers.IO) {
-        val target = url("$syncPath/archive", "id" to id)
+    /** The current chat on NOIR. With [native], branches that only exist in older syncs are left out. */
+    suspend fun manifest(id: String, native: Boolean): Pair<String, NoirManifest> = withContext(Dispatchers.IO) {
+        val target = url("$syncPath/archive", "id" to id).newBuilder()
+            .apply { if (native) addQueryParameter("native", "1") }.build()
         client.newCall(archiveRequest(target).build()).execute().use { response ->
             archiveError(response)
-            val claimed = response.body.contentLength()
-            check(claimed in 1..archiveLimit) { "The chat archive exceeds the sync size limit." }
-            val written = dest.outputStream().buffered().use { output ->
-                response.body.byteStream().use { it.copyTo(output) }
-            }
-            check(written == claimed) { "The chat archive download was incomplete." }
-            response.header("ETag")?.trim('"') ?: throw IOException("NOIR did not supply an archive revision.")
+            val revision = response.header("ETag")?.trim('"')
+                ?: throw IOException("NOIR did not supply an archive revision.")
+            revision to json.decodeFromString<NoirManifest>(response.body.string())
         }
     }
 
-    suspend fun upload(id: String, baseRevision: String?, operation: String, source: File) =
+    /**
+     * Saves the chat described by [manifest]. NOIR merges its own changes since [baseRevision]
+     * when they do not conflict, and answers with HTTP 412 when they do.
+     */
+    suspend fun commit(id: String, baseRevision: String?, operation: String, manifest: NoirManifest) =
         withContext(Dispatchers.IO) {
-            check(source.length() in 1..archiveLimit) { "The chat archive exceeds the sync size limit." }
             val target = url("$syncPath/archive", "id" to id)
             val request = archiveRequest(target).header("X-Noir-Sync-Base", baseRevision ?: "new")
                 .header("X-Noir-Sync-Operation", operation)
-                .post(source.asRequestBody(zipType)).build()
+                .post(json.encodeToString(manifest).toRequestBody(jsonType)).build()
             client.newCall(request).execute().use { response ->
                 archiveError(response)
                 json.decodeFromString<NoirArchiveRevision>(response.body.string())
             }
         }
+
+    /** Returns the pieces that NOIR does not have yet. */
+    suspend fun missingPieces(hashes: Collection<String>): Set<String> = hashes.chunked(planBatch).flatMapTo(mutableSetOf()) {
+        val reply = pieceCall("plan", json.encodeToString(NoirPieceNames(it)).toRequestBody(jsonType))
+        json.decodeFromString<NoirMissing>(reply.decodeToString()).missing
+    }
+
+    suspend fun storePieces(frames: ByteArray) {
+        pieceCall("store", frames.toRequestBody(binaryType))
+    }
+
+    suspend fun fetchPieces(hashes: List<String>): ByteArray =
+        pieceCall("fetch", json.encodeToString(NoirPieceNames(hashes)).toRequestBody(jsonType))
+
+    /** Repeating a piece request is harmless, so a dropped connection is retried. */
+    private suspend fun pieceCall(action: String, body: okhttp3.RequestBody): ByteArray = withContext(Dispatchers.IO) {
+        var attempt = 0
+        while (true) {
+            try {
+                val request = archiveRequest(url("$syncPath/pieces/$action", null)).post(body).build()
+                return@withContext client.newCall(request).execute().use { response ->
+                    archiveError(response)
+                    response.body.bytes()
+                }
+            } catch (failure: IOException) {
+                if (failure is NoirHttpException || ++attempt == 3) throw failure
+                kotlinx.coroutines.delay(attempt * 1000L)
+            }
+        }
+        @Suppress("UNREACHABLE_CODE")
+        error("unreachable")
+    }
 
     private fun archiveRequest(target: HttpUrl): Request.Builder = Request.Builder().url(target).apply {
         session?.takeIf { it.matches(target) }?.let { header("Cookie", "${it.name}=${it.value}") }
@@ -187,8 +229,8 @@ internal class NoirSyncApi private constructor(
         private const val syncPath = "api/mobile-sync/v1"
         private const val responseLimit = 7L * 1024 * 1024
         private const val libraryLimit = 24L * 1024 * 1024
-        private const val archiveLimit = 128L * 1024 * 1024
-        private val zipType = "application/zip".toMediaType()
+        private const val planBatch = 50_000
+        private val binaryType = "application/octet-stream".toMediaType()
         private val jsonType = "application/json; charset=utf-8".toMediaType()
         private val json = Json { ignoreUnknownKeys = true }
         private val defaults = OkHttpClient.Builder()
@@ -196,7 +238,9 @@ internal class NoirSyncApi private constructor(
             .followRedirects(false)
             .followSslRedirects(false)
             .retryOnConnectionFailure(false)
-            .callTimeout(180, TimeUnit.SECONDS)
+            // Pieces keep each transfer small. NOIR may need minutes to save a very long chat.
+            .writeTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.MINUTES)
             .build()
 
         fun connect(address: String, serverCertificate: ByteArray): NoirSyncApi {

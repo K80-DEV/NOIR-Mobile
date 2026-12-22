@@ -108,7 +108,7 @@ class ImageActionsTest {
 
         val savedPath = saveImageToGallery(context, source.absolutePath)
         assertNotNull(savedPath)
-        assertTrue(savedPath!!.replace('\\', '/').contains("Pictures/Agora/"))
+        assertTrue(savedPath!!.replace('\\', '/').contains("Pictures/NOIR/"))
         assertTrue(savedPath.endsWith(".png"))
 
         val values = requireNotNull(galleryValues)
@@ -189,7 +189,7 @@ class ImageActionsTest {
 
         val values = requireNotNull(galleryValues)
         assertEquals("audio/mpeg", values.getAsString(MediaStore.MediaColumns.MIME_TYPE))
-        assertEquals("Music/Agora", values.getAsString(MediaStore.MediaColumns.RELATIVE_PATH))
+        assertEquals("Music/NOIR", values.getAsString(MediaStore.MediaColumns.RELATIVE_PATH))
         assertTrue(values.getAsString(MediaStore.MediaColumns.DISPLAY_NAME).endsWith(".mp3"))
         assertArrayEquals(bytes, galleryBytes.toByteArray())
         assertTrue(finalized)

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_sync_description">سجّل الدخول لمزامنة المحادثات وبيانات الحساب مع خادم NOIR الخاص بك.</string>
+    <string name="noir_sync_limit">تتم مزامنة المحادثات مع المرفقات والسجل بعد انتهاء الردود. تُدمج التغييرات من الجانبين. إذا استمرت المحادثة نفسها على الجانبين، فأنت تختار النسخة التي تريد الاحتفاظ بها.</string>
+    <string name="noir_sync_certificate_pick">اختيار شهادة الخادم</string>
+    <string name="noir_sync_certificate_selected">تم اختيار شهادة الخادم</string>
+    <string name="noir_sync_certificate_info">استخدم الشهادة العامة المنسوخة مباشرة من خادم NOIR.</string>
+    <string name="noir_sync_certificate_error">اختر ملف شهادة خادم عامة صالحًا.</string>
+    <string name="noir_sync_address">عنوان HTTPS لخادم NOIR</string>
+    <string name="noir_sync_username">اسم المستخدم</string>
+    <string name="noir_sync_password">كلمة المرور</string>
+    <string name="noir_sync_sign_in">تسجيل الدخول</string>
+    <string name="noir_sync_sign_out">تسجيل الخروج</string>
+    <string name="noir_sync_device">على هذا الجهاز</string>
+    <string name="noir_sync_server">على خادم NOIR الخاص بك</string>
+    <string name="noir_sync_publish">إرسال إلى NOIR</string>
+    <string name="noir_sync_pull">إضافة إلى الجهاز</string>
+    <string name="noir_sync_now">مزامنة</string>
+    <string name="noir_sync_current">النسختان محدّثتان.</string>
+    <string name="noir_sync_all">مزامنة كل المحادثات وبيانات الحساب</string>
+    <string name="noir_sync_library">مزامنة بيانات الحساب</string>
+    <string name="noir_sync_refresh">تحديث</string>
+    <string name="noir_sync_more">تحميل المزيد من المحادثات</string>
+    <string name="noir_sync_back">رجوع</string>
+    <string name="noir_sync_options">خيارات</string>
+    <string name="noir_sync_options_info">الاحتفاظ بنسخة يستبدل الأخرى نهائيًا. إلغاء الربط لا يغيّر أيًا من النسختين.</string>
+    <string name="noir_sync_options_info_server">لم تعد هذه المحادثة على هذا الجهاز. ألغِ ربطها لإضافتها من جديد. لن تتغير نسخة الخادم.</string>
+    <string name="noir_sync_keep_phone">استبدال NOIR بنسخة الهاتف</string>
+    <string name="noir_sync_keep_noir">استبدال الهاتف بنسخة NOIR</string>
+    <string name="noir_sync_unlink">إلغاء الربط</string>
+    <string name="noir_sync_error">تعذّر إكمال مزامنة NOIR.</string>
+    <string name="noir_tensor_model_import_desc">اختر ملف GGUF أو نموذج محادثة ‎.litertlm مصممًا لشريحة Google Tensor في هاتف Pixel.</string>
+    <string name="noir_model_import_error">تعذّر استيراد النموذج</string>
+    <string name="noir_tensor_model_import_error">اختر ملف GGUF صالحًا أو ملف ‎.litertlm متوافقًا مع وحدة TPU في Pixel. تتطلب نماذج إسقاط الرؤية ملف GGUF.</string>
+    <string name="noir_theme_controls">يحدد مظهر NOIR هذا الألوان والوضع الفاتح أو الداكن.</string>
+    <string name="noir_upstream_links">مشروع Agora الأصلي</string>
+    <string name="noir_upstream_updates">إصدارات Agora الأصلية</string>
+    <plurals name="noir_sync_updated">
+        <item quantity="zero">تمت مزامنة %d عنصر.</item>
+        <item quantity="one">تمت مزامنة عنصر واحد (%d).</item>
+        <item quantity="two">تمت مزامنة %d عنصر.</item>
+        <item quantity="few">تمت مزامنة %d عنصر.</item>
+        <item quantity="many">تمت مزامنة %d عنصر.</item>
+        <item quantity="other">تمت مزامنة %d عنصر.</item>
+    </plurals>
+</resources>
