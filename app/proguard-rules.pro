@@ -62,3 +62,6 @@
 # Ktor server: JVM-only debug detection (DevelopmentMode), absent on Android.
 -dontwarn java.lang.management.ManagementFactory
 -dontwarn java.lang.management.RuntimeMXBean
+
+# LiteRT-LM uses JNI names when dispatching to Google Tensor.
+-keep class com.google.ai.edge.litertlm.** { *; }

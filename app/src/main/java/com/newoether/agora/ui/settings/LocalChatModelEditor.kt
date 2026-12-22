@@ -34,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
+import com.newoether.agora.api.local.pixelTpuAvailable
+import com.newoether.agora.data.isPixelTpuModelPath
 import com.newoether.agora.data.LocalChatModelConfig
 import com.newoether.agora.ui.components.rememberUnsavedChangesBack
 import com.newoether.agora.util.DebugLog
@@ -57,6 +59,7 @@ internal fun LocalChatModelEditor(
     var showGgufError by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<LocalChatModelDraftError?>(null) }
     val context = LocalContext.current
+    val supportsTensor = remember { pixelTpuAvailable() }
     val scope = rememberCoroutineScope()
     val busy = pickingProjector != null || importingProjector != null
 
@@ -82,7 +85,7 @@ internal fun LocalChatModelEditor(
         importingProjector = projector
         scope.launch {
             try {
-                val file = importLocalChatGguf(context, uri, projector, imports)
+                val file = importLocalChatModel(context, uri, projector, imports)
                 if (!closed) {
                     if (file == null) {
                         showGgufError = true
@@ -92,14 +95,18 @@ internal fun LocalChatModelEditor(
                         error = null
                     } else {
                         imports.discard(draft.modelPath)
-                        draft = draft.copy(modelPath = file.path)
+                        if (file.path.isPixelTpuModelPath()) imports.discard(draft.projectorPath)
+                        draft = draft.copy(
+                            modelPath = file.path,
+                            projectorPath = if (file.path.isPixelTpuModelPath()) "" else draft.projectorPath,
+                        )
                         error = null
                     }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                DebugLog.e("LocalChatModelEditor", "GGUF import failed", failure)
+                DebugLog.e("LocalChatModelEditor", "Local model import failed", failure)
                 if (!closed) showGgufError = true
             } finally {
                 if (!closed) importingProjector = null
@@ -187,7 +194,10 @@ internal fun LocalChatModelEditor(
                             ModelImportItem(
                                 title = stringResource(R.string.local_chat_import_title),
                                 filePath = draft.modelPath,
-                                description = stringResource(R.string.local_chat_import_desc),
+                                description = stringResource(
+                                    if (supportsTensor) R.string.noir_tensor_model_import_desc
+                                    else R.string.local_chat_import_desc,
+                                ),
                                 icon = LocalModelIcon,
                                 importing = importingProjector == false,
                                 enabled = !busy && !closed,
@@ -218,7 +228,7 @@ internal fun LocalChatModelEditor(
                             )
                         }
                     }
-                    add {
+                    if (!draft.modelPath.isPixelTpuModelPath()) add {
                         ModelImportItem(
                             title = stringResource(R.string.local_projector_title),
                             filePath = draft.projectorPath,
@@ -298,8 +308,11 @@ internal fun LocalChatModelEditor(
         AlertDialog(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
             onDismissRequest = { showGgufError = false },
-            title = { Text(stringResource(R.string.import_invalid_gguf_title), fontWeight = FontWeight.Bold) },
-            text = { Text(stringResource(R.string.import_invalid_gguf_desc)) },
+            title = { Text(stringResource(R.string.noir_model_import_error), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(
+                if (supportsTensor) R.string.noir_tensor_model_import_error
+                else R.string.import_invalid_gguf_desc,
+            )) },
             confirmButton = {
                 TextButton(onClick = { showGgufError = false }) { Text(stringResource(R.string.ok)) }
             },

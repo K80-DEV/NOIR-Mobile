@@ -15,3 +15,5 @@ data class LocalChatModelConfig(
     val topP: Float = 0.9f,
     val maxTokens: Int = 4096
 )
+
+internal fun String.isPixelTpuModelPath(): Boolean = endsWith(".litertlm", ignoreCase = true)

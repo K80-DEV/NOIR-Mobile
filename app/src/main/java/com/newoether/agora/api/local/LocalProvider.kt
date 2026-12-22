@@ -9,6 +9,7 @@ import com.newoether.agora.api.util.readableImageArtifactFile
 import android.content.Context
 import com.newoether.agora.R
 import com.newoether.agora.util.DebugLog
+import com.newoether.agora.data.isPixelTpuModelPath
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.ThinkingResolution
@@ -20,6 +21,7 @@ import com.newoether.agora.model.TokenUsage
 import com.newoether.agora.util.Constants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -76,6 +78,11 @@ class LocalProvider(
         val modelConfig = chatModels.find { it.modelId == config.modelId }
         if (modelConfig == null) {
             emit(StreamEvent.Error(GenerationError.LocalModel("Local model not found: ${config.modelId}")))
+            return@flow
+        }
+
+        if (modelConfig.localFilePath.isPixelTpuModelPath()) {
+            emitAll(pixelTpuResponse(context, modelConfig, messages, config))
             return@flow
         }
 
