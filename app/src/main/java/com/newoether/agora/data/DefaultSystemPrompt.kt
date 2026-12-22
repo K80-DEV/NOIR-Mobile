@@ -4,7 +4,7 @@ import com.newoether.agora.tool.BuiltInToolNames
 import java.util.Locale
 
 object DefaultSystemPrompt {
-    internal const val BUILT_IN_MIGRATION_VERSION = 6
+    internal const val BUILT_IN_MIGRATION_VERSION = 7
     private const val ENGLISH_TITLE = "Default"
     private const val ARABIC_TITLE = "\u0627\u0641\u062a\u0631\u0627\u0636\u064a"
     private const val FRENCH_TITLE = "Par d\u00e9faut"
@@ -52,11 +52,26 @@ object DefaultSystemPrompt {
     fun create(locale: Locale = Locale.getDefault()): SystemPromptEntry =
         SystemPromptEntry(
             title = titleForLocale(locale),
-            systemItems = currentSystemItems(),
+            systemItems = currentSystemItems().map { item ->
+                // Older templates below keep the original name so saved copies are still recognized.
+                if (item.type == PromptItemType.CUSTOM) item.copy(value = item.value.replace("Agora", "NOIR"))
+                else item
+            },
             userItems = userItems(),
             assistantItems = assistantItems(),
             builtInMigrationVersion = BUILT_IN_MIGRATION_VERSION,
         )
+
+    /** Exact default that shipped while the prompt still introduced the app as Agora. */
+    internal fun versionNamedAgoraForMigration(
+        locale: Locale = Locale.getDefault(),
+    ): SystemPromptEntry = SystemPromptEntry(
+        title = titleForLocale(locale),
+        systemItems = currentSystemItems(),
+        userItems = userItems(),
+        assistantItems = assistantItems(),
+        builtInMigrationVersion = 6,
+    )
 
     /** Exact default that shipped before the HTML preview guidance item. */
     internal fun versionBeforeHtmlPreviewForMigration(
@@ -232,7 +247,8 @@ object DefaultSystemPrompt {
     internal fun isUnmodifiedPreviousVersion(entry: SystemPromptEntry): Boolean =
         entry.builtInMigrationVersion < BUILT_IN_MIGRATION_VERSION &&
             (entry.title in BUILT_IN_TITLES || entry.title.equals(ENGLISH_TITLE, ignoreCase = true)) &&
-            (entry.sameTemplateAs(versionBeforeMemoryCatalog()) ||
+            (entry.sameTemplateAs(versionNamedAgoraForMigration()) ||
+                entry.sameTemplateAs(versionBeforeMemoryCatalog()) ||
                 entry.sameTemplateAs(previousVersionForMigration()) ||
                 entry.sameTemplateAs(versionBeforeMathRuleForMigration()) ||
                 entry.sameTemplateAs(versionBeforeToolRenameForMigration()) ||
@@ -278,7 +294,7 @@ object DefaultSystemPrompt {
         val previous = systemItemsBeforeHtmlPreview()
         return listOf(
             previous.first(),
-            HtmlPreviewGuidance.item(),
+            HtmlPreviewGuidance.previousItemNamedAgoraForMigration(),
             MarkdownMediaGuidance.item(),
         ) + previous.drop(1)
     }

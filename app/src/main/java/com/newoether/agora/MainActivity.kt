@@ -40,6 +40,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.service.AgoraForegroundService
 import com.newoether.agora.service.AppForegroundTracker
+import com.newoether.agora.ui.startup.NoirStartupSplash
+import com.newoether.agora.ui.startup.isPlainLauncherStart
 import com.newoether.agora.ui.chat.ChatApp
 import com.newoether.agora.ui.chat.message.LocalShellMarkdownMedia
 import androidx.compose.runtime.CompositionLocalProvider
@@ -131,6 +133,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            val playStartupSplash = savedInstanceState == null && isPlainLauncherStart(intent) &&
+                intent?.hasExtra(EXTRA_SCREENSHOT_DESTINATION) != true &&
+                settingsManager.onboardingCompleted.first() && !settingsManager.reduceMotion.first()
+
             enableEdgeToEdge()
             // Remove navigation bar scrim so it blends with app content
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -185,6 +191,7 @@ class MainActivity : ComponentActivity() {
                     val factory = remember { container.chatViewModelFactory() }
                     val viewModel: ChatViewModel = viewModel(factory = factory)
 
+                    NoirStartupSplash(playStartupSplash) {
                     when (showOnboarding) {
                         null -> { /* loading — splash screen covers this */ }
                         true -> {
@@ -216,6 +223,7 @@ class MainActivity : ComponentActivity() {
                                 onShareConsumed = shareInbox::consume,
                             )
                         }
+                    }
                     }
                 }
                 }

@@ -490,7 +490,7 @@ fun WelcomeScreen(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 36.dp).alpha(contentAlpha)
                                 )
                                 else -> {
-                                    Box(Modifier.fillMaxSize()) {
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                         players[index]?.let { LoopVideo(it) }
                                         if (index == 0) FirstVideoScrim(isDarkTheme)
                                     }
@@ -720,7 +720,8 @@ private fun LoopVideo(player: ExoPlayer) {
     }
     AndroidView(
         factory = { PlayerView(context).apply { this.player = player; useController = false; resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT } },
-        modifier = Modifier.fillMaxSize().aspectRatio(1f).alpha(a)
+        // Fit the square inside the page; forcing full width cropped it on wide screens.
+        modifier = Modifier.aspectRatio(1f).alpha(a)
     )
 }
 

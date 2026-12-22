@@ -347,7 +347,7 @@ abstract class ChatDatabase : RoomDatabase() {
         ): ChatDatabase {
             val compatibility = inspectCompatibility(context)
             check(compatibility.canOpen) {
-                "Refusing to open incompatible Agora database: " +
+                "Refusing to open incompatible NOIR database: " +
                     compatibility.javaClass.simpleName
             }
 

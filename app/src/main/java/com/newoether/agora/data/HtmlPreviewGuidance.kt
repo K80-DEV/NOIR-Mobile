@@ -4,7 +4,8 @@ package com.newoether.agora.data
 object HtmlPreviewGuidance {
     private const val HEADING = "## Interactive HTML preview"
 
-    val text: String = "\n\n" + """
+    /** Shipped HTML preview guidance while the app was still named Agora. */
+    private val previousTextNamedAgoraForMigration: String = "\n\n" + """
         $HEADING
         Agora renders interactive HTML in two ways (up to 512K characters of source, and 1 MB on disk for embedded files):
         - Inline source in the reply: use a closed `html-preview` fenced block to render automatically only after the closing fence, or a closed `html` fence to show source with a manual Run action.
@@ -14,6 +15,8 @@ object HtmlPreviewGuidance {
         - For Local Sandbox or Conch raster images, use static quoted <img src="shell://SERVER/absolute/path.png"> sources. Percent-encode spaces in server names and paths. Do not construct shell URLs in JavaScript. Video is unsupported.
         - Interaction state can reset on reload, re-entry, fullscreen transitions, or process restart. Do not rely on persistent storage.
     """.trimIndent()
+
+    val text: String = previousTextNamedAgoraForMigration.replace("Agora", "NOIR")
 
     /** Shipped HTML preview guidance after embedded HTML files, before explicit inline vs file-backed modes. */
     internal val previousTextBeforeHtmlModesForMigration: String = "\n\n" + """
@@ -37,6 +40,9 @@ object HtmlPreviewGuidance {
     """.trimIndent()
 
     fun item(): PromptTemplateItem = PromptTemplateItem(type = PromptItemType.CUSTOM, value = text)
+
+    internal fun previousItemNamedAgoraForMigration(): PromptTemplateItem =
+        PromptTemplateItem(type = PromptItemType.CUSTOM, value = previousTextNamedAgoraForMigration)
 
     internal fun previousItemBeforeHtmlModesForMigration(): PromptTemplateItem =
         PromptTemplateItem(type = PromptItemType.CUSTOM, value = previousTextBeforeHtmlModesForMigration)

@@ -69,8 +69,12 @@ class SystemPromptMigrationTest {
             DefaultSystemPrompt.versionBeforeAudioMediaGuidanceForMigration(Locale.ENGLISH),
             DefaultSystemPrompt.versionBeforeHtmlFileEmbedGuidanceForMigration(Locale.ENGLISH),
             DefaultSystemPrompt.versionBeforeHtmlModesGuidanceForMigration(Locale.ENGLISH),
+            DefaultSystemPrompt.versionBeforeMemoryCatalog(),
+            DefaultSystemPrompt.versionNamedAgoraForMigration(Locale.ENGLISH),
         )
         val current = DefaultSystemPrompt.create(Locale.ENGLISH)
+        assertFalse(current.resolvedSystemItems.any { it.value.contains("Agora") })
+        assertTrue(versions.last().resolvedSystemItems.any { it.value.contains("Agora") })
         versions.forEachIndexed { index, original ->
             val version = original.copy(id = "historic-$index")
             val migrated = coldStart(version)

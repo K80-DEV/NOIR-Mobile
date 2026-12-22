@@ -148,7 +148,7 @@ internal object ShellToolDefinitions {
         val fileTools = listOf(
             ToolDefinition(function = ToolFunction(
                 name = "file_read",
-                description = "Read a disk file on a shell server or Local Sandbox (use memory_read for Agora memory). Default byte mode returns a raw slice with pagination metadata; line mode (start_line and/or max_lines) returns numbered lines and scans at most 16MB from offset.",
+                description = "Read a disk file on a shell server or Local Sandbox (use memory_read for NOIR memory). Default byte mode returns a raw slice with pagination metadata; line mode (start_line and/or max_lines) returns numbered lines and scans at most 16MB from offset.",
                 parameters = ToolParameters(
                     properties = mapOf(
                         "path" to ToolProperty("string", "Absolute file path."),

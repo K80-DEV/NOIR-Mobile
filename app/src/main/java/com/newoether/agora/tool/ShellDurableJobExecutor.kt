@@ -107,7 +107,7 @@ internal class ShellDurableJobExecutor(
                 if (outputUpdate.lostBytes > 0) {
                     onOutput(
                         "[${backend.serverName} output gap: ${outputUpdate.lostBytes} earlier UTF-8 bytes " +
-                            "were evicted before Agora could read them.]\n",
+                            "were evicted before NOIR could read them.]\n",
                     )
                 }
                 if (outputUpdate.delta.isNotEmpty()) {

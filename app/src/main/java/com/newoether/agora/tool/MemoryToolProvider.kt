@@ -30,7 +30,7 @@ class MemoryToolProvider(
                     ToolDefinition(
                         function = ToolFunction(
                             name = "memory_list",
-                            description = "List named entries in Agora's internal long-term memory store with their descriptions. Entries are not disk files; use file_* for device files.",
+                            description = "List named entries in NOIR's internal long-term memory store with their descriptions. Entries are not disk files; use file_* for device files.",
                             parameters = ToolParameters(properties = emptyMap())
                         )
                     ),
@@ -122,7 +122,7 @@ class MemoryToolProvider(
                 ToolDefinition(
                     function = ToolFunction(
                         name = "active_memory_read",
-                        description = "Read Agora's active memory. Unlike the prompt copy captured once per turn, this reflects edits made during the current turn.",
+                        description = "Read NOIR's active memory. Unlike the prompt copy captured once per turn, this reflects edits made during the current turn.",
                         parameters = ToolParameters(properties = emptyMap())
                     )
                 )
@@ -131,7 +131,7 @@ class MemoryToolProvider(
                 ToolDefinition(
                     function = ToolFunction(
                         name = "active_memory_update",
-                        description = "Update Agora's active memory (injected into the system prompt every turn; editing invalidates the prompt cache, so batch changes). Specify mode explicitly: 'replace' (overwrite with 'content'), 'append' (add 'content' to end), 'prepend' (add 'content' to beginning), 'patch' (find 'old_string' exactly once and replace with 'new_string').",
+                        description = "Update NOIR's active memory (injected into the system prompt every turn; editing invalidates the prompt cache, so batch changes). Specify mode explicitly: 'replace' (overwrite with 'content'), 'append' (add 'content' to end), 'prepend' (add 'content' to beginning), 'patch' (find 'old_string' exactly once and replace with 'new_string').",
                         parameters = ToolParameters(
                             properties = mapOf(
                                 "content" to ToolProperty("string", "The content to write (for replace/append/prepend modes)."),

@@ -102,7 +102,7 @@ internal fun chatGptResponsesRequest(request: OpenAiResponsesRequest): OpenAiRes
                 OpenAiResponseTool(
                     type = "namespace",
                     name = CHATGPT_TOOL_NAMESPACE,
-                    description = "Tools provided by the Agora app.",
+                    description = "Tools provided by the NOIR app.",
                     tools = functions,
                 ),
             )

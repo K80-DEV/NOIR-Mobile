@@ -22,7 +22,7 @@ Agora is an open-source AI client for Android. Chat history lives on your device
 
 Each feature has its own setup. **Pairing a PC does not grant shell access or control of a coding session.**
 
-<img src="assets/feature_graphic.png" alt="Agora for Android" width="100%" />
+<img src="assets/feature_graphic.png" alt="NOIR for Android" width="100%" />
 
 [Get started](#getting-started) · [Conversations](#conversations-and-context) · [Agent tools](#agent-tools) · [Voice and media](#voice-and-media) · [Privacy](#data-and-privacy) · [Build](#build-from-source)
 
@@ -163,6 +163,8 @@ The APK goes under `app/build/outputs/apk/fdroid/release/`. Without a release ke
 [Architecture](ARCHITECTURE.md) · [Development contracts](development/README.md) · [Manual sources](docs/en/) · [Documentation maintenance](development/documentation-maintenance.md)
 
 ## Contributing and license
+
+**NOIR Android is a modified version of [Agora](https://github.com/newo-ether/Agora) by Newo Ether, changed by K80-DEV since 2026.** It is not an official Agora release and is not endorsed by its author. The commit history lists the changes and their dates.
 
 Contributions are welcome through issues and pull requests. By submitting a pull request you agree that your contribution is licensed under the license in effect when it is merged.
 

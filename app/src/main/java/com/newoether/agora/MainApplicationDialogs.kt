@@ -30,6 +30,7 @@ import androidx.compose.ui.window.Dialog
 import com.newoether.agora.data.claimSubmissionMessage
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.ui.settings.RatingForm
+import com.newoether.agora.ui.settings.ratingUsesDifferentPackage
 import com.newoether.agora.util.CrashReporter
 import com.newoether.agora.util.SubmissionMessage
 import com.newoether.agora.ui.components.SubmissionMessageDialog
@@ -273,6 +274,7 @@ internal fun MainApplicationDialogs(
     // Rating prompt — read from flow directly to avoid collectAsState initial-value race
     var showRatingPrompt by remember { mutableStateOf(false) }
 
+    val ratingPackage = LocalContext.current.packageName
     LaunchedEffect(Unit) {
         val now = System.currentTimeMillis()
         val firstLaunch = settingsManager.firstLaunchTime.first()
@@ -283,7 +285,8 @@ internal fun MainApplicationDialogs(
         val submitted = settingsManager.ratingPromptSubmitted.first()
         val dismissed = settingsManager.ratingPromptDismissed.first()
         val msgCount = settingsManager.totalMessagesSent.first()
-        if (!submitted && !dismissed && firstLaunch != null && msgCount >= 3) {
+        // The form rates the original project, so a modified build only offers it in About.
+        if (!ratingUsesDifferentPackage(ratingPackage) && !submitted && !dismissed && firstLaunch != null && msgCount >= 3) {
             val daysElapsed = (now - firstLaunch) / (1000 * 60 * 60 * 24)
             if (daysElapsed >= 7) {
                 showRatingPrompt = true

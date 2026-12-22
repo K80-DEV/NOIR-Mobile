@@ -37,8 +37,7 @@ class OpenRouterProvider : BaseOpenAiProvider() {
     }
 
     override fun getExtraHeaders(config: ProviderConfig): Map<String, String> = mapOf(
-        "HTTP-Referer" to "https://github.com/newo-ether/Agora",
-        "X-Title" to "Agora"
+        "X-Title" to "NOIR"
     )
 
     override suspend fun parseDeltaContent(

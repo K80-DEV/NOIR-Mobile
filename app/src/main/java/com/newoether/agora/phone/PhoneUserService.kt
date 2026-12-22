@@ -130,7 +130,7 @@ internal fun privilegedPaste(text: String, displayId: Int = android.view.Display
     }
     val previous = get.invoke(clipboard, *arguments(get.parameterTypes)) as? ClipData
     try {
-        set.invoke(clipboard, *arguments(set.parameterTypes, ClipData.newPlainText("Agora", text)))
+        set.invoke(clipboard, *arguments(set.parameterTypes, ClipData.newPlainText("NOIR", text)))
         phoneProcess(phonePasteKeyCommand(displayId))
         // The focused app handles the key asynchronously and reads the clip after dispatch returns.
         Thread.sleep(300)

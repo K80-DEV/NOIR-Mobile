@@ -45,15 +45,15 @@ class DiagnosticBundleExporterTest {
         val zoneId = ZoneId.of("Asia/Shanghai")
 
         assertEquals(
-            "agora-diagnostics-redacted-json-2026-10-08_19-50-00-123.json",
+            "noir-diagnostics-redacted-json-2026-10-08_19-50-00-123.json",
             DiagnosticBundleExporter.fileName(DiagnosticExportFormat.REDACTED_JSON, generatedAtMillis, zoneId),
         )
         assertEquals(
-            "agora-diagnostics-summary-text-2026-10-08_19-50-00-123.txt",
+            "noir-diagnostics-summary-text-2026-10-08_19-50-00-123.txt",
             DiagnosticBundleExporter.fileName(DiagnosticExportFormat.SUMMARY_TEXT, generatedAtMillis, zoneId),
         )
         assertEquals(
-            "agora-diagnostics-redacted-json-2026-10-08_04-50-00-123.json",
+            "noir-diagnostics-redacted-json-2026-10-08_04-50-00-123.json",
             DiagnosticBundleExporter.fileName(
                 DiagnosticExportFormat.REDACTED_JSON,
                 generatedAtMillis,
