@@ -1,0 +1,278 @@
+package com.newoether.agora.sync.noir
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkManager
+import com.newoether.agora.data.SettingsManager
+import com.newoether.agora.data.local.ChatDatabase
+import com.newoether.agora.data.local.ChatEntity
+import com.newoether.agora.data.local.MessageEntity
+import com.newoether.agora.data.local.RunEntity
+import com.newoether.agora.data.repository.ConversationRepository
+import com.newoether.agora.data.repository.ConversationSettingsTransferCoordinator
+import com.newoether.agora.model.Participant
+import com.newoether.agora.model.RunEndReason
+import com.newoether.agora.model.RunStatus
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class NoirSyncCoordinatorTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private lateinit var database: ChatDatabase
+    private lateinit var sync: NoirSyncCoordinator
+    private val server = FakeNoir()
+
+    @Before fun setUp() {
+        mockkObject(WorkManager.Companion)
+        @Suppress("DEPRECATION")
+        every { WorkManager.getInstance() } returns mockk(relaxed = true)
+        context.deleteDatabase(ChatDatabase.DB_NAME)
+        context.getSharedPreferences("noir_sync_links", Context.MODE_PRIVATE).edit().clear().commit()
+        database = ChatDatabase.build(context)
+        val settings = mockk<SettingsManager> {
+            every { conversationSettings } returns flowOf(emptyMap())
+            every { activeEmbeddingModelId } returns flowOf("")
+            every { embeddingModels } returns flowOf(emptyList())
+        }
+        val transfers = mockk<ConversationSettingsTransferCoordinator>(relaxed = true)
+        val repository = ConversationRepository(database.chatDao(), database, scheduleMaintenance = {})
+        sync = NoirSyncCoordinator(context, repository, settings, mockk(), mockk(), transfers)
+    }
+
+    @After fun tearDown() {
+        unmockkObject(WorkManager.Companion)
+        database.close()
+        context.deleteDatabase(ChatDatabase.DB_NAME)
+    }
+
+    @Test fun oneSidedChangesTravelInBothDirections() = runBlocking {
+        createChat()
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        assertEquals(0, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        server.rename("Original", "From NOIR")
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        assertEquals("From NOIR", title())
+        assertEquals(listOf("Question", "Answer"), database.chatDao().getMessagesForRuns(listOf("run")).map { it.text })
+        rename("From phone")
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        assertTrue(server.contains("From phone"))
+    }
+
+    @Test fun conflictKeepsBothCopiesUntilThePhoneVersionIsChosen() = runBlocking {
+        makeConflict()
+        assertEquals("Phone edit", title())
+        assertTrue(server.contains("NOIR edit"))
+        assertEquals(1, sync.resolve(server.api, ACCOUNT, CHAT, NoirKeep.PHONE))
+        assertTrue(server.contains("Phone edit"))
+        assertEquals("Phone edit", title())
+        assertEquals(0, sync.syncLocal(server.api, ACCOUNT, CHAT))
+    }
+
+    @Test fun conflictCanBeResolvedWithTheNoirVersion() = runBlocking {
+        makeConflict()
+        assertEquals(1, sync.resolve(server.api, ACCOUNT, CHAT, NoirKeep.NOIR))
+        assertEquals("NOIR edit", title())
+        assertTrue(server.contains("NOIR edit"))
+        assertEquals(0, sync.syncLocal(server.api, ACCOUNT, CHAT))
+    }
+
+    @Test fun unlinkingAllowsADeletedPhoneCopyToBeAddedAgain() = runBlocking {
+        createChat()
+        sync.syncLocal(server.api, ACCOUNT, CHAT)
+        database.chatDao().deleteConversation(CHAT)
+        expectReview { sync.syncRemote(server.api, ACCOUNT, CHAT) }
+        assertNull(database.chatDao().getConversation(CHAT))
+        sync.unlink(ACCOUNT, CHAT)
+        assertEquals(1, sync.syncRemote(server.api, ACCOUNT, CHAT))
+        assertEquals("Original", title())
+    }
+
+    @Test fun unlinkingAllowsADeletedServerCopyToBeSentAgain() = runBlocking {
+        createChat()
+        sync.syncLocal(server.api, ACCOUNT, CHAT)
+        server.manifest = null
+        expectReview { sync.syncLocal(server.api, ACCOUNT, CHAT) }
+        assertNull(server.manifest)
+        sync.unlink(ACCOUNT, CHAT)
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        assertTrue(server.contains("Original"))
+    }
+
+    @Test fun chatsWithoutALinkCanBeMatchedAgain() = runBlocking {
+        createChat()
+        sync.syncLocal(server.api, ACCOUNT, CHAT)
+        sync.unlink(ACCOUNT, CHAT)
+        expectReview { sync.syncLocal(server.api, ACCOUNT, CHAT) }
+        assertEquals(1, sync.resolve(server.api, ACCOUNT, CHAT, NoirKeep.PHONE))
+        assertEquals(0, sync.syncLocal(server.api, ACCOUNT, CHAT))
+    }
+
+    @Test fun aLongChatContinuesAfterAnInterruptionAndThenSendsOnlyNewPieces() = runBlocking {
+        createChat()
+        val dao = database.chatDao()
+        repeat(3000) { index -> addMessage("%05d".format(index), "Message $index " + "text ".repeat(300)) }
+        server.failAfter = 5
+        try {
+            sync.syncLocal(server.api, ACCOUNT, CHAT)
+            fail("The connection should have failed")
+        } catch (expected: java.io.IOException) {
+            assertNull(server.manifest)
+        }
+        server.failAfter = Int.MAX_VALUE
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        val full = server.pieces.size
+        assertEquals("Pieces sent before the interruption are not sent again", full, server.stored)
+        assertTrue("The chat travels in many pieces", full > 20)
+
+        addMessage("99999", "One more message")
+        rename("Original")
+        server.stored = 0
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        assertTrue("Sent ${server.stored} of $full pieces", server.stored <= 5)
+
+        dao.deleteConversation(CHAT)
+        sync.unlink(ACCOUNT, CHAT)
+        assertEquals(1, sync.syncRemote(server.api, ACCOUNT, CHAT))
+        assertEquals(3003, dao.getMessagesForRuns(listOf("run")).size)
+    }
+
+    @Test fun aDraftDoesNotCauseASyncAndSurvivesAnUpdateFromNoir() = runBlocking {
+        createChat()
+        sync.syncLocal(server.api, ACCOUNT, CHAT)
+        val dao = database.chatDao()
+        dao.updateDraft(CHAT, "Unsent words", null, System.currentTimeMillis())
+        assertEquals(0, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        server.rename("Original", "From NOIR")
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        assertEquals("From NOIR", title())
+        assertEquals("Unsent words", dao.getConversation(CHAT)?.draftText)
+        assertEquals(0, sync.syncLocal(server.api, ACCOUNT, CHAT))
+    }
+
+    private suspend fun addMessage(id: String, text: String) = database.chatDao().upsertMessage(
+        MessageEntity(id = id, conversationId = CHAT, parentId = "answer", text = text, participant = Participant.MODEL,
+            timestamp = 3L, runId = "run", runSequence = 2L + id.toLong()),
+    )
+
+    private suspend fun makeConflict() {
+        createChat()
+        sync.syncLocal(server.api, ACCOUNT, CHAT)
+        rename("Phone edit")
+        server.rename("Original", "NOIR edit")
+        expectReview { sync.syncLocal(server.api, ACCOUNT, CHAT) }
+    }
+
+    private suspend fun expectReview(block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (review: NoirReviewException) {
+            assertEquals(setOf(CHAT), review.chats)
+            return
+        }
+        fail("Sync should have stopped for review")
+    }
+
+    private suspend fun createChat() {
+        val dao = database.chatDao()
+        dao.upsertConversation(ChatEntity(CHAT, "Original", lastUpdated = 1L, dataChangedAt = 1L))
+        dao.insertRun(RunEntity(id = "run", conversationId = CHAT, parentRunId = null, status = RunStatus.COMPLETED,
+            activeSlot = null, currentPass = 0, startedAt = 1L, lastCheckpointAt = 2L, endedAt = 2L,
+            endReason = RunEndReason.MODEL_COMPLETED))
+        dao.upsertMessage(MessageEntity(id = "question", conversationId = CHAT, text = "Question",
+            participant = Participant.USER, timestamp = 1L, runId = "run", runSequence = 0L, consumedAtPass = 0))
+        dao.upsertMessage(MessageEntity(id = "answer", conversationId = CHAT, parentId = "question", text = "Answer",
+            participant = Participant.MODEL, timestamp = 2L, runId = "run", runSequence = 1L))
+    }
+
+    private suspend fun title() = database.chatDao().getConversation(CHAT)?.title
+
+    private suspend fun rename(title: String) {
+        val chat = checkNotNull(database.chatDao().getConversation(CHAT))
+        database.chatDao().upsertConversation(chat.copy(title = title, dataChangedAt = chat.dataChangedAt + 1))
+    }
+
+    /** Holds one chat as pieces and follows the server's rules for revisions and conflicts. */
+    private class FakeNoir {
+        var manifest: NoirManifest? = null
+        val pieces = mutableMapOf<String, ByteArray>()
+        var stored = 0
+        var failAfter = Int.MAX_VALUE
+        private var revision = 0
+        private var operation: String? = null
+
+        val api = mockk<NoirSyncApi> {
+            coEvery { archiveState(CHAT) } answers {
+                manifest?.let { NoirArchiveRevision("r$revision", operation) }
+            }
+            coEvery { list(any()) } answers {
+                NoirPage(ACCOUNT, listOfNotNull(manifest?.let { NoirConversation(CHAT, "", "r$revision") }))
+            }
+            coEvery { missingPieces(any()) } answers { firstArg<Collection<String>>().filterNot { it in pieces }.toSet() }
+            coEvery { storePieces(any()) } answers {
+                val input = java.io.DataInputStream(firstArg<ByteArray>().inputStream())
+                while (input.available() > 0) {
+                    if (stored >= failAfter) throw java.io.IOException("connection lost")
+                    val packed = ByteArray(input.readInt()).also(input::readFully)
+                    put(java.util.zip.InflaterInputStream(packed.inputStream()).readBytes())
+                    stored++
+                }
+            }
+            coEvery { fetchPieces(any()) } answers {
+                val output = ByteArrayOutputStream()
+                firstArg<List<String>>().forEach { NoirPieces.writeFrame(output, pieces.getValue(it)) }
+                output.toByteArray()
+            }
+            coEvery { manifest(CHAT, any()) } answers { "r$revision" to checkNotNull(manifest) }
+            coEvery { commit(CHAT, any(), any(), any()) } answers {
+                val base = secondArg<String?>()
+                if (base != manifest?.let { "r$revision" }) throw NoirHttpException(412, "conflict")
+                manifest = arg(3)
+                operation = thirdArg()
+                NoirArchiveRevision("r${++revision}")
+            }
+        }
+
+        private fun put(bytes: ByteArray) = NoirPieces.hash(bytes).also { pieces[it] = bytes }
+
+        private fun read(member: NoirMember) =
+            member.list().fold(ByteArray(0)) { all, piece -> all + pieces.getValue(piece.hash) }.decodeToString()
+
+        fun contains(text: String) = checkNotNull(manifest).members.any { text in read(it) }
+
+        fun rename(from: String, to: String) {
+            manifest = NoirManifest(checkNotNull(manifest).members.map { member ->
+                val bytes = read(member).replace(from, to).encodeToByteArray()
+                NoirMember(member.name, bytes.toList().chunked(NoirPieces.PIECE).map {
+                    val part = it.toByteArray()
+                    listOf(JsonPrimitive(put(part)), JsonPrimitive(part.size))
+                })
+            })
+            operation = null
+            revision++
+        }
+    }
+
+    private companion object {
+        const val ACCOUNT = "account"
+        const val CHAT = "chat"
+    }
+}

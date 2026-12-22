@@ -656,6 +656,7 @@ internal class NativeConversationGraphImporter(
                     chatDao.deleteAllConversations()
                     chatDao.deleteAllTasks()
                 }
+                var draftOwner: ChatEntity? = null
                 if (syncTarget != null) {
                     val (id, expected) = syncTarget
                     check(conversations.map { it.id } == listOf(id) && headers.tasks.isEmpty()) {
@@ -674,11 +675,20 @@ internal class NativeConversationGraphImporter(
                     }) { "A NOIR run ID belongs to another Android conversation." }
                     if (expected != null) {
                         check(chatDao.getSubagentIds(id).isEmpty()) { "This chat has local child conversations." }
+                        draftOwner = chatDao.getConversation(id)
                         chatDao.deleteConversation(id)
                     }
                 }
                 headers.tasks.forEach { chatDao.upsertTask(it) }
-                conversations.forEach { chatDao.upsertConversation(it) }
+                conversations.forEach { conversation ->
+                    // An unsent draft belongs to this device and outlives a synced update.
+                    val draft = draftOwner
+                    chatDao.upsertConversation(
+                        if (draft == null) conversation else conversation.copy(
+                            draftText = draft.draftText, draftAttachments = draft.draftAttachments,
+                        ),
+                    )
+                }
                 for (run in plannedRunGraph.runs) {
                     if (chatDao.getRun(run.id) == null) chatDao.insertRun(run)
                 }

@@ -43,13 +43,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.sync.noir.NoirBinding
 import com.newoether.agora.sync.noir.NoirConversation
 import com.newoether.agora.sync.noir.NoirPage
+import com.newoether.agora.sync.noir.NoirReviewException
 import com.newoether.agora.sync.noir.NoirSyncApi
+import com.newoether.agora.ui.components.SecretVisibilityToggle
+import com.newoether.agora.ui.components.rememberSecretVisible
+import com.newoether.agora.ui.components.secretVisualTransformation
 import com.newoether.agora.ui.settings.GuardedAnimatedContent
 import com.newoether.agora.ui.settings.SettingsSecondaryPane
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -92,6 +95,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     var address by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var passwordVisible by rememberSecretVisible()
     var certificate by remember { mutableStateOf<ByteArray?>(null) }
     var api by remember { mutableStateOf<NoirSyncApi?>(null) }
     var page by remember { mutableStateOf<NoirPage?>(null) }
@@ -100,6 +104,8 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var changed by remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var review by remember { mutableStateOf(emptySet<String>()) }
+    var options by remember { mutableStateOf<NoirChatOptions?>(null) }
     val genericError = stringResource(R.string.noir_sync_error)
 
     fun work(action: suspend () -> Unit) {
@@ -113,6 +119,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
+                if (failure is NoirReviewException) review = review + failure.chats
                 error = failure.localizedMessage ?: genericError
             } finally {
                 busy = false
@@ -163,7 +170,8 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 OutlinedTextField(username, { username = it }, Modifier.fillMaxWidth(),
                     enabled = !busy, singleLine = true, label = { Text(stringResource(R.string.noir_sync_username)) })
                 OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(),
-                    enabled = !busy, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                    enabled = !busy, singleLine = true, visualTransformation = secretVisualTransformation(passwordVisible),
+                    trailingIcon = { SecretVisibilityToggle(passwordVisible) { passwordVisible = !passwordVisible } },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     label = { Text(stringResource(R.string.noir_sync_password)) })
                 Button(
@@ -175,7 +183,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                         }
                         val login = candidate.signIn(username.trim(), password)
                         password = ""
-                        links = viewModel.noirSync.links(candidate, login.account)
+                        links = viewModel.noirSync.links(login.account)
                         remote = login.items
                         page = login
                         api = candidate
@@ -188,6 +196,29 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             val account = activePage.account
             val localLinks = links.associateBy { it.localId }
             val remoteLinks = links.associateBy { it.remoteId }
+            val localIds = local.orEmpty().mapTo(mutableSetOf()) { it.id }
+            options?.let { chat ->
+                NoirChatOptionsDialog(
+                    chat = chat,
+                    onDismiss = { options = null },
+                    onKeep = { keep ->
+                        options = null
+                        work {
+                            changed = viewModel.noirSync.resolve(connection, account, chat.id, keep)
+                            review = review - chat.id
+                            links = viewModel.noirSync.links(account)
+                        }
+                    },
+                    onUnlink = {
+                        options = null
+                        work {
+                            viewModel.noirSync.unlink(account, chat.id)
+                            review = review - chat.id
+                            links = viewModel.noirSync.links(account)
+                        }
+                    },
+                )
+            }
             LazyColumn(Modifier.padding(padding).fillMaxSize()) {
                 item {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -199,7 +230,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                 check(first.account == account)
                                 remote = first.items
                                 page = first
-                                links = viewModel.noirSync.links(connection, account)
+                                links = viewModel.noirSync.links(account)
                             } }) { Text(stringResource(R.string.noir_sync_refresh)) }
                             TextButton(enabled = !busy, onClick = { work {
                                 try {
@@ -208,6 +239,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                     api = null
                                     page = null
                                     links = emptyList()
+                                    review = emptySet()
                                     remote = emptyList()
                                 }
                             } }) { Text(stringResource(R.string.noir_sync_sign_out)) }
@@ -216,7 +248,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                             try {
                                 changed = viewModel.noirSync.syncAll(connection, account, local.orEmpty().map { it.id })
                             } finally {
-                                links = viewModel.noirSync.links(connection, account)
+                                links = viewModel.noirSync.links(account)
                             }
                             val first = connection.list()
                             check(first.account == account)
@@ -239,16 +271,19 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     val linked = localLinks[chat.id]?.linked == true
                     ListItem(
                         headlineContent = { Text(chat.title) },
-                        trailingContent = {
+                        trailingContent = { Row {
+                            if (linked || chat.id in review) TextButton(enabled = !busy, onClick = {
+                                options = NoirChatOptions(chat.id, chat.title, onPhone = true)
+                            }) { Text(stringResource(R.string.noir_sync_options)) }
                             TextButton(enabled = !busy, onClick = { work {
                                 changed = viewModel.noirSync.syncLocal(connection, account, chat.id)
-                                links = viewModel.noirSync.links(connection, account)
+                                links = viewModel.noirSync.links(account)
                                 val first = connection.list()
                                 check(first.account == account)
                                 remote = first.items
                                 page = first
                             } }) { Text(stringResource(if (linked) R.string.noir_sync_now else R.string.noir_sync_publish)) }
-                        },
+                        } },
                     )
                 }
                 item { NoirSyncHeading(R.string.noir_sync_server) }
@@ -256,12 +291,16 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     val linked = remoteLinks[chat.id]?.linked == true
                     ListItem(
                         headlineContent = { Text(chat.title) },
-                        trailingContent = {
+                        trailingContent = { Row {
+                            // A chat that is also on the phone has its options in the list above.
+                            if (linked && remoteLinks[chat.id]?.localId !in localIds) TextButton(enabled = !busy, onClick = {
+                                options = NoirChatOptions(chat.id, chat.title, onPhone = false)
+                            }) { Text(stringResource(R.string.noir_sync_options)) }
                             TextButton(enabled = !busy, onClick = { work {
                                 changed = viewModel.noirSync.syncRemote(connection, account, chat.id)
-                                links = viewModel.noirSync.links(connection, account)
+                                links = viewModel.noirSync.links(account)
                             } }) { Text(stringResource(if (linked) R.string.noir_sync_now else R.string.noir_sync_pull)) }
-                        },
+                        } },
                     )
                 }
                 activePage.next?.let { cursor ->

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_sync_description">로그인하여 대화와 계정 데이터를 NOIR 서버와 동기화하세요.</string>
+    <string name="noir_sync_limit">응답이 끝난 뒤 첨부 파일과 기록이 포함된 채팅을 동기화합니다. 양쪽의 변경 사항은 병합됩니다. 같은 채팅을 양쪽에서 이어 간 경우 유지할 버전을 선택합니다.</string>
+    <string name="noir_sync_certificate_pick">서버 인증서 선택</string>
+    <string name="noir_sync_certificate_selected">서버 인증서 선택됨</string>
+    <string name="noir_sync_certificate_info">NOIR 서버에서 직접 복사한 공개 인증서를 사용하세요.</string>
+    <string name="noir_sync_certificate_error">유효한 공개 서버 인증서 파일을 선택하세요.</string>
+    <string name="noir_sync_address">NOIR 서버 HTTPS URL</string>
+    <string name="noir_sync_username">사용자 이름</string>
+    <string name="noir_sync_password">비밀번호</string>
+    <string name="noir_sync_sign_in">로그인</string>
+    <string name="noir_sync_sign_out">로그아웃</string>
+    <string name="noir_sync_device">이 기기</string>
+    <string name="noir_sync_server">내 NOIR 서버</string>
+    <string name="noir_sync_publish">NOIR로 보내기</string>
+    <string name="noir_sync_pull">기기에 추가</string>
+    <string name="noir_sync_now">동기화</string>
+    <string name="noir_sync_current">두 사본 모두 최신 상태입니다.</string>
+    <string name="noir_sync_all">모든 채팅과 계정 데이터 동기화</string>
+    <string name="noir_sync_library">계정 데이터 동기화</string>
+    <string name="noir_sync_refresh">새로 고침</string>
+    <string name="noir_sync_more">대화 더 불러오기</string>
+    <string name="noir_sync_back">뒤로</string>
+    <string name="noir_sync_options">옵션</string>
+    <string name="noir_sync_options_info">한 버전을 유지하면 다른 버전은 영구적으로 대체됩니다. 연결을 해제해도 두 사본은 바뀌지 않습니다.</string>
+    <string name="noir_sync_options_info_server">이 채팅은 더 이상 이 기기에 없습니다. 다시 추가하려면 연결을 해제하세요. 서버 사본은 바뀌지 않습니다.</string>
+    <string name="noir_sync_keep_phone">NOIR를 휴대전화 버전으로 대체</string>
+    <string name="noir_sync_keep_noir">휴대전화를 NOIR 버전으로 대체</string>
+    <string name="noir_sync_unlink">연결 해제</string>
+    <string name="noir_sync_error">NOIR 동기화를 완료하지 못했습니다.</string>
+    <string name="noir_tensor_model_import_desc">GGUF 파일 또는 Pixel의 Google Tensor 칩용 .litertlm 채팅 모델을 선택하세요.</string>
+    <string name="noir_model_import_error">모델을 가져오지 못했습니다</string>
+    <string name="noir_tensor_model_import_error">유효한 GGUF 또는 Pixel TPU와 호환되는 .litertlm 파일을 선택하세요. 비전 프로젝터에는 GGUF가 필요합니다.</string>
+    <string name="noir_theme_controls">이 NOIR 테마는 색상과 밝은 모드 또는 어두운 모드를 설정합니다.</string>
+    <string name="noir_upstream_links">원본 Agora 프로젝트</string>
+    <string name="noir_upstream_updates">원본 Agora 릴리스</string>
+    <plurals name="noir_sync_updated">
+        <item quantity="other">%d개 항목이 동기화되었습니다.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_sync_description">サインインして、会話とアカウントデータを NOIR サーバーと同期します。</string>
+    <string name="noir_sync_limit">応答の完了後に、添付ファイルと履歴を含むチャットを同期します。両側の変更は統合されます。同じチャットが両側で続けられた場合は、残すバージョンを選択します。</string>
+    <string name="noir_sync_certificate_pick">サーバー証明書を選択</string>
+    <string name="noir_sync_certificate_selected">サーバー証明書を選択済み</string>
+    <string name="noir_sync_certificate_info">NOIR サーバーから直接コピーした公開証明書を使用してください。</string>
+    <string name="noir_sync_certificate_error">有効な公開サーバー証明書ファイルを選択してください。</string>
+    <string name="noir_sync_address">NOIR サーバーの HTTPS URL</string>
+    <string name="noir_sync_username">ユーザー名</string>
+    <string name="noir_sync_password">パスワード</string>
+    <string name="noir_sync_sign_in">サインイン</string>
+    <string name="noir_sync_sign_out">サインアウト</string>
+    <string name="noir_sync_device">このデバイス上</string>
+    <string name="noir_sync_server">NOIR サーバー上</string>
+    <string name="noir_sync_publish">NOIR に送信</string>
+    <string name="noir_sync_pull">デバイスに追加</string>
+    <string name="noir_sync_now">同期</string>
+    <string name="noir_sync_current">両方のコピーは最新です。</string>
+    <string name="noir_sync_all">すべてのチャットとアカウントデータを同期</string>
+    <string name="noir_sync_library">アカウントデータを同期</string>
+    <string name="noir_sync_refresh">更新</string>
+    <string name="noir_sync_more">会話をさらに読み込む</string>
+    <string name="noir_sync_back">戻る</string>
+    <string name="noir_sync_options">オプション</string>
+    <string name="noir_sync_options_info">一方のバージョンを残すと、もう一方は完全に置き換えられます。リンクを解除しても、どちらのコピーも変わりません。</string>
+    <string name="noir_sync_options_info_server">このチャットはこのデバイスにありません。もう一度追加するにはリンクを解除してください。サーバーのコピーは変わりません。</string>
+    <string name="noir_sync_keep_phone">NOIR をスマートフォン版で置き換える</string>
+    <string name="noir_sync_keep_noir">スマートフォンを NOIR 版で置き換える</string>
+    <string name="noir_sync_unlink">リンクを解除</string>
+    <string name="noir_sync_error">NOIR の同期を完了できませんでした。</string>
+    <string name="noir_tensor_model_import_desc">GGUF ファイル、または Pixel の Google Tensor チップ向けの .litertlm チャットモデルを選択してください。</string>
+    <string name="noir_model_import_error">モデルをインポートできませんでした</string>
+    <string name="noir_tensor_model_import_error">有効な GGUF、または Pixel TPU 対応の .litertlm ファイルを選択してください。ビジョンプロジェクターには GGUF が必要です。</string>
+    <string name="noir_theme_controls">この NOIR テーマは、配色とライトまたはダークモードを設定します。</string>
+    <string name="noir_upstream_links">オリジナルの Agora プロジェクト</string>
+    <string name="noir_upstream_updates">オリジナルの Agora リリース</string>
+    <plurals name="noir_sync_updated">
+        <item quantity="other">%d 件を同期しました。</item>
+    </plurals>
+</resources>

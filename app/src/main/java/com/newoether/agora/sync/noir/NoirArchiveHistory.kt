@@ -48,6 +48,9 @@ internal class NoirArchiveHistory(
         return repository.getConversation(id)?.dataChangedAt
     }
 
+    /** Changes with everything worth syncing. Unlike [marker], it ignores an unsent draft. */
+    suspend fun change(id: String): Long? = marker(id)?.let { repository.chatDao.sharedClock(id)?.sharedAt ?: it }
+
     fun temp(): File = File.createTempFile("noir-chat-", ".zip", context.cacheDir)
 
     suspend fun export(local: String, wire: String, target: File, expected: Long) {

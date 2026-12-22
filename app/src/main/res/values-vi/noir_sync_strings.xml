@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_sync_description">Đăng nhập để đồng bộ cuộc trò chuyện và dữ liệu tài khoản với máy chủ NOIR của bạn.</string>
+    <string name="noir_sync_limit">Đồng bộ cuộc trò chuyện cùng tệp đính kèm và lịch sử sau khi phản hồi hoàn tất. Thay đổi ở cả hai phía được hợp nhất. Nếu cùng một cuộc trò chuyện được tiếp tục ở cả hai phía, bạn chọn phiên bản cần giữ.</string>
+    <string name="noir_sync_certificate_pick">Chọn chứng chỉ máy chủ</string>
+    <string name="noir_sync_certificate_selected">Đã chọn chứng chỉ máy chủ</string>
+    <string name="noir_sync_certificate_info">Dùng chứng chỉ công khai được sao chép trực tiếp từ máy chủ NOIR của bạn.</string>
+    <string name="noir_sync_certificate_error">Hãy chọn một tệp chứng chỉ máy chủ công khai hợp lệ.</string>
+    <string name="noir_sync_address">URL HTTPS của máy chủ NOIR</string>
+    <string name="noir_sync_username">Tên người dùng</string>
+    <string name="noir_sync_password">Mật khẩu</string>
+    <string name="noir_sync_sign_in">Đăng nhập</string>
+    <string name="noir_sync_sign_out">Đăng xuất</string>
+    <string name="noir_sync_device">Trên thiết bị này</string>
+    <string name="noir_sync_server">Trên máy chủ NOIR của bạn</string>
+    <string name="noir_sync_publish">Gửi đến NOIR</string>
+    <string name="noir_sync_pull">Thêm vào thiết bị</string>
+    <string name="noir_sync_now">Đồng bộ</string>
+    <string name="noir_sync_current">Cả hai bản đều đã cập nhật.</string>
+    <string name="noir_sync_all">Đồng bộ mọi cuộc trò chuyện và dữ liệu tài khoản</string>
+    <string name="noir_sync_library">Đồng bộ dữ liệu tài khoản</string>
+    <string name="noir_sync_refresh">Làm mới</string>
+    <string name="noir_sync_more">Tải thêm cuộc trò chuyện</string>
+    <string name="noir_sync_back">Quay lại</string>
+    <string name="noir_sync_options">Tùy chọn</string>
+    <string name="noir_sync_options_info">Giữ một phiên bản sẽ thay thế vĩnh viễn phiên bản kia. Hủy liên kết không thay đổi bản nào.</string>
+    <string name="noir_sync_options_info_server">Cuộc trò chuyện này không còn trên thiết bị. Hủy liên kết để thêm lại. Bản trên máy chủ không thay đổi.</string>
+    <string name="noir_sync_keep_phone">Thay NOIR bằng phiên bản trên điện thoại</string>
+    <string name="noir_sync_keep_noir">Thay điện thoại bằng phiên bản NOIR</string>
+    <string name="noir_sync_unlink">Hủy liên kết</string>
+    <string name="noir_sync_error">Không thể hoàn tất đồng bộ NOIR.</string>
+    <string name="noir_tensor_model_import_desc">Chọn tệp GGUF hoặc mô hình trò chuyện .litertlm dành cho chip Google Tensor trên Pixel của bạn.</string>
+    <string name="noir_model_import_error">Không thể nhập mô hình</string>
+    <string name="noir_tensor_model_import_error">Chọn tệp GGUF hợp lệ hoặc tệp .litertlm tương thích với TPU của Pixel. Bộ chiếu hình ảnh cần GGUF.</string>
+    <string name="noir_theme_controls">Chủ đề NOIR này đặt màu sắc và chế độ sáng hoặc tối.</string>
+    <string name="noir_upstream_links">Dự án Agora gốc</string>
+    <string name="noir_upstream_updates">Bản phát hành Agora gốc</string>
+    <plurals name="noir_sync_updated">
+        <item quantity="other">Đã đồng bộ %d mục.</item>
+    </plurals>
+</resources>

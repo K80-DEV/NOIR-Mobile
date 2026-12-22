@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_sync_description">Войдите, чтобы синхронизировать чаты и данные аккаунта с вашим сервером NOIR.</string>
+    <string name="noir_sync_limit">Синхронизирует чаты с вложениями и историей после завершения ответов. Изменения с обеих сторон объединяются. Если один и тот же чат продолжен с обеих сторон, вы выбираете, какую версию оставить.</string>
+    <string name="noir_sync_certificate_pick">Выбрать сертификат сервера</string>
+    <string name="noir_sync_certificate_selected">Сертификат сервера выбран</string>
+    <string name="noir_sync_certificate_info">Используйте открытый сертификат, скопированный непосредственно с вашего сервера NOIR.</string>
+    <string name="noir_sync_certificate_error">Выберите действительный файл открытого сертификата сервера.</string>
+    <string name="noir_sync_address">HTTPS-адрес сервера NOIR</string>
+    <string name="noir_sync_username">Имя пользователя</string>
+    <string name="noir_sync_password">Пароль</string>
+    <string name="noir_sync_sign_in">Войти</string>
+    <string name="noir_sync_sign_out">Выйти</string>
+    <string name="noir_sync_device">На этом устройстве</string>
+    <string name="noir_sync_server">На вашем сервере NOIR</string>
+    <string name="noir_sync_publish">Отправить в NOIR</string>
+    <string name="noir_sync_pull">Добавить на устройство</string>
+    <string name="noir_sync_now">Синхронизировать</string>
+    <string name="noir_sync_current">Обе копии актуальны.</string>
+    <string name="noir_sync_all">Синхронизировать все чаты и данные аккаунта</string>
+    <string name="noir_sync_library">Синхронизировать данные аккаунта</string>
+    <string name="noir_sync_refresh">Обновить</string>
+    <string name="noir_sync_more">Загрузить ещё чаты</string>
+    <string name="noir_sync_back">Назад</string>
+    <string name="noir_sync_options">Параметры</string>
+    <string name="noir_sync_options_info">Если оставить одну версию, другая будет заменена навсегда. Отмена связи не меняет ни одну из копий.</string>
+    <string name="noir_sync_options_info_server">Этого чата больше нет на устройстве. Отмените связь, чтобы добавить его снова. Копия на сервере не изменится.</string>
+    <string name="noir_sync_keep_phone">Заменить NOIR версией с телефона</string>
+    <string name="noir_sync_keep_noir">Заменить телефон версией из NOIR</string>
+    <string name="noir_sync_unlink">Отменить связь</string>
+    <string name="noir_sync_error">Не удалось завершить синхронизацию с NOIR.</string>
+    <string name="noir_tensor_model_import_desc">Выберите файл GGUF или модель чата .litertlm, созданную для чипа Google Tensor вашего Pixel.</string>
+    <string name="noir_model_import_error">Не удалось импортировать модель</string>
+    <string name="noir_tensor_model_import_error">Выберите действительный файл GGUF или совместимый с TPU Pixel файл .litertlm. Для проекторов изображений нужен GGUF.</string>
+    <string name="noir_theme_controls">Эта тема NOIR задаёт цвета и светлый или тёмный режим.</string>
+    <string name="noir_upstream_links">Исходный проект Agora</string>
+    <string name="noir_upstream_updates">Выпуски исходного проекта Agora</string>
+    <plurals name="noir_sync_updated">
+        <item quantity="one">Синхронизировано: %d.</item>
+        <item quantity="few">Синхронизировано: %d.</item>
+        <item quantity="many">Синхронизировано: %d.</item>
+        <item quantity="other">Синхронизировано: %d.</item>
+    </plurals>
+</resources>

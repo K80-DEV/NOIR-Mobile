@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_sync_description">登录后即可与您的 NOIR 服务器同步对话和账户数据。</string>
+    <string name="noir_sync_limit">在回复完成后同步聊天及其附件和历史记录。两端的更改会自动合并。如果同一聊天在两端都有后续内容，由您选择保留哪个版本。</string>
+    <string name="noir_sync_certificate_pick">选择服务器证书</string>
+    <string name="noir_sync_certificate_selected">已选择服务器证书</string>
+    <string name="noir_sync_certificate_info">请使用直接从 NOIR 服务器复制的公开证书。</string>
+    <string name="noir_sync_certificate_error">请选择有效的公开服务器证书文件。</string>
+    <string name="noir_sync_address">NOIR 服务器 HTTPS 网址</string>
+    <string name="noir_sync_username">用户名</string>
+    <string name="noir_sync_password">密码</string>
+    <string name="noir_sync_sign_in">登录</string>
+    <string name="noir_sync_sign_out">退出登录</string>
+    <string name="noir_sync_device">在此设备上</string>
+    <string name="noir_sync_server">在您的 NOIR 服务器上</string>
+    <string name="noir_sync_publish">发送到 NOIR</string>
+    <string name="noir_sync_pull">添加到设备</string>
+    <string name="noir_sync_now">同步</string>
+    <string name="noir_sync_current">两份副本均为最新。</string>
+    <string name="noir_sync_all">同步所有聊天和账户数据</string>
+    <string name="noir_sync_library">同步账户数据</string>
+    <string name="noir_sync_refresh">刷新</string>
+    <string name="noir_sync_more">加载更多对话</string>
+    <string name="noir_sync_back">返回</string>
+    <string name="noir_sync_options">选项</string>
+    <string name="noir_sync_options_info">保留一个版本会永久替换另一个版本。取消关联不会更改任何副本。</string>
+    <string name="noir_sync_options_info_server">此聊天已不在此设备上。取消关联后可重新添加。服务器副本不会更改。</string>
+    <string name="noir_sync_keep_phone">用手机版本替换 NOIR</string>
+    <string name="noir_sync_keep_noir">用 NOIR 版本替换手机</string>
+    <string name="noir_sync_unlink">取消关联</string>
+    <string name="noir_sync_error">NOIR 同步未能完成。</string>
+    <string name="noir_tensor_model_import_desc">请选择 GGUF 文件，或适用于您 Pixel 的 Google Tensor 芯片的 .litertlm 聊天模型。</string>
+    <string name="noir_model_import_error">无法导入模型</string>
+    <string name="noir_tensor_model_import_error">请选择有效的 GGUF 文件，或与 Pixel TPU 兼容的 .litertlm 文件。视觉投影器需要 GGUF。</string>
+    <string name="noir_theme_controls">此 NOIR 主题会设置颜色以及浅色或深色模式。</string>
+    <string name="noir_upstream_links">Agora 原项目</string>
+    <string name="noir_upstream_updates">Agora 原项目版本</string>
+    <plurals name="noir_sync_updated">
+        <item quantity="other">已同步 %d 项。</item>
+    </plurals>
+</resources>

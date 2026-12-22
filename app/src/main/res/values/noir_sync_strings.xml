@@ -4,7 +4,7 @@
     <color name="noir_launcher_background">#FF05070D</color>
     <string name="noir_sync_title">NOIR Sync</string>
     <string name="noir_sync_description">Sign in to sync conversations and account data with your NOIR server.</string>
-    <string name="noir_sync_limit">Sync chats with attachments and history after responses finish. Concurrent edits may need review.</string>
+    <string name="noir_sync_limit">Sync chats with attachments and history after responses finish. Changes on both sides are merged. If both sides continued the same chat, you choose which version to keep.</string>
     <string name="noir_sync_certificate_pick">Choose server certificate</string>
     <string name="noir_sync_certificate_selected">Server certificate selected</string>
     <string name="noir_sync_certificate_info">Use the public certificate copied directly from your NOIR daemon.</string>
@@ -25,6 +25,12 @@
     <string name="noir_sync_refresh">Refresh</string>
     <string name="noir_sync_more">Load more conversations</string>
     <string name="noir_sync_back">Back</string>
+    <string name="noir_sync_options">Options</string>
+    <string name="noir_sync_options_info">Keeping one version permanently replaces the other one. Unlinking changes neither copy.</string>
+    <string name="noir_sync_options_info_server">This chat is no longer on this device. Unlink it to add it again. The server copy is not changed.</string>
+    <string name="noir_sync_keep_phone">Replace NOIR with phone version</string>
+    <string name="noir_sync_keep_noir">Replace phone with NOIR version</string>
+    <string name="noir_sync_unlink">Unlink</string>
     <string name="noir_sync_error">NOIR sync could not finish.</string>
     <string name="noir_tensor_model_import_desc">Choose a GGUF file or a .litertlm chat model built for your Pixel’s Google Tensor chip.</string>
     <string name="noir_model_import_error">Could not import model</string>
