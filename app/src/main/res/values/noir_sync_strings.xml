@@ -5,6 +5,10 @@
     <string name="noir_sync_title">NOIR Sync</string>
     <string name="noir_sync_description">Sign in to your NOIR server to sync conversations you choose.</string>
     <string name="noir_sync_limit">Sync completed plain-text turns. Changes to past messages can pause sync.</string>
+    <string name="noir_sync_certificate_pick">Choose server certificate</string>
+    <string name="noir_sync_certificate_selected">Server certificate selected</string>
+    <string name="noir_sync_certificate_info">Use the public certificate copied directly from your NOIR daemon.</string>
+    <string name="noir_sync_certificate_error">Choose a valid public server certificate file.</string>
     <string name="noir_sync_address">NOIR server HTTPS URL</string>
     <string name="noir_sync_username">Username</string>
     <string name="noir_sync_password">Password</string>

@@ -5,6 +5,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import okhttp3.CertificatePinner
+import okhttp3.ConnectionSpec
 import okhttp3.Cookie
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -13,6 +15,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.security.KeyStore
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 import java.util.concurrent.TimeUnit
 
 @Serializable
@@ -41,7 +49,10 @@ private data class NoirError(val error: String)
 
 internal class NoirHttpException(val status: Int, message: String) : IOException(message)
 
-internal class NoirSyncApi private constructor(private val base: HttpUrl) {
+internal class NoirSyncApi private constructor(
+    private val base: HttpUrl,
+    private val client: OkHttpClient,
+) {
     val address: String get() = base.toString()
     private var session: Cookie? = null
 
@@ -68,7 +79,7 @@ internal class NoirSyncApi private constructor(private val base: HttpUrl) {
                     val error = runCatching { json.decodeFromString<NoirError>(text).error }.getOrNull()
                     val message = when {
                         response.isRedirect -> "Use the final HTTPS URL for your NOIR server."
-                        response.code == 404 && path.endsWith("/conversations") -> "This NOIR server does not have mobile sync enabled."
+                        response.code == 404 && path.endsWith("/transport") -> "This NOIR server does not have mobile sync enabled."
                         response.code == 401 -> "NOIR rejected the sign-in or the session expired."
                         else -> error ?: "NOIR returned HTTP ${response.code}."
                     }
@@ -83,6 +94,7 @@ internal class NoirSyncApi private constructor(private val base: HttpUrl) {
         }
 
     suspend fun signIn(username: String, password: String): NoirPage {
+        call("$syncPath/transport")
         call("api/login", body = json.encodeToString(NoirCredentials(username, password)))
         return list()
     }
@@ -114,21 +126,42 @@ internal class NoirSyncApi private constructor(private val base: HttpUrl) {
         private const val responseLimit = 7L * 1024 * 1024
         private val jsonType = "application/json; charset=utf-8".toMediaType()
         private val json = Json { ignoreUnknownKeys = true }
-        private val client = OkHttpClient.Builder()
+        private val defaults = OkHttpClient.Builder()
+            .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS))
             .followRedirects(false)
             .followSslRedirects(false)
             .retryOnConnectionFailure(false)
             .callTimeout(30, TimeUnit.SECONDS)
             .build()
 
-        fun connect(address: String): NoirSyncApi {
+        fun connect(address: String, serverCertificate: ByteArray): NoirSyncApi {
             val url = address.trim().toHttpUrlOrNull()
             require(url != null && url.isHttps && url.username.isEmpty() && url.password.isEmpty() &&
                 url.query == null && url.fragment == null) { "Enter a NOIR HTTPS URL, including its path prefix if used." }
             val normalized = url.newBuilder().apply {
                 if (!url.encodedPath.endsWith('/')) addPathSegment("")
             }.build()
-            return NoirSyncApi(normalized)
+            val certificate = CertificateFactory.getInstance("X.509")
+                .generateCertificate(serverCertificate.inputStream()) as X509Certificate
+            require(certificate.basicConstraints < 0) { "Choose the NOIR server certificate, rather than its CA certificate." }
+            certificate.checkValidity()
+
+            val roots = KeyStore.getInstance(KeyStore.getDefaultType()).apply {
+                load(null, null)
+                setCertificateEntry("noir-daemon", certificate)
+            }
+            val factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply {
+                init(roots)
+            }
+            val trust = factory.trustManagers.filterIsInstance<X509TrustManager>().single()
+            val tls = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), null) }
+            val pin = CertificatePinner.Builder()
+                .add(normalized.host, CertificatePinner.pin(certificate))
+                .build()
+            val client = defaults.newBuilder().sslSocketFactory(tls.socketFactory, trust)
+                .certificatePinner(pin)
+                .build()
+            return NoirSyncApi(normalized, client)
         }
     }
 }
