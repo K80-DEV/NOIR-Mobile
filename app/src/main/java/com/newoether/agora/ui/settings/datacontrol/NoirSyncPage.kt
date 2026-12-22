@@ -1,6 +1,8 @@
 package com.newoether.agora.ui.settings.datacontrol
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,7 +54,12 @@ import com.newoether.agora.ui.settings.GuardedAnimatedContent
 import com.newoether.agora.ui.settings.SettingsSecondaryPane
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okio.buffer
+import okio.source
+import java.io.IOException
 
 @Composable
 fun SettingsDataControlPage(viewModel: ChatViewModel, onBack: () -> Unit) {
@@ -80,9 +88,11 @@ fun SettingsDataControlPage(viewModel: ChatViewModel, onBack: () -> Unit) {
 internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val local by viewModel.conversations.collectAsState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var address by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var certificate by remember { mutableStateOf<ByteArray?>(null) }
     var api by remember { mutableStateOf<NoirSyncApi?>(null) }
     var page by remember { mutableStateOf<NoirPage?>(null) }
     var remote by remember { mutableStateOf(emptyList<NoirConversation>()) }
@@ -110,6 +120,18 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
         }
     }
 
+    val certificateError = stringResource(R.string.noir_sync_certificate_error)
+    val certificatePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) work {
+            certificate = withContext(Dispatchers.IO) {
+                context.contentResolver.openInputStream(uri)?.source()?.buffer()?.use { source ->
+                    check(!source.request(16_385)) { certificateError }
+                    source.readByteArray().takeIf { it.isNotEmpty() }
+                } ?: throw IOException(certificateError)
+            }
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
@@ -133,6 +155,11 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 Text(stringResource(R.string.noir_sync_description))
                 OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(),
                     enabled = !busy, singleLine = true, label = { Text(stringResource(R.string.noir_sync_address)) })
+                TextButton(enabled = !busy, onClick = { certificatePicker.launch(arrayOf("*/*")) }) {
+                    Text(stringResource(if (certificate == null) R.string.noir_sync_certificate_pick
+                    else R.string.noir_sync_certificate_selected))
+                }
+                Text(stringResource(R.string.noir_sync_certificate_info), style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(username, { username = it }, Modifier.fillMaxWidth(),
                     enabled = !busy, singleLine = true, label = { Text(stringResource(R.string.noir_sync_username)) })
                 OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(),
@@ -140,9 +167,12 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     label = { Text(stringResource(R.string.noir_sync_password)) })
                 Button(
-                    enabled = !busy && address.isNotBlank() && username.isNotBlank() && password.isNotEmpty(),
+                    enabled = !busy && certificate != null && address.isNotBlank() && username.isNotBlank() && password.isNotEmpty(),
                     onClick = { work {
-                        val candidate = NoirSyncApi.connect(address)
+                        val selectedCertificate = checkNotNull(certificate)
+                        val candidate = withContext(Dispatchers.IO) {
+                            NoirSyncApi.connect(address, selectedCertificate)
+                        }
                         val login = candidate.signIn(username.trim(), password)
                         password = ""
                         links = viewModel.noirSync.links(candidate, login.account)
