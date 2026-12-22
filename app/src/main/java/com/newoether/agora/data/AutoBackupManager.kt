@@ -128,7 +128,7 @@ class AutoBackupManager(
             skillManager,
         )
         val sdf = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
-        val filename = "Agora_backup_${sdf.format(Date())}.agora"
+        val filename = "$NOIR_BACKUP_PREFIX${sdf.format(Date())}.agora"
 
         var result: DataExporter.ExportResult? = null
         suspend fun writeWith(baselineFile: File?): Boolean = target.write(filename) { uri ->
@@ -192,7 +192,7 @@ class AutoBackupManager(
     private fun defaultBackupDir(): File {
         return File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-            "Agora/Backup"
+            "NOIR/Backup"
         )
     }
 

@@ -21,30 +21,30 @@ import kotlinx.coroutines.withContext
  * so the caller can tell the user exactly where the file landed.
  */
 
-/** Save the image into the device gallery (Pictures/Agora). Returns the saved path on success. */
+/** Save the image into the device gallery (Pictures/NOIR). Returns the saved path on success. */
 suspend fun saveImageToGallery(context: Context, url: String): String? = saveMediaToStore(
     context = context,
     url = url,
     collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-    relativePath = "Pictures/Agora",
+    relativePath = "Pictures/NOIR",
     resolveType = { _, source -> imageSourceType(source) },
 )
 
-/** Save a video into the device gallery (Movies/Agora). Returns the saved path on success. */
+/** Save a video into the device gallery (Movies/NOIR). Returns the saved path on success. */
 suspend fun saveVideoToGallery(context: Context, url: String): String? = saveMediaToStore(
     context = context,
     url = url,
     collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-    relativePath = "Movies/Agora",
+    relativePath = "Movies/NOIR",
     resolveType = { ctx, _ -> videoMimeAndExtension(ctx, url) },
 )
 
-/** Save an audio clip into the device Music folder (Music/Agora). Returns the saved path on success. */
+/** Save an audio clip into the device Music folder (Music/NOIR). Returns the saved path on success. */
 suspend fun saveAudioToMusic(context: Context, url: String): String? = saveMediaToStore(
     context = context,
     url = url,
     collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-    relativePath = "Music/Agora",
+    relativePath = "Music/NOIR",
     resolveType = { ctx, _ -> audioMimeAndExtension(ctx, url) },
 )
 

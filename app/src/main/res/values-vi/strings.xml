@@ -124,7 +124,7 @@
     <string name="data_export_title">Xuất dữ liệu</string>
     <string name="data_export_subtitle">Lưu cuộc trò chuyện, ký ức, gợi ý hệ thống và cài đặt vào một tệp.</string>
     <string name="data_import_title">Nhập dữ liệu</string>
-    <string name="data_import_subtitle">Khôi phục từ tệp xuất .agora trước đó.</string>
+    <string name="data_import_subtitle">Khôi phục từ tệp xuất .agora/.cairn trước đó.</string>
     <string name="export_category_conversations">Cuộc trò chuyện &amp; tin nhắn</string>
     <string name="export_category_memories">Ký ức</string>
     <string name="export_category_system_prompts">Gợi ý hệ thống</string>
@@ -139,7 +139,7 @@
     <string name="auto_backup_missing_resources">Đã sao lưu xong, nhưng không thể sử dụng %1$d tài nguyên.</string>
     <string name="export_failed">Xuất thất bại: %1$s</string>
     <string name="import_preview_title">Nhập dữ liệu</string>
-    <string name="import_from">Xuất ngày %1$s\nTừ Agora v%2$s</string>
+    <string name="import_from">Xuất ngày %1$s\nTừ phiên bản %2$s</string>
     <string name="import_unsupported_backup_version">Định dạng sao lưu v%1$d không được hỗ trợ. Ứng dụng này hỗ trợ đến v%2$d.</string>
     <string name="import_strategy_merge">Gộp</string>
     <string name="import_strategy_replace">Thay thế</string>
@@ -153,7 +153,7 @@
     <string name="loading_label">Đang tải…</string>
     <string name="import_success">Nhập hoàn tất: %1$s</string>
     <string name="import_failed">Nhập thất bại: %1$s</string>
-    <string name="import_invalid_file">Tệp .agora không hợp lệ. Vui lòng chọn bản xuất hợp lệ.</string>
+    <string name="import_invalid_file">Tệp .agora/.cairn không hợp lệ. Vui lòng chọn bản xuất hợp lệ.</string>
     <string name="import_no_data">Tệp xuất này không chứa dữ liệu có thể nhập.</string>
 
     <!-- Claude Chat Import -->

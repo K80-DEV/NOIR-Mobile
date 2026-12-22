@@ -124,7 +124,7 @@
     <string name="data_export_title">Exportar dados</string>
     <string name="data_export_subtitle">Salve conversas, memórias, prompts e configurações em um arquivo.</string>
     <string name="data_import_title">Importar dados</string>
-    <string name="data_import_subtitle">Restaurar de um arquivo de exportação .agora anterior.</string>
+    <string name="data_import_subtitle">Restaurar de um arquivo de exportação .agora/.cairn anterior.</string>
     <string name="export_category_conversations">Conversas e mensagens</string>
     <string name="export_category_memories">Memórias</string>
     <string name="export_category_system_prompts">Prompts do sistema</string>
@@ -140,7 +140,7 @@
 
     <string name="export_failed">Falha na exportação: %1$s</string>
     <string name="import_preview_title">Importar dados</string>
-    <string name="import_from">Exportado em %1$s\nDo Agora v%2$s</string>
+    <string name="import_from">Exportado em %1$s\nDo versão %2$s</string>
     <string name="import_unsupported_backup_version">O formato de backup v%1$d não é compatível. Este aplicativo oferece suporte até v%2$d.</string>
     <string name="import_strategy_merge">Mesclar</string>
     <string name="import_strategy_replace">Substituir</string>
@@ -154,7 +154,7 @@
     <string name="loading_label">Carregando…</string>
     <string name="import_success">Importação concluída: %1$s</string>
     <string name="import_failed">Falha na importação: %1$s</string>
-    <string name="import_invalid_file">Arquivo .agora inválido. Selecione uma exportação válida.</string>
+    <string name="import_invalid_file">Arquivo .agora/.cairn inválido. Selecione uma exportação válida.</string>
     <string name="import_no_data">Este arquivo de exportação não contém dados importáveis.</string>
 
     <!-- Claude Chat Import -->

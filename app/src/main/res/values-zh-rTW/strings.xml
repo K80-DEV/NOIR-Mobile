@@ -124,7 +124,7 @@
     <string name="data_export_title">匯出資料</string>
     <string name="data_export_subtitle">將對話、記憶、提示詞和設定儲存到檔案。</string>
     <string name="data_import_title">匯入資料</string>
-    <string name="data_import_subtitle">從之前的 .agora 匯出檔案還原。</string>
+    <string name="data_import_subtitle">從之前的 .agora/.cairn 匯出檔案還原。</string>
     <string name="export_category_conversations">對話與訊息</string>
     <string name="export_category_memories">記憶</string>
     <string name="export_category_system_prompts">系統提示詞</string>
@@ -139,14 +139,14 @@
     <string name="auto_backup_missing_resources">備份已完成，但有 %1$d 個資源無法使用。</string>
     <string name="export_failed">匯出失敗: %1$s</string>
     <string name="import_preview_title">匯入資料</string>
-    <string name="import_from">匯出時間 %1$s\n來自 Agora v%2$s</string>
+    <string name="import_from">匯出時間 %1$s\n來自 版本 %2$s</string>
     <string name="import_unsupported_backup_version">不支援備份格式 v%1$d；目前應用程式最高支援 v%2$d。</string>
     <string name="import_button">匯入</string>
     <string name="importing_label">匯入中…</string>
     <string name="loading_label">載入中…</string>
     <string name="import_success">匯入完成: %1$s</string>
     <string name="import_failed">匯入失敗: %1$s</string>
-    <string name="import_invalid_file">無效的 .agora 檔案。請選擇有效的匯出檔案。</string>
+    <string name="import_invalid_file">無效的 .agora/.cairn 檔案。請選擇有效的匯出檔案。</string>
     <string name="import_no_data">此匯出檔案不包含可匯入資料。</string>
     <string name="import_strategy_merge">合併</string>
     <string name="import_strategy_replace">取代</string>
