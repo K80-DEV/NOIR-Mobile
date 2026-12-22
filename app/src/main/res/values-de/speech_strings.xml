@@ -105,10 +105,10 @@
     <string name="tts_test_playing">Beispiel wird abgespielt</string>
     <string name="tts_test_tap_to_stop">Tippen zum Stoppen</string>
     <string name="tts_test_no_config">Füge zuerst eine Sprachausgabe hinzu</string>
-    <string name="tts_test_sample">Hallo von Agora. Deine Sprachausgabe ist bereit, Antworten flüssig vorzulesen.</string>
+    <string name="tts_test_sample">Hallo von NOIR. Deine Sprachausgabe ist bereit, Antworten flüssig vorzulesen.</string>
     <string name="voice_chat_screen_share_channel">Bildschirmfreigabe im Sprachchat</string>
     <string name="voice_chat_screen_share_notification_title">Bildschirm wird im Sprachchat geteilt</string>
-    <string name="voice_chat_screen_share_notification_body">Agora erfasst das aktuelle Bild, sobald du ausgesprochen hast</string>
+    <string name="voice_chat_screen_share_notification_body">NOIR erfasst das aktuelle Bild, sobald du ausgesprochen hast</string>
     <string name="voice_chat_start">Sprachchat starten</string>
     <string name="voice_chat_muted">Mikrofon stummgeschaltet</string>
     <string name="voice_chat_ai_speaking">Assistent spricht</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora respondeu</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">NOIR respondeu</string>
 
     <!-- General -->
     <string name="back">Voltar</string>
@@ -14,9 +14,9 @@
     <string name="video_playback_failed">Não é possível reproduzir este vídeo. O arquivo pode estar ausente ou danificado.</string>
     <string name="audio_playback_failed">Não é possível reproduzir este áudio. O arquivo pode estar ausente ou danificado.</string>
     <string name="total_tokens">Total: %1$d tokens</string>
-    <string name="welcome_to_agora">Bem-vindo ao Agora.</string>
+    <string name="welcome_to_agora">Bem-vindo ao NOIR.</string>
     <string name="database_incompatible">Banco de dados incompatível</string>
-    <string name="database_incompatible_desc">O banco de dados é incompatível com esta versão do Agora. Limpe o banco de dados e reinicie o app.</string>
+    <string name="database_incompatible_desc">O banco de dados é incompatível com esta versão do NOIR. Limpe o banco de dados e reinicie o app.</string>
     <string name="quit">Sair</string>
     <string name="clear_database">Limpar banco de dados</string>
     <string name="generate_title">Gerar título</string>
@@ -233,7 +233,7 @@
     <string name="show_documentation_links_desc">Exibir o botão de documentação nas páginas de configurações</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Bem-vindo ao Agora</string>
+    <string name="onboarding_welcome_title">Bem-vindo ao NOIR</string>
     <string name="onboarding_welcome_desc">Um app BYOK que devolve a soberania sobre seus dados.</string>
     <string name="onboarding_byok_title">Use sua própria chave</string>
     <string name="onboarding_byok_desc">Configure suas chaves de API ou importe um modelo GGUF para desbloquear a inferência no dispositivo.</string>
@@ -318,7 +318,7 @@
     <string name="shell_confirm_setting_desc">Perguntar antes de o assistente executar comandos ou gravar arquivos, incluindo no sandbox Linux local</string>
     <string name="shell_confirm_detail_truncated">Prévia truncada; o conteúdo completo será gravado.</string>
     <string name="shell_confirm_notification_channel">Aprovação de comandos</string>
-    <string name="shell_confirm_notification_desc">Pede para permitir ou negar um comando remoto enquanto o Agora está em segundo plano</string>
+    <string name="shell_confirm_notification_desc">Pede para permitir ou negar um comando remoto enquanto o NOIR está em segundo plano</string>
     <string name="ask_user_title">O assistente está perguntando</string>
     <string name="ask_user_send">Enviar</string>
     <string name="ask_user_next">Próxima</string>
@@ -328,11 +328,11 @@
     <string name="interaction_expand">Expandir</string>
     <string name="ask_user_custom_answer">Responda com suas palavras</string>
     <string name="ask_user_skip">Ignorar</string>
-    <string name="ask_user_notification_channel">Pergunta do Agora</string>
+    <string name="ask_user_notification_channel">Pergunta do NOIR</string>
     <string name="ask_user_notification_desc">Pede que você responda a uma pergunta do assistente quando o chat não está aberto</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">O Agora fechou inesperadamente</string>
+    <string name="crash_title">O NOIR fechou inesperadamente</string>
     <string name="crash_message">Enviar um relatório para ajudar a corrigir a falha?</string>
     <string name="crash_submit">Enviar relatório</string>
     <string name="crash_dismiss">Não enviar</string>
@@ -430,7 +430,7 @@
     <string name="context_part_free">Livre</string>
     <string name="context_part_reserved">Reservado</string>
     <string name="context_part_used">Usado</string>
-    <string name="ask_agora_action">Perguntar ao Agora</string>
+    <string name="ask_agora_action">Perguntar ao NOIR</string>
     <string name="context_compact_streaming">Compactando contexto…</string>
     <string name="context_compact_error">Erro de compactação</string>
     <string name="context_compact_stopped">Compactação interrompida</string>
@@ -488,7 +488,7 @@
     <string name="developer_options_disable_confirm">Desativar</string>
     <string name="developer_options_clear_diagnostics">Limpar a sessão de diagnóstico?</string>
     <string name="developer_options_clear_diagnostics_action">Limpar a sessão de diagnóstico</string>
-    <string name="developer_options_export_share_title">Compartilhar pacote de diagnóstico do Agora</string>
+    <string name="developer_options_export_share_title">Compartilhar pacote de diagnóstico do NOIR</string>
     <string name="developer_options_export_failed">Não foi possível criar o pacote de diagnóstico.</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">Usar o endpoint /responses do provedor em vez de Chat Completions.</string>
@@ -734,7 +734,7 @@
     <string name="auto_backup_channel_description">Status do backup automático</string>
     <string name="auto_backup_failed_title">Falha no backup automático</string>
     <string name="foreground_generation_channel_name">Geração</string>
-    <string name="foreground_generation_channel_description">Notificação em andamento enquanto o Agora gera</string>
+    <string name="foreground_generation_channel_description">Notificação em andamento enquanto o NOIR gera</string>
     <string name="response_ready_channel_name">Resposta pronta</string>
     <string name="response_ready_channel_description">Exibida quando a resposta termina de ser gerada</string>
     <string name="automation_channel_name">Automação</string>

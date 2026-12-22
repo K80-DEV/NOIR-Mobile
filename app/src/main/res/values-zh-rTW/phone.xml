@@ -22,7 +22,7 @@
     <string name="phone_background">背景螢幕</string>
     <string name="phone_background_description">僅限 Shizuku。應用程式在隱藏的虛擬螢幕上執行，懸浮小窗顯示 AI 的操作，點開可全螢幕檢視。</string>
     <string name="phone_app_access">應用程式存取控制</string>
-    <string name="phone_app_access_description">限制對話可觀察及操作的應用程式。Agora 一律允許存取。</string>
+    <string name="phone_app_access_description">限制對話可觀察及操作的應用程式。NOIR 一律允許存取。</string>
     <string name="phone_access_off">關閉</string>
     <string name="phone_blocklist">封鎖清單</string>
     <string name="phone_allowlist">允許清單</string>

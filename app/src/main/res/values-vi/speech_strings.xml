@@ -105,10 +105,10 @@
     <string name="tts_test_playing">Đang phát mẫu</string>
     <string name="tts_test_tap_to_stop">Chạm để dừng phát</string>
     <string name="tts_test_no_config">Hãy thêm trình tổng hợp trước</string>
-    <string name="tts_test_sample">Xin chào từ Agora. Giọng đọc của bạn đã sẵn sàng đọc to các phản hồi.</string>
+    <string name="tts_test_sample">Xin chào từ NOIR. Giọng đọc của bạn đã sẵn sàng đọc to các phản hồi.</string>
     <string name="voice_chat_screen_share_channel">Chia sẻ màn hình trong trò chuyện thoại</string>
     <string name="voice_chat_screen_share_notification_title">Đang chia sẻ màn hình trong trò chuyện thoại</string>
-    <string name="voice_chat_screen_share_notification_body">Agora sẽ chụp khung hình hiện tại khi bạn nói xong</string>
+    <string name="voice_chat_screen_share_notification_body">NOIR sẽ chụp khung hình hiện tại khi bạn nói xong</string>
     <string name="voice_chat_start">Bắt đầu trò chuyện thoại</string>
     <string name="voice_chat_muted">Đã tắt tiếng micro</string>
     <string name="voice_chat_ai_speaking">Trợ lý đang nói</string>

@@ -88,7 +88,7 @@
     <string name="prompts_template_blank">빈 항목</string>
     <string name="prompts_template_blank_desc">비어 있는 편집 가능한 시스템 프롬프트로 시작합니다.</string>
     <string name="prompts_template_default">기본</string>
-    <string name="prompts_template_default_desc">Agora 기본 응답 규칙, 도구 안내, 스킬 카탈로그 및 활성 메모리를 사용합니다.</string>
+    <string name="prompts_template_default_desc">NOIR 기본 응답 규칙, 도구 안내, 스킬 카탈로그 및 활성 메모리를 사용합니다.</string>
     <string name="prompts_duplicate">복제</string>
     <string name="prompts_duplicate_title">%1$s 사본</string>
     <string name="prompts_empty_preview">빈 프롬프트</string>
@@ -555,7 +555,7 @@
     <string name="install_guide_purpose">소개</string>
     <string name="install_guide_project_address">프로젝트 주소</string>
     <string name="install_guide_install">설치</string>
-    <string name="install_guide_connect">Agora에서 연결</string>
+    <string name="install_guide_connect">NOIR에서 연결</string>
     <string name="install_guide_platform">대상 시스템</string>
     <string name="install_guide_copy_command">명령 복사</string>
     <string name="install_guide_run_on_target">명령을 복사하여 대상 컴퓨터 또는 대상 기기의 Termux에서 실행하세요.</string>
@@ -565,7 +565,7 @@
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
     <string name="conch_guide_title">Conch란?</string>
-    <string name="conch_guide_description">Conch를 통해 Agora가 기기에서 Shell 명령을 실행하고 파일을 다룰 수 있습니다.</string>
+    <string name="conch_guide_description">Conch를 통해 NOIR가 기기에서 Shell 명령을 실행하고 파일을 다룰 수 있습니다.</string>
     <string name="conch_guide_windows_terminal">대상 Windows 컴퓨터에서 일반 PowerShell 창을 여세요.</string>
     <string name="conch_guide_linux_terminal">일반 Linux 사용자로 터미널을 여세요. 기본 사용자 모드에는 sudo가 필요하지 않습니다.</string>
     <string name="conch_guide_termux_terminal">대상 Android 기기에서 Termux를 여세요. root 권한 없이 Termux 사용자로 설치합니다.</string>
@@ -577,7 +577,7 @@
     <string name="conch_guide_address_mapping">설치 프로그램에 표시된 접근 가능한 서비스 주소를 서버 URL에 입력하세요.</string>
     <string name="conch_guide_key_mapping">설치 프로그램의 API 키를 API 키 필드에 복사하세요. 키를 비공개로 보관하세요.</string>
     <string name="filo_guide_title">Filo란?</string>
-    <string name="filo_guide_description">Filo는 Agora를 컴퓨터에서 지원되는 네이티브 코딩 세션에 연결합니다.</string>
+    <string name="filo_guide_description">Filo는 NOIR를 컴퓨터에서 지원되는 네이티브 코딩 세션에 연결합니다.</string>
     <string name="filo_guide_windows_terminal">대상 Windows x64 컴퓨터에서 PowerShell을 관리자 권한으로 여세요.</string>
     <string name="filo_guide_selected_user">네이티브 클라이언트를 실행하는 Windows 계정을 선택하세요. Codex Desktop에 접근하려면 해당 계정에 설치하고 초기 설정을 마쳐야 합니다.</string>
     <string name="filo_guide_address_mapping">대상의 tailnet IPv4를 사용하는 접근 가능한 서비스 URL을 입력하세요. localhost는 대상 컴퓨터에서만 작동합니다.</string>

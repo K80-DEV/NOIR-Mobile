@@ -18,7 +18,7 @@
     <string name="openai_search">OpenAI 搜索</string>
     <string name="thinking">思考</string>
     <string name="web_search">网页搜索</string>
-    <string name="ask_agora">向 Agora 提问...</string>
+    <string name="ask_agora">向 NOIR 提问...</string>
     <string name="send">发送</string>
 
     <!-- Tool Display -->
@@ -82,7 +82,7 @@
     <string name="thought_for_minutes_called_tools">思考了 %1$d 分 %2$d 秒，调用 %3$d 个工具</string>
     <string name="thought_for_hours_called_tools">思考了 %1$d 小时 %2$d 分 %3$d 秒，调用 %4$d 个工具</string>
     <string name="called_n_tools">调用 %1$d 个工具</string>
-    <string name="welcome_to_agora">欢迎使用 Agora。</string>
+    <string name="welcome_to_agora">欢迎使用 NOIR。</string>
     <string name="failed_to_generate">生成失败。</string>
     <string name="generation_stopped">生成已停止</string>
     <string name="import_invalid_gguf_title">无效的 GGUF 文件</string>

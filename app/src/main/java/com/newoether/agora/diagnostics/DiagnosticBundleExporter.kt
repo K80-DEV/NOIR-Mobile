@@ -90,7 +90,7 @@ object DiagnosticBundleExporter {
         snapshot: DiagnosticSnapshot,
         generatedAtMillis: Long,
     ): String = buildString {
-        appendLine("Agora Diagnostic Capture Summary")
+        appendLine("NOIR Diagnostic Capture Summary")
         appendLine("schemaVersion=1")
         appendLine("generatedAtMillis=$generatedAtMillis")
         appendLine("format=${DiagnosticExportFormat.SUMMARY_TEXT.name}")

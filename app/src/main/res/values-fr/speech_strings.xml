@@ -105,10 +105,10 @@
     <string name="tts_test_playing">Lecture de l\'extrait</string>
     <string name="tts_test_tap_to_stop">Appuyez pour arrêter la lecture</string>
     <string name="tts_test_no_config">Ajoutez d\'abord un synthétiseur</string>
-    <string name="tts_test_sample">Bonjour depuis Agora. Votre voix de synthèse est prête à lire les réponses à haute voix.</string>
+    <string name="tts_test_sample">Bonjour depuis NOIR. Votre voix de synthèse est prête à lire les réponses à haute voix.</string>
     <string name="voice_chat_screen_share_channel">Partage d\'écran du chat vocal</string>
     <string name="voice_chat_screen_share_notification_title">Partage d\'écran actif</string>
-    <string name="voice_chat_screen_share_notification_body">Agora capture l\'image actuelle lorsque vous avez fini de parler</string>
+    <string name="voice_chat_screen_share_notification_body">NOIR capture l\'image actuelle lorsque vous avez fini de parler</string>
     <string name="voice_chat_start">Démarrer le chat vocal</string>
     <string name="voice_chat_muted">Microphone coupé</string>
     <string name="voice_chat_ai_speaking">L\'assistant parle</string>

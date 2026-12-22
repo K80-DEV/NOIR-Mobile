@@ -18,7 +18,7 @@
     <string name="openai_search">Tìm kiếm OpenAI</string>
     <string name="thinking">Đang suy nghĩ</string>
     <string name="web_search">Tìm kiếm Web</string>
-    <string name="ask_agora">Hỏi Agora bất cứ điều gì...</string>
+    <string name="ask_agora">Hỏi NOIR bất cứ điều gì...</string>
     <string name="send">Gửi</string>
 
     <!-- Tool Display -->

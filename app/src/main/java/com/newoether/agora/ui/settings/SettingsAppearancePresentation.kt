@@ -20,6 +20,16 @@ internal fun presetDisplayName(preset: ColorSchemePreset): String = when (preset
     ColorSchemePreset.LAVENDER -> stringResource(R.string.color_scheme_lavender)
     ColorSchemePreset.SLATE -> stringResource(R.string.color_scheme_slate)
     ColorSchemePreset.OCEAN -> stringResource(R.string.color_scheme_ocean)
+    ColorSchemePreset.NOIR_NEON -> stringResource(R.string.noir_theme_neon)
+    ColorSchemePreset.NOIR_DEN -> stringResource(R.string.noir_theme_den)
+    ColorSchemePreset.NOIR_EMBER -> stringResource(R.string.noir_theme_ember)
+    ColorSchemePreset.NOIR_GOBLIN -> stringResource(R.string.noir_theme_goblin)
+    ColorSchemePreset.NOIR_OLED -> stringResource(R.string.noir_theme_oled)
+    ColorSchemePreset.NOIR_MIKU -> stringResource(R.string.noir_theme_miku)
+    ColorSchemePreset.NOIR_CYBERPUNK -> stringResource(R.string.noir_theme_cyberpunk)
+    ColorSchemePreset.NOIR_DENDRA -> stringResource(R.string.noir_theme_dendra)
+    ColorSchemePreset.NOIR_PAPER -> stringResource(R.string.noir_theme_paper)
+    ColorSchemePreset.NOIR_MOON -> stringResource(R.string.noir_theme_moon)
 }
 
 @Composable

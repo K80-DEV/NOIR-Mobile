@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora respondió</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">NOIR respondió</string>
 
     <!-- General -->
     <string name="back">Atrás</string>
@@ -14,9 +14,9 @@
     <string name="video_playback_failed">No se puede reproducir este vídeo. Puede que falte el archivo o esté dañado.</string>
     <string name="audio_playback_failed">No se puede reproducir este audio. Puede que falte el archivo o esté dañado.</string>
     <string name="total_tokens">Total: %1$d tokens</string>
-    <string name="welcome_to_agora">Bienvenido a Agora.</string>
+    <string name="welcome_to_agora">Bienvenido a NOIR.</string>
     <string name="database_incompatible">Base de datos incompatible</string>
-    <string name="database_incompatible_desc">La base de datos es incompatible con esta versión de Agora. Borra la base de datos y reinicia la aplicación.</string>
+    <string name="database_incompatible_desc">La base de datos es incompatible con esta versión de NOIR. Borra la base de datos y reinicia la aplicación.</string>
     <string name="quit">Salir</string>
     <string name="clear_database">Borrar base de datos</string>
     <string name="generate_title">Generar título</string>
@@ -233,7 +233,7 @@
     <string name="show_documentation_links_desc">Mostrar el botón de documentación en las páginas de ajustes</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Bienvenido a Agora</string>
+    <string name="onboarding_welcome_title">Bienvenido a NOIR</string>
     <string name="onboarding_welcome_desc">Una app BYOK que recupera la soberanía de tus datos.</string>
     <string name="onboarding_byok_title">Trae tu propia clave</string>
     <string name="onboarding_byok_desc">Configura tus claves de API o importa un modelo GGUF para desbloquear la inferencia en el dispositivo.</string>
@@ -318,7 +318,7 @@
     <string name="shell_confirm_setting_desc">Preguntar antes de que el asistente ejecute comandos o escriba archivos, incluido el entorno Linux local</string>
     <string name="shell_confirm_detail_truncated">Vista previa truncada; se escribirá el contenido completo.</string>
     <string name="shell_confirm_notification_channel">Aprobación de comandos</string>
-    <string name="shell_confirm_notification_desc">Pide permitir o denegar un comando remoto mientras Agora está en segundo plano</string>
+    <string name="shell_confirm_notification_desc">Pide permitir o denegar un comando remoto mientras NOIR está en segundo plano</string>
     <string name="ask_user_title">El asistente pregunta</string>
     <string name="ask_user_send">Enviar</string>
     <string name="ask_user_next">Siguiente</string>
@@ -328,11 +328,11 @@
     <string name="interaction_expand">Expandir</string>
     <string name="ask_user_custom_answer">Responde con tus palabras</string>
     <string name="ask_user_skip">Omitir</string>
-    <string name="ask_user_notification_channel">Pregunta de Agora</string>
+    <string name="ask_user_notification_channel">Pregunta de NOIR</string>
     <string name="ask_user_notification_desc">Te pide responder una pregunta del asistente cuando el chat no está abierto</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">Agora se cerró inesperadamente</string>
+    <string name="crash_title">NOIR se cerró inesperadamente</string>
     <string name="crash_message">¿Enviar un informe para ayudar a corregir este fallo?</string>
     <string name="crash_submit">Enviar informe</string>
     <string name="crash_dismiss">No enviar</string>
@@ -430,7 +430,7 @@
     <string name="context_part_free">Libre</string>
     <string name="context_part_reserved">Reservado</string>
     <string name="context_part_used">Usado</string>
-    <string name="ask_agora_action">Preguntar a Agora</string>
+    <string name="ask_agora_action">Preguntar a NOIR</string>
     <string name="context_compact_streaming">Compactando contexto…</string>
     <string name="context_compact_error">Error de compactación</string>
     <string name="context_compact_stopped">Compactación detenida</string>
@@ -488,7 +488,7 @@
     <string name="developer_options_disable_confirm">Desactivar</string>
     <string name="developer_options_clear_diagnostics">¿Borrar la sesión de diagnóstico?</string>
     <string name="developer_options_clear_diagnostics_action">Borrar la sesión de diagnóstico</string>
-    <string name="developer_options_export_share_title">Compartir paquete de diagnóstico de Agora</string>
+    <string name="developer_options_export_share_title">Compartir paquete de diagnóstico de NOIR</string>
     <string name="developer_options_export_failed">No se pudo crear el paquete de diagnóstico.</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">Usar el endpoint /responses del proveedor en lugar de Chat Completions.</string>
@@ -734,7 +734,7 @@
     <string name="auto_backup_channel_description">Estado de la copia de seguridad automática</string>
     <string name="auto_backup_failed_title">La copia de seguridad automática falló</string>
     <string name="foreground_generation_channel_name">Generación</string>
-    <string name="foreground_generation_channel_description">Notificación en curso mientras Agora genera</string>
+    <string name="foreground_generation_channel_description">Notificación en curso mientras NOIR genera</string>
     <string name="response_ready_channel_name">Respuesta lista</string>
     <string name="response_ready_channel_description">Se muestra cuando termina de generarse una respuesta</string>
     <string name="automation_channel_name">Automatización</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_webui">WebUI</string>
-    <string name="settings_webui_desc">在瀏覽器中控制 Agora</string>
+    <string name="settings_webui_desc">在瀏覽器中控制 NOIR</string>
     <string name="webui_enable">啟用 WebUI</string>
     <string name="webui_status_stopped">未開啟。開啟後會在手機上執行網頁服務，並顯示常駐通知。</string>
     <string name="webui_status_starting">正在啟動…</string>
@@ -24,7 +24,7 @@
     <string name="webui_access_none">找不到網路位址。</string>
     <string name="webui_http_warning">HTTP 不會加密。同一網路中的任何人都能看到密碼和對話內容。請只在可信任的網路中使用，例如 Tailscale。</string>
     <string name="webui_notification_channel">WebUI 服務</string>
-    <string name="webui_notification_title">Agora WebUI</string>
+    <string name="webui_notification_title">NOIR WebUI</string>
     <string name="webui_notification_starting">正在啟動…</string>
     <string name="webui_notification_running">開啟 %1$s</string>
     <string name="webui_notification_failed">已停止：%1$s</string>

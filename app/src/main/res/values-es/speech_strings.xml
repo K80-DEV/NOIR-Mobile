@@ -105,10 +105,10 @@
     <string name="tts_test_playing">Reproduciendo muestra</string>
     <string name="tts_test_tap_to_stop">Toca para detener la reproducción</string>
     <string name="tts_test_no_config">Añade primero un sintetizador</string>
-    <string name="tts_test_sample">Hola desde Agora. Tu voz de lectura ya está lista para leer las respuestas en voz alta.</string>
+    <string name="tts_test_sample">Hola desde NOIR. Tu voz de lectura ya está lista para leer las respuestas en voz alta.</string>
     <string name="voice_chat_screen_share_channel">Pantalla compartida del chat de voz</string>
     <string name="voice_chat_screen_share_notification_title">Compartiendo pantalla en el chat de voz</string>
-    <string name="voice_chat_screen_share_notification_body">Agora captura el fotograma actual cuando terminas de hablar</string>
+    <string name="voice_chat_screen_share_notification_body">NOIR captura el fotograma actual cuando terminas de hablar</string>
     <string name="voice_chat_start">Iniciar chat de voz</string>
     <string name="voice_chat_muted">Micrófono silenciado</string>
     <string name="voice_chat_ai_speaking">El asistente está hablando</string>

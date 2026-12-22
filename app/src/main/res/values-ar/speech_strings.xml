@@ -105,10 +105,10 @@
     <string name="tts_test_playing">جارٍ تشغيل العينة</string>
     <string name="tts_test_tap_to_stop">اضغط لإيقاف التشغيل</string>
     <string name="tts_test_no_config">أضف محرك نطق أولًا</string>
-    <string name="tts_test_sample">مرحبًا من Agora. صوت القراءة جاهز الآن لقراءة الردود بصوت واضح.</string>
+    <string name="tts_test_sample">مرحبًا من NOIR. صوت القراءة جاهز الآن لقراءة الردود بصوت واضح.</string>
     <string name="voice_chat_screen_share_channel">مشاركة الشاشة في المحادثة الصوتية</string>
     <string name="voice_chat_screen_share_notification_title">تتم مشاركة الشاشة في المحادثة الصوتية</string>
-    <string name="voice_chat_screen_share_notification_body">يلتقط Agora الإطار الحالي عند انتهائك من التحدث</string>
+    <string name="voice_chat_screen_share_notification_body">يلتقط NOIR الإطار الحالي عند انتهائك من التحدث</string>
     <string name="voice_chat_start">بدء المحادثة الصوتية</string>
     <string name="voice_chat_muted">الميكروفون مكتوم</string>
     <string name="voice_chat_ai_speaking">المساعد يتحدث</string>

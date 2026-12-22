@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora が応答しました</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">NOIR が応答しました</string>
 
     <!-- General -->
     <string name="back">戻る</string>
@@ -14,9 +14,9 @@
     <string name="video_playback_failed">この動画を再生できません。ファイルが見つからないか、破損している可能性があります。</string>
     <string name="audio_playback_failed">この音声を再生できません。ファイルが見つからないか、破損している可能性があります。</string>
     <string name="total_tokens">合計: %1$d トークン</string>
-    <string name="welcome_to_agora">Agora へようこそ。</string>
+    <string name="welcome_to_agora">NOIR へようこそ。</string>
     <string name="database_incompatible">データベースが非互換です</string>
-    <string name="database_incompatible_desc">データベースはこのバージョンの Agora と互換性がありません。データベースを消去してアプリを再起動してください。</string>
+    <string name="database_incompatible_desc">データベースはこのバージョンの NOIR と互換性がありません。データベースを消去してアプリを再起動してください。</string>
     <string name="quit">終了</string>
     <string name="clear_database">データベースを消去</string>
     <string name="generate_title">タイトルを生成</string>
@@ -233,7 +233,7 @@
     <string name="show_documentation_links_desc">設定ページにドキュメントボタンを表示</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Agora へようこそ</string>
+    <string name="onboarding_welcome_title">NOIR へようこそ</string>
     <string name="onboarding_welcome_desc">データの主権を取り戻す BYOK アプリ。</string>
     <string name="onboarding_byok_title">自分のキーを使う</string>
     <string name="onboarding_byok_desc">API キーを設定するか GGUF モデルをインポートして、オンデバイス推論を利用しましょう。</string>
@@ -318,7 +318,7 @@
     <string name="shell_confirm_setting_desc">アシスタントがコマンドを実行したりファイルを書き込んだりする前に確認する（ローカル Linux サンドボックスを含む）</string>
     <string name="shell_confirm_detail_truncated">プレビューは省略されています。完全な内容が書き込まれます。</string>
     <string name="shell_confirm_notification_channel">コマンドの承認</string>
-    <string name="shell_confirm_notification_desc">Agora がバックグラウンドにある間に、リモートコマンドを許可または拒否するよう尋ねます</string>
+    <string name="shell_confirm_notification_desc">NOIR がバックグラウンドにある間に、リモートコマンドを許可または拒否するよう尋ねます</string>
     <string name="ask_user_title">アシスタントからの質問</string>
     <string name="ask_user_send">送信</string>
     <string name="ask_user_next">次へ</string>
@@ -328,11 +328,11 @@
     <string name="interaction_expand">展開</string>
     <string name="ask_user_custom_answer">自分の言葉で答える</string>
     <string name="ask_user_skip">スキップ</string>
-    <string name="ask_user_notification_channel">Agora からの質問</string>
+    <string name="ask_user_notification_channel">NOIR からの質問</string>
     <string name="ask_user_notification_desc">チャット画面が開いていないときにアシスタントの質問への回答を求めます</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">Agora が予期せず終了しました</string>
+    <string name="crash_title">NOIR が予期せず終了しました</string>
     <string name="crash_message">クラッシュの修正に役立つレポートを送信しますか？</string>
     <string name="crash_submit">レポートを送信</string>
     <string name="crash_dismiss">送信しない</string>
@@ -430,7 +430,7 @@
     <string name="context_part_free">空き</string>
     <string name="context_part_reserved">予約済み</string>
     <string name="context_part_used">使用済み</string>
-    <string name="ask_agora_action">Agora に質問</string>
+    <string name="ask_agora_action">NOIR に質問</string>
     <string name="context_compact_streaming">コンテキストを圧縮中…</string>
     <string name="context_compact_error">圧縮エラー</string>
     <string name="context_compact_stopped">圧縮を停止しました</string>
@@ -488,7 +488,7 @@
     <string name="developer_options_disable_confirm">オフにする</string>
     <string name="developer_options_clear_diagnostics">診断セッションを消去しますか？</string>
     <string name="developer_options_clear_diagnostics_action">診断セッションを消去</string>
-    <string name="developer_options_export_share_title">Agora診断バンドルを共有</string>
+    <string name="developer_options_export_share_title">NOIR診断バンドルを共有</string>
     <string name="developer_options_export_failed">診断バンドルを作成できませんでした。</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">Chat Completions の代わりにプロバイダーの /responses エンドポイントを使用します。</string>
@@ -731,7 +731,7 @@
     <string name="auto_backup_channel_description">自動バックアップの状態</string>
     <string name="auto_backup_failed_title">自動バックアップに失敗しました</string>
     <string name="foreground_generation_channel_name">生成</string>
-    <string name="foreground_generation_channel_description">Agora の生成中の通知</string>
+    <string name="foreground_generation_channel_description">NOIR の生成中の通知</string>
     <string name="response_ready_channel_name">応答の準備完了</string>
     <string name="response_ready_channel_description">応答の生成が完了したときに表示</string>
     <string name="automation_channel_name">自動化</string>

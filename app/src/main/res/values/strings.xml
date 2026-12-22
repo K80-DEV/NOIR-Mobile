@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora responded</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">NOIR responded</string>
 
     <!-- General -->
     <string name="back">Back</string>
@@ -16,9 +16,9 @@
     <string name="video_playback_failed">This video can\'t be played. The file may be missing or damaged.</string>
     <string name="audio_playback_failed">This audio can\'t be played. The file may be missing or damaged.</string>
     <string name="total_tokens">Total: %1$d tokens</string>
-    <string name="welcome_to_agora">Welcome to Agora.</string>
+    <string name="welcome_to_agora">Welcome to NOIR.</string>
     <string name="database_incompatible">Database Incompatible</string>
-    <string name="database_incompatible_desc">The database is incompatible with this version of Agora. Please clear the database and restart the app.</string>
+    <string name="database_incompatible_desc">The database is incompatible with this version of NOIR. Please clear the database and restart the app.</string>
     <string name="quit">Quit</string>
     <string name="clear_database">Clear Database</string>
     <string name="generate_title">Generate Title</string>
@@ -260,7 +260,7 @@
     <string name="show_documentation_links_desc">Display documentation button on settings pages</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Welcome to Agora</string>
+    <string name="onboarding_welcome_title">Welcome to NOIR</string>
     <string name="onboarding_welcome_desc">A BYOK app that takes back your data sovereignty.</string>
     <string name="onboarding_byok_title">Bring Your Own Key</string>
     <string name="onboarding_byok_desc">Set up your API keys or import a GGUF model to unlock on-device inference.</string>
@@ -345,7 +345,7 @@
     <string name="shell_confirm_setting_desc">Ask before the assistant runs commands or writes files, including on the local Linux sandbox</string>
     <string name="shell_confirm_detail_truncated">Preview truncated; the full content will be written.</string>
     <string name="shell_confirm_notification_channel">Command approval</string>
-    <string name="shell_confirm_notification_desc">Asks you to allow or deny a remote command while Agora is in the background</string>
+    <string name="shell_confirm_notification_desc">Asks you to allow or deny a remote command while NOIR is in the background</string>
     <string name="ask_user_title">The assistant is asking</string>
     <string name="ask_user_send">Send</string>
     <string name="ask_user_next">Next</string>
@@ -355,11 +355,11 @@
     <string name="interaction_expand">Expand</string>
     <string name="ask_user_custom_answer">Answer in your own words</string>
     <string name="ask_user_skip">Skip</string>
-    <string name="ask_user_notification_channel">Question from Agora</string>
+    <string name="ask_user_notification_channel">Question from NOIR</string>
     <string name="ask_user_notification_desc">Asks you to answer a question from the assistant while the chat screen is not open</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">Agora quit unexpectedly</string>
+    <string name="crash_title">NOIR quit unexpectedly</string>
     <string name="crash_message">Send a report to help fix this crash?</string>
     <string name="crash_submit">Submit report</string>
     <string name="crash_dismiss">Don\'t send</string>
@@ -394,7 +394,7 @@
     <string name="context_part_free">Free</string>
     <string name="context_part_reserved">Reserved</string>
     <string name="context_part_used">Used</string>
-    <string name="ask_agora_action">Ask Agora</string>
+    <string name="ask_agora_action">Ask NOIR</string>
     <string name="context_compact_streaming">Context compacting…</string>
     <string name="context_compact_error">Compact error</string>
     <string name="context_compact_stopped">Compact stopped</string>
@@ -467,7 +467,7 @@
     <string name="developer_options_disable_confirm">Turn off</string>
     <string name="developer_options_clear_diagnostics">Clear Diagnostic Session?</string>
     <string name="developer_options_clear_diagnostics_action">Clear Diagnostic Session</string>
-    <string name="developer_options_export_share_title">Share Agora Diagnostic Bundle</string>
+    <string name="developer_options_export_share_title">Share NOIR Diagnostic Bundle</string>
     <string name="developer_options_export_failed">Could not create the diagnostic bundle.</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">Use the provider’s /responses endpoint instead of Chat Completions.</string>
@@ -669,7 +669,7 @@
     <string name="auto_backup_channel_description">Auto backup status</string>
     <string name="auto_backup_failed_title">Auto backup failed</string>
     <string name="foreground_generation_channel_name">Generation</string>
-    <string name="foreground_generation_channel_description">Ongoing notification while Agora is generating</string>
+    <string name="foreground_generation_channel_description">Ongoing notification while NOIR is generating</string>
     <string name="response_ready_channel_name">Response Ready</string>
     <string name="response_ready_channel_description">Shown when a response finishes generating</string>
     <string name="automation_channel_name">Automation</string>

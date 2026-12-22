@@ -98,7 +98,7 @@ class VoiceScreenCaptureService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.mipmap.ic_noir)
             .setContentTitle(getString(R.string.voice_chat_screen_share_notification_title))
             .setContentText(getString(R.string.voice_chat_screen_share_notification_body))
             .setOngoing(true)

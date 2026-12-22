@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora a répondu</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">NOIR a répondu</string>
 
     <!-- General -->
     <string name="back">Retour</string>
@@ -14,9 +14,9 @@
     <string name="video_playback_failed">Impossible de lire cette vidéo. Le fichier est peut-être manquant ou endommagé.</string>
     <string name="audio_playback_failed">Impossible de lire cet audio. Le fichier est peut-être manquant ou endommagé.</string>
     <string name="total_tokens">Total : %1$d tokens</string>
-    <string name="welcome_to_agora">Bienvenue sur Agora.</string>
+    <string name="welcome_to_agora">Bienvenue sur NOIR.</string>
     <string name="database_incompatible">Base de données incompatible</string>
-    <string name="database_incompatible_desc">La base de données est incompatible avec cette version d\'Agora. Veuillez effacer la base de données et redémarrer l\'application.</string>
+    <string name="database_incompatible_desc">La base de données est incompatible avec cette version d\'NOIR. Veuillez effacer la base de données et redémarrer l\'application.</string>
     <string name="quit">Quitter</string>
     <string name="clear_database">Effacer la base de données</string>
     <string name="generate_title">Générer le titre</string>
@@ -233,7 +233,7 @@
     <string name="show_documentation_links_desc">Afficher le bouton de documentation sur les pages de paramètres</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Bienvenue sur Agora</string>
+    <string name="onboarding_welcome_title">Bienvenue sur NOIR</string>
     <string name="onboarding_welcome_desc">Une app BYOK qui vous redonne la souveraineté sur vos données.</string>
     <string name="onboarding_byok_title">Apportez votre propre clé</string>
     <string name="onboarding_byok_desc">Configurez vos clés d\'API ou importez un modèle GGUF pour débloquer l\'inférence sur l\'appareil.</string>
@@ -318,7 +318,7 @@
     <string name="shell_confirm_setting_desc">Demander avant que l\'assistant n\'exécute des commandes ou n\'écrive des fichiers, y compris dans le bac à sable Linux local</string>
     <string name="shell_confirm_detail_truncated">Aperçu tronqué ; le contenu complet sera écrit.</string>
     <string name="shell_confirm_notification_channel">Approbation des commandes</string>
-    <string name="shell_confirm_notification_desc">Demande à autoriser ou refuser une commande distante pendant qu\'Agora est en arrière-plan</string>
+    <string name="shell_confirm_notification_desc">Demande à autoriser ou refuser une commande distante pendant qu\'NOIR est en arrière-plan</string>
     <string name="ask_user_title">L\'assistant vous demande</string>
     <string name="ask_user_send">Envoyer</string>
     <string name="ask_user_next">Suivant</string>
@@ -328,11 +328,11 @@
     <string name="interaction_expand">Développer</string>
     <string name="ask_user_custom_answer">Répondez avec vos mots</string>
     <string name="ask_user_skip">Ignorer</string>
-    <string name="ask_user_notification_channel">Question d\'Agora</string>
+    <string name="ask_user_notification_channel">Question d\'NOIR</string>
     <string name="ask_user_notification_desc">Vous demande de répondre à une question de l\'assistant lorsque le chat n\'est pas ouvert</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">Agora s\'est fermé de façon inattendue</string>
+    <string name="crash_title">NOIR s\'est fermé de façon inattendue</string>
     <string name="crash_message">Envoyer un rapport pour aider à corriger ce plantage ?</string>
     <string name="crash_submit">Envoyer le rapport</string>
     <string name="crash_dismiss">Ne pas envoyer</string>
@@ -430,7 +430,7 @@
     <string name="context_part_free">Libre</string>
     <string name="context_part_reserved">Réservé</string>
     <string name="context_part_used">Utilisé</string>
-    <string name="ask_agora_action">Demander à Agora</string>
+    <string name="ask_agora_action">Demander à NOIR</string>
     <string name="context_compact_streaming">Compactage du contexte…</string>
     <string name="context_compact_error">Erreur de compactage</string>
     <string name="context_compact_stopped">Compactage arrêté</string>
@@ -488,7 +488,7 @@
     <string name="developer_options_disable_confirm">Désactiver</string>
     <string name="developer_options_clear_diagnostics">Effacer la session de diagnostic ?</string>
     <string name="developer_options_clear_diagnostics_action">Effacer la session de diagnostic</string>
-    <string name="developer_options_export_share_title">Partager le paquet de diagnostic Agora</string>
+    <string name="developer_options_export_share_title">Partager le paquet de diagnostic NOIR</string>
     <string name="developer_options_export_failed">Impossible de créer le paquet de diagnostic.</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">Utiliser le point de terminaison /responses du fournisseur au lieu de Chat Completions.</string>
@@ -734,7 +734,7 @@
     <string name="auto_backup_channel_description">État de la sauvegarde automatique</string>
     <string name="auto_backup_failed_title">Échec de la sauvegarde automatique</string>
     <string name="foreground_generation_channel_name">Génération</string>
-    <string name="foreground_generation_channel_description">Notification en cours pendant la génération par Agora</string>
+    <string name="foreground_generation_channel_description">Notification en cours pendant la génération par NOIR</string>
     <string name="response_ready_channel_name">Réponse prête</string>
     <string name="response_ready_channel_description">Affichée à la fin de la génération d\'une réponse</string>
     <string name="automation_channel_name">Automatisation</string>

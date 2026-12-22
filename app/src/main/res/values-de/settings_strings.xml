@@ -555,7 +555,7 @@
     <string name="install_guide_purpose">Einführung</string>
     <string name="install_guide_project_address">Projektadresse</string>
     <string name="install_guide_install">Installation</string>
-    <string name="install_guide_connect">In Agora verbinden</string>
+    <string name="install_guide_connect">In NOIR verbinden</string>
     <string name="install_guide_platform">Zielsystem</string>
     <string name="install_guide_copy_command">Befehl kopieren</string>
     <string name="install_guide_run_on_target">Kopiere den Befehl und führe ihn auf dem Zielcomputer oder in Termux auf dem Android-Zielgerät aus.</string>
@@ -565,7 +565,7 @@
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
     <string name="conch_guide_title">Was ist Conch?</string>
-    <string name="conch_guide_description">Mit Conch kann Agora Shell-Befehle ausführen und Dateien auf deinen Geräten bearbeiten.</string>
+    <string name="conch_guide_description">Mit Conch kann NOIR Shell-Befehle ausführen und Dateien auf deinen Geräten bearbeiten.</string>
     <string name="conch_guide_windows_terminal">Öffne auf dem Windows-Zielcomputer ein normales PowerShell-Fenster.</string>
     <string name="conch_guide_linux_terminal">Öffne ein Terminal als normaler Linux-Benutzer. Der standardmäßige Benutzermodus benötigt kein sudo.</string>
     <string name="conch_guide_termux_terminal">Öffne Termux auf dem Android-Zielgerät. Die Installation nutzt den Termux-Benutzer ohne Root-Rechte.</string>
@@ -577,7 +577,7 @@
     <string name="conch_guide_address_mapping">Trage die vom Installer angezeigte erreichbare Dienstadresse als Server-URL ein.</string>
     <string name="conch_guide_key_mapping">Kopiere den API-Schlüssel des Installers in das Feld API-Schlüssel. Halte den Schlüssel geheim.</string>
     <string name="filo_guide_title">Was ist Filo?</string>
-    <string name="filo_guide_description">Filo verbindet Agora mit unterstützten nativen Programmiersitzungen auf deinem Computer.</string>
+    <string name="filo_guide_description">Filo verbindet NOIR mit unterstützten nativen Programmiersitzungen auf deinem Computer.</string>
     <string name="filo_guide_windows_terminal">Öffne auf dem Windows-x64-Zielcomputer PowerShell als Administrator.</string>
     <string name="filo_guide_selected_user">Wähle das Windows-Konto, das den nativen Client ausführt. Für Codex Desktop muss dieser für das Konto installiert und eingerichtet sein.</string>
     <string name="filo_guide_address_mapping">Trage die erreichbare Dienst-URL über die Tailnet-IPv4-Adresse des Ziels ein. localhost funktioniert nur auf dem Zielcomputer.</string>
