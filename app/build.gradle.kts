@@ -71,7 +71,7 @@ android {
             versionNameSuffix = "-screenshots"
             ndk {
                 abiFilters.clear()
-                abiFilters += "x86_64"
+                abiFilters += listOf("x86_64", "arm64-v8a")
             }
         }
         release {
@@ -219,6 +219,11 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation("com.google.zxing:core:3.5.3")
     implementation(libs.okhttp)
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0") {
+        // Match the Tensor dispatch shim with the full LiteRT runtime from the patch.
+        exclude(group = "com.google.ai.edge.litert", module = "litert-ynnpack")
+    }
+    implementation("com.google.ai.edge.litert:litert:2.5.0")
     implementation(libs.material.color.utilities)
     implementation(libs.lottie.compose)
     implementation(libs.work.runtime.ktx)

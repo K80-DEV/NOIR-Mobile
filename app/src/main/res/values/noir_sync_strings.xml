@@ -20,6 +20,9 @@
     <string name="noir_sync_more">Load more conversations</string>
     <string name="noir_sync_back">Back</string>
     <string name="noir_sync_error">NOIR sync could not finish.</string>
+    <string name="noir_tensor_model_import_desc">Choose a GGUF file or a .litertlm chat model built for your Pixel’s Google Tensor chip.</string>
+    <string name="noir_model_import_error">Could not import model</string>
+    <string name="noir_tensor_model_import_error">Choose a valid GGUF or compatible Pixel TPU .litertlm file. Vision projectors need GGUF.</string>
     <plurals name="noir_sync_updated">
         <item quantity="one">%d message synced.</item>
         <item quantity="other">%d messages synced.</item>

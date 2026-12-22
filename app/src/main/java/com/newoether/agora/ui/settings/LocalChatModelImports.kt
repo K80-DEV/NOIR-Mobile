@@ -3,6 +3,8 @@ package com.newoether.agora.ui.settings
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.newoether.agora.api.local.pixelTpuAvailable
+import com.newoether.agora.data.isPixelTpuModelPath
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -46,14 +48,13 @@ internal class LocalChatModelImports(
 
 internal data class ImportedLocalChatFile(val path: String, val displayName: String)
 
-internal suspend fun importLocalChatGguf(
+internal suspend fun importLocalChatModel(
     context: Context,
     uri: Uri,
     projector: Boolean,
     imports: LocalChatModelImports,
 ): ImportedLocalChatFile? = withContext(Dispatchers.IO) {
     val prefix = if (projector) "mmproj" else "chat_model"
-    val dest = File(context.filesDir, "${prefix}_${UUID.randomUUID()}.gguf")
     val name = runCatching {
         context.contentResolver.query(
             uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null,
@@ -62,8 +63,17 @@ internal suspend fun importLocalChatGguf(
             if (column >= 0 && cursor.moveToFirst()) cursor.getString(column) else null
         }
     }.getOrNull().orEmpty()
+    val tensor = !projector && name.isPixelTpuModelPath()
+    if (tensor && !pixelTpuAvailable()) return@withContext null
+    val extension = if (tensor) "litertlm" else "gguf"
+    val dest = File(context.filesDir, "${prefix}_${UUID.randomUUID()}.$extension")
     val input = context.contentResolver.openInputStream(uri) ?: return@withContext null
-    if (copyLocalChatGguf(input, dest, imports)) {
+    val copied = if (tensor) {
+        copyLocalChatFile(input, dest, imports, "LITERTLM")
+    } else {
+        copyLocalChatGguf(input, dest, imports)
+    }
+    if (copied) {
         ImportedLocalChatFile(dest.absolutePath, name)
     } else null
 }
@@ -73,6 +83,13 @@ internal suspend fun copyLocalChatGguf(
     input: InputStream,
     dest: File,
     imports: LocalChatModelImports,
+): Boolean = copyLocalChatFile(input, dest, imports, "GGUF")
+
+private suspend fun copyLocalChatFile(
+    input: InputStream,
+    dest: File,
+    imports: LocalChatModelImports,
+    magic: String,
 ): Boolean {
     var accepted = false
     try {
@@ -88,8 +105,7 @@ internal suspend fun copyLocalChatGguf(
             }
         }
         val valid = dest.inputStream().use { source ->
-            source.read() == 'G'.code && source.read() == 'G'.code &&
-                source.read() == 'U'.code && source.read() == 'F'.code
+            magic.all { source.read() == it.code }
         }
         if (!valid) return false
         currentCoroutineContext().ensureActive()

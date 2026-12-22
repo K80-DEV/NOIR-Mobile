@@ -164,6 +164,11 @@ internal object LocalModelRuntime {
         }
     }
 
+    suspend fun runPixelTpuChat(block: suspend () -> Unit) = tasks.run {
+        unloadResident()
+        block()
+    }
+
     suspend fun <T> runEmbedding(
         modelPath: String,
         block: () -> T,

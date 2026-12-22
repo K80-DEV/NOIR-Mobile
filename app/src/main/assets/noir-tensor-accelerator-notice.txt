@@ -1,0 +1,10 @@
+The optional Pixel TPU backend uses Google's LiteRT-LM 0.21.0 and LiteRT 2.5.0
+from Google Maven. The unchanged arm64 Google Tensor dispatch binary is from
+the supplied Agora Mara TPU patch, which identifies it as LiteRT 2.5.0 under
+the Apache License 2.0. It is distributed alongside that license.
+
+SHA-256 for libLiteRtDispatch_GoogleTensor.so:
+836701d4abfddb881e0deb562a93fb704cec627619412cebf9fed366397cdd61
+
+Project sources and notices: https://github.com/google-ai-edge/LiteRT
+LiteRT-LM source: https://github.com/google-ai-edge/LiteRT-LM
