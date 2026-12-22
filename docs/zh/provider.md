@@ -4,7 +4,7 @@
 
 ## 内置提供商
 
-Agora 包含 OpenAI、Anthropic、Google Gemini、DeepSeek、DashScope/通义千问、OpenRouter、OpenCode Go、Groq、Ollama 和本地模型。提供商的模型目录和端点行为可能独立变化。
+NOIR 包含 OpenAI、Anthropic、Google Gemini、DeepSeek、DashScope/通义千问、OpenRouter、OpenCode Go、Groq、Ollama 和本地模型。提供商的模型目录和端点行为可能独立变化。
 
 对于远程提供商，未保存覆盖值时，Base URL 输入框会显示当前生效的内置默认值。没有内置端点的提供商可能只显示占位提示；留空时会在存在默认值的情况下回到提供商默认地址。Base URL 编辑会在停止输入 500 ms 后自动保存，没有单独的保存操作。
 
@@ -22,7 +22,7 @@ Agora 包含 OpenAI、Anthropic、Google Gemini、DeepSeek、DashScope/通义千
 
 OpenAI 和 ChatGPT Account 会在同一对话的普通轮次和工具调用中，将相同的对话 ID 作为 `prompt_cache_key` 发送。自定义 OpenAI 兼容端点可以在**高级 → 缓存**中控制这个字段。关闭时省略该字段，保留端点原有的系统消息格式。
 
-对于 GPT-6.2 及更高版本，Agora 会把可复用的提示词放在开头的开发者消息中。OpenAI 和开启缓存的自定义端点在两种 API 下都使用这一布局。能复用多少输入由服务端决定，更换模型、调整工具或修改开头的指令都可能减少缓存命中。参见 [OpenAI 提示词缓存说明](https://developers.openai.com/api/docs/guides/prompt-caching)。
+对于 GPT-6.2 及更高版本，NOIR 会把可复用的提示词放在开头的开发者消息中。OpenAI 和开启缓存的自定义端点在两种 API 下都使用这一布局。能复用多少输入由服务端决定，更换模型、调整工具或修改开头的指令都可能减少缓存命中。参见 [OpenAI 提示词缓存说明](https://developers.openai.com/api/docs/guides/prompt-caching)。
 
 ## API Key
 
@@ -34,7 +34,7 @@ API Key 保存在偏好设置而非 Room 对话数据库中。`SecretCrypto` 通
 
 内置 Anthropic 提供商和使用 Anthropic 协议的自定义提供商，会在 API Key 下方显示**高级**分组。**缓存**默认开启，开启后可在**缓存时长**中选择 **5m** 或 **1h**，默认 **1h**。修改按提供商立即保存。
 
-关闭缓存会省略 Agora 请求中的顶层 `cache_control` 标记，并保留已选时长供再次开启时使用。这不会关闭中转服务自行添加的缓存。可让时长与中转策略保持一致，或在中转管理缓存时关闭 Agora 的标记。自定义提供商切换到其他协议后会隐藏这些控件，但不会清除已保存的值。
+关闭缓存会省略 NOIR 请求中的顶层 `cache_control` 标记，并保留已选时长供再次开启时使用。这不会关闭中转服务自行添加的缓存。可让时长与中转策略保持一致，或在中转管理缓存时关闭 NOIR 的标记。自定义提供商切换到其他协议后会隐藏这些控件，但不会清除已保存的值。
 
 ## 本地模型
 

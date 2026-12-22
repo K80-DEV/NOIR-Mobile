@@ -18,7 +18,7 @@ class DefaultSystemPromptTest {
         val migrated = migrateUnmodifiedBuiltInDefault(listOf(old, customized), Locale.ENGLISH)
         assertEquals(current.systemItems.map { it.type to it.value }, migrated[0].systemItems.map { it.type to it.value })
         assertEquals(customized, migrated[1])
-        assertEquals(old.resolvedUserItems.map { it.type to it.value }, current.resolvedUserItems.map { it.type to it.value })
+        assertEquals(old.withNoirNames().resolvedUserItems.map { it.type to it.value }, current.resolvedUserItems.map { it.type to it.value })
         assertEquals(old.resolvedAssistantItems.map { it.type to it.value }, current.resolvedAssistantItems.map { it.type to it.value })
     }
 
@@ -222,8 +222,8 @@ class DefaultSystemPromptTest {
         val suffix = PredefinedVariables.compile(userTemplate.afterPrompt, emptyMap(), emptyMap())
         val assistantTemplate = PredefinedVariables.splitMessageTemplate(entry.resolvedAssistantItems)
 
-        assertEquals("<agora_user_message sent_date=\"2026-05-09 Sat\" sent_time=\"21:35:10\">\n", prefix)
-        assertEquals("\n</agora_user_message>", suffix)
+        assertEquals("<noir_user_message sent_date=\"2026-05-09 Sat\" sent_time=\"21:35:10\">\n", prefix)
+        assertEquals("\n</noir_user_message>", suffix)
         assertTrue(assistantTemplate.beforePrompt.isEmpty())
         assertTrue(assistantTemplate.afterPrompt.isEmpty())
     }

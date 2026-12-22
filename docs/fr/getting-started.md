@@ -1,10 +1,10 @@
 # Premiers pas { #getting-started }
 
-Agora nécessite Android 8.0 ou une version ultérieure. Choisissez un fournisseur hébergé ou un modèle local lors de la configuration.
+NOIR nécessite Android 8.0 ou une version ultérieure. Choisissez un fournisseur hébergé ou un modèle local lors de la configuration.
 
 ## Installer { #install }
 
-Installez Agora à partir de F-Droid, Google Play ou la page des versions sur GitHub. Les fonctionnalités varient selon la distribution. La version F-Droid inclut le bac à sable Alpine.
+Installez NOIR à partir de F-Droid, Google Play ou la page des versions sur GitHub. Les fonctionnalités varient selon la distribution. La version F-Droid inclut le bac à sable Alpine.
 
 ## Configuration initiale { #first-setup }
 

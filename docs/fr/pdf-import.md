@@ -4,7 +4,7 @@ Joignez un PDF à votre message pour convertir des pages sélectionnées en imag
 
 ## Sélection de la page { #page-selection }
 
-Agora sélectionne initialement les cinq premières pages. Il rend le document de manière asynchrone et vous permet de sélectionner toutes les pages du fichier ; Il n'y a pas de limite d'application fixe de 50 pages. Les documents volumineux ou plusieurs pages sélectionnées peuvent nécessiter une mémoire et un temps considérables.
+NOIR sélectionne initialement les cinq premières pages. Il rend le document de manière asynchrone et vous permet de sélectionner toutes les pages du fichier ; Il n'y a pas de limite d'application fixe de 50 pages. Les documents volumineux ou plusieurs pages sélectionnées peuvent nécessiter une mémoire et un temps considérables.
 
 ## Envoi { #sending }
 

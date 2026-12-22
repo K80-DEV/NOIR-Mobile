@@ -6,7 +6,7 @@ Nếu nhà cung cấp hỗ trợ dịch vụ tìm kiếm của riêng mình, b�
 
 ## Nhà cung cấp { #providers }
 
-Agora Hỗ trợ Brave, Kagi, Serper, Tavily, Exa, SearXNG, và DuckDuckGo. Hầu hết yêu cầu thông tin đăng nhập; SearXNG Yêu cầu URL cá thể. DuckDuckGo và EXA hoạt động mà không có khóa API. Theo mặc định, Agora cố gắng trích xuất kết quả từ DuckDuckGo. EXA cung cấp điểm cuối MCP công khai không yêu cầu khóa.
+NOIR Hỗ trợ Brave, Kagi, Serper, Tavily, Exa, SearXNG, và DuckDuckGo. Hầu hết yêu cầu thông tin đăng nhập; SearXNG Yêu cầu URL cá thể. DuckDuckGo và EXA hoạt động mà không có khóa API. Theo mặc định, NOIR cố gắng trích xuất kết quả từ DuckDuckGo. EXA cung cấp điểm cuối MCP công khai không yêu cầu khóa.
 
 Tìm kiếm trên web được bật theo mặc định. Số kết quả mặc định là 5 và có thể được đặt từ 1–10.
 
@@ -21,6 +21,6 @@ Cả hai đường dẫn giới hạn kết quả đến số lượng được 
 
 ## Luồng dữ liệu { #data-flow }
 
-Các truy vấn được gửi trực tiếp đến nhà cung cấp tìm kiếm đã chọn. Các đoạn mã và liên kết được trả về có thể được lưu trữ trong cuộc trò chuyện dưới dạng dữ liệu công cụ và được gửi đến mô hình trò chuyện trong vòng lặp tác nhân. Chính sách, hạn ngạch và tính khả dụng của nhà cung cấp nằm ngoài Agora và có thể thay đổi.
+Các truy vấn được gửi trực tiếp đến nhà cung cấp tìm kiếm đã chọn. Các đoạn mã và liên kết được trả về có thể được lưu trữ trong cuộc trò chuyện dưới dạng dữ liệu công cụ và được gửi đến mô hình trò chuyện trong vòng lặp tác nhân. Chính sách, hạn ngạch và tính khả dụng của nhà cung cấp nằm ngoài NOIR và có thể thay đổi.
 
 Xem [Gọi công cụ](tools.md) và [Quyền riêng tư và bảo mật](privacy.md).

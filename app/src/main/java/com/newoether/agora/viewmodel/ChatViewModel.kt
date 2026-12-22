@@ -79,7 +79,7 @@ class ChatViewModel(
      * receive the repository (not raw DAO) for a uniform boundary.
      */
     private val convRepo: ConversationRepository = conversationRepository
-    internal val noirSync by lazy { com.newoether.agora.sync.noir.NoirSyncCoordinator(appContext, convRepo, settingsManager, memoryManager, skillManager, conversationSettingsTransfers) }
+    internal val noir by lazy { (appContext.applicationContext as com.newoether.agora.AgoraApplication).requireContainer().noir }
     private val conversationWorkspaces = ConversationWorkspaceStore(
         conversations = conversationRepository,
         settings = settingsRepository,

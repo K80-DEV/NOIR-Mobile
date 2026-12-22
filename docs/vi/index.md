@@ -15,7 +15,7 @@ hide:
 
 </div>
 
-## Làm quen với Agora { #start-here }
+## Làm quen với NOIR { #start-here }
 
 - [:agora-api: Nhà cung cấp API](provider.md)
 - [:agora-layers: Mô hình](models.md)
@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: Trích xuất văn bản từ ảnh](transcription.md)
 - [:agora-add-photo-alternate: Tạo ảnh](image-generation.md)
 
-## Mở rộng Agora { #extend-agora }
+## Mở rộng NOIR { #extend-agora }
 
 - [:agora-build: Gọi công cụ](tools.md)
 - [:agora-mcp: Máy chủ MCP](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: Giao diện](appearance.md)
 - [:agora-translate: Ngôn ngữ](language.md)
 - [:agora-lan: Proxy mạng](proxy.md)
-- [:agora-info: Giới thiệu về Agora](about.md)
+- [:agora-info: Giới thiệu về NOIR](about.md)
 
 Các cuộc trò chuyện thông thường được lưu trên thiết bị này. [Phiên làm việc từ xa](conversations.md#remote) kết nối với máy tính đang chạy Filo.
 

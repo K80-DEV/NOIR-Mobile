@@ -1,6 +1,6 @@
 # MCP { #model-context-protocol-mcp }
 
-Agora kann eine Verbindung zu Remote-MCP-Servern herstellen und ihre Tools für unterstützte Chat-Modelle aussetzen.
+NOIR kann eine Verbindung zu Remote-MCP-Servern herstellen und ihre Tools für unterstützte Chat-Modelle aussetzen.
 
 ## Fügen Sie einen Server hinzu { #add-a-server }
 
@@ -18,13 +18,13 @@ Benutzerdefinierte Header-Werte verwenden den gleichen geheimen Einstellungsspei
 
 Ein aktivierter Server verbindet sich im Hintergrund. Sein Status wird als **Bereit**, **Verbindung wird hergestellt**, **Verbunden** oder **Verbindungsfehler** angezeigt. Verwenden Sie **Neu verbinden** über das Server-Menü oder den Editor, um die Erkennung zu wiederholen.
 
-Nach einer erfolgreichen Verbindung listet Agora die Tools des Servers auf. Jedes entdeckte Werkzeug ist standardmäßig aktiviert. Öffnen Sie den Server-Editor, um einzelne Tools zu deaktivieren. Das Deaktivieren des Servers macht alle Tools nicht verfügbar, ohne die Konfiguration zu löschen.
+Nach einer erfolgreichen Verbindung listet NOIR die Tools des Servers auf. Jedes entdeckte Werkzeug ist standardmäßig aktiviert. Öffnen Sie den Server-Editor, um einzelne Tools zu deaktivieren. Das Deaktivieren des Servers macht alle Tools nicht verfügbar, ohne die Konfiguration zu löschen.
 
 Modelle erhalten drei feste MCP-Einträge. `mcp_list_servers` Listet aktivierte Server mit stabilen IDs, lokalem Verbindungsstatus und verfügbaren Werkzeugzahlen auf, einschließlich nicht verfügbarer Server und Server ohne Tools. Es verbindet oder aktualisiert nicht und lässt Endpunkt-URLs, Header und Fehlerdetails aus. `mcp_search_tools` entdeckt verfügbare Tools und gibt ihre vollständigen Eingabeschemas zurück; `mcp_call_tool` Ruft eine exakt entdeckte `tool_id` mit einem `arguments` Objekt auf. Der Server validiert werkzeugspezifische Argumente.
 
 Die Suche ist standardmäßig global; Die erste Auflistung ist optional. Die Suche unterstützt Keywords, Leer-Query-Browsing, exakte `server_id`-Filterung und Paginierung. Unbekannte oder deaktivierte Server-IDs return `invalid_server`; Aktivierte Server, die derzeit nicht verbunden sind, geben `server_unavailable` zurück. Ein gültiger verbundener Server ohne übereinstimmende Tools gibt eine leere Seite zurück. Eine Suchfunktion wird nie stillschweigend auf die globale Suche zurückgeführt. Nur verbundene, aktivierte Tools können entdeckt oder aufgerufen werden.
 
-Verzeichnis-Lese-, Such- und Anrufe verwenden die normale Tool-Pipeline von Agora und ihre Ergebnisse bleiben im Konversationsverlauf. Das Ändern von Servern oder deren Werkzeuglisten schreibt die drei Eintragsdefinitionen oder früheren Ergebnisse nicht um, so dass die Wiederverwendungsberechtigung für die Eingabeaufforderungscache beibehalten wird. Das Hinzufügen des Listeneintrags ändert dieses Präfix einmal; Die tatsächlichen Treffer sind immer noch abhängig von Anbieter, Modell, Systemaufforderung, Kontextfenster und Cache-Lebensdauer.
+Verzeichnis-Lese-, Such- und Anrufe verwenden die normale Tool-Pipeline von NOIR und ihre Ergebnisse bleiben im Konversationsverlauf. Das Ändern von Servern oder deren Werkzeuglisten schreibt die drei Eintragsdefinitionen oder früheren Ergebnisse nicht um, so dass die Wiederverwendungsberechtigung für die Eingabeaufforderungscache beibehalten wird. Das Hinzufügen des Listeneintrags ändert dieses Präfix einmal; Die tatsächlichen Treffer sind immer noch abhängig von Anbieter, Modell, Systemaufforderung, Kontextfenster und Cache-Lebensdauer.
 
 ## Bearbeiten oder entfernen Sie einen Server { #edit-or-remove-a-server }
 

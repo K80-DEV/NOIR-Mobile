@@ -8,7 +8,7 @@
 
 ## Caching { #caching }
 
-**Neue Nachrichten automatisch zwischenspeichern** ist standardmäßig aktiviert. Mit einem aktiven Einbettungsmodell indiziert Agora neu permanente durchsuchbare Nachrichten. Wenn Sie das Modell der aktiven Einbettung umschalten, füllt es auch die fehlenden Einbettungen des Modells aus, während der Auto-Cache aktiviert ist.
+**Neue Nachrichten automatisch zwischenspeichern** ist standardmäßig aktiviert. Mit einem aktiven Einbettungsmodell indiziert NOIR neu permanente durchsuchbare Nachrichten. Wenn Sie das Modell der aktiven Einbettung umschalten, füllt es auch die fehlenden Einbettungen des Modells aus, während der Auto-Cache aktiviert ist.
 
 Wenn das automatische Caching ausgeschaltet ist, bleiben neue Nachrichten bis zum manuellen Zwischenspeichern nicht zwischengespeichert. **Benachrichtigung für nicht zwischengespeicherte Nachrichten anzeigen** ist nur in diesem Zustand sichtbar und steuert Erinnerungen, die eine **Jetzt zwischenspeichern** Aktion anbieten können.
 

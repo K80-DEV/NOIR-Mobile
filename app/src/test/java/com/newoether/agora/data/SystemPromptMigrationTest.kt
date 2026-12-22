@@ -19,18 +19,30 @@ class SystemPromptMigrationTest {
         )
         assertEquals(original, coldStart(original))
         assertEquals(original, coldStart(coldStart(original)))
+        val older = original.copy(builtInMigrationVersion = 7)
+        assertEquals(original.withNoirNames(), coldStart(older))
+        assertEquals("<noir_runtime_context>old</noir_runtime_context>", coldStart(older).systemItems.first().value)
+    }
+
+    @Test
+    fun namesChangeButPathsLinksAndPortugueseTextDoNot() {
+        assertEquals("You are in NOIR. <noir_user_message>x</noir_user_message>",
+            noirNames("You are in Agora. <agora_user_message>x</agora_user_message>"))
+        for (same in listOf("Agora voc\u00ea n\u00e3o precisa.", "Agora Desktop",
+            "/home/agora https://github.com/newo-ether/Agora Agora.zip")) assertEquals(same, noirNames(same))
     }
 
     @Test
     fun startupPreservesLegacyContentAndWrappersWhileNormalizingTheirStorage() {
-        val original = SystemPromptEntry(
+        val stored = SystemPromptEntry(
             id = "legacy-custom",
             title = "My prompt",
             content = "<agora_runtime_context>Custom runtime instructions</agora_runtime_context>",
             userPrependItems = listOf(text("User prefix")),
             userPostpendItems = listOf(text("User suffix")),
         )
-        val migrated = coldStart(original)
+        val original = stored.withNoirNames()
+        val migrated = coldStart(stored)
         assertEquals(original.id, migrated.id)
         assertEquals(original.title, migrated.title)
         assertEquals(original.content, migrated.content)
@@ -52,7 +64,7 @@ class SystemPromptMigrationTest {
         assertEquals(previous.id, migrated.id)
         assertEquals(current.resolvedSystemItems.map { it.type to it.value },
             migrated.resolvedSystemItems.map { it.type to it.value })
-        assertEquals(customized.resolvedSystemItems, coldStart(customized).resolvedSystemItems)
+        assertEquals(customized.withNoirNames().resolvedSystemItems, coldStart(customized).resolvedSystemItems)
         assertEquals(migrated, coldStart(migrated))
     }
 
@@ -76,8 +88,9 @@ class SystemPromptMigrationTest {
         assertFalse(current.resolvedSystemItems.any { it.value.contains("Agora") })
         assertTrue(versions.last().resolvedSystemItems.any { it.value.contains("Agora") })
         versions.forEachIndexed { index, original ->
-            val version = original.copy(id = "historic-$index")
-            val migrated = coldStart(version)
+            val stored = original.copy(id = "historic-$index")
+            val version = stored.withNoirNames()
+            val migrated = coldStart(stored)
             assertEquals(version.id, migrated.id)
             assertEquals(version.title, migrated.title)
             assertEquals(current.resolvedSystemItems.map { it.type to it.value },
@@ -88,12 +101,13 @@ class SystemPromptMigrationTest {
                 migrated.resolvedAssistantItems.map { it.type to it.value })
             assertEquals(migrated, coldStart(migrated))
             listOf(
-                version.copy(systemItems = version.resolvedSystemItems + text(" ")),
-                version.copy(userItems = listOf(text("Custom prefix")) + version.resolvedUserItems),
-                version.copy(assistantItems = version.resolvedAssistantItems + text("Custom suffix")),
-                version.copy(title = "My Default"),
-            ).forEach { customized ->
-                val restored = coldStart(customized)
+                stored.copy(systemItems = stored.resolvedSystemItems + text(" ")),
+                stored.copy(userItems = listOf(text("Custom prefix")) + stored.resolvedUserItems),
+                stored.copy(assistantItems = stored.resolvedAssistantItems + text("Custom suffix")),
+                stored.copy(title = "My Default"),
+            ).forEach { before ->
+                val customized = before.withNoirNames()
+                val restored = coldStart(before)
                 assertEquals(customized.resolvedSystemItems.map { it.type to it.value },
                     restored.resolvedSystemItems.map { it.type to it.value })
                 assertEquals(customized.resolvedUserItems.map { it.type to it.value },

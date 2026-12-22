@@ -1,10 +1,10 @@
 # Erste Schritte { #getting-started }
 
-Agora benötigt Android 8.0 oder höher. Wählen Sie während der Einrichtung einen gehosteten Anbieter oder ein lokales Modell aus.
+NOIR benötigt Android 8.0 oder höher. Wählen Sie während der Einrichtung einen gehosteten Anbieter oder ein lokales Modell aus.
 
 ## Installieren { #install }
 
-Installieren Sie Agora von F-Droid, Google Play oder die Seite Releases auf GitHub. Die Funktionen hängen von der Distribution ab. Die F-Droid-Version enthält die integrierte Alpine-Sandbox.
+Installieren Sie NOIR von F-Droid, Google Play oder die Seite Releases auf GitHub. Die Funktionen hängen von der Distribution ab. Die F-Droid-Version enthält die integrierte Alpine-Sandbox.
 
 ## Ersteinrichtung { #first-setup }
 

@@ -1,13 +1,13 @@
 # Giao diện { #appearance }
 
-Mở **Cài đặt → Giao diện** để định cấu hình chủ đề, chuyển động, trình bày trò chuyện và phông chữ của Agora.
+Mở **Cài đặt → Giao diện** để định cấu hình chủ đề, chuyển động, trình bày trò chuyện và phông chữ của NOIR.
 
 ## Chủ đề & màu sắc { #theme-color }
 
 - **Chế độ chủ đề** tuân theo thiết bị hoặc buộc chế độ sáng hoặc tối.
 - **AMOLED** Sử dụng nền trắng tinh khiết trong chủ đề ánh sáng và màu đen tinh khiết trong chủ đề tối. Thẻ và hộp thoại giữ lại các lớp màu của chúng, trong khi các đốm màu và gradient nền trang trí bị ẩn. Nó tắt theo mặc định, áp dụng ngay lập tức và được bao gồm trong các bản sao lưu cài đặt.
-- **Màu động (Dynamic Color)** Có sẵn trên Android 12 trở lên. Trong khi nó được kích hoạt, Agora sử dụng bảng hệ thống và vô hiệu hóa các bộ chọn kiểu màu và lược đồ thủ công.
-- **Bảng màu** Chọn một bảng màu Agora và **Phong cách phối màu** điều chỉnh cách áp dụng bảng màu đó.
+- **Màu động (Dynamic Color)** Có sẵn trên Android 12 trở lên. Trong khi nó được kích hoạt, NOIR sử dụng bảng hệ thống và vô hiệu hóa các bộ chọn kiểu màu và lược đồ thủ công.
+- **Bảng màu** Chọn một bảng màu NOIR và **Phong cách phối màu** điều chỉnh cách áp dụng bảng màu đó.
 
 ## Chuyển động & Phản hồi { #motion-feedback }
 
@@ -26,4 +26,4 @@ Mở **Cài đặt → Giao diện** để định cấu hình chủ đề, chuy
 
 ## Phông chữ { #font }
 
-Chọn phông chữ đi kèm của Agora, phông chữ hệ thống hoặc phông chữ tùy chỉnh. Bộ chọn tệp tùy chỉnh chỉ xuất hiện cho **Tùy chỉnh**. Agora xác thực các tệp phông chữ đã nhập và từ chối một tệp không hợp lệ; Chuyển khỏi tùy chỉnh sẽ xóa bản sao đã nhập do Agora quản lý.
+Chọn phông chữ đi kèm của NOIR, phông chữ hệ thống hoặc phông chữ tùy chỉnh. Bộ chọn tệp tùy chỉnh chỉ xuất hiện cho **Tùy chỉnh**. NOIR xác thực các tệp phông chữ đã nhập và từ chối một tệp không hợp lệ; Chuyển khỏi tùy chỉnh sẽ xóa bản sao đã nhập do NOIR quản lý.

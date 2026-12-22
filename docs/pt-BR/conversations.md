@@ -1,6 +1,6 @@
 # Conversas { #conversations }
 
-Agora armazena conversas como árvores de mensagens. Editar uma mensagem anterior ou regenerar uma resposta cria outra ramificação sem excluir a outra ramificação.
+NOIR armazena conversas como árvores de mensagens. Editar uma mensagem anterior ou regenerar uma resposta cria outra ramificação sem excluir a outra ramificação.
 
 ## Crie e navegue { #create-and-navigate }
 
@@ -26,11 +26,11 @@ Você pode anexar imagens, vídeos, PDFs e arquivos compatíveis no campo de men
 
 ## Chamadas de voz { #voice-calls }
 
-Use o botão de chamada de voz para uma conversa de ida e volta. Durante a transcrição, você pode continuar falando. Se o reconhecimento ainda estiver pendente, o Agora une a continuação ao mesmo turno. Quando o assistente está lendo em voz alta, Agora verifica uma interrupção antes de enviar outra curva. Os fones de ouvido podem reduzir o eco do alto-falante.
+Use o botão de chamada de voz para uma conversa de ida e volta. Durante a transcrição, você pode continuar falando. Se o reconhecimento ainda estiver pendente, o NOIR une a continuação ao mesmo turno. Quando o assistente está lendo em voz alta, NOIR verifica uma interrupção antes de enviar outra curva. Os fones de ouvido podem reduzir o eco do alto-falante.
 
 ## Sessões remotas { #remote }
 
-Conecte-se a um computador em execução [Filo](https://github.com/newo-ether/filo) para abrir um Codex suportado ou uma sessão de Claude. **Online** Mostra que o Agora pode acessar o serviço. Se uma sessão permite acesso apenas ao histórico, você pode lê-la enquanto o cliente original mantém o controle.
+Conecte-se a um computador em execução [Filo](https://github.com/newo-ether/filo) para abrir um Codex suportado ou uma sessão de Claude. **Online** Mostra que o NOIR pode acessar o serviço. Se uma sessão permite acesso apenas ao histórico, você pode lê-la enquanto o cliente original mantém o controle.
 
 - **Perguntar Ao Usuário** aparece acima do campo de mensagem. Escolha uma opção ou digite uma resposta. **Enviar** Envia a resposta e **Ignorar** deixa as perguntas sem resposta. O botão selecionado gira durante o envio. Uma resposta na história é somente leitura.
 - **Tarefas** Mostra o plano estruturado do turno atual. **Meta** Mostra o objetivo da thread. Toque em qualquer cápsula para ver os detalhes. Ver o objetivo sozinho é normal quando o agente não forneceu nenhum plano. Uma lista de verificação em texto simples permanece na conversa.

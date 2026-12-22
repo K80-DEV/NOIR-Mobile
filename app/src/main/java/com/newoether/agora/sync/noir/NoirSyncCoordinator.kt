@@ -84,7 +84,12 @@ internal class NoirSyncCoordinator(
         }
     }
 
-    suspend fun syncAll(api: NoirSyncApi, account: String, localIds: List<String>): Int {
+    suspend fun syncAll(
+        api: NoirSyncApi,
+        account: String,
+        localIds: List<String>,
+        withLibrary: Boolean = true,
+    ): Int {
         val existing = links(account)
         val revisions = mutableMapOf<String, String?>()
         var cursor: String? = null
@@ -115,7 +120,7 @@ internal class NoirSyncCoordinator(
         }.mapTo(mutableSetOf()) { it.localId }
         for (id in localIds - current) updated += attempt { syncLocal(api, account, id) }
         for (id in revisions.keys - covered) updated += attempt { syncRemote(api, account, id) }
-        updated += attempt { syncLibrary(api, account) }
+        if (withLibrary) updated += attempt { syncLibrary(api, account) }
         if (failures.isNotEmpty()) {
             throw NoirReviewException(
                 review, "$updated items synced. ${failures.size} operations need review. ${failures.first()}",

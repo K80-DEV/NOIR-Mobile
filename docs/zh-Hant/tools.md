@@ -1,6 +1,6 @@
 # 工具調用 { #agentic-tools }
 
-Agora 可讓模型在多輪生成中呼叫工具。
+NOIR 可讓模型在多輪生成中呼叫工具。
 
 ## 可用功能 { #available-capabilities }
 

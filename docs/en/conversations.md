@@ -1,6 +1,6 @@
 # Conversations
 
-Agora stores conversations as message trees. Editing an earlier message or regenerating a reply creates another branch without deleting the other branch.
+NOIR stores conversations as message trees. Editing an earlier message or regenerating a reply creates another branch without deleting the other branch.
 
 ## Create and navigate
 
@@ -26,11 +26,11 @@ The composer can attach supported images, videos, PDFs, and files. Provider capa
 
 ## Voice calls
 
-Use the voice call button for a back-and-forth conversation. During transcription, you can continue speaking. If recognition is still pending, Agora joins the continuation to the same turn. When the assistant is reading aloud, Agora checks for an interruption before sending another turn. Headphones can reduce speaker echo.
+Use the voice call button for a back-and-forth conversation. During transcription, you can continue speaking. If recognition is still pending, NOIR joins the continuation to the same turn. When the assistant is reading aloud, NOIR checks for an interruption before sending another turn. Headphones can reduce speaker echo.
 
 ## Remote
 
-Connect to a computer running [Filo](https://github.com/newo-ether/filo) to open a supported Codex or Claude session. **Online** shows that Agora can reach the service. If a session only permits history access, you can read it while the original client retains control.
+Connect to a computer running [Filo](https://github.com/newo-ether/filo) to open a supported Codex or Claude session. **Online** shows that NOIR can reach the service. If a session only permits history access, you can read it while the original client retains control.
 
 - **Ask User** floats above the composer. Pick an option or type an answer. **Send** submits the answer and **Skip** leaves the questions unanswered. The selected button spins during submission. A reply in history is read-only.
 - **Todo** shows the current turn's structured plan. **Goal** shows the thread objective. Tap either capsule to see details. Seeing Goal alone is normal when the agent supplied no plan. A checklist in plain text stays in the conversation.

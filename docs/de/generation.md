@@ -10,7 +10,7 @@
 - Maximale Ausgabe-Tokens begrenzt die generierte Antwort.
 - Häufigkeits- und Präsenzstrafen entmutigen die Wiederholung, wo unterstützt.
 
-Agora sendet nur Parameter, die vom ausgewählten Anbieterprotokoll unterstützt werden.
+NOIR sendet nur Parameter, die vom ausgewählten Anbieterprotokoll unterstützt werden.
 
 ## Denken { #thinking }
 
@@ -22,7 +22,7 @@ Bei kompatiblen Endpunkten kann die Serviceebene **Aus**, **Automatisch**, **Sta
 
 ## Bildqualität { #image-quality }
 
-Die Bildqualität gilt für neue Bilder Agora bereitet die Modelleingabe vor, einschließlich Anhänge, Werkzeugbilder, generierte Bilder, Telefon-Screenshots, PDF-Seiten und Video-Frames. Wählen Sie Licht (1024 px / JPEG 75), ausgeglichen (2048 px / JPEG 80, Standard), hoch (4096 px / JPEG 95) oder benutzerdefinierte. Custom unterstützt eine längste Kante von 128 bis 8192 px und JPEG-Qualität von 1 bis 100. Einstellungen sofort speichern; Benutzerdefinierte Werte bleiben beim Umschalten von Presets verfügbar. Bilder mit Transparenz Verwenden Sie PNG. Vorhandene Rasterbilder werden nie vergrößert.
+Die Bildqualität gilt für neue Bilder NOIR bereitet die Modelleingabe vor, einschließlich Anhänge, Werkzeugbilder, generierte Bilder, Telefon-Screenshots, PDF-Seiten und Video-Frames. Wählen Sie Licht (1024 px / JPEG 75), ausgeglichen (2048 px / JPEG 80, Standard), hoch (4096 px / JPEG 95) oder benutzerdefinierte. Custom unterstützt eine längste Kante von 128 bis 8192 px und JPEG-Qualität von 1 bis 100. Einstellungen sofort speichern; Benutzerdefinierte Werte bleiben beim Umschalten von Presets verfügbar. Bilder mit Transparenz Verwenden Sie PNG. Vorhandene Rasterbilder werden nie vergrößert.
 
 Die Änderung der Qualität wirkt sich auf die nachfolgende Verarbeitung aus. Abgeschlossene Anhänge, Verlaufs- und Warteschlangenanfragen behalten ihre vorhandenen Bildbytes. PDF- und Video-Batches behalten die ausgewählte Qualität bei der Bearbeitung bei. Remote-Session-Bilder behalten ihre ursprünglich empfangenen Bytes bei.
 

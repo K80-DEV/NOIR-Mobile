@@ -1,4 +1,4 @@
-# Agora Architecture
+# NOIR Architecture
 
 This document describes the current repository architecture. It intentionally avoids
 line counts and exhaustive file inventories because those became stale faster than the
@@ -11,7 +11,7 @@ authoritative contract when older descriptive prose conflicts.
 
 ## 1. System shape
 
-Agora is a multi-module Android application built with Kotlin, Jetpack Compose,
+NOIR is a multi-module Android application built with Kotlin, Jetpack Compose,
 coroutines, Room, DataStore, WorkManager, OkHttp, and a small native layer.
 
 ```text
@@ -67,7 +67,7 @@ those instances instead of building competing stacks.
 | `app/src/main/cpp` | llama.cpp chat/embedding JNI and PRoot bridge |
 | `thirdparty` | Vendored/submodule native dependencies |
 | `build-logic` | Android bytecode compatibility transform and repository source-size policy |
-| `server` | Optional Agora-related server components; not part of the APK runtime |
+| `server` | Optional NOIR-related server components; not part of the APK runtime |
 | `docs` | User-facing MkDocs documentation |
 
 There are two store flavors, `fdroid` and `play`. The application currently targets

@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: 外观](appearance.md)
 - [:agora-translate: 语言](language.md)
 - [:agora-lan: 网络代理](proxy.md)
-- [:agora-info: 关于 Agora](about.md)
+- [:agora-info: 关于 NOIR](about.md)
 
 普通对话保存在当前设备上。[远程会话](conversations.md#remote)连接运行 Filo 的电脑。缺少译文时显示英文原文。
 

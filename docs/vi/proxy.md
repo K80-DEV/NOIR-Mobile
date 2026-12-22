@@ -1,6 +1,6 @@
 # Proxy mạng { #network-proxy }
 
-Mở **Cài đặt → Proxy mạng** Để định tuyến lưu lượng HTTP-Client được chia sẻ của Agora thông qua một proxy được định cấu hình.
+Mở **Cài đặt → Proxy mạng** Để định tuyến lưu lượng HTTP-Client được chia sẻ của NOIR thông qua một proxy được định cấu hình.
 
 ## Phạm vi { #scope }
 
@@ -14,6 +14,6 @@ Proxy có thể ảnh hưởng đến các yêu cầu của nhà cung cấp, đ�
 
 ## Xác thực và bỏ qua { #authentication-and-bypass }
 
-Định cấu hình loại proxy, máy chủ, cổng, tên người dùng / mật khẩu tùy chọn và các quy tắc bỏ qua được giao diện người dùng chấp nhận. Kiểm tra tuyến đường trước khi dựa vào nó. Mật khẩu proxy chỉ được bao gồm trong xuất Agora nếu danh mục bí mật / api-key được chọn rõ ràng.
+Định cấu hình loại proxy, máy chủ, cổng, tên người dùng / mật khẩu tùy chọn và các quy tắc bỏ qua được giao diện người dùng chấp nhận. Kiểm tra tuyến đường trước khi dựa vào nó. Mật khẩu proxy chỉ được bao gồm trong xuất NOIR nếu danh mục bí mật / api-key được chọn rõ ràng.
 
 Xem [Quyền riêng tư và bảo mật](privacy.md).

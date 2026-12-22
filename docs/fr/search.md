@@ -8,7 +8,7 @@ Ouvrez **Paramètres → Recherche de conversations** pour configurer un mot-cl�
 
 ## Mise en cache { #caching }
 
-**Mettre en cache automatiquement les nouveaux messages** est activé par défaut. Avec un modèle d'intégration actif, Agora indexe les messages consultables récemment persistants. Lorsque vous changez le modèle d'intégration active, il remplit également les intégrations de messages manquantes du modèle alors que le cache automatique est activé.
+**Mettre en cache automatiquement les nouveaux messages** est activé par défaut. Avec un modèle d'intégration actif, NOIR indexe les messages consultables récemment persistants. Lorsque vous changez le modèle d'intégration active, il remplit également les intégrations de messages manquantes du modèle alors que le cache automatique est activé.
 
 Lorsque la mise en cache automatique est désactivée, les nouveaux messages restent non mis en cache jusqu'à ce que vous commenciez la mise en cache manuellement. **Afficher la notification des messages non mis en cache** n'est visible que dans cet état et contrôle les rappels qui peuvent offrir une action **Mettre en cache**.
 

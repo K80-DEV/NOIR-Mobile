@@ -1,10 +1,10 @@
 # Lokale Modelle { #local-models }
 
-Agora kann GGUF-Sprachmodelle für die Inferenz von Lama.cpp auf dem Gerät importieren.
+NOIR kann GGUF-Sprachmodelle für die Inferenz von Lama.cpp auf dem Gerät importieren.
 
 ## Import { #import }
 
-Öffnen Sie **Einstellungen → Anbieter → Lokal** und importieren Sie eine GGUF-Datei. Agora kopiert das Modell in den von App verwalteten Speicher; Eine optionale multimodale Projektionsdatei kann bei Unterstützung zugeordnet werden. Importierte Modelle werden automatisch aktiviert und können aus **Einstellungen → Modelle** oder der Chat-Modellauswahl ausgewählt werden.
+Öffnen Sie **Einstellungen → Anbieter → Lokal** und importieren Sie eine GGUF-Datei. NOIR kopiert das Modell in den von App verwalteten Speicher; Eine optionale multimodale Projektionsdatei kann bei Unterstützung zugeordnet werden. Importierte Modelle werden automatisch aktiviert und können aus **Einstellungen → Modelle** oder der Chat-Modellauswahl ausgewählt werden.
 
 Wählen Sie **Empfohlene Modelle** im lokalen Modell-Editor oder während der Einrichtung. Tippen Sie auf das Download-Symbol, um zu starten. Tippen Sie auf den Ring, um anzuhalten, und setzen Sie dann das Wiedergabesymbol fort oder entfernen Sie den teilweisen Download mit ×.
 
@@ -16,6 +16,6 @@ Modellspezifische Kontext- und Generierungsfähigkeit hängen vom GGUF und dem v
 
 ## Löschen { #delete }
 
-Durch das Löschen eines importierten lokalen Modells werden die verwaltete GGUF von Agora und die zugehörige Projektionsdatei entfernt. Es löscht keine nicht verwandte Quelldatei außerhalb des verwalteten Speichers von Agora.
+Durch das Löschen eines importierten lokalen Modells werden die verwaltete GGUF von NOIR und die zugehörige Projektionsdatei entfernt. Es löscht keine nicht verwandte Quelldatei außerhalb des verwalteten Speichers von NOIR.
 
 Überprüfen Sie [Modelle](models.md), [Generierungsparameter](generation.md) und [Datenschutz und Sicherheit](privacy.md). Nur die F-Droid-Version enthält die separate Alpen-Sandbox. Sie brauchen es nicht, um Modelle mit llama.cpp auszuführen.

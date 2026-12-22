@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: Transcription d’images](transcription.md)
 - [:agora-add-photo-alternate: Génération d’images](image-generation.md)
 
-## Étendre Agora { #extend-agora }
+## Étendre NOIR { #extend-agora }
 
 - [:agora-build: Appels d’outils](tools.md)
 - [:agora-mcp: Serveurs MCP](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: Apparence](appearance.md)
 - [:agora-translate: Langue](language.md)
 - [:agora-lan: Proxy réseau](proxy.md)
-- [:agora-info: À propos d’Agora](about.md)
+- [:agora-info: À propos de NOIR](about.md)
 
 Les conversations ordinaires restent sur votre appareil. Les [sessions à distance](conversations.md#remote) se connectent à un ordinateur exécutant Filo.
 

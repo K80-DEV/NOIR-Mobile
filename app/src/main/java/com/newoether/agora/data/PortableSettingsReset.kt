@@ -109,6 +109,7 @@ internal fun clearPortableSettings(prefs: MutablePreferences) {
     prefs.remove(CHAT_FONT_SCALE_PERCENT)
     prefs.remove(CODE_BLOCK_FONT_SIZE_SP)
     prefs.remove(SIDEBAR_WIDTH_DP)
+    prefs.remove(AGENT_NAME)
     prefs.remove(HAPTICS_ENABLED)
     prefs.remove(DETAILED_TOKEN_USAGE)
     prefs.remove(TOOL_CALL_DISPLAY_MODE)

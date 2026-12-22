@@ -1,6 +1,6 @@
 # Tự động hóa { #automation }
 
-Agora cung cấp đã lưu **Tác vụ** và phạm vi hội thoại **Vòng lặp**. Mở **Cài đặt → Tự động hóa** để kiểm soát truy cập mô hình và thực thi nền Android.
+NOIR cung cấp đã lưu **Tác vụ** và phạm vi hội thoại **Vòng lặp**. Mở **Cài đặt → Tự động hóa** để kiểm soát truy cập mô hình và thực thi nền Android.
 
 ## Tác vụ { #tasks }
 
@@ -21,11 +21,11 @@ Một vòng lặp thuộc về một cuộc trò chuyện và bắt đầu một
 
 ## Thực thi nền { #background-execution }
 
-Agora thường sử dụng báo động không chính xác thân thiện với pin, vì vậy Android có thể làm chậm quá trình chạy.
+NOIR thường sử dụng báo động không chính xác thân thiện với pin, vì vậy Android có thể làm chậm quá trình chạy.
 
-**Thực thi chính xác** Yêu cầu báo động chính xác cho các nhiệm vụ và vòng lặp. Trên Android 12 trở lên, cho phép nó mở hệ thống **Báo thức & Nhắc nhở** Truy cập luồng khi cần thiết. Nếu quyền truy cập bị từ chối hoặc sau đó bị thu hồi, Agora sẽ tắt việc thực thi chính xác và quay trở lại việc lên lịch không chính xác.
+**Thực thi chính xác** Yêu cầu báo động chính xác cho các nhiệm vụ và vòng lặp. Trên Android 12 trở lên, cho phép nó mở hệ thống **Báo thức & Nhắc nhở** Truy cập luồng khi cần thiết. Nếu quyền truy cập bị từ chối hoặc sau đó bị thu hồi, NOIR sẽ tắt việc thực thi chính xác và quay trở lại việc lên lịch không chính xác.
 
-**Tối ưu hóa pin** Báo cáo liệu Android hiện đang tối ưu hóa Agora. Nhấn vào hàng để mở cài đặt tối ưu hóa pin chung của Android. Agora làm mới trạng thái khi trang mở hoặc tiếp tục; nó không trực tiếp yêu cầu miễn trừ cho chính nó.
+**Tối ưu hóa pin** Báo cáo liệu Android hiện đang tối ưu hóa NOIR. Nhấn vào hàng để mở cài đặt tối ưu hóa pin chung của Android. NOIR làm mới trạng thái khi trang mở hoặc tiếp tục; nó không trực tiếp yêu cầu miễn trừ cho chính nó.
 
 Báo động chính xác và miễn tối ưu hóa pin có thể cải thiện độ tin cậy của nền, nhưng chúng không ghi đè mạng, thiết bị-nhà cung cấp hoặc các hạn chế nền Android khác.
 

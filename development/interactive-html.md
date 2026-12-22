@@ -1,6 +1,6 @@
 # Interactive HTML Preview
 
-Native Agora chat and browser WebUI recognize completed `html-preview` fenced blocks as interactive HTML cards.
+Native NOIR chat and browser WebUI recognize completed `html-preview` fenced blocks as interactive HTML cards.
 Ordinary `html` fences keep their source and expose a Run action. Unclosed fences never execute.
 At a live tail, a closing delimiter needs its completed line; already stable parser blocks and
 terminal messages use their existing AST fence-end token. Search retains the original source and
@@ -44,7 +44,7 @@ popups, top navigation, downloads or native interfaces. A unique synthetic HTTPS
 that preview's wrapper, document and declared raster images. Response-header CSP applies before any
 untrusted byte. File/content access, mixed content, storage, permissions, file pickers and automatic
 external navigation are disabled. Explicit user HTTP(S) link activation can open the system browser.
-Native controls own export; generated pages cannot export or call Agora tools.
+Native controls own export; generated pages cannot export or call NOIR tools.
 
 HTTP interception alone does not block WebRTC. Native previews load the generated document directly,
 without a capability probe. Generated wrapper/document responses still send Connection-Allowlist with
@@ -71,7 +71,7 @@ At most 16 distinct paths are admitted, through the existing display-only ShellM
 Only inspected raster formats are served. No wildcard shell endpoint, arbitrary local path, SVG
 document or access to message/app storage is exposed. Images have no CORS authorization so script
 cannot read their pixels into an export or network request. Raw HTML export preserves shell
-references; those require Agora and are not portable browser file URLs.
+references; those require NOIR and are not portable browser file URLs.
 
 Browser source/export controls remain available. WebUI uses the same completed-fence admission and
 shared code shell, with a 360px inline viewport and the existing retained fullscreen modal. Search

@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: Transcrição de imagens](transcription.md)
 - [:agora-add-photo-alternate: Geração de imagens](image-generation.md)
 
-## Ampliar os recursos do Agora { #extend-agora }
+## Ampliar os recursos do NOIR { #extend-agora }
 
 - [:agora-build: Chamadas de ferramentas](tools.md)
 - [:agora-mcp: Servidores MCP](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: Aparência](appearance.md)
 - [:agora-translate: Idioma](language.md)
 - [:agora-lan: Proxy de rede](proxy.md)
-- [:agora-info: Sobre o Agora](about.md)
+- [:agora-info: Sobre o NOIR](about.md)
 
 As conversas comuns ficam neste dispositivo. As [sessões remotas](conversations.md#remote) se conectam a um computador que executa o Filo.
 

@@ -43,6 +43,7 @@ class BootReceiver : BroadcastReceiver() {
                             recalculateForClockChange = intent.action == Intent.ACTION_TIME_CHANGED ||
                                 intent.action == Intent.ACTION_TIMEZONE_CHANGED,
                         )
+                        com.newoether.agora.sync.noir.NoirApprovalService.startIfNeeded(context, container.noir)
                     } catch (e: Exception) {
                         DebugLog.e("BootReceiver", "Failed to re-arm automation alarms", e)
                     } finally {

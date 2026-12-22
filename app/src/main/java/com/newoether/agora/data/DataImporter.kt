@@ -277,6 +277,7 @@ class DataImporter(
         val bytes = archive[NativeBackupFormat.SYSTEM_PROMPTS_ENTRY]
             ?: error("${NativeBackupFormat.SYSTEM_PROMPTS_ENTRY} is missing")
         val imported = importJson.decodeFromString<List<SystemPromptEntry>>(bytes.decodeToString())
+            .let { migrateSystemPromptsOnStartup(it, java.util.Locale.getDefault()) }.map { it.withNoirNames() }
         if (strategy == ImportStrategy.REPLACE) {
             return PromptPlan(
                 prompts = imported,

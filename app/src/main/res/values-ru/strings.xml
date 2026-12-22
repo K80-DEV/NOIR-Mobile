@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
     <string name="app_name">NOIR</string>
-    <string name="agora_responded">NOIR ответила</string>
+    <string name="agora_responded">Ответ от %1$s</string>
 
     <!-- General -->
     <string name="back">Назад</string>
@@ -336,8 +336,8 @@
     <string name="crash_message">Отправить отчёт, чтобы помочь устранить сбой?</string>
     <string name="crash_submit">Отправить отчёт</string>
     <string name="crash_dismiss">Не отправлять</string>
-    <string name="crash_privacy_note">С вашего согласия на newoether.com будут отправлены журнал сбоя, события с отметками времени, версии приложения и Android, модель устройства.</string>
-    <string name="crash_submitted">Отчёт о сбое отправлен. Спасибо!</string>
+    <string name="crash_privacy_note">Откроется почтовое приложение с отчётом для %1$s. В нём журнал сбоя, события с отметками времени, версии приложения и Android, модель устройства. Ничего не отправляется, пока вы не отправите письмо. В нём виден ваш адрес.</string>
+    <string name="crash_no_email">Почтовое приложение не найдено. Отчёт скопирован, его можно отправить на %1$s.</string>
     <string name="conversation_fork">Создать ветку диалога?</string>
     <string name="conversation_fork_menu">Создать ветку диалога</string>
     <string name="conversation_fork_failed">Не удалось создать ветку диалога: %1$s</string>
@@ -423,7 +423,8 @@
     <string name="thinking_segment_display_card">Карточка</string>
     <string name="thinking_segment_display_bottom_sheet">Нижняя панель</string>
     <string name="thinking_segments_title">Сегменты рассуждений</string>
-    <string name="context_usage_messages">~%1$s / %2$s токенов</string>
+    <string name="context_usage_messages">~%1$s / %2$s токенов</string>
+
     <string name="context_part_system">Системный промпт</string>
     <string name="context_part_tools">Инструменты</string>
     <string name="context_part_messages">Сообщения</string>

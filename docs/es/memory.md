@@ -1,6 +1,6 @@
 # Memoria y caché { #memory-cache }
 
-Agora tiene dos fuentes de memoria accesibles al modelo:
+NOIR tiene dos fuentes de memoria accesibles al modelo:
 
 - **Memoria activa**: Información compacta destinada a estar disponible en todas las conversaciones.
 - **Memorias guardadas**: archivos de memoria persistente que las herramientas pueden leer y actualizar.

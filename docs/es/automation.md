@@ -1,6 +1,6 @@
 # Automatización { #automation }
 
-Agora proporciona **Tareas** guardado y **Bucle** con alcance de conversación. Abra **Ajustes → Automatización** para controlar el acceso al modelo y la ejecución en segundo plano de Android.
+NOIR proporciona **Tareas** guardado y **Bucle** con alcance de conversación. Abra **Ajustes → Automatización** para controlar el acceso al modelo y la ejecución en segundo plano de Android.
 
 ## Tareas { #tasks }
 
@@ -21,11 +21,11 @@ Un bucle pertenece a una conversación y comienza otra generación después de u
 
 ## Ejecución del fondo { #background-execution }
 
-Agora normalmente usa alarmas inexactas aptas para baterías, por lo que Android puede retrasar una ejecución.
+NOIR normalmente usa alarmas inexactas aptas para baterías, por lo que Android puede retrasar una ejecución.
 
-**Ejecución exacta** Solicita alarmas exactas para tareas y bucles. En Android 12 y versiones posteriores, se abre el flujo de acceso del sistema **Alarmas y recordatorios** cuando sea necesario. Si se deniega el acceso o se revoca posteriormente, Agora desactiva la ejecución exacta y vuelve a la programación inexacta.
+**Ejecución exacta** Solicita alarmas exactas para tareas y bucles. En Android 12 y versiones posteriores, se abre el flujo de acceso del sistema **Alarmas y recordatorios** cuando sea necesario. Si se deniega el acceso o se revoca posteriormente, NOIR desactiva la ejecución exacta y vuelve a la programación inexacta.
 
-**Optimización de batería** informa si Android está optimizando actualmente Agora. Toque la fila para abrir la configuración general de optimización de la batería de Android. Agora actualiza el estado cuando la página se abre o se reanuda; No solicita directamente una exención por sí misma.
+**Optimización de batería** informa si Android está optimizando actualmente NOIR. Toque la fila para abrir la configuración general de optimización de la batería de Android. NOIR actualiza el estado cuando la página se abre o se reanuda; No solicita directamente una exención por sí misma.
 
 Las alarmas exactas y una exención de optimización de batería pueden mejorar la fiabilidad en segundo plano, pero no anula la red, el proveedor de dispositivos u otras restricciones en segundo plano de Android.
 

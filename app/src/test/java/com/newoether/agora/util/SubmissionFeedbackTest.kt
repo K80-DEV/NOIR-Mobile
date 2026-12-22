@@ -58,17 +58,18 @@ class SubmissionFeedbackTest {
         assertEquals(SubmissionResponse(false), submitFeedback("https://example.test/rating", "{}"))
     }
 
-    @Test fun crashSubmissionAddsRuntimePackageToLegacyReportAndKeepsOtherFields() {
-        var sent = ""
-        respond(200, payload) { sent = it }
-        val result = CrashReporter.submit("""{"trace":"example","appVersion":"1"}""", "org.example.mobile")
-        assertTrue(result.accepted)
-        val json = JSONObject(sent)
+    @Test fun crashReportIsAnEmailDraftThatOnlyEmailAppsOpen() {
+        val draft = CrashReporter.email("the report")
+        assertEquals(android.content.Intent.ACTION_SENDTO, draft.action)
+        assertEquals("mailto:Kat@K80.DEV", draft.dataString)
+        assertEquals("the report", draft.getStringExtra(android.content.Intent.EXTRA_TEXT))
+    }
+
+    @Test fun crashReportAddsRuntimePackageToLegacyReportAndKeepsOtherFields() {
+        val json = JSONObject(CrashReporter.submissionPayload("""{"trace":"example","appVersion":"1"}""", "org.example.mobile"))
         assertEquals("org.example.mobile", json.getString("packageName"))
         assertEquals("example", json.getString("trace"))
         assertEquals("1", json.getString("appVersion"))
-        assertEquals("sample-v1", result.message?.id)
-        assertFalse(CrashReporter.submit("invalid", "org.example.mobile").accepted)
     }
 
     @Test fun anonymousCaptureKeepsFramesButDropsPathsMessagesAndFreeFormNotes() {
@@ -87,11 +88,8 @@ class SubmissionFeedbackTest {
             assertFalse(raw.contains("private"))
             val preview = requireNotNull(CrashReporter.pendingReport(context))
             assertFalse(preview.contains("private"))
-            var sent = ""
-            respond(200, payload) { sent = it }
-            assertTrue(CrashReporter.submit(preview, context.packageName).accepted)
+            val sent = CrashReporter.submissionPayload(preview, context.packageName)
             assertFalse(sent.contains("private"))
-            assertEquals(CrashReporter.submissionPayload(preview, context.packageName), sent)
             val report = JSONObject(sent)
             for (field in listOf("packageName", "appVersion", "versionCode", "androidApi", "androidRelease", "device", "ts")) {
                 assertTrue(report.has(field))
@@ -122,9 +120,7 @@ class SubmissionFeedbackTest {
             assertFalse(preview.contains("private"))
             assertEquals("java.io.IOException", JSONObject(preview).getString("trace"))
             for (input in listOf(raw, preview)) {
-                var sent = ""
-                respond(200, payload) { sent = it }
-                assertTrue(CrashReporter.submit(input, context.packageName).accepted)
+                val sent = CrashReporter.submissionPayload(input, context.packageName)
                 assertFalse(sent.contains("private"))
                 assertEquals("java.io.IOException", JSONObject(sent).getString("trace"))
             }

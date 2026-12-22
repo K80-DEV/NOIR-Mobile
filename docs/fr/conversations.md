@@ -1,6 +1,6 @@
 # Conversations { #conversations }
 
-Agora stocke les conversations en tant qu'arborescences de messages. La modification d'un message antérieur ou la régénération d'une réponse crée une autre branche sans supprimer l'autre branche.
+NOIR stocke les conversations en tant qu'arborescences de messages. La modification d'un message antérieur ou la régénération d'une réponse crée une autre branche sans supprimer l'autre branche.
 
 ## Créer et naviguer { #create-and-navigate }
 
@@ -26,11 +26,11 @@ Vous pouvez joindre des images, des vidéos, des fichiers PDF et des fichiers pr
 
 ## Appels vocaux { #voice-calls }
 
-Utilisez le bouton d'appel vocal pour une conversation de va-et-vient. Pendant la transcription, vous pouvez continuer à parler. Si la reconnaissance est toujours en attente, Agora rejoint la suite au même tour. Lorsque l'assistant lit à haute voix, Agora vérifie une interruption avant d'envoyer un autre tour. Les écouteurs peuvent réduire l’écho du haut-parleur.
+Utilisez le bouton d'appel vocal pour une conversation de va-et-vient. Pendant la transcription, vous pouvez continuer à parler. Si la reconnaissance est toujours en attente, NOIR rejoint la suite au même tour. Lorsque l'assistant lit à haute voix, NOIR vérifie une interruption avant d'envoyer un autre tour. Les écouteurs peuvent réduire l’écho du haut-parleur.
 
 ## Sessions à distance { #remote }
 
-Connectez-vous à un ordinateur exécutant [Filo](https://github.com/newo-ether/filo) pour ouvrir une session Codex ou Claude prise en charge. **En ligne** montre qu'Agora peut accéder au service. Si une session autorise uniquement l'accès à l'historique, vous pouvez la lire pendant que le client d'origine conserve le contrôle.
+Connectez-vous à un ordinateur exécutant [Filo](https://github.com/newo-ether/filo) pour ouvrir une session Codex ou Claude prise en charge. **En ligne** montre que NOIR peut accéder au service. Si une session autorise uniquement l'accès à l'historique, vous pouvez la lire pendant que le client d'origine conserve le contrôle.
 
 - **Interroger L’utilisateur** apparaît au-dessus du champ de message. Choisissez une option ou tapez une réponse. **Envoyer** soumet la réponse et **Ignorer** laisse les questions sans réponse. Le bouton sélectionné tourne lors de la soumission. Une réponse dans l'historique est en lecture seule.
 - **Tâches** Indique le plan structuré du virage actuel. **Objectif** Affiche l'objectif du thread. Touchez l’une des deux capsules pour voir les détails. Voir l'objectif seul est normal lorsque l'agent n'a fourni aucun plan. Une liste de contrôle en texte brut reste dans la conversation.

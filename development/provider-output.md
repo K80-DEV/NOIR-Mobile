@@ -304,12 +304,12 @@ shared image-quality settings establish a model's native resolution or API compa
 Official protocol references: OpenAI image-generation guide, Gemini image-generation guide,
 Qwen/Qwen-Image-2.1 model card, vLLM-Omni's Qwen Image 2.1 recipe and ComfyUI server routes.
 vLLM-Omni documents JSON generation and multipart editing, but its repeated `image` field differs
-from Agora's `image[]`, and the recipe requires explicit `num_inference_steps=40` with
-`true_cfg_scale=1.0` and at most four references. Agora does not expose these sampling controls;
+from NOIR's `image[]`, and the recipe requires explicit `num_inference_steps=40` with
+`true_cfg_scale=1.0` and at most four references. NOIR does not expose these sampling controls;
 direct compatibility is unverified. A configured Images compatibility adapter must translate
 fields, supply the documented sampling values, enforce the backend's reference bound and reject
 controls it cannot implement rather than discard them. A raw ComfyUI server instead needs a
-workflow adapter using upload/prompt/history/view routes. Agora does not install or start a model.
+workflow adapter using upload/prompt/history/view routes. NOIR does not install or start a model.
 Focused verification covers JSON/multipart/native Gemini request capture, reference ordering,
 optional local credentials, multi-image ordering and thought exclusion, invalid controls,
 provider errors, byte limits and cancellation cleanup. Paid upstream calls and real GPU serving

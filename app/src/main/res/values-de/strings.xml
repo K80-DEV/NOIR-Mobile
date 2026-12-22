@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
     <string name="app_name">NOIR</string>
-    <string name="agora_responded">NOIR hat geantwortet</string>
+    <string name="agora_responded">%1$s hat geantwortet</string>
 
     <!-- General -->
     <string name="back">Zurück</string>
@@ -336,8 +336,8 @@
     <string name="crash_message">Einen Bericht zur Behebung des Absturzes senden?</string>
     <string name="crash_submit">Bericht senden</string>
     <string name="crash_dismiss">Nicht senden</string>
-    <string name="crash_privacy_note">Mit deiner Zustimmung erhält newoether.com das Absturzprotokoll, Ereignisse mit Zeitstempel, App- und Android-Version sowie das Gerätemodell.</string>
-    <string name="crash_submitted">Absturzbericht gesendet. Danke!</string>
+    <string name="crash_privacy_note">Dies öffnet deine E-Mail-App mit dem Bericht an %1$s. Er enthält das Absturzprotokoll, Ereignisse mit Zeitstempel, App- und Android-Version sowie das Gerätemodell. Nichts wird gesendet, bis du die E-Mail abschickst. Sie zeigt deine E-Mail-Adresse.</string>
+    <string name="crash_no_email">Keine E-Mail-App gefunden. Der Bericht wurde kopiert. Du kannst ihn an %1$s senden.</string>
     <string name="conversation_fork">Unterhaltung abzweigen?</string>
     <string name="conversation_fork_menu">Unterhaltung abzweigen</string>
     <string name="conversation_fork_failed">Unterhaltung konnte nicht abgezweigt werden: %1$s</string>
@@ -423,7 +423,8 @@
     <string name="thinking_segment_display_card">Karte</string>
     <string name="thinking_segment_display_bottom_sheet">Unteres Dialogfeld</string>
     <string name="thinking_segments_title">Denksegmente</string>
-    <string name="context_usage_messages">~%1$s / %2$s Tokens</string>
+    <string name="context_usage_messages">~%1$s / %2$s Tokens</string>
+
     <string name="context_part_system">System-Prompt</string>
     <string name="context_part_tools">Tools</string>
     <string name="context_part_messages">Nachrichten</string>

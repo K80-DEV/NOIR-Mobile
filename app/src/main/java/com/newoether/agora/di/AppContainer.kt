@@ -42,6 +42,8 @@ import com.newoether.agora.webui.WebUiController
 import com.newoether.agora.webui.WebUiSettingsStore
 import com.newoether.agora.util.appLanguageResources
 import kotlinx.coroutines.flow.first
+import com.newoether.agora.data.saveServerAgentName
+import com.newoether.agora.data.shownAgentName
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -128,6 +130,20 @@ class AppContainer(
         com.newoether.agora.sync.PeerSyncService(appContext, database, appScope, com.newoether.agora.sync.LibraryGrants(root, owner))
     }
 
+    /** The signed-in NOIR server: chat sync and command approvals for the whole process. */
+    internal val noir by lazy {
+        com.newoether.agora.sync.noir.NoirConnection(
+            sync = com.newoether.agora.sync.noir.NoirSyncCoordinator(
+                appContext, conversationRepository, settingsManager, memoryManager, skillManager, conversationSettingsTransfers,
+            ),
+            store = com.newoether.agora.sync.noir.NoirSessionStore(appContext),
+            localIds = { conversationRepository.getAllConversations().first().map { it.id } },
+            scope = appScope,
+            foreground = com.newoether.agora.service.AppForegroundTracker.foreground,
+            onAgentName = settingsManager::saveServerAgentName,
+        ).also { com.newoether.agora.sync.noir.NoirApprovalNotifier.start(appScope, appContext, it) }
+    }
+
     /** Starts necessary process work after the narrow conversation list has published. */
     @Synchronized
     fun startProcessServices() {
@@ -136,6 +152,8 @@ class AppContainer(
         taskManager.start()
         automationScheduler.start()
         processServicesStarted = true
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { noir }
+        appScope.launch { settingsManager.shownAgentName.collect { com.newoether.agora.data.AgentName.current = it } }
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (peerSync.state.value.enabled) peerSync.resume()
         }

@@ -1,20 +1,22 @@
-# Über Agora { #about }
+# Über NOIR { #about }
 
 Öffnen Sie **Einstellungen → Über**, um die installierte Version, Buildinformationen, Projektlinks, Lizenzen, Aktualisierungsstatus und das optionale Feedback-Formular anzuzeigen.
 
 ## Updates { #updates }
 
-Wenn die automatischen Update-Überprüfungen aktiviert sind, sucht Agora beim Start der App nach einer neueren Version, nicht mehr als einmal pro Tag. Die Prüfung ruft nur Release-Metadaten ab. Die Installation bleibt eine explizite Benutzeraktion und die Verfügbarkeit kann zwischen F-Droid, Google Play und GitHub Builds variieren.
+NOIR sucht nur nach Updates, wenn Sie es anfordern oder die automatische Prüfung einschalten. Dabei werden höchstens einmal täglich Versionsdaten des ursprünglichen Agora-Projekts abgerufen, auf dem NOIR basiert. Es wird nichts installiert.
 
 ## Feedback { #feedback }
 
-Das Bewertungsformular sendet nur die Felder, die Sie absichtlich einreichen - Bewertung, Name, E-Mail und Kommentar - an `https://newoether.com/api/rating`.
+Das Bewertungsformular gehört zum ursprünglichen Agora-Projekt. Es sendet nur Bewertung, Name, E-Mail und Kommentar, die Sie eingeben, an `https://newoether.com/api/rating`.
 
-Nach einem unerwarteten Absturz speichert Agora einen ausstehenden Bericht lokal und fragt beim nächsten Start, ob Sie ihn senden möchten. Ohne diese explizite Aktion wird nichts hochgeladen. Der Bericht enthält die Stack-Trace, App / Android-Version, Gerätehersteller / -modell, Zeitstempel und begrenzte Diagnoseereignis-Tags. Es enthält keine Konversationstexte, Anmeldeinformationen oder Gerätekennungen.
+Nach einem Absturz behält NOIR einen Bericht auf dem Telefon und fragt beim nächsten Start danach. Wenn Sie zustimmen, öffnet Ihre E-Mail-App einen Entwurf an `Kat@K80.DEV`. Nichts verlässt das Telefon, bis Sie diese E-Mail senden. Darin steht auch Ihre E-Mail-Adresse. Der Bericht enthält Stacktrace, App- und Android-Version, Gerätehersteller und -modell, Zeitpunkt und begrenzte Diagnose-Tags, aber keine Gesprächstexte oder Zugangsdaten.
 
 Datenhandhabung und Netzwerkziele siehe [Datenschutz und Sicherheit](privacy.md).
 
 ## Lizenz { #license }
+
+NOIR ist eine veränderte Version von [Agora](https://github.com/newo-ether/Agora) von Newo Ether und keine offizielle Agora-Veröffentlichung. NOIR steht wie das Original unter der GNU General Public License v3.0:
 
 Agora v2.2.0 und später werden unter der [GNU General Public License v3.0](https://github.com/newo-ether/Agora/blob/master/LICENSE) veröffentlicht.
 

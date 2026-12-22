@@ -4,7 +4,7 @@ Adjunte un PDF a su mensaje para convertir las páginas seleccionadas en imágen
 
 ## Selección de página { #page-selection }
 
-Agora selecciona inicialmente las primeras cinco páginas. Renderiza el documento de forma asíncrona y le permite seleccionar cualquier página del archivo; No hay un límite de aplicación de 50 páginas fijo. Los documentos grandes o muchas páginas seleccionadas pueden requerir una memoria y tiempo sustanciales.
+NOIR selecciona inicialmente las primeras cinco páginas. Renderiza el documento de forma asíncrona y le permite seleccionar cualquier página del archivo; No hay un límite de aplicación de 50 páginas fijo. Los documentos grandes o muchas páginas seleccionadas pueden requerir una memoria y tiempo sustanciales.
 
 ## Envío { #sending }
 

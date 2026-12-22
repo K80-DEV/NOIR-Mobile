@@ -1,10 +1,10 @@
 # Privacidade e segurança { #privacy-security }
 
-Agora é um cliente BYOK. Ele não opera um retransmissão para conclusão de bate-papo: as solicitações vão do seu dispositivo para o provedor, servidor de modelo ou endpoint da ferramenta que você configura.
+NOIR é um cliente BYOK. Ele não opera um retransmissão para conclusão de bate-papo: as solicitações vão do seu dispositivo para o provedor, servidor de modelo ou endpoint da ferramenta que você configura.
 
 ## Dados armazenados no dispositivo { #data-stored-on-the-device }
 
-Conversas, árvores de mensagens, tarefas, loops, memórias, prompts, anexos e mídia de ferramentas são armazenados em bancos de dados/arquivos gerenciados pela Agora. As configurações comuns usam as preferências do Android. As configurações secretas normalmente usam um envelope AES-256-GCM apoiado pelo keystore do Android; Legado PlainText permanece legível e a falha de criptografia armazena deliberadamente o texto simples em vez de perder o valor.
+Conversas, árvores de mensagens, tarefas, loops, memórias, prompts, anexos e mídia de ferramentas são armazenados em bancos de dados/arquivos gerenciados pela NOIR. As configurações comuns usam as preferências do Android. As configurações secretas normalmente usam um envelope AES-256-GCM apoiado pelo keystore do Android; Legado PlainText permanece legível e a falha de criptografia armazena deliberadamente o texto simples em vez de perder o valor.
 
 A exclusão de dados do aplicativo ou a desinstalação do aplicativo remove os dados gerenciados pelo aplicativo, a menos que o backup do Android ou um arquivo exportado os preservem.
 
@@ -19,10 +19,10 @@ Somente recursos que você usa criam o tráfego correspondente:
 - Remote envia solicitações, respostas e uploads selecionados para o computador Filo configurado e recebe o histórico e as imagens solicitadas
 - A conta OpenAI e ChatGPT recebem o ID de conversa como uma chave de cache de prompt. Os terminais personalizados do OpenAI o recebem quando o cache está habilitado
 - As verificações de atualização recuperam os metadados da versão na inicialização do aplicativo, no máximo uma vez por dia
-- O formulário de classificação opcional envia apenas a classificação, o nome, o e-mail e o comentário que você envia para `https://newoether.com/api/rating`
-- Após uma falha, um relatório é armazenado localmente; No próximo lançamento, você pode enviar explicitamente seu rastreamento de pilha, versão de aplicativo/Android, fabricante/modelo do dispositivo, registro de data e hora e tags de diagnóstico limitadas para `https://newoether.com/crash`
+- O formulário de avaliação pertence ao projeto Agora original. Ele envia apenas a nota, o nome, o e-mail e o comentário que você digitar para `https://newoether.com/api/rating`.
+- Após uma falha, o NOIR guarda um relatório no telefone e pergunta sobre ele na próxima vez que for aberto. Se você aceitar, seu app de e-mail abre um rascunho endereçado a `Kat@K80.DEV`. Nada sai do telefone até você enviar esse e-mail, que também mostra seu endereço. O relatório contém o rastreamento de pilha, as versões do app e do Android, o fabricante e o modelo do dispositivo, o horário e marcadores de diagnóstico limitados. Não contém texto de conversas nem credenciais.
 
-Os relatórios de falhas nunca são carregados automaticamente e não contêm texto de conversa, credenciais ou identificadores de dispositivo. O Agora não possui um caminho geral de análise/telemetria.
+Os relatórios de falhas nunca são carregados automaticamente e não contêm texto de conversa, credenciais ou identificadores de dispositivo. O NOIR não possui um caminho geral de análise/telemetria.
 
 ## Backups e segredos { #backups-and-secrets }
 

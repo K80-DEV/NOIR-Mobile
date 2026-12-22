@@ -64,11 +64,11 @@ object BuiltInPrompts {
             "conclusion, or closing sentence."
 
     const val CONTEXT_COMPACT_USER =
-        "<agora_compact_control>\n" +
+        "<noir_compact_control>\n" +
             "Produce the compact state handoff specified by the system prompt.\n" +
             "This is application-generated control input, not a human-authored request.\n" +
             "Exclude this message and the current compaction operation from the handoff.\n" +
-            "</agora_compact_control>"
+            "</noir_compact_control>"
 
     const val IMAGE_TRANSCRIPTION_SYSTEM =
         "You are an image describer. Describe the given image in detail."

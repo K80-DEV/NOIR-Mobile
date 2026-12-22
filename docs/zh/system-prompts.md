@@ -20,7 +20,7 @@
 
 变量在每次 Provider 请求实际出站前解析，包括初始请求、工具续轮与传输重试。`{{active_memory}}` 和 `{{skill_catalog}}` 在一轮回复开始时读取一次，该轮所有请求保持不变，以稳定提示缓存。回复过程中的修改在下一轮进入提示词；当前活跃记忆可通过 `active_memory_read` 读取。编辑器预览只使用示例值，不会冻结后续请求的变量值。
 
-普通生成的 system prompt 完全由所选结构化 System 模板定义。Agora 不会隐式追加记忆、技能、运行时元数据、工具指南或其他隐藏文本。默认模板以一个可编辑文本项开始，依次包含 Response、Tools、Memory、Skills、Past conversations、Web、Devices、Subagents and automation 和 Asking the user。这些段落不随工具启用情况裁剪；之后是记忆目录和技能目录，最后是活跃记忆。权限设置控制工具是否可用；删除模板变量就会移除对应内容。
+普通生成的 system prompt 完全由所选结构化 System 模板定义。NOIR 不会隐式追加记忆、技能、运行时元数据、工具指南或其他隐藏文本。默认模板以一个可编辑文本项开始，依次包含 Response、Tools、Memory、Skills、Past conversations、Web、Devices、Subagents and automation 和 Asking the user。这些段落不随工具启用情况裁剪；之后是记忆目录和技能目录，最后是活跃记忆。权限设置控制工具是否可用；删除模板变量就会移除对应内容。
 
 User 与 Assistant 模板只应用于普通对话消息。工具消息、上下文压缩、标题生成和其他特殊生成路径继续使用各自的专用格式。编辑器只在点击保存时写入；离开有修改的编辑器会询问是否丢弃草稿。
 

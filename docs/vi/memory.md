@@ -1,6 +1,6 @@
 # Bộ nhớ và bộ nhớ đệm { #memory-cache }
 
-Agora có hai nguồn bộ nhớ có thể truy cập mô hình:
+NOIR có hai nguồn bộ nhớ có thể truy cập mô hình:
 
 - **Ký ức hoạt động**: Thông tin nhỏ gọn dự định có sẵn trong các cuộc trò chuyện.
 - **Ký ức đã lưu**: Các tệp bộ nhớ liên tục mà các công cụ có thể đọc và cập nhật.

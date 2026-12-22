@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
     <string name="app_name">NOIR</string>
-    <string name="agora_responded">ردّت NOIR</string>
+    <string name="agora_responded">ردّ من %1$s</string>
 
     <!-- General -->
     <string name="back">رجوع</string>
@@ -336,8 +336,8 @@
     <string name="crash_message">هل تريد إرسال تقرير للمساعدة في إصلاح العطل؟</string>
     <string name="crash_submit">إرسال التقرير</string>
     <string name="crash_dismiss">عدم الإرسال</string>
-    <string name="crash_privacy_note">بموافقتك، يتلقى newoether.com سجل العطل والأحداث وأوقاتها وإصدارَي التطبيق وAndroid وطراز الجهاز.</string>
-    <string name="crash_submitted">تم إرسال تقرير التعطّل. شكرًا لك!</string>
+    <string name="crash_privacy_note">يفتح هذا تطبيق البريد لديك بتقرير موجّه إلى %1$s. يحتوي على سجل العطل والأحداث وأوقاتها وإصدارَي التطبيق وAndroid وطراز الجهاز. لا يُرسل شيء حتى ترسل الرسالة، ويظهر فيها عنوان بريدك.</string>
+    <string name="crash_no_email">لم يُعثر على تطبيق بريد. تم نسخ التقرير، ويمكنك إرساله إلى %1$s.</string>
     <string name="conversation_fork">تفريع المحادثة؟</string>
     <string name="conversation_fork_menu">تفريع المحادثة</string>
     <string name="conversation_fork_failed">تعذر تفريع المحادثة: %1$s</string>
@@ -423,7 +423,8 @@
     <string name="thinking_segment_display_card">بطاقة</string>
     <string name="thinking_segment_display_bottom_sheet">لوحة سفلية</string>
     <string name="thinking_segments_title">مقاطع التفكير</string>
-    <string name="context_usage_messages">~%1$s / %2$s tokens</string>
+    <string name="context_usage_messages">~%1$s / %2$s tokens</string>
+
     <string name="context_part_system">مطالبة النظام</string>
     <string name="context_part_tools">الأدوات</string>
     <string name="context_part_messages">الرسائل</string>

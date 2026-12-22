@@ -2,7 +2,7 @@
 
 Öffnen Sie **Einstellungen → Sprache**, um die Sprache der App-Oberfläche auszuwählen.
 
-Agora unterstützt die Systemstandard-Plus:
+NOIR unterstützt die Systemstandard-Plus:
 
 - Englisch
 - Arabisch

@@ -1,8 +1,7 @@
-site_name: Agora
-site_description: Guide for configuring and using Agora
-site_url: https://newo-ether.github.io/Agora/
-repo_url: https://github.com/newo-ether/Agora
-repo_name: newo-ether/Agora
+site_name: NOIR
+site_description: Guide for configuring and using NOIR
+repo_url: https://github.com/K80-DEV/noir
+repo_name: K80-DEV/noir
 
 extra_css:
   - assets/mi-outfit.css
@@ -133,7 +132,7 @@ plugins:
             Shell Setup: Shell 設定
             Sandbox: 沙盒
             Privacy & Security: 隱私與安全
-            About: 關於 Agora
+            About: 關於 NOIR
         - locale: es
           name: Español
           build: true
@@ -173,7 +172,7 @@ plugins:
             Shell Setup: Configurar la terminal
             Sandbox: Entorno aislado
             Privacy & Security: Privacidad y seguridad
-            About: Acerca de Agora
+            About: Acerca de NOIR
         - locale: fr
           name: Français
           build: true
@@ -213,7 +212,7 @@ plugins:
             Shell Setup: Configuration du terminal
             Sandbox: Bac à sable
             Privacy & Security: Confidentialité et sécurité
-            About: À propos d’Agora
+            About: À propos de NOIR
         - locale: de
           name: Deutsch
           build: true
@@ -253,7 +252,7 @@ plugins:
             Shell Setup: Shell einrichten
             Sandbox: Sandbox
             Privacy & Security: Datenschutz und Sicherheit
-            About: Über Agora
+            About: Über NOIR
         - locale: ru
           name: Русский
           build: true
@@ -293,7 +292,7 @@ plugins:
             Shell Setup: Настройка оболочки
             Sandbox: Песочница
             Privacy & Security: Конфиденциальность и безопасность
-            About: Об Agora
+            About: Об NOIR
         - locale: pt-BR
           name: Português (Brasil)
           build: true
@@ -333,7 +332,7 @@ plugins:
             Shell Setup: Configurar o shell
             Sandbox: Ambiente isolado
             Privacy & Security: Privacidade e segurança
-            About: Sobre o Agora
+            About: Sobre o NOIR
         - locale: ja
           name: 日本語
           build: true
@@ -373,7 +372,7 @@ plugins:
             Shell Setup: シェルの設定
             Sandbox: サンドボックス
             Privacy & Security: プライバシーとセキュリティ
-            About: Agora について
+            About: NOIR について
         - locale: ko
           name: 한국어
           build: true
@@ -413,7 +412,7 @@ plugins:
             Shell Setup: 셸 설정
             Sandbox: 샌드박스
             Privacy & Security: 개인정보 보호 및 보안
-            About: Agora 정보
+            About: NOIR 정보
         - locale: vi
           name: Tiếng Việt
           build: true
@@ -453,7 +452,7 @@ plugins:
             Shell Setup: Cấu hình shell
             Sandbox: Môi trường cách ly
             Privacy & Security: Quyền riêng tư và bảo mật
-            About: Giới thiệu về Agora
+            About: Giới thiệu về NOIR
         - locale: ar
           name: العربية
           build: true
@@ -493,7 +492,7 @@ plugins:
             Shell Setup: إعداد الطرفية
             Sandbox: البيئة المعزولة
             Privacy & Security: الخصوصية والأمان
-            About: حول Agora
+            About: حول NOIR
   - search
 
 markdown_extensions:
@@ -548,6 +547,7 @@ nav:
   - Appearance & Language:
       - Appearance: appearance.md
       - Language: language.md
+  - NOIR Sync: noir-sync.md
   - Privacy & Security: privacy.md
   - FAQ: faq.md
   - About: about.md

@@ -6,7 +6,7 @@ Se o provedor suportar seu próprio serviço de pesquisa, você também poderá 
 
 ## Provedores { #providers }
 
-Agora Suporta Brave, Kagi, Serper, Tavily, Exa, SearXNG e DuckDuckGo. A maioria exige credenciais; SearXNG Requer o URL da instância. DuckDuckGo e Exa funcionam sem uma chave de API. Por padrão, o Agora tenta extrair os resultados do DuckDuckGo. O EXA oferece um terminal MCP público que não requer chave.
+NOIR Suporta Brave, Kagi, Serper, Tavily, Exa, SearXNG e DuckDuckGo. A maioria exige credenciais; SearXNG Requer o URL da instância. DuckDuckGo e Exa funcionam sem uma chave de API. Por padrão, o NOIR tenta extrair os resultados do DuckDuckGo. O EXA oferece um terminal MCP público que não requer chave.
 
 A pesquisa na Web é ativada por padrão. A contagem de resultados padrão é 5 e pode ser definida de 1 a 10.
 
@@ -21,6 +21,6 @@ Ambos os caminhos limitam os resultados para a contagem configurada localmente.
 
 ## Fluxo de dados { #data-flow }
 
-As consultas são enviadas diretamente ao provedor de pesquisa selecionado. Os trechos e links retornados podem ser armazenados na conversa como dados da ferramenta e enviados para o modelo de bate-papo durante o loop agentico. Políticas de provedores, cotas e disponibilidade são externas à Agora e podem ser alteradas.
+As consultas são enviadas diretamente ao provedor de pesquisa selecionado. Os trechos e links retornados podem ser armazenados na conversa como dados da ferramenta e enviados para o modelo de bate-papo durante o loop agentico. Políticas de provedores, cotas e disponibilidade são externas à NOIR e podem ser alteradas.
 
 Consulte [Chamadas de ferramentas](tools.md) e [Privacidade e segurança](privacy.md).

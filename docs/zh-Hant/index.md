@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: 外觀](appearance.md)
 - [:agora-translate: 語言](language.md)
 - [:agora-lan: 網路代理](proxy.md)
-- [:agora-info: 關於 Agora](about.md)
+- [:agora-info: 關於 NOIR](about.md)
 
 一般對話會儲存在這部裝置上。[遠端工作階段](conversations.md#remote)則會連線至執行 Filo 的電腦。
 

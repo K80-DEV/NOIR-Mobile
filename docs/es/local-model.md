@@ -1,10 +1,10 @@
 # Modelos locales { #local-models }
 
-Agora puede importar modelos de lenguaje GGUF para la inferencia de llama.cpp en el dispositivo.
+NOIR puede importar modelos de lenguaje GGUF para la inferencia de llama.cpp en el dispositivo.
 
 ## Importar { #import }
 
-Abra **Ajustes → Proveedores → Local** e importe un archivo GGUF. Agora copia el modelo en el almacenamiento administrado por aplicaciones; Se puede asociar un archivo de proyección multimodal opcional cuando se admite. Los modelos importados se habilitan automáticamente y se pueden seleccionar desde **Ajustes → Modelos** o el selector de modelos de chat.
+Abra **Ajustes → Proveedores → Local** e importe un archivo GGUF. NOIR copia el modelo en el almacenamiento administrado por aplicaciones; Se puede asociar un archivo de proyección multimodal opcional cuando se admite. Los modelos importados se habilitan automáticamente y se pueden seleccionar desde **Ajustes → Modelos** o el selector de modelos de chat.
 
 Elija **Modelos recomendados** en el Editor de modelos local o durante la configuración. Toque el icono de descarga para comenzar. Toque el timbre para hacer una pausa, luego reanuda con el icono de reproducción o elimine la descarga parcial con ×.
 
@@ -16,6 +16,6 @@ La capacidad de generación y contexto específico del modelo depende de la GGUF
 
 ## Borrar { #delete }
 
-Al eliminar un modelo local importado, se elimina el GGUF administrado de Agora y el archivo de proyección asociado. No elimina un archivo de origen no relacionado fuera del almacenamiento administrado de Agora.
+Al eliminar un modelo local importado, se elimina el GGUF administrado de NOIR y el archivo de proyección asociado. No elimina un archivo de origen no relacionado fuera del almacenamiento administrado de NOIR.
 
 Revise [Modelos](models.md), [Parámetros de generación](generation.md) y [Privacidad y seguridad](privacy.md). Solo la versión F-Droid incluye el Sandbox Alpine separado. No lo necesita para ejecutar modelos con llama.cpp.

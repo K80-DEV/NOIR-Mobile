@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
     <string name="app_name">NOIR</string>
-    <string name="agora_responded">NOIR đã phản hồi</string>
+    <string name="agora_responded">%1$s đã phản hồi</string>
 
     <!-- General -->
     <string name="back">Quay lại</string>
@@ -342,8 +342,8 @@
     <string name="crash_message">Gửi báo cáo để giúp khắc phục sự cố này?</string>
     <string name="crash_submit">Gửi báo cáo</string>
     <string name="crash_dismiss">Không gửi</string>
-    <string name="crash_privacy_note">Nếu bạn đồng ý, newoether.com sẽ nhận nhật ký sự cố, sự kiện và thời gian, phiên bản ứng dụng và Android cùng mẫu thiết bị.</string>
-    <string name="crash_submitted">Báo cáo sự cố đã được gửi. Xin cảm ơn bạn!</string>
+    <string name="crash_privacy_note">Thao tác này mở ứng dụng email với báo cáo gửi đến %1$s. Báo cáo gồm nhật ký sự cố, sự kiện và thời gian, phiên bản ứng dụng và Android cùng mẫu thiết bị. Không có gì được gửi cho đến khi bạn gửi email, và email hiển thị địa chỉ của bạn.</string>
+    <string name="crash_no_email">Không tìm thấy ứng dụng email. Đã sao chép báo cáo để bạn gửi đến %1$s.</string>
     <string name="conversation_fork">Rẽ nhánh cuộc trò chuyện?</string>
     <string name="conversation_fork_menu">Rẽ nhánh cuộc trò chuyện</string>
     <string name="conversation_fork_failed">Không thể rẽ nhánh cuộc trò chuyện: %1$s</string>
@@ -426,7 +426,8 @@
     <string name="thinking_segment_display_card">Thẻ</string>
     <string name="thinking_segment_display_bottom_sheet">Bảng dưới</string>
     <string name="thinking_segments_title">Phân đoạn suy luận</string>
-    <string name="context_usage_messages">~%1$s / %2$s token</string>
+    <string name="context_usage_messages">~%1$s / %2$s token</string>
+
     <string name="context_part_system">Lời nhắc hệ thống</string>
     <string name="context_part_tools">Công cụ</string>
     <string name="context_part_messages">Tin nhắn</string>

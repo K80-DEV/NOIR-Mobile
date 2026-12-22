@@ -27,14 +27,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.newoether.agora.data.claimSubmissionMessage
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.ui.settings.RatingForm
 import com.newoether.agora.ui.settings.ratingUsesDifferentPackage
+import com.newoether.agora.ui.noir.NoirApprovalDialogs
 import com.newoether.agora.util.CrashReporter
 import com.newoether.agora.util.SubmissionMessage
 import com.newoether.agora.ui.components.SubmissionMessageDialog
-import java.io.IOException
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
@@ -47,6 +46,8 @@ internal fun MainApplicationDialogs(
     snackbarHostState: SnackbarHostState,
     snackbarVersionState: MutableIntState,
 ) {
+    NoirApprovalDialogs(viewModel.noir) { snackbarHostState.showSnackbar(it) }
+
     var snackbarVersion by snackbarVersionState
     val ratingScope = rememberCoroutineScope()
     var submissionMessage by remember { mutableStateOf<SubmissionMessage?>(null) }
@@ -131,7 +132,8 @@ internal fun MainApplicationDialogs(
     // Crash report — opt-in, shown once on the first launch after an unexpected exit
     val crashContext = LocalContext.current
     var pendingCrash by remember { mutableStateOf<Pair<String, String>?>(null) }
-    val crashSubmittedMsg = stringResource(R.string.crash_submitted)
+    val crashNoEmailMsg = stringResource(R.string.crash_no_email, CrashReporter.ADDRESS)
+    val crashClipboard = LocalClipboardManager.current
     LaunchedEffect(Unit) {
         pendingCrash = withContext(Dispatchers.IO) {
             CrashReporter.pendingReport(crashContext)?.let { report ->
@@ -176,7 +178,7 @@ internal fun MainApplicationDialogs(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                stringResource(R.string.crash_privacy_note),
+                                stringResource(R.string.crash_privacy_note, CrashReporter.ADDRESS),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -239,23 +241,12 @@ internal fun MainApplicationDialogs(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    pendingCrash = null
-                    ratingScope.launch {
-                        val result = withContext(Dispatchers.IO) {
-                            CrashReporter.submit(report, crashContext.packageName).also {
-                                if (it.accepted) CrashReporter.clear(crashContext)
-                            }
-                        }
-                        val message = try {
-                            result.message?.takeIf { claimSubmissionMessage(crashContext, it.id) }
-                        } catch (_: IOException) {
-                            null
-                        }
-                        if (message != null) {
-                            submissionMessage = message
-                        } else if (result.accepted) {
+                    dismissPendingCrash()
+                    if (runCatching { crashContext.startActivity(CrashReporter.email(payload)) }.isFailure) {
+                        crashClipboard.setText(AnnotatedString(payload))
+                        ratingScope.launch {
                             try {
-                                snackbarHostState.showSnackbar(crashSubmittedMsg)
+                                snackbarHostState.showSnackbar(crashNoEmailMsg)
                             } finally {
                                 snackbarVersion++
                             }

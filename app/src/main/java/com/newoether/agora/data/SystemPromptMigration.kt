@@ -2,12 +2,18 @@ package com.newoether.agora.data
 
 import java.util.Locale
 
+private const val NOIR_NAMES_VERSION = 8
+
 /** The complete persisted prompt transformation applied during app initialization. */
 internal fun migrateSystemPromptsOnStartup(
     prompts: List<SystemPromptEntry>,
     locale: Locale,
 ): List<SystemPromptEntry> {
-    val defaultMigrated = migrateUnmodifiedBuiltInDefault(prompts, locale)
+    val defaultMigrated = migrateUnmodifiedBuiltInDefault(prompts, locale).map {
+        // Once per prompt, so that a later edit by the user stays as written.
+        if (it.builtInMigrationVersion >= NOIR_NAMES_VERSION) it
+        else it.withNoirNames().copy(builtInMigrationVersion = NOIR_NAMES_VERSION)
+    }
     val titleMigrated = migrateLegacyDefaultPromptTitle(defaultMigrated, locale)
     return migrateLegacyMessageTemplates(titleMigrated)
 }

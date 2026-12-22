@@ -1,6 +1,6 @@
 # Gedächtnis und Cache { #memory-cache }
 
-Agora verfügt über zwei modellbar zugängliche Speicherquellen:
+NOIR verfügt über zwei modellbar zugängliche Speicherquellen:
 
 - **Aktive Erinnerung**: Kompakte Informationen, die in Gesprächen verfügbar sein sollen.
 - **Gespeicherte Erinnerungen**: Persistente Speicherdateien, die Tools lesen und aktualisieren können.

@@ -8,7 +8,7 @@ Abra **Ajustes → Búsqueda de conversaciones** para configurar la palabra clav
 
 ## Escondite { #caching }
 
-**Almacenar en caché los mensajes nuevos automáticamente** está habilitado de forma predeterminada. Con un modelo de incrustación activa, Agora indexa los mensajes de búsqueda persistentes recientemente. Cuando cambia el modelo de inserción activa, también llena las incrustaciones de mensajes que faltan en ese modelo mientras la memoria caché automática está habilitada.
+**Almacenar en caché los mensajes nuevos automáticamente** está habilitado de forma predeterminada. Con un modelo de incrustación activa, NOIR indexa los mensajes de búsqueda persistentes recientemente. Cuando cambia el modelo de inserción activa, también llena las incrustaciones de mensajes que faltan en ese modelo mientras la memoria caché automática está habilitada.
 
 Cuando el almacenamiento en caché automático está desactivado, los mensajes nuevos permanecen sin almacenar en caché hasta que comience a almacenar en caché manualmente. **Mostrar notificación de mensajes sin caché** solo se ve en este estado y controla los recordatorios que pueden ofrecer una acción **Cachear ahora**.
 

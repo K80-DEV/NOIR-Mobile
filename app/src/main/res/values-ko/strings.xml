@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
     <string name="app_name">NOIR</string>
-    <string name="agora_responded">NOIR가 응답했습니다</string>
+    <string name="agora_responded">%1$s의 응답이 도착했습니다</string>
 
     <!-- General -->
     <string name="back">뒤로</string>
@@ -336,8 +336,8 @@
     <string name="crash_message">문제 해결을 위해 비정상 종료 보고서를 보낼까요?</string>
     <string name="crash_submit">보고서 보내기</string>
     <string name="crash_dismiss">보내지 않기</string>
-    <string name="crash_privacy_note">동의하면 오류 로그, 이벤트 및 시간, 앱과 Android 버전, 기기 모델을 newoether.com에 전송합니다.</string>
-    <string name="crash_submitted">크래시 보고서를 보냈습니다. 감사합니다!</string>
+    <string name="crash_privacy_note">%1$s 앞으로 작성된 보고서를 이메일 앱에서 엽니다. 오류 로그, 이벤트 및 시간, 앱과 Android 버전, 기기 모델이 포함됩니다. 이메일을 보내기 전에는 아무것도 전송되지 않으며, 이메일에는 내 주소가 표시됩니다.</string>
+    <string name="crash_no_email">이메일 앱이 없습니다. 보고서를 복사했으니 %1$s(으)로 보낼 수 있습니다.</string>
     <string name="conversation_fork">대화를 분기하시겠습니까?</string>
     <string name="conversation_fork_menu">대화를 분기하시겠습니까</string>
     <string name="conversation_fork_failed">대화를 분기할 수 없습니다: %1$s</string>
@@ -423,7 +423,8 @@
     <string name="thinking_segment_display_card">카드</string>
     <string name="thinking_segment_display_bottom_sheet">하단 시트</string>
     <string name="thinking_segments_title">사고 세그먼트</string>
-    <string name="context_usage_messages">약 %1$s / %2$s tokens</string>
+    <string name="context_usage_messages">약 %1$s / %2$s tokens</string>
+
     <string name="context_part_system">시스템 프롬프트</string>
     <string name="context_part_tools">도구</string>
     <string name="context_part_messages">메시지</string>

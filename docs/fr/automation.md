@@ -1,6 +1,6 @@
 # Automatisation { #automation }
 
-Agora Fournit **Tâches** sauvegardé et par conversation **Boucle**. Ouvrez **Paramètres → Automatisation** pour contrôler l'accès au modèle et l'exécution en arrière-plan Android.
+NOIR Fournit **Tâches** sauvegardé et par conversation **Boucle**. Ouvrez **Paramètres → Automatisation** pour contrôler l'accès au modèle et l'exécution en arrière-plan Android.
 
 ## Tâches { #tasks }
 
@@ -21,11 +21,11 @@ Une boucle appartient à une conversation et démarre une autre génération apr
 
 ## Exécution de fond { #background-execution }
 
-Agora utilise normalement des alarmes inexactes compatibles avec la batterie, donc Android peut retarder une course.
+NOIR utilise normalement des alarmes inexactes compatibles avec la batterie, donc Android peut retarder une course.
 
-**Exécution exacte** Demande des alarmes exactes pour les tâches et les boucles. Sur Android 12 et plus récent, l'activer ouvre le flux d'accès au système **Alarmes et rappels** en cas de besoin. Si l'accès est refusé ou révoqué, Agora désactive l'exécution exacte et retombe sur une planification inexacte.
+**Exécution exacte** Demande des alarmes exactes pour les tâches et les boucles. Sur Android 12 et plus récent, l'activer ouvre le flux d'accès au système **Alarmes et rappels** en cas de besoin. Si l'accès est refusé ou révoqué, NOIR désactive l'exécution exacte et retombe sur une planification inexacte.
 
-**Optimisation de la batterie** Indique si Android optimise actuellement Agora. Appuyez sur la ligne pour ouvrir les paramètres généraux d'optimisation de la batterie d'Android. Agora actualise le statut lorsque la page s'ouvre ou reprend ; Il ne demande pas directement une exemption pour lui-même.
+**Optimisation de la batterie** Indique si Android optimise actuellement NOIR. Appuyez sur la ligne pour ouvrir les paramètres généraux d'optimisation de la batterie d'Android. NOIR actualise le statut lorsque la page s'ouvre ou reprend ; Il ne demande pas directement une exemption pour lui-même.
 
 Les alarmes exactes et une exemption d'optimisation de la batterie peuvent améliorer la fiabilité en arrière-plan, mais elles ne remplacent pas le réseau, le fournisseur de périphériques ou d'autres restrictions en arrière-plan Android.
 

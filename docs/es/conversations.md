@@ -1,6 +1,6 @@
 # Conversaciones { #conversations }
 
-Agora almacena conversaciones como árboles de mensajes. Editar un mensaje anterior o regenerar una respuesta crea otra rama sin eliminar la otra rama.
+NOIR almacena conversaciones como árboles de mensajes. Editar un mensaje anterior o regenerar una respuesta crea otra rama sin eliminar la otra rama.
 
 ## Crear y navegar { #create-and-navigate }
 
@@ -26,11 +26,11 @@ Puede adjuntar imágenes, videos, archivos PDF y archivos compatibles en el camp
 
 ## Llamadas de voz { #voice-calls }
 
-Use el botón de llamada de voz para una conversación de ida y vuelta. Durante la transcripción, puede seguir hablando. Si el reconocimiento aún está pendiente, Agora une la continuación al mismo turno. Cuando el asistente lee en voz alta, Agora busca una interrupción antes de enviar otro turno. Los auriculares pueden reducir el eco del altavoz.
+Use el botón de llamada de voz para una conversación de ida y vuelta. Durante la transcripción, puede seguir hablando. Si el reconocimiento aún está pendiente, NOIR une la continuación al mismo turno. Cuando el asistente lee en voz alta, NOIR busca una interrupción antes de enviar otro turno. Los auriculares pueden reducir el eco del altavoz.
 
 ## Sesiones remotas { #remote }
 
-Conéctese a una computadora en ejecución [Filo](https://github.com/newo-ether/filo) para abrir una sesión de Codex o Claude compatible. **En línea** muestra que Agora puede llegar al servicio. Si una sesión solo permite el acceso al historial, puede leerla mientras el cliente original conserva el control.
+Conéctese a una computadora en ejecución [Filo](https://github.com/newo-ether/filo) para abrir una sesión de Codex o Claude compatible. **En línea** muestra que NOIR puede llegar al servicio. Si una sesión solo permite el acceso al historial, puede leerla mientras el cliente original conserva el control.
 
 - **Preguntar Al Usuario** Aparece encima del campo de mensaje. Elija una opción o escriba una respuesta. **Enviar** Presenta la respuesta y **Omitir** deja las preguntas sin respuesta. El botón seleccionado gira durante el envío. Una respuesta en la historia es de solo lectura.
 - **Tareas** Muestra el plan estructurado del turno actual. **Objetivo** Muestra el objetivo del hilo. Toque cualquiera de las cápsulas para ver los detalles. Ver el objetivo solo es normal cuando el agente no suministró ningún plan. Una lista de verificación en texto sin formato permanece en la conversación.

@@ -1,13 +1,13 @@
 # Aparência { #appearance }
 
-Abra **Configurações → Aparência** para configurar o tema, movimento, apresentação de bate-papo e fonte do Agora.
+Abra **Configurações → Aparência** para configurar o tema, movimento, apresentação de bate-papo e fonte do NOIR.
 
 ## Tema e cor { #theme-color }
 
 - **Modo do tema** Segue o dispositivo ou força o modo claro ou escuro.
 - **AMOLED** Usa um fundo branco puro em temas claros e preto puro em temas escuros. Cartões e diálogos mantêm suas camadas de cores, enquanto bolhas e gradientes de fundo decorativos são ocultos. Ele está desativado por padrão, se aplica imediatamente e está incluído nos backups de configurações.
-- **Cor dinâmica** está disponível no Android 12 e mais recente. Enquanto está habilitado, o Agora usa a paleta do sistema e desativa o esquema de cores manual e os seletores de esquema.
-- **Esquema de cores** Seleciona uma paleta Agora e **Estilo do esquema** ajusta como essa paleta é aplicada.
+- **Cor dinâmica** está disponível no Android 12 e mais recente. Enquanto está habilitado, o NOIR usa a paleta do sistema e desativa o esquema de cores manual e os seletores de esquema.
+- **Esquema de cores** Seleciona uma paleta NOIR e **Estilo do esquema** ajusta como essa paleta é aplicada.
 
 ## Movimento e feedback { #motion-feedback }
 
@@ -26,4 +26,4 @@ Abra **Configurações → Aparência** para configurar o tema, movimento, apres
 
 ## Fonte { #font }
 
-Escolha a fonte empacotada do Agora, a fonte do sistema ou uma fonte personalizada. O seletor de arquivos personalizados aparece apenas para **Personalizado**. Agora valida arquivos de fonte importados e rejeita um arquivo inválido; Afastar-se do personalizado remove a cópia importada gerenciada pelo Agora.
+Escolha a fonte empacotada do NOIR, a fonte do sistema ou uma fonte personalizada. O seletor de arquivos personalizados aparece apenas para **Personalizado**. NOIR valida arquivos de fonte importados e rejeita um arquivo inválido; Afastar-se do personalizado remove a cópia importada gerenciada pelo NOIR.

@@ -1,12 +1,12 @@
 # Kontext { #context }
 
-Kontexteinstellungen steuern, wie viel Konversationsverlauf für jede Generation verfügbar ist und was Agora tut, wenn sich dieser Verlauf dem konfigurierten Token-Budget nähert.
+Kontexteinstellungen steuern, wie viel Konversationsverlauf für jede Generation verfügbar ist und was NOIR tut, wenn sich dieser Verlauf dem konfigurierten Token-Budget nähert.
 
 ## Kontextfenster { #context-window }
 
 **Standard-Kontextfenster** ist ein Token-Budget, keine Nachrichtenanzahl. Die verfügbaren Presets reichen von **4K** bis **1M** Token; Der Standardwert ist **32K**.
 
-Das Budget enthält die vom Anbieter sichtbare Anfrage: Systemanweisungen, aktivierte Werkzeugdefinitionen, Anhangstext oder gespeicherte Bildtranskription und den ausgewählten Konversationszweig. Agora schätzt diese Kosten lokal und hält dann die neuesten vollständigen Nachrichten, die passen. Eine vollständige Tool-Call-Runde wird niemals aufgeteilt.
+Das Budget enthält die vom Anbieter sichtbare Anfrage: Systemanweisungen, aktivierte Werkzeugdefinitionen, Anhangstext oder gespeicherte Bildtranskription und den ausgewählten Konversationszweig. NOIR schätzt diese Kosten lokal und hält dann die neuesten vollständigen Nachrichten, die passen. Eine vollständige Tool-Call-Runde wird niemals aufgeteilt.
 
 Die Kontextanzeige in der unteren Leiste des Chats zeigt die geschätzte Nutzung an. Die Schätzung kann von der endgültigen Token-Buchhaltung des Anbieters abweichen, da Tokenizer und anbieterseitige Formatierungen unterschiedlich sind.
 

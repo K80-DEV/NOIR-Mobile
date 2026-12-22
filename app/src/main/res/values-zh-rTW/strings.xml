@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">NOIR</string>
-    <string name="agora_responded">NOIR 已回覆</string>
+    <string name="agora_responded">%1$s 已回覆</string>
 
     <!-- General -->
     <string name="back">返回</string>
@@ -316,8 +316,8 @@
     <string name="crash_message">要傳送報告以協助修正這次當機嗎？</string>
     <string name="crash_submit">提交報告</string>
     <string name="crash_dismiss">不傳送</string>
-    <string name="crash_privacy_note">確認後將向 newoether.com 傳送當機記錄、事件與時間、應用程式和 Android 版本、裝置型號。</string>
-    <string name="crash_submitted">崩潰報告已傳送，謝謝！</string>
+    <string name="crash_privacy_note">這會在郵件 App 中開啟寄給 %1$s 的報告，內容包含當機記錄、事件與時間、應用程式和 Android 版本、裝置型號。在你寄出郵件前不會傳送任何內容，郵件會顯示你的地址。</string>
+    <string name="crash_no_email">找不到郵件 App。報告已複製，你可以寄到 %1$s。</string>
     <string name="conversation_fork">分支對話？</string>
     <string name="conversation_fork_menu">分支對話</string>
     <string name="conversation_fork_failed">無法分支對話：%1$s</string>
@@ -363,7 +363,8 @@
     <string name="thinking_segment_display_card">卡片</string>
     <string name="thinking_segment_display_bottom_sheet">底部面板</string>
     <string name="thinking_segments_title">思考片段</string>
-    <string name="context_usage_messages">約 %1$s / %2$s tokens</string>
+    <string name="context_usage_messages">約 %1$s / %2$s tokens</string>
+
     <string name="context_part_system">系統提示</string>
     <string name="context_part_tools">工具</string>
     <string name="context_part_messages">訊息</string>

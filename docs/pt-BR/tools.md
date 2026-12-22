@@ -1,6 +1,6 @@
 # Chamadas de ferramentas { #agentic-tools }
 
-O Agora pode permitir que um modelo chame ferramentas em passagens de várias gerações.
+O NOIR pode permitir que um modelo chame ferramentas em passagens de várias gerações.
 
 ## Recursos disponíveis { #available-capabilities }
 

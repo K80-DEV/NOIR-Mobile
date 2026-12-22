@@ -10,7 +10,7 @@ Abra **Configurações → Geração** para configurar os parâmetros de solicit
 - Os tokens de saída máxima limitam a resposta gerada.
 - As penalidades de frequência e presença desencorajam a repetição quando apoiadas.
 
-O Agora envia apenas parâmetros suportados pelo protocolo do provedor selecionado.
+O NOIR envia apenas parâmetros suportados pelo protocolo do provedor selecionado.
 
 ## Raciocínio { #thinking }
 
@@ -22,7 +22,7 @@ Para terminais compatíveis, a camada de serviço pode ser **Desativado**, **Aut
 
 ## Qualidade da imagem { #image-quality }
 
-A qualidade da imagem se aplica a novas imagens Agora Prepara-se para a entrada do modelo, incluindo anexos, imagens de ferramentas, imagens geradas, capturas de tela do telefone, páginas de PDF e quadros de vídeo. Escolha a luz (1024 px/jpeg 75), balanceada (2048 px/jpeg 80, padrão), alta (4096 px/jpeg 95) ou custom. Custom suporta uma aresta mais longa de 128 a 8.192 px e qualidade JPEG de 1 a 100. As configurações são salvas imediatamente; Valores personalizados permanecem disponíveis ao alternar predefinições. Imagens com transparência usam PNG. As imagens raster existentes nunca são ampliadas.
+A qualidade da imagem se aplica a novas imagens NOIR Prepara-se para a entrada do modelo, incluindo anexos, imagens de ferramentas, imagens geradas, capturas de tela do telefone, páginas de PDF e quadros de vídeo. Escolha a luz (1024 px/jpeg 75), balanceada (2048 px/jpeg 80, padrão), alta (4096 px/jpeg 95) ou custom. Custom suporta uma aresta mais longa de 128 a 8.192 px e qualidade JPEG de 1 a 100. As configurações são salvas imediatamente; Valores personalizados permanecem disponíveis ao alternar predefinições. Imagens com transparência usam PNG. As imagens raster existentes nunca são ampliadas.
 
 A mudança de qualidade afeta o processamento subsequente. Anexos, histórico e solicitações realizadas em fila ou tentativas concluídas mantêm seus bytes de imagem existentes. Os lotes de PDF e vídeo mantêm a qualidade selecionada quando o processamento é iniciado. As imagens de sessão remota preservam seus bytes originais recebidos.
 

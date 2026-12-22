@@ -6,7 +6,7 @@ The composer also offers provider-hosted search where supported. **OpenAI Search
 
 ## Providers
 
-Agora supports Brave, Kagi, Serper, Tavily, Exa, SearXNG, and DuckDuckGo. Most require credentials; SearXNG requires the instance URL. DuckDuckGo and Exa answer without an API key: DuckDuckGo is the default best-effort scraper, and Exa has a keyless public MCP endpoint.
+NOIR supports Brave, Kagi, Serper, Tavily, Exa, SearXNG, and DuckDuckGo. Most require credentials; SearXNG requires the instance URL. DuckDuckGo and Exa answer without an API key: DuckDuckGo is the default best-effort scraper, and Exa has a keyless public MCP endpoint.
 
 Web search is enabled by default. The default result count is 5 and can be set from 1–10.
 
@@ -21,6 +21,6 @@ Both paths cap results to the configured count locally.
 
 ## Data flow
 
-Queries are sent directly to the selected search provider. Returned snippets and links can be stored in the conversation as tool data and sent to the chat model during the agentic loop. Provider policies, quotas, and availability are external to Agora and can change.
+Queries are sent directly to the selected search provider. Returned snippets and links can be stored in the conversation as tool data and sent to the chat model during the agentic loop. Provider policies, quotas, and availability are external to NOIR and can change.
 
 See [Agentic Tools](tools.md) and [Privacy & Security](privacy.md).

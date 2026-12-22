@@ -1,6 +1,6 @@
 # MCP { #model-context-protocol-mcp }
 
-Agora có thể kết nối với các máy chủ MCP từ xa và hiển thị các công cụ của họ với các mô hình trò chuyện được hỗ trợ.
+NOIR có thể kết nối với các máy chủ MCP từ xa và hiển thị các công cụ của họ với các mô hình trò chuyện được hỗ trợ.
 
 ## Thêm một máy chủ { #add-a-server }
 
@@ -18,13 +18,13 @@ Các giá trị tiêu đề tùy chỉnh sử dụng cùng một bộ nhớ cài
 
 Một máy chủ được kích hoạt kết nối trong nền. Trạng thái của nó được hiển thị là **Chờ**, **Đang kết nối**, **Đã kết nối** hoặc **Lỗi kết nối**. Sử dụng **Kết nối lại** từ menu máy chủ hoặc trình soạn thảo để thử lại Discovery.
 
-Sau khi kết nối thành công, Agora liệt kê các công cụ của máy chủ. Mỗi công cụ được phát hiện được bật theo mặc định; Mở trình soạn thảo máy chủ để vô hiệu hóa các công cụ riêng lẻ. Vô hiệu hóa máy chủ làm cho tất cả các công cụ của nó không khả dụng mà không xóa cấu hình.
+Sau khi kết nối thành công, NOIR liệt kê các công cụ của máy chủ. Mỗi công cụ được phát hiện được bật theo mặc định; Mở trình soạn thảo máy chủ để vô hiệu hóa các công cụ riêng lẻ. Vô hiệu hóa máy chủ làm cho tất cả các công cụ của nó không khả dụng mà không xóa cấu hình.
 
 Các mô hình nhận được ba mục MCP cố định. `mcp_list_servers` Danh sách các máy chủ được kích hoạt có ID ổn định, trạng thái kết nối cục bộ và số lượng công cụ có sẵn, bao gồm các máy chủ và máy chủ không khả dụng không có công cụ. Nó không kết nối hoặc làm mới và bỏ qua URL điểm cuối, tiêu đề và chi tiết lỗi. `mcp_search_tools` Khám phá các công cụ có sẵn và trả về các lược đồ đầu vào đầy đủ của chúng; `mcp_call_tool` Gọi một phát hiện chính xác `tool_id` với một đối tượng `arguments`. Máy chủ xác thực các đối số cụ thể của công cụ.
 
 Tìm kiếm là toàn cầu theo mặc định; Liệt kê đầu tiên là tùy chọn. Tìm kiếm hỗ trợ từ khóa, duyệt truy vấn trống, lọc và phân trang `server_id` chính xác. ID máy chủ không xác định hoặc bị vô hiệu hóa trả về `invalid_server`; Máy chủ đã bật hiện không được kết nối trả về `server_unavailable`. Một máy chủ được kết nối hợp lệ không có công cụ phù hợp trả về một trang trống. Một tìm kiếm có phạm vi không bao giờ âm thầm quay trở lại tìm kiếm toàn cầu. Chỉ có thể phát hiện hoặc gọi các công cụ được kết nối, bật.
 
-Đọc thư mục, tìm kiếm và cuộc gọi sử dụng đường ống công cụ bình thường của Agora và kết quả của chúng vẫn còn trong lịch sử hội thoại. Thay đổi máy chủ hoặc danh sách công cụ của chúng không viết lại ba định nghĩa mục nhập hoặc kết quả trước đó, bảo toàn tính đủ điều kiện sử dụng lại bộ nhớ cache của bộ nhớ cache. Thêm mục nhập danh sách thay đổi tiền tố đó một lần; Lượt truy cập thực tế vẫn phụ thuộc vào nhà cung cấp, mô hình, lời nhắc hệ thống, cửa sổ ngữ cảnh và thời gian tồn tại của bộ nhớ cache.
+Đọc thư mục, tìm kiếm và cuộc gọi sử dụng đường ống công cụ bình thường của NOIR và kết quả của chúng vẫn còn trong lịch sử hội thoại. Thay đổi máy chủ hoặc danh sách công cụ của chúng không viết lại ba định nghĩa mục nhập hoặc kết quả trước đó, bảo toàn tính đủ điều kiện sử dụng lại bộ nhớ cache của bộ nhớ cache. Thêm mục nhập danh sách thay đổi tiền tố đó một lần; Lượt truy cập thực tế vẫn phụ thuộc vào nhà cung cấp, mô hình, lời nhắc hệ thống, cửa sổ ngữ cảnh và thời gian tồn tại của bộ nhớ cache.
 
 ## Chỉnh sửa hoặc xóa máy chủ { #edit-or-remove-a-server }
 

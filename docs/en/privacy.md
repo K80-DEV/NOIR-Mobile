@@ -1,10 +1,10 @@
 # Privacy & Security
 
-Agora is a BYOK client. It does not operate a relay for chat completions: requests go from your device to the provider, model server, or tool endpoint you configure.
+NOIR is a BYOK client. It does not operate a relay for chat completions: requests go from your device to the provider, model server, or tool endpoint you configure.
 
 ## Data stored on the device
 
-Conversations, message trees, tasks, loops, memories, prompts, attachments, and tool media are stored in Agora-managed databases/files. Ordinary settings use Android preferences. Secret settings normally use an AES-256-GCM envelope backed by the Android Keystore; legacy plaintext remains readable and encryption failure deliberately stores plaintext rather than losing the value.
+Conversations, message trees, tasks, loops, memories, prompts, attachments, and tool media are stored in NOIR-managed databases/files. Ordinary settings use Android preferences. Secret settings normally use an AES-256-GCM envelope backed by the Android Keystore; legacy plaintext remains readable and encryption failure deliberately stores plaintext rather than losing the value.
 
 Deleting app data or uninstalling the app removes app-managed data unless Android backup or an exported archive preserves it.
 
@@ -23,10 +23,10 @@ Only features you use create their corresponding traffic:
 - Remote sends requests, answers and selected uploads to the configured Filo computer and receives history and requested images
 - OpenAI and ChatGPT Account receive the conversation ID as a prompt cache key. Custom OpenAI endpoints receive it when caching is enabled
 - update checks retrieve release metadata at app startup, at most once per day
-- the optional rating form sends only the rating, name, email, and comment you submit to `https://newoether.com/api/rating`
-- after a crash, one report is stored locally; on next launch you may explicitly send its stack trace, app/Android version, device manufacturer/model, timestamp, and bounded diagnostic tags to `https://newoether.com/crash`
+- The rating form belongs to the original Agora project. It sends only the rating, name, email and comment that you enter to `https://newoether.com/api/rating`.
+- After a crash, NOIR keeps one report on the phone and asks about it at the next start. If you agree, your email app opens with a draft addressed to `Kat@K80.DEV`. Nothing leaves the phone until you send that email, which also shows your email address. The report contains the stack trace, app and Android versions, device manufacturer and model, time and limited diagnostic tags. It contains no conversation text or credentials.
 
-Crash reports are never uploaded automatically and do not contain conversation text, credentials, or device identifiers. Agora has no general analytics/telemetry path.
+Crash reports are never uploaded automatically and do not contain conversation text, credentials, or device identifiers. NOIR has no general analytics/telemetry path.
 
 ## Backups and secrets
 

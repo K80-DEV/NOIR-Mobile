@@ -4,7 +4,7 @@ import com.newoether.agora.tool.BuiltInToolNames
 import java.util.Locale
 
 object DefaultSystemPrompt {
-    internal const val BUILT_IN_MIGRATION_VERSION = 7
+    internal const val BUILT_IN_MIGRATION_VERSION = 8
     private const val ENGLISH_TITLE = "Default"
     private const val ARABIC_TITLE = "\u0627\u0641\u062a\u0631\u0627\u0636\u064a"
     private const val FRENCH_TITLE = "Par d\u00e9faut"
@@ -52,15 +52,12 @@ object DefaultSystemPrompt {
     fun create(locale: Locale = Locale.getDefault()): SystemPromptEntry =
         SystemPromptEntry(
             title = titleForLocale(locale),
-            systemItems = currentSystemItems().map { item ->
-                // Older templates below keep the original name so saved copies are still recognized.
-                if (item.type == PromptItemType.CUSTOM) item.copy(value = item.value.replace("Agora", "NOIR"))
-                else item
-            },
+            systemItems = currentSystemItems(),
             userItems = userItems(),
             assistantItems = assistantItems(),
             builtInMigrationVersion = BUILT_IN_MIGRATION_VERSION,
-        )
+            // Older templates below keep the original names so saved copies are still recognized.
+        ).withNoirNames()
 
     /** Exact default that shipped while the prompt still introduced the app as Agora. */
     internal fun versionNamedAgoraForMigration(

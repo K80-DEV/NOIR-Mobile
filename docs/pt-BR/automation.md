@@ -1,6 +1,6 @@
 # Automação { #automation }
 
-Agora fornece **Tarefas** salvos e escopo de conversação **Loop**. Abrir **Configurações → Automação** para controlar o acesso do modelo e a execução em segundo plano do Android.
+NOIR fornece **Tarefas** salvos e escopo de conversação **Loop**. Abrir **Configurações → Automação** para controlar o acesso do modelo e a execução em segundo plano do Android.
 
 ## Tarefas { #tasks }
 
@@ -21,11 +21,11 @@ Um loop pertence a uma conversa e inicia outra geração após um intervalo conf
 
 ## Execução em segundo plano { #background-execution }
 
-A Agora normalmente usa alarmes inexatos adequados para baterias, então o Android pode atrasar uma corrida.
+A NOIR normalmente usa alarmes inexatos adequados para baterias, então o Android pode atrasar uma corrida.
 
-**Execução exata** Solicita alarmes exatos para tarefas e loops. No Android 12 e mais recente, a ativação do sistema **Alarmes e lembretes** Acesse o fluxo quando necessário. Se o acesso for negado ou posteriormente revogado, o Agora desativará a execução exata e voltará ao agendamento inexato.
+**Execução exata** Solicita alarmes exatos para tarefas e loops. No Android 12 e mais recente, a ativação do sistema **Alarmes e lembretes** Acesse o fluxo quando necessário. Se o acesso for negado ou posteriormente revogado, o NOIR desativará a execução exata e voltará ao agendamento inexato.
 
-**Otimização da bateria** Relata se o Android está otimizando o Agora. Toque na linha para abrir as configurações gerais de otimização de bateria do Android. O Agora atualiza o status quando a página é aberta ou retomada; Ele não solicita diretamente uma isenção para si.
+**Otimização da bateria** Relata se o Android está otimizando o NOIR. Toque na linha para abrir as configurações gerais de otimização de bateria do Android. O NOIR atualiza o status quando a página é aberta ou retomada; Ele não solicita diretamente uma isenção para si.
 
 Alarmes exatos e isenção de otimização de bateria podem melhorar a confiabilidade em segundo plano, mas não anulam a rede, o fornecedor de dispositivos ou outras restrições de fundo do Android.
 

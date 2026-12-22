@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">NOIR</string>
-    <string name="agora_responded">NOIR 已回复</string>
+    <string name="agora_responded">%1$s 已回复</string>
 
     <!-- General -->
     <string name="back">返回</string>
@@ -318,8 +318,8 @@
     <string name="crash_message">要发送报告帮助修复这次崩溃吗？</string>
     <string name="crash_submit">提交报告</string>
     <string name="crash_dismiss">不发送</string>
-    <string name="crash_privacy_note">确认后将向 newoether.com 发送崩溃日志、事件及时间、应用和 Android 版本、设备型号。</string>
-    <string name="crash_submitted">崩溃报告已发送，谢谢！</string>
+    <string name="crash_privacy_note">这会在邮件应用中打开发给 %1$s 的报告，内容包含崩溃日志、事件及时间、应用和 Android 版本、设备型号。在你发出邮件前不会发送任何内容，邮件会显示你的地址。</string>
+    <string name="crash_no_email">找不到邮件应用。报告已复制，你可以发送到 %1$s。</string>
     <string name="context_title">上下文</string>
     <string name="context_desc">上下文管理</string>
     <string name="context_compact">上下文压缩</string>
@@ -346,7 +346,8 @@
     <string name="thinking_segment_display_card">卡片</string>
     <string name="thinking_segment_display_bottom_sheet">底部面板</string>
     <string name="thinking_segments_title">思考片段</string>
-    <string name="context_usage_messages">约 %1$s / %2$s tokens</string>
+    <string name="context_usage_messages">约 %1$s / %2$s tokens</string>
+
     <string name="context_part_system">系统提示</string>
     <string name="context_part_tools">工具</string>
     <string name="context_part_messages">消息</string>

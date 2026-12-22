@@ -1,12 +1,12 @@
 # Contexto { #context }
 
-As configurações de contexto controlam o quanto o histórico de conversas está disponível para cada geração e o que o Agora faz quando essa história se aproxima do orçamento de token configurado.
+As configurações de contexto controlam o quanto o histórico de conversas está disponível para cada geração e o que o NOIR faz quando essa história se aproxima do orçamento de token configurado.
 
 ## Janela de contexto { #context-window }
 
 **Janela de contexto padrão** é um orçamento simbólico, não uma contagem de mensagens. As predefinições disponíveis variam de **4K** a **1M** tokens; O padrão é **32K**.
 
-O orçamento inclui a solicitação do provedor: instruções do sistema, definições de ferramentas habilitadas, texto de anexo ou transcrição de imagem armazenada e o ramo de conversa selecionado. A Agora estima esses custos localmente e mantém as mensagens completas mais recentes que se encaixam. Uma rodada completa de chamadas de ferramentas nunca é dividida.
+O orçamento inclui a solicitação do provedor: instruções do sistema, definições de ferramentas habilitadas, texto de anexo ou transcrição de imagem armazenada e o ramo de conversa selecionado. A NOIR estima esses custos localmente e mantém as mensagens completas mais recentes que se encaixam. Uma rodada completa de chamadas de ferramentas nunca é dividida.
 
 O indicador de contexto na barra inferior do bate-papo mostra o uso estimado. A estimativa pode ser diferente da contabilidade final do provedor porque os tokenizadores e a formatação do lado do provedor variam.
 

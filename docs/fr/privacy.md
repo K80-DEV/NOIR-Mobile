@@ -1,10 +1,10 @@
 # Confidentialité et sécurité { #privacy-security }
 
-Agora est un client BYOK. Il n'utilise pas de relais pour les achèvements de discussion : les demandes vont de votre appareil au fournisseur, au serveur de modèle ou au point de terminaison que vous configurez.
+NOIR est un client BYOK. Il n'utilise pas de relais pour les achèvements de discussion : les demandes vont de votre appareil au fournisseur, au serveur de modèle ou au point de terminaison que vous configurez.
 
 ## Données stockées sur l'appareil { #data-stored-on-the-device }
 
-Les conversations, les arborescences de messages, les tâches, les boucles, les mémoires, les invites, les pièces jointes et les supports d'outils sont stockés dans des bases de données/fichiers gérés par Agora. Les paramètres ordinaires utilisent les préférences Android. Les paramètres secrets utilisent normalement une enveloppe AES-256-GCM soutenue par le keystore Android ; Le texte en clair hérité reste lisible et l'échec du cryptage stocke délibérément du texte en clair plutôt que de perdre la valeur.
+Les conversations, les arborescences de messages, les tâches, les boucles, les mémoires, les invites, les pièces jointes et les supports d'outils sont stockés dans des bases de données/fichiers gérés par NOIR. Les paramètres ordinaires utilisent les préférences Android. Les paramètres secrets utilisent normalement une enveloppe AES-256-GCM soutenue par le keystore Android ; Le texte en clair hérité reste lisible et l'échec du cryptage stocke délibérément du texte en clair plutôt que de perdre la valeur.
 
 La suppression de données d'application ou la désinstallation de l'application supprime les données gérées par l'application, à moins que Android Backup ou une archive exportée ne les conserve.
 
@@ -19,10 +19,10 @@ Seules les fonctionnalités que vous utilisez créent leur trafic correspondant�
 - Remote envoie des demandes, des réponses et des téléchargements sélectionnés sur l'ordinateur Filo configuré et reçoit l'historique et les images demandées
 - OpenAI et le compte ChatGPT reçoivent l'ID de conversation sous la forme d'une clé de cache d'invite. Les points de terminaison OpenAI personnalisés le reçoivent lorsque la mise en cache est activée
 - Vérifications de mise à jour Récupérer les métadonnées de publication au démarrage de l'application, au plus une fois par jour
-- Le formulaire de notation optionnel n'envoie que la note, le nom, le courrier électronique et le commentaire que vous soumettez à `https://newoether.com/api/rating`
-- Après un plantage, un rapport est stocké localement ; Au prochain lancement, vous pouvez envoyer explicitement son trace de pile, sa version d'application/Android, son fabricant/modèle, son horodatage et ses balises de diagnostic limitées à `https://newoether.com/crash`.
+- Le formulaire d’évaluation appartient au projet Agora d’origine. Il n’envoie que la note, le nom, l’e-mail et le commentaire que vous saisissez à `https://newoether.com/api/rating`.
+- Après un plantage, NOIR conserve un rapport sur le téléphone et vous interroge au prochain démarrage. Si vous acceptez, votre appli de messagerie ouvre un brouillon adressé à `Kat@K80.DEV`. Rien ne quitte le téléphone avant l’envoi de cet e-mail, qui affiche aussi votre adresse. Le rapport contient la trace de pile, les versions de l’appli et d’Android, le fabricant et le modèle de l’appareil, l’heure et des balises de diagnostic limitées. Il ne contient ni texte de conversation ni identifiants.
 
-Les rapports de plantage ne sont jamais téléchargés automatiquement et ne contiennent pas de texte de conversation, d'informations d'identification ou d'identifiants de périphérique. Agora n'a pas de trajectoire d'analyse/télémétrie générale.
+Les rapports de plantage ne sont jamais téléchargés automatiquement et ne contiennent pas de texte de conversation, d'informations d'identification ou d'identifiants de périphérique. NOIR n'a pas de trajectoire d'analyse/télémétrie générale.
 
 ## Sauvegardes et secrets { #backups-and-secrets }
 

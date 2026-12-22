@@ -1,6 +1,6 @@
 # Memória e cache { #memory-cache }
 
-O Agora tem duas fontes de memória acessíveis ao modelo:
+O NOIR tem duas fontes de memória acessíveis ao modelo:
 
 - **Memória ativa**: informações compactas destinadas a estar disponíveis nas conversas.
 - **Memórias salvas**: arquivos de memória persistentes que as ferramentas podem ler e atualizar.

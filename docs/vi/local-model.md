@@ -1,10 +1,10 @@
 # Mô hình cục bộ { #local-models }
 
-Agora có thể nhập các mô hình ngôn ngữ GGUF cho suy luận trên thiết bị llama.cpp.
+NOIR có thể nhập các mô hình ngôn ngữ GGUF cho suy luận trên thiết bị llama.cpp.
 
 ## Nhập khẩu { #import }
 
-Mở **Cài đặt → Nhà cung cấp → Cục bộ** và nhập tệp GGUF. Agora sao chép mô hình vào bộ nhớ do ứng dụng quản lý; Một tệp chiếu đa phương thức tùy chọn có thể được liên kết khi được hỗ trợ. Các mô hình đã nhập được bật tự động và có thể được chọn từ **Cài đặt → Mô hình** hoặc bộ chọn mô hình trò chuyện.
+Mở **Cài đặt → Nhà cung cấp → Cục bộ** và nhập tệp GGUF. NOIR sao chép mô hình vào bộ nhớ do ứng dụng quản lý; Một tệp chiếu đa phương thức tùy chọn có thể được liên kết khi được hỗ trợ. Các mô hình đã nhập được bật tự động và có thể được chọn từ **Cài đặt → Mô hình** hoặc bộ chọn mô hình trò chuyện.
 
 Chọn **Mô hình đề xuất** Trong trình chỉnh sửa mô hình cục bộ hoặc trong khi thiết lập. Nhấn vào biểu tượng tải xuống để bắt đầu. Nhấn vào vòng để tạm dừng, sau đó tiếp tục bằng biểu tượng phát hoặc xóa một phần tải xuống với ×.
 
@@ -16,6 +16,6 @@ Bối cảnh và khả năng tạo mô hình cụ thể phụ thuộc vào GGUF 
 
 ## Xóa bỏ { #delete }
 
-Xóa một mô hình cục bộ đã nhập sẽ loại bỏ GGUF được quản lý của Agora và tệp chiếu liên quan. Nó không xóa một tệp nguồn không liên quan bên ngoài bộ nhớ được quản lý của Agora.
+Xóa một mô hình cục bộ đã nhập sẽ loại bỏ GGUF được quản lý của NOIR và tệp chiếu liên quan. Nó không xóa một tệp nguồn không liên quan bên ngoài bộ nhớ được quản lý của NOIR.
 
 Xem lại [Mô hình](models.md), [Tham số tạo nội dung](generation.md), và [Quyền riêng tư và bảo mật](privacy.md). Chỉ có phiên bản F-Droid bao gồm môi trường cách ly Alpine riêng biệt. Bạn không cần nó để chạy các mô hình với llama.cpp.

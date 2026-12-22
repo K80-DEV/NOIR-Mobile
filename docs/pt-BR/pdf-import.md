@@ -4,7 +4,7 @@ Anexe um PDF à sua mensagem para converter as páginas selecionadas em imagens 
 
 ## Seleção de páginas { #page-selection }
 
-Agora Seleciona inicialmente as primeiras cinco páginas. Ele renderiza o documento de forma assíncrona e permite que você selecione todas as páginas do arquivo; Não há um limite fixo de aplicativos de 50 páginas. Documentos grandes ou muitas páginas selecionadas podem exigir memória e tempo substanciais.
+NOIR Seleciona inicialmente as primeiras cinco páginas. Ele renderiza o documento de forma assíncrona e permite que você selecione todas as páginas do arquivo; Não há um limite fixo de aplicativos de 50 páginas. Documentos grandes ou muitas páginas selecionadas podem exigir memória e tempo substanciais.
 
 ## Transmissão { #sending }
 

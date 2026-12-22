@@ -4,7 +4,7 @@ Abra **Ajustes → Proveedores**, luego seleccione un proveedor para editar su p
 
 ## Proveedores integrados { #built-in-providers }
 
-Agora Incluye configuraciones para OpenAI, Anthropic, Google Gemini, DeepSeek, DashScope/Qwen, OpenRouter, OpenCode GO, GROQ, Ollama y modelos locales. Los catálogos de proveedores y el comportamiento de punto final pueden cambiar independientemente de la aplicación.
+NOIR Incluye configuraciones para OpenAI, Anthropic, Google Gemini, DeepSeek, DashScope/Qwen, OpenRouter, OpenCode GO, GROQ, Ollama y modelos locales. Los catálogos de proveedores y el comportamiento de punto final pueden cambiar independientemente de la aplicación.
 
 Para un proveedor remoto, el campo URL base muestra su valor predeterminado incorporado efectivo cuando no se almacena ninguna anulación. Los proveedores sin un punto final incorporado pueden mostrar un marcador de posición en su lugar. Una anulación en blanco se resuelve al valor predeterminado del proveedor donde existe uno. Las ediciones de URL base se guardan automáticamente después de una pausa de 500 ms; No hay ninguna acción de guardado separada.
 
@@ -28,18 +28,18 @@ Las claves de API se almacenan en preferencias en lugar de en la base de datos d
 
 La cuenta de OpenAI y ChatGPT envían la misma ID de conversación que `prompt_cache_key` a través de giros ordinarios y llamadas a herramientas. En un punto final compatible con OpenAI personalizado, use **Avanzado → Caché** para controlar esta clave. Apagarlo omite la clave y mantiene el formato de mensaje del sistema habitual del punto final.
 
-Para GPT-6.2 y posteriores, Agora coloca una guía reutilizable al principio como un mensaje de desarrollador. Los puntos finales personalizados habilitados para OpenAI y Cache utilizan este diseño en ambas API. El servicio decide cuántos tokens puede reutilizar. Los cambios en el modelo, las herramientas o las primeras instrucciones pueden reducir las lecturas de caché. Consulte [Caché de aviso de OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching).
+Para GPT-6.2 y posteriores, NOIR coloca una guía reutilizable al principio como un mensaje de desarrollador. Los puntos finales personalizados habilitados para OpenAI y Cache utilizan este diseño en ambas API. El servicio decide cuántos tokens puede reutilizar. Los cambios en el modelo, las herramientas o las primeras instrucciones pueden reducir las lecturas de caché. Consulte [Caché de aviso de OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching).
 
 ## Anthropic Caché { #anthropic-cache }
 
 Para los proveedores Anthropic integrados y personalizados que utilizan el protocolo Anthropic, **Avanzado** aparece debajo de las claves API. **Caché** está activado por defecto. Mientras está habilitado, **Duración de la caché** ofrece **5m** y **1h**, con **1h** seleccionado de forma predeterminada. Cada proveedor guarda los cambios inmediatamente.
 
-Desactivar la memoria caché omite el marcador de solicitud `cache_control` de nivel superior de Agora y conserva la duración seleccionada para más adelante. No deshabilita el almacenamiento en caché agregado por un relé. Haga coincidir la duración con su política de retransmisión o desactive el marcador de Agora cuando el relé administra el almacenamiento en caché. Cambiar un proveedor personalizado a otro protocolo oculta estos controles sin borrar sus valores.
+Desactivar la memoria caché omite el marcador de solicitud `cache_control` de nivel superior de NOIR y conserva la duración seleccionada para más adelante. No deshabilita el almacenamiento en caché agregado por un relé. Haga coincidir la duración con su política de retransmisión o desactive el marcador de NOIR cuando el relé administra el almacenamiento en caché. Cambiar un proveedor personalizado a otro protocolo oculta estos controles sin borrar sus valores.
 
 ## Modelos locales { #local-models }
 
 El proveedor **Local** importa modelos de chat desde archivos GGUF. Cada entrada tiene una ID de modelo y un alias, tamaño de contexto, temperatura, P superior y configuración de token de salida máxima. Un proyector de visión opcional (`.mmproj`) agrega soporte de visión y se muestra en la fila del modelo.
 
-Use **Retención del modelo inactivo** en Avanzado para elegir cuánto tiempo permanece cargado un modelo local no utilizado antes de que Agora lo descargue. Al eliminar una entrada local, se elimina el modelo y el proyector propiedad de la aplicación. Cuando una edición reemplaza o elimina un proyector, Agora elimina la copia anterior del proyector.
+Use **Retención del modelo inactivo** en Avanzado para elegir cuánto tiempo permanece cargado un modelo local no utilizado antes de que NOIR lo descargue. Al eliminar una entrada local, se elimina el modelo y el proyector propiedad de la aplicación. Cuando una edición reemplaza o elimina un proyector, NOIR elimina la copia anterior del proyector.
 
 Las exportaciones opcionales pueden incluir secretos de proveedor, pero esos secretos no están cifrados dentro del archivo. Ver [Modelos](models.md), [Modelos locales](local-model.md), [Importar y exportar](import-export.md) y [Privacidad y seguridad](privacy.md).

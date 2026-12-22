@@ -1,6 +1,6 @@
 # Gọi công cụ { #agentic-tools }
 
-Agora có thể cho phép một công cụ gọi mô hình qua nhiều thế hệ.
+NOIR có thể cho phép một công cụ gọi mô hình qua nhiều thế hệ.
 
 ## Khả năng có sẵn { #available-capabilities }
 

@@ -1,12 +1,12 @@
 # Ngữ cảnh { #context }
 
-Cài đặt ngữ cảnh kiểm soát mức độ lịch sử hội thoại có sẵn cho mỗi thế hệ và Agora thực hiện khi lịch sử đó tiếp cận ngân sách mã thông báo đã định cấu hình.
+Cài đặt ngữ cảnh kiểm soát mức độ lịch sử hội thoại có sẵn cho mỗi thế hệ và NOIR thực hiện khi lịch sử đó tiếp cận ngân sách mã thông báo đã định cấu hình.
 
 ## Cửa sổ ngữ cảnh { #context-window }
 
 **Cửa sổ ngữ cảnh mặc định** là một ngân sách mã thông báo, không phải là một số lượng tin nhắn. Các cài đặt trước có sẵn nằm trong khoảng từ **4K** đến **1M** mã thông báo; mặc định là **32K**.
 
-Ngân sách bao gồm yêu cầu hiển thị của nhà cung cấp: hướng dẫn hệ thống, định nghĩa công cụ được bật, văn bản đính kèm hoặc phiên âm hình ảnh được lưu trữ và nhánh hội thoại đã chọn. Agora ước tính những chi phí đó tại địa phương, sau đó giữ các thông điệp hoàn chỉnh mới nhất phù hợp. Một vòng gọi công cụ hoàn chỉnh không bao giờ được tách ra.
+Ngân sách bao gồm yêu cầu hiển thị của nhà cung cấp: hướng dẫn hệ thống, định nghĩa công cụ được bật, văn bản đính kèm hoặc phiên âm hình ảnh được lưu trữ và nhánh hội thoại đã chọn. NOIR ước tính những chi phí đó tại địa phương, sau đó giữ các thông điệp hoàn chỉnh mới nhất phù hợp. Một vòng gọi công cụ hoàn chỉnh không bao giờ được tách ra.
 
 Chỉ báo ngữ cảnh trong thanh dưới cùng hiển thị mức sử dụng ước tính. Ước tính có thể khác với kế toán mã thông báo cuối cùng của nhà cung cấp vì các định dạng mã thông báo và định dạng phía nhà cung cấp khác nhau.
 

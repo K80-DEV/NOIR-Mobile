@@ -1,13 +1,13 @@
 # Darstellung { #appearance }
 
-Öffnen Sie **Einstellungen → Erscheinungsbild**, um das Thema, die Bewegung, die Chat-Präsentation und die Schriftart von Agora zu konfigurieren.
+Öffnen Sie **Einstellungen → Erscheinungsbild**, um das Thema, die Bewegung, die Chat-Präsentation und die Schriftart von NOIR zu konfigurieren.
 
 ## Thema & Farbe { #theme-color }
 
 - **Design-Modus** Folgt dem Gerät oder erzwingt Hell- oder Dunkelmodus.
 - **AMOLED** Verwendet einen rein weißen Hintergrund in hellen Themen und reines Schwarz in dunklen Themen. Karten und Dialoge behalten ihre Farbschichten bei, während dekorative Hintergrundflecken und -verläufe verborgen sind. Es ist standardmäßig ausgeschaltet, gilt sofort und ist in den Einstellungen-Backups enthalten.
-- **Dynamische Farbe** ist auf Android 12 und neuer verfügbar. Während es aktiviert ist, verwendet Agora die Systempalette und deaktiviert die manuellen Farbschema- und Schema-Selektoren.
-- **Farbschema** Wählt eine Agora-Palette aus und **Schemastil** passt die Anwendung dieser Palette an.
+- **Dynamische Farbe** ist auf Android 12 und neuer verfügbar. Während es aktiviert ist, verwendet NOIR die Systempalette und deaktiviert die manuellen Farbschema- und Schema-Selektoren.
+- **Farbschema** Wählt eine NOIR-Palette aus und **Schemastil** passt die Anwendung dieser Palette an.
 
 ## Bewegung & Feedback { #motion-feedback }
 
@@ -26,4 +26,4 @@
 
 ## Schriftart { #font }
 
-Wählen Sie die mit Agora gelieferte Schriftart, die Systemschriftart oder eine eigene Schriftart. Der Custom-File-Picker wird nur für **Benutzerdefiniert** angezeigt. Agora validiert importierte Schriftdateien und lehnt eine ungültige Datei ab; Wenn Sie von Custom abweichen, wird die von Agora verwaltete importierte Kopie entfernt.
+Wählen Sie die mit NOIR gelieferte Schriftart, die Systemschriftart oder eine eigene Schriftart. Der Custom-File-Picker wird nur für **Benutzerdefiniert** angezeigt. NOIR validiert importierte Schriftdateien und lehnt eine ungültige Datei ab; Wenn Sie von Custom abweichen, wird die von NOIR verwaltete importierte Kopie entfernt.

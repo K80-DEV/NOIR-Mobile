@@ -2,7 +2,7 @@
 
 Status: authoritative development contract, 2026-08-13.
 
-This document is required context for every Agora development task. It defines two global and
+This document is required context for every NOIR development task. It defines two global and
 orthogonal message contracts. Features such as Compact consume these contracts; they must not
 create parallel feature-specific definitions.
 
@@ -145,7 +145,7 @@ message. It is request-only configuration: it participates in exact token accoun
 written to Room, rendered as a visible message, assigned a Run boundary, or used to alter durable
 parentage. The configured Compact summary instructions remain the complete system prompt; the final
 USER turn only invokes that behavior. A saved custom Compact prompt replaces the built-in system
-prompt in full, with no hidden prefix, suffix, or mandatory guardrail added by Agora. This legacy
+prompt in full, with no hidden prefix, suffix, or mandatory guardrail added by NOIR. This legacy
 shape is the `Preserve System Prompt = off` mode. With Preserve on (the default), the compaction
 request instead keeps the conversation's ordinary resolved system prompt, captured for the compact
 model at admission, and the Compact Prompt moves to the head of the final USER message followed by
@@ -165,14 +165,14 @@ nor lost. A non-successful or anomalous Compact is a hard automatic-handoff boun
 neither queued generation nor loop generation.
 
 Foreground-service ownership is best-effort process-priority assistance for in-process generation,
-not a Run or Provider admission prerequisite. `GenerationManager` attempts to acquire Agora's
+not a Run or Provider admission prerequisite. `GenerationManager` attempts to acquire NOIR's
 foreground-service lease when execution is not externally managed. An unavailable or rejected
 start records that no lease was acquired and generation continues through the same canonical path;
 it must not create a terminal error, retry, delay, alternate execution path, or shadow lifecycle.
 Completion releases the lease only when acquisition actually succeeded. Task and Loop Workers keep
 using their externally managed WorkManager foreground execution. Process death does not recreate a
 coroutine or Provider stream. During interactive App startup, orphaned durable Runs remain dormant:
-Agora must not enumerate conversations or Runs, instantiate per-conversation runtime state, or run
+NOIR must not enumerate conversations or Runs, instantiate per-conversation runtime state, or run
 recovery validation. The ordinary orphaned-Run recovery contract begins only after the user explicitly
 opens a conversation. `ConversationOpenRecovery` owns that shared Native/WebUI admission boundary:
 recover the selected owner first, then validate all indexed children of its proven parent family one
@@ -502,7 +502,7 @@ Provider completion with no answer, thought, follow-up, guidance, or other succe
 ordinary generation error. Terminal persistence must include a nonblank error value so every
 consumer can render the shared error bar.
 
-Agora-owned network requests share `NetworkRetryPolicy`. Providers retry up to five times after the initial attempt.
+NOIR-owned network requests share `NetworkRetryPolicy`. Providers retry up to five times after the initial attempt.
 Classification inspects exception types and their cause chains, with message matching only as a
 fallback. EOF, premature stream termination, socket reset/abort/closed/broken pipe, timeouts,
 connect/DNS failures, interrupted TLS connections and transient HTTP/2 resets retry. HTTP
@@ -526,7 +526,7 @@ held by the existing normalizer and is discarded on retry.
 Provider retries wait 5, 5, 5, 30 and 30 seconds. Retry-After seconds or HTTP
 dates are a minimum delay and are never shortened. Stop cancels requests and backoff. A retry stays
 on the same endpoint; known permanent HTTP failures do not trigger OpenAI endpoint fallback.
-Other Agora model-list, MCP, web/search, image-download and tool/control requests retry up to three
+Other NOIR model-list, MCP, web/search, image-download and tool/control requests retry up to three
 times at five-second intervals silently, without new UI messages. Side-effectful requests replay only after a proven
 pre-send connection failure or reliable deduplication; an unknown execution outcome is terminal.
 Filo and Remote transport keep their separate contract and are excluded from this retry policy.
@@ -669,7 +669,7 @@ resolvers and local templates, consumes that projection. Native tool presentatio
 external Remote tool names retain their external meaning. Internal localized resource keys are not
 protocol names and remain stable.
 
-Memory entries belong to Agora's named internal store, while file_* tools target device files.
+Memory entries belong to NOIR's named internal store, while file_* tools target device files.
 Memory read/edit path and missing-entry errors suggest file_read with server. Bare Markdown disk reads
 remain legal and receive an additive memory_read hint. `active_memory_update` requires an explicit `mode`
 in its schema and execution. Missing, blank or unknown modes fail without writing; no implicit replace

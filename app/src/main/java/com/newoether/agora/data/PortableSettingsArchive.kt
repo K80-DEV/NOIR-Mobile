@@ -174,6 +174,7 @@ internal object PortableSettingsArchive {
         put("chatFontScalePercent", JsonPrimitive(sm.chatFontScalePercent.first()))
         put("codeBlockFontSizeSp", JsonPrimitive(sm.codeBlockFontSizeSp.first()))
         put("sidebarWidthDp", JsonPrimitive(sm.sidebarWidthDp.first()))
+        put("agentName", JsonPrimitive(sm.agentName.first()))
         put("hapticsEnabled", JsonPrimitive(sm.hapticsEnabled.first()))
         put("detailedTokenUsage", JsonPrimitive(sm.detailedTokenUsage.first()))
         put("toolCallDisplayMode", JsonPrimitive(sm.toolCallDisplayMode.first()))
@@ -301,7 +302,7 @@ internal object PortableSettingsArchive {
         if (obj.containsKey("contextCompactModel")) {
             sm.saveContextCompactModel(obj.nullableString("contextCompactModel")?.let(::remapModel))
         }
-        obj.string("contextCompactPrompt")?.let { sm.saveContextCompactPrompt(it) }
+        obj.string("contextCompactPrompt")?.let { sm.saveContextCompactPrompt(noirNames(it)) }
         obj.int("contextCompactRetainCount")?.takeIf { it >= 0 }?.let { sm.saveContextCompactRetainCount(it) }
         obj.boolean("contextCompactPreserveSystemPrompt")?.let {
             sm.saveContextCompactPreserveSystemPrompt(it)
@@ -343,7 +344,7 @@ internal object PortableSettingsArchive {
         if (obj.containsKey("titleGenerationModel")) {
             sm.saveTitleGenerationModel(obj.nullableString("titleGenerationModel")?.let(::remapModel))
         }
-        obj.string("titleGenerationPrompt")?.let { sm.saveTitleGenerationPrompt(it) }
+        obj.string("titleGenerationPrompt")?.let { sm.saveTitleGenerationPrompt(noirNames(it)) }
         obj.boolean("titleGenerationNotificationsEnabled")?.let {
             sm.saveTitleGenerationNotificationsEnabled(it)
         }
@@ -451,7 +452,7 @@ internal object PortableSettingsArchive {
             )
         }
         obj.int("imageTranscriptionBatchSize")?.let { sm.saveImageTranscriptionBatchSize(it) }
-        obj.string("imageTranscriptionPrompt")?.let { sm.saveImageTranscriptionPrompt(it) }
+        obj.string("imageTranscriptionPrompt")?.let { sm.saveImageTranscriptionPrompt(noirNames(it)) }
 
         obj.boolean("shellEnabled")?.let { sm.saveShellEnabled(it) }
         obj.boolean("shellConfirmEnabled")?.let { sm.saveShellConfirmEnabled(it) }
@@ -602,6 +603,7 @@ internal object PortableSettingsArchive {
         obj.int("chatFontScalePercent")?.let { sm.saveChatFontScalePercent(it) }
         obj.int("codeBlockFontSizeSp")?.let { sm.saveCodeBlockFontSizeSp(it) }
         obj.int("sidebarWidthDp")?.let { sm.saveSidebarWidthDp(it) }
+        obj.string("agentName")?.let { sm.saveAgentName(it) }
         obj.boolean("hapticsEnabled")?.let { sm.saveHapticsEnabled(it) }
         obj.boolean("detailedTokenUsage")?.let { sm.saveDetailedTokenUsage(it) }
         obj.string("toolCallDisplayMode")?.let { sm.saveToolCallDisplayMode(it) }

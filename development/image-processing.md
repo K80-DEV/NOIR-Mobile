@@ -5,7 +5,7 @@ implementation, not a statement that every existing path already conforms.
 
 ## Scope and required behavior
 
-All images that Agora prepares for its own model requests use one processing policy and one
+All images that NOIR prepares for its own model requests use one processing policy and one
 shared implementation. User attachments, camera and clipboard images, WebUI uploads, tool
 results, generated images, Phone screenshots, PDF page rasters and video frames receive the
 same treatment. Origin, tool name, transport and UI location cannot select a separate quality,
@@ -42,10 +42,10 @@ the ordinary shared image-processing boundary. Historical artifacts keep their r
 
 External Remote sessions retain their independent execution and media ownership defined in
 [remote-sessions.md](remote-sessions.md). Loading a Remote image preserves its received bytes,
-encoding and dimensions. It does not invoke Agora's model-input image processing or apply
-Agora Generation image-quality settings. A display decode may fit the viewport without
+encoding and dimensions. It does not invoke NOIR's model-input image processing or apply
+NOIR Generation image-quality settings. A display decode may fit the viewport without
 rewriting the stored or received image. Filo's cross-server raw attachment upload retains its
-existing transfer checksum protocol; removing Agora's local image digests does not change that
+existing transfer checksum protocol; removing NOIR's local image digests does not change that
 external protocol or general transport authentication.
 
 ## Durable reference reclamation
@@ -207,7 +207,7 @@ frames, tool-image USER projection, image reorder/deduplication and per-occurren
 
 Restore and fork tests must prove coherent paths and metadata, unavailable-media behavior,
 reference-safe cleanup and no unrelated-owner reads. Remote image tests must prove byte and
-dimension preservation regardless of Agora quality settings. Model-rule tests use official
+dimension preservation regardless of NOIR quality settings. Model-rule tests use official
 examples and cover unknown identities, extreme aspect ratios and actual request detail mode.
 Production request captures must prove that the counted artifacts are the transmitted ones.
 Automated evidence does not establish real-device visual acceptance or paid API accuracy.

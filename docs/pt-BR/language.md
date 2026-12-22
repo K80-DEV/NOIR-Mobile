@@ -2,7 +2,7 @@
 
 Abra **Configurações → Idioma** para escolher o idioma da interface do aplicativo.
 
-O Agora é compatível com o padrão Plus do sistema:
+O NOIR é compatível com o padrão Plus do sistema:
 
 - inglês
 - árabe

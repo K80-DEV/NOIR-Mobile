@@ -237,7 +237,9 @@ class MainActivity : ComponentActivity() {
         AppForegroundTracker.setInForeground(true)
         // A foreground service may only start from the foreground; restore an enabled WebUI here.
         lifecycleScope.launch {
-            (application as AgoraApplication).awaitContainer()?.webUi?.startIfEnabled()
+            val container = (application as AgoraApplication).awaitContainer() ?: return@launch
+            container.webUi.startIfEnabled()
+            com.newoether.agora.sync.noir.NoirApprovalService.startIfNeeded(this@MainActivity, container.noir)
         }
     }
 

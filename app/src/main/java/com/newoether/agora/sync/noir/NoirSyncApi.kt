@@ -1,10 +1,14 @@
 package com.newoether.agora.sync.noir
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.CertificatePinner
 import okhttp3.ConnectionSpec
 import okhttp3.Cookie
@@ -14,6 +18,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import java.io.IOException
 import java.security.KeyStore
 import java.security.cert.CertificateFactory
@@ -22,6 +27,7 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resumeWithException
 
 @Serializable
 internal data class NoirMessage(val role: String, val text: String)
@@ -47,7 +53,13 @@ private data class NoirPieceNames(val pieces: List<String>)
 private data class NoirMissing(val missing: List<String>)
 
 @Serializable
-internal data class NoirPage(val account: String, val items: List<NoirConversation>, val next: String? = null)
+internal data class NoirPage(
+    val account: String,
+    val items: List<NoirConversation>,
+    val next: String? = null,
+    /** What this account calls its agent. */
+    val agent: String? = null,
+)
 
 @Serializable
 private data class NoirCredentials(val username: String, val password: String)
@@ -61,6 +73,43 @@ private data class NoirAppendResult(val count: Int)
 @Serializable
 private data class NoirError(val error: String)
 
+/** A command on the NOIR server that runs only after someone allows it. */
+@Serializable
+internal data class NoirApproval(
+    val id: String,
+    val tool: String,
+    val user: String,
+    val preview: String,
+    val age: Int = 0,
+    /** Seconds until the request expires. Servers before the app could approve do not send it. */
+    val left: Int = (300 - age).coerceAtLeast(0),
+)
+
+@Serializable
+internal data class NoirApprovals(
+    val approvals: List<NoirApproval>,
+    /** This account runs commands without being asked. */
+    @SerialName("allow_all") val allowAll: Boolean = false,
+    /** False on a server that always asks, or that is too old for this choice. */
+    @SerialName("can_allow_all") val canAllowAll: Boolean = false,
+)
+
+@Serializable
+private data class NoirDecision(val id: String, val action: String)
+
+@Serializable
+private data class NoirAllowAll(val on: Boolean, val action: String)
+
+/** Waits for the reply without holding a thread. Leaving the coroutine closes the connection. */
+private suspend fun Call.answer(): Response = suspendCancellableCoroutine { waiting ->
+    waiting.invokeOnCancellation { cancel() }
+    enqueue(object : Callback {
+        override fun onFailure(call: Call, e: IOException) = waiting.resumeWithException(e)
+        override fun onResponse(call: Call, response: Response) =
+            waiting.resume(response) { _, unused, _ -> unused.close() }
+    })
+}
+
 internal class NoirHttpException(val status: Int, message: String) : IOException(message)
 
 internal class NoirSyncApi private constructor(
@@ -68,16 +117,49 @@ internal class NoirSyncApi private constructor(
     private val client: OkHttpClient,
 ) {
     val address: String get() = base.toString()
-    private var session: Cookie? = null
+    @Volatile private var session: Cookie? = null
+
+    /** The signed-in session. Whoever has it can use the account, so store it only encrypted. */
+    var sessionToken: String?
+        get() = session?.value
+        set(value) {
+            session = value?.let {
+                Cookie.Builder().name(sessionCookie).value(it).hostOnlyDomain(base.host).path("/").secure().httpOnly().build()
+            }
+        }
+
+    /** Commands waiting for an answer. NOIR replies when they differ from [known], or after [waitSeconds]. */
+    suspend fun approvals(known: Collection<String>, waitSeconds: Int): NoirApprovals =
+        json.decodeFromString<NoirApprovals>(call(approvalPath, "known" to known.joinToString(","),
+            client = waitingClient, wait = waitSeconds))
+
+    suspend fun decide(id: String, approve: Boolean) {
+        call(approvalPath, body = json.encodeToString(NoirDecision(id, if (approve) "approve" else "deny")),
+            client = waitingClient)
+    }
+
+    suspend fun allowAll(on: Boolean) {
+        call(approvalPath, body = json.encodeToString(NoirAllowAll(on, "allow_all")), client = waitingClient)
+    }
+
+    // A lost connection must not hide new requests for the minutes that a large transfer may take.
+    private val waitingClient by lazy { client.newBuilder().readTimeout(45, TimeUnit.SECONDS).build() }
 
     private fun url(path: String, param: Pair<String, String>?): HttpUrl = base.newBuilder()
         .addPathSegments(path)
         .apply { if (param != null) addQueryParameter(param.first, param.second) }
         .build()
 
-    private suspend fun call(path: String, param: Pair<String, String>? = null, body: String? = null): String =
+    private suspend fun call(
+        path: String,
+        param: Pair<String, String>? = null,
+        body: String? = null,
+        client: OkHttpClient = this.client,
+        wait: Int? = null,
+    ): String =
         withContext(Dispatchers.IO) {
-            val target = url(path, param)
+            val target = url(path, param).newBuilder()
+                .apply { if (wait != null) addQueryParameter("wait", wait.toString()) }.build()
             val request = Request.Builder().url(target).apply {
                 session?.takeIf { it.matches(target) }?.let { header("Cookie", "${it.name}=${it.value}") }
                 if (body != null) post(body.toRequestBody(jsonType))
@@ -85,7 +167,7 @@ internal class NoirSyncApi private constructor(
                 // A directly connected NOIR daemon closes its HTTP/1.0 socket after each reply.
                 header("Connection", "close")
             }.build()
-            client.newCall(request).execute().use { response ->
+            client.newCall(request).answer().use { response ->
                 val source = response.body.source()
                 val limit = if (path.endsWith("/library")) libraryLimit else responseLimit
                 if (source.request(limit + 1)) throw IOException("NOIR returned too much data.")
@@ -101,7 +183,7 @@ internal class NoirSyncApi private constructor(
                     throw NoirHttpException(response.code, message)
                 }
                 if (path == "api/login") {
-                    session = Cookie.parseAll(target, response.headers).firstOrNull { it.name == "cairn-session" }
+                    session = Cookie.parseAll(target, response.headers).firstOrNull { it.name == sessionCookie }
                         ?: throw IOException("NOIR did not return a session cookie.")
                 }
                 text
@@ -145,7 +227,7 @@ internal class NoirSyncApi private constructor(
     suspend fun archiveState(id: String): NoirArchiveRevision? = withContext(Dispatchers.IO) {
         val target = url("$syncPath/archive", "id" to id).newBuilder()
             .addQueryParameter("peek", "1").build()
-        client.newCall(archiveRequest(target).build()).execute().use { response ->
+        client.newCall(archiveRequest(target).build()).answer().use { response ->
             if (response.code == 404) return@withContext null
             archiveError(response)
             json.decodeFromString<NoirArchiveRevision>(response.body.string())
@@ -156,7 +238,7 @@ internal class NoirSyncApi private constructor(
     suspend fun manifest(id: String, native: Boolean): Pair<String, NoirManifest> = withContext(Dispatchers.IO) {
         val target = url("$syncPath/archive", "id" to id).newBuilder()
             .apply { if (native) addQueryParameter("native", "1") }.build()
-        client.newCall(archiveRequest(target).build()).execute().use { response ->
+        client.newCall(archiveRequest(target).build()).answer().use { response ->
             archiveError(response)
             val revision = response.header("ETag")?.trim('"')
                 ?: throw IOException("NOIR did not supply an archive revision.")
@@ -174,7 +256,7 @@ internal class NoirSyncApi private constructor(
             val request = archiveRequest(target).header("X-Noir-Sync-Base", baseRevision ?: "new")
                 .header("X-Noir-Sync-Operation", operation)
                 .post(json.encodeToString(manifest).toRequestBody(jsonType)).build()
-            client.newCall(request).execute().use { response ->
+            client.newCall(request).answer().use { response ->
                 archiveError(response)
                 json.decodeFromString<NoirArchiveRevision>(response.body.string())
             }
@@ -199,7 +281,7 @@ internal class NoirSyncApi private constructor(
         while (true) {
             try {
                 val request = archiveRequest(url("$syncPath/pieces/$action", null)).post(body).build()
-                return@withContext client.newCall(request).execute().use { response ->
+                return@withContext client.newCall(request).answer().use { response ->
                     archiveError(response)
                     response.body.bytes()
                 }
@@ -226,6 +308,8 @@ internal class NoirSyncApi private constructor(
     }
 
     companion object {
+        private const val sessionCookie = "cairn-session"
+        private const val approvalPath = "api/cmd-approvals"
         private const val syncPath = "api/mobile-sync/v1"
         private const val responseLimit = 7L * 1024 * 1024
         private const val libraryLimit = 24L * 1024 * 1024

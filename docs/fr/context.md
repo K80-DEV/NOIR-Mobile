@@ -1,12 +1,12 @@
 # Contexte { #context }
 
-Les paramètres de contexte contrôlent la quantité d'historique de conversation disponible pour chaque génération et ce que fait Agora lorsque cet historique approche du budget de jeton configuré.
+Les paramètres de contexte contrôlent la quantité d'historique de conversation disponible pour chaque génération et ce que fait NOIR lorsque cet historique approche du budget de jeton configuré.
 
 ## Fenêtre de contexte { #context-window }
 
 **Fenêtre de contexte par défaut** est un budget de jetons, pas un nombre de messages. Les préréglages disponibles vont de **4K** à **1M**. La valeur par défaut est **32K**.
 
-Le budget comprend la demande Visible du fournisseur : instructions système, définitions d'outils activées, texte de pièce jointe ou transcription d'images stockées, et la branche de conversation sélectionnée. Agora estime ces coûts localement, puis conserve les derniers messages complets qui conviennent. Un tour d'appel complet d'outils n'est jamais divisé.
+Le budget comprend la demande Visible du fournisseur : instructions système, définitions d'outils activées, texte de pièce jointe ou transcription d'images stockées, et la branche de conversation sélectionnée. NOIR estime ces coûts localement, puis conserve les derniers messages complets qui conviennent. Un tour d'appel complet d'outils n'est jamais divisé.
 
 L'indicateur de contexte dans la barre inférieure du chat indique l'utilisation estimée. L'estimation peut différer de la comptabilité finale des jetons du fournisseur, car les tokenizers et le formatage côté fournisseur varient.
 

@@ -1,20 +1,22 @@
-# À propos d’Agora { #about }
+# À propos de NOIR { #about }
 
 Ouvrez **Paramètres → À propos** pour voir la version installée, les informations de génération, les liens de projet, les licences, l'état de la mise à jour et le formulaire de commentaires facultatifs.
 
 ## Mises à jour { #updates }
 
-Lorsque les vérifications de mise à jour automatique sont activées, Agora recherche une nouvelle version lorsque l'application démarre, pas plus d'une fois par jour. La vérification ne récupère que les métadonnées de version ; L'installation reste une action explicite de l'utilisateur et la disponibilité peut différer entre les versions F-Droid, Google Play et GitHub.
+NOIR ne recherche des mises à jour que si vous le demandez ou si vous activez la vérification automatique. Elle récupère au plus une fois par jour les informations de version du projet Agora d’origine, sur lequel NOIR est basé. Elle n’installe rien.
 
 ## Commentaires { #feedback }
 
-Le formulaire de notation n'envoie que les champs que vous soumettez délibérément (notation, nom, e-mail et commentaire) à `https://newoether.com/api/rating`.
+Le formulaire d’évaluation appartient au projet Agora d’origine. Il n’envoie que la note, le nom, l’e-mail et le commentaire que vous saisissez à `https://newoether.com/api/rating`.
 
-Après un accident inattendu, Agora stocke un rapport en attente localement et, lors du prochain lancement, vous demande si vous souhaitez l'envoyer. Rien n'est téléchargé sans cette action explicite. Le rapport contient la trace de la pile, la version de l'application/Android, le fabricant/modèle de l'appareil, l'horodatage et les balises d'événement de diagnostic limitées ; Il n'inclut pas le texte de conversation, les informations d'identification ou les identifiants de périphérique.
+Après un plantage, NOIR conserve un rapport sur le téléphone et vous interroge au prochain démarrage. Si vous acceptez, votre appli de messagerie ouvre un brouillon adressé à `Kat@K80.DEV`. Rien ne quitte le téléphone avant l’envoi de cet e-mail, qui affiche aussi votre adresse. Le rapport contient la trace de pile, les versions de l’appli et d’Android, le fabricant et le modèle de l’appareil, l’heure et des balises de diagnostic limitées. Il ne contient ni texte de conversation ni identifiants.
 
 Pour la gestion des données et les destinations du réseau, reportez-vous à [Confidentialité et sécurité](privacy.md).
 
 ## Licence { #license }
+
+NOIR est une version modifiée d’[Agora](https://github.com/newo-ether/Agora) de Newo Ether et n’est pas une version officielle d’Agora. Comme l’original, NOIR est publié sous la GNU General Public License v3.0 :
 
 Agora v2.2.0 et versions ultérieures sont publiées sous le [GNU General Public License v3.0](https://github.com/newo-ether/Agora/blob/master/LICENSE).
 

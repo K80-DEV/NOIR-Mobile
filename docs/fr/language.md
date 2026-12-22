@@ -2,7 +2,7 @@
 
 Ouvrez **Paramètres → Langue** pour choisir la langue de l'interface de l'application.
 
-Agora prend en charge le système par défaut Plus :
+NOIR prend en charge le système par défaut Plus :
 
 - anglais
 - arabe

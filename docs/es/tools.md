@@ -1,6 +1,6 @@
 # Llamadas a herramientas { #agentic-tools }
 
-Agora puede permitir que un modelo llame a herramientas a través de múltiples pases de generación.
+NOIR puede permitir que un modelo llame a herramientas a través de múltiples pases de generación.
 
 ## Capacidades disponibles { #available-capabilities }
 

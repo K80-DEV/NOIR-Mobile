@@ -1,8 +1,8 @@
 # Importar e exportar { #import-export }
 
-Abra **Configurações → Importar e exportar** para mover ou fazer backup dos dados do Agora.
+Abra **Configurações → Importar e exportar** para mover ou fazer backup dos dados do NOIR.
 
-## Agora Arquivos { #agora-archives }
+## NOIR Arquivos { #agora-archives }
 
 Um arquivo `.agora` é um arquivo ZIP com versão (atualmente no formato versão 4). Dependendo das categorias selecionadas, ele pode conter:
 
@@ -16,7 +16,7 @@ Um arquivo `.agora` é um arquivo ZIP com versão (atualmente no formato versão
 !!! warning "Proteja os arquivos que contêm segredos"
     Os segredos incluídos são armazenados não criptografados dentro do arquivo. Armazene e transfira esse arquivo com a mesma atenção que as credenciais originais.
 
-Antes de uma importação nativa, o Agora carrega uma prévia e lista as categorias presentes. Escolha **Mesclar**, **Substituir** ou **Ignorar** de forma independente para conversas, memórias, prompts do sistema, configurações e teclas de API. Uma versão de arquivo que o aplicativo instalado não oferece suporte exibe um erro e desativa a confirmação de importação.
+Antes de uma importação nativa, o NOIR carrega uma prévia e lista as categorias presentes. Escolha **Mesclar**, **Substituir** ou **Ignorar** de forma independente para conversas, memórias, prompts do sistema, configurações e teclas de API. Uma versão de arquivo que o aplicativo instalado não oferece suporte exibe um erro e desativa a confirmação de importação.
 
 Carregamento, importação e exportação do Native Preview Use caixas de diálogo de progresso circular não canceláveis rotuladas **Carregando…**, **Importando…** e **Exportando…** respectivamente.
 
@@ -25,7 +25,7 @@ Carregamento, importação e exportação do Native Preview Use caixas de diálo
 Os arquivos ZIP de exportação do ChatGPT e do Claude podem ser importados diretamente. Visualize a exportação e escolha quais conversas importar.
 
 - **Mesclar** Mantém outras conversas existentes e importa as conversas selecionadas.
-- **Substituir** Exclui todas as conversas existentes e mantém apenas as conversas importadas selecionadas. Agora mostra uma segunda confirmação destrutiva antes de começar.
+- **Substituir** Exclui todas as conversas existentes e mantém apenas as conversas importadas selecionadas. NOIR mostra uma segunda confirmação destrutiva antes de começar.
 
 Essas importações usam uma caixa de diálogo de progresso linear baseada em porcentagem não cancelável. Os registros de anexos do Claude podem conter metadados sem os bytes de anexo originais, dependendo da exportação de origem.
 

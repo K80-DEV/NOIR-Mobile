@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
     <string name="app_name">NOIR</string>
-    <string name="agora_responded">NOIR が応答しました</string>
+    <string name="agora_responded">%1$s が応答しました</string>
 
     <!-- General -->
     <string name="back">戻る</string>
@@ -336,8 +336,8 @@
     <string name="crash_message">クラッシュの修正に役立つレポートを送信しますか？</string>
     <string name="crash_submit">レポートを送信</string>
     <string name="crash_dismiss">送信しない</string>
-    <string name="crash_privacy_note">同意すると、クラッシュログ、イベントと時刻、アプリと Android のバージョン、端末の機種名が newoether.com に送信されます。</string>
-    <string name="crash_submitted">クラッシュレポートを送信しました。ありがとうございます!</string>
+    <string name="crash_privacy_note">%1$s 宛てのレポートをメールアプリで開きます。クラッシュログ、イベントと時刻、アプリと Android のバージョン、端末の機種名が含まれます。メールを送信するまで何も送られません。メールにはあなたのアドレスが表示されます。</string>
+    <string name="crash_no_email">メールアプリが見つかりません。レポートをコピーしました。%1$s に送信できます。</string>
     <string name="conversation_fork">会話を分岐しますか?</string>
     <string name="conversation_fork_menu">会話を分岐しますか</string>
     <string name="conversation_fork_failed">会話を分岐できませんでした: %1$s</string>
@@ -423,7 +423,8 @@
     <string name="thinking_segment_display_card">カード</string>
     <string name="thinking_segment_display_bottom_sheet">ボトムシート</string>
     <string name="thinking_segments_title">思考セグメント</string>
-    <string name="context_usage_messages">約 %1$s / %2$s tokens</string>
+    <string name="context_usage_messages">約 %1$s / %2$s tokens</string>
+
     <string name="context_part_system">システムプロンプト</string>
     <string name="context_part_tools">ツール</string>
     <string name="context_part_messages">メッセージ</string>
