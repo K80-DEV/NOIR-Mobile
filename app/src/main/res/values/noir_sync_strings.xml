@@ -3,8 +3,8 @@
     <string name="noir_app_name" translatable="false">NOIR</string>
     <color name="noir_launcher_background">#FF05070D</color>
     <string name="noir_sync_title">NOIR Sync</string>
-    <string name="noir_sync_description">Sign in to your NOIR server to sync conversations you choose.</string>
-    <string name="noir_sync_limit">Sync completed plain-text turns. Changes to past messages can pause sync.</string>
+    <string name="noir_sync_description">Sign in to sync conversations and account data with your NOIR server.</string>
+    <string name="noir_sync_limit">Sync chats with attachments and history after responses finish. Concurrent edits may need review.</string>
     <string name="noir_sync_certificate_pick">Choose server certificate</string>
     <string name="noir_sync_certificate_selected">Server certificate selected</string>
     <string name="noir_sync_certificate_info">Use the public certificate copied directly from your NOIR daemon.</string>
@@ -20,6 +20,8 @@
     <string name="noir_sync_pull">Add to device</string>
     <string name="noir_sync_now">Sync</string>
     <string name="noir_sync_current">Both copies are up to date.</string>
+    <string name="noir_sync_all">Sync all chats and account data</string>
+    <string name="noir_sync_library">Sync account data</string>
     <string name="noir_sync_refresh">Refresh</string>
     <string name="noir_sync_more">Load more conversations</string>
     <string name="noir_sync_back">Back</string>
@@ -28,8 +30,8 @@
     <string name="noir_model_import_error">Could not import model</string>
     <string name="noir_tensor_model_import_error">Choose a valid GGUF or compatible Pixel TPU .litertlm file. Vision projectors need GGUF.</string>
     <plurals name="noir_sync_updated">
-        <item quantity="one">%d message synced.</item>
-        <item quantity="other">%d messages synced.</item>
+        <item quantity="one">%d item synced.</item>
+        <item quantity="other">%d items synced.</item>
     </plurals>
     <string name="noir_theme_neon" translatable="false">Neon</string>
     <string name="noir_theme_den" translatable="false">Den</string>

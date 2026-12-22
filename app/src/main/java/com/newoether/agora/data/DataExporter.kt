@@ -234,6 +234,7 @@ class DataExporter(
     private suspend fun captureConversationSnapshot(
         conversationSettings: Map<String, ConversationSettings>,
         baseline: NativeBackupV5Baseline?,
+        onlyConversation: String? = null,
     ): ExportedSpool {
         // Use the exact DataStore values being exported, independent of the Room watermark.
         val digests = conversationSettings.mapValues { (_, value) ->
@@ -247,6 +248,7 @@ class DataExporter(
                 // A conversation whose intact baseline item matches its dataChangedAt is copied from
                 // the baseline, so its runs, messages and loops are not read from the database.
                 ConversationExportSnapshotReader(context).readSnapshot(
+                    onlyConversation = onlyConversation,
                     includeBody = { conversation ->
                         val reuse = baseline?.canReuse(
                             conversation.id, conversation.dataChangedAt, digests[conversation.id],
@@ -632,6 +634,7 @@ class DataExporter(
         categories: Set<ExportCategory>,
         includeApiKeys: Boolean,
         baselineFile: File? = null,
+        onlyConversation: String? = null,
         onProgress: (Float) -> Unit = {}
     ): ExportResult = withContext(Dispatchers.IO) {
         val appInfo = context.packageManager.getPackageInfo(context.packageName, 0)
@@ -658,7 +661,7 @@ class DataExporter(
         deleteStaleSpools()
         val conversationSpool = try {
             if (ExportCategory.CONVERSATIONS in categories) {
-                captureConversationSnapshot(settingsManager.conversationSettings.first(), baseline)
+                captureConversationSnapshot(settingsManager.conversationSettings.first(), baseline, onlyConversation)
             } else {
                 null
             }

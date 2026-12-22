@@ -212,6 +212,20 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                 }
                             } }) { Text(stringResource(R.string.noir_sync_sign_out)) }
                         }
+                        Button(enabled = !busy && local != null, onClick = { work {
+                            try {
+                                changed = viewModel.noirSync.syncAll(connection, account, local.orEmpty().map { it.id })
+                            } finally {
+                                links = viewModel.noirSync.links(connection, account)
+                            }
+                            val first = connection.list()
+                            check(first.account == account)
+                            remote = first.items
+                            page = first
+                        } }) { Text(stringResource(R.string.noir_sync_all)) }
+                        TextButton(enabled = !busy, onClick = { work {
+                            changed = viewModel.noirSync.syncLibrary(connection, account)
+                        } }) { Text(stringResource(R.string.noir_sync_library)) }
                         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         changed?.let {
@@ -222,7 +236,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 }
                 item { NoirSyncHeading(R.string.noir_sync_device) }
                 items(local.orEmpty(), key = { "local:${it.id}" }) { chat ->
-                    val linked = localLinks[chat.id]?.confirmed?.let { it > 0 } == true
+                    val linked = localLinks[chat.id]?.linked == true
                     ListItem(
                         headlineContent = { Text(chat.title) },
                         trailingContent = {
@@ -239,7 +253,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 }
                 item { NoirSyncHeading(R.string.noir_sync_server) }
                 items(remote, key = { "remote:${it.id}" }) { chat ->
-                    val linked = remoteLinks[chat.id]?.confirmed?.let { it > 0 } == true
+                    val linked = remoteLinks[chat.id]?.linked == true
                     ListItem(
                         headlineContent = { Text(chat.title) },
                         trailingContent = {

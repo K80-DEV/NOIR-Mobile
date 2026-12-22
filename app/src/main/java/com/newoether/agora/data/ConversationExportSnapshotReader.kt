@@ -26,11 +26,13 @@ internal class ConversationExportSnapshotReader(private val context: Context) {
 
     /** [includeBody] can reuse an unchanged archive entry after reading only its header. */
     suspend fun readSnapshot(
+        onlyConversation: String? = null,
         includeBody: suspend (ChatEntity) -> Boolean = { true },
         onRecord: suspend (SnapshotRecord) -> Unit,
     ) {
         withChatDatabaseReadSnapshot(context, background = true) { snapshotDao ->
             for (conversation in snapshotDao.getAllConversationsList()) {
+                if (onlyConversation != null && conversation.id != onlyConversation) continue
                 currentCoroutineContext().ensureActive()
                 onRecord(SnapshotRecord.Conversation(conversation))
                 if (!includeBody(conversation)) continue
@@ -59,6 +61,7 @@ internal class ConversationExportSnapshotReader(private val context: Context) {
                     onRecord(SnapshotRecord.Loop(loop))
                 }
             }
+            if (onlyConversation != null) return@withChatDatabaseReadSnapshot
             for (task in snapshotDao.getAllTasksList()) {
                 currentCoroutineContext().ensureActive()
                 onRecord(SnapshotRecord.Task(task))
