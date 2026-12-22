@@ -10,6 +10,8 @@ import com.newoether.agora.data.local.MessageEntity
 import com.newoether.agora.data.local.RunEntity
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.data.repository.ConversationSettingsTransferCoordinator
+import com.newoether.agora.model.AttachmentItem
+import com.newoether.agora.model.AttachmentMeta
 import com.newoether.agora.model.Participant
 import com.newoether.agora.model.RunEndReason
 import com.newoether.agora.model.RunStatus
@@ -19,11 +21,16 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import java.io.ByteArrayOutputStream
+import java.io.File
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -167,6 +174,60 @@ class NoirSyncCoordinatorTest {
         assertEquals("Unsent words", dao.getConversation(CHAT)?.draftText)
         assertEquals(0, sync.syncLocal(server.api, ACCOUNT, CHAT))
     }
+
+    @Test fun attachedFilesOfAnyTypeTravelInBothDirections() = runBlocking {
+        val bytes = ByteArray(1_500_000) { (it * 31 + it / 977).toByte() }
+        createChat()
+        attach(File(context.filesDir, "att_report.pdf").apply { writeBytes(bytes) })
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        assertTrue(checkNotNull(server.manifest).members.any { it.name.startsWith("media/files/") })
+
+        database.chatDao().deleteConversation(CHAT)
+        sync.unlink(ACCOUNT, CHAT)
+        assertEquals(1, sync.syncRemote(server.api, ACCOUNT, CHAT))
+        val item = attachment()
+        assertEquals("report.pdf", item.fileName)
+        assertFalse(item.unavailable)
+        assertNull(item.archiveEntry)
+        assertArrayEquals(bytes, File(checkNotNull(item.originalUri).removePrefix("file://")).readBytes())
+
+        rename("Changed on the phone")
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        assertTrue(server.contains("Changed on the phone"))
+        server.rename("Changed on the phone", "From NOIR")
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+        assertEquals("From NOIR", title())
+    }
+
+    @Test fun aMissingFileStopsTheUploadAndIsRepairedFromNoir() = runBlocking {
+        createChat()
+        attach(File(context.filesDir, "att_report.pdf").apply { writeBytes(byteArrayOf(1, 0, 2)) })
+        sync.syncLocal(server.api, ACCOUNT, CHAT)
+        val kept = server.manifest
+        attach(null)
+        rename("Changed on the phone")
+        try {
+            sync.syncLocal(server.api, ACCOUNT, CHAT)
+            fail("An incomplete chat must not replace the complete one")
+        } catch (expected: IllegalStateException) {
+            assertEquals(kept, server.manifest)
+        }
+        assertEquals(1, sync.resolve(server.api, ACCOUNT, CHAT, NoirKeep.NOIR))
+        assertFalse(attachment().unavailable)
+        rename("Changed again")
+        assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
+    }
+
+    /** Attaches [file] to the question, or marks its file as missing like version 2 did. */
+    private suspend fun attach(file: File?) {
+        val item = AttachmentItem(originalUri = file?.let { "file://" + it.path }, type = "file", fileName = "report.pdf",
+            mimeType = "application/pdf", unavailable = file == null)
+        val question = database.chatDao().getMessagesForRuns(listOf("run")).first { it.id == "question" }
+        database.chatDao().upsertMessage(question.copy(attachmentMeta = Json.encodeToString(AttachmentMeta(listOf(item)))))
+    }
+
+    private suspend fun attachment() = Json.decodeFromString<AttachmentMeta>(checkNotNull(
+        database.chatDao().getMessagesForRuns(listOf("run")).first { it.id == "question" }.attachmentMeta)).items.single()
 
     private suspend fun addMessage(id: String, text: String) = database.chatDao().upsertMessage(
         MessageEntity(id = id, conversationId = CHAT, parentId = "answer", text = text, participant = Participant.MODEL,

@@ -67,6 +67,7 @@ internal class NativeConversationMediaRestorer(
                 val prefix = when (kind) {
                     "image" -> "img_import_"
                     "video" -> "vid_import_"
+                    "file" -> "att_import_"
                     else -> "draft_import_"
                 }
                 val target = File(targetDir, "$prefix${UUID.randomUUID()}.$extension")
@@ -80,12 +81,14 @@ internal class NativeConversationMediaRestorer(
                 .filter {
                     it.startsWith(NativeBackupFormat.IMAGE_MEDIA_PREFIX) ||
                         it.startsWith(NativeBackupFormat.VIDEO_MEDIA_PREFIX) ||
-                        it.startsWith(NativeBackupFormat.DRAFT_MEDIA_PREFIX)
+                        it.startsWith(NativeBackupFormat.DRAFT_MEDIA_PREFIX) ||
+                        it.startsWith(NativeBackupFormat.FILE_MEDIA_PREFIX)
                 }
                 .forEach { path ->
                     val kind = when {
                         path.startsWith(NativeBackupFormat.IMAGE_MEDIA_PREFIX) -> "image"
                         path.startsWith(NativeBackupFormat.VIDEO_MEDIA_PREFIX) -> "video"
+                        path.startsWith(NativeBackupFormat.FILE_MEDIA_PREFIX) -> "file"
                         else -> "draft"
                     }
                     restoreEntry(path, kind)?.let { archiveFiles[path] = it }

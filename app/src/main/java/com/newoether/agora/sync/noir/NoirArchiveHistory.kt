@@ -53,14 +53,15 @@ internal class NoirArchiveHistory(
 
     fun temp(): File = File.createTempFile("noir-chat-", ".zip", context.cacheDir)
 
-    suspend fun export(local: String, wire: String, target: File, expected: Long) {
+    /** With [partial], unavailable media is left out. Such an archive must never be sent to NOIR. */
+    suspend fun export(local: String, wire: String, target: File, expected: Long, partial: Boolean = false) {
         val raw = if (local == wire) target else temp()
         try {
             val result = exporter.export(
                 Uri.fromFile(raw), setOf(DataExporter.ExportCategory.CONVERSATIONS),
                 includeApiKeys = false, onlyConversation = local,
             )
-            check(result.missingResourceCount == 0) { "Some chat media is unavailable on Android. The server copy was kept." }
+            check(partial || result.missingResourceCount == 0) { "Some chat media is unavailable on Android. The server copy was kept." }
             check(marker(local) == expected) { "The chat changed while it was being prepared." }
             if (local != wire) rekey(raw, target, local, wire)
         } finally {

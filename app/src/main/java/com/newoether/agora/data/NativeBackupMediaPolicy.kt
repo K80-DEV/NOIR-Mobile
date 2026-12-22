@@ -6,6 +6,7 @@ import com.newoether.agora.model.AttachmentStorage
 import com.newoether.agora.model.ImageArtifact
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.SelectedAttachment
+import java.io.File
 import kotlinx.serialization.json.Json
 
 internal object NativeBackupMediaPolicy {
@@ -63,6 +64,15 @@ internal object NativeBackupMediaPolicy {
         }.getOrDefault(emptyList())
     }
 
+    /**
+     * Private copies of "file" attachments that still exist. A file whose text is stored in the
+     * message stays complete without its bytes; the rewrite below reports files that have neither.
+     */
+    fun fileSources(meta: AttachmentMeta?): List<String> = meta?.items.orEmpty()
+        .filter { it.type == "file" && !it.unavailable && !it.storage.isLocalSandbox }
+        .mapNotNull { it.originalUri }
+        .filter { it.startsWith("file://") && File(it.removePrefix("file://")).isFile }
+
     fun rewriteAttachmentMetaForExport(
         raw: String?,
         originalImageSources: List<String> = emptyList(),
@@ -82,10 +92,13 @@ internal object NativeBackupMediaPolicy {
                 val archivedOriginalUri = item.originalUri
                     ?.takeIf { !item.unavailable && item.type == "video" }
                     ?.let(archiveEntryForSource)
+                val archivedFile = item.originalUri
+                    ?.takeIf { !item.unavailable && item.type == "file" }
+                    ?.let(archiveEntryForSource)
                 val unavailable = when {
                     item.unavailable -> true
                     item.type == "video" -> archivedOriginalUri == null
-                    item.type == "file" -> item.textContent == null
+                    item.type == "file" -> item.textContent == null && archivedFile == null
                     item.type == "image" || item.type == "pdf" ->
                         artifacts.isEmpty() || artifacts.any { it.unavailable }
                     else -> false
@@ -100,6 +113,7 @@ internal object NativeBackupMediaPolicy {
                     pageCount = item.pageCount,
                     imageArtifacts = artifacts,
                     textContent = item.textContent.takeUnless { unavailable },
+                    archiveEntry = archivedFile,
                     unavailable = unavailable,
                 )
             }
@@ -162,7 +176,7 @@ internal object NativeBackupMediaPolicy {
                     )
                     val restoredOriginalUri = when {
                         item.unavailable -> null
-                        archiveVersion >= 4 -> item.originalUri
+                        archiveVersion >= 4 -> (item.archiveEntry.takeIf { item.type == "file" } ?: item.originalUri)
                             ?.let(restoredUriForArchiveEntry)
                         item.type == "video" -> legacyVideoUris[item.imageIndex ?: 0]
                         else -> null
@@ -170,7 +184,7 @@ internal object NativeBackupMediaPolicy {
                     val unavailable = when {
                         item.unavailable -> true
                         item.type == "video" -> restoredOriginalUri == null
-                        item.type == "file" -> item.textContent == null
+                        item.type == "file" -> item.textContent == null && restoredOriginalUri == null
                         item.type == "image" || item.type == "pdf" ->
                             artifacts.isEmpty() || artifacts.any { it.unavailable }
                         else -> false
@@ -184,6 +198,7 @@ internal object NativeBackupMediaPolicy {
                         textContent = item.textContent.takeUnless { unavailable },
                         storage = AttachmentStorage.APP_PRIVATE,
                         sandboxPath = null,
+                        archiveEntry = null,
                         unavailable = unavailable,
                     )
                 },

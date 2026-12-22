@@ -68,6 +68,8 @@ data class AttachmentItem(
     val storage: AttachmentStorage = AttachmentStorage.APP_PRIVATE,
     @SerialName("sandbox_path") val sandboxPath: String? = null,
     @SerialName("file_size") val fileSize: Long? = null,
+    /** In backups and NOIR archives only: the archive entry with the bytes of a "file" item. */
+    @SerialName("cairn_entry") val archiveEntry: String? = null,
     val unavailable: Boolean = false,
     /** One measured artifact per image, page or frame, in the same order as its image range. */
     val imageArtifacts: List<ImageArtifact> = emptyList(),

@@ -406,6 +406,7 @@ internal class NativeBackupArchive private constructor(
             name.startsWith(NativeBackupFormat.IMAGE_MEDIA_PREFIX) ||
                 name.startsWith(NativeBackupFormat.VIDEO_MEDIA_PREFIX) ||
                 name.startsWith(NativeBackupFormat.DRAFT_MEDIA_PREFIX) ||
+                name.startsWith(NativeBackupFormat.FILE_MEDIA_PREFIX) ||
                 name.startsWith("images/") ||
                 name.startsWith("videos/")
 
