@@ -124,7 +124,7 @@
     <string name="data_export_title">데이터 내보내기</string>
     <string name="data_export_subtitle">대화, 메모리, 프롬프트 및 설정을 파일로 저장합니다.</string>
     <string name="data_import_title">데이터 가져오기</string>
-    <string name="data_import_subtitle">이전 .agora 내보내기 파일에서 복원합니다.</string>
+    <string name="data_import_subtitle">이전 .agora/.cairn 내보내기 파일에서 복원합니다.</string>
     <string name="export_category_conversations">대화 및 메시지</string>
     <string name="export_category_memories">메모리</string>
     <string name="export_category_system_prompts">시스템 프롬프트</string>
@@ -140,7 +140,7 @@
 
     <string name="export_failed">내보내기 실패: %1$s</string>
     <string name="import_preview_title">데이터 가져오기</string>
-    <string name="import_from">%1$s에 내보냄\nAgora v%2$s에서</string>
+    <string name="import_from">%1$s에 내보냄\n버전 %2$s에서</string>
     <string name="import_unsupported_backup_version">백업 형식 v%1$d은(는) 지원되지 않습니다. 이 앱은 v%2$d까지 지원합니다.</string>
     <string name="import_strategy_merge">병합</string>
     <string name="import_strategy_replace">교체</string>
@@ -154,7 +154,7 @@
     <string name="loading_label">불러오는 중…</string>
     <string name="import_success">가져오기 완료: %1$s</string>
     <string name="import_failed">가져오기 실패: %1$s</string>
-    <string name="import_invalid_file">잘못된 .agora 파일입니다. 유효한 내보내기를 선택하세요.</string>
+    <string name="import_invalid_file">잘못된 .agora/.cairn 파일입니다. 유효한 내보내기를 선택하세요.</string>
     <string name="import_no_data">이 내보내기 파일에는 가져올 수 있는 데이터가 없습니다.</string>
 
     <!-- Claude Chat Import -->

@@ -271,7 +271,7 @@ class SettingsRepository(
     val autoBackupEnabled: StateFlow<Boolean> = publication.hot(settingsManager.autoBackupEnabled, true)
     val autoBackupPeriodHours: StateFlow<Int> = publication.hot(settingsManager.autoBackupPeriodHours, 24)
     val autoBackupCategories: StateFlow<String> = publication.hot(settingsManager.autoBackupCategories, "conversations,memories,system_prompts,settings")
-    val autoBackupDirectory: StateFlow<String> = publication.hot(settingsManager.autoBackupDirectory, "Download/Agora/Backup")
+    val autoBackupDirectory: StateFlow<String> = publication.hot(settingsManager.autoBackupDirectory, "Download/NOIR/Backup")
     val autoDeleteEnabled: StateFlow<Boolean> = publication.hot(settingsManager.autoDeleteEnabled, true)
     val autoDeletePeriodHours: StateFlow<Int> = publication.hot(settingsManager.autoDeletePeriodHours, 168)
     val lastBackupTimestamp: StateFlow<Long> = publication.hot(settingsManager.lastBackupTimestamp, 0L)

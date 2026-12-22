@@ -124,7 +124,7 @@
     <string name="data_export_title">Exportar datos</string>
     <string name="data_export_subtitle">Guarda conversaciones, memorias, instrucciones y ajustes en un archivo.</string>
     <string name="data_import_title">Importar datos</string>
-    <string name="data_import_subtitle">Restaura desde un archivo de exportación .agora anterior.</string>
+    <string name="data_import_subtitle">Restaura desde un archivo de exportación .agora/.cairn anterior.</string>
     <string name="export_category_conversations">Conversaciones y mensajes</string>
     <string name="export_category_memories">Memorias</string>
     <string name="export_category_system_prompts">Instrucciones del sistema</string>
@@ -140,7 +140,7 @@
 
     <string name="export_failed">Error al exportar: %1$s</string>
     <string name="import_preview_title">Importar datos</string>
-    <string name="import_from">Exportado el %1$s\nDesde Agora v%2$s</string>
+    <string name="import_from">Exportado el %1$s\nDesde versión %2$s</string>
     <string name="import_unsupported_backup_version">El formato de copia v%1$d no es compatible. Esta aplicación admite hasta v%2$d.</string>
     <string name="import_strategy_merge">Combinar</string>
     <string name="import_strategy_replace">Reemplazar</string>
@@ -154,7 +154,7 @@
     <string name="loading_label">Cargando…</string>
     <string name="import_success">Importación completada: %1$s</string>
     <string name="import_failed">Error al importar: %1$s</string>
-    <string name="import_invalid_file">Archivo .agora no válido. Selecciona una exportación válida.</string>
+    <string name="import_invalid_file">Archivo .agora/.cairn no válido. Selecciona una exportación válida.</string>
     <string name="import_no_data">Este archivo de exportación no contiene datos importables.</string>
 
     <!-- Claude Chat Import -->

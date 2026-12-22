@@ -11,7 +11,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 import java.util.Locale
 
-/** One `Agora_backup_*` artifact inside the configured destination. */
+/** One recognized backup artifact inside the configured destination. */
 internal data class BackupEntry(
     val name: String,
     val lastModified: Long?,
@@ -42,7 +42,8 @@ internal interface AutoBackupTarget {
     fun delete(entry: BackupEntry)
 }
 
-private const val BACKUP_PREFIX = "Agora_backup_"
+internal const val NOIR_BACKUP_PREFIX = "NOIR_backup_"
+private const val LEGACY_BACKUP_PREFIX = "Agora_backup_"
 private const val BACKUP_SUFFIX = ".agora"
 private const val TEMPORARY_SUFFIX = ".agora.tmp"
 
@@ -50,10 +51,9 @@ private val backupTimestamp = DateTimeFormatter.ofPattern("uuuu-MM-dd_HH-mm-ss",
     .withResolverStyle(ResolverStyle.STRICT)
 
 private fun generatedName(name: String, suffix: String): Boolean {
-    if (name.length != BACKUP_PREFIX.length + 19 + suffix.length ||
-        !name.startsWith(BACKUP_PREFIX) || !name.endsWith(suffix)
-    ) return false
-    val stamp = name.substring(BACKUP_PREFIX.length, name.length - suffix.length)
+    val prefix = listOf(NOIR_BACKUP_PREFIX, LEGACY_BACKUP_PREFIX).firstOrNull(name::startsWith) ?: return false
+    if (name.length != prefix.length + 19 + suffix.length || !name.endsWith(suffix)) return false
+    val stamp = name.substring(prefix.length, name.length - suffix.length)
     return runCatching { LocalDateTime.parse(stamp, backupTimestamp).year > 0 }.getOrDefault(false)
 }
 
@@ -67,7 +67,7 @@ internal fun isBackupArtifactName(name: String): Boolean =
     isCompleteBackupName(name) || isTemporaryBackupName(name)
 
 internal fun newestCompleteBackup(entries: List<BackupEntry>): BackupEntry? =
-    entries.filter { isCompleteBackupName(it.name) }.maxByOrNull { it.name }
+    entries.filter { isCompleteBackupName(it.name) }.maxByOrNull { it.name.substringAfter("_backup_") }
 
 /** A destination addressed by a filesystem path. */
 internal class FileBackupTarget(private val directory: File) : AutoBackupTarget {

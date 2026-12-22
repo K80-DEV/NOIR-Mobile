@@ -124,7 +124,7 @@
     <string name="data_export_title">Exporter les données</string>
     <string name="data_export_subtitle">Enregistrez les conversations, mémoires, instructions et paramètres dans un fichier.</string>
     <string name="data_import_title">Importer les données</string>
-    <string name="data_import_subtitle">Restaurer depuis un fichier d\'export .agora précédent.</string>
+    <string name="data_import_subtitle">Restaurer depuis un fichier d\'export .agora/.cairn précédent.</string>
     <string name="export_category_conversations">Conversations et messages</string>
     <string name="export_category_memories">Mémoires</string>
     <string name="export_category_system_prompts">Instructions système</string>
@@ -140,7 +140,7 @@
 
     <string name="export_failed">Échec de l\'export : %1$s</string>
     <string name="import_preview_title">Importer les données</string>
-    <string name="import_from">Exporté le %1$s\nDepuis Agora v%2$s</string>
+    <string name="import_from">Exporté le %1$s\nDepuis version %2$s</string>
     <string name="import_unsupported_backup_version">Le format de sauvegarde v%1$d n’est pas pris en charge. Cette application prend en charge jusqu’à v%2$d.</string>
     <string name="import_strategy_merge">Fusionner</string>
     <string name="import_strategy_replace">Remplacer</string>
@@ -154,7 +154,7 @@
     <string name="loading_label">Chargement…</string>
     <string name="import_success">Importation terminée : %1$s</string>
     <string name="import_failed">Échec de l\'import : %1$s</string>
-    <string name="import_invalid_file">Fichier .agora non valide. Veuillez sélectionner un export valide.</string>
+    <string name="import_invalid_file">Fichier .agora/.cairn non valide. Veuillez sélectionner un export valide.</string>
     <string name="import_no_data">Ce fichier d\'export ne contient aucune donnée importable.</string>
 
     <!-- Claude Chat Import -->

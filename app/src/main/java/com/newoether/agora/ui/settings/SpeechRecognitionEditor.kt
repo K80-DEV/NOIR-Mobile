@@ -319,7 +319,7 @@ internal fun SpeechRecognitionEditor(
                                     value = draft.vocabulary,
                                     onValueChange = { draft = draft.copy(vocabulary = it) },
                                     supportingText = stringResource(R.string.speech_vocabulary_desc),
-                                    placeholder = "Agora, Kotlin, Compose",
+                                    placeholder = "NOIR, Kotlin, Compose",
                                 )
                             }
                         }

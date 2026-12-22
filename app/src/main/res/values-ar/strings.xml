@@ -124,7 +124,7 @@
     <string name="data_export_title">تصدير البيانات</string>
     <string name="data_export_subtitle">احفظ المحادثات والذكريات والموجّهات والإعدادات في ملف.</string>
     <string name="data_import_title">استيراد البيانات</string>
-    <string name="data_import_subtitle">الاستعادة من ملف تصدير .agora سابق.</string>
+    <string name="data_import_subtitle">الاستعادة من ملف تصدير .agora/.cairn سابق.</string>
     <string name="export_category_conversations">المحادثات والرسائل</string>
     <string name="export_category_memories">الذكريات</string>
     <string name="export_category_system_prompts">موجّهات النظام</string>
@@ -140,7 +140,7 @@
 
     <string name="export_failed">فشل التصدير: %1$s</string>
     <string name="import_preview_title">استيراد البيانات</string>
-    <string name="import_from">تم التصدير في %1$s\nمن Agora v%2$s</string>
+    <string name="import_from">تم التصدير في %1$s\nمن الإصدار %2$s</string>
     <string name="import_unsupported_backup_version">تنسيق النسخة الاحتياطية v%1$d غير مدعوم. يدعم هذا التطبيق حتى v%2$d.</string>
     <string name="import_strategy_merge">دمج</string>
     <string name="import_strategy_replace">استبدال</string>
@@ -154,7 +154,7 @@
     <string name="loading_label">جارٍ التحميل…</string>
     <string name="import_success">اكتمل الاستيراد: %1$s</string>
     <string name="import_failed">فشل الاستيراد: %1$s</string>
-    <string name="import_invalid_file">ملف .agora غير صالح. يرجى اختيار تصدير صالح.</string>
+    <string name="import_invalid_file">ملف .agora/.cairn غير صالح. يرجى اختيار تصدير صالح.</string>
     <string name="import_no_data">لا يحتوي ملف التصدير هذا على بيانات قابلة للاستيراد.</string>
 
     <!-- Claude Chat Import -->
