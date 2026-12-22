@@ -36,8 +36,8 @@ android {
         applicationId = "dev.k80.noir.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 43
-        versionName = "2.4.1"
+        versionCode = 1
+        versionName = "0.5"
 
 
         ndk {
