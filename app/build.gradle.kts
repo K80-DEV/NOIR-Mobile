@@ -33,7 +33,7 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "com.newoether.agora"
+        applicationId = "dev.k80.noir.android"
         minSdk = 26
         targetSdk = 36
         versionCode = 43
