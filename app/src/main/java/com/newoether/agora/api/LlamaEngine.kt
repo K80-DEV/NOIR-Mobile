@@ -16,6 +16,8 @@ object LlamaEngine {
     }
 
     private external fun nativeInitializeBackends(nativeLibraryDir: String): Boolean
+    private external fun nativeLoadAccelerator(nativeLibraryDir: String, processor: Int): String?
+    private external fun nativeCanOpenLibrary(name: String): Boolean
     private external fun nativeLoadModel(path: String, lastToken: Boolean): Long
     private external fun nativeFreeModel(handle: Long)
     private external fun nativeComputeEmbedding(handle: Long, text: String): FloatArray?
@@ -23,6 +25,12 @@ object LlamaEngine {
 
     internal fun initializeBackends(nativeLibraryDir: String): Boolean =
         nativeInitializeBackends(nativeLibraryDir)
+
+    /** Loads the driver of an accelerator. False if it does not work on this phone. */
+    internal fun loadAccelerator(nativeLibraryDir: String, processor: LocalProcessor): Boolean =
+        nativeLoadAccelerator(nativeLibraryDir, processor.ordinal) != null
+
+    internal fun canOpenLibrary(name: String): Boolean = nativeCanOpenLibrary(name)
 
     fun isModelReady(modelPath: String): Boolean {
         return modelPath.isNotBlank() && File(modelPath).exists() && File(modelPath).length() > 0

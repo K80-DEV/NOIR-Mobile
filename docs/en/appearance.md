@@ -4,6 +4,7 @@ Open **Settings → Appearance** to configure NOIR's theme, motion, chat present
 
 ## Theme & Color
 
+- **Neon** is the default color scheme, the same as on the NOIR website. NOIR's own themes set light or dark mode themselves. Choose another scheme to use Theme Mode, AMOLED or the system colors.
 - **Theme Mode** follows the device or forces light or dark mode.
 - **AMOLED** uses a pure white background in light themes and pure black in dark themes. Cards and dialogs retain their color layers, while decorative background blobs and gradients are hidden. It is off by default, applies immediately, and is included in Settings backups.
 - **Dynamic Color** is available on Android 12 and newer. While it is enabled, NOIR uses the system palette and disables the manual color-scheme and scheme-style selectors.

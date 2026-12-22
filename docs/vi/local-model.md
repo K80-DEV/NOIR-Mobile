@@ -14,6 +14,20 @@ Chọn từ Qwen3.5 (0,8b, 2b, 4b), Gemma 4 (E2B, E4B) và MiniCPM5 (1B, 2B). Tr
 
 Bối cảnh và khả năng tạo mô hình cụ thể phụ thuộc vào GGUF và bộ nhớ thiết bị có sẵn. Kích thước và mô hình ngữ cảnh lớn yêu cầu nhiều RAM hơn và có thể bị chậm hoặc không thành công trên các thiết bị bị ràng buộc.
 
+## Tăng tốc phần cứng { #hardware-acceleration }
+
+Mô hình GGUF cục bộ chạy trên CPU cho đến khi bạn chọn khác. **Cài đặt → Tăng tốc phần cứng** cho biết NOIR có thể dùng những bộ xử lý nào khác trên điện thoại của bạn:
+
+- **GPU**: OpenCL trên điện thoại Snapdragon có Adreno 7xx hoặc 8xx, và Vulkan trên mọi điện thoại hỗ trợ Vulkan 1.2 như Pixel, Samsung hoặc MediaTek. Cả hai đang thử nghiệm.
+- **NPU**: chip Snapdragon có Hexagon v73 trở lên. Đang thử nghiệm và chỉ có trong bản dựng dùng Hexagon SDK của Qualcomm.
+- **Pixel TPU**: Mô hình `.litertlm` được tạo cho nó sẽ tự động dùng. Các mô hình `.litertlm` khác dùng GPU hoặc CPU.
+
+**Tự động** chạy một bài kiểm tra tốc độ ngắn trên trang đó. Chỉ dùng GPU hoặc NPU nếu nhanh hơn CPU ít nhất 20% và trả lời đúng.
+
+Hãy chạy **So sánh tốc độ** trước khi chọn. Phần này cũng hiện câu trả lời của mô hình: nếu vô nghĩa, hãy dùng CPU. GPU không phải lúc nào cũng nhanh hơn. Lần khởi động đầu trên GPU lâu hơn vì phải biên dịch chương trình. Tệp `Q4_0` thường chạy tốt nhất.
+
+Nếu không tải được mô hình, NOIR dùng CPU. Nếu trình điều khiển làm ứng dụng gặp sự cố, NOIR quay lại CPU ở lần khởi động sau. GPU và NPU luôn dùng bộ nhớ đệm KV F16. Hình ảnh và embedding vẫn chạy trên CPU.
+
 ## Xóa bỏ { #delete }
 
 Xóa một mô hình cục bộ đã nhập sẽ loại bỏ GGUF được quản lý của NOIR và tệp chiếu liên quan. Nó không xóa một tệp nguồn không liên quan bên ngoài bộ nhớ được quản lý của NOIR.

@@ -21,6 +21,7 @@ internal sealed interface LocalModelIdentity {
         val nCtx: Int,
         val nThreads: Int,
         val kvCacheType: String,
+        val processor: LocalProcessor,
     ) : LocalModelIdentity
 
     data class Embedding(
@@ -137,30 +138,49 @@ internal object LocalModelRuntime {
         nCtx: Int,
         nThreads: Int,
         kvCacheType: String,
+        processor: LocalProcessor,
         block: suspend (LlamaChatEngine) -> Unit,
     ): Boolean = tasks.run {
         if (nativeBackendDirectory == null) return@run false
-        val identity = LocalModelIdentity.Chat(canonicalize(modelPath), nCtx, nThreads, kvCacheType)
+        val identity = LocalModelIdentity.Chat(canonicalize(modelPath), nCtx, nThreads, kvCacheType, processor)
         val current = resident
         val engine = if (current is Resident.Chat && current.identity == identity) {
             current.engine
         } else {
             unloadResident()
-            val loaded = LlamaChatEngine(identity.canonicalPath, identity.nCtx, identity.nThreads, identity.kvCacheType)
-            if (!loaded.load()) {
-                loaded.close()
-                return@run false
-            }
+            val loaded = listOf(processor, LocalProcessor.CPU).distinct()
+                .firstNotNullOfOrNull { loadChat(identity, it) }
+                ?: return@run false
+            HardwareAcceleration.reportLoad(asked = processor, used = loaded.processor)
             resident = Resident.Chat(identity, loaded)
             loaded
         }
 
         activeChatEngine = engine
+        val accelerated = engine.processor != LocalProcessor.CPU
+        if (accelerated) HardwareAcceleration.begin(engine.processor)
         try {
             block(engine)
             true
         } finally {
             activeChatEngine = null
+            if (accelerated) HardwareAcceleration.end()
+        }
+    }
+
+    private fun loadChat(identity: LocalModelIdentity.Chat, processor: LocalProcessor): LlamaChatEngine? {
+        val accelerated = processor != LocalProcessor.CPU
+        if (accelerated) HardwareAcceleration.begin(processor)
+        try {
+            if (accelerated && !LlamaEngine.loadAccelerator(nativeBackendDirectory.orEmpty(), processor)) return null
+            val engine = LlamaChatEngine(
+                identity.canonicalPath, identity.nCtx, identity.nThreads, identity.kvCacheType, processor,
+            )
+            if (engine.load()) return engine
+            engine.close()
+            return null
+        } finally {
+            if (accelerated) HardwareAcceleration.end()
         }
     }
 

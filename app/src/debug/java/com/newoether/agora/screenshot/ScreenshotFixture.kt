@@ -26,7 +26,7 @@ object ScreenshotFixture {
         settings.saveOnboardingCompleted(true)
         settings.saveThemeMode("DARK")
         settings.saveAmoledEnabled(false)
-        settings.saveColorScheme("FOREST")
+        settings.saveColorScheme("NOIR_NEON")
         settings.saveSchemeStyle("TONAL_SPOT")
         settings.saveDynamicColor(false)
         settings.saveReduceMotion(true)

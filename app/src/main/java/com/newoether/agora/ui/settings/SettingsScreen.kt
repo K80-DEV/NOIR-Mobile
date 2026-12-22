@@ -259,6 +259,7 @@ internal val baseSettingsGroups = listOf(
     SettingsGroupData(titleRes = R.string.settings_group_services, items = listOf(
         SettingsCategory("provider", R.string.settings_provider, R.string.settings_provider_desc, Icons.Rounded.Api),
         SettingsCategory("models", R.string.settings_models, R.string.settings_models_desc, Icons.Rounded.Layers),
+        SettingsCategory("hardware", R.string.hw_title, R.string.hw_desc, Icons.Rounded.DeveloperBoard),
     )),
     SettingsGroupData(titleRes = R.string.settings_group_responses, items = listOf(
         SettingsCategory("prompts", R.string.settings_prompts, R.string.settings_prompts_desc, Icons.Rounded.Psychology),

@@ -4,6 +4,7 @@ Mở **Cài đặt → Giao diện** để định cấu hình chủ đề, chuy
 
 ## Chủ đề & màu sắc { #theme-color }
 
+- **Neon** là bảng màu mặc định, giống trang web NOIR. Các chủ đề NOIR tự đặt chế độ sáng hoặc tối. Chọn bảng màu khác để dùng chế độ chủ đề, AMOLED hoặc màu hệ thống.
 - **Chế độ chủ đề** tuân theo thiết bị hoặc buộc chế độ sáng hoặc tối.
 - **AMOLED** Sử dụng nền trắng tinh khiết trong chủ đề ánh sáng và màu đen tinh khiết trong chủ đề tối. Thẻ và hộp thoại giữ lại các lớp màu của chúng, trong khi các đốm màu và gradient nền trang trí bị ẩn. Nó tắt theo mặc định, áp dụng ngay lập tức và được bao gồm trong các bản sao lưu cài đặt.
 - **Màu động (Dynamic Color)** Có sẵn trên Android 12 trở lên. Trong khi nó được kích hoạt, NOIR sử dụng bảng hệ thống và vô hiệu hóa các bộ chọn kiểu màu và lược đồ thủ công.

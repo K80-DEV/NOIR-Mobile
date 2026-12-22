@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <unistd.h>
 #include "llama.h"
+#include "accelerator.h"
 #include "chat.h"
 #include "sampling.h"
 #include "mtmd.h"
@@ -54,7 +55,8 @@ static ggml_type parse_kv_cache_type(const std::string & value) {
 
 JNIEXPORT jlong JNICALL
 Java_com_newoether_agora_api_LlamaChatEngine_nativeChatLoadModel(
-    JNIEnv * env, jclass /*clazz*/, jstring path, jint n_ctx, jint n_threads_req, jstring kv_type) {
+    JNIEnv * env, jclass /*clazz*/, jstring path, jint n_ctx, jint n_threads_req, jstring kv_type,
+    jint processor) {
 
     std::string path_str;
     if (!read_java_path(env, path, path_str)) return 0;
@@ -69,6 +71,15 @@ Java_com_newoether_agora_api_LlamaChatEngine_nativeChatLoadModel(
 
     const auto load_started = std::chrono::steady_clock::now();
     llama_model_params model_params = llama_model_default_params();
+    // Always name the device. Otherwise llama.cpp uses any accelerator whose driver is loaded.
+    ggml_backend_dev_t devices[] = { agora::accelerator::device(processor), nullptr };
+    if (processor != agora::accelerator::CPU && !devices[0]) {
+        LOGE("The chosen accelerator is not available");
+        delete handle;
+        return 0;
+    }
+    model_params.devices = devices;
+    model_params.n_gpu_layers = devices[0] ? 999 : 0;
     const auto model_started = std::chrono::steady_clock::now();
     handle->model = llama_model_load_from_file(path_str.c_str(), model_params);
     const auto model_finished = std::chrono::steady_clock::now();
@@ -114,6 +125,11 @@ Java_com_newoether_agora_api_LlamaChatEngine_nativeChatLoadModel(
     const ggml_type kv_type_requested = parse_kv_cache_type(kv_type_str);
     ctx_params.type_k = kv_type_requested;
     ctx_params.type_v = kv_type_requested;
+    if (devices[0]) {
+        // The accelerators cannot write a compressed cache and would abort the app.
+        ctx_params.type_k = GGML_TYPE_F16;
+        ctx_params.type_v = GGML_TYPE_F16;
+    }
 
     const auto context_started = std::chrono::steady_clock::now();
     handle->ctx = llama_init_from_model(handle->model, ctx_params);

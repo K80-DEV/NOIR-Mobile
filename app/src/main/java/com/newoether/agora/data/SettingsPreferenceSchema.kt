@@ -128,7 +128,16 @@ internal val SANDBOX_ENABLED = booleanPreferencesKey("sandbox_enabled")
 internal val SANDBOX_SHARED_STORAGE_ENABLED =
     booleanPreferencesKey("sandbox_shared_storage_enabled")
 internal val SANDBOX_MIRROR = stringPreferencesKey("sandbox_mirror")
-internal const val DEFAULT_COLOR_SCHEME = "FOREST"
+internal const val DEFAULT_COLOR_SCHEME = "NOIR_NEON"
+
+/**
+ * The colors to use. NOIR's themes replace light mode and the system colors, so someone who turned
+ * one of those on before NOIR Neon became the default keeps the scheme it was used with.
+ */
+internal fun colorSchemeName(preferences: Preferences): String = preferences[COLOR_SCHEME] ?: when {
+    preferences[DYNAMIC_COLOR] == true || preferences[THEME_MODE] == "LIGHT" -> "FOREST"
+    else -> DEFAULT_COLOR_SCHEME
+}
 internal const val DEFAULT_SCHEME_STYLE = "TONAL_SPOT"
 internal const val DEFAULT_DYNAMIC_COLOR = false
 internal const val DEFAULT_SIDEBAR_WIDTH_DP = 360
