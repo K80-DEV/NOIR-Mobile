@@ -1,26 +1,15 @@
 <div align="center">
-  <img src="app/src/main/assets/agora_transparent_large.png" alt="Agora" width="112" />
+  <img src="app/src/main/assets/noir-emblem.svg" alt="NOIR" width="112" />
 
-# Agora
+# NOIR Android
 
-**Work across your phone and computers with the AI models you choose.**
+Android client for [NOIR](https://github.com/K80-DEV/noir), based on [Agora](https://github.com/newo-ether/Agora) by Newo Ether. The app runs locally and supports optional two-way NOIR conversation sync.
 
-[![F-Droid](https://img.shields.io/badge/F--Droid-Install-blue?logo=fdroid)](https://f-droid.org/packages/com.newoether.agora/)
-[![Google Play](https://img.shields.io/badge/Google_Play-Install-blue?logo=google-play)](https://play.google.com/store/apps/details?id=com.newoether.agora)
-[![GitHub Releases](https://img.shields.io/badge/GitHub-Download_APK-blue?logo=github)](https://github.com/newo-ether/Agora/releases/latest)
-[![GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-
-[Website](https://agora.newoether.com) · [User manual](https://newo-ether.github.io/Agora/) · [Watch the demo](https://youtu.be/P0p5PzROC0I) · [Agora Desktop for Windows](https://github.com/newo-ether/AgoraDesktop)
+[GPLv3 license](LICENSE) · [Upstream Agora manual](https://newo-ether.github.io/Agora/)
 
 </div>
 
-<table>
-<tr>
-<td width="33%"><img src="assets/screenshot_1.jpg?v=20261214" alt="Conversation in Agora" width="100%" /></td>
-<td width="33%"><img src="assets/screenshot_2.jpg?v=20261214" alt="Conversation drawer" width="100%" /></td>
-<td width="33%"><img src="assets/screenshot_3.jpg?v=20261214" alt="Settings" width="100%" /></td>
-</tr>
-</table>
+## Upstream Agora features
 
 Agora is an open-source AI client for Android. Chat history lives on your device. Bring your own provider, connect to a server or run a GGUF model on the phone.
 

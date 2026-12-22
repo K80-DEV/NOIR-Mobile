@@ -105,10 +105,10 @@
     <string name="tts_test_playing">Playing sample</string>
     <string name="tts_test_tap_to_stop">Tap to stop playback</string>
     <string name="tts_test_no_config">Add a synthesizer first</string>
-    <string name="tts_test_sample">Hello from Agora. Your text-to-speech voice is ready to read replies aloud.</string>
+    <string name="tts_test_sample">Hello from NOIR. Your text-to-speech voice is ready to read replies aloud.</string>
     <string name="voice_chat_screen_share_channel">Voice Chat Screen Sharing</string>
     <string name="voice_chat_screen_share_notification_title">Sharing screen in Voice Chat</string>
-    <string name="voice_chat_screen_share_notification_body">Agora captures the current frame when you finish speaking</string>
+    <string name="voice_chat_screen_share_notification_body">NOIR captures the current frame when you finish speaking</string>
     <string name="voice_chat_start">Start voice chat</string>
     <string name="voice_chat_muted">Microphone muted</string>
     <string name="voice_chat_ai_speaking">Assistant speaking</string>

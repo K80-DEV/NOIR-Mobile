@@ -18,7 +18,7 @@
     <string name="openai_search">OpenAI 검색</string>
     <string name="thinking">사고</string>
     <string name="web_search">웹 검색</string>
-    <string name="ask_agora">Agora에게 무엇이든 물어보세요...</string>
+    <string name="ask_agora">NOIR에게 무엇이든 물어보세요...</string>
     <string name="send">보내기</string>
 
     <!-- Tool Display -->

@@ -22,7 +22,7 @@
     <string name="phone_background">Pantalla en segundo plano</string>
     <string name="phone_background_description">Solo con Shizuku. Las apps se ejecutan en una pantalla virtual oculta y una vista previa flotante muestra lo que hace la IA. Tócala para verla a pantalla completa.</string>
     <string name="phone_app_access">Acceso a aplicaciones</string>
-    <string name="phone_app_access_description">Restringe las aplicaciones que se pueden observar y controlar. Agora siempre está permitido.</string>
+    <string name="phone_app_access_description">Restringe las aplicaciones que se pueden observar y controlar. NOIR siempre está permitido.</string>
     <string name="phone_access_off">Desactivado</string>
     <string name="phone_blocklist">Lista de bloqueo</string>
     <string name="phone_allowlist">Lista de permitidas</string>

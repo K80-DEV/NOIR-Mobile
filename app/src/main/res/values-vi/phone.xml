@@ -22,7 +22,7 @@
     <string name="phone_background">Màn hình nền</string>
     <string name="phone_background_description">Chỉ dùng với Shizuku. Ứng dụng chạy trên màn hình ảo ẩn, cửa sổ xem trước nổi hiển thị thao tác của AI. Chạm để xem toàn màn hình.</string>
     <string name="phone_app_access">Kiểm soát truy cập ứng dụng</string>
-    <string name="phone_app_access_description">Giới hạn ứng dụng có thể quan sát và điều khiển. Agora luôn được phép.</string>
+    <string name="phone_app_access_description">Giới hạn ứng dụng có thể quan sát và điều khiển. NOIR luôn được phép.</string>
     <string name="phone_access_off">Tắt</string>
     <string name="phone_blocklist">Danh sách chặn</string>
     <string name="phone_allowlist">Danh sách cho phép</string>

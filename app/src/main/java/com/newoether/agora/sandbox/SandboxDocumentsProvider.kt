@@ -85,9 +85,9 @@ class SandboxDocumentsProvider : DocumentsProvider() {
             newRow().apply {
                 add(Root.COLUMN_ROOT_ID, ROOT_ID)
                 add(Root.COLUMN_DOCUMENT_ID, rootDocumentId(distribution))
-                add(Root.COLUMN_TITLE, "Agora")
+                add(Root.COLUMN_TITLE, "NOIR")
                 add(Root.COLUMN_SUMMARY, "${distribution.displayName} /")
-                add(Root.COLUMN_ICON, R.mipmap.ic_launcher)
+                add(Root.COLUMN_ICON, R.mipmap.ic_noir)
                 add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE or Root.FLAG_LOCAL_ONLY)
                 add(Root.COLUMN_MIME_TYPES, "*/*")
                 add(Root.COLUMN_AVAILABLE_BYTES, root.usableSpace)

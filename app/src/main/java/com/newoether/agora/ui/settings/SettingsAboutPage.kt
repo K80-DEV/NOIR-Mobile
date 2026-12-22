@@ -117,7 +117,7 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             }))
 
             // -- Updates --
-            SettingsGroup(title = stringResource(R.string.about_updates), items = buildList {
+            SettingsGroup(title = stringResource(R.string.noir_upstream_updates), items = buildList {
                 add {
                     val updateLabel = if (isChecking) {
                         stringResource(R.string.about_checking)
@@ -199,7 +199,7 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             }))
 
             // -- Links --
-            SettingsGroup(title = stringResource(R.string.about_links), items = listOf({
+            SettingsGroup(title = stringResource(R.string.noir_upstream_links), items = listOf({
                 SettingsItem(
                     headlineContent = { Text(stringResource(R.string.about_website)) },
                     supportingContent = { Text("agora.newoether.com") },

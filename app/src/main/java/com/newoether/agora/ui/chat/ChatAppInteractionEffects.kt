@@ -214,7 +214,7 @@ internal suspend fun launchConversationShare(
             Intent(Intent.ACTION_SEND).apply {
                 type = "text/markdown"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                clipData = ClipData.newRawUri("Agora conversation", uri)
+                clipData = ClipData.newRawUri("NOIR conversation", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         }

@@ -101,7 +101,7 @@
     <string name="prompts_template_blank">空白</string>
     <string name="prompts_template_blank_desc">从空白的可编辑系统指令开始。</string>
     <string name="prompts_template_default">默认</string>
-    <string name="prompts_template_default_desc">使用 Agora 默认回复规则、工具指南、技能目录和活跃记忆。</string>
+    <string name="prompts_template_default_desc">使用 NOIR 默认回复规则、工具指南、技能目录和活跃记忆。</string>
     <string name="prompts_duplicate">复制</string>
     <string name="prompts_duplicate_title">%1$s 副本</string>
     <string name="prompts_empty_preview">空指令</string>
@@ -572,7 +572,7 @@
     <string name="install_guide_purpose">介绍</string>
     <string name="install_guide_project_address">项目地址</string>
     <string name="install_guide_install">安装</string>
-    <string name="install_guide_connect">在 Agora 中连接</string>
+    <string name="install_guide_connect">在 NOIR 中连接</string>
     <string name="install_guide_platform">目标系统</string>
     <string name="install_guide_copy_command">复制命令</string>
     <string name="install_guide_run_on_target">复制命令，在目标电脑或目标设备的 Termux 中执行。</string>
@@ -582,7 +582,7 @@
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
     <string name="conch_guide_title">什么是 Conch？</string>
-    <string name="conch_guide_description">Conch 让 Agora 能在你的设备上执行 Shell 命令、读写文件。</string>
+    <string name="conch_guide_description">Conch 让 NOIR 能在你的设备上执行 Shell 命令、读写文件。</string>
     <string name="conch_guide_windows_terminal">在目标 Windows 电脑上打开普通 PowerShell 窗口。</string>
     <string name="conch_guide_linux_terminal">以普通 Linux 用户打开终端，默认用户模式无需 sudo。</string>
     <string name="conch_guide_termux_terminal">在目标 Android 设备上打开 Termux，使用 Termux 用户安装，无需 root。</string>
@@ -594,7 +594,7 @@
     <string name="conch_guide_address_mapping">将安装器显示的可访问服务地址填入服务器 URL。</string>
     <string name="conch_guide_key_mapping">将安装器给出的 API 密钥填入 API Key，请妥善保管。</string>
     <string name="filo_guide_title">什么是 Filo？</string>
-    <string name="filo_guide_description">Filo 将 Agora 连接到电脑上受支持的原生编程会话。</string>
+    <string name="filo_guide_description">Filo 将 NOIR 连接到电脑上受支持的原生编程会话。</string>
     <string name="filo_guide_windows_terminal">在目标 Windows x64 电脑上，以管理员身份打开 PowerShell。</string>
     <string name="filo_guide_selected_user">选择运行原生客户端的 Windows 账户。使用 Codex Desktop 时，需先为该账户安装并完成初始化。</string>
     <string name="filo_guide_address_mapping">填写目标电脑可访问的 tailnet IPv4 服务 URL，localhost 仅能在目标电脑本机访问。</string>

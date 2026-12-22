@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora 已回覆</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">NOIR 已回覆</string>
 
     <!-- General -->
     <string name="back">返回</string>
@@ -213,7 +213,7 @@
     <string name="show_documentation_links_desc">在設定頁面顯示文件按鈕</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">歡迎來到 Agora</string>
+    <string name="onboarding_welcome_title">歡迎來到 NOIR</string>
     <string name="onboarding_welcome_desc">一款 BYOK 應用程式，協助您奪回資料主權。</string>
     <string name="onboarding_byok_title">自帶金鑰</string>
     <string name="onboarding_byok_desc">設定 API 金鑰或匯入 GGUF 模型，解鎖本機推理。</string>
@@ -298,7 +298,7 @@
     <string name="shell_confirm_setting_desc">在助手執行命令或寫入檔案前詢問，包括本機 Linux 沙箱</string>
     <string name="shell_confirm_detail_truncated">預覽已截斷，將寫入完整內容。</string>
     <string name="shell_confirm_notification_channel">命令審批</string>
-    <string name="shell_confirm_notification_desc">Agora 於背景執行時，請求你允許或拒絕遠端命令</string>
+    <string name="shell_confirm_notification_desc">NOIR 於背景執行時，請求你允許或拒絕遠端命令</string>
     <string name="ask_user_title">助手正在提問</string>
     <string name="ask_user_send">傳送</string>
     <string name="ask_user_next">下一題</string>
@@ -308,11 +308,11 @@
     <string name="interaction_expand">展開</string>
     <string name="ask_user_custom_answer">用自己的話回答</string>
     <string name="ask_user_skip">略過</string>
-    <string name="ask_user_notification_channel">Agora 的提問</string>
+    <string name="ask_user_notification_channel">NOIR 的提問</string>
     <string name="ask_user_notification_desc">在聊天畫面未開啟時請你回答助手的問題</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">Agora 意外退出</string>
+    <string name="crash_title">NOIR 意外退出</string>
     <string name="crash_message">要傳送報告以協助修正這次當機嗎？</string>
     <string name="crash_submit">提交報告</string>
     <string name="crash_dismiss">不傳送</string>
@@ -370,7 +370,7 @@
     <string name="context_part_free">空閒</string>
     <string name="context_part_reserved">預留</string>
     <string name="context_part_used">已用</string>
-    <string name="ask_agora_action">詢問 Agora</string>
+    <string name="ask_agora_action">詢問 NOIR</string>
     <string name="context_compact_streaming">正在壓縮內容…</string>
     <string name="context_compact_error">壓縮出錯</string>
     <string name="context_compact_stopped">壓縮已停止</string>
@@ -428,7 +428,7 @@
     <string name="developer_options_disable_confirm">關閉</string>
     <string name="developer_options_clear_diagnostics">清除診斷工作階段？</string>
     <string name="developer_options_clear_diagnostics_action">清除診斷工作階段</string>
-    <string name="developer_options_export_share_title">分享 Agora 診斷套件</string>
+    <string name="developer_options_export_share_title">分享 NOIR 診斷套件</string>
     <string name="developer_options_export_failed">無法建立診斷套件。</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">使用供應商的 /responses 端點，而非 Chat Completions。</string>
@@ -671,7 +671,7 @@
     <string name="auto_backup_channel_description">自動備份狀態</string>
     <string name="auto_backup_failed_title">自動備份失敗</string>
     <string name="foreground_generation_channel_name">生成</string>
-    <string name="foreground_generation_channel_description">Agora 生成期間的持續通知</string>
+    <string name="foreground_generation_channel_description">NOIR 生成期間的持續通知</string>
     <string name="response_ready_channel_name">回覆已就緒</string>
     <string name="response_ready_channel_description">回覆生成完成時顯示</string>
     <string name="automation_channel_name">自動化</string>

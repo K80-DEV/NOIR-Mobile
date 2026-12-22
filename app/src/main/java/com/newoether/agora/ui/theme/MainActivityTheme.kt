@@ -39,7 +39,7 @@ internal fun MainActivityTheme(
     val themeMode = runCatching { ThemeMode.valueOf(mode) }.getOrDefault(ThemeMode.FOLLOW_DEVICE)
     val colorSchemePreset = runCatching { ColorSchemePreset.valueOf(colors) }.getOrDefault(ColorSchemePreset.FOREST)
     val schemeStyle = runCatching { SchemeStyle.valueOf(style) }.getOrDefault(SchemeStyle.TONAL_SPOT)
-    val isDark = when (themeMode) {
+    val isDark = colorSchemePreset.noirDarkMode ?: when (themeMode) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
         ThemeMode.FOLLOW_DEVICE -> isSystemInDarkTheme()

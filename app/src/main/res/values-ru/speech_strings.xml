@@ -105,10 +105,10 @@
     <string name="tts_test_playing">Воспроизведение примера</string>
     <string name="tts_test_tap_to_stop">Нажмите, чтобы остановить</string>
     <string name="tts_test_no_config">Сначала добавьте синтезатор</string>
-    <string name="tts_test_sample">Привет от Agora. Синтез речи готов плавно озвучивать ответы.</string>
+    <string name="tts_test_sample">Привет от NOIR. Синтез речи готов плавно озвучивать ответы.</string>
     <string name="voice_chat_screen_share_channel">Демонстрация экрана в голосовом чате</string>
     <string name="voice_chat_screen_share_notification_title">Демонстрация экрана в голосовом чате</string>
-    <string name="voice_chat_screen_share_notification_body">Agora сохраняет текущий кадр, когда вы заканчиваете говорить</string>
+    <string name="voice_chat_screen_share_notification_body">NOIR сохраняет текущий кадр, когда вы заканчиваете говорить</string>
     <string name="voice_chat_start">Начать голосовой чат</string>
     <string name="voice_chat_muted">Микрофон выключен</string>
     <string name="voice_chat_ai_speaking">Ассистент говорит</string>

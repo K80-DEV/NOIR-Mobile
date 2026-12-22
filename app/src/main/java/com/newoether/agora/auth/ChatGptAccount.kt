@@ -188,7 +188,7 @@ class ChatGptAccount internal constructor(
                             return@await null to CallbackReply.Redirect(authorizeUrl(previous, next, redirectUri))
                         }
                         val reply = result.fold(
-                            onSuccess = { CallbackReply.Page("Signed in", "You can return to Agora now.") },
+                            onSuccess = { CallbackReply.Page("Signed in", "You can return to NOIR now.") },
                             onFailure = { CallbackReply.Page("Sign-in failed", it.message ?: "Unknown error") },
                         )
                         result to reply

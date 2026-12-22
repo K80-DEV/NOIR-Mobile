@@ -18,7 +18,7 @@
     <string name="openai_search">OpenAI Search</string>
     <string name="thinking">Thinking</string>
     <string name="web_search">Web Search</string>
-    <string name="ask_agora">Ask Agora anything...</string>
+    <string name="ask_agora">Ask NOIR anything...</string>
     <string name="send">Send</string>
 
     <!-- Tool Display -->

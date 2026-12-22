@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora가 응답했습니다</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">NOIR가 응답했습니다</string>
 
     <!-- General -->
     <string name="back">뒤로</string>
@@ -14,9 +14,9 @@
     <string name="video_playback_failed">이 동영상을 재생할 수 없습니다. 파일이 없거나 손상되었을 수 있습니다.</string>
     <string name="audio_playback_failed">이 오디오를 재생할 수 없습니다. 파일이 없거나 손상되었을 수 있습니다.</string>
     <string name="total_tokens">합계: %1$d 토큰</string>
-    <string name="welcome_to_agora">Agora에 오신 것을 환영합니다.</string>
+    <string name="welcome_to_agora">NOIR에 오신 것을 환영합니다.</string>
     <string name="database_incompatible">데이터베이스 비호환</string>
-    <string name="database_incompatible_desc">데이터베이스가 이 버전의 Agora와 호환되지 않습니다. 데이터베이스를 지우고 앱을 다시 시작하세요.</string>
+    <string name="database_incompatible_desc">데이터베이스가 이 버전의 NOIR와 호환되지 않습니다. 데이터베이스를 지우고 앱을 다시 시작하세요.</string>
     <string name="quit">종료</string>
     <string name="clear_database">데이터베이스 지우기</string>
     <string name="generate_title">제목 생성</string>
@@ -233,7 +233,7 @@
     <string name="show_documentation_links_desc">설정 페이지에 문서 버튼 표시</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Agora에 오신 것을 환영합니다</string>
+    <string name="onboarding_welcome_title">NOIR에 오신 것을 환영합니다</string>
     <string name="onboarding_welcome_desc">데이터 주권을 되찾아 주는 BYOK 앱입니다.</string>
     <string name="onboarding_byok_title">자신의 키를 사용하세요</string>
     <string name="onboarding_byok_desc">API 키를 설정하거나 GGUF 모델을 가져와 온디바이스 추론을 사용하세요.</string>
@@ -318,7 +318,7 @@
     <string name="shell_confirm_setting_desc">어시스턴트가 명령을 실행하거나 파일을 쓰기 전에 확인(로컬 Linux 샌드박스 포함)</string>
     <string name="shell_confirm_detail_truncated">미리보기가 잘렸습니다. 전체 내용이 기록됩니다.</string>
     <string name="shell_confirm_notification_channel">명령 승인</string>
-    <string name="shell_confirm_notification_desc">Agora가 백그라운드에 있을 때 원격 명령을 허용하거나 거부하도록 묻습니다</string>
+    <string name="shell_confirm_notification_desc">NOIR가 백그라운드에 있을 때 원격 명령을 허용하거나 거부하도록 묻습니다</string>
     <string name="ask_user_title">어시스턴트의 질문</string>
     <string name="ask_user_send">보내기</string>
     <string name="ask_user_next">다음</string>
@@ -328,11 +328,11 @@
     <string name="interaction_expand">펼치기</string>
     <string name="ask_user_custom_answer">직접 답변 입력</string>
     <string name="ask_user_skip">건너뛰기</string>
-    <string name="ask_user_notification_channel">Agora의 질문</string>
+    <string name="ask_user_notification_channel">NOIR의 질문</string>
     <string name="ask_user_notification_desc">채팅 화면이 열려 있지 않을 때 어시스턴트의 질문에 답하도록 요청합니다</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">Agora가 예기치 않게 종료되었습니다</string>
+    <string name="crash_title">NOIR가 예기치 않게 종료되었습니다</string>
     <string name="crash_message">문제 해결을 위해 비정상 종료 보고서를 보낼까요?</string>
     <string name="crash_submit">보고서 보내기</string>
     <string name="crash_dismiss">보내지 않기</string>
@@ -430,7 +430,7 @@
     <string name="context_part_free">여유</string>
     <string name="context_part_reserved">예약됨</string>
     <string name="context_part_used">사용됨</string>
-    <string name="ask_agora_action">Agora에 질문</string>
+    <string name="ask_agora_action">NOIR에 질문</string>
     <string name="context_compact_streaming">컨텍스트 압축 중…</string>
     <string name="context_compact_error">압축 오류</string>
     <string name="context_compact_stopped">압축 중지됨</string>
@@ -488,7 +488,7 @@
     <string name="developer_options_disable_confirm">끄기</string>
     <string name="developer_options_clear_diagnostics">진단 세션을 지울까요?</string>
     <string name="developer_options_clear_diagnostics_action">진단 세션 지우기</string>
-    <string name="developer_options_export_share_title">Agora 진단 번들 공유</string>
+    <string name="developer_options_export_share_title">NOIR 진단 번들 공유</string>
     <string name="developer_options_export_failed">진단 번들을 만들 수 없습니다.</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">Chat Completions 대신 제공업체의 /responses 엔드포인트를 사용합니다.</string>
@@ -731,7 +731,7 @@
     <string name="auto_backup_channel_description">자동 백업 상태</string>
     <string name="auto_backup_failed_title">자동 백업 실패</string>
     <string name="foreground_generation_channel_name">생성</string>
-    <string name="foreground_generation_channel_description">Agora가 생성하는 동안의 알림</string>
+    <string name="foreground_generation_channel_description">NOIR가 생성하는 동안의 알림</string>
     <string name="response_ready_channel_name">응답 준비 완료</string>
     <string name="response_ready_channel_description">응답 생성이 끝났을 때 표시</string>
     <string name="automation_channel_name">자동화</string>

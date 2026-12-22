@@ -306,16 +306,16 @@ internal fun selectTtsTestSample(config: TextToSpeechConfig, localizedSample: St
 }
 
 private fun sampleForLanguage(primaryLang: String): String? = when (primaryLang) {
-    "zh" -> "你好，这是 Agora 语音朗读测试。当前语音合成器已就绪，可以流畅朗读回复内容。"
-    "en" -> "Hello from Agora. Your text-to-speech voice is ready to read replies aloud."
-    "ja" -> "こんにちは、Agora の音声読み上げテストです。設定した音声で回答をスムーズに読み上げます。"
-    "ko" -> "안녕하세요, Agora 음성 읽기 테스트입니다. 선택한 음성으로 답변을 자연스럽게 읽어 드립니다."
-    "es" -> "Hola desde Agora. Tu voz de lectura ya está lista para leer las respuestas en voz alta."
-    "fr" -> "Bonjour depuis Agora. Votre voix de synthèse est prête à lire les réponses à haute voix."
-    "de" -> "Hallo von Agora. Deine Sprachausgabe ist bereit, Antworten flüssig vorzulesen."
-    "pt" -> "Olá do Agora. Sua voz de leitura está pronta para ler as respostas em voz alta."
-    "ru" -> "Привет от Agora. Синтез речи готов плавно озвучивать ответы."
-    "ar" -> "مرحبًا من Agora. صوت القراءة جاهز الآن لقراءة الردود بصوت واضح."
-    "vi" -> "Xin chào từ Agora. Giọng đọc của bạn đã sẵn sàng đọc to các phản hồi."
+    "zh" -> "你好，这是 NOIR 语音朗读测试。当前语音合成器已就绪，可以流畅朗读回复内容。"
+    "en" -> "Hello from NOIR. Your text-to-speech voice is ready to read replies aloud."
+    "ja" -> "こんにちは、NOIR の音声読み上げテストです。設定した音声で回答をスムーズに読み上げます。"
+    "ko" -> "안녕하세요, NOIR 음성 읽기 테스트입니다. 선택한 음성으로 답변을 자연스럽게 읽어 드립니다."
+    "es" -> "Hola desde NOIR. Tu voz de lectura ya está lista para leer las respuestas en voz alta."
+    "fr" -> "Bonjour depuis NOIR. Votre voix de synthèse est prête à lire les réponses à haute voix."
+    "de" -> "Hallo von NOIR. Deine Sprachausgabe ist bereit, Antworten flüssig vorzulesen."
+    "pt" -> "Olá do NOIR. Sua voz de leitura está pronta para ler as respostas em voz alta."
+    "ru" -> "Привет от NOIR. Синтез речи готов плавно озвучивать ответы."
+    "ar" -> "مرحبًا من NOIR. صوت القراءة جاهز الآن لقراءة الردود بصوت واضح."
+    "vi" -> "Xin chào từ NOIR. Giọng đọc của bạn đã sẵn sàng đọc to các phản hồi."
     else -> null
 }

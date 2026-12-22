@@ -121,14 +121,14 @@ fun AgoraTheme(
     content: @Composable () -> Unit
 ) {
     val systemDark = isSystemInDarkTheme()
-    val darkTheme = when (themeMode) {
+    val darkTheme = colorSchemePreset.noirDarkMode ?: when (themeMode) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
         ThemeMode.FOLLOW_DEVICE -> systemDark
     }
 
     val baseColorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        colorSchemePreset.noirDarkMode == null && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
@@ -137,8 +137,8 @@ fun AgoraTheme(
         }
     }
 
-    val colorScheme = remember(baseColorScheme, darkTheme, amoledEnabled) {
-        baseColorScheme.withAmoledBackground(darkTheme, amoledEnabled)
+    val colorScheme = remember(baseColorScheme, darkTheme, amoledEnabled, colorSchemePreset) {
+        baseColorScheme.withAmoledBackground(darkTheme, amoledEnabled && colorSchemePreset.noirDarkMode == null)
     }
 
     val fontFamily = effectiveFontFamily(fontPreference, customFontPath)

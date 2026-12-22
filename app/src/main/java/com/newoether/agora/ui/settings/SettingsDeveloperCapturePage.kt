@@ -760,7 +760,7 @@ private suspend fun shareDiagnosticCapture(
         Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             putExtra(Intent.EXTRA_STREAM, uri)
-            clipData = ClipData.newRawUri("Agora diagnostics", uri)
+            clipData = ClipData.newRawUri("NOIR diagnostics", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     }

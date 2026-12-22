@@ -88,7 +88,7 @@
     <string name="prompts_template_blank">空白</string>
     <string name="prompts_template_blank_desc">空の編集可能なシステムプロンプトから始めます。</string>
     <string name="prompts_template_default">デフォルト</string>
-    <string name="prompts_template_default_desc">Agora の標準の応答ルール、ツールガイド、スキルカタログ、アクティブメモリを使用します。</string>
+    <string name="prompts_template_default_desc">NOIR の標準の応答ルール、ツールガイド、スキルカタログ、アクティブメモリを使用します。</string>
     <string name="prompts_duplicate">複製</string>
     <string name="prompts_duplicate_title">%1$s のコピー</string>
     <string name="prompts_empty_preview">空のプロンプト</string>
@@ -555,7 +555,7 @@
     <string name="install_guide_purpose">紹介</string>
     <string name="install_guide_project_address">プロジェクトの URL</string>
     <string name="install_guide_install">インストール</string>
-    <string name="install_guide_connect">Agora で接続</string>
+    <string name="install_guide_connect">NOIR で接続</string>
     <string name="install_guide_platform">対象システム</string>
     <string name="install_guide_copy_command">コマンドをコピー</string>
     <string name="install_guide_run_on_target">コマンドをコピーし、接続先のパソコンまたは対象デバイスの Termux で実行してください。</string>
@@ -565,7 +565,7 @@
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
     <string name="conch_guide_title">Conch とは？</string>
-    <string name="conch_guide_description">Conch を使うと、Agora からデバイス上の Shell コマンドを実行し、ファイルを操作できます。</string>
+    <string name="conch_guide_description">Conch を使うと、NOIR からデバイス上の Shell コマンドを実行し、ファイルを操作できます。</string>
     <string name="conch_guide_windows_terminal">接続先の Windows パソコンで通常の PowerShell ウィンドウを開いてください。</string>
     <string name="conch_guide_linux_terminal">通常の Linux ユーザーでターミナルを開いてください。既定のユーザーモードでは sudo は不要です。</string>
     <string name="conch_guide_termux_terminal">対象の Android デバイスで Termux を開いてください。root 権限を使わず、Termux ユーザーとしてインストールします。</string>
@@ -577,7 +577,7 @@
     <string name="conch_guide_address_mapping">インストーラーに表示された接続可能なサービスアドレスをサーバー URL に入力してください。</string>
     <string name="conch_guide_key_mapping">インストーラーの API キーを API キー欄にコピーしてください。キーは秘密にしてください。</string>
     <string name="filo_guide_title">Filo とは？</string>
-    <string name="filo_guide_description">Filo は、パソコン上の対応するネイティブコーディングセッションに Agora を接続します。</string>
+    <string name="filo_guide_description">Filo は、パソコン上の対応するネイティブコーディングセッションに NOIR を接続します。</string>
     <string name="filo_guide_windows_terminal">接続先の Windows x64 パソコンで PowerShell を管理者として開いてください。</string>
     <string name="filo_guide_selected_user">ネイティブクライアントを実行する Windows アカウントを選択してください。Codex Desktop を使うには、そのアカウントでインストールと初期設定を完了してください。</string>
     <string name="filo_guide_address_mapping">接続先の tailnet IPv4 を使った接続可能なサービス URL を入力してください。localhost は接続先のパソコン内でのみ使用できます。</string>

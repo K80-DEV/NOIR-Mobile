@@ -105,10 +105,10 @@
     <string name="tts_test_playing">サンプル再生中</string>
     <string name="tts_test_tap_to_stop">タップして再生を停止</string>
     <string name="tts_test_no_config">先に音声合成エンジンを追加してください</string>
-    <string name="tts_test_sample">こんにちは、Agora の音声読み上げテストです。設定した音声で回答をスムーズに読み上げます。</string>
+    <string name="tts_test_sample">こんにちは、NOIR の音声読み上げテストです。設定した音声で回答をスムーズに読み上げます。</string>
     <string name="voice_chat_screen_share_channel">音声チャットの画面共有</string>
     <string name="voice_chat_screen_share_notification_title">音声チャットで画面を共有中</string>
-    <string name="voice_chat_screen_share_notification_body">発話が終わると Agora が現在の画面を1フレーム取得します</string>
+    <string name="voice_chat_screen_share_notification_body">発話が終わると NOIR が現在の画面を1フレーム取得します</string>
     <string name="voice_chat_start">音声チャットを開始</string>
     <string name="voice_chat_muted">マイクミュート中</string>
     <string name="voice_chat_ai_speaking">アシスタントが話しています</string>

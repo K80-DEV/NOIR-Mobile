@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="noir_app_name" translatable="false">NOIR</string>
-    <color name="noir_launcher_background">#FF201B2A</color>
+    <color name="noir_launcher_background">#FF05070D</color>
     <string name="noir_sync_title">NOIR Sync</string>
     <string name="noir_sync_description">Sign in to your NOIR server to sync conversations you choose.</string>
     <string name="noir_sync_limit">Sync completed plain-text turns. Changes to past messages can pause sync.</string>
@@ -31,4 +31,17 @@
         <item quantity="one">%d message synced.</item>
         <item quantity="other">%d messages synced.</item>
     </plurals>
+    <string name="noir_theme_neon" translatable="false">Neon</string>
+    <string name="noir_theme_den" translatable="false">Den</string>
+    <string name="noir_theme_ember" translatable="false">Ember</string>
+    <string name="noir_theme_goblin" translatable="false">Goblin</string>
+    <string name="noir_theme_oled" translatable="false">OLED</string>
+    <string name="noir_theme_miku" translatable="false">Miku</string>
+    <string name="noir_theme_cyberpunk" translatable="false">Cyberpunk Orange</string>
+    <string name="noir_theme_dendra" translatable="false">Dragon’s Den</string>
+    <string name="noir_theme_paper" translatable="false">Paper</string>
+    <string name="noir_theme_moon" translatable="false">Moonlit</string>
+    <string name="noir_theme_controls">This NOIR theme sets the colors and light or dark mode.</string>
+    <string name="noir_upstream_links">Upstream Agora project</string>
+    <string name="noir_upstream_updates">Upstream Agora releases</string>
 </resources>

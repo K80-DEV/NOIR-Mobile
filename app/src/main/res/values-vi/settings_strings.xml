@@ -88,7 +88,7 @@
     <string name="prompts_template_blank">Trống</string>
     <string name="prompts_template_blank_desc">Bắt đầu với một gợi ý hệ thống trống có thể chỉnh sửa.</string>
     <string name="prompts_template_default">Mặc định</string>
-    <string name="prompts_template_default_desc">Dùng quy tắc trả lời mặc định của Agora, hướng dẫn công cụ, danh mục kỹ năng và bộ nhớ đang hoạt động.</string>
+    <string name="prompts_template_default_desc">Dùng quy tắc trả lời mặc định của NOIR, hướng dẫn công cụ, danh mục kỹ năng và bộ nhớ đang hoạt động.</string>
     <string name="prompts_duplicate">Tạo bản sao</string>
     <string name="prompts_duplicate_title">Bản sao %1$s</string>
     <string name="prompts_empty_preview">Gợi ý trống</string>
@@ -555,7 +555,7 @@
     <string name="install_guide_purpose">Giới thiệu</string>
     <string name="install_guide_project_address">Địa chỉ dự án</string>
     <string name="install_guide_install">Cài đặt</string>
-    <string name="install_guide_connect">Kết nối trong Agora</string>
+    <string name="install_guide_connect">Kết nối trong NOIR</string>
     <string name="install_guide_platform">Hệ thống đích</string>
     <string name="install_guide_copy_command">Sao chép lệnh</string>
     <string name="install_guide_run_on_target">Sao chép lệnh và chạy trên máy tính đích hoặc trong phiên Termux của thiết bị đích.</string>
@@ -565,7 +565,7 @@
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
     <string name="conch_guide_title">Conch là gì?</string>
-    <string name="conch_guide_description">Conch cho phép Agora chạy lệnh Shell và làm việc với tệp trên các thiết bị của bạn.</string>
+    <string name="conch_guide_description">Conch cho phép NOIR chạy lệnh Shell và làm việc với tệp trên các thiết bị của bạn.</string>
     <string name="conch_guide_windows_terminal">Mở cửa sổ PowerShell thông thường trên máy tính Windows đích.</string>
     <string name="conch_guide_linux_terminal">Mở terminal bằng người dùng Linux thông thường. Chế độ người dùng mặc định không cần sudo.</string>
     <string name="conch_guide_termux_terminal">Mở Termux trên thiết bị Android đích. Trình cài đặt dùng người dùng Termux, không cần root.</string>
@@ -577,7 +577,7 @@
     <string name="conch_guide_address_mapping">Nhập địa chỉ dịch vụ có thể truy cập do trình cài đặt hiển thị vào URL máy chủ.</string>
     <string name="conch_guide_key_mapping">Sao chép khóa API của trình cài đặt vào Khóa API. Giữ khóa ở chế độ riêng tư.</string>
     <string name="filo_guide_title">Filo là gì?</string>
-    <string name="filo_guide_description">Filo kết nối Agora với các phiên lập trình gốc được hỗ trợ trên máy tính của bạn.</string>
+    <string name="filo_guide_description">Filo kết nối NOIR với các phiên lập trình gốc được hỗ trợ trên máy tính của bạn.</string>
     <string name="filo_guide_windows_terminal">Trên máy tính Windows x64 đích, mở PowerShell với quyền quản trị.</string>
     <string name="filo_guide_selected_user">Chọn tài khoản Windows chạy ứng dụng gốc. Để truy cập Codex Desktop, ứng dụng phải được cài đặt và khởi tạo cho tài khoản đó.</string>
     <string name="filo_guide_address_mapping">Nhập URL dịch vụ có thể truy cập qua IPv4 tailnet của máy đích. localhost chỉ hoạt động trên máy tính đích.</string>

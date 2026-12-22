@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora ответила</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">NOIR ответила</string>
 
     <!-- General -->
     <string name="back">Назад</string>
@@ -14,9 +14,9 @@
     <string name="video_playback_failed">Не удаётся воспроизвести это видео. Возможно, файл отсутствует или повреждён.</string>
     <string name="audio_playback_failed">Не удаётся воспроизвести это аудио. Возможно, файл отсутствует или повреждён.</string>
     <string name="total_tokens">Всего: %1$d токенов</string>
-    <string name="welcome_to_agora">Добро пожаловать в Agora.</string>
+    <string name="welcome_to_agora">Добро пожаловать в NOIR.</string>
     <string name="database_incompatible">Несовместимая база данных</string>
-    <string name="database_incompatible_desc">База данных несовместима с этой версией Agora. Очистите базу данных и перезапустите приложение.</string>
+    <string name="database_incompatible_desc">База данных несовместима с этой версией NOIR. Очистите базу данных и перезапустите приложение.</string>
     <string name="quit">Выйти</string>
     <string name="clear_database">Очистить базу данных</string>
     <string name="generate_title">Сгенерировать заголовок</string>
@@ -233,7 +233,7 @@
     <string name="show_documentation_links_desc">Отображать кнопку документации на страницах настроек</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Добро пожаловать в Agora</string>
+    <string name="onboarding_welcome_title">Добро пожаловать в NOIR</string>
     <string name="onboarding_welcome_desc">Приложение BYOK, возвращающее вам суверенитет над данными.</string>
     <string name="onboarding_byok_title">Используйте свой ключ</string>
     <string name="onboarding_byok_desc">Настройте свои API-ключи или импортируйте модель GGUF, чтобы разблокировать вывод на устройстве.</string>
@@ -318,7 +318,7 @@
     <string name="shell_confirm_setting_desc">Спрашивать перед тем, как ассистент выполнит команды или запишет файлы, включая локальную песочницу Linux</string>
     <string name="shell_confirm_detail_truncated">Предпросмотр сокращён; будет записано полное содержимое.</string>
     <string name="shell_confirm_notification_channel">Подтверждение команд</string>
-    <string name="shell_confirm_notification_desc">Запрашивает разрешение или запрет удалённой команды, пока Agora в фоновом режиме</string>
+    <string name="shell_confirm_notification_desc">Запрашивает разрешение или запрет удалённой команды, пока NOIR в фоновом режиме</string>
     <string name="ask_user_title">Ассистент спрашивает</string>
     <string name="ask_user_send">Отправить</string>
     <string name="ask_user_next">Далее</string>
@@ -328,11 +328,11 @@
     <string name="interaction_expand">Развернуть</string>
     <string name="ask_user_custom_answer">Ответьте своими словами</string>
     <string name="ask_user_skip">Пропустить</string>
-    <string name="ask_user_notification_channel">Вопрос от Agora</string>
+    <string name="ask_user_notification_channel">Вопрос от NOIR</string>
     <string name="ask_user_notification_desc">Просит ответить на вопрос ассистента, когда экран чата закрыт</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">Agora неожиданно завершилась</string>
+    <string name="crash_title">NOIR неожиданно завершилась</string>
     <string name="crash_message">Отправить отчёт, чтобы помочь устранить сбой?</string>
     <string name="crash_submit">Отправить отчёт</string>
     <string name="crash_dismiss">Не отправлять</string>
@@ -430,7 +430,7 @@
     <string name="context_part_free">Свободно</string>
     <string name="context_part_reserved">Резерв</string>
     <string name="context_part_used">Использовано</string>
-    <string name="ask_agora_action">Спросить Agora</string>
+    <string name="ask_agora_action">Спросить NOIR</string>
     <string name="context_compact_streaming">Сжатие контекста…</string>
     <string name="context_compact_error">Ошибка сжатия</string>
     <string name="context_compact_stopped">Сжатие остановлено</string>
@@ -488,7 +488,7 @@
     <string name="developer_options_disable_confirm">Отключить</string>
     <string name="developer_options_clear_diagnostics">Очистить сеанс диагностики?</string>
     <string name="developer_options_clear_diagnostics_action">Очистить сеанс диагностики</string>
-    <string name="developer_options_export_share_title">Поделиться пакетом диагностики Agora</string>
+    <string name="developer_options_export_share_title">Поделиться пакетом диагностики NOIR</string>
     <string name="developer_options_export_failed">Не удалось создать пакет диагностики.</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">Использовать конечную точку /responses провайдера вместо Chat Completions.</string>
@@ -740,7 +740,7 @@
     <string name="auto_backup_channel_description">Состояние автокопирования</string>
     <string name="auto_backup_failed_title">Сбой автокопирования</string>
     <string name="foreground_generation_channel_name">Генерация</string>
-    <string name="foreground_generation_channel_description">Уведомление во время генерации в Agora</string>
+    <string name="foreground_generation_channel_description">Уведомление во время генерации в NOIR</string>
     <string name="response_ready_channel_name">Ответ готов</string>
     <string name="response_ready_channel_description">Показано, когда генерация ответа завершена</string>
     <string name="automation_channel_name">Автоматизация</string>

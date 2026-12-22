@@ -105,10 +105,10 @@
     <string name="tts_test_playing">Reproduzindo amostra</string>
     <string name="tts_test_tap_to_stop">Toque para parar a reprodução</string>
     <string name="tts_test_no_config">Adicione um sintetizador primeiro</string>
-    <string name="tts_test_sample">Olá do Agora. Sua voz de leitura está pronta para ler as respostas em voz alta.</string>
+    <string name="tts_test_sample">Olá do NOIR. Sua voz de leitura está pronta para ler as respostas em voz alta.</string>
     <string name="voice_chat_screen_share_channel">Compartilhamento de tela no chat de voz</string>
     <string name="voice_chat_screen_share_notification_title">Compartilhando tela no chat de voz</string>
-    <string name="voice_chat_screen_share_notification_body">O Agora captura o quadro atual quando você termina de falar</string>
+    <string name="voice_chat_screen_share_notification_body">O NOIR captura o quadro atual quando você termina de falar</string>
     <string name="voice_chat_start">Iniciar chat de voz</string>
     <string name="voice_chat_muted">Microfone silenciado</string>
     <string name="voice_chat_ai_speaking">Assistente falando</string>

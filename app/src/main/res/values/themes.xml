@@ -7,8 +7,8 @@
     </style>
 
     <style name="Theme.Agora.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/white</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenBackground">@color/noir_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_noir</item>
         <item name="postSplashScreenTheme">@style/Theme.Agora</item>
     </style>
     <!-- The background screen grows out of its floating card, so the app underneath must show

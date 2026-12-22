@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">ردّت Agora</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">ردّت NOIR</string>
 
     <!-- General -->
     <string name="back">رجوع</string>
@@ -14,9 +14,9 @@
     <string name="video_playback_failed">تعذّر تشغيل هذا الفيديو. قد يكون الملف مفقودًا أو تالفًا.</string>
     <string name="audio_playback_failed">تعذّر تشغيل هذا الصوت. قد يكون الملف مفقودًا أو تالفًا.</string>
     <string name="total_tokens">الإجمالي: %1$d رمز</string>
-    <string name="welcome_to_agora">مرحبًا بك في Agora.</string>
+    <string name="welcome_to_agora">مرحبًا بك في NOIR.</string>
     <string name="database_incompatible">قاعدة البيانات غير متوافقة</string>
-    <string name="database_incompatible_desc">قاعدة البيانات غير متوافقة مع هذا الإصدار من Agora. يرجى مسح قاعدة البيانات وإعادة تشغيل التطبيق.</string>
+    <string name="database_incompatible_desc">قاعدة البيانات غير متوافقة مع هذا الإصدار من NOIR. يرجى مسح قاعدة البيانات وإعادة تشغيل التطبيق.</string>
     <string name="quit">خروج</string>
     <string name="clear_database">مسح قاعدة البيانات</string>
     <string name="generate_title">توليد العنوان</string>
@@ -233,7 +233,7 @@
     <string name="show_documentation_links_desc">عرض زر الوثائق في صفحات الإعدادات</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">مرحبًا بك في Agora</string>
+    <string name="onboarding_welcome_title">مرحبًا بك في NOIR</string>
     <string name="onboarding_welcome_desc">تطبيق BYOK يعيد إليك سيادتك على بياناتك.</string>
     <string name="onboarding_byok_title">أحضر مفتاحك الخاص</string>
     <string name="onboarding_byok_desc">أعدّ مفاتيح API الخاصة بك أو استورد نموذج GGUF لتفعيل الاستدلال على الجهاز.</string>
@@ -318,7 +318,7 @@
     <string name="shell_confirm_setting_desc">الطلب قبل أن يشغّل المساعد أوامر أو يكتب ملفات، بما في ذلك داخل صندوق Linux المحلي</string>
     <string name="shell_confirm_detail_truncated">المعاينة مبتورة؛ سيتم كتابة المحتوى الكامل.</string>
     <string name="shell_confirm_notification_channel">الموافقة على الأوامر</string>
-    <string name="shell_confirm_notification_desc">يطلب السماح بأمر عن بُعد أو رفضه عندما يكون Agora في الخلفية</string>
+    <string name="shell_confirm_notification_desc">يطلب السماح بأمر عن بُعد أو رفضه عندما يكون NOIR في الخلفية</string>
     <string name="ask_user_title">المساعد يسأل</string>
     <string name="ask_user_send">إرسال</string>
     <string name="ask_user_next">التالي</string>
@@ -328,11 +328,11 @@
     <string name="interaction_expand">توسيع</string>
     <string name="ask_user_custom_answer">أجب بكلماتك</string>
     <string name="ask_user_skip">تخطي</string>
-    <string name="ask_user_notification_channel">سؤال من Agora</string>
+    <string name="ask_user_notification_channel">سؤال من NOIR</string>
     <string name="ask_user_notification_desc">يطلب منك الإجابة على سؤال المساعد عندما لا تكون شاشة المحادثة مفتوحة</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">أُغلق Agora بشكل غير متوقع</string>
+    <string name="crash_title">أُغلق NOIR بشكل غير متوقع</string>
     <string name="crash_message">هل تريد إرسال تقرير للمساعدة في إصلاح العطل؟</string>
     <string name="crash_submit">إرسال التقرير</string>
     <string name="crash_dismiss">عدم الإرسال</string>
@@ -430,7 +430,7 @@
     <string name="context_part_free">متاح</string>
     <string name="context_part_reserved">محجوز</string>
     <string name="context_part_used">المستخدم</string>
-    <string name="ask_agora_action">اسأل Agora</string>
+    <string name="ask_agora_action">اسأل NOIR</string>
     <string name="context_compact_streaming">جارٍ ضغط السياق…</string>
     <string name="context_compact_error">خطأ في ضغط السياق</string>
     <string name="context_compact_stopped">تم إيقاف ضغط السياق</string>
@@ -488,7 +488,7 @@
     <string name="developer_options_disable_confirm">إيقاف</string>
     <string name="developer_options_clear_diagnostics">مسح جلسة التشخيص؟</string>
     <string name="developer_options_clear_diagnostics_action">مسح جلسة التشخيص</string>
-    <string name="developer_options_export_share_title">مشاركة حزمة تشخيص Agora</string>
+    <string name="developer_options_export_share_title">مشاركة حزمة تشخيص NOIR</string>
     <string name="developer_options_export_failed">تعذر إنشاء حزمة التشخيص.</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">استخدم نقطة نهاية /responses الخاصة بالموفّر بدلاً من Chat Completions.</string>
@@ -746,7 +746,7 @@
     <string name="auto_backup_channel_description">حالة النسخ الاحتياطي التلقائي</string>
     <string name="auto_backup_failed_title">فشل النسخ الاحتياطي التلقائي</string>
     <string name="foreground_generation_channel_name">التوليد</string>
-    <string name="foreground_generation_channel_description">إشعار جارٍ أثناء توليد Agora</string>
+    <string name="foreground_generation_channel_description">إشعار جارٍ أثناء توليد NOIR</string>
     <string name="response_ready_channel_name">الرد جاهز</string>
     <string name="response_ready_channel_description">يظهر عند انتهاء توليد الرد</string>
     <string name="automation_channel_name">الأتمتة</string>

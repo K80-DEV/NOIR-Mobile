@@ -22,7 +22,7 @@
     <string name="phone_background">Hintergrundbildschirm</string>
     <string name="phone_background_description">Nur mit Shizuku. Apps laufen auf einem unsichtbaren virtuellen Display, ein schwebendes Vorschaufenster zeigt die Arbeit der KI. Tippen für Vollbild.</string>
     <string name="phone_app_access">App-Zugriff</string>
-    <string name="phone_app_access_description">Beobachtbare und bedienbare Apps einschränken. Agora ist immer zugelassen.</string>
+    <string name="phone_app_access_description">Beobachtbare und bedienbare Apps einschränken. NOIR ist immer zugelassen.</string>
     <string name="phone_access_off">Aus</string>
     <string name="phone_blocklist">Sperrliste</string>
     <string name="phone_allowlist">Freigabeliste</string>

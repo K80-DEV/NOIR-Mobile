@@ -45,6 +45,7 @@ import com.newoether.agora.model.ThinkingSegmentDisplayModes
 import com.newoether.agora.ui.theme.ColorSchemePreset
 import com.newoether.agora.ui.theme.SchemeStyle
 import com.newoether.agora.ui.theme.colorSchemeForPreset
+import com.newoether.agora.ui.theme.noirDarkMode
 import com.newoether.agora.util.readFontName
 import com.newoether.agora.viewmodel.ChatViewModel
 import java.io.File
@@ -134,7 +135,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val currentPreset = try { ColorSchemePreset.valueOf(colorSchemeName) } catch (_: Exception) { ColorSchemePreset.FOREST }
     val currentStyle = try { SchemeStyle.valueOf(schemeStyleName) } catch (_: Exception) { SchemeStyle.TONAL_SPOT }
     val systemDark = isSystemInDarkTheme()
-    val isDark = when (themeMode) {
+    val isDark = currentPreset.noirDarkMode ?: when (themeMode) {
         "LIGHT" -> false
         "DARK" -> true
         else -> systemDark
@@ -145,7 +146,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
         floatingActionButton = { if (showDocFab) DocumentationFab("appearance.md") }
     ) {
             SettingsGroupColumn {
-                val schemeAlpha = if (dynamicColor && isDynamicAvailable) 0.38f else 1f
+                val schemeAlpha = if (currentPreset.noirDarkMode != null || (dynamicColor && isDynamicAvailable)) 0.38f else 1f
                 // ── Theme & Color ──
                 SettingsGroup(
                     title = stringResource(R.string.appearance_theme_color),
@@ -209,7 +210,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                         }
                                     }
                                 },
-                                modifier = Modifier.clickable { expanded = true }
+                                modifier = Modifier.clickable(enabled = currentPreset.noirDarkMode == null) { expanded = true }
                             )
                         }
                     add {
@@ -226,7 +227,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                             },
                             trailingContent = { Switch(checked = amoledEnabled, onCheckedChange = null) },
                             modifier = Modifier.toggleable(
-                                value = amoledEnabled,
+                                value = amoledEnabled, enabled = currentPreset.noirDarkMode == null,
                                 role = Role.Switch,
                                 onValueChange = viewModel.settings::setAmoledEnabled,
                             ),
@@ -247,11 +248,11 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                 },
                                 trailingContent = {
                                     Switch(
-                                        checked = dynamicColor,
+                                        checked = dynamicColor, enabled = currentPreset.noirDarkMode == null,
                                         onCheckedChange = { viewModel.settings.setDynamicColor(it) },
                                     )
                                 },
-                                modifier = Modifier.clickable {
+                                modifier = Modifier.clickable(enabled = currentPreset.noirDarkMode == null) {
                                     viewModel.settings.setDynamicColor(!dynamicColor)
                                 },
                             )
@@ -265,7 +266,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                         }
                         SettingsItem(
                             headlineContent = { Text(stringResource(R.string.color_scheme)) },
-                            supportingContent = { Text(currentLabel) },
+                            supportingContent = { Text(if (currentPreset.noirDarkMode != null) stringResource(R.string.noir_theme_controls) else currentLabel) },
                             leadingContent = {
                                 Box(
                                     modifier = Modifier
@@ -303,13 +304,14 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                                 trailingIcon = {
                                                     Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(presetPrimary))
                                                 },
+                                                enabled = preset.noirDarkMode != null || !dynamicColor || !isDynamicAvailable || currentPreset.noirDarkMode != null,
                                                 onClick = { viewModel.settings.setColorScheme(preset.name); expanded = false }
                                             )
                                         }
                                     }
                                 }
                             },
-                            modifier = Modifier.alpha(schemeAlpha).clickable(enabled = schemeAlpha > 0.5f) { expanded = true }
+                            modifier = Modifier.clickable { expanded = true }
                         )
                     }
                     add {

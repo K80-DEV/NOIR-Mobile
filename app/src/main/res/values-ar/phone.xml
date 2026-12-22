@@ -22,7 +22,7 @@
     <string name="phone_background">الشاشة الخلفية</string>
     <string name="phone_background_description">مع Shizuku فقط. تعمل التطبيقات على شاشة افتراضية مخفية، وتعرض نافذة معاينة عائمة ما يفعله الذكاء الاصطناعي. انقر عليها لملء الشاشة.</string>
     <string name="phone_app_access">التحكم في الوصول إلى التطبيقات</string>
-    <string name="phone_app_access_description">تقييد التطبيقات التي يمكن مراقبتها والتحكم فيها. يُسمح دائمًا بتطبيق Agora.</string>
+    <string name="phone_app_access_description">تقييد التطبيقات التي يمكن مراقبتها والتحكم فيها. يُسمح دائمًا بتطبيق NOIR.</string>
     <string name="phone_access_off">إيقاف</string>
     <string name="phone_blocklist">قائمة الحظر</string>
     <string name="phone_allowlist">قائمة السماح</string>

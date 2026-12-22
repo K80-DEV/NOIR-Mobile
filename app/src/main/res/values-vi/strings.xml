@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora đã phản hồi</string>
+    <string name="app_name">NOIR</string>
+    <string name="agora_responded">NOIR đã phản hồi</string>
 
     <!-- General -->
     <string name="back">Quay lại</string>
@@ -14,9 +14,9 @@
     <string name="video_playback_failed">Không thể phát video này. Tệp có thể bị thiếu hoặc hỏng.</string>
     <string name="audio_playback_failed">Không thể phát âm thanh này. Tệp có thể bị thiếu hoặc hỏng.</string>
     <string name="total_tokens">Tổng cộng: %1$d token</string>
-    <string name="welcome_to_agora">Chào mừng đến với Agora.</string>
+    <string name="welcome_to_agora">Chào mừng đến với NOIR.</string>
     <string name="database_incompatible">Cơ sở dữ liệu không tương thích</string>
-    <string name="database_incompatible_desc">Cơ sở dữ liệu không tương thích với phiên bản Agora này. Vui lòng xóa cơ sở dữ liệu và khởi động lại ứng dụng.</string>
+    <string name="database_incompatible_desc">Cơ sở dữ liệu không tương thích với phiên bản NOIR này. Vui lòng xóa cơ sở dữ liệu và khởi động lại ứng dụng.</string>
     <string name="quit">Thoát</string>
     <string name="clear_database">Xóa cơ sở dữ liệu</string>
     <string name="generate_title">Tạo tiêu đề</string>
@@ -235,7 +235,7 @@
     <string name="show_documentation_links_desc">Hiển thị nút tài liệu hướng dẫn trên các trang cài đặt</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Chào mừng đến với Agora</string>
+    <string name="onboarding_welcome_title">Chào mừng đến với NOIR</string>
     <string name="onboarding_welcome_desc">Một ứng dụng BYOK (Tự mang khóa của bạn) giúp bạn giành lại chủ quyền dữ liệu.</string>
     <string name="onboarding_byok_title">Tự mang khóa của bạn (BYOK)</string>
     <string name="onboarding_byok_desc">Thiết lập khóa API của bạn hoặc nhập mô hình GGUF để mở khóa tính năng suy luận ngay trên thiết bị.</string>
@@ -324,7 +324,7 @@
     <string name="shell_confirm_setting_desc">Hỏi trước khi trợ lý chạy lệnh hoặc ghi tệp, kể cả trong hộp cát Linux cục bộ</string>
     <string name="shell_confirm_detail_truncated">Bản xem trước đã rút gọn; toàn bộ nội dung sẽ được ghi.</string>
     <string name="shell_confirm_notification_channel">Phê duyệt lệnh</string>
-    <string name="shell_confirm_notification_desc">Yêu cầu cho phép hoặc từ chối lệnh từ xa khi Agora chạy ngầm</string>
+    <string name="shell_confirm_notification_desc">Yêu cầu cho phép hoặc từ chối lệnh từ xa khi NOIR chạy ngầm</string>
     <string name="ask_user_title">Trợ lý đang hỏi</string>
     <string name="ask_user_send">Gửi</string>
     <string name="ask_user_next">Tiếp</string>
@@ -334,11 +334,11 @@
     <string name="interaction_expand">Mở rộng</string>
     <string name="ask_user_custom_answer">Trả lời bằng lời của bạn</string>
     <string name="ask_user_skip">Bỏ qua</string>
-    <string name="ask_user_notification_channel">Câu hỏi từ Agora</string>
+    <string name="ask_user_notification_channel">Câu hỏi từ NOIR</string>
     <string name="ask_user_notification_desc">Yêu cầu bạn trả lời câu hỏi của trợ lý khi màn hình trò chuyện không mở</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">Agora đã thoát đột ngột</string>
+    <string name="crash_title">NOIR đã thoát đột ngột</string>
     <string name="crash_message">Gửi báo cáo để giúp khắc phục sự cố này?</string>
     <string name="crash_submit">Gửi báo cáo</string>
     <string name="crash_dismiss">Không gửi</string>
@@ -433,7 +433,7 @@
     <string name="context_part_free">Còn trống</string>
     <string name="context_part_reserved">Dự trữ</string>
     <string name="context_part_used">Đã dùng</string>
-    <string name="ask_agora_action">Hỏi Agora</string>
+    <string name="ask_agora_action">Hỏi NOIR</string>
     <string name="context_compact_streaming">Đang thu gọn ngữ cảnh…</string>
     <string name="context_compact_error">Lỗi thu gọn</string>
     <string name="context_compact_stopped">Đã dừng thu gọn</string>
@@ -491,7 +491,7 @@
     <string name="developer_options_disable_confirm">Tắt</string>
     <string name="developer_options_clear_diagnostics">Xóa phiên chẩn đoán?</string>
     <string name="developer_options_clear_diagnostics_action">Xóa phiên chẩn đoán</string>
-    <string name="developer_options_export_share_title">Chia sẻ gói chẩn đoán Agora</string>
+    <string name="developer_options_export_share_title">Chia sẻ gói chẩn đoán NOIR</string>
     <string name="developer_options_export_failed">Không thể tạo gói chẩn đoán.</string>
     <string name="responses_api">Responses API</string>
     <string name="responses_api_desc">Dùng điểm cuối /responses của nhà cung cấp thay cho Chat Completions.</string>
@@ -734,7 +734,7 @@
     <string name="auto_backup_channel_description">Trạng thái sao lưu tự động</string>
     <string name="auto_backup_failed_title">Sao lưu tự động thất bại</string>
     <string name="foreground_generation_channel_name">Đang tạo</string>
-    <string name="foreground_generation_channel_description">Thông báo đang chạy trong khi Agora tạo</string>
+    <string name="foreground_generation_channel_description">Thông báo đang chạy trong khi NOIR tạo</string>
     <string name="response_ready_channel_name">Câu trả lời đã sẵn sàng</string>
     <string name="response_ready_channel_description">Hiện khi câu trả lời tạo xong</string>
     <string name="automation_channel_name">Tự động hóa</string>

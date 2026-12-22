@@ -18,7 +18,7 @@
     <string name="openai_search">Pesquisa OpenAI</string>
     <string name="thinking">Raciocínio</string>
     <string name="web_search">Pesquisa na web</string>
-    <string name="ask_agora">Pergunte qualquer coisa ao Agora...</string>
+    <string name="ask_agora">Pergunte qualquer coisa ao NOIR...</string>
     <string name="send">Enviar</string>
 
     <!-- Tool Display -->

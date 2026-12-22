@@ -105,10 +105,10 @@
     <string name="tts_test_playing">正在試聽</string>
     <string name="tts_test_tap_to_stop">點擊停止播放</string>
     <string name="tts_test_no_config">請先新增語音合成器</string>
-    <string name="tts_test_sample">你好，這是 Agora 語音朗讀測試。目前的語音合成器已就緒，可以流暢朗讀回覆內容。</string>
+    <string name="tts_test_sample">你好，這是 NOIR 語音朗讀測試。目前的語音合成器已就緒，可以流暢朗讀回覆內容。</string>
     <string name="voice_chat_screen_share_channel">語音通話螢幕分享</string>
     <string name="voice_chat_screen_share_notification_title">正在語音通話中分享螢幕</string>
-    <string name="voice_chat_screen_share_notification_body">你說完話時，Agora 會自動擷取目前畫面一幀</string>
+    <string name="voice_chat_screen_share_notification_body">你說完話時，NOIR 會自動擷取目前畫面一幀</string>
     <string name="voice_chat_start">開始語音通話</string>
     <string name="voice_chat_muted">麥克風已靜音</string>
     <string name="voice_chat_ai_speaking">助手正在說話</string>

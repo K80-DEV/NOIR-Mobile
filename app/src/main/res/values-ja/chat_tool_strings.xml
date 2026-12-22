@@ -18,7 +18,7 @@
     <string name="openai_search">OpenAI 検索</string>
     <string name="thinking">思考</string>
     <string name="web_search">ウェブ検索</string>
-    <string name="ask_agora">Agora に何でも質問...</string>
+    <string name="ask_agora">NOIR に何でも質問...</string>
     <string name="send">送信</string>
 
     <!-- Tool Display -->

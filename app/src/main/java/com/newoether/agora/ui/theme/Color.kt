@@ -11,7 +11,11 @@ import com.materialkolor.hct.Hct
 
 enum class SchemeStyle { TONAL_SPOT, EXPRESSIVE, VIBRANT, NEUTRAL }
 
-enum class ColorSchemePreset { MIDNIGHT, NORDIC, FOREST, SUNSET, ROSE, LAVENDER, SLATE, OCEAN }
+enum class ColorSchemePreset {
+    MIDNIGHT, NORDIC, FOREST, SUNSET, ROSE, LAVENDER, SLATE, OCEAN,
+    NOIR_NEON, NOIR_DEN, NOIR_EMBER, NOIR_GOBLIN, NOIR_OLED, NOIR_MIKU,
+    NOIR_CYBERPUNK, NOIR_DENDRA, NOIR_PAPER, NOIR_MOON,
+}
 
 private val seedColors = mapOf(
     ColorSchemePreset.MIDNIGHT to 0xFF1A237E,
@@ -29,7 +33,8 @@ fun colorSchemeForPreset(
     style: SchemeStyle = SchemeStyle.TONAL_SPOT,
     isDark: Boolean = false
 ): ColorScheme {
-    val seedArgb = seedColors[preset]!!.toInt()
+    preset.noirColorScheme()?.let { return it }
+    val seedArgb = seedColors.getValue(preset).toInt()
     val hct = Hct.fromInt(seedArgb)
     val scheme: DynamicScheme = when (style) {
         SchemeStyle.TONAL_SPOT -> SchemeTonalSpot(hct, isDark, 0.0)

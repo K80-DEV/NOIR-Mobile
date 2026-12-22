@@ -88,7 +88,7 @@
     <string name="prompts_template_blank">En blanco</string>
     <string name="prompts_template_blank_desc">Empezar con una instrucción del sistema editable vacía.</string>
     <string name="prompts_template_default">Predeterminado</string>
-    <string name="prompts_template_default_desc">Usar las reglas de respuesta predeterminadas de Agora, la guía de herramientas, el catálogo de habilidades y la memoria activa.</string>
+    <string name="prompts_template_default_desc">Usar las reglas de respuesta predeterminadas de NOIR, la guía de herramientas, el catálogo de habilidades y la memoria activa.</string>
     <string name="prompts_duplicate">Duplicar</string>
     <string name="prompts_duplicate_title">Copia de %1$s</string>
     <string name="prompts_empty_preview">Instrucción vacía</string>
@@ -555,7 +555,7 @@
     <string name="install_guide_purpose">Introducción</string>
     <string name="install_guide_project_address">Dirección del proyecto</string>
     <string name="install_guide_install">Instalación</string>
-    <string name="install_guide_connect">Conectar en Agora</string>
+    <string name="install_guide_connect">Conectar en NOIR</string>
     <string name="install_guide_platform">Sistema de destino</string>
     <string name="install_guide_copy_command">Copiar comando</string>
     <string name="install_guide_run_on_target">Copia el comando y ejecútalo en el equipo de destino o en Termux en el dispositivo Android de destino.</string>
@@ -565,7 +565,7 @@
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
     <string name="conch_guide_title">¿Qué es Conch?</string>
-    <string name="conch_guide_description">Conch permite a Agora ejecutar comandos de Shell y trabajar con archivos en tus dispositivos.</string>
+    <string name="conch_guide_description">Conch permite a NOIR ejecutar comandos de Shell y trabajar con archivos en tus dispositivos.</string>
     <string name="conch_guide_windows_terminal">Abre una ventana normal de PowerShell en el equipo Windows de destino.</string>
     <string name="conch_guide_linux_terminal">Abre una terminal con tu usuario habitual de Linux. El modo de usuario predeterminado no necesita sudo.</string>
     <string name="conch_guide_termux_terminal">Abre Termux en el dispositivo Android de destino. La instalación usa el usuario de Termux sin root.</string>
@@ -577,7 +577,7 @@
     <string name="conch_guide_address_mapping">Introduce la dirección accesible del servicio que muestra el instalador en URL del servidor.</string>
     <string name="conch_guide_key_mapping">Copia la clave API del instalador en Clave API. Mantén la clave en privado.</string>
     <string name="filo_guide_title">¿Qué es Filo?</string>
-    <string name="filo_guide_description">Filo conecta Agora con sesiones de programación nativas compatibles en tu equipo.</string>
+    <string name="filo_guide_description">Filo conecta NOIR con sesiones de programación nativas compatibles en tu equipo.</string>
     <string name="filo_guide_windows_terminal">En el equipo Windows x64 de destino, abre PowerShell como administrador.</string>
     <string name="filo_guide_selected_user">Selecciona la cuenta de Windows que ejecuta el cliente nativo. Para acceder a Codex Desktop, debe estar instalado e inicializado en esa cuenta.</string>
     <string name="filo_guide_address_mapping">Introduce la URL accesible del servicio mediante la IPv4 de tailnet del equipo de destino. localhost solo funciona en ese equipo.</string>
