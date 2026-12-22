@@ -601,6 +601,7 @@ internal class NativeConversationGraphImporter(
         restoredMedia: RestoredMedia,
         archiveVersion: Int,
         semanticSnapshot: SemanticModelSnapshot,
+        syncTarget: Pair<String, Long?>? = null,
         onProgress: (Float) -> Unit = {},
     ): String {
         val plannedRunGraph = graphSource.open().use { stream ->
@@ -655,6 +656,27 @@ internal class NativeConversationGraphImporter(
                     chatDao.deleteAllConversations()
                     chatDao.deleteAllTasks()
                 }
+                if (syncTarget != null) {
+                    val (id, expected) = syncTarget
+                    check(conversations.map { it.id } == listOf(id) && headers.tasks.isEmpty()) {
+                        "NOIR returned a graph outside the linked conversation."
+                    }
+                    check(chatDao.getConversation(id)?.dataChangedAt == expected && chatDao.getLiveRun(id) == null) {
+                        "The Android conversation changed while sync was preparing. Both copies were kept."
+                    }
+                    check(conversations.single().parentConversationId == null &&
+                        plannedRunGraph.runs.all { it.conversationId == id } &&
+                        headers.loops.all { it.conversationId == id }) {
+                        "The NOIR archive refers to records outside the linked conversation."
+                    }
+                    check(plannedRunGraph.runs.none { run ->
+                        chatDao.getRun(run.id)?.conversationId?.let { it != id } == true
+                    }) { "A NOIR run ID belongs to another Android conversation." }
+                    if (expected != null) {
+                        check(chatDao.getSubagentIds(id).isEmpty()) { "This chat has local child conversations." }
+                        chatDao.deleteConversation(id)
+                    }
+                }
                 headers.tasks.forEach { chatDao.upsertTask(it) }
                 conversations.forEach { chatDao.upsertConversation(it) }
                 for (run in plannedRunGraph.runs) {
@@ -662,7 +684,13 @@ internal class NativeConversationGraphImporter(
                 }
                 for (batch in prepared.chunked(IMPORT_MESSAGE_BATCH_SIZE)) {
                     kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                    val existingIds = if (strategy == ImportStrategy.MERGE) {
+                    if (syncTarget != null) {
+                        check(batch.all { it.conversationId == syncTarget.first } &&
+                            chatDao.findExistingMessageIds(batch.map { it.id }).isEmpty()) {
+                            "A NOIR message ID belongs to another conversation."
+                        }
+                    }
+                    val existingIds = if (strategy == ImportStrategy.MERGE && syncTarget == null) {
                         chatDao.findExistingMessageIds(batch.map { it.id }).toSet()
                     } else emptySet()
                     batch.forEach { message ->

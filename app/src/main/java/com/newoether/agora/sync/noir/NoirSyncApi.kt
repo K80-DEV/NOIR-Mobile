@@ -14,6 +14,8 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import java.io.File
 import java.io.IOException
 import java.security.KeyStore
 import java.security.cert.CertificateFactory
@@ -31,6 +33,9 @@ internal data class NoirThread(val id: String, val title: String, val revision: 
 
 @Serializable
 internal data class NoirConversation(val id: String, val title: String)
+
+@Serializable
+internal data class NoirArchiveRevision(val revision: String, val operation: String? = null)
 
 @Serializable
 internal data class NoirPage(val account: String, val items: List<NoirConversation>, val next: String? = null)
@@ -73,7 +78,8 @@ internal class NoirSyncApi private constructor(
             }.build()
             client.newCall(request).execute().use { response ->
                 val source = response.body.source()
-                if (source.request(responseLimit + 1)) throw IOException("NOIR returned too much data.")
+                val limit = if (path.endsWith("/library")) libraryLimit else responseLimit
+                if (source.request(limit + 1)) throw IOException("NOIR returned too much data.")
                 val text = source.readUtf8()
                 if (!response.isSuccessful) {
                     val error = runCatching { json.decodeFromString<NoirError>(text).error }.getOrNull()
@@ -121,9 +127,68 @@ internal class NoirSyncApi private constructor(
             call("$syncPath/thread", "id" to id, json.encodeToString(NoirAppend(base, title, messages))),
         ).count
 
+    suspend fun library(): NoirLibrarySnapshot = json.decodeFromString(call("$syncPath/library"))
+
+    suspend fun patchLibrary(patch: NoirLibraryPatch) {
+        call("$syncPath/library", body = json.encodeToString(patch))
+    }
+
+    suspend fun archiveState(id: String): NoirArchiveRevision? = withContext(Dispatchers.IO) {
+        val target = url("$syncPath/archive", "id" to id).newBuilder()
+            .addQueryParameter("peek", "1").build()
+        client.newCall(archiveRequest(target).build()).execute().use { response ->
+            if (response.code == 404) return@withContext null
+            archiveError(response)
+            json.decodeFromString<NoirArchiveRevision>(response.body.string())
+        }
+    }
+
+    suspend fun download(id: String, dest: File) = withContext(Dispatchers.IO) {
+        val target = url("$syncPath/archive", "id" to id)
+        client.newCall(archiveRequest(target).build()).execute().use { response ->
+            archiveError(response)
+            val claimed = response.body.contentLength()
+            check(claimed in 1..archiveLimit) { "The chat archive exceeds the sync size limit." }
+            val written = dest.outputStream().buffered().use { output ->
+                response.body.byteStream().use { it.copyTo(output) }
+            }
+            check(written == claimed) { "The chat archive download was incomplete." }
+            response.header("ETag")?.trim('"') ?: throw IOException("NOIR did not supply an archive revision.")
+        }
+    }
+
+    suspend fun upload(id: String, baseRevision: String?, operation: String, source: File) =
+        withContext(Dispatchers.IO) {
+            check(source.length() in 1..archiveLimit) { "The chat archive exceeds the sync size limit." }
+            val target = url("$syncPath/archive", "id" to id)
+            val request = archiveRequest(target).header("X-Noir-Sync-Base", baseRevision ?: "new")
+                .header("X-Noir-Sync-Operation", operation)
+                .post(source.asRequestBody(zipType)).build()
+            client.newCall(request).execute().use { response ->
+                archiveError(response)
+                json.decodeFromString<NoirArchiveRevision>(response.body.string())
+            }
+        }
+
+    private fun archiveRequest(target: HttpUrl): Request.Builder = Request.Builder().url(target).apply {
+        session?.takeIf { it.matches(target) }?.let { header("Cookie", "${it.name}=${it.value}") }
+        header("Connection", "close")
+    }
+
+    private fun archiveError(response: okhttp3.Response) {
+        if (response.isSuccessful) return
+        val error = runCatching {
+            json.decodeFromString<NoirError>(response.peekBody(8192).string()).error
+        }.getOrNull()
+        throw NoirHttpException(response.code, error ?: "NOIR returned HTTP ${response.code}.")
+    }
+
     companion object {
         private const val syncPath = "api/mobile-sync/v1"
         private const val responseLimit = 7L * 1024 * 1024
+        private const val libraryLimit = 24L * 1024 * 1024
+        private const val archiveLimit = 128L * 1024 * 1024
+        private val zipType = "application/zip".toMediaType()
         private val jsonType = "application/json; charset=utf-8".toMediaType()
         private val json = Json { ignoreUnknownKeys = true }
         private val defaults = OkHttpClient.Builder()
@@ -131,7 +196,7 @@ internal class NoirSyncApi private constructor(
             .followRedirects(false)
             .followSslRedirects(false)
             .retryOnConnectionFailure(false)
-            .callTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(180, TimeUnit.SECONDS)
             .build()
 
         fun connect(address: String, serverCertificate: ByteArray): NoirSyncApi {
