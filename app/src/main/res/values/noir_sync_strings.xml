@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noir_app_name" translatable="false">NOIR</string>
+    <color name="noir_launcher_background">#FF201B2A</color>
+    <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_sync_description">Sign in to your NOIR server to sync conversations you choose.</string>
+    <string name="noir_sync_limit">Sync completed plain-text turns. Changes to past messages can pause sync.</string>
+    <string name="noir_sync_address">NOIR server HTTPS URL</string>
+    <string name="noir_sync_username">Username</string>
+    <string name="noir_sync_password">Password</string>
+    <string name="noir_sync_sign_in">Sign in</string>
+    <string name="noir_sync_sign_out">Sign out</string>
+    <string name="noir_sync_device">On this device</string>
+    <string name="noir_sync_server">On your NOIR server</string>
+    <string name="noir_sync_publish">Send to NOIR</string>
+    <string name="noir_sync_pull">Add to device</string>
+    <string name="noir_sync_now">Sync</string>
+    <string name="noir_sync_current">Both copies are up to date.</string>
+    <string name="noir_sync_refresh">Refresh</string>
+    <string name="noir_sync_more">Load more conversations</string>
+    <string name="noir_sync_back">Back</string>
+    <string name="noir_sync_error">NOIR sync could not finish.</string>
+    <plurals name="noir_sync_updated">
+        <item quantity="one">%d message synced.</item>
+        <item quantity="other">%d messages synced.</item>
+    </plurals>
+</resources>

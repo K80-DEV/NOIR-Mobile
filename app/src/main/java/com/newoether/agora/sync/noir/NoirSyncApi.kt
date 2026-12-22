@@ -1,0 +1,134 @@
+package com.newoether.agora.sync.noir
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import okhttp3.Cookie
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+@Serializable
+internal data class NoirMessage(val role: String, val text: String)
+
+@Serializable
+internal data class NoirThread(val id: String, val title: String, val revision: String, val messages: List<NoirMessage>)
+
+@Serializable
+internal data class NoirConversation(val id: String, val title: String)
+
+@Serializable
+internal data class NoirPage(val account: String, val items: List<NoirConversation>, val next: String? = null)
+
+@Serializable
+private data class NoirCredentials(val username: String, val password: String)
+
+@Serializable
+private data class NoirAppend(val base: String?, val title: String, val append: List<NoirMessage>)
+
+@Serializable
+private data class NoirAppendResult(val count: Int)
+
+@Serializable
+private data class NoirError(val error: String)
+
+internal class NoirHttpException(val status: Int, message: String) : IOException(message)
+
+internal class NoirSyncApi private constructor(private val base: HttpUrl) {
+    val address: String get() = base.toString()
+    private var session: Cookie? = null
+
+    private fun url(path: String, param: Pair<String, String>?): HttpUrl = base.newBuilder()
+        .addPathSegments(path)
+        .apply { if (param != null) addQueryParameter(param.first, param.second) }
+        .build()
+
+    private suspend fun call(path: String, param: Pair<String, String>? = null, body: String? = null): String =
+        withContext(Dispatchers.IO) {
+            val target = url(path, param)
+            val request = Request.Builder().url(target).apply {
+                session?.takeIf { it.matches(target) }?.let { header("Cookie", "${it.name}=${it.value}") }
+                if (body != null) post(body.toRequestBody(jsonType))
+                header("Accept", "application/json")
+                // A directly connected NOIR daemon closes its HTTP/1.0 socket after each reply.
+                header("Connection", "close")
+            }.build()
+            client.newCall(request).execute().use { response ->
+                val source = response.body.source()
+                if (source.request(responseLimit + 1)) throw IOException("NOIR returned too much data.")
+                val text = source.readUtf8()
+                if (!response.isSuccessful) {
+                    val error = runCatching { json.decodeFromString<NoirError>(text).error }.getOrNull()
+                    val message = when {
+                        response.isRedirect -> "Use the final HTTPS URL for your NOIR server."
+                        response.code == 404 && path.endsWith("/conversations") -> "This NOIR server does not have mobile sync enabled."
+                        response.code == 401 -> "NOIR rejected the sign-in or the session expired."
+                        else -> error ?: "NOIR returned HTTP ${response.code}."
+                    }
+                    throw NoirHttpException(response.code, message)
+                }
+                if (path == "api/login") {
+                    session = Cookie.parseAll(target, response.headers).firstOrNull { it.name == "cairn-session" }
+                        ?: throw IOException("NOIR did not return a session cookie.")
+                }
+                text
+            }
+        }
+
+    suspend fun signIn(username: String, password: String): NoirPage {
+        call("api/login", body = json.encodeToString(NoirCredentials(username, password)))
+        return list()
+    }
+
+    suspend fun signOut() {
+        try {
+            call("api/logout", body = "{}")
+        } finally {
+            session = null
+        }
+    }
+
+    suspend fun list(after: String? = null): NoirPage =
+        json.decodeFromString(call("$syncPath/conversations", after?.let { "after" to it }))
+
+    suspend fun thread(id: String): NoirThread? = try {
+        json.decodeFromString(call("$syncPath/thread", "id" to id))
+    } catch (failure: NoirHttpException) {
+        if (failure.status == 404) null else throw failure
+    }
+
+    suspend fun append(id: String, base: String?, title: String, messages: List<NoirMessage>): Int =
+        json.decodeFromString<NoirAppendResult>(
+            call("$syncPath/thread", "id" to id, json.encodeToString(NoirAppend(base, title, messages))),
+        ).count
+
+    companion object {
+        private const val syncPath = "api/mobile-sync/v1"
+        private const val responseLimit = 7L * 1024 * 1024
+        private val jsonType = "application/json; charset=utf-8".toMediaType()
+        private val json = Json { ignoreUnknownKeys = true }
+        private val client = OkHttpClient.Builder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .retryOnConnectionFailure(false)
+            .callTimeout(30, TimeUnit.SECONDS)
+            .build()
+
+        fun connect(address: String): NoirSyncApi {
+            val url = address.trim().toHttpUrlOrNull()
+            require(url != null && url.isHttps && url.username.isEmpty() && url.password.isEmpty() &&
+                url.query == null && url.fragment == null) { "Enter a NOIR HTTPS URL, including its path prefix if used." }
+            val normalized = url.newBuilder().apply {
+                if (!url.encodedPath.endsWith('/')) addPathSegment("")
+            }.build()
+            return NoirSyncApi(normalized)
+        }
+    }
+}

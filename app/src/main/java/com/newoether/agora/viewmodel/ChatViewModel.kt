@@ -73,13 +73,13 @@ class ChatViewModel(
 ) : AndroidViewModel(application) {
 
     val settings: SettingsRepository = settingsRepository
-
     /**
      * Conversation/message persistence behind the repository layer. CRUD, cascade-delete,
      * branch-selection and stuck-message logic live in [ConversationRepository]; managers
      * receive the repository (not raw DAO) for a uniform boundary.
      */
     private val convRepo: ConversationRepository = conversationRepository
+    internal val noirSync by lazy { com.newoether.agora.sync.noir.NoirSyncCoordinator(appContext, convRepo) }
     private val conversationWorkspaces = ConversationWorkspaceStore(
         conversations = conversationRepository,
         settings = settingsRepository,
