@@ -190,7 +190,7 @@ internal class McpProtocolClient(
                 put(
                     "clientInfo",
                     buildJsonObject {
-                        put("name", "Agora")
+                        put("name", "NOIR")
                         put("version", "1.3.7")
                     },
                 )

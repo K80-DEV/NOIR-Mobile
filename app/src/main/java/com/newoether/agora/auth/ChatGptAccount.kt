@@ -352,7 +352,7 @@ class ChatGptAccount internal constructor(
         const val TAG = "ChatGptAccount"
         const val ISSUER = OpenAiOidc.ISSUER
         const val DYNAMIC_CLIENT = "dynamic_agent_client"
-        const val AGENT_NAME = "Agora"
+        const val AGENT_NAME = "NOIR"
         const val PREFERRED_PORT = 1455
         const val CALLBACK_PATH = "/auth/callback"
         const val RESOURCE = "https://api.openai.com/v1"

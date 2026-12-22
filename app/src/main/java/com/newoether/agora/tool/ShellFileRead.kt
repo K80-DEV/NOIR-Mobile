@@ -81,6 +81,6 @@ internal fun withMemoryEntryHint(path: String, output: String): String {
     if ('/' in path || '\\' in path || !path.endsWith(".md", ignoreCase = true)) return output
     val root = runCatching { Json.parseToJsonElement(output) as? JsonObject }.getOrNull() ?: return output
     return JsonObject(root + ("hint" to JsonPrimitive(
-        "If this is an Agora memory entry, use memory_read with its name. Disk files use file_read and server.",
+        "If this is a NOIR memory entry, use memory_read with its name. Disk files use file_read and server.",
     ))).toString()
 }

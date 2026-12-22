@@ -30,7 +30,7 @@ object DiagnosticBundleExporter {
             .format(Instant.ofEpochMilli(generatedAtMillis))
         val formatName = format.name.lowercase(Locale.ROOT).replace('_', '-')
         val extension = if (format == DiagnosticExportFormat.SUMMARY_TEXT) "txt" else "json"
-        return "agora-diagnostics-$formatName-$timestamp.$extension"
+        return "noir-diagnostics-$formatName-$timestamp.$extension"
     }
 
     fun export(

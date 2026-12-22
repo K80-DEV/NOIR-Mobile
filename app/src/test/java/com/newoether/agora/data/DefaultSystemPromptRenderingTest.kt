@@ -90,10 +90,10 @@ class DefaultSystemPromptRenderingTest {
 
         val current = DefaultSystemPrompt.versionBeforeMemoryCatalog().systemItems
         val expectedCurrent = expected.replace("\n\n<skill_catalog>",
-            HtmlPreviewGuidance.text + MarkdownMediaGuidance.text + "\n\n<skill_catalog>")
+            HtmlPreviewGuidance.previousItemNamedAgoraForMigration().value + MarkdownMediaGuidance.text + "\n\n<skill_catalog>")
         assertEquals(expectedCurrent, PredefinedVariables.compile(current, values, emptyMap()))
         assertEquals(expectedCurrent, PredefinedVariables.compile(current, values))
-        assertTrue(current[0].value.contains(HtmlPreviewGuidance.text))
+        assertTrue(current[0].value.contains(HtmlPreviewGuidance.previousItemNamedAgoraForMigration().value))
         assertTrue(current[0].value.contains(MarkdownMediaGuidance.text))
         assertTrue(MarkdownMediaGuidance.text.contains("shell://Local%20Sandbox/"))
         assertFalse(MarkdownMediaGuidance.text.contains("instead of `shell://Local%20Sandbox/"))

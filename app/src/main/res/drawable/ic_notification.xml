@@ -1,12 +1,29 @@
+<!-- NOIR emblem, drawn slightly heavier than the launcher icon so it stays readable in the status bar. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M4.8,19.4l4.3,-15.1h2.3l-4.3,15.1h-2.3Z"/>
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M19.2,19.4l-4.3,-15.1h-2.3l4.3,15.1h2.3Z"/>
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M10.4,13.5a1.6,1.6 0,1,1 3.2,0a1.6,1.6 0,1,1 -3.2,0"/>
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group android:pivotX="50" android:pivotY="50" android:rotation="0">
+        <path android:pathData="M6,50a44,16 0,1 0,88 0a44,16 0,1 0,-88 0"
+            android:strokeColor="#FFFFFF" android:strokeWidth="3.6" />
+    </group>
+    <group android:pivotX="50" android:pivotY="50" android:rotation="72">
+        <path android:pathData="M6,50a44,16 0,1 0,88 0a44,16 0,1 0,-88 0"
+            android:strokeColor="#FFFFFF" android:strokeWidth="3.6" />
+    </group>
+    <group android:pivotX="50" android:pivotY="50" android:rotation="144">
+        <path android:pathData="M6,50a44,16 0,1 0,88 0a44,16 0,1 0,-88 0"
+            android:strokeColor="#FFFFFF" android:strokeWidth="3.6" />
+    </group>
+    <group android:pivotX="50" android:pivotY="50" android:rotation="216">
+        <path android:pathData="M6,50a44,16 0,1 0,88 0a44,16 0,1 0,-88 0"
+            android:strokeColor="#FFFFFF" android:strokeWidth="3.6" />
+    </group>
+    <group android:pivotX="50" android:pivotY="50" android:rotation="288">
+        <path android:pathData="M6,50a44,16 0,1 0,88 0a44,16 0,1 0,-88 0"
+            android:strokeColor="#FFFFFF" android:strokeWidth="3.6" />
+    </group>
+    <path android:pathData="M44,50a6,6 0,1 0,12 0a6,6 0,1 0,-12 0"
+        android:fillColor="#FFFFFF" />
 </vector>

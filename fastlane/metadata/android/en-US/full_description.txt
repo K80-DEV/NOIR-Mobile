@@ -1,4 +1,4 @@
-Agora is an open-source BYOK Android LLM client. Conversations are stored on your device and model requests go directly to the provider or endpoint you configure.
+NOIR is an open-source BYOK Android LLM client. Conversations are stored on your device and model requests go directly to the provider or endpoint you configure.
 
 Features:
 * Nine provider types: OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen/DashScope, OpenRouter, Groq, Ollama, and local GGUF models; custom OpenAI-compatible, Google, and Anthropic endpoints
@@ -12,3 +12,5 @@ Features:
 * Material 3 UI with configurable thinking/tool presentation, fonts, haptics, and 12 interface languages
 
 External providers and tools receive data only when you use their feature. After a crash, an anonymous diagnostic report is stored locally and sent only if you explicitly confirm on the next launch. See the in-app/user-manual privacy documentation for exact destinations and backup security.
+
+NOIR is a modified version of Agora by Newo Ether, licensed under GPL-3.0. It is not an official Agora release and is not endorsed by its author.
