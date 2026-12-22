@@ -4,6 +4,7 @@ Ouvrez **Paramètres → Apparence** pour configurer le thème, le mouvement, la
 
 ## Thème et couleur { #theme-color }
 
+- **Neon** est le jeu de couleurs par défaut, comme sur le site NOIR. Les thèmes NOIR fixent eux-mêmes le mode clair ou sombre. Choisissez un autre jeu pour utiliser le mode du thème, AMOLED ou les couleurs du système.
 - **Mode du thème** Suit l'appareil ou force le mode clair ou sombre.
 - **AMOLED** utilise un fond blanc pur dans des thèmes clairs et un noir pur dans des thèmes sombres. Les cartes et les boîtes de dialogue conservent leurs couches de couleurs, tandis que les blobs et les dégradés d'arrière-plan décoratifs sont cachés. Il est désactivé par défaut, s'applique immédiatement et est inclus dans les sauvegardes des paramètres.
 - **Couleur dynamique** est disponible sur Android 12 et plus récent. Tant qu'il est activé, NOIR utilise la palette système et désactive les sélecteurs de couleurs et de styles manuels.

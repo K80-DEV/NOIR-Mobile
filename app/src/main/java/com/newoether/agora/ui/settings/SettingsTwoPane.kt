@@ -372,6 +372,7 @@ internal fun SettingsDestination(
         "provider" -> SettingsProviderPage(viewModel, onBack)
         "prompts" -> SettingsPromptsPage(viewModel, onBack)
         "models" -> SettingsModelsPage(viewModel, onBack)
+        "hardware" -> SettingsHardwarePage(viewModel, onBack)
         "generation" -> SettingsGenerationPage(viewModel, onBack)
         "context" -> SettingsContextPage(viewModel, onBack)
         "websearch" -> SettingsWebSearchPage(viewModel, onBack)

@@ -34,7 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.api.local.pixelTpuAvailable
+import com.newoether.agora.api.local.liteRtAvailable
 import com.newoether.agora.data.isPixelTpuModelPath
 import com.newoether.agora.data.LocalChatModelConfig
 import com.newoether.agora.ui.components.rememberUnsavedChangesBack
@@ -59,7 +59,7 @@ internal fun LocalChatModelEditor(
     var showGgufError by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<LocalChatModelDraftError?>(null) }
     val context = LocalContext.current
-    val supportsTensor = remember { pixelTpuAvailable() }
+    val supportsTensor = remember { liteRtAvailable() }
     val scope = rememberCoroutineScope()
     val busy = pickingProjector != null || importingProjector != null
 

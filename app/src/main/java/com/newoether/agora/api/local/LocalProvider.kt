@@ -82,7 +82,7 @@ class LocalProvider(
         }
 
         if (modelConfig.localFilePath.isPixelTpuModelPath()) {
-            emitAll(pixelTpuResponse(context, modelConfig, messages, config))
+            emitAll(liteRtResponse(context, modelConfig, messages, config))
             return@flow
         }
 
@@ -93,6 +93,7 @@ class LocalProvider(
             nCtx = modelConfig.nCtx,
             nThreads = settings.localInferenceThreads.first(),
             kvCacheType = settings.localKvCacheType.first(),
+            processor = HardwareAcceleration.processor(),
         ) { engine ->
 
         // Build template messages, collecting images per-message with <__media__> markers

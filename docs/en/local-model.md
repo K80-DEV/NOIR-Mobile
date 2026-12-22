@@ -14,6 +14,24 @@ Choose from Qwen3.5 (0.8B, 2B, 4B), Gemma 4 (E2B IT, E4B IT) and MiniCPM5 (1B, 2
 
 Model-specific context and generation capability depend on the GGUF and available device memory. Large context sizes and models require more RAM and may be slow or fail on constrained devices.
 
+## Hardware acceleration
+
+Local GGUF models run on the CPU until you choose something else. **Settings → Hardware acceleration** shows which other processors NOIR can use on your phone:
+
+- **GPU**: OpenCL on Snapdragon phones with an Adreno 7xx or 8xx GPU, and Vulkan on any phone that supports Vulkan 1.2, such as Pixel, Samsung or MediaTek phones. Both are experimental.
+- **NPU**: Snapdragon chips with Hexagon v73 or newer. This is experimental and only present in builds made with Qualcomm's Hexagon SDK.
+- **Pixel TPU**: Used automatically by `.litertlm` models built for it. Other `.litertlm` models use the GPU or CPU.
+
+**Automatic** runs a short speed test on that page. It uses a GPU or NPU only if it is at least 20% faster than the CPU and answers correctly.
+
+Run **Compare speed** before you choose. It also shows what the model answered: if the answer is nonsense, stay on the CPU. A GPU is not always faster than the CPU. The first start on the GPU takes longer because its programs have to be compiled. `Q4_0` files usually run best.
+
+If a model cannot be loaded, NOIR uses the CPU instead. If the driver crashes the app, NOIR goes back to the CPU at the next start. The GPU and NPU always use an F16 KV cache, whatever is set under **Local**. Image input and embeddings stay on the CPU.
+
+### Building with NPU support
+
+The Hexagon SDK's own files are marked confidential and proprietary by Qualcomm. NOIR is licensed under the GPL, so published builds leave the NPU out. For a build that stays on your own phone, install the Hexagon SDK and CMake 3.22.2 or newer from the Android SDK Manager, and pass the SDK's folder to Gradle: `-PhexagonSdk=/opt/hexagon/6.7.0.0`. Check the SDK's license before you give such a build to anyone else.
+
 ## Delete
 
 Deleting an imported local model removes NOIR's managed GGUF and associated projection file. It does not delete an unrelated source file outside NOIR's managed storage.

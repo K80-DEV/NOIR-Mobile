@@ -298,8 +298,8 @@ class LocalLlamaOwnershipSourceContractTest {
         val runtime = mainSource("com/newoether/agora/api/LocalModelRuntime.kt")
         val embeddingNative = mainCppSource("llama_jni.cpp")
         val chatSwitch = runtime.indexOf("unloadResident()")
-        val chatLoad = runtime.indexOf("LlamaChatEngine(identity.canonicalPath, identity.nCtx, identity.nThreads, identity.kvCacheType)")
-        val chatFailure = runtime.indexOf("if (!loaded.load())", chatLoad)
+        val chatLoad = runtime.indexOf("loadChat(identity, it)")
+        val chatFailure = runtime.indexOf("?: return@run false", chatLoad)
         val chatInstall = runtime.indexOf("resident = Resident.Chat", chatFailure)
         val embeddingSwitch = runtime.indexOf("unloadResident()", chatSwitch + 1)
         val embeddingLoad = runtime.indexOf("LlamaEngine.loadResident", embeddingSwitch)
@@ -309,7 +309,8 @@ class LocalLlamaOwnershipSourceContractTest {
         assertTrue(runtime.contains("data class Embedding("))
         assertTrue(chatSwitch >= 0 && chatLoad > chatSwitch)
         assertTrue(chatFailure > chatLoad && chatInstall > chatFailure)
-        assertTrue(runtime.substring(chatFailure, chatInstall).contains("return@run false"))
+        val loadChat = runtime.substringAfter("private fun loadChat(").substringBefore("\n    }\n")
+        assertTrue(loadChat.indexOf("engine.close()") > loadChat.indexOf("if (engine.load()) return engine"))
         assertTrue(embeddingSwitch >= 0 && embeddingLoad > embeddingSwitch)
         assertTrue(runtime.contains("activeChatEngine = engine"))
         assertTrue(runtime.contains("activeChatEngine = null"))
@@ -392,7 +393,6 @@ class LocalLlamaOwnershipSourceContractTest {
             "set(GGML_BACKEND_DL ON CACHE BOOL \"\" FORCE)",
             "set(GGML_CPU_ALL_VARIANTS ON CACHE BOOL \"\" FORCE)",
             "set(GGML_CPU_KLEIDIAI ON CACHE BOOL \"\" FORCE)",
-            "set(GGML_VULKAN OFF CACHE BOOL \"\" FORCE)",
             "set(GGML_OPENMP OFF CACHE BOOL \"\" FORCE)",
         ).forEach { assertTrue(cmake.contains(it)) }
         listOf(

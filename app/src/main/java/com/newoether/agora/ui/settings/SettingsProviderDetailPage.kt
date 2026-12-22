@@ -131,6 +131,7 @@ private fun LocalProviderSettingsList(
                                             verticalAlignment = Alignment.CenterVertically,
                                             modifier = Modifier.padding(top = 1.dp)
                                         ) {
+                                            ProcessorBadge(model)
                                             if (model.mmprojPath.isNotBlank()) {
                                                 Surface(
                                                     shape = RoundedCornerShape(5.dp),

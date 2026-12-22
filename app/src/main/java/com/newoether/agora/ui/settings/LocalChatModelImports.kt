@@ -3,7 +3,7 @@ package com.newoether.agora.ui.settings
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import com.newoether.agora.api.local.pixelTpuAvailable
+import com.newoether.agora.api.local.liteRtAvailable
 import com.newoether.agora.data.isPixelTpuModelPath
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -64,7 +64,7 @@ internal suspend fun importLocalChatModel(
         }
     }.getOrNull().orEmpty()
     val tensor = !projector && name.isPixelTpuModelPath()
-    if (tensor && !pixelTpuAvailable()) return@withContext null
+    if (tensor && !liteRtAvailable()) return@withContext null
     val extension = if (tensor) "litertlm" else "gguf"
     val dest = File(context.filesDir, "${prefix}_${UUID.randomUUID()}.$extension")
     val input = context.contentResolver.openInputStream(uri) ?: return@withContext null

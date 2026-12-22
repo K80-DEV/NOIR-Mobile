@@ -1,5 +1,6 @@
 package com.newoether.agora.data
 
+import androidx.datastore.preferences.core.preferencesOf
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,9 +36,18 @@ class SettingsPreferenceSchemaTest {
     }
 
     @Test
-    fun appearanceDefaultsUseForestTonalSpotWithoutDynamicColor() {
+    fun `an app without a chosen color scheme uses NOIR Neon but keeps light mode and system colors`() {
+        assertEquals("NOIR_NEON", colorSchemeName(preferencesOf()))
+        assertEquals("NOIR_NEON", colorSchemeName(preferencesOf(THEME_MODE to "DARK", AMOLED_ENABLED to true)))
+        assertEquals("FOREST", colorSchemeName(preferencesOf(THEME_MODE to "LIGHT")))
+        assertEquals("FOREST", colorSchemeName(preferencesOf(DYNAMIC_COLOR to true)))
+        assertEquals("OCEAN", colorSchemeName(preferencesOf(COLOR_SCHEME to "OCEAN", THEME_MODE to "LIGHT")))
+    }
+
+    @Test
+    fun appearanceDefaultsUseNoirNeonWithoutDynamicColor() {
         assertEquals("amoled_enabled", AMOLED_ENABLED.name)
-        assertEquals("FOREST", DEFAULT_COLOR_SCHEME)
+        assertEquals("NOIR_NEON", DEFAULT_COLOR_SCHEME)
         assertEquals("TONAL_SPOT", DEFAULT_SCHEME_STYLE)
         assertFalse(DEFAULT_DYNAMIC_COLOR)
     }

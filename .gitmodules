@@ -4,3 +4,9 @@
 [submodule "thirdparty/proot"]
 	path = thirdparty/proot
 	url = https://github.com/termux/proot.git
+[submodule "thirdparty/Vulkan-Headers"]
+	path = thirdparty/Vulkan-Headers
+	url = https://github.com/KhronosGroup/Vulkan-Headers.git
+[submodule "thirdparty/SPIRV-Headers"]
+	path = thirdparty/SPIRV-Headers
+	url = https://github.com/KhronosGroup/SPIRV-Headers.git

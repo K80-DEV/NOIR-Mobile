@@ -27,8 +27,43 @@ if(ANDROID_ABI STREQUAL "arm64-v8a")
 else()
     set(GGML_CPU_KLEIDIAI OFF CACHE BOOL "" FORCE)
 endif()
-set(GGML_VULKAN OFF CACHE BOOL "" FORCE)
 set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+
+# ── GPU of any phone (Vulkan), Snapdragon GPU (OpenCL) and NPU (Hexagon) ──
+set(NOIR_THIRDPARTY "${CMAKE_CURRENT_SOURCE_DIR}/../../../../thirdparty")
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    set(GGML_VULKAN ON CACHE BOOL "" FORCE)
+    set(Vulkan_INCLUDE_DIR "${NOIR_THIRDPARTY}/Vulkan-Headers/include" CACHE PATH "" FORCE)
+    # Newer than minSdk, for Vulkan 1.1 functions. Phones without them are never offered Vulkan.
+    set(Vulkan_LIBRARY "${CMAKE_SYSROOT}/usr/lib/aarch64-linux-android/29/libvulkan.so" CACHE FILEPATH "" FORCE)
+    file(GLOB NOIR_GLSLC "${ANDROID_NDK}/shader-tools/*/glslc*")
+    set(Vulkan_GLSLC_EXECUTABLE "${NOIR_GLSLC}" CACHE FILEPATH "" FORCE)
+    set(SPIRV-Headers_DIR "${CMAKE_CURRENT_SOURCE_DIR}/cmake" CACHE PATH "" FORCE)
+else()
+    set(GGML_VULKAN OFF CACHE BOOL "" FORCE)
+endif()
+# The OpenCL backend needs nothing but these headers: phones bring their own libOpenCL.so. The NPU
+# backend is built only when HEXAGON_SDK_ROOT names an installed Hexagon SDK.
+set(GGML_OPENCL OFF CACHE BOOL "" FORCE)
+set(GGML_HEXAGON OFF CACHE BOOL "" FORCE)
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    # Link-time stand-in, kept out of the output folder so that it is never packaged.
+    set(NOIR_OPENCL_STUB_DIR ${CMAKE_CURRENT_BINARY_DIR}/opencl-stub)
+    add_library(noir_opencl_stub SHARED opencl_stub.c)
+    set_target_properties(noir_opencl_stub PROPERTIES
+        OUTPUT_NAME OpenCL
+        LIBRARY_OUTPUT_DIRECTORY ${NOIR_OPENCL_STUB_DIR}
+    )
+    set(OpenCL_INCLUDE_DIR "${NOIR_THIRDPARTY}/opencl-headers" CACHE PATH "" FORCE)
+    set(OpenCL_LIBRARY "${NOIR_OPENCL_STUB_DIR}/libOpenCL.so" CACHE FILEPATH "" FORCE)
+    set(GGML_OPENCL ON CACHE BOOL "" FORCE)
+    set(GGML_OPENCL_EMBED_KERNELS ON CACHE BOOL "" FORCE)
+    set(GGML_OPENCL_USE_ADRENO_KERNELS ON CACHE BOOL "" FORCE)
+    if(HEXAGON_SDK_ROOT)
+        set(GGML_HEXAGON ON CACHE BOOL "" FORCE)
+        set(PREBUILT_LIB_DIR android_aarch64 CACHE STRING "" FORCE)
+    endif()
+endif()
 
 add_subdirectory(${LLAMA_CPP_DIR} ${CMAKE_CURRENT_BINARY_DIR}/llama)
 add_subdirectory(${LLAMA_CPP_DIR}/tools/mtmd ${CMAKE_CURRENT_BINARY_DIR}/mtmd)
@@ -56,6 +91,31 @@ foreach(backend IN LISTS AGORA_ANDROID_CPU_BACKENDS)
         LIBRARY_OUTPUT_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}
     )
 endforeach()
+
+# Under these names llama.cpp does not load the drivers by itself at startup. The app loads one
+# when the user chooses that processor, so that a faulty driver cannot affect anyone else.
+if(TARGET ggml-vulkan)
+    set_target_properties(ggml-vulkan PROPERTIES
+        OUTPUT_NAME noir_vulkan LIBRARY_OUTPUT_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
+endif()
+if(TARGET ggml-opencl)
+    add_dependencies(ggml-opencl noir_opencl_stub)
+    set_target_properties(ggml-opencl PROPERTIES
+        OUTPUT_NAME noir_opencl LIBRARY_OUTPUT_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
+endif()
+if(TARGET ggml-hexagon)
+    set_target_properties(ggml-hexagon PROPERTIES
+        OUTPUT_NAME noir_npu LIBRARY_OUTPUT_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
+    # The part that runs on the NPU itself, one file per chip generation.
+    add_custom_target(noir_htp)
+    add_dependencies(ggml-hexagon noir_htp)
+    foreach(version v73 v75 v79 v81 v85)
+        add_custom_command(TARGET noir_htp POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_BINARY_DIR}/llama/ggml/src/ggml-hexagon/libggml-htp-${version}.so
+            ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/libggml-htp-${version}.so)
+        add_dependencies(noir_htp htp-${version})
+    endforeach()
+endif()
 
 foreach(cli llama-mtmd-cli llama-mtmd-debug
          llama-llava-cli llama-gemma3-cli llama-minicpmv-cli llama-qwen2vl-cli)
@@ -85,6 +145,7 @@ add_library(agora_llama SHARED
     llama_chat_callbacks.cpp
     llama_chat_template.cpp
     llama_chat_generation.cpp
+    accelerator_jni.cpp
 )
 target_link_libraries(agora_llama llama llama-common mtmd log)
 target_include_directories(agora_llama PRIVATE ${LLAMA_CPP_DIR}/include ${LLAMA_CPP_DIR}/tools/mtmd)

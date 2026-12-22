@@ -14,6 +14,20 @@ NOIR 可匯入 GGUF 模型，透過 llama.cpp 在裝置端推理。
 
 模型所需記憶體、上下文能力和速度取決於 GGUF 與裝置。大模型或大上下文可能很慢，或在記憶體不足時失敗。
 
+## 硬體加速 { #hardware-acceleration }
+
+在您另行選擇之前，本機 GGUF 模型在 CPU 上執行。**設定 → 硬體加速** 會顯示 NOIR 在這支手機上還能使用哪些處理器：
+
+- **GPU**：配備 Adreno 7xx 或 8xx 的 Snapdragon 手機可用 OpenCL，任何支援 Vulkan 1.2 的手機（如 Pixel、三星或聯發科機型）可用 Vulkan。兩者皆為實驗性功能。
+- **NPU**：配備 Hexagon v73 或更新版本的 Snapdragon 晶片。實驗性功能，僅包含在使用 Qualcomm Hexagon SDK 製作的版本中。
+- **Pixel TPU**：由專為其製作的 `.litertlm` 模型自動使用。其他 `.litertlm` 模型使用 GPU 或 CPU。
+
+**自動** 會在該頁面執行簡短的速度測試。只有在 GPU 或 NPU 比 CPU 至少快 20% 且回答正確時才會使用。
+
+選擇前請執行 **比較速度**。它也會顯示模型的回答：如果內容不通，請繼續使用 CPU。GPU 不一定更快。首次在 GPU 上啟動需要編譯程式，因此較慢。通常 `Q4_0` 檔案效果最佳。
+
+如果無法載入模型，NOIR 會改用 CPU。如果驅動程式導致 App 當機，NOIR 會在下次啟動時改回 CPU。GPU 和 NPU 一律使用 F16 KV 快取。圖片輸入和嵌入仍在 CPU 上執行。
+
 ## 刪除 { #delete }
 
 刪除已匯入模型會移除 NOIR 管理的 GGUF 和關聯投影檔案，不會刪除應用目錄之外的無關來源檔案。本機 llama.cpp 推理不依賴 Alpine 沙盒；後者是單獨的 F-Droid 功能。

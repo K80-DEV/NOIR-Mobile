@@ -4,6 +4,7 @@ Abra **Configurações → Aparência** para configurar o tema, movimento, apres
 
 ## Tema e cor { #theme-color }
 
+- **Neon** é o esquema de cores padrão, igual ao do site do NOIR. Os temas do NOIR definem sozinhos o modo claro ou escuro. Escolha outro esquema para usar o modo do tema, AMOLED ou as cores do sistema.
 - **Modo do tema** Segue o dispositivo ou força o modo claro ou escuro.
 - **AMOLED** Usa um fundo branco puro em temas claros e preto puro em temas escuros. Cartões e diálogos mantêm suas camadas de cores, enquanto bolhas e gradientes de fundo decorativos são ocultos. Ele está desativado por padrão, se aplica imediatamente e está incluído nos backups de configurações.
 - **Cor dinâmica** está disponível no Android 12 e mais recente. Enquanto está habilitado, o NOIR usa a paleta do sistema e desativa o esquema de cores manual e os seletores de esquema.

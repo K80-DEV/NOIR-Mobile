@@ -2,8 +2,8 @@
 <resources>
 
     <style name="Theme.Agora" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/black</item>
-        <item name="android:statusBarColor">@color/black</item>
+        <item name="android:windowBackground">@color/noir_launcher_background</item>
+        <item name="android:statusBarColor">@color/noir_launcher_background</item>
     </style>
 
     <style name="Theme.Agora.Starting" parent="Theme.SplashScreen">

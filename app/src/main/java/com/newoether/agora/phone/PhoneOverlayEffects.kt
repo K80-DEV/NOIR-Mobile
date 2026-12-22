@@ -48,7 +48,7 @@ internal fun PhoneOverlayTheme(settings: SettingsRepository, content: @Composabl
     val reduce by settings.reduceMotion.collectAsState()
     AgoraTheme(
         themeMode = runCatching { ThemeMode.valueOf(mode) }.getOrDefault(ThemeMode.FOLLOW_DEVICE),
-        colorSchemePreset = runCatching { ColorSchemePreset.valueOf(preset) }.getOrDefault(ColorSchemePreset.FOREST),
+        colorSchemePreset = runCatching { ColorSchemePreset.valueOf(preset) }.getOrDefault(ColorSchemePreset.NOIR_NEON),
         schemeStyle = runCatching { SchemeStyle.valueOf(style) }.getOrDefault(SchemeStyle.TONAL_SPOT),
         dynamicColor = dynamic, amoledEnabled = amoled, fontPreference = font, customFontPath = fontPath,
         codeBlockFontSizeSp = codeBlockFontSizeSp,

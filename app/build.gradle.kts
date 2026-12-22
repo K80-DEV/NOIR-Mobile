@@ -48,6 +48,8 @@ android {
             cmake {
                 cppFlags += "-std=c++17"
                 arguments += listOf("-DANDROID_STL=c++_shared")
+                // NPU support, only for builds you keep to yourself. See docs/en/local-model.md.
+                providers.gradleProperty("hexagonSdk").orNull?.let { arguments += "-DHEXAGON_SDK_ROOT=$it" }
                 targets += listOf("agora_llama", "agora_proot")
             }
         }
@@ -126,6 +128,10 @@ android {
             // source-built AAR from .github/build-sherpa-aar.sh contains no libonnxruntime.so).
             // Agora only packages arm64-v8a (release) and x86_64 (debug).
             excludes += "lib/x86/libonnxruntime.so"
+            // An empty stand-in for linking. Packaged, it would hide the phone's real GPU driver.
+            excludes += "**/libOpenCL.so"
+            // These run on the NPU, not on the CPU. Android's tools must leave them alone.
+            keepDebugSymbols += "**/libggml-htp-*.so"
         }
         resources {
             // bcprov, bcutil and bcpkix each ship the same BouncyCastle (MIT) license text.
@@ -136,6 +142,8 @@ android {
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
+            // The NPU part needs a newer CMake than the one Android uses by default.
+            if (providers.gradleProperty("hexagonSdk").isPresent) version = "3.22.2+"
         }
     }
 }

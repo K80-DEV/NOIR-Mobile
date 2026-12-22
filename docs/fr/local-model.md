@@ -14,6 +14,20 @@ Choisissez parmi Qwen3.5 (0.8b, 2b, 4b), Gemma 4 (E2B IT, E4B IT) et MiniCPM5 (1
 
 Le contexte et la capacité de génération spécifiques au modèle dépendent du GGUF et de la mémoire de l'appareil disponible. Les grandes tailles de contexte et les modèles nécessitent plus de RAM et peuvent être lents ou échouer sur les appareils contraints.
 
+## Accélération matérielle { #hardware-acceleration }
+
+Les modèles GGUF locaux tournent sur le CPU tant que vous ne choisissez pas autre chose. **Paramètres → Accélération matérielle** indique les autres processeurs que NOIR peut utiliser sur votre téléphone :
+
+- **GPU** : OpenCL sur les téléphones Snapdragon avec Adreno 7xx ou 8xx, et Vulkan sur tout téléphone compatible Vulkan 1.2, par exemple Pixel, Samsung ou MediaTek. Les deux sont expérimentaux.
+- **NPU** : puces Snapdragon avec Hexagon v73 ou plus récent. Expérimental, et présent seulement dans les versions compilées avec le Hexagon SDK de Qualcomm.
+- **Pixel TPU**: Utilisé automatiquement par les modèles `.litertlm` conçus pour lui. Les autres utilisent le GPU ou le CPU.
+
+**Automatique** effectue un court test de vitesse sur cette page. Il n’utilise le GPU ou le NPU que s’il est au moins 20 % plus rapide que le CPU et répond correctement.
+
+Lancez **Comparer la vitesse** avant de choisir. La réponse du modèle s'affiche aussi : si elle n'a pas de sens, restez sur le CPU. Un GPU n'est pas toujours plus rapide. Le premier démarrage sur le GPU est plus long, car ses programmes doivent être compilés. Les fichiers `Q4_0` sont en général les plus adaptés.
+
+Si un modèle ne peut pas être chargé, NOIR utilise le CPU. Si le pilote fait planter l'application, NOIR revient au CPU au démarrage suivant. Le GPU et le NPU utilisent toujours un cache KV F16. Les images et les embeddings restent sur le CPU.
+
 ## Supprimer { #delete }
 
 La suppression d'un modèle local importé supprime le GGUF géré par NOIR et le fichier de projection associé. Il ne supprime pas un fichier source non lié en dehors du stockage géré de NOIR.

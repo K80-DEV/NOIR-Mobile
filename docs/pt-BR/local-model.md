@@ -14,6 +14,20 @@ Escolha entre Qwen3.5 (0.8B, 2B, 4B), Gemma 4 (E2B IT, E4B IT) e MiniCPM5 (1B, 2
 
 O contexto específico do modelo e a capacidade de geração dependem do GGUF e da memória disponível do dispositivo. Grandes tamanhos e modelos de contexto exigem mais RAM e podem ser lentos ou falhar em dispositivos restritos.
 
+## Aceleração por hardware { #hardware-acceleration }
+
+Os modelos GGUF locais são executados na CPU até você escolher outra opção. **Configurações → Aceleração por hardware** mostra quais outros processadores o NOIR pode usar no seu telefone:
+
+- **GPU**: OpenCL em telefones Snapdragon com Adreno 7xx ou 8xx, e Vulkan em qualquer telefone com Vulkan 1.2, como Pixel, Samsung ou MediaTek. Ambos são experimentais.
+- **NPU**: chips Snapdragon com Hexagon v73 ou mais recente. Experimental e presente apenas em compilações feitas com o Hexagon SDK da Qualcomm.
+- **Pixel TPU**: Usado automaticamente por modelos `.litertlm` criados para ele. Os demais usam a GPU ou a CPU.
+
+**Automático** faz um breve teste de velocidade nessa página. Usa a GPU ou a NPU somente se for pelo menos 20% mais rápida que a CPU e responder corretamente.
+
+Execute **Comparar velocidade** antes de escolher. A resposta do modelo também aparece: se não fizer sentido, fique na CPU. Uma GPU nem sempre é mais rápida. O primeiro início na GPU demora mais porque os programas dela são compilados. Arquivos `Q4_0` costumam funcionar melhor.
+
+Se um modelo não puder ser carregado, o NOIR usa a CPU. Se o driver derrubar o aplicativo, o NOIR volta para a CPU no próximo início. A GPU e a NPU sempre usam um cache KV F16. Entrada de imagem e embeddings continuam na CPU.
+
 ## Excluir { #delete }
 
 A exclusão de um modelo local importado remove o GGUF gerenciado e o arquivo de projeção associado da NOIR. Ele não exclui um arquivo de origem não relacionado fora do armazenamento gerenciado do NOIR.

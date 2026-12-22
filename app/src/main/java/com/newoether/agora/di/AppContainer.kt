@@ -14,6 +14,7 @@ import com.newoether.agora.data.repository.ConversationSettingsTransferCoordinat
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.data.repository.TaskRepository
 import com.newoether.agora.data.AutoBackupManager
+import com.newoether.agora.api.HardwareAcceleration
 import com.newoether.agora.api.LocalModelRuntime
 import com.newoether.agora.api.local.LocalProvider
 import com.newoether.agora.automation.AutomationScheduler
@@ -73,6 +74,7 @@ class AppContainer(
 
     init {
         LocalModelRuntime.initialize(application.applicationInfo.nativeLibraryDir)
+        HardwareAcceleration.initialize(application)
     }
 
     /** App-lifetime scope that backs the shared settings StateFlows.

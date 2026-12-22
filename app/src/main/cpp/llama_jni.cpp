@@ -62,6 +62,8 @@ Java_com_newoether_agora_api_LlamaEngine_nativeLoadModel(
 
     // Load model
     llama_model_params model_params = llama_model_default_params();
+    ggml_backend_dev_t cpu_only[] = { nullptr };
+    model_params.devices = cpu_only;
     handle->model = llama_model_load_from_file(path_str.c_str(), model_params);
 
     if (!handle->model) {

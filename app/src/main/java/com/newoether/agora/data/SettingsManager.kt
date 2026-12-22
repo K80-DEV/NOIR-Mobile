@@ -236,9 +236,7 @@ class SettingsManager(internal val context: Context) {
 
     val themeMode: Flow<String> = context.dataStore.data.map { it[THEME_MODE] ?: "FOLLOW_DEVICE" }
     val amoledEnabled: Flow<Boolean> = context.dataStore.data.map { it[AMOLED_ENABLED] ?: false }
-    val colorScheme: Flow<String> = context.dataStore.data.map {
-        it[COLOR_SCHEME] ?: DEFAULT_COLOR_SCHEME
-    }
+    val colorScheme: Flow<String> = context.dataStore.data.map(::colorSchemeName)
     val dynamicColor: Flow<Boolean> = context.dataStore.data.map {
         it[DYNAMIC_COLOR] ?: DEFAULT_DYNAMIC_COLOR
     }
