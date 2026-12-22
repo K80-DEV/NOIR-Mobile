@@ -1,13 +1,13 @@
 # Apariencia { #appearance }
 
-Abra **Ajustes → Apariencia** para configurar el tema, el movimiento, la presentación del chat y la fuente de Agora.
+Abra **Ajustes → Apariencia** para configurar el tema, el movimiento, la presentación del chat y la fuente de NOIR.
 
 ## Tema y color { #theme-color }
 
 - **Modo de tema** Sigue el dispositivo o fuerza el modo claro u oscuro.
 - **AMOLED** Utiliza un fondo blanco puro en temas claros y negro puro en temas oscuros. Las tarjetas y los cuadros de diálogo conservan sus capas de color, mientras que los blobs y los degradados de fondo decorativos están ocultos. Está desactivado de forma predeterminada, se aplica de inmediato y se incluye en las copias de seguridad de la configuración.
-- **Color dinámico** está disponible en Android 12 y posterior. Mientras está habilitado, Agora utiliza la paleta del sistema y desactiva los selectores de esquema de color y estilo de esquema manuales.
-- **Esquema de color** Selecciona una paleta de Agora y **Estilo del esquema** ajusta cómo se aplica esa paleta.
+- **Color dinámico** está disponible en Android 12 y posterior. Mientras está habilitado, NOIR utiliza la paleta del sistema y desactiva los selectores de esquema de color y estilo de esquema manuales.
+- **Esquema de color** Selecciona una paleta de NOIR y **Estilo del esquema** ajusta cómo se aplica esa paleta.
 
 ## Movimiento y Comentarios { #motion-feedback }
 
@@ -26,4 +26,4 @@ Abra **Ajustes → Apariencia** para configurar el tema, el movimiento, la prese
 
 ## Fuente { #font }
 
-Elija la fuente empaquetada de Agora, la fuente del sistema o una fuente personalizada. El selector de archivos personalizados aparece solo para **Personalizado**. Agora valida archivos de fuentes importados y rechaza un archivo no válido; Desactivar desde Custom elimina la copia importada administrada por Agora.
+Elija la fuente empaquetada de NOIR, la fuente del sistema o una fuente personalizada. El selector de archivos personalizados aparece solo para **Personalizado**. NOIR valida archivos de fuentes importados y rechaza un archivo no válido; Desactivar desde Custom elimina la copia importada administrada por NOIR.

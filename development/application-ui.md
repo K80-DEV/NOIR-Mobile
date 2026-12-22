@@ -37,7 +37,7 @@ Ordinary chat retains its existing draft/import/submission owners. Remote connec
 data and delivery never enter ordinary Room, Provider or generation lifecycle owners.
 Remote must not copy message bubbles, Markdown rendering, input drawing or scroll logic.
 
-Application UI motion consumes the shared Agora motion policy. Spatial press, size, and scale motion
+Application UI motion consumes the shared NOIR motion policy. Spatial press, size, and scale motion
 must snap to the stable resting presentation when Reduced Motion disables spatial transitions.
 Opacity-only transitions may remain only where their owning component contract allows them.
 
@@ -310,8 +310,8 @@ copy failure uses the existing localized attachment rejection presentation.
 
 ## 16. Drawer conversation-list loading and search progress
 
-Compose and WebUI show the Agora title and a trailing search icon while drawer search is collapsed.
-Explicit activation expands the existing capsule to the entire first row; the Agora title fades out
+Compose and WebUI show the NOIR title and a trailing search icon while drawer search is collapsed.
+Explicit activation expands the existing capsule to the entire first row; the NOIR title fades out
 over 180 ms and fades back on return. The search field is not a permanent second row. Its leading return button
 collapses it, clears the query and restores the ordinary conversation list. Back while search is
 expanded performs that same collapse first, including for an empty query; a subsequent Back uses
@@ -516,7 +516,7 @@ deleted, recreated, migrated, or overridden; builder priority remains the pre-An
 
 Automation Settings places Exact Execution, Wake Lock, and Battery Optimization together in one
 localized Background Execution category, in that order. Wake Lock is an app-owned, persisted,
-portable, default-off switch. When enabled, one Agora-owned partial lock spans only the actual shared
+portable, default-off switch. When enabled, one NOIR-owned partial lock spans only the actual shared
 Task or Loop execution boundary and is released on success, early return, failure, and cancellation.
 The copy states that WorkManager already keeps normal scheduled work awake and that the extra lock may
 increase battery use.
@@ -550,7 +550,7 @@ flag, or represented as retained UI state.
 
 The Tasks Once date picker uses Material3's modal `DatePickerDialog` at its stable 568 dp container
 height. Material3 remains the sole owner of `DatePickerState.displayMode`, selected-date state,
-calendar/input `AnimatedContent`, focus, keyboard interaction, and the mode-toggle transition. Agora
+calendar/input `AnimatedContent`, focus, keyboard interaction, and the mode-toggle transition. NOIR
 does not mirror the mode, delay or retry keyboard handoff, or animate the Dialog window's
 wrap-content height. Confirmation, cancellation, selectable-date validation, formatting, colors, and
 schedule persistence remain unchanged.
@@ -576,9 +576,9 @@ the outline, focus and error presentation. Digit filtering, defaults, minimum co
 Confirm disablement, the numeric keyboard, mode selection, extraction calculations and callbacks
 remain unchanged. This presentation rule does not change attachment-import ownership.
 
-Android's selected-text menu exposes the localized **Ask Agora** action through an exported
+Android's selected-text menu exposes the localized **Ask NOIR** action through an exported
 `ACTION_PROCESS_TEXT` entry accepting `text/plain`. The entry forwards the selected CharSequence
-as plain text to the existing Agora task. Cold launch and `onNewIntent` use the same pending-request
+as plain text to the existing NOIR task. Cold launch and `onNewIntent` use the same pending-request
 inbox; identical selections are separate actions, and saved-state restoration retains pending
 requests without replaying an already consumed launch. After the current conversation owner's
 draft is restored and switching has settled, the action appends the exact selected text to the
@@ -600,7 +600,7 @@ covering surface or nested preview, that surface keeps presentation and haptic e
 normal exit callback releases it; late exits cannot restore a dismissed surface or release a newer one.
 
 Every Composer attachment enters one durable, conversation-owned import lifecycle at selection
-time. The attachment tile appears immediately, Agora copies the source into app-private staging,
+time. The attachment tile appears immediately, NOIR copies the source into app-private staging,
 and all required image normalization, video frame extraction, PDF rendering, ordinary-file text
 reading, or Local Sandbox copying begins before Send. `PROCESSING`, `READY`, and `FAILED` are
 persisted with the draft for both ordinary conversations and the New Chat workspace. Navigating to
@@ -780,7 +780,7 @@ default uses the standard whole-row `SettingsItem` toggle with the localized Low
 
 The normal Chat top bar keeps its title capsule start-anchored after the trailing actions capsule has
 reserved its fixed width. New Chat shows only the menu button inside a `52 dp` circle, without an
-Agora wordmark. Entering New Chat shrinks the existing clip to that circle; leaving it expands the
+NOIR wordmark. Entering New Chat shrinks the existing clip to that circle; leaving it expands the
 same clip to the resolved conversation title. The leading button, ripple and glyph share the
 circle center. Inset the entire 44 dp button by 4 dp (40 dp in a 48 dp compact circle) and
 compensate in the gap before the title to preserve its origin. WebUI uses the same regular geometry.
@@ -863,7 +863,7 @@ execution was opened, together with its existing numeric scroll position. When T
 during return, that task-bound snapshot seeds the first frame and the LazyColumn starts at the retained
 position. Room remains authoritative and continues collecting in parallel. While the overlay enters,
 live results are buffered; after entry completes, the page presents the latest Room list. Existing
-stable execution conversation IDs and Compose structural equality perform reconciliation. Agora adds
+stable execution conversation IDs and Compose structural equality perform reconciliation. NOIR adds
 no manual list-diff engine, durable history cache, duplicate repository flow, page-wide composition
 retention, or cross-task/process snapshot restoration. Switching tasks, clearing the editor session,
 or process death discards the snapshot.
@@ -1202,7 +1202,7 @@ the app but disabled. Tonal surfaces use Compose's `surfaceColorAtElevation` mix
 which is a menu-only `52 dp` circle in New Chat, and a `98 dp` actions capsule with New Chat (`30 dp` icon) and More (`26 dp`).
 More opens an `AgoraDropdownMenu`-shaped menu (Search and System Prompt disabled, plus a web-only
 Sign Out). The drawer is `ChatDrawerContent`: `min(width, 360 dp)`, `1 dp` tonal, `24 dp` end
-corners, `16 x 20 dp` padding, the Agora title (`25/32` bold) and trailing expandable search
+corners, `16 x 20 dp` padding, the NOIR title (`25/32` bold) and trailing expandable search
 in the same first row as defined in section 16, the `42 dp` New Chat button and the list below. The
 search capsule uses the same `56 dp` height and full-row width. Browser conversation rows omit the indicator container
 and its 8px gap when no interaction, generation or unread is visible. A visible indicator keeps its 18px
@@ -1270,7 +1270,7 @@ Modal drawer focus and keyboard admission start at the same layout commit that m
 inert. Escape is available before the first animated frame; Tab stays in the drawer through exit.
 Focus returns only after the closed chat is no longer inert; a retained menu keeps keyboard priority.
 The composer host occupies at most `840 dp`; its `8 dp` side insets leave an `824 dp` card with
-`2 dp` tonal elevation, `8 dp` shadow and `28 dp` corners. It contains the Ask Agora field (input `16/23`, 6 lines), the `40 dp`
+`2 dp` tonal elevation, `8 dp` shadow and `28 dp` corners. It contains the Ask NOIR field (input `16/23`, 6 lines), the `40 dp`
 expand button, and the controls row with the `48 dp` control group (attachment, model selector,
 tools) and the `48 dp` send button. English and Chinese labels are the app's own strings. The
 sign-in page centers its card with flex and caps it at `400 px`: a grid's auto track sized to the
@@ -1859,7 +1859,7 @@ menu owns input above that exiting menu. The composer's bottom gradient therefor
 top-bar title or action capsules; the Compose top bar raises itself to `zIndex(1.5)` above the composer's
 `1` occlusion layer for the same reason.
 ## 38. Conversation Todo Capsule
-An opened Agora-owned conversation may have one database-backed Todo list shared across branches.
+An opened NOIR-owned conversation may have one database-backed Todo list shared across branches.
 Native and WebUI show its content-width, 48dp/px capsule in the shared horizontal tools row above
 Composer, after User Interaction and before Subagents, with 8dp/px gaps. Empty lists and New Chat
 show no capsule. The capsule displays a checklist icon, localized Todo title and completed/total

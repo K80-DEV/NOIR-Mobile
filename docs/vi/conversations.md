@@ -1,6 +1,6 @@
 # Cuộc trò chuyện { #conversations }
 
-Agora lưu trữ các cuộc trò chuyện dưới dạng cây thông điệp. Chỉnh sửa tin nhắn trước đó hoặc tạo lại câu trả lời sẽ tạo một nhánh khác mà không xóa nhánh khác.
+NOIR lưu trữ các cuộc trò chuyện dưới dạng cây thông điệp. Chỉnh sửa tin nhắn trước đó hoặc tạo lại câu trả lời sẽ tạo một nhánh khác mà không xóa nhánh khác.
 
 ## Tạo và điều hướng { #create-and-navigate }
 
@@ -26,11 +26,11 @@ Bạn có thể đính kèm hình ảnh, video, tệp PDF và tệp được h�
 
 ## Các cuộc gọi thoại { #voice-calls }
 
-Sử dụng nút gọi thoại để trò chuyện qua lại. Trong quá trình phiên âm, bạn có thể tiếp tục nói. Nếu sự công nhận vẫn đang chờ xử lý, Agora tham gia tiếp tục vào cùng một lượt. Khi trợ lý đang đọc to, Agora kiểm tra xem có gián đoạn trước khi gửi một lượt khác. Tai nghe có thể làm giảm tiếng vang của loa.
+Sử dụng nút gọi thoại để trò chuyện qua lại. Trong quá trình phiên âm, bạn có thể tiếp tục nói. Nếu sự công nhận vẫn đang chờ xử lý, NOIR tham gia tiếp tục vào cùng một lượt. Khi trợ lý đang đọc to, NOIR kiểm tra xem có gián đoạn trước khi gửi một lượt khác. Tai nghe có thể làm giảm tiếng vang của loa.
 
 ## Phiên làm việc từ xa { #remote }
 
-Kết nối với máy tính đang chạy [Filo](https://github.com/newo-ether/filo) Để mở phiên Codex hoặc Claude được hỗ trợ. **Trực tuyến** Cho thấy Agora có thể tiếp cận dịch vụ. Nếu một phiên chỉ cho phép truy cập lịch sử, bạn có thể đọc nó trong khi máy khách ban đầu vẫn giữ quyền kiểm soát.
+Kết nối với máy tính đang chạy [Filo](https://github.com/newo-ether/filo) Để mở phiên Codex hoặc Claude được hỗ trợ. **Trực tuyến** Cho thấy NOIR có thể tiếp cận dịch vụ. Nếu một phiên chỉ cho phép truy cập lịch sử, bạn có thể đọc nó trong khi máy khách ban đầu vẫn giữ quyền kiểm soát.
 
 - **Hỏi Người Dùng** Xuất hiện phía trên trường thông báo. Chọn một tùy chọn hoặc nhập một câu trả lời. **Gửi** Gửi câu trả lời và **Bỏ qua** Các câu hỏi chưa được trả lời. Nút đã chọn quay trong quá trình gửi. Một câu trả lời trong lịch sử là chỉ đọc.
 - **Việc cần làm** Hiển thị kế hoạch có cấu trúc của lượt hiện tại. **Mục tiêu** Hiển thị mục tiêu thread. Nhấn vào một trong hai viên nang để xem chi tiết. Chỉ nhìn thấy mục tiêu là bình thường khi đại lý không cung cấp kế hoạch. Một danh sách kiểm tra ở dạng văn bản thuần túy vẫn nằm trong cuộc trò chuyện.

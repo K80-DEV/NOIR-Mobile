@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: نسخ النص من الصور](transcription.md)
 - [:agora-add-photo-alternate: توليد الصور](image-generation.md)
 
-## توسيع إمكانات Agora { #extend-agora }
+## توسيع إمكانات NOIR { #extend-agora }
 
 - [:agora-build: استدعاء الأدوات](tools.md)
 - [:agora-mcp: خوادم MCP](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: المظهر](appearance.md)
 - [:agora-translate: اللغة](language.md)
 - [:agora-lan: وكيل الشبكة](proxy.md)
-- [:agora-info: حول Agora](about.md)
+- [:agora-info: حول NOIR](about.md)
 
 تبقى المحادثات العادية على جهازك. تتصل [الجلسات البعيدة](conversations.md#remote) بجهاز كمبيوتر يعمل عليه Filo.
 

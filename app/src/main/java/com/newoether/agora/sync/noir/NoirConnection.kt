@@ -1,0 +1,255 @@
+package com.newoether.agora.sync.noir
+
+import com.newoether.agora.util.DebugLog
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal class NoirAccount(val api: NoirSyncApi, val id: String, val username: String, val saved: Boolean)
+
+/** [finished] counts the automatic syncs, so that an open page knows when to show the result. */
+internal data class NoirAutoSyncStatus(val running: Boolean = false, val finished: Int = 0, val review: NoirReviewException? = null)
+
+internal enum class NoirAnswer { SENT, GONE, FAILED }
+
+/**
+ * The NOIR server this phone is signed in to. It lives as long as the process, so chats sync and
+ * command requests arrive wherever the user is in the app.
+ */
+internal class NoirConnection(
+    val sync: NoirSyncCoordinator,
+    private val store: NoirSessionStore,
+    private val localIds: suspend () -> List<String>,
+    scope: CoroutineScope,
+    foreground: StateFlow<Boolean>,
+    private val onAgentName: suspend (String) -> Unit = {},
+    private val syncEvery: Long = 120_000,
+    private val retryFirst: Long = 2_000,
+) {
+    private val _account = MutableStateFlow<NoirAccount?>(null)
+    val account: StateFlow<NoirAccount?> = _account.asStateFlow()
+
+    /** The session ended on the server, for example because the password changed. */
+    private val _expired = MutableStateFlow(false)
+    val expired: StateFlow<Boolean> = _expired.asStateFlow()
+
+    private val _approvals = MutableStateFlow<List<NoirApproval>>(emptyList())
+    val approvals: StateFlow<List<NoirApproval>> = _approvals.asStateFlow()
+
+    /** Requests that the user put aside with Later. They stay answerable on the sync page. */
+    private val _postponed = MutableStateFlow<Set<String>>(emptySet())
+    val postponed: StateFlow<Set<String>> = _postponed.asStateFlow()
+
+    /** False when this account may not decide about commands. */
+    private val _mayApprove = MutableStateFlow(true)
+    val mayApprove: StateFlow<Boolean> = _mayApprove.asStateFlow()
+
+    /** Whether commands run without a question. Null when the server does not offer the choice. */
+    private val _allowAll = MutableStateFlow<Boolean?>(null)
+    val allowAll: StateFlow<Boolean?> = _allowAll.asStateFlow()
+
+    private val _background = MutableStateFlow(store.backgroundApprovals)
+    val background: StateFlow<Boolean> = _background.asStateFlow()
+
+    private val _autoSync = MutableStateFlow(store.autoSync)
+    val autoSync: StateFlow<Boolean> = _autoSync.asStateFlow()
+
+    private val _autoStatus = MutableStateFlow(NoirAutoSyncStatus())
+    val autoStatus: StateFlow<NoirAutoSyncStatus> = _autoStatus.asStateFlow()
+
+    private val restored = CompletableDeferred<Unit>()
+    val lastServer: NoirServer? get() = store.lastServer
+
+    init {
+        scope.launch(Dispatchers.IO) {
+            try {
+                store.session?.let { saved ->
+                    val api = NoirSyncApi.connect(saved.server.address, saved.server.certificateBytes())
+                    api.sessionToken = saved.token
+                    _account.value = NoirAccount(api, saved.account, saved.server.username, saved = true)
+                }
+            } catch (failure: Exception) {
+                // For example the certificate ran out. The sign-in page then asks for a new one.
+                DebugLog.w(TAG, "The saved NOIR session could not be used", failure)
+            } finally {
+                restored.complete(Unit)
+            }
+        }
+        scope.launch {
+            combine(_account, foreground, _background, _mayApprove) { account, visible, background, may ->
+                account.takeIf { may && (visible || background) }
+            }.distinctUntilChanged().collectLatest { account ->
+                if (account == null) _approvals.value = emptyList() else watchApprovals(account)
+            }
+        }
+        scope.launch {
+            var opened = false
+            combine(_account, foreground, _autoSync) { account, visible, auto -> account.takeIf { auto } to visible }
+                .distinctUntilChanged().collectLatest { (account, visible) ->
+                    opened = opened || visible
+                    if (account != null && opened) syncAutomatically(account, visible)
+                }
+        }
+    }
+
+    suspend fun awaitRestored() = restored.await()
+
+    suspend fun signIn(address: String, certificate: ByteArray, username: String, password: String, stay: Boolean): NoirPage {
+        val api = withContext(Dispatchers.IO) { NoirSyncApi.connect(address, certificate) }
+        val page = api.signIn(username, password)
+        val saved = withContext(Dispatchers.IO) {
+            store.save(NoirSavedSession(NoirServer.of(api.address, certificate, username), page.account,
+                checkNotNull(api.sessionToken)), stay)
+        }
+        if (!saved) setBackground(false)
+        _expired.value = false
+        _mayApprove.value = true
+        _account.value = NoirAccount(api, page.account, username, saved)
+        noteAgent(page)
+        return page
+    }
+
+    /** Notifications use the name of the agent on the server unless the user chose another one. */
+    suspend fun noteAgent(page: NoirPage) {
+        page.agent?.takeIf { it.isNotBlank() }?.let { onAgentName(it) }
+    }
+
+    suspend fun setAllowAll(on: Boolean) {
+        val account = checkNotNull(_account.value)
+        account.api.allowAll(on)
+        _allowAll.value = on
+    }
+
+    suspend fun signOut() {
+        val account = _account.value ?: return
+        forget(account)
+        // The phone is signed out even if NOIR cannot be reached now.
+        account.api.signOut()
+    }
+
+    /** Handles a failure of any request of [account]. Returns true if the session had ended. */
+    fun checkSession(account: NoirAccount, failure: Exception): Boolean {
+        if ((failure as? NoirHttpException)?.status != HTTP_SIGNED_OUT) return false
+        if (forget(account)) _expired.value = true
+        return true
+    }
+
+    private fun forget(account: NoirAccount): Boolean {
+        if (!_account.compareAndSet(account, null)) return false
+        store.forgetSession()
+        _approvals.value = emptyList()
+        _postponed.value = emptySet()
+        _allowAll.value = null
+        _autoStatus.update { NoirAutoSyncStatus(finished = it.finished) }
+        return true
+    }
+
+    fun setBackground(on: Boolean) {
+        store.backgroundApprovals = on
+        _background.value = on
+    }
+
+    fun setAutoSync(on: Boolean) {
+        store.autoSync = on
+        _autoSync.value = on
+    }
+
+    fun postpone(id: String) = _postponed.update { it + id }
+
+    fun showPostponed() { _postponed.value = emptySet() }
+
+    /** Sends the decision about the command that the user saw. NOIR accepts one answer per request. */
+    suspend fun answer(id: String, approve: Boolean): NoirAnswer {
+        restored.await()
+        val account = _account.value ?: return NoirAnswer.FAILED
+        return try {
+            account.api.decide(id, approve)
+            _approvals.update { all -> all.filterNot { it.id == id } }
+            NoirAnswer.SENT
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            checkSession(account, failure)
+            if ((failure as? NoirHttpException)?.status == HTTP_GONE) {
+                _approvals.update { all -> all.filterNot { it.id == id } }
+                NoirAnswer.GONE
+            } else NoirAnswer.FAILED
+        }
+    }
+
+    private suspend fun watchApprovals(account: NoirAccount) {
+        var pause = retryFirst
+        // The first request returns at once, so that the page shows what applies to this account.
+        var wait = 0
+        while (true) {
+            val known = _approvals.value.map { it.id }
+            val started = System.nanoTime()
+            try {
+                val reply = account.api.approvals(known, wait)
+                val waiting = reply.approvals
+                _allowAll.value = reply.allowAll.takeIf { reply.canAllowAll }
+                _approvals.value = waiting
+                _postponed.update { postponed -> postponed.filterTo(mutableSetOf()) { id -> waiting.any { it.id == id } } }
+                pause = retryFirst
+                // A NOIR server without the wait answers at once. Do not ask it without a break.
+                if (wait > 0 && waiting.map { it.id }.toSet() == known.toSet() && System.nanoTime() - started < 1_000_000_000L) delay(5_000)
+                wait = WAIT_SECONDS
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (checkSession(account, failure)) return
+                if ((failure as? NoirHttpException)?.status == HTTP_FORBIDDEN) {
+                    _approvals.value = emptyList()
+                    _mayApprove.value = false
+                    return
+                }
+                delay(pause)
+                pause = (pause * 2).coerceAtMost(60_000)
+                val passed = ((System.nanoTime() - started) / 1_000_000_000L).toInt()
+                _approvals.update { all -> all.map { it.copy(left = it.left - passed) }.filter { it.left > 0 } }
+            }
+        }
+    }
+
+    /** Repeats while the app is visible. Leaving the app starts one last pass with the newest messages. */
+    private suspend fun syncAutomatically(account: NoirAccount, visible: Boolean) {
+        var withLibrary = visible
+        while (true) {
+            _autoStatus.update { it.copy(running = true) }
+            var review: NoirReviewException? = null
+            try {
+                sync.syncAll(account.api, account.id, localIds(), withLibrary)
+                withLibrary = false
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (checkSession(account, failure)) return
+                review = failure as? NoirReviewException
+                DebugLog.w(TAG, "Automatic NOIR sync did not finish", failure)
+            } finally {
+                _autoStatus.update { NoirAutoSyncStatus(false, it.finished + 1, review) }
+            }
+            if (!visible) return
+            delay(syncEvery)
+        }
+    }
+
+    private companion object {
+        const val TAG = "NoirConnection"
+        const val WAIT_SECONDS = 25
+        const val HTTP_SIGNED_OUT = 401
+        const val HTTP_FORBIDDEN = 403
+        const val HTTP_GONE = 409
+    }
+}

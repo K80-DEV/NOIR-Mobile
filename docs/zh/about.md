@@ -4,17 +4,19 @@
 
 ## 更新检查
 
-启用自动更新检查时，Agora 在应用启动时检查新版本，最多每天一次。检查只获取发布元数据；安装仍需用户明确操作，不同分发渠道的版本可能不同。
+NOIR 只在你手动检查或开启自动检查时查找更新。检查最多每天一次，获取 NOIR 所基于的原 Agora 项目的发布信息，不会安装任何内容。
 
 ## 反馈
 
-评分表单只会把你主动填写的评分、姓名、邮箱和评论发送到 `https://newoether.com/api/rating`。
+评分表单属于原 Agora 项目，只会把你填写的评分、姓名、邮箱和评论发送到 `https://newoether.com/api/rating`。
 
-发生意外崩溃后，Agora 会在本地保留一份待处理报告，并在下次启动时询问是否发送；没有明确操作就不会上传。报告包含堆栈、应用/Android 版本、设备厂商/型号、时间戳和有界诊断事件，不包含对话文本、凭据或设备标识符。
+崩溃后，NOIR 会在手机上保留一份报告，并在下次启动时询问。如果你同意，邮件应用会打开一封写给 `Kat@K80.DEV` 的草稿。在你发出邮件之前，任何内容都不会离开手机。邮件也会显示你的邮箱地址。报告包含堆栈、应用和 Android 版本、设备厂商和型号、时间以及有限的诊断标记，不包含对话文本或凭据。
 
 数据处理和网络去向详见[隐私与安全](privacy.md)。
 
 ## 许可证
+
+NOIR 是 Newo Ether 的 [Agora](https://github.com/newo-ether/Agora) 的修改版，不是 Agora 官方版本。与原项目一样，NOIR 采用 GNU General Public License v3.0：
 
 Agora v2.2.0 及后续版本采用 [GNU GPL v3.0](https://github.com/newo-ether/Agora/blob/master/LICENSE)。
 

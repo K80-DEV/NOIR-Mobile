@@ -1,8 +1,8 @@
 # Privacy Policy
 
-**Last updated: August 10, 2026**
+**Last updated: December 22, 2026**
 
-Agora is a BYOK Android client. It does not operate a relay for chat completions: model requests go from your device to the provider or endpoint you configure.
+NOIR is a BYOK Android client. It does not operate a relay for chat completions: model requests go from your device to the provider or endpoint you configure.
 
 ## Local data
 
@@ -17,15 +17,16 @@ Data leaves the device only through features you use:
 - messages and attachments go to the selected AI provider;
 - title, transcription, image-generation, and embedding requests go to their selected providers;
 - search queries go to the selected web-search service;
+- NOIR Sync exchanges chats, account data and command approvals with the NOIR server you sign in to;
 - MCP calls go to enabled MCP servers;
 - Conch and SSH operations go to configured remote devices;
 - Remote sends session requests, answers and selected uploads to the configured Filo computer. History and requested images travel back to the device;
 - OpenAI and ChatGPT Account receive the conversation ID as a prompt cache key. Custom OpenAI-compatible endpoints receive it when their cache switch is on;
-- release metadata can be checked when the app starts, at most once per day;
-- the optional rating form sends only the rating, name, email, and comment you explicitly submit to `https://newoether.com/api/rating`;
-- after a crash, one pending report is stored locally and the next launch asks whether to send it to `https://newoether.com/crash`. It contains the stack trace, app/Android version, device manufacturer/model, timestamp, and bounded diagnostic event tags, but no conversation text, credentials, or device identifiers.
+- release information of the original Agora project is checked only when you ask or turn on automatic checks, at most once per day;
+- the rating form belongs to the original Agora project; it sends only the rating, name, email and comment that you enter to `https://newoether.com/api/rating`;
+- after a crash, NOIR keeps one report on the phone and asks about it at the next start. If you agree, your email app opens with a draft addressed to `Kat@K80.DEV`. Nothing leaves the phone until you send that email, which also shows your email address. The report contains the stack trace, app and Android versions, device manufacturer and model, time and limited diagnostic tags. It contains no conversation text or credentials.
 
-Crash reports are never submitted automatically. Agora does not include a general analytics path. Third-party endpoints have their own privacy and retention policies.
+Crash reports are never submitted automatically. NOIR does not include a general analytics path. Third-party endpoints have their own privacy and retention policies.
 
 ## Backups and exports
 
@@ -33,7 +34,7 @@ A `.agora` export is a ZIP archive. If you explicitly include API keys or other 
 
 ## Transport and proxy
 
-The configured proxy applies to Agora's shared HTTP-client traffic, not direct SSH, local inference, or processes inside the Alpine sandbox. Conch application-layer encryption requires an API key; a blank-key endpoint uses plain JSON and relies on HTTPS for transport confidentiality.
+The configured proxy applies to NOIR's shared HTTP-client traffic, not direct SSH, local inference, or processes inside the Alpine sandbox. Conch application-layer encryption requires an API key; a blank-key endpoint uses plain JSON and relies on HTTPS for transport confidentiality.
 
 ## Permissions
 
@@ -44,4 +45,4 @@ The configured proxy applies to Agora's shared HTTP-client traffic, not direct S
 
 ## Children, changes, and contact
 
-Agora is not directed to children under 13. This policy may be updated with the repository/application. Questions can be opened at [github.com/newo-ether/Agora](https://github.com/newo-ether/Agora).
+NOIR is not directed to children under 13. This policy may be updated with the repository/application. Send questions about NOIR to Kat@K80.DEV. NOIR is based on [Agora](https://github.com/newo-ether/Agora), whose own policy does not apply here.

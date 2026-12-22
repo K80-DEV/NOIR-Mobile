@@ -6,7 +6,7 @@ Si el proveedor admite su propio servicio de búsqueda, también puede usarlo de
 
 ## Proveedores { #providers }
 
-Agora Apoya a Brave, Kagi, Serper, Tavily, Exa, SearXNG y DuckDuckGo. La mayoría requiere credenciales; SearXNG Requiere la URL de la instancia. DuckDuckGo y Exa funcionan sin una clave API. De forma predeterminada, Agora intenta extraer los resultados de DuckDuckGo. EXA ofrece un punto final MCP público que no requiere ninguna clave.
+NOIR Apoya a Brave, Kagi, Serper, Tavily, Exa, SearXNG y DuckDuckGo. La mayoría requiere credenciales; SearXNG Requiere la URL de la instancia. DuckDuckGo y Exa funcionan sin una clave API. De forma predeterminada, NOIR intenta extraer los resultados de DuckDuckGo. EXA ofrece un punto final MCP público que no requiere ninguna clave.
 
 La búsqueda web está habilitada de forma predeterminada. El recuento de resultados predeterminado es 5 y se puede configurar de 1 a 10.
 
@@ -21,6 +21,6 @@ Ambas rutas limitan los resultados al conteo configurado localmente.
 
 ## Flujo de datos { #data-flow }
 
-Las consultas se envían directamente al proveedor de búsqueda seleccionado. Los fragmentos y enlaces devueltos se pueden almacenar en la conversación como datos de la herramienta y enviarlos al modelo de chat durante el bucle de agente. Las políticas, las cuotas y la disponibilidad del proveedor son externas a Agora y pueden cambiar.
+Las consultas se envían directamente al proveedor de búsqueda seleccionado. Los fragmentos y enlaces devueltos se pueden almacenar en la conversación como datos de la herramienta y enviarlos al modelo de chat durante el bucle de agente. Las políticas, las cuotas y la disponibilidad del proveedor son externas a NOIR y pueden cambiar.
 
 Ver [Llamadas a herramientas](tools.md) y [Privacidad y seguridad](privacy.md).

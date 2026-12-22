@@ -1,6 +1,6 @@
 # Werkzeugaufrufe { #agentic-tools }
 
-Agora kann ein Modell über mehrere Generationsdurchgänge hinweg Tools aufrufen.
+NOIR kann ein Modell über mehrere Generationsdurchgänge hinweg Tools aufrufen.
 
 ## Verfügbare Funktionen { #available-capabilities }
 

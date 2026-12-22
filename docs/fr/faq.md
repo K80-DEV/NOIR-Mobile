@@ -1,8 +1,8 @@
 # Questions fréquentes { #frequently-asked-questions }
 
-## Les requêtes de discussion passent-elles par un serveur d’Agora ? { #does-agora-operate-a-chat-relay }
+## Les requêtes de discussion passent-elles par un serveur de NOIR ? { #does-agora-operate-a-chat-relay }
 
-Non. Les conversations sont stockées localement et les demandes de chat vont du périphérique au fournisseur ou au point de terminaison que vous configurez. Agora effectue d'autres requêtes réseau facultatives/directes, par exemple des vérifications de mise à jour, des évaluations soumises explicitement ou des rapports de plantage, une recherche sur le Web, un MCP, des intégrations, des services d'images et un shell distant. Voir [Confidentialité et sécurité](privacy.md).
+Non. Les conversations sont stockées localement et les demandes de chat vont du périphérique au fournisseur ou au point de terminaison que vous configurez. NOIR effectue d'autres requêtes réseau facultatives/directes, par exemple des vérifications de mise à jour, des évaluations soumises explicitement ou des rapports de plantage, une recherche sur le Web, un MCP, des intégrations, des services d'images et un shell distant. Voir [Confidentialité et sécurité](privacy.md).
 
 ## Où sont stockées les clés API ? { #where-are-api-keys-stored }
 

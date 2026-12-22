@@ -1,10 +1,10 @@
 # はじめに { #getting-started }
 
-Agora には Android 8.0 以降が必要です。セットアップ中にホスト プロバイダーまたはローカル モデルを選択します。
+NOIR には Android 8.0 以降が必要です。セットアップ中にホスト プロバイダーまたはローカル モデルを選択します。
 
 ## インストール { #install }
 
-F-Droid、Google Play、または GitHub のリリース ページから Agora をインストールします。利用できる機能は配布元によって異なります。F-Droid 版には Alpine サンドボックスが組み込まれています。
+F-Droid、Google Play、または GitHub のリリース ページから NOIR をインストールします。利用できる機能は配布元によって異なります。F-Droid 版には Alpine サンドボックスが組み込まれています。
 
 ## 初期設定 { #first-setup }
 

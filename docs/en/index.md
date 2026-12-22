@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: Image transcription](transcription.md)
 - [:agora-add-photo-alternate: Image generation](image-generation.md)
 
-## Extend Agora { #extend-agora }
+## Extend NOIR { #extend-agora }
 
 - [:agora-build: Agentic tools](tools.md)
 - [:agora-mcp: MCP servers](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: Appearance](appearance.md)
 - [:agora-translate: Language](language.md)
 - [:agora-lan: Network proxy](proxy.md)
-- [:agora-info: About Agora](about.md)
+- [:agora-info: About NOIR](about.md)
 
 Regular conversations stay on your device. [Remote sessions](conversations.md#remote) connect to a computer running Filo. Untranslated pages appear in English.
 

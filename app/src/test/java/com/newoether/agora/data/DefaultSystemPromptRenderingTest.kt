@@ -117,7 +117,7 @@ class DefaultSystemPromptRenderingTest {
             Json.decodeFromString<List<SystemPromptEntry>>(Json.encodeToString(listOf(custom))),
             Locale.ENGLISH,
         ).single()
-        assertEquals(custom, restored)
+        assertEquals(custom.withNoirNames().copy(builtInMigrationVersion = restored.builtInMigrationVersion), restored)
         val fakeValues = retired.associate { it.value to "must stay retired" }
         listOf(emptyMap(), fakeValues).forEach { values ->
             assertEquals("beforeafter", PredefinedVariables.compile(restored.systemItems, values))

@@ -2,7 +2,7 @@
 
 Abra **Ajustes → Idioma** para elegir el idioma de la interfaz de la aplicación.
 
-Agora admite el sistema predeterminado más:
+NOIR admite el sistema predeterminado más:
 
 - inglés
 - árabe

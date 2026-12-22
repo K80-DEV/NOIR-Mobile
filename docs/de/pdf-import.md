@@ -4,7 +4,7 @@ Fügen Sie Ihrer Nachricht eine PDF-Datei hinzu, um ausgewählte Seiten für ein
 
 ## Seitenauswahl { #page-selection }
 
-Agora wählt zunächst die ersten fünf Seiten aus. Es rendert das Dokument asynchron und ermöglicht die Auswahl von Seiten in der Datei. Es gibt keine feste 50-seitige Anwendungsgrenze. Große Dokumente oder viele ausgewählte Seiten können erheblichen Speicher und Zeit erfordern.
+NOIR wählt zunächst die ersten fünf Seiten aus. Es rendert das Dokument asynchron und ermöglicht die Auswahl von Seiten in der Datei. Es gibt keine feste 50-seitige Anwendungsgrenze. Große Dokumente oder viele ausgewählte Seiten können erheblichen Speicher und Zeit erfordern.
 
 ## Übersendung { #sending }
 

@@ -1,10 +1,10 @@
 # Local Models
 
-Agora can import GGUF language models for on-device llama.cpp inference.
+NOIR can import GGUF language models for on-device llama.cpp inference.
 
 ## Import
 
-Open **Settings → Providers → Local** and import a GGUF file. Agora copies the model into app-managed storage; an optional multimodal projection file can be associated when supported. Imported models are enabled automatically and can be selected from **Settings → Models** or the chat model picker.
+Open **Settings → Providers → Local** and import a GGUF file. NOIR copies the model into app-managed storage; an optional multimodal projection file can be associated when supported. Imported models are enabled automatically and can be selected from **Settings → Models** or the chat model picker.
 
 Choose **Recommended Models** in the local model editor or during setup. Tap the download icon to start. Tap the ring to pause, then resume with the play icon or remove the partial download with ×.
 
@@ -16,6 +16,6 @@ Model-specific context and generation capability depend on the GGUF and availabl
 
 ## Delete
 
-Deleting an imported local model removes Agora's managed GGUF and associated projection file. It does not delete an unrelated source file outside Agora's managed storage.
+Deleting an imported local model removes NOIR's managed GGUF and associated projection file. It does not delete an unrelated source file outside NOIR's managed storage.
 
 Review [Models](models.md), [Generation](generation.md), and [Privacy & Security](privacy.md). Local llama.cpp inference runs independently of the optional Linux sandbox.

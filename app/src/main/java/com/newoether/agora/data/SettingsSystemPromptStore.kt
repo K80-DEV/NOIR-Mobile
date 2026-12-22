@@ -69,6 +69,12 @@ internal class SettingsSystemPromptStore(
             val current = runCatching { read(prefs) }.getOrDefault(emptyList())
             val migrated = migrateSystemPromptsOnStartup(current, locale)
             if (migrated != current) prefs[SYSTEM_PROMPTS_JSON] = json.encodeToString(migrated)
+            if (prefs[NOIR_NAMES_APPLIED] != true) {
+                for (key in listOf(CONTEXT_COMPACT_PROMPT, TITLE_GENERATION_PROMPT, IMAGE_TRANSCRIPTION_PROMPT)) {
+                    prefs[key]?.let { prefs[key] = noirNames(it) }
+                }
+                prefs[NOIR_NAMES_APPLIED] = true
+            }
             if (looksLikeFreshInstall && migrated.isEmpty()) {
                 val default = DefaultSystemPrompt.create(locale)
                 prefs[SYSTEM_PROMPTS_JSON] = json.encodeToString(listOf(default))

@@ -1,6 +1,6 @@
 # Mémoire et cache { #memory-cache }
 
-Agora A deux sources de mémoire accessibles aux modèles :
+NOIR A deux sources de mémoire accessibles aux modèles :
 
 - **Mémoire active** : Informations compactes destinées à être disponibles dans les conversations.
 - **Mémoires enregistrées** : fichiers de mémoire persistants que les outils peuvent lire et mettre à jour.

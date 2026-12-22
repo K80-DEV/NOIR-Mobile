@@ -1,6 +1,6 @@
 # MCP { #model-context-protocol-mcp }
 
-Agora puede conectarse a servidores MCP remotos y exponer sus herramientas a modelos de chat compatibles.
+NOIR puede conectarse a servidores MCP remotos y exponer sus herramientas a modelos de chat compatibles.
 
 ## Agregar un servidor { #add-a-server }
 
@@ -18,13 +18,13 @@ Los valores de encabezado personalizados utilizan el mismo almacenamiento de con
 
 Un servidor habilitado se conecta en segundo plano. Su estado se muestra como **Inactivo**, **Conectando**, **Conectado** o **Error de conexión**. Utilice **Reconectar** del menú del servidor o del editor para volver a intentar el descubrimiento.
 
-Después de una conexión exitosa, Agora enumera las herramientas del servidor. Cada herramienta descubierta está habilitada de forma predeterminada; Abra el Editor del servidor para deshabilitar las herramientas individuales. Al desactivar el servidor, todas sus herramientas no están disponibles sin eliminar la configuración.
+Después de una conexión exitosa, NOIR enumera las herramientas del servidor. Cada herramienta descubierta está habilitada de forma predeterminada; Abra el Editor del servidor para deshabilitar las herramientas individuales. Al desactivar el servidor, todas sus herramientas no están disponibles sin eliminar la configuración.
 
 Los modelos reciben tres entradas fijas de MCP. `mcp_list_servers` Listas de servidores habilitados con ID estables, estado de conexión local y recuentos de herramientas disponibles, incluyendo servidores y servidores no disponibles sin herramientas. No se conecta ni se actualiza, y omite las URL de los puntos finales, los encabezados y los detalles de error. `mcp_search_tools` descubre las herramientas disponibles y devuelve sus esquemas de entrada completos; `mcp_call_tool` Invoca un `tool_id` descubierto exacto con un objeto `arguments`. El servidor valida los argumentos específicos de la herramienta.
 
 La búsqueda es global por defecto; La cotización primero es opcional. Búsqueda admite palabras clave, búsqueda de consultas en vacío, filtrado y paginación exactos `server_id`. Devuelven los ID de servidor desconocidos o deshabilitados `invalid_server`; Servidores habilitados que no están conectados actualmente devuelven `server_unavailable`. Un servidor conectado válido sin herramientas coincidentes devuelve una página vacía. Una búsqueda en el ámbito nunca vuelve a caer en silencio a la búsqueda global. Solo se pueden descubrir o llamar las herramientas conectadas y habilitadas.
 
-Las lecturas, búsquedas y llamadas de directorio utilizan la canalización de herramientas normal de Agora y sus resultados permanecen en el historial de conversaciones. Cambiar servidores o sus listas de herramientas no reescribe las tres definiciones de entrada o los resultados anteriores, preservando la elegibilidad de reutilización de caché de aviso. Agregar los cambios de entrada de la lista que prefijo una vez; Los aciertos reales aún dependen del proveedor, el modelo, el indicador del sistema, la ventana de contexto y la vida útil del caché.
+Las lecturas, búsquedas y llamadas de directorio utilizan la canalización de herramientas normal de NOIR y sus resultados permanecen en el historial de conversaciones. Cambiar servidores o sus listas de herramientas no reescribe las tres definiciones de entrada o los resultados anteriores, preservando la elegibilidad de reutilización de caché de aviso. Agregar los cambios de entrada de la lista que prefijo una vez; Los aciertos reales aún dependen del proveedor, el modelo, el indicador del sistema, la ventana de contexto y la vida útil del caché.
 
 ## Editar o eliminar un servidor { #edit-or-remove-a-server }
 

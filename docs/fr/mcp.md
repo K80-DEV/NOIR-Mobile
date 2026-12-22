@@ -1,6 +1,6 @@
 # MCP { #model-context-protocol-mcp }
 
-Agora peut se connecter à des serveurs MCP distants et exposer leurs outils aux modèles de chat pris en charge.
+NOIR peut se connecter à des serveurs MCP distants et exposer leurs outils aux modèles de chat pris en charge.
 
 ## Ajouter un serveur { #add-a-server }
 
@@ -18,13 +18,13 @@ Les valeurs d'en-tête personnalisées utilisent le même stockage de paramétra
 
 Un serveur activé se connecte en arrière-plan. Son statut est indiqué comme **Inactif**, **Connexion**, **Connecté** ou **Erreur de connexion**. Utilisez **Reconnecter** du menu du serveur ou de l'éditeur pour réessayer la découverte.
 
-Après une connexion réussie, Agora répertorie les outils du serveur. Chaque outil découvert est activé par défaut ; Ouvrez l'éditeur de serveurs pour désactiver les outils individuels. La désactivation du serveur rend tous ses outils indisponibles sans supprimer la configuration.
+Après une connexion réussie, NOIR répertorie les outils du serveur. Chaque outil découvert est activé par défaut ; Ouvrez l'éditeur de serveurs pour désactiver les outils individuels. La désactivation du serveur rend tous ses outils indisponibles sans supprimer la configuration.
 
 Les modèles reçoivent trois entrées MCP fixes. `mcp_list_servers` Répertorie les serveurs activés avec des ID stables, l'état de la connexion locale et le nombre d'outils disponibles, y compris les serveurs et les serveurs non disponibles sans outils. Il ne se connecte ni ne se rafraîchit, et omet les URL, les en-têtes et les détails des erreurs de point de terminaison. `mcp_search_tools` découvre les outils disponibles et renvoie leurs schémas d'entrée complets ; `mcp_call_tool` Invoque une découverte exacte `tool_id` avec un objet `arguments`. Le serveur valide les arguments spécifiques à l'outil.
 
 La recherche est globale par défaut ; La liste en premier est facultative. La recherche prend en charge les mots-clés, la navigation dans les requêtes vides, le filtrage exact `server_id` et la pagination. Les ID de serveur inconnus ou désactivés renvoient `invalid_server` ; Les serveurs activés qui ne sont pas actuellement connectés renvoient `server_unavailable`. Un serveur connecté valide sans outils correspondant renvoie une page vide. Une recherche étendue ne revient jamais en silence à la recherche globale. Seuls les outils connectés et activés peuvent être découverts ou appelés.
 
-Les lectures, les recherches et les appels d'annuaire utilisent le pipeline normal d'outils d'Agora et leurs résultats restent dans l'historique des conversations. La modification des serveurs ou de leurs listes d'outils ne réécrit pas les trois définitions d'entrée ou les résultats antérieurs, ce qui préserve l'éligibilité à la réutilisation du cache d'invite. L'ajout de l'entrée de liste modifie ce préfixe une fois ; Les résultats réels dépendent toujours du fournisseur, du modèle, de l'invite système, de la fenêtre de contexte et de la durée de vie du cache.
+Les lectures, les recherches et les appels d'annuaire utilisent le pipeline normal d'outils de NOIR et leurs résultats restent dans l'historique des conversations. La modification des serveurs ou de leurs listes d'outils ne réécrit pas les trois définitions d'entrée ou les résultats antérieurs, ce qui préserve l'éligibilité à la réutilisation du cache d'invite. L'ajout de l'entrée de liste modifie ce préfixe une fois ; Les résultats réels dépendent toujours du fournisseur, du modèle, de l'invite système, de la fenêtre de contexte et de la durée de vie du cache.
 
 ## Modifier ou supprimer un serveur { #edit-or-remove-a-server }
 

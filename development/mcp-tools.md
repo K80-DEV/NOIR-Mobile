@@ -12,7 +12,7 @@ is false, `McpToolProvider` advertises no tool definitions, rejects execution, a
 maintains no active server connections. When `mcpToolsEnabled` is true, all three definitions are
 fixed even when the MCP catalog is empty, connecting, disconnected or in error. Existing Compact and
 Local low-context tool disablement still applies. Schemas are fixed. The `mcp_search_tools`
-description tells the model that MCP servers extend Agora and must be searched before it says a
+description tells the model that MCP servers extend NOIR and must be searched before it says a
 capability is unavailable.
 
 Prefix rule (shared with Subagent model IDs and Shell device names): the request prefix may carry
@@ -82,7 +82,7 @@ Ordinary context rollout and Compact keep their existing ownership.
 `mcp_call_tool` requires only an exact registry `tool_id` and a JSON-object `arguments` payload.
 Reject unknown outer fields, malformed roots, missing/wrong types and double-encoded argument strings.
 The fixed schema uses `ToolParameters.schema` to preserve arbitrary nested object values. The selected
-MCP server continues validating its tool-specific JSON Schema; Agora does not implement a partial
+MCP server continues validating its tool-specific JSON Schema; NOIR does not implement a partial
 replacement validator. Never route caller-supplied URLs, credentials or remote names. Do not add a
 redundant server ID: the exact tool ID already selects its registered server.
 
@@ -98,7 +98,7 @@ Keep their stored names, arguments and results unchanged. No database migration 
 
 ## Network failures
 
-MCP connection establishment, initialization and catalog reads silently consume Agora's shared
+MCP connection establishment, initialization and catalog reads silently consume NOIR's shared
 three-retry budget with five-second spacing for transient transport/HTTP failures before reporting an error. Retry-After and
 cancellation follow the shared generation network policy. Authentication and permanent client
 errors never retry, including when reading their error body fails. JSON-RPC IDs correlate responses;

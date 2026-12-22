@@ -6,7 +6,7 @@ Unterstützt der Provider einen eigenen Suchdienst, können Sie ihn auch über d
 
 ## Anbieter { #providers }
 
-Agora Unterstützt Brave, Kagi, Serper, Tavily, Exa, SearXNG und DuckDuckGo. Die meisten erfordern Anmeldeinformationen; SearXNG erfordert die Instanz-URL. DuckDuckGo und EXA arbeiten ohne API-Schlüssel. Standardmäßig versucht Agora, Ergebnisse von DuckDuckGo zu extrahieren. EXA bietet einen öffentlichen MCP-Endpunkt, der keinen Schlüssel erfordert.
+NOIR Unterstützt Brave, Kagi, Serper, Tavily, Exa, SearXNG und DuckDuckGo. Die meisten erfordern Anmeldeinformationen; SearXNG erfordert die Instanz-URL. DuckDuckGo und EXA arbeiten ohne API-Schlüssel. Standardmäßig versucht NOIR, Ergebnisse von DuckDuckGo zu extrahieren. EXA bietet einen öffentlichen MCP-Endpunkt, der keinen Schlüssel erfordert.
 
 Die Websuche ist standardmäßig aktiviert. Die Standardergebnisanzahl ist 5 und kann von 1–10 eingestellt werden.
 
@@ -21,6 +21,6 @@ Beide Pfade begrenzen die Ergebnisse auf die konfigurierte Zählung lokal.
 
 ## Datenfluss { #data-flow }
 
-Abfragen werden direkt an den ausgewählten Suchanbieter gesendet. Zurückgegebene Snippets und Links können in der Konversation als Werkzeugdaten gespeichert und während der Agentic-Schleife an das Chat-Modell gesendet werden. Anbieterrichtlinien, Kontingente und Verfügbarkeit liegen außerhalb von Agora und können sich ändern.
+Abfragen werden direkt an den ausgewählten Suchanbieter gesendet. Zurückgegebene Snippets und Links können in der Konversation als Werkzeugdaten gespeichert und während der Agentic-Schleife an das Chat-Modell gesendet werden. Anbieterrichtlinien, Kontingente und Verfügbarkeit liegen außerhalb von NOIR und können sich ändern.
 
 Siehe [Werkzeugaufrufe](tools.md) und [Datenschutz und Sicherheit](privacy.md).

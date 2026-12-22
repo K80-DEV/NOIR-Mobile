@@ -1,13 +1,13 @@
 # Apparence { #appearance }
 
-Ouvrez **Paramètres → Apparence** pour configurer le thème, le mouvement, la présentation du chat et la police d'Agora.
+Ouvrez **Paramètres → Apparence** pour configurer le thème, le mouvement, la présentation du chat et la police de NOIR.
 
 ## Thème et couleur { #theme-color }
 
 - **Mode du thème** Suit l'appareil ou force le mode clair ou sombre.
 - **AMOLED** utilise un fond blanc pur dans des thèmes clairs et un noir pur dans des thèmes sombres. Les cartes et les boîtes de dialogue conservent leurs couches de couleurs, tandis que les blobs et les dégradés d'arrière-plan décoratifs sont cachés. Il est désactivé par défaut, s'applique immédiatement et est inclus dans les sauvegardes des paramètres.
-- **Couleur dynamique** est disponible sur Android 12 et plus récent. Tant qu'il est activé, Agora utilise la palette système et désactive les sélecteurs de couleurs et de styles manuels.
-- **Schéma de couleurs** Sélectionne une palette Agora et **Style du schéma** ajuste la manière dont cette palette est appliquée.
+- **Couleur dynamique** est disponible sur Android 12 et plus récent. Tant qu'il est activé, NOIR utilise la palette système et désactive les sélecteurs de couleurs et de styles manuels.
+- **Schéma de couleurs** Sélectionne une palette NOIR et **Style du schéma** ajuste la manière dont cette palette est appliquée.
 
 ## Mouvement et retour { #motion-feedback }
 
@@ -26,4 +26,4 @@ Ouvrez **Paramètres → Apparence** pour configurer le thème, le mouvement, la
 
 ## Police { #font }
 
-Choisissez la police groupée d'Agora, la police système ou une police personnalisée. Le sélecteur de fichiers personnalisé s'affiche uniquement pour **Personnalisé**. Agora valide les fichiers de polices importés et rejette un fichier non valide ; La commutation de la copie importée est supprimée de la copie importée gérée par Agora.
+Choisissez la police groupée de NOIR, la police système ou une police personnalisée. Le sélecteur de fichiers personnalisé s'affiche uniquement pour **Personnalisé**. NOIR valide les fichiers de polices importés et rejette un fichier non valide ; La commutation de la copie importée est supprimée de la copie importée gérée par NOIR.

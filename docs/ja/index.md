@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: 画像の文字起こし](transcription.md)
 - [:agora-add-photo-alternate: 画像生成](image-generation.md)
 
-## Agora の機能を拡張 { #extend-agora }
+## NOIR の機能を拡張 { #extend-agora }
 
 - [:agora-build: ツールの呼び出し](tools.md)
 - [:agora-mcp: MCP サーバー](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: 外観](appearance.md)
 - [:agora-translate: 言語](language.md)
 - [:agora-lan: ネットワークプロキシ](proxy.md)
-- [:agora-info: Agora について](about.md)
+- [:agora-info: NOIR について](about.md)
 
 通常の会話はこの端末に保存されます。[リモートセッション](conversations.md#remote)では、Filo を実行しているコンピューターに接続します。
 

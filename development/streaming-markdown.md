@@ -522,7 +522,7 @@ Regression coverage must decode real images and compare the entire message and
 both image rectangles before, between and after asynchronous loads at phone density
 and narrow large-font width; failed placeholders alone do not qualify this behavior.
 
-Agora-owned answers may reference device images as `shell://<server>/<absolute path>`
+NOIR-owned answers may reference device images as `shell://<server>/<absolute path>`
 (owner request 2026-10-29). Server and path are percent-decoded as UTF-8; a path
 starting with a drive (`F:/…`) stays a Windows path, anything else is rooted at `/`.
 `Local Sandbox` reads the host file through the sandbox path resolver and its mount
@@ -572,7 +572,7 @@ without this answer gallery (detail sheets, Remote) keep their previous viewer. 
 player offers a full-screen toggle in its control bar: it requests sensor landscape and hides the
 system bars, and leaving full screen or closing the player restores both.
 
-Markdown links are tappable in Agora-owned messages. `http://`, `https://` and `mailto:` leave
+Markdown links are tappable in NOIR-owned messages. `http://`, `https://` and `mailto:` leave
 through the platform handler. `/home/agora/…` and `shell://Local Sandbox/home/agora/…` resolve under
 the sandbox home; `/mnt/shared/…`, `/storage/emulated/0/…` and `/storage/self/primary/…` resolve to
 shared storage in the F-Droid build only while access is granted. F-Droid explains a missing

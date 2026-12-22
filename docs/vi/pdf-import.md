@@ -4,7 +4,7 @@
 
 ## Lựa chọn trang { #page-selection }
 
-Agora ban đầu chọn năm trang đầu tiên. Nó hiển thị tài liệu không đồng bộ và cho phép bạn chọn bất kỳ trang nào trong tệp; Không có giới hạn ứng dụng cố định 50 trang. Tài liệu lớn hoặc nhiều trang được chọn có thể yêu cầu bộ nhớ và thời gian đáng kể.
+NOIR ban đầu chọn năm trang đầu tiên. Nó hiển thị tài liệu không đồng bộ và cho phép bạn chọn bất kỳ trang nào trong tệp; Không có giới hạn ứng dụng cố định 50 trang. Tài liệu lớn hoặc nhiều trang được chọn có thể yêu cầu bộ nhớ và thời gian đáng kể.
 
 ## Gửi { #sending }
 

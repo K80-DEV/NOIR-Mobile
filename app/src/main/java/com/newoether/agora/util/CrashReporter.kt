@@ -1,6 +1,8 @@
 package com.newoether.agora.util
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
@@ -13,16 +15,15 @@ import java.util.concurrent.ConcurrentLinkedDeque
  *
  * On an uncaught exception we persist a single pending report to disk and then let the
  * platform's default handler terminate the process normally. On the next launch the UI
- * detects the pending report and offers the user a one-tap, opt-in submission to
- * [ENDPOINT]; nothing is ever sent without that explicit action.
+ * detects the pending report and offers to open it as an email draft to [ADDRESS]. The user
+ * sends that email, or does not; the app itself never sends a report.
  *
  * The report carries only a stack trace plus coarse, non-identifying environment data
  * (package name, app version, Android API level, device model) — no user content, no device IDs.
  */
 object CrashReporter {
 
-    /** Cloudflare-fronted public endpoint. The origin server address is never referenced here. */
-    private const val ENDPOINT = "https://newoether.com/crash"
+    const val ADDRESS = "Kat@K80.DEV"
     private const val DIR = "crash"
     private const val FILE = "pending.json"
     private const val MAX_TRACE_CHARS = 60_000
@@ -82,17 +83,13 @@ object CrashReporter {
     }
 
     /**
-     * POSTs the given report JSON and returns acceptance plus optional response content.
-     * Must be called off the main thread (it performs blocking network I/O).
+     * An email draft with the report that the dialog showed. Only email apps offer to open it.
      */
-    fun submit(reportJson: String, packageName: String): SubmissionResponse {
-        val payload = runCatching {
-            submissionPayload(reportJson, packageName)
-        }.getOrElse { return SubmissionResponse(false) }
-        return submitFeedback(ENDPOINT, payload)
-    }
+    fun email(payload: String): Intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$ADDRESS"))
+        .putExtra(Intent.EXTRA_SUBJECT, "NOIR crash report")
+        .putExtra(Intent.EXTRA_TEXT, payload)
 
-    // The expandable preview, Copy and the POST body all use the same field projection.
+    // The expandable preview, Copy and the email all use the same field projection.
     internal fun submissionPayload(reportJson: String, packageName: String): String =
         publicReport(reportJson, packageName).apply { remove("traceFormat") }.toString(2)
 

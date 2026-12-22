@@ -10,7 +10,7 @@ Ouvrez **Paramètres → Génération** pour configurer les paramètres de deman
 - Les jetons de sortie maximums limitent la réponse générée.
 - Pénalités de fréquence et de présence décourager la répétition lorsqu'elle est prise en charge.
 
-Agora Envoie uniquement les paramètres pris en charge par le protocole de fournisseur sélectionné.
+NOIR Envoie uniquement les paramètres pris en charge par le protocole de fournisseur sélectionné.
 
 ## Raisonnement { #thinking }
 
@@ -22,7 +22,7 @@ Pour les points de terminaison compatibles, le niveau de service peut être **D�
 
 ## Qualité d'image { #image-quality }
 
-La qualité des images s'applique aux nouvelles images Agora Prépare la saisie du modèle, y compris les pièces jointes, les images d'outils, les images générées, les captures d'écran du téléphone, les pages PDF et les images vidéo. Choisissez Light (1024 px / JPEG 75), équilibré (2048 px / JPEG 80, par défaut), élevé (4096 px / JPEG 95) ou personnalisé. Custom prend en charge un bord le plus long de 128 à 8192 px et la qualité JPEG de 1 à 100. Paramètres Enregistrer immédiatement ; Les valeurs personnalisées restent disponibles lors de la commutation de préréglages. Les images avec transparence utilisent png. Les images raster existantes ne sont jamais agrandies.
+La qualité des images s'applique aux nouvelles images NOIR Prépare la saisie du modèle, y compris les pièces jointes, les images d'outils, les images générées, les captures d'écran du téléphone, les pages PDF et les images vidéo. Choisissez Light (1024 px / JPEG 75), équilibré (2048 px / JPEG 80, par défaut), élevé (4096 px / JPEG 95) ou personnalisé. Custom prend en charge un bord le plus long de 128 à 8192 px et la qualité JPEG de 1 à 100. Paramètres Enregistrer immédiatement ; Les valeurs personnalisées restent disponibles lors de la commutation de préréglages. Les images avec transparence utilisent png. Les images raster existantes ne sont jamais agrandies.
 
 L'évolution de la qualité affecte le traitement ultérieur. Les pièces jointes terminées, l'historique et les demandes en file d'attente ou à nouveau conservent leurs octets d'image existants. Les lots PDF et vidéo conservent la qualité sélectionnée au début du traitement. Les images de session à distance conservent leurs octets d'origine reçus.
 

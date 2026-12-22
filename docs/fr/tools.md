@@ -1,6 +1,6 @@
 # Appels d’outils { #agentic-tools }
 
-Agora peut laisser un modèle d'appels à travers plusieurs générations.
+NOIR peut laisser un modèle d'appels à travers plusieurs générations.
 
 ## Capacités disponibles { #available-capabilities }
 

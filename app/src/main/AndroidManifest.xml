@@ -162,6 +162,16 @@
                 android:value="Local web server that lets the user control this app from their own browser on the same network" />
         </service>
 
+        <!-- Waits for command requests of the user's NOIR server; runs until the user turns it off. -->
+        <service
+            android:name=".sync.noir.NoirApprovalService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Connection to the user's own NOIR server that delivers command requests which expire within minutes" />
+        </service>
+
         <!-- WorkManager owns the foreground lifecycle for scheduled automation runs. -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
@@ -176,6 +186,11 @@
         <!-- Applies a shell-confirmation decision made on a notification; internal only. -->
         <receiver
             android:name=".service.ShellConfirmationReceiver"
+            android:exported="false" />
+
+        <!-- Answers a NOIR command request from its notification; internal only. -->
+        <receiver
+            android:name=".sync.noir.NoirApprovalReceiver"
             android:exported="false" />
 
         <!-- Applies an ask_user answer given on a notification; internal only. -->

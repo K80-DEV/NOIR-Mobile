@@ -25,7 +25,7 @@ Read limits apply before UTF-8 conversion, JSON parsing or decryption, including
 chunked bodies, decompression, error bodies and lines lacking a newline. Conch uses
 64 KiB for handshake/errors, 40 MiB for encrypted file/job responses and 10 MiB for
 a wire event line, matching its Go client. Limits are independent of Content-Length.
-The Conch-specific client retains Agora's proxy configuration and stream cancellation
+The Conch-specific client retains NOIR's proxy configuration and stream cancellation
 ownership; these rules must not change ordinary Provider transport behavior.
 
 Qualification requires isolated HTTP fixtures for tampering, replay, timeout, framing,
@@ -33,9 +33,9 @@ read bounds and legitimate key rotation. A source fix, a passed focused test and
 installed fleet update are distinct statuses. Do not declare the old mobile parser
 safe merely because a server can emit authenticated framing metadata.
 
-## Agora Conch retries
+## NOIR Conch retries
 
-Conch handshake GETs and read-only file/job requests silently use Agora's shared three-retry budget with five-second spacing.
+Conch handshake GETs and read-only file/job requests silently use NOIR's shared three-retry budget with five-second spacing.
 Read-only encrypted POST retries rebuild the complete envelope with fresh keys and nonce; never
 resend a previously accepted encrypted envelope. The safe list is file read/image/glob/grep,
 transfer capabilities/info/read/status, and job list/get. Mutating file/job requests and command stream opening retry only proven pre-connect
@@ -91,7 +91,7 @@ A verified encrypted envelope carries the method, path, query, content type and 
 body. Encrypted response frames carry HTTP status and ordered binary body chunks.
 The server's encryption key is memory-only and new for every gateway lifetime.
 
-Agora's default Filo client requires this channel. Read requests may cache a verified
+NOIR's default Filo client requires this channel. Read requests may cache a verified
 server key and recover once using a fresh handshake. Mutations always perform a fresh
 handshake and have no automatic retry. Upload chunks are bounded at 256 KiB, the
 channel request at 512 KiB, and decrypted response chunks at 16 KiB. Images and event

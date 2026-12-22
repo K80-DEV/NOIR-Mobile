@@ -1,20 +1,22 @@
-# Acerca de Agora { #about }
+# Acerca de NOIR { #about }
 
 Abra **Ajustes → Acerca de** para ver la versión instalada, la información de compilación, los enlaces del proyecto, las licencias, el estado de actualización y el formulario de comentarios opcional.
 
 ## Actualizaciones { #updates }
 
-Cuando se habilitan las comprobaciones de actualización automática, Agora busca una versión más reciente cuando se inicia la aplicación, no más de una vez al día. El cheque solo recupera metadatos de liberación; La instalación sigue siendo una acción de usuario explícita y la disponibilidad puede diferir entre las compilaciones F-Droid, Google Play y GitHub.
+NOIR solo busca actualizaciones cuando lo pides o si activas la comprobación automática. Consulta como máximo una vez al día los datos de versiones del proyecto Agora original, en el que se basa NOIR. No instala nada.
 
 ## Comentarios { #feedback }
 
-El formulario de calificación envía solo los campos que envía deliberadamente (calificación, nombre, correo electrónico y comentario) a `https://newoether.com/api/rating`.
+El formulario de valoración pertenece al proyecto Agora original. Solo envía la valoración, el nombre, el correo y el comentario que escribas a `https://newoether.com/api/rating`.
 
-Después de un accidente inesperado, Agora almacena un informe pendiente localmente y, en el próximo lanzamiento, le pregunta si desea enviarlo. No se carga nada sin esa acción explícita. El informe contiene las etiquetas de rastreo de pila, versión de aplicación/Android, fabricante/modelo de dispositivo, marca de tiempo y etiquetas de eventos de diagnóstico acotadas; No incluye texto de conversación, credenciales o identificadores de dispositivo.
+Tras un fallo, NOIR guarda un informe en el teléfono y te pregunta en el siguiente inicio. Si aceptas, tu app de correo abre un borrador dirigido a `Kat@K80.DEV`. Nada sale del teléfono hasta que envíes ese correo, que también muestra tu dirección. El informe contiene la traza de pila, las versiones de la app y de Android, el fabricante y modelo del dispositivo, la hora y etiquetas de diagnóstico limitadas. No contiene texto de conversaciones ni credenciales.
 
 Para el manejo de datos y los destinos de red, consulte [Privacidad y seguridad](privacy.md).
 
 ## Licencia { #license }
+
+NOIR es una versión modificada de [Agora](https://github.com/newo-ether/Agora), de Newo Ether, y no es una versión oficial de Agora. NOIR se publica bajo la GNU General Public License v3.0, igual que el original:
 
 Agora v2.2.0 y posteriores se lanzan bajo el [GNU General Public License v3.0](https://github.com/newo-ether/Agora/blob/master/LICENSE).
 

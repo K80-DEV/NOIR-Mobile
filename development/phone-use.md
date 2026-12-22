@@ -2,7 +2,7 @@
 
 Status: owner-approved design, 2026-10-25. Implementation branch `phone-use`.
 
-Phone Use lets an Agora conversation observe and operate the device UI through built-in tools.
+Phone Use lets a NOIR conversation observe and operate the device UI through built-in tools.
 It is a tool group, not a chat mode: no home-screen mode switch, no separate prompt, no separate
 generation pipeline. A conversation can use it when the group is enabled, ready, and the caller is
 admitted by section 5. Every other behavior (Run, Stop, queue, tool rounds, ask_user) stays on the
@@ -59,8 +59,8 @@ Required permissions:
 | Mode | Permissions |
 |---|---|
 | All | Display over other apps (`SYSTEM_ALERT_WINDOW`); modify system settings (`WRITE_SETTINGS`); notifications (Android 13+) for the control foreground notification |
-| Accessibility | Agora accessibility service enabled |
-| Shizuku | Shizuku installed, running, and permission granted to Agora |
+| Accessibility | NOIR accessibility service enabled |
+| Shizuku | Shizuku installed, running, and permission granted to NOIR |
 | Root | `su` grant confirmed by a probe command |
 
 Phone Use is `ready` only when every permission of the selected mode is granted. Tools are exposed
@@ -190,7 +190,7 @@ One process-wide lease owner. At most one active controller at any time.
 
 ## 4. Overlay
 
-While a lease is held, Agora shows a foreground service with a `Stop` notification action and two
+While a lease is held, NOIR shows a foreground service with a `Stop` notification action and two
 overlay windows (`TYPE_ACCESSIBILITY_OVERLAY` in Accessibility mode, `TYPE_APPLICATION_OVERLAY`
 otherwise):
 
@@ -211,7 +211,7 @@ and cannot override the platform's device-administration timeout cap or manual s
 `PhoneScreenTimeout` owns only this system-setting rollback transaction. Before writing, it saves
 and verifies an atomic device-local journal under `noBackupFilesDir`; it never enters portable
 Settings or native archives. The original value is not recaptured on same-epoch renewal. Release,
-failed claim and cancellation restore only while the current value equals Agora's written target.
+failed claim and cancellation restore only while the current value equals NOIR's written target.
 A different current value is treated as a later user/platform setting and preserved. Android has no
 compare-and-set operation or writer identity for this setting: a change to the identical target or a
 concurrent write inside the final read/write interval cannot be distinguished.
@@ -397,7 +397,7 @@ operation admission while capture is active. No blocked image is published. Redu
 this fade; disabled system animations snap.
 A question arriving during capture remains input-excluded until capture cleanup, then fades in.
 The border stays visible and tool descriptions tell the model a thin
-colored border is Agora's control indicator.
+colored border is NOIR's control indicator.
 
 ## 5. Caller admission
 
@@ -418,13 +418,13 @@ through the existing Settings store; Done only dismisses, without a separate Sav
 While installed applications load, one full-width Box centers the progress indicator horizontally
 with 24 dp vertical padding. The lazy list is composed only after loading completes.
 
-- Agora itself is exempt from app access control: it never appears in the app picker, cannot be
+- NOIR itself is exempt from app access control: it never appears in the app picker, cannot be
   listed, and is always allowed in every mode.
 - Allowlist always implicitly includes the launcher and SystemUI so navigation remains possible.
 - Foreground package is resolved before every action and before every capture: Accessibility from
   window state events and the active root; Shizuku/Root from `dumpsys activity`.
 - A disallowed foreground app: no screenshot or UI tree is returned (privacy check precedes
-  capture), the requested action is refused, and Agora performs `back`, re-checks, then `home` if
+  capture), the requested action is refused, and NOIR performs `back`, re-checks, then `home` if
   still disallowed. The result reports `app_blocked` with the package name.
 - `phone_app_launch` and `phone_app_list` honor the same rule.
 

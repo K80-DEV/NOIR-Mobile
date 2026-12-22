@@ -1,6 +1,6 @@
 # 도구 호출 { #agentic-tools }
 
-Agora는 여러 세대에 걸쳐 모델 호출 도구를 허용할 수 있습니다.
+NOIR는 여러 세대에 걸쳐 모델 호출 도구를 허용할 수 있습니다.
 
 ## 사용 가능한 기능 { #available-capabilities }
 

@@ -69,7 +69,7 @@ const val INTERRUPT_NOTICE_ID_PREFIX = "api_interrupt_notice_"
  * terminal rows ([INTERRUPT_NOTICE_ID_PREFIX]), placed immediately before the next USER turn, or
  * appended at the end when no USER turn follows. The notice id prefix keeps it out of the user
  * templates, so providers that merge consecutive user messages see the annotation as the prefix of
- * the next user turn, outside the `<agora_user_message>` wrapper.
+ * the next user turn, outside the `<noir_user_message>` wrapper.
  *
  * The selected persisted error detail is formatted through the same explicit presentation function
  * used by the gray error bar. A terminal row whose projection leaves no visible text is dropped:

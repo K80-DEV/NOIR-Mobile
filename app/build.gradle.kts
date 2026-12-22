@@ -163,6 +163,36 @@ tasks.register<Copy>("copyPlayBundle") {
     include("*.aab")
 }
 
+/** Puts the manual's pages into the app, so that help opens offline. */
+abstract class ManualAssetsTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val pages: ConfigurableFileCollection
+
+    @get:Internal
+    abstract val docs: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun run() {
+        val target = output.get().asFile
+        target.deleteRecursively()
+        val root = docs.get().asFile
+        pages.files.forEach { it.copyTo(target.resolve("manual/" + it.relativeTo(root).invariantSeparatorsPath)) }
+    }
+}
+
+val manualAssets = tasks.register<ManualAssetsTask>("manualAssets") {
+    docs.set(rootProject.layout.projectDirectory.dir("docs"))
+    pages.from(rootProject.fileTree("docs") { include("*/*.md") })
+}
+
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(manualAssets, ManualAssetsTask::output)
+}
+
 afterEvaluate {
     tasks.named("assemblePlayRelease") {
         finalizedBy("copyPlayApk")

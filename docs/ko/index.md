@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: 이미지 텍스트 추출](transcription.md)
 - [:agora-add-photo-alternate: 이미지 생성](image-generation.md)
 
-## Agora 기능 확장 { #extend-agora }
+## NOIR 기능 확장 { #extend-agora }
 
 - [:agora-build: 도구 호출](tools.md)
 - [:agora-mcp: MCP 서버](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: 모양](appearance.md)
 - [:agora-translate: 언어](language.md)
 - [:agora-lan: 네트워크 프록시](proxy.md)
-- [:agora-info: Agora 정보](about.md)
+- [:agora-info: NOIR 정보](about.md)
 
 일반 대화는 이 기기에 저장됩니다. [원격 세션](conversations.md#remote)은 Filo가 실행 중인 컴퓨터에 연결됩니다.
 

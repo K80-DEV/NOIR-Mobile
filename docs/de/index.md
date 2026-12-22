@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: Bildtranskription](transcription.md)
 - [:agora-add-photo-alternate: Bildgenerierung](image-generation.md)
 
-## Agora erweitern { #extend-agora }
+## NOIR erweitern { #extend-agora }
 
 - [:agora-build: Werkzeugaufrufe](tools.md)
 - [:agora-mcp: MCP-Server](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: Darstellung](appearance.md)
 - [:agora-translate: Sprache](language.md)
 - [:agora-lan: Netzwerkproxy](proxy.md)
-- [:agora-info: Über Agora](about.md)
+- [:agora-info: Über NOIR](about.md)
 
 Normale Unterhaltungen bleiben auf diesem Gerät. [Remotesitzungen](conversations.md#remote) stellen eine Verbindung zu einem Computer her, auf dem Filo läuft.
 

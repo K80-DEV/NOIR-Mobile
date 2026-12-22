@@ -4,7 +4,7 @@
 
 ## 內置服務商 { #built-in-providers }
 
-Agora 包含 OpenAI、Anthropic、Google Gemini、DeepSeek、DashScope/通義千問、OpenRouter、OpenCode Go、Groq、Ollama 和本機模型。服務商的模型目錄和端點行為可能獨立變化。
+NOIR 包含 OpenAI、Anthropic、Google Gemini、DeepSeek、DashScope/通義千問、OpenRouter、OpenCode Go、Groq、Ollama 和本機模型。服務商的模型目錄和端點行為可能獨立變化。
 
 對於遠端服務商，未儲存覆蓋值時，Base URL 輸入框會顯示目前生效的內置預設值。沒有內置端點的服務商可能只顯示占位提示；留空時會在存在預設值的情況下回到服務商預設位址。Base URL 編輯會在停止輸入 500 ms 後自動儲存，沒有單獨的儲存操作。
 
@@ -22,7 +22,7 @@ Agora 包含 OpenAI、Anthropic、Google Gemini、DeepSeek、DashScope/通義千
 
 OpenAI 和 ChatGPT Account 會在同一對話的普通輪次和工具調用中，將相同的對話 ID 作為 `prompt_cache_key` 傳送。自訂 OpenAI 相容端點可以在**高級 → 快取**中控制這個欄位。關閉時省略該欄位，保留端點原有的系統訊息格式。
 
-對於 GPT-6.2 及更高版本，Agora 會把可重複使用的提示詞放在開頭的開發者訊息中。OpenAI 和開啟快取的自訂端點在兩種 API 下都使用這一布局。能重複使用多少輸入由伺服器端決定，更換模型、調整工具或修改開頭的指令都可能減少快取命中。參見 [OpenAI 提示詞快取說明](https://developers.openai.com/api/docs/guides/prompt-caching)。
+對於 GPT-6.2 及更高版本，NOIR 會把可重複使用的提示詞放在開頭的開發者訊息中。OpenAI 和開啟快取的自訂端點在兩種 API 下都使用這一布局。能重複使用多少輸入由伺服器端決定，更換模型、調整工具或修改開頭的指令都可能減少快取命中。參見 [OpenAI 提示詞快取說明](https://developers.openai.com/api/docs/guides/prompt-caching)。
 
 ## API Key { #openai-prompt-caching }
 
@@ -34,7 +34,7 @@ API Key 儲存在偏好設定而非 Room 對話資料庫中。`SecretCrypto` 通
 
 內置 Anthropic 服務商和使用 Anthropic 協定的自訂服務商，會在 API Key 下方顯示**高級**分組。**快取**預設開啟，開啟後可在**快取時長**中選擇 **5m** 或 **1h**，預設 **1h**。修改按服務商立即儲存。
 
-關閉快取會省略 Agora 請求中的頂層 `cache_control` 標記，並保留已選時長供再次開啟時使用。這不會關閉中轉服務自行新增的快取。可讓時長與中轉策略保持一致，或在中轉管理快取時關閉 Agora 的標記。自訂服務商切換到其他協定後會隱藏這些控件，但不會清除已儲存的值。
+關閉快取會省略 NOIR 請求中的頂層 `cache_control` 標記，並保留已選時長供再次開啟時使用。這不會關閉中轉服務自行新增的快取。可讓時長與中轉策略保持一致，或在中轉管理快取時關閉 NOIR 的標記。自訂服務商切換到其他協定後會隱藏這些控件，但不會清除已儲存的值。
 
 ## 本機模型 { #local-models }
 

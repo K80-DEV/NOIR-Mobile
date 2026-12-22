@@ -1,6 +1,6 @@
 # Automatisierung { #automation }
 
-Agora bietet gespeicherte **Aufgaben** und gesprächsbezogene **Schleife**. Öffnen Sie **Einstellungen → Automatisierung**, um den Modellzugriff und die Ausführung des Android-Hintergrunds zu steuern.
+NOIR bietet gespeicherte **Aufgaben** und gesprächsbezogene **Schleife**. Öffnen Sie **Einstellungen → Automatisierung**, um den Modellzugriff und die Ausführung des Android-Hintergrunds zu steuern.
 
 ## Aufgaben { #tasks }
 
@@ -21,11 +21,11 @@ Eine Schleife gehört zu einer Konversation und startet eine weitere Generation 
 
 ## Hintergrundausführung { #background-execution }
 
-Agora verwendet normalerweise batteriefreundliche ungenaue Alarme, sodass Android einen Lauf verzögern kann.
+NOIR verwendet normalerweise batteriefreundliche ungenaue Alarme, sodass Android einen Lauf verzögern kann.
 
-**Genaue Ausführung** Fordert genaue Alarme für Aufgaben und Schleifen an. Unter Android 12 und neuer wird das System **Alarme & Erinnerungen** geöffnet, wenn dies erforderlich ist. Wenn der Zugriff verweigert oder später widerrufen wird, schaltet Agora die exakte Ausführung aus und fällt auf eine ungenaue Planung zurück.
+**Genaue Ausführung** Fordert genaue Alarme für Aufgaben und Schleifen an. Unter Android 12 und neuer wird das System **Alarme & Erinnerungen** geöffnet, wenn dies erforderlich ist. Wenn der Zugriff verweigert oder später widerrufen wird, schaltet NOIR die exakte Ausführung aus und fällt auf eine ungenaue Planung zurück.
 
-**Akkuoptimierung** berichtet, ob Android derzeit Agora optimiert. Tippen Sie auf die Zeile, um die allgemeinen Einstellungen für die Batterieoptimierung von Android zu öffnen. Agora aktualisiert den Status, wenn die Seite geöffnet oder wieder aufgenommen wird. Es fordert nicht direkt eine Befreiung für sich.
+**Akkuoptimierung** berichtet, ob Android derzeit NOIR optimiert. Tippen Sie auf die Zeile, um die allgemeinen Einstellungen für die Batterieoptimierung von Android zu öffnen. NOIR aktualisiert den Status, wenn die Seite geöffnet oder wieder aufgenommen wird. Es fordert nicht direkt eine Befreiung für sich.
 
 Exakte Alarme und eine Batterieoptimierungsbefreiung können die Zuverlässigkeit des Hintergrunds verbessern, überschreiben jedoch nicht das Netzwerk, den Gerätehersteller oder andere Android-Hintergrundbeschränkungen.
 

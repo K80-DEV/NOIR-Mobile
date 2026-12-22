@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: Распознавание текста на изображениях](transcription.md)
 - [:agora-add-photo-alternate: Генерация изображений](image-generation.md)
 
-## Расширение возможностей Agora { #extend-agora }
+## Расширение возможностей NOIR { #extend-agora }
 
 - [:agora-build: Вызовы инструментов](tools.md)
 - [:agora-mcp: Серверы MCP](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: Оформление](appearance.md)
 - [:agora-translate: Язык](language.md)
 - [:agora-lan: Сетевой прокси](proxy.md)
-- [:agora-info: Об Agora](about.md)
+- [:agora-info: Об NOIR](about.md)
 
 Обычные диалоги хранятся на вашем устройстве. [Удалённые сеансы](conversations.md#remote) подключаются к компьютеру, на котором запущен Filo.
 

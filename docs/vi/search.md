@@ -8,7 +8,7 @@ Mở **Cài đặt → Tìm kiếm cuộc trò chuyện** để định cấu h�
 
 ## Bộ nhớ đệm { #caching }
 
-**Tự động lưu bộ đệm các tin nhắn mới** được bật theo mặc định. Với mô hình nhúng hoạt động, Agora lập chỉ mục các thông báo có thể tìm kiếm mới được duy trì. Khi bạn chuyển đổi mô hình nhúng hoạt động, nó cũng sẽ lấp đầy các phần nhúng thông báo bị thiếu của mô hình đó trong khi bật bộ đệm tự động được bật.
+**Tự động lưu bộ đệm các tin nhắn mới** được bật theo mặc định. Với mô hình nhúng hoạt động, NOIR lập chỉ mục các thông báo có thể tìm kiếm mới được duy trì. Khi bạn chuyển đổi mô hình nhúng hoạt động, nó cũng sẽ lấp đầy các phần nhúng thông báo bị thiếu của mô hình đó trong khi bật bộ đệm tự động được bật.
 
 Khi bộ nhớ đệm tự động tắt, các tin nhắn mới vẫn chưa được lưu vào bộ nhớ đệm cho đến khi bạn bắt đầu lưu vào bộ nhớ đệm theo cách thủ công. **Hiển thị thông báo tin nhắn chưa lưu bộ đệm** chỉ hiển thị ở trạng thái này và kiểm soát các lời nhắc có thể cung cấp hành động **Lưu bộ đệm ngay**.
 

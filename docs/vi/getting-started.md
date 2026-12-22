@@ -1,10 +1,10 @@
 # Bắt đầu { #getting-started }
 
-Agora yêu cầu Android 8.0 trở lên. Chọn một nhà cung cấp được lưu trữ hoặc một mô hình cục bộ trong khi thiết lập.
+NOIR yêu cầu Android 8.0 trở lên. Chọn một nhà cung cấp được lưu trữ hoặc một mô hình cục bộ trong khi thiết lập.
 
 ## Cài đặt { #install }
 
-Cài đặt Agora từ F-Droid, Google Play hoặc trang phát hành trên GitHub. Các tính năng tùy thuộc vào bản phân phối. Phiên bản trên F-Droid tích hợp môi trường cách ly Alpine.
+Cài đặt NOIR từ F-Droid, Google Play hoặc trang phát hành trên GitHub. Các tính năng tùy thuộc vào bản phân phối. Phiên bản trên F-Droid tích hợp môi trường cách ly Alpine.
 
 ## Thiết lập ban đầu { #first-setup }
 

@@ -31,7 +31,7 @@ hide:
 - [:agora-image-search: Transcripción de imágenes](transcription.md)
 - [:agora-add-photo-alternate: Generación de imágenes](image-generation.md)
 
-## Ampliar Agora { #extend-agora }
+## Ampliar NOIR { #extend-agora }
 
 - [:agora-build: Llamadas a herramientas](tools.md)
 - [:agora-mcp: Servidores MCP](mcp.md)
@@ -56,7 +56,7 @@ hide:
 - [:agora-palette: Apariencia](appearance.md)
 - [:agora-translate: Idioma](language.md)
 - [:agora-lan: Proxy de red](proxy.md)
-- [:agora-info: Acerca de Agora](about.md)
+- [:agora-info: Acerca de NOIR](about.md)
 
 Las conversaciones normales se guardan en este dispositivo. Las [sesiones remotas](conversations.md#remote) se conectan a un equipo que ejecuta Filo.
 

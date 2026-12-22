@@ -1,12 +1,12 @@
 # Contexto { #context }
 
-La configuración de contexto controla cuánto historial de conversación está disponible para cada generación y qué hace Agora cuando ese historial se acerca al presupuesto de tokens configurado.
+La configuración de contexto controla cuánto historial de conversación está disponible para cada generación y qué hace NOIR cuando ese historial se acerca al presupuesto de tokens configurado.
 
 ## Ventana de contexto { #context-window }
 
 **Ventana de contexto predeterminada** es un presupuesto de token, no un recuento de mensajes. Los presets disponibles varían de **4K** a **1M** tokens; El valor predeterminado es **32K**.
 
-El presupuesto incluye la solicitud de proveedor-visible: instrucciones del sistema, definiciones de herramientas habilitadas, texto adjunto o transcripción de imágenes almacenadas y la rama de conversación seleccionada. Agora estima esos costos a nivel local, luego mantiene los mensajes completos más recientes que encajan. Una ronda de llamada a la herramienta completa nunca se divide.
+El presupuesto incluye la solicitud de proveedor-visible: instrucciones del sistema, definiciones de herramientas habilitadas, texto adjunto o transcripción de imágenes almacenadas y la rama de conversación seleccionada. NOIR estima esos costos a nivel local, luego mantiene los mensajes completos más recientes que encajan. Una ronda de llamada a la herramienta completa nunca se divide.
 
 El indicador de contexto en la barra inferior de chat muestra el uso estimado. La estimación puede diferir de la contabilidad final de tokens del proveedor porque los tokenizadores y el formato del lado del proveedor varían.
 

@@ -1,6 +1,6 @@
 # Proxy réseau { #network-proxy }
 
-Ouvrez **Paramètres → Proxy réseau** pour acheminer le trafic HTTP partagé d'Agora via un proxy configuré.
+Ouvrez **Paramètres → Proxy réseau** pour acheminer le trafic HTTP partagé de NOIR via un proxy configuré.
 
 ## Portée { #scope }
 
@@ -14,6 +14,6 @@ La destination peut encore voir des métadonnées du trafic et l'opérateur de p
 
 ## Authentification et contournement { #authentication-and-bypass }
 
-Configurez le type de proxy, l'hôte, le port, le nom d'utilisateur/mot de passe et les règles de contournement acceptés par l'interface utilisateur. Testez l'itinéraire avant de vous y fier. Un mot de passe proxy est inclus dans une exportation Agora uniquement si la catégorie Secrets/Api-Key est explicitement sélectionnée.
+Configurez le type de proxy, l'hôte, le port, le nom d'utilisateur/mot de passe et les règles de contournement acceptés par l'interface utilisateur. Testez l'itinéraire avant de vous y fier. Un mot de passe proxy est inclus dans une exportation NOIR uniquement si la catégorie Secrets/Api-Key est explicitement sélectionnée.
 
 Voir [Confidentialité et sécurité](privacy.md).

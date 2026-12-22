@@ -1,10 +1,10 @@
 # Modelos locais { #local-models }
 
-O Agora pode importar modelos de linguagem GGUF para inferências Llama.cpp no dispositivo.
+O NOIR pode importar modelos de linguagem GGUF para inferências Llama.cpp no dispositivo.
 
 ## Importar { #import }
 
-Abra **Configurações → Provedores → Local** e importe um arquivo GGUF. Agora copia o modelo para o armazenamento gerenciado por aplicativos; Um arquivo de projeção multimodal opcional pode ser associado quando suportado. Os modelos importados são ativados automaticamente e podem ser selecionados de **Configurações → Modelos** ou do seletor de modelos de bate-papo.
+Abra **Configurações → Provedores → Local** e importe um arquivo GGUF. NOIR copia o modelo para o armazenamento gerenciado por aplicativos; Um arquivo de projeção multimodal opcional pode ser associado quando suportado. Os modelos importados são ativados automaticamente e podem ser selecionados de **Configurações → Modelos** ou do seletor de modelos de bate-papo.
 
 Escolha **Modelos recomendados** no editor de modelo local ou durante a configuração. Toque no ícone de download para começar. Toque no anel para pausar, em seguida, retome com o ícone Reproduzir ou remova o download parcial com ×.
 
@@ -16,6 +16,6 @@ O contexto específico do modelo e a capacidade de geração dependem do GGUF e 
 
 ## Excluir { #delete }
 
-A exclusão de um modelo local importado remove o GGUF gerenciado e o arquivo de projeção associado da Agora. Ele não exclui um arquivo de origem não relacionado fora do armazenamento gerenciado do Agora.
+A exclusão de um modelo local importado remove o GGUF gerenciado e o arquivo de projeção associado da NOIR. Ele não exclui um arquivo de origem não relacionado fora do armazenamento gerenciado do NOIR.
 
 Revise [Modelos](models.md), [Parâmetros de geração](generation.md) e [Privacidade e segurança](privacy.md). Somente a versão F-Droid inclui a caixa de areia Alpine separada. Você não precisa dele para executar modelos com lhama.cpp.

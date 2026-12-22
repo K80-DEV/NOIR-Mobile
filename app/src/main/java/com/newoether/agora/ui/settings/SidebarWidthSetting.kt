@@ -36,7 +36,7 @@ import com.newoether.agora.ui.components.AgoraDropdownMenuItem
 internal fun SidebarWidthSettingsGroup(settings: SettingsRepository) {
     SettingsGroup(
         title = stringResource(R.string.appearance_interface),
-        items = listOf({ SidebarWidthSetting(settings) }),
+        items = listOf({ AgentNameSetting(settings.settingsManager) }, { SidebarWidthSetting(settings) }),
     )
 }
 

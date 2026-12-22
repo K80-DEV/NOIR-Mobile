@@ -20,6 +20,7 @@ import androidx.core.app.ServiceCompat
 import android.app.ActivityManager
 import com.newoether.agora.MainActivity
 import com.newoether.agora.R
+import com.newoether.agora.data.AgentName
 import com.newoether.agora.util.CrashReporter
 import com.newoether.agora.util.DebugLog
 
@@ -294,7 +295,9 @@ class AgoraForegroundService : Service() {
             }
             val notification = NotificationCompat.Builder(context, COMPLETION_CHANNEL_ID)
                 .setContentTitle(
-                    context.getString(if (isError) R.string.app_name else R.string.agora_responded)
+                    (AgentName.current ?: context.getString(R.string.app_name)).let {
+                        if (isError) it else context.getString(R.string.agora_responded, it)
+                    }
                 )
                 .setContentText(displayText)
                 .setSmallIcon(R.drawable.ic_notification)
@@ -462,7 +465,7 @@ class AgoraForegroundService : Service() {
 
     private fun buildGenerationNotification(text: String): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.app_name))
+            .setContentTitle(AgentName.current ?: getString(R.string.app_name))
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)

@@ -2,12 +2,12 @@
 
 Status: authoritative, 2026-08-14.
 
-This contract owns Agora's generic Web Search provider settings and execution, plus the boundary
+This contract owns NOIR's generic Web Search provider settings and execution, plus the boundary
 between that feature and provider-hosted native web search.
 
 ## 1. Terms and product boundary
 
-Agora has two distinct capabilities:
+NOIR has two distinct capabilities:
 
 - Generic Web Search is a tool executed by `WebSearchToolProvider` using the provider selected on
   the Web Search settings page.
@@ -124,7 +124,7 @@ No owner may infer the other capability from a matching company name or legacy s
 
 ## 6. Failure and security behavior
 
-- Generic search and web fetch use Agora's shared three-retry budget with five-second spacing silently for transient network
+- Generic search and web fetch use NOIR's shared three-retry budget with five-second spacing silently for transient network
   and HTTP failures, including body reads. Exhaustion follows their existing result/error path;
   retries add no UI wording. Authentication, permanent client errors and cancellation do not retry.
 - API-backed generic providers fail with provider-specific missing-credential errors.

@@ -1,6 +1,6 @@
 # 常見問題 { #frequently-asked-questions }
 
-## Agora 是否經過自有伺服器轉發聊天？ { #does-agora-operate-a-chat-relay }
+## NOIR 是否經過自有伺服器轉發聊天？ { #does-agora-operate-a-chat-relay }
 
 不會。對話儲存在本機，聊天請求由裝置直接發往你設定的服務商或端點。更新檢查、主動提交評分或當機報告、網頁搜尋、MCP、嵌入、圖片服務和遠端 Shell 等可選功能會存取各自的目標，詳見[隱私與安全](privacy.md)。
 

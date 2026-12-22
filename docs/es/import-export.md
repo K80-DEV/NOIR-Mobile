@@ -1,8 +1,8 @@
 # Importar y exportar { #import-export }
 
-Abra **Ajustes → Importar y exportar** para mover o hacer una copia de seguridad de Agora Data.
+Abra **Ajustes → Importar y exportar** para mover o hacer una copia de seguridad de NOIR Data.
 
-## Agora Archivos { #agora-archives }
+## NOIR Archivos { #agora-archives }
 
 Un archivo `.agora` es un archivo zip versionado (actualmente en formato versión 4). Dependiendo de las categorías seleccionadas, puede contener:
 
@@ -16,7 +16,7 @@ Un archivo `.agora` es un archivo zip versionado (actualmente en formato versió
 !!! warning "Proteger archivos que contienen secretos"
     Los secretos incluidos se almacenan sin cifrar dentro del archivo. Almacene y transfiera ese archivo con tanto cuidado como las credenciales originales.
 
-Antes de una importación nativa, Agora carga una vista previa y enumera las categorías presentes. Elija **Combinar**, **Reemplazar** o **Omitir** de forma independiente para conversaciones, memorias, avisos del sistema, configuración y claves de API. Una versión de archivo La aplicación instalada no admite un error y deshabilita la confirmación de importación.
+Antes de una importación nativa, NOIR carga una vista previa y enumera las categorías presentes. Elija **Combinar**, **Reemplazar** o **Omitir** de forma independiente para conversaciones, memorias, avisos del sistema, configuración y claves de API. Una versión de archivo La aplicación instalada no admite un error y deshabilita la confirmación de importación.
 
 Carga, importación y exportación de vista previa nativa Utilice diálogos de progreso circular no cancelables etiquetados **Cargando…**, **Importando…** y **Exportando…** respectivamente.
 
@@ -25,7 +25,7 @@ Carga, importación y exportación de vista previa nativa Utilice diálogos de p
 Los archivos zip de ChatGPT y Claude Export se pueden importar directamente. Vista previa de la exportación y elija qué conversaciones importar.
 
 - **Combinar** Conserva otras conversaciones existentes e importa las conversaciones seleccionadas.
-- **Reemplazar** Elimina todas las conversaciones existentes y solo conserva las conversaciones importadas seleccionadas. Agora muestra una segunda confirmación destructiva antes de que comience.
+- **Reemplazar** Elimina todas las conversaciones existentes y solo conserva las conversaciones importadas seleccionadas. NOIR muestra una segunda confirmación destructiva antes de que comience.
 
 Estas importaciones utilizan un cuadro de diálogo de progreso lineal basado en porcentajes no cancelable. Los registros adjuntos de Claude pueden contener metadatos sin los bytes de archivo adjuntos originales, dependiendo de la exportación de origen.
 

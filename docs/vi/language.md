@@ -2,7 +2,7 @@
 
 Mở **Cài đặt → Ngôn ngữ** để chọn ngôn ngữ giao diện ứng dụng.
 
-Agora hỗ trợ hệ thống mặc định cộng:
+NOIR hỗ trợ hệ thống mặc định cộng:
 
 - Tiếng Anh
 - Tiếng Ả Rập

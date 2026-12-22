@@ -1,6 +1,6 @@
 # Unterhaltungen { #conversations }
 
-Agora speichert Gespräche als Nachrichtenbäume. Das Bearbeiten einer früheren Nachricht oder das Neugenerieren einer Antwort erstellt einen anderen Zweig, ohne den anderen Zweig zu löschen.
+NOIR speichert Gespräche als Nachrichtenbäume. Das Bearbeiten einer früheren Nachricht oder das Neugenerieren einer Antwort erstellt einen anderen Zweig, ohne den anderen Zweig zu löschen.
 
 ## Erstellen und navigieren { #create-and-navigate }
 
@@ -26,11 +26,11 @@ Im Nachrichtenfeld können Sie unterstützte Bilder, Videos, PDFs und Dateien an
 
 ## Sprachanrufe { #voice-calls }
 
-Verwenden Sie die Taste „Sprachanruf“ für ein Hin- und Her-Gespräch. Während der Transkription können Sie weiter sprechen. Wenn die Anerkennung noch anhängig ist, schließt sich Agora der Fortsetzung in denselben Zug an. Wenn der Assistent vorliest, prüft Agora auf eine Unterbrechung, bevor er eine weitere Runde sendet. Kopfhörer können Lautsprecher-Echo reduzieren.
+Verwenden Sie die Taste „Sprachanruf“ für ein Hin- und Her-Gespräch. Während der Transkription können Sie weiter sprechen. Wenn die Anerkennung noch anhängig ist, schließt sich NOIR der Fortsetzung in denselben Zug an. Wenn der Assistent vorliest, prüft NOIR auf eine Unterbrechung, bevor er eine weitere Runde sendet. Kopfhörer können Lautsprecher-Echo reduzieren.
 
 ## Remotesitzungen { #remote }
 
-Stellen Sie eine Verbindung zu einem Computer her, auf dem [Filo](https://github.com/newo-ether/filo) ausgeführt wird, um eine unterstützte Codex- oder Claude-Sitzung zu öffnen. **Online** Zeigt an, dass Agora den Service erreichen kann. Wenn eine Sitzung nur den Zugriff auf den Verlauf zulässt, können Sie ihn lesen, während der ursprüngliche Client die Kontrolle behält.
+Stellen Sie eine Verbindung zu einem Computer her, auf dem [Filo](https://github.com/newo-ether/filo) ausgeführt wird, um eine unterstützte Codex- oder Claude-Sitzung zu öffnen. **Online** Zeigt an, dass NOIR den Service erreichen kann. Wenn eine Sitzung nur den Zugriff auf den Verlauf zulässt, können Sie ihn lesen, während der ursprüngliche Client die Kontrolle behält.
 
 - **Benutzer Fragen** Erscheint über dem Nachrichtenfeld. Wählen Sie eine Option oder geben Sie eine Antwort ein. **Senden** gibt die Antwort ein und **Überspringen** lässt die Fragen unbeantwortet. Die ausgewählte Schaltfläche dreht sich während der Einreichung. Eine Antwort im Verlauf ist schreibgeschützt.
 - **Aufgaben** Zeigt den strukturierten Plan der aktuellen Runde an. **Ziel** Zeigt das Thread-Objektiv an. Tippen Sie auf eine der Kapsel, um Details anzuzeigen. Das Ziel alleine zu sehen ist normal, wenn der Agent keinen Plan geliefert hat. Eine Checkliste im Klartext bleibt im Gespräch.

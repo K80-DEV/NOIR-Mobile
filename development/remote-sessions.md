@@ -5,7 +5,7 @@ plans and superseded decisions are retained in Git and the single active task lo
 
 ## Ownership and protocol
 
-Remote connects Agora to an independent Filo service. Installed sources are Codex Desktop,
+Remote connects NOIR to an independent Filo service. Installed sources are Codex Desktop,
 Codex CLI, Claude Code and Claude Desktop (Code surface). Filo discovers installed native
 clients under the selected Windows account and offers one checkbox per source. Selecting a
 source authorizes automatic installation and persistent official registration of its required
@@ -51,7 +51,7 @@ pending; mismatches fail and expose actual values. Named effort choices come fro
 request API, not a per-model support guarantee. Claude Desktop uses the same Code
 Mod implementation but still needs embedded-engine runtime qualification; CLI probes do not
 qualify Desktop. Codex CLI and Claude Code never expose remote creation; their source descriptors
-and scoped creation routes refuse it before native allocation. Agora also hides CLI New Chat
+and scoped creation routes refuse it before native allocation. NOIR also hides CLI New Chat
 against an older service that still advertises creation. Existing CLI conversations, including
 previously Filo-created work, retain their independently admitted controls.
 Claude Desktop Code uses existing Mod-registered conversations and does not support creation;
@@ -68,7 +68,7 @@ execution. Independent completion and writer release require actual qualificatio
 Remote transport, saved connections and transient presentation are independent of Room,
 LlmProvider, GenerationManager and ordinary conversation drafts. Codex is durable truth.
 Remote image loading preserves the received image bytes, encoding and dimensions. It does not
-invoke Agora's model-input image processor or apply Generation image-quality settings. Bounded
+invoke NOIR's model-input image processor or apply Generation image-quality settings. Bounded
 viewport decoding remains a display operation only. This owner clarification on 2026-10-27 is
 also scoped in [image-processing.md](image-processing.md).
 Only the selected session owns Remote history/subscription. Changing selection, connection,
@@ -145,7 +145,7 @@ claim; a content observation never manufactures exact native linkage.
 
 ## Devices and local persistence
 
-Root Back must leave Agora through Android's normal activity behavior, never reopen
+Root Back must leave NOIR through Android's normal activity behavior, never reopen
 a retained page. Task-history return is available only while that exact preview is
 the displayed destination; pending, failed, stale and returning previews cannot
 intercept Back on the ordinary/new-chat home. Remote Back still unwinds the selected
@@ -701,8 +701,8 @@ FAB. Unknown usage stays unavailable. Reading usage never consumes reset credits
 Inline image blocks reserve the complete square plus 8 dp above and below before
 decoding, and keep exactly that geometry after decode.
 
-Owner release gate: all requested Agora features and the complete regression must
-pass before any further Agora deployment. Partial feature builds are development
+Owner release gate: all requested NOIR features and the complete regression must
+pass before any further NOIR deployment. Partial feature builds are development
 checkpoints only. The Filo runtime assembly, actual encrypted upload/native-input
 round trip and owner-visible phone acceptance remain separate required evidence.
 

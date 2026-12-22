@@ -248,6 +248,8 @@ class SettingsSubagentPageTest {
         val settings = mockk<SettingsRepository>(relaxed = true)
         val viewModel = mockk<ChatViewModel>(relaxed = true)
         every { viewModel.settings } returns settings
+        every { settings.settingsManager } returns com.newoether.agora.data.SettingsManager(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext())
         every { settings.themeMode } returns MutableStateFlow("LIGHT")
         every { settings.amoledEnabled } returns MutableStateFlow(false)
         every { settings.colorScheme } returns MutableStateFlow("FOREST")

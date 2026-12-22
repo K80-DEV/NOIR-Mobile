@@ -8,7 +8,7 @@ Abra **Configurações → Pesquisa de conversas** para configurar a palavra-cha
 
 ## Cache { #caching }
 
-**Armazenar novas mensagens em cache automaticamente** é ativado por padrão. Com um modelo de incorporação ativo, o Agora indexa mensagens recém-persistidas. Quando você alterna o modelo de incorporação ativa, ele também preenche as incorporações de mensagens ausentes desse modelo enquanto o cache automático está ativado.
+**Armazenar novas mensagens em cache automaticamente** é ativado por padrão. Com um modelo de incorporação ativo, o NOIR indexa mensagens recém-persistidas. Quando você alterna o modelo de incorporação ativa, ele também preenche as incorporações de mensagens ausentes desse modelo enquanto o cache automático está ativado.
 
 Quando o cache automático está desativado, as novas mensagens permanecem sem armazenamento até que você comece a armazenar manualmente. **Mostrar notificação de mensagens não armazenadas em cache** é visível apenas neste estado e controla os lembretes que podem oferecer uma ação **Armazenar em cache agora**.
 

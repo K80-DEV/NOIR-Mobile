@@ -1,8 +1,8 @@
-# Agora Development Contracts
+# NOIR Development Contracts
 
 Status: authoritative mandatory development entry, 2026-08-13.
 
-Every Agora development task must read this document before planning or editing. It then must read
+Every NOIR development task must read this document before planning or editing. It then must read
 each module contract whose code, data, UI, persistence, automation, or behavior is in scope. These
 documents are executable product/architecture contracts, not optional background material.
 
@@ -24,7 +24,7 @@ override an explicit contract.
 
 ## 2. Mandatory core contracts
 
-These generation and Room invariants govern Agora-owned conversations. Externally owned
+These generation and Room invariants govern NOIR-owned conversations. Externally owned
 Remote sessions follow [remote-sessions.md](remote-sessions.md), as explicitly requested
 by the owner; they reuse the presentation while leaving execution and durable truth in Codex.
 
@@ -172,7 +172,7 @@ apply across those build boundaries.
 | MCP fixed list/search/call tools, catalog discovery, target permission and cache-stable projection | [mcp-tools.md](mcp-tools.md) |
 | Persistent Skill files, Skill catalog prompt projection, Skill tools/settings, or Skill archive transport | [skills.md](skills.md) |
 | Application-level onboarding motion, settings category copy, or other non-message global UI behavior | [application-ui.md](application-ui.md) |
-| All Agora model-input images, shared processing, preview/dispatch identity and dimension-based image token estimation | [image-processing.md](image-processing.md) |
+| All NOIR model-input images, shared processing, preview/dispatch identity and dimension-based image token estimation | [image-processing.md](image-processing.md) |
 | Native `.agora` archive categories, settings portability, import strategies, secrets, or backup compatibility | [import-export.md](import-export.md) |
 | Shared Settings page structure, interaction, copy, localization, or documentation entry points | [settings-ui-ux.md](settings-ui-ux.md) |
 | Phone Use device control tools, control lease, overlay, permissions and app access control | [phone-use.md](phone-use.md) |
@@ -187,12 +187,12 @@ preserve migration or audit evidence only and never override the module contract
 
 ## 8. Development completion gate
 
-The 2026-09-11 owner requirement prohibits TypeScript in Agora, Filo and Conch.
-Agora remains Kotlin; Filo moves fully to Go with no Node.js runtime dependency.
-The current delivery includes merging Remote into the original Agora branch after
+The 2026-09-11 owner requirement prohibits TypeScript in NOIR, Filo and Conch.
+NOIR remains Kotlin; Filo moves fully to Go with no Node.js runtime dependency.
+The current delivery includes merging Remote into the original NOIR branch after
 qualification, preserving its existing commits and unrelated uncommitted changes.
 
-The owner requires a sustainable Filo and Agora baseline (2026-09-10). Split maintained
+The owner requires a sustainable Filo and NOIR baseline (2026-09-10). Split maintained
 source, tests, resources and contracts by responsibility before files approach 999 lines;
 target 700–800 lines or less. Never compress statements or remove useful formatting to
 evade this limit. Preserve established behavior throughout structural cleanup. Baseline

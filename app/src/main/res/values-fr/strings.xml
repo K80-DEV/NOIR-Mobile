@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><resources>
     <string name="app_name">NOIR</string>
-    <string name="agora_responded">NOIR a répondu</string>
+    <string name="agora_responded">%1$s a répondu</string>
 
     <!-- General -->
     <string name="back">Retour</string>
@@ -336,8 +336,8 @@
     <string name="crash_message">Envoyer un rapport pour aider à corriger ce plantage ?</string>
     <string name="crash_submit">Envoyer le rapport</string>
     <string name="crash_dismiss">Ne pas envoyer</string>
-    <string name="crash_privacy_note">Avec votre accord, newoether.com recevra le journal du plantage, les événements horodatés, les versions de l’appli et d’Android et le modèle de l’appareil.</string>
-    <string name="crash_submitted">Rapport de plantage envoyé. Merci !</string>
+    <string name="crash_privacy_note">Votre appli de messagerie s’ouvrira avec le rapport adressé à %1$s. Il contient le journal du plantage, les événements horodatés, les versions de l’appli et d’Android et le modèle de l’appareil. Rien n’est envoyé avant que vous n’envoyiez l’e-mail, qui affiche votre adresse.</string>
+    <string name="crash_no_email">Aucune appli de messagerie trouvée. Le rapport a été copié, vous pouvez l’envoyer à %1$s.</string>
     <string name="conversation_fork">Créer une branche de la conversation ?</string>
     <string name="conversation_fork_menu">Créer une branche de la conversation</string>
     <string name="conversation_fork_failed">Impossible de créer une branche de la conversation : %1$s</string>
@@ -423,7 +423,8 @@
     <string name="thinking_segment_display_card">Carte</string>
     <string name="thinking_segment_display_bottom_sheet">Panneau inférieur</string>
     <string name="thinking_segments_title">Segments de réflexion</string>
-    <string name="context_usage_messages">~%1$s / %2$s jetons</string>
+    <string name="context_usage_messages">~%1$s / %2$s jetons</string>
+
     <string name="context_part_system">Invite système</string>
     <string name="context_part_tools">Outils</string>
     <string name="context_part_messages">Messages</string>

@@ -10,7 +10,7 @@ Abra **Ajustes → Generación** para configurar los parámetros de solicitud pr
 - Los tokens de salida máximos limitan la respuesta generada.
 - Las penas de frecuencia y presencia desalientan la repetición donde se admite.
 
-Agora Envía sólo parámetros admitidos por el protocolo de proveedor seleccionado.
+NOIR Envía sólo parámetros admitidos por el protocolo de proveedor seleccionado.
 
 ## Razonamiento { #thinking }
 
@@ -22,7 +22,7 @@ Para puntos finales compatibles, el nivel de servicio puede ser **Desactivado**,
 
 ## Calidad de imagen { #image-quality }
 
-La calidad de imagen se aplica a las nuevas imágenes que Agora prepara para la entrada del modelo, incluidos archivos adjuntos, imágenes de herramientas, imágenes generadas, capturas de pantalla del teléfono, páginas PDF y marcos de video. Elija Luz (1024 px / JPEG 75), equilibrado (2048 px / JPEG 80, predeterminado), alto (4096 px / JPEG 95) o personalizado. Custom admite un borde más largo de 128 a 8192 px y calidad JPEG de 1 a 100. Los ajustes se guardan de inmediato. Los valores personalizados se conservan al cambiar de perfil. Las imágenes con transparencia se guardan en PNG. Las imágenes ráster existentes nunca se amplían.
+La calidad de imagen se aplica a las nuevas imágenes que NOIR prepara para la entrada del modelo, incluidos archivos adjuntos, imágenes de herramientas, imágenes generadas, capturas de pantalla del teléfono, páginas PDF y marcos de video. Elija Luz (1024 px / JPEG 75), equilibrado (2048 px / JPEG 80, predeterminado), alto (4096 px / JPEG 95) o personalizado. Custom admite un borde más largo de 128 a 8192 px y calidad JPEG de 1 a 100. Los ajustes se guardan de inmediato. Los valores personalizados se conservan al cambiar de perfil. Las imágenes con transparencia se guardan en PNG. Las imágenes ráster existentes nunca se amplían.
 
 La calidad cambiante afecta el procesamiento posterior. Los archivos adjuntos, el historial y las solicitudes en cola o reintentadas mantienen sus bytes de imagen existentes. Los lotes de PDF y de video mantienen la calidad seleccionada cuando se inicia el procesamiento. Las imágenes de sesión remota conservan sus bytes recibidos originales.
 

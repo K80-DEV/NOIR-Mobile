@@ -22,7 +22,7 @@
 
 變數在每次 Provider 請求實際出站前解析，包括初始請求、工具續輪與傳輸重試。`{{active_memory}}` 和 `{{skill_catalog}}` 在一輪回復開始時讀取一次，該輪所有請求保持不變，以穩定提示快取。回復過程中的修改在下一輪進入提示詞；目前活躍記憶可透過 `active_memory_read` 讀取。編輯器預覽只使用示例值，不會凍結後續請求的變數值。
 
-普通生成的 system prompt 完全由所選結構化 System 範本定義。Agora 不會隱式追加記憶、技能、執行時中繼資料、工具指南或其他隱藏文字。預設範本以一個可編輯文字項開始，依次包含 Response、Tools、Memory、Skills、Past conversations、Web、Devices、Subagents and automation 和 Asking the user。這些段落不隨工具啟用情況裁剪；之後是記憶目錄和技能目錄，最後是活躍記憶。權限設定控制工具是否可用；刪除範本變數就會移除對應內容。
+普通生成的 system prompt 完全由所選結構化 System 範本定義。NOIR 不會隱式追加記憶、技能、執行時中繼資料、工具指南或其他隱藏文字。預設範本以一個可編輯文字項開始，依次包含 Response、Tools、Memory、Skills、Past conversations、Web、Devices、Subagents and automation 和 Asking the user。這些段落不隨工具啟用情況裁剪；之後是記憶目錄和技能目錄，最後是活躍記憶。權限設定控制工具是否可用；刪除範本變數就會移除對應內容。
 
 User 與 Assistant 範本只應用於普通對話訊息。工具訊息、上下文壓縮、標題生成和其他特殊生成路徑繼續使用各自的專用格式。編輯器只在點選儲存時寫入；離開有修改的編輯器會詢問是否丟棄草稿。
 

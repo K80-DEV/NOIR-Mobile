@@ -1,10 +1,10 @@
 # Primeiros passos { #getting-started }
 
-Agora requer Android 8.0 ou posterior. Escolha um provedor hospedado ou um modelo local durante a configuração.
+NOIR requer Android 8.0 ou posterior. Escolha um provedor hospedado ou um modelo local durante a configuração.
 
 ## Instalar { #install }
 
-Instale o Agora no F-Droid, no Google Play ou na página de lançamentos no GitHub. Os recursos variam conforme a distribuição. A versão do F-Droid inclui o ambiente isolado Alpine.
+Instale o NOIR no F-Droid, no Google Play ou na página de lançamentos no GitHub. Os recursos variam conforme a distribuição. A versão do F-Droid inclui o ambiente isolado Alpine.
 
 ## Configuração inicial { #first-setup }
 
