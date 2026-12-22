@@ -377,6 +377,7 @@ internal fun UserMessageBubble(
                                     } else imagePath,
                                     fileName = fileName,
                                     originalUri = metaItem?.originalUri,
+                                    mimeType = metaItem?.mimeType,
                                     textContent = metaItem?.textContent,
                                     unavailable = storedMediaUnavailable(
                                         imagePath, metaItem, message.imageArtifacts,

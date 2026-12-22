@@ -60,7 +60,7 @@ internal class NoirTransfer(context: Context, private val archive: NoirArchiveHi
         try {
             if (expected != null) {
                 // The phone usually has most of the chat already, so take those pieces from here.
-                archive.export(localId, remoteId, file, expected)
+                archive.export(localId, remoteId, file, expected, partial = true)
                 NoirPieces.forEach(file) { _, piece, bytes -> if (piece.hash in wanted) store(piece, bytes) }
             }
             val batch = mutableListOf<NoirPiece>()

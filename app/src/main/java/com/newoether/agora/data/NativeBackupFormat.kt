@@ -38,6 +38,8 @@ internal object NativeBackupFormat {
     const val IMAGE_MEDIA_PREFIX = "media/images/"
     const val VIDEO_MEDIA_PREFIX = "media/videos/"
     const val DRAFT_MEDIA_PREFIX = "media/drafts/"
+    /** Attached files that are not images or videos. NOIR uses the same folder. */
+    const val FILE_MEDIA_PREFIX = "media/files/"
 
     fun isSupported(version: Int): Boolean =
         version in MIN_SUPPORTED_VERSION..CURRENT_VERSION

@@ -518,7 +518,8 @@ class DataExporter(
                             ?.forEach { source ->
                                 copySource(source, NativeBackupFormat.VIDEO_MEDIA_PREFIX, null)
                             }
-
+                        NativeBackupMediaPolicy.fileSources(meta)
+                            .forEach { copySource(it, NativeBackupFormat.FILE_MEDIA_PREFIX, null) }
                         if (message.images.isNotEmpty()) {
                             val oldToNewImageIndex = mutableMapOf<Int, Int>()
                             archivedImagesByMessage[message.id] = message.images.mapIndexed { index, source ->

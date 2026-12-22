@@ -155,6 +155,7 @@ fun AttachmentThumbnailItem(
     imagePath: String,
     fileName: String?,
     originalUri: String? = null,
+    mimeType: String? = null,
     textContent: String? = null,
     unavailable: Boolean = false,
     pdfPages: List<String> = emptyList(),
@@ -229,10 +230,16 @@ fun AttachmentThumbnailItem(
             // The whole tile, name included, is the touch target, but the ripple stays on the
             // rounded icon so it never clips the file name.
             val interaction = remember { MutableInteractionSource() }
+            val notify = LocalSnackbarMessage.current
             val clickMod = if (canOpen) {
                 Modifier
                     .clickable(interactionSource = interaction, indication = null) {
                         scope.launch {
+                            if (textContent == null && originalUri != null && !isTextMimeType(mimeType)) {
+                                openAttachedFile(context, originalUri, fileName, mimeType)
+                                    ?.let { notify(context.getString(it)) }
+                                return@launch
+                            }
                             val content = textContent ?: originalUri?.let {
                                 readFileContent(
                                     context = context,
