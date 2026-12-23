@@ -415,13 +415,11 @@ interface ChatDao :
             "Imported Runs must be terminal"
         }
         val incomingRunIds = runs.mapTo(mutableSetOf()) { it.id }
-        require(messages.all { it.runId in incomingRunIds || getRun(it.runId) != null }) {
+        require(messages.mapTo(mutableSetOf()) { it.runId }.all { it in incomingRunIds || getRun(it) != null }) {
             "Every imported message must reference an imported or existing Run"
         }
-        for (run in runs) {
-            if (getRun(run.id) == null) insertRun(run)
-        }
-        messages.forEach { upsertMessage(it) }
+        insertMissingRuns(runs)
+        upsertMessages(messages)
     }
     @Transaction
     suspend fun replaceImportedConversationGraph(
@@ -461,8 +459,8 @@ interface ChatDao :
         }
         deleteAllConversations()
         conversations.forEach { upsertConversation(it) }
-        runs.forEach { insertRun(it) }
-        messages.forEach { upsertMessage(it) }
+        insertRuns(runs)
+        upsertMessages(messages)
     }
 
     /**

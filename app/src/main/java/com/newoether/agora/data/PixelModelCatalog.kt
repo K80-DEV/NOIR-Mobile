@@ -19,7 +19,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * The `.litertlm` models for one [use] that Google's LiteRT community currently offers on Hugging Face, for one Pixel chip.
+ * The `.litertlm` models for one [use] that Google's LiteRT community currently offers on Hugging Face, for one chip.
  *
  * Checksums always come from Hugging Face itself. A download mirror then cannot replace a file.
  */
@@ -38,7 +38,7 @@ internal class PixelModelCatalog(
 
     /** Throws [IOException] without a connection. [keep] holds models that must stay, such as unfinished downloads. */
     suspend fun refresh(keep: (RecommendedGguf) -> Boolean): List<RecommendedGguf> = coroutineScope {
-        val candidates = pickPixelFiles(JSON.decodeFromString(get(LIST)), pixelGeneration(chip), use)
+        val candidates = pickPixelFiles(JSON.decodeFromString(get(LIST)), pixelGeneration(chip), use, isPixelChip(chip))
         val slots = Semaphore(6)
         val found = candidates.map { candidate ->
             async {
@@ -138,13 +138,15 @@ private val NOT_FOR_PIXELS = Regex(
 )
 
 /**
- * One file per model: the one built for this TPU if there is one. Those come first, then the most downloaded.
+ * One file per model: the one built for this TPU or NPU if there is one. Those come first, then the most downloaded.
  * Last come files for other Pixels, for models that have none for this one.
  */
 internal fun pickPixelFiles(
     models: List<HubModel>,
     generation: String?,
     use: ModelUse = ModelUse.CHAT,
+    /** Whether to add the files for other Pixels. */
+    pixel: Boolean = true,
 ): List<RecommendedGguf> = models
     .filter { model ->
         model.id.startsWith("$OWNER/") && model.gated == JsonPrimitive(false) && model.isFor(use)
@@ -153,9 +155,9 @@ internal fun pickPixelFiles(
     .flatMap { model ->
         val files = model.siblings.map { it.name }.filter { it.isPixelTpuModelPath() && '/' !in it }
             .sortedWith(compareBy({ it.length }, { it }))
-        val own = generation?.let { chip -> files.find { Regex("[_-]$chip[_.]").containsMatchIn(it) } }
+        val own = generation?.let { chip -> files.find { Regex("[._-]$chip[._]", RegexOption.IGNORE_CASE).containsMatchIn(it) } }
         val fitting = own ?: files.find { !NOT_FOR_PIXELS.containsMatchIn(it) }
-        val other = if (own != null) null else files.mapNotNull { file ->
+        val other = if (own != null || !pixel) null else files.mapNotNull { file ->
             Regex("[_-](G\\d+)[_.]").find(file)?.let { it.groupValues[1] to file }
         }.minByOrNull { (made, _) -> generationDistance(made, generation) }
         val name = model.id.substringAfter('/')

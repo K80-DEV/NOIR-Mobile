@@ -85,7 +85,7 @@ internal class NoirArchiveHistory(
                 try {
                     NativeConversationGraphSource.open(archive, version, context.cacheDir).use { graph ->
                         val strategy = DataImporter.ImportStrategy.MERGE
-                        val headers = graph.open().use {
+                        val headers = graph.open(NativeConversationGraphSource.Part.HEADERS).use {
                             importer.readConversationGraphHeaders(it, strategy, media) { it }
                         }
                         val semantic = semanticModelSnapshot(

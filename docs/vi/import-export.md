@@ -20,6 +20,14 @@ Trước khi nhập gốc, NOIR tải bản xem trước và liệt kê các dan
 
 Tải, nhập và xuất bản xem trước gốc Sử dụng các hộp thoại tiến độ vòng tròn không thể hủy bỏ được gắn nhãn **Đang tải…**, **Đang nhập…** và **Đang xuất…** tương ứng.
 
+## Mô hình cục bộ { #local-models }
+
+Bản sao lưu có cài đặt cũng ghi nhớ các mô hình cục bộ: tên, cài đặt và mô hình đang dùng. Tệp mô hình không có trong đó vì chúng rất lớn.
+
+Khi nhập, NOIR tìm các mô hình đó trong danh sách của mình và hiển thị kèm kích thước. Tất cả đều được chọn. Hãy bỏ chọn mô hình bạn không muốn. Các mô hình được tải xuống trước, sau đó việc nhập tự tiếp tục. Nếu điện thoại mới có chip khác, NOIR chọn phiên bản mô hình phù hợp.
+
+Hãy giữ NOIR mở trong khi tải. **Tiếp tục không có mô hình** bỏ qua phần còn lại, và lỗi tải xuống không bao giờ ngăn việc nhập cuộc trò chuyện. Mô hình thêm từ tệp của bạn chỉ được liệt kê theo tên, vì vậy hãy tự thêm lại.
+
 ## ChatGPT và Claude nhập khẩu { #chatgpt-and-claude-imports }
 
 ChatGPT và Claude file zip xuất có thể được nhập trực tiếp. Xem trước khi xuất và chọn cuộc hội thoại để nhập.

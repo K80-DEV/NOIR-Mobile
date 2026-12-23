@@ -14,6 +14,8 @@
     <string name="gguf_pixel_offline">无法更新列表。重新打开即可重试。</string>
     <string name="gguf_pixel_other">为其他 Pixel 构建</string>
     <string name="gguf_pixel_other_desc">在你的 %s 上可能无法运行</string>
-    <string name="gguf_pixel_tool_desc">为你的芯片制作的文件在 TPU 上运行，其他文件在 CPU 上运行</string>
+    <string name="gguf_pixel_tool_desc">为你的芯片制作的文件在 %s 上运行，其他文件在 CPU 上运行</string>
+    <string name="gguf_phone">适用于您手机的模型</string>
+    <string name="gguf_phone_cpu">在 CPU 上运行</string>
     <string name="gguf_pixel_selected">已选择</string>
 </resources>

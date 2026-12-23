@@ -16,6 +16,8 @@ Al abrirla, NOIR también pide a Hugging Face la lista actual de modelos de chat
 
 **Creados para otros Pixel** muestra archivos para otro chip Tensor. Puede que no funcionen en el tuyo.
 
+En otros teléfonos, la misma lista se llama **Modelos para tu teléfono**. Los modelos marcados como **GPU / CPU** funcionan en cualquier teléfono de 64 bits. Si esta versión puede usar la NPU de tu teléfono, los archivos creados para tu chip aparecen primero.
+
 ## Configurar y usar { #configure-and-use }
 
 La capacidad de generación y contexto específico del modelo depende de la GGUF y la memoria del dispositivo disponible. Los grandes tamaños y modelos de contexto requieren más RAM y pueden ser lentos o fallar en dispositivos restringidos.
@@ -26,6 +28,7 @@ Los modelos GGUF locales se ejecutan en la CPU hasta que elijas otra cosa. **Aju
 
 - **GPU**: OpenCL en teléfonos Snapdragon con Adreno 7xx u 8xx, y Vulkan en cualquier teléfono con Vulkan 1.2, como los de Pixel, Samsung o MediaTek. Ambos son experimentales. En una GPU PowerVR (Pixel 10), Vulkan da respuestas incorrectas con archivos `Q2_K` a `Q6_K`, así que NOIR los ejecuta en la CPU.
 - **NPU**: chips Snapdragon con Hexagon v73 o posterior. Es experimental y solo está en compilaciones hechas con el Hexagon SDK de Qualcomm.
+- **NPU (.litertlm)**: MediaTek Dimensity 8100 a 9500. La usan automáticamente los modelos `.litertlm` creados para ese chip exacto. En Snapdragon, primero importa una biblioteca de Qualcomm con **Snapdragon NPU** en la misma página. Si un modelo cierra la app, NOIR deja de usar la NPU con él hasta que una prueba de velocidad funcione.
 - **Pixel TPU**: Lo usan automáticamente los modelos `.litertlm` creados para él. Los demás usan la GPU o la CPU.
 
 **Automático** hace una breve prueba de velocidad en esa página. Usa la GPU o la NPU solo si es al menos un 20 % más rápida que la CPU y responde bien.

@@ -20,6 +20,14 @@ Avant une importation native, NOIR charge un aperçu et répertorie les catégor
 
 Aperçu natif Chargement, importation et exportation, utilisez des boîtes de dialogue de progression circulaire non annulables étiquetées respectivement **Chargement…**, **Importation…** et **Exportation…**.
 
+## Modèles locaux { #local-models }
+
+Une sauvegarde avec les paramètres retient aussi vos modèles locaux : noms, paramètres et modèle utilisé. Les fichiers des modèles n’y sont pas, car ils sont volumineux.
+
+À l’importation, NOIR cherche ces modèles dans ses propres listes et les affiche avec leur taille. Tous sont sélectionnés. Décochez ceux dont vous ne voulez pas. Les modèles sont téléchargés d’abord, puis l’importation continue d’elle-même. Si votre nouveau téléphone a une autre puce, NOIR choisit la version du modèle qui lui convient.
+
+Gardez NOIR ouvert pendant le téléchargement. **Continuer sans les modèles** ignore le reste, et un téléchargement échoué n’empêche jamais l’importation de vos discussions. Les modèles ajoutés depuis vos propres fichiers sont seulement cités par leur nom : ajoutez-les de nouveau vous-même.
+
 ## ChatGPT et Claude Importations { #chatgpt-and-claude-imports }
 
 ChatGPT et Claude Les fichiers ZIP d'exportation peuvent être importés directement. Prévisualisez l'exportation et choisissez les conversations à importer.

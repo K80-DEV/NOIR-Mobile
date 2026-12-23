@@ -23,7 +23,7 @@ import com.newoether.agora.data.ModelDownloadSource
 import com.newoether.agora.data.ModelUse
 import com.newoether.agora.data.PixelModelCatalog
 import com.newoether.agora.data.RecommendedGguf
-import com.newoether.agora.api.local.pixelChip
+import com.newoether.agora.api.local.modelChip
 import com.newoether.agora.data.recommendedGgufs
 import com.newoether.agora.speech.formatSize
 import com.newoether.agora.ui.components.LocalDestinationActive
@@ -78,7 +78,9 @@ internal fun RecommendedModelsPage(
     imports: LocalChatModelImports,
     embedding: Boolean,
     onBack: () -> Unit,
-    pixelChip: String? = remember { pixelChip() },
+    pixelChip: String? = LocalContext.current.let { context ->
+        remember(context, embedding) { modelChip(context, if (embedding) ModelUse.SEARCH else ModelUse.CHAT) }
+    },
     catalog: PixelModelCatalog? = rememberPixelModelCatalog(pixelChip, if (embedding) ModelUse.SEARCH else ModelUse.CHAT),
     onReady: (RecommendedGguf, DownloadedGguf) -> Unit,
 ) {

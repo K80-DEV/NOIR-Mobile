@@ -172,13 +172,14 @@ class DataImporter(
         val memoryCount: Int = 0,
         val systemPromptCount: Int = 0,
         val settingsPresent: Boolean = false,
-        val apiKeysPresent: Boolean = false
+        val apiKeysPresent: Boolean = false,
+        val localModels: List<BackupLocalModel> = emptyList(),
     ) {
         val hasConversationGraph: Boolean
             get() = conversationCount > 0 || taskCount > 0
         val hasImportableData: Boolean
             get() = hasConversationGraph || memoryCount > 0 || systemPromptCount > 0 ||
-                settingsPresent || apiKeysPresent
+                settingsPresent || apiKeysPresent || localModels.isNotEmpty()
         val isSupportedVersion: Boolean
             get() = NativeBackupFormat.isSupported(manifest.version)
     }
@@ -264,7 +265,8 @@ class DataImporter(
             memoryCount = memoryCount,
             systemPromptCount = systemPromptCount,
             settingsPresent = settingsPresent,
-            apiKeysPresent = apiKeysPresent
+            apiKeysPresent = apiKeysPresent,
+            localModels = readLocalModels(archive),
         )
     }
 
@@ -360,7 +362,7 @@ class DataImporter(
             onProgress(STAGE_MEDIA_RESTORED)
             val source = NativeConversationGraphSource.open(archive, version, context.cacheDir)
             graphSource = source
-            val headers = source.open().use { stream ->
+            val headers = source.open(NativeConversationGraphSource.Part.HEADERS).use { stream ->
                 // The parser closes what it reads, so it gets a view that leaves the stream open;
                 // reading the rest afterwards verifies a legacy conversations.json.
                 val parsed = conversationGraphImporter.readConversationGraphHeaders(

@@ -28,19 +28,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.api.local.pixelChip
+import com.newoether.agora.api.local.modelChip
 import com.newoether.agora.data.ModelDownloadSource
 import com.newoether.agora.data.ModelUse
 import com.newoether.agora.data.PixelModelCatalog
 import com.newoether.agora.data.RecommendedGguf
 import com.newoether.agora.data.fits
+import com.newoether.agora.data.isPixelChip
 import com.newoether.agora.data.pixelGeneration
+import com.newoether.agora.data.pixelModelCache
 import com.newoether.agora.data.pixelModels
 import com.newoether.agora.data.withListedModels
 import com.newoether.agora.speech.formatSize
 import com.newoether.agora.ui.icons.LocalModelIcon
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
-import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -53,12 +54,11 @@ internal fun rememberPixelModelCatalog(chip: String?, use: ModelUse): PixelModel
         if (chip == null) return@remember null
         val memory = ActivityManager.MemoryInfo()
         context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
-        val cache = if (use == ModelUse.CHAT) "pixel-models.json" else "pixel-models-${use.name.lowercase()}.json"
-        PixelModelCatalog(GgufDownload.client, chip, memory.totalMem / 2, File(context.noBackupFilesDir, cache), use)
+        PixelModelCatalog(GgufDownload.client, chip, memory.totalMem / 2, pixelModelCache(context, use), use)
     }
 }
 
-/** Shows the built-in and remembered models at once, then what is new. Empty on phones that are no Pixel. */
+/** Shows the built-in and remembered models at once, then what is new. Empty where no `.litertlm` model runs. */
 internal class PixelModelList(
     val chip: String?,
     private val catalog: PixelModelCatalog?,
@@ -94,7 +94,7 @@ internal class PixelModelList(
     }
 }
 
-/** The list for this Pixel, and below it the models made for other Pixels. Both start closed. */
+/** The list for this phone, and on Pixels below it the models made for other Pixels. Both start closed. */
 @Composable
 internal fun PixelModelsGroup(
     list: PixelModelList,
@@ -107,15 +107,20 @@ internal fun PixelModelsGroup(
     var othersOpen by rememberSaveable { mutableStateOf(false) }
     val running by rememberUpdatedState(active)
     val generation = remember(list) { list.chip?.let(::pixelGeneration) }
+    val pixel = remember(list) { list.chip?.let(::isPixelChip) == true }
     // Nothing is requested before the user opens the list.
     if (open) LaunchedEffect(list) { list.load { running != null } }
     SettingsGroup(
-        title = "Pixel",
+        title = if (pixel) "Pixel" else "LiteRT",
         items = buildList {
             add {
                 PixelModelsHeader(
-                    stringResource(R.string.gguf_pixel),
-                    stringResource(if (list.use == ModelUse.CHAT) R.string.gguf_pixel_desc else R.string.gguf_pixel_tool_desc),
+                    stringResource(if (pixel) R.string.gguf_pixel else R.string.gguf_phone),
+                    when {
+                        list.use == ModelUse.CHAT -> stringResource(R.string.gguf_pixel_desc)
+                        generation == null && !pixel -> stringResource(R.string.gguf_phone_cpu)
+                        else -> stringResource(R.string.gguf_pixel_tool_desc, if (pixel) "TPU" else "NPU")
+                    },
                     open, enabled = active?.liteRt != true,
                 ) { open = !open }
             }
@@ -144,7 +149,7 @@ internal fun PixelSpeechModels(
     source: ModelDownloadSource,
     keep: (RecommendedGguf) -> Boolean,
     onSelect: (RecommendedGguf) -> Unit,
-    chip: String? = remember { pixelChip() },
+    chip: String? = LocalContext.current.let { context -> remember(context, use) { modelChip(context, use) } },
     catalog: PixelModelCatalog? = rememberPixelModelCatalog(chip, use),
 ) {
     val list = remember(chip, catalog, use) { PixelModelList(chip, catalog, use, keep) }

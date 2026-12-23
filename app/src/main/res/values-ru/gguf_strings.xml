@@ -14,6 +14,8 @@
     <string name="gguf_pixel_offline">Не удалось обновить список. Откройте его снова, чтобы повторить.</string>
     <string name="gguf_pixel_other">Для других Pixel</string>
     <string name="gguf_pixel_other_desc">Могут не работать на вашем %s</string>
-    <string name="gguf_pixel_tool_desc">Файлы для вашего чипа работают на TPU, остальные — на CPU</string>
+    <string name="gguf_pixel_tool_desc">Файлы для вашего чипа работают на %s, остальные — на CPU</string>
+    <string name="gguf_phone">Модели для вашего телефона</string>
+    <string name="gguf_phone_cpu">Работают на CPU</string>
     <string name="gguf_pixel_selected">Выбрано</string>
 </resources>

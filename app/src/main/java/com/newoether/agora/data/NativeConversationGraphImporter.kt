@@ -604,7 +604,7 @@ internal class NativeConversationGraphImporter(
         syncTarget: Pair<String, Long?>? = null,
         onProgress: (Float) -> Unit = {},
     ): String {
-        val plannedRunGraph = graphSource.open().use { stream ->
+        val plannedRunGraph = graphSource.open(NativeConversationGraphSource.Part.MESSAGES).use { stream ->
             planNativeRunGraph(stream, headers)
         }
         onProgress(PROGRESS_PLANNED)
@@ -630,7 +630,7 @@ internal class NativeConversationGraphImporter(
         var preparedCount = 0
         graphSource.withPreparedMessages(
             prepare = { write ->
-                graphSource.open().use { stream ->
+                graphSource.open(NativeConversationGraphSource.Part.MESSAGES).use { stream ->
                     prepareMessagesFromGraph(
                         stream,
                         { message -> preparedCount++; write(message) },
@@ -689,9 +689,7 @@ internal class NativeConversationGraphImporter(
                         ),
                     )
                 }
-                for (run in plannedRunGraph.runs) {
-                    if (chatDao.getRun(run.id) == null) chatDao.insertRun(run)
-                }
+                chatDao.insertMissingRuns(plannedRunGraph.runs)
                 for (batch in prepared.chunked(IMPORT_MESSAGE_BATCH_SIZE)) {
                     kotlinx.coroutines.currentCoroutineContext().ensureActive()
                     if (syncTarget != null) {
@@ -703,9 +701,7 @@ internal class NativeConversationGraphImporter(
                     val existingIds = if (strategy == ImportStrategy.MERGE && syncTarget == null) {
                         chatDao.findExistingMessageIds(batch.map { it.id }).toSet()
                     } else emptySet()
-                    batch.forEach { message ->
-                        if (message.id !in existingIds || message.images.isNotEmpty()) chatDao.upsertMessage(message)
-                    }
+                    chatDao.upsertMessages(batch.filter { it.id !in existingIds || it.images.isNotEmpty() })
                     writtenCount += batch.size
                     onProgress(
                         PROGRESS_PREPARED + (PROGRESS_WRITTEN - PROGRESS_PREPARED) *

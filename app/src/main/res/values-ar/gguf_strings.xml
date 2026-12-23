@@ -14,6 +14,8 @@
     <string name="gguf_pixel_offline">تعذّر تحديث القائمة. افتحها مرة أخرى لإعادة المحاولة.</string>
     <string name="gguf_pixel_other">مصممة لهواتف Pixel أخرى</string>
     <string name="gguf_pixel_other_desc">قد لا تعمل على %s لديك</string>
-    <string name="gguf_pixel_tool_desc">الملفات المصنوعة لشريحتك تعمل على TPU، والبقية على CPU</string>
+    <string name="gguf_pixel_tool_desc">الملفات المصنوعة لشريحتك تعمل على %s، والبقية على CPU</string>
+    <string name="gguf_phone">نماذج لهاتفك</string>
+    <string name="gguf_phone_cpu">تعمل على CPU</string>
     <string name="gguf_pixel_selected">محدد</string>
 </resources>

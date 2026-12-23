@@ -94,7 +94,8 @@ internal object NativeRunArchivePolicy {
     fun orderByParent(rawRuns: List<RunEntity>): List<RunEntity> {
         if (rawRuns.isEmpty()) return emptyList()
         val ids = rawRuns.mapTo(mutableSetOf()) { it.id }
-        val remaining = rawRuns
+        val order = compareBy<RunEntity> { it.startedAt }.thenBy { it.id }
+        val runs = rawRuns
             .map {
                 if (it.parentRunId != null && it.parentRunId !in ids) {
                     it.copy(parentRunId = null, legacyAmbiguous = true)
@@ -102,25 +103,22 @@ internal object NativeRunArchivePolicy {
                     it
                 }
             }
-            .associateByTo(linkedMapOf()) { it.id }
-        val ordered = mutableListOf<RunEntity>()
-        val inserted = mutableSetOf<String>()
-        while (remaining.isNotEmpty()) {
-            val ready = remaining.values
-                .filter { it.parentRunId == null || it.parentRunId in inserted }
-                .sortedWith(compareBy<RunEntity> { it.startedAt }.thenBy { it.id })
-            if (ready.isEmpty()) {
-                val first = remaining.values.minWith(
-                    compareBy<RunEntity> { it.startedAt }.thenBy { it.id }
-                )
-                remaining[first.id] = first.copy(parentRunId = null, legacyAmbiguous = true)
-                continue
+            .associateBy { it.id }
+        val children = runs.values.filter { it.parentRunId != null }.groupBy { it.parentRunId }
+        val ordered = ArrayList<RunEntity>(runs.size)
+        val inserted = HashSet<String>()
+        // One generation after the other. A long chat has thousands, so each Run is looked at only once.
+        fun insertFrom(roots: List<RunEntity>) {
+            var generation = roots
+            while (generation.isNotEmpty()) {
+                generation.forEach { ordered += it; inserted += it.id }
+                generation = generation.flatMap { children[it.id].orEmpty() }.filter { it.id !in inserted }.sortedWith(order)
             }
-            for (run in ready) {
-                ordered += run
-                inserted += run.id
-                remaining.remove(run.id)
-            }
+        }
+        insertFrom(runs.values.filter { it.parentRunId == null }.sortedWith(order))
+        // Whatever is left belongs to a cycle or follows one.
+        if (ordered.size < runs.size) for (run in runs.values.sortedWith(order)) {
+            if (run.id !in inserted) insertFrom(listOf(run.copy(parentRunId = null, legacyAmbiguous = true)))
         }
         return ordered
     }

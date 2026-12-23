@@ -8,6 +8,7 @@ import com.newoether.agora.data.ClaudeChatImporter
 import com.newoether.agora.data.DataExporter
 import com.newoether.agora.data.DataImporter
 import com.newoether.agora.data.GptChatImporter
+import com.newoether.agora.data.LocalModelOffer
 import com.newoether.agora.data.MemoryManager
 import com.newoether.agora.data.SkillManager
 import com.newoether.agora.data.SettingsManager
@@ -23,13 +24,19 @@ import com.newoether.agora.data.repository.ConversationSettingsTransferCoordinat
 import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
 import com.newoether.agora.data.DataImporter.ImportStrategy
+import com.newoether.agora.util.DebugLog
 import com.newoether.agora.util.SnackbarEvent
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 
 private data class PlannedImportGraph(
     val runs: List<RunEntity>,
@@ -113,7 +120,7 @@ private inline fun <reified T : Enum<T>> safeValueOf(name: String): T? =
  * Room dependencies.
  * All other managers use repositories uniformly.
  */
-class ImportExportManager(
+class ImportExportManager internal constructor(
     private val app: Application,
     private val conversations: ConversationRepository,
     private val database: ChatDatabase,
@@ -128,6 +135,7 @@ class ImportExportManager(
     private val automationExecutionGate: AutomationExecutionGate,
     private val quiesceAutomation: suspend () -> Unit,
     private val resumeAutomationScheduling: () -> Unit,
+    private val localModels: LocalModelRestore,
 ) {
     private val _exportProgress = MutableStateFlow<Float?>(null)
     val exportProgress: StateFlow<Float?> = _exportProgress.asStateFlow()
@@ -144,6 +152,14 @@ class ImportExportManager(
     private val _importPreview = MutableStateFlow<DataImporter.ImportPreview?>(null)
     val importPreview: StateFlow<DataImporter.ImportPreview?> = _importPreview.asStateFlow()
 
+    private val _localModelOffers = MutableStateFlow<List<LocalModelOffer>>(emptyList())
+    internal val localModelOffers: StateFlow<List<LocalModelOffer>> = _localModelOffers.asStateFlow()
+
+    /** Set while models of a backup are downloading. */
+    private val _localModelProgress = MutableStateFlow<LocalModelProgress?>(null)
+    internal val localModelProgress: StateFlow<LocalModelProgress?> = _localModelProgress.asStateFlow()
+    @Volatile private var modelDownload: Job? = null
+
     // Claude import state
     private val _claudeImportPreview = MutableStateFlow<ClaudeChatImporter.ImportPreview?>(null)
     val claudeImportPreview: StateFlow<ClaudeChatImporter.ImportPreview?> = _claudeImportPreview.asStateFlow()
@@ -153,6 +169,10 @@ class ImportExportManager(
 
     private val _claudeImportResult = MutableStateFlow<ClaudeChatImporter.ImportResult?>(null)
     val claudeImportResult: StateFlow<ClaudeChatImporter.ImportResult?> = _claudeImportResult.asStateFlow()
+
+    // What the preview read, so that the import does not read a large file again.
+    @Volatile private var claudeParsed: Pair<Uri, ClaudeChatImporter.ClaudeConversations>? = null
+    @Volatile private var gptParsed: Pair<Uri, List<GptChatImporter.GptConversation>>? = null
 
     // GPT import state
     private val _gptImportPreview = MutableStateFlow<GptChatImporter.ImportPreview?>(null)
@@ -226,6 +246,7 @@ class ImportExportManager(
                     emitSnackbar(SnackbarEvent(app.getString(R.string.import_no_data)))
                     return@launch
                 }
+                _localModelOffers.value = localModels.offers(preview.localModels)
                 _importManifest.value = preview.manifest
                 _importPreview.value = preview
             } catch (e: Exception) {
@@ -239,6 +260,59 @@ class ImportExportManager(
     fun clearImportState() {
         _importManifest.value = null
         _importPreview.value = null
+        _localModelOffers.value = emptyList()
+    }
+
+    /** Goes on with the import. A model that is not complete can be continued in the list of models. */
+    fun skipModelDownloads() {
+        modelDownload?.cancel()
+    }
+
+    /** Never fails: chats and settings must arrive also without the models. */
+    private suspend fun downloadModels(offers: List<LocalModelOffer>): Pair<List<LocalModelOffer>, List<LocalModelOffer>> {
+        val done = mutableListOf<LocalModelOffer>()
+        if (offers.isEmpty()) return done to emptyList()
+        val failed = AtomicReference(emptyList<LocalModelOffer>())
+        supervisorScope {
+            val job = launch(start = CoroutineStart.LAZY) {
+                try {
+                    failed.set(localModels.download(offers, { _localModelProgress.value = it }, { done += it }))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (e: Exception) {
+                    DebugLog.e("ImportExportManager", "Could not restore local models", e)
+                    failed.set(offers - done.toSet())
+                }
+            }
+            modelDownload = job
+            job.join()
+        }
+        modelDownload = null
+        _localModelProgress.value = null
+        return done to failed.get()
+    }
+
+    private fun retryModels(offers: List<LocalModelOffer>, select: Boolean) {
+        _importProgress.value = 0f
+        scope.launch(Dispatchers.IO) {
+            try {
+                val (done, failed) = downloadModels(offers)
+                if (select) localModels.select(done)
+                reportModels(done, failed, select)
+            } finally {
+                _importProgress.value = null
+            }
+        }
+    }
+
+    private suspend fun reportModels(done: List<LocalModelOffer>, failed: List<LocalModelOffer>, select: Boolean) {
+        emitSnackbar(
+            if (failed.isNotEmpty()) SnackbarEvent(
+                app.getString(R.string.import_models_failed, failed.joinToString { it.saved.name }),
+                app.getString(R.string.retry),
+            ) { retryModels(failed, select) }
+            else SnackbarEvent(app.getString(R.string.import_success, done.joinToString { it.saved.name })),
+        )
     }
 
     fun setClaudeImportPreview(preview: ClaudeChatImporter.ImportPreview) {
@@ -275,7 +349,9 @@ class ImportExportManager(
                 val importer = ClaudeChatImporter()
                 val parseResult = importer.extractAndParse { openImportStream(uri) }
                 if (parseResult.isSuccess) {
-                    _claudeImportPreview.value = importer.preview(parseResult.getOrThrow())
+                    val parsed = parseResult.getOrThrow()
+                    claudeParsed = uri to parsed
+                    _claudeImportPreview.value = importer.preview(parsed)
                 } else {
                     emitSnackbar(SnackbarEvent(parseResult.exceptionOrNull()?.localizedMessage ?: app.getString(R.string.parse_error)))
                     _claudeImportPreview.value = null
@@ -295,7 +371,9 @@ class ImportExportManager(
         _claudeImportPreview.value = null
     }
 
-    fun clearClaudeImportState() {
+    /** [importing] when the import of the same file comes next. */
+    fun clearClaudeImportState(importing: Boolean = false) {
+        if (!importing) claudeParsed = null
         _claudeImportPreview.value = null
         _claudeImportProgress.value = null
         _claudeImportResult.value = null
@@ -311,7 +389,9 @@ class ImportExportManager(
                 }
 
                 val importer = ClaudeChatImporter()
-                val parseResult = importer.extractAndParse { openImportStream(uri) }
+                val parseResult = claudeParsed?.takeIf { it.first == uri }?.let { Result.success(it.second) }
+                    ?: importer.extractAndParse { openImportStream(uri) }
+                claudeParsed = null
                 if (parseResult.isFailure) {
                     emitSnackbar(SnackbarEvent(app.getString(R.string.claude_import_error_detail, parseResult.exceptionOrNull()?.localizedMessage ?: app.getString(R.string.parse_error))))
                     return@launch
@@ -379,7 +459,9 @@ class ImportExportManager(
                 val importer = GptChatImporter()
                 val parseResult = importer.extractAndParse { openImportStream(uri) }
                 if (parseResult.isSuccess) {
-                    _gptImportPreview.value = importer.preview(parseResult.getOrThrow())
+                    val parsed = parseResult.getOrThrow()
+                    gptParsed = uri to parsed
+                    _gptImportPreview.value = importer.preview(parsed)
                 } else {
                     emitSnackbar(SnackbarEvent(parseResult.exceptionOrNull()?.localizedMessage ?: app.getString(R.string.parse_error)))
                     _gptImportPreview.value = null
@@ -399,7 +481,9 @@ class ImportExportManager(
         _gptImportPreview.value = null
     }
 
-    fun clearGptImportState() {
+    /** [importing] when the import of the same file comes next. */
+    fun clearGptImportState(importing: Boolean = false) {
+        if (!importing) gptParsed = null
         _gptImportPreview.value = null
         _gptImportProgress.value = null
         _gptImportResult.value = null
@@ -415,7 +499,9 @@ class ImportExportManager(
                 }
 
                 val importer = GptChatImporter()
-                val parseResult = importer.extractAndParse { openImportStream(uri) }
+                val parseResult = gptParsed?.takeIf { it.first == uri }?.let { Result.success(it.second) }
+                    ?: importer.extractAndParse { openImportStream(uri) }
+                gptParsed = null
                 if (parseResult.isFailure) {
                     emitSnackbar(SnackbarEvent(app.getString(R.string.gpt_import_error_detail, parseResult.exceptionOrNull()?.localizedMessage ?: app.getString(R.string.parse_error))))
                     return@launch
@@ -475,7 +561,12 @@ class ImportExportManager(
         }
     }
 
-    fun importData(uri: Uri, decisions: Map<DataExporter.ExportCategory, DataImporter.ImportStrategy>) {
+    internal fun importData(
+        uri: Uri,
+        decisions: Map<DataExporter.ExportCategory, DataImporter.ImportStrategy>,
+        models: List<LocalModelOffer> = emptyList(),
+    ) {
+        val offers = _localModelOffers.value
         _importProgress.value = 0f
         scope.launch(Dispatchers.IO) {
             try {
@@ -488,6 +579,7 @@ class ImportExportManager(
                     skillManager,
                     conversationSettingsTransfers,
                 )
+                val (downloaded, failed) = downloadModels(models)
                 suspend fun performImport() = importer.import(uri, decisions) { progress ->
                     _importProgress.value = progress
                 }
@@ -504,6 +596,8 @@ class ImportExportManager(
                 } else {
                     performImport()
                 }
+                val select = (decisions[DataExporter.ExportCategory.SETTINGS] ?: ImportStrategy.SKIP) != ImportStrategy.SKIP
+                if (select) localModels.select(downloaded + offers.filter { it.state == LocalModelOffer.State.ON_PHONE })
                 _importProgress.value = null
                 _importManifest.value = null
                 _importPreview.value = null
@@ -517,6 +611,7 @@ class ImportExportManager(
                 if (result.systemPromptsImported > 0) parts.add("${result.systemPromptsImported} prompts")
                 if (result.settingsImported) parts.add("settings")
                 if (result.apiKeysImported) parts.add("API keys")
+                parts += downloaded.map { it.saved.name }
 
                 val summary = if (result.errors.isEmpty()) {
                     app.getString(R.string.import_success, parts.joinToString(", "))
@@ -525,6 +620,7 @@ class ImportExportManager(
                         "${result.errors.size} error(s): ${result.errors.first()}")
                 }
                 emitSnackbar(SnackbarEvent(summary))
+                if (failed.isNotEmpty()) reportModels(downloaded, failed, select)
             } catch (e: Exception) {
                 _importProgress.value = null
                 emitSnackbar(SnackbarEvent(app.getString(R.string.import_failed, e.localizedMessage ?: "")))

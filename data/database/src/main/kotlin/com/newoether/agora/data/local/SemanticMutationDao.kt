@@ -6,6 +6,9 @@ import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 
+/** Each id is used twice in one statement, and old Android versions allow 999 values there. */
+private const val MESSAGE_BATCH = 256
+
 /** Public message/graph writes own their derived semantic input; raw primitives stay here. */
 interface SemanticMutationDao : SemanticEmbeddingDao {
     @Upsert
@@ -44,6 +47,33 @@ interface SemanticMutationDao : SemanticEmbeddingDao {
         ensureMetadataState()
         insertMessageRow(message)
         maintainSemanticSource(semanticSource(message.id, message.conversationId, message.participant, message.text))
+    }
+
+    @Insert
+    suspend fun insertMessageRows(messages: List<MessageEntity>)
+
+    @Query("SELECT id FROM messages WHERE id IN (:ids) UNION SELECT messageId FROM semantic_sources WHERE messageId IN (:ids)")
+    suspend fun getKnownMessageIds(ids: List<String>): List<String>
+
+    /**
+     * Same result as [upsertMessage] for each message, for imports of any size. Messages that are new, which is
+     * nearly all of them, have nothing to compare with, so their search metadata is written in one go.
+     */
+    @Transaction
+    suspend fun upsertMessages(messages: List<MessageEntity>) {
+        ensureMetadataState()
+        for (batch in messages.chunked(MESSAGE_BATCH)) {
+            val ids = batch.map { it.id }
+            if (ids.toSet().size != ids.size) {
+                batch.forEach { upsertMessage(it) }
+                continue
+            }
+            val known = getKnownMessageIds(ids).toSet()
+            val (old, new) = batch.partition { it.id in known }
+            old.forEach { upsertMessage(it) }
+            insertMessageRows(new)
+            addSemanticSources(new.map { semanticSource(it.id, it.conversationId, it.participant, it.text) })
+        }
     }
 
     @Update(entity = MessageEntity::class)
@@ -90,12 +120,32 @@ interface SemanticMutationDao : SemanticEmbeddingDao {
     @Query("WITH RECURSIVE removed(id) AS (SELECT id FROM runs WHERE id = :runId UNION SELECT r.id FROM runs r JOIN removed ON r.parentRunId = removed.id) SELECT m.id FROM messages m WHERE m.runId IN (SELECT id FROM removed)")
     suspend fun getRunCascadeMessageIds(runId: String): List<String>
 
+    @Query("WITH RECURSIVE removed(id) AS (SELECT id FROM runs WHERE id = :runId UNION SELECT r.id FROM runs r JOIN removed ON r.parentRunId = removed.id) SELECT id FROM removed")
+    suspend fun getRunCascadeIds(runId: String): List<String>
+
+    // Each turn of a chat is the child of the one before. SQLite deletes children of children only
+    // 1000 levels deep and then fails, so the links go first.
+    @Query("UPDATE runs SET parentRunId = NULL WHERE id IN (:runIds) AND parentRunId IS NOT NULL")
+    suspend fun unlinkRuns(runIds: List<String>)
+
+    @Query("UPDATE runs SET parentRunId = NULL WHERE conversationId = :conversationId AND parentRunId IS NOT NULL")
+    suspend fun unlinkConversationRuns(conversationId: String)
+
+    @Query("UPDATE runs SET parentRunId = NULL WHERE parentRunId IS NOT NULL")
+    suspend fun unlinkAllRuns()
+
+    @Query("DELETE FROM runs WHERE id IN (:runIds)")
+    suspend fun deleteRunRows(runIds: List<String>)
+
     @Query("DELETE FROM runs WHERE id = :runId")
     suspend fun deleteRunRow(runId: String): Int
 
     @Transaction
     suspend fun deleteRun(runId: String): Int {
+        val later = getRunCascadeIds(runId) - runId
         getRunCascadeMessageIds(runId).forEach { removeSemanticSource(it) }
+        later.chunked(900).forEach { unlinkRuns(it) }
+        later.chunked(900).forEach { deleteRunRows(it) }
         return deleteRunRow(runId)
     }
 
@@ -105,6 +155,7 @@ interface SemanticMutationDao : SemanticEmbeddingDao {
     @Transaction
     suspend fun deleteConversation(conversationId: String) {
         deleteEmbeddingsByConversation(conversationId)
+        unlinkConversationRuns(conversationId)
         deleteConversationRow(conversationId)
         markSemanticModelsPending(System.currentTimeMillis())
     }
@@ -115,6 +166,7 @@ interface SemanticMutationDao : SemanticEmbeddingDao {
     @Transaction
     suspend fun deleteAllConversations() {
         deleteAllEmbeddings()
+        unlinkAllRuns()
         deleteAllConversationRows()
         advanceLegacyMetadata(null, true)
         markSemanticModelsPending(System.currentTimeMillis())

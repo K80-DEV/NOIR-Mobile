@@ -506,6 +506,15 @@ class RagManager(
         }
     }
 
+    /** For a model that an import has just saved. */
+    suspend fun useImportedModel(id: String) {
+        withTimeoutOrNull(10_000) { settings.embeddingModels.first { models -> models.any { it.id == id } } } ?: return
+        val models = settings.embeddingModels.value
+        observeCacheWork(models.mapTo(linkedSetOf(), EmbeddingModelConfig::id))
+        requestCacheCountRefresh(models = models)
+        setActiveEmbeddingModel(id)
+    }
+
     fun setActiveEmbeddingModel(id: String) {
         if (id == settings.activeEmbeddingModelId.value) return
         scope.launch(Dispatchers.IO) {

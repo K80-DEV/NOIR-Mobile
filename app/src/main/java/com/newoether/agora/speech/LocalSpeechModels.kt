@@ -91,10 +91,9 @@ internal object LocalSpeechModels {
         "fire-red-asr2-ctc-int8-2026-02-25" to SENSE_VOICE_ID,
     )
 
-    fun byId(id: String): LocalSpeechModel? {
-        val current = renamed[id] ?: id
-        return all.firstOrNull { it.id == current } ?: listed[current]
-    }
+    fun byId(id: String): LocalSpeechModel? = builtIn(id) ?: listed[id]
+
+    fun builtIn(id: String): LocalSpeechModel? = (renamed[id] ?: id).let { current -> all.firstOrNull { it.id == current } }
 }
 
 private const val SENSE_VOICE_ID = "sense-voice-int8-2024-07-17"

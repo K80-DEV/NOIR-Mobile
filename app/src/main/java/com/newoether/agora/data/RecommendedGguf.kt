@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 internal data class VisionProjector(val file: String, val size: Long, val sha256: String)
 
 /** What a model in LiteRT format is for. */
-internal enum class ModelUse { CHAT, SEARCH, LISTEN, SPEAK }
+enum class ModelUse { CHAT, SEARCH, LISTEN, SPEAK }
 
 @Serializable
 internal data class RecommendedGguf(
@@ -20,7 +20,7 @@ internal data class RecommendedGguf(
     val embedding: Boolean = false,
     val license: String = "Apache-2.0",
     val projector: VisionProjector? = null,
-    /** The Google Tensor chip whose TPU this file was built for, such as "G4". It runs nowhere else. */
+    /** The chip whose TPU or NPU this file was built for, such as "G4" or "MT6991". It runs nowhere else. */
     val tensor: String? = null,
     /** Set when the file has a fixed context size. */
     val context: Int? = null,
@@ -31,7 +31,7 @@ internal data class RecommendedGguf(
     val extension get() = if (liteRt) "litertlm" else "gguf"
     val magic get() = if (liteRt) "LITERTLM" else "GGUF"
     val quantization get() = when {
-        tensor != null -> "Tensor $tensor TPU"
+        tensor != null -> if (tensor.startsWith("G")) "Tensor $tensor TPU" else "$tensor NPU"
         liteRt -> if (use == ModelUse.CHAT) "GPU / CPU" else "CPU"
         else -> file.substringAfterLast('-').removeSuffix(".gguf")
     }

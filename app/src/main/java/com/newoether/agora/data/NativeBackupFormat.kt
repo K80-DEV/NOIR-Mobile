@@ -33,6 +33,8 @@ internal object NativeBackupFormat {
     const val LEGACY_EXTRA_SETTINGS_ENTRY = "extra_settings.json"
     const val SECRETS_ENTRY = "api_keys.json"
     const val SYSTEM_PROMPTS_ENTRY = "system_prompts.json"
+    /** Optional names and settings of the models on the phone, without their files. */
+    const val LOCAL_MODELS_ENTRY = "local_models.json"
     const val CUSTOM_FONT_ENTRY = "custom_font/font"
 
     const val IMAGE_MEDIA_PREFIX = "media/images/"

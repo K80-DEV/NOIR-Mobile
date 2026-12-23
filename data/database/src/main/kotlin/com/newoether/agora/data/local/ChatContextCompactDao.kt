@@ -39,6 +39,21 @@ interface ChatContextCompactDao : SemanticMutationDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertRun(run: RunEntity)
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertRuns(runs: List<RunEntity>)
+
+    @Query("SELECT id FROM runs WHERE id IN (:ids)")
+    suspend fun getExistingRunIds(ids: List<String>): List<String>
+
+    /** Keeps Runs that are already there. A parent must come before its children. */
+    @Transaction
+    suspend fun insertMissingRuns(runs: List<RunEntity>) {
+        for (batch in runs.distinctBy { it.id }.chunked(500)) {
+            val existing = getExistingRunIds(batch.map { it.id }).toSet()
+            insertRuns(batch.filterNot { it.id in existing })
+        }
+    }
+
     @Query("SELECT * FROM runs WHERE id = :runId")
     suspend fun getRun(runId: String): RunEntity?
 

@@ -16,6 +16,8 @@ Sur un Pixel, **Modèles pour votre Pixel** ouvre une liste de modèles `.litert
 
 **Conçus pour d’autres Pixel** affiche les fichiers destinés à une autre puce Tensor. Ils pourraient ne pas fonctionner sur la vôtre.
 
+Sur les autres téléphones, la même liste s’appelle **Modèles pour votre téléphone**. Les modèles marqués **GPU / CPU** fonctionnent sur tout téléphone 64 bits. Si cette version peut utiliser le NPU de votre téléphone, les fichiers conçus pour votre puce viennent en premier.
+
 ## Configurer et utiliser { #configure-and-use }
 
 Le contexte et la capacité de génération spécifiques au modèle dépendent du GGUF et de la mémoire de l'appareil disponible. Les grandes tailles de contexte et les modèles nécessitent plus de RAM et peuvent être lents ou échouer sur les appareils contraints.
@@ -26,6 +28,7 @@ Les modèles GGUF locaux tournent sur le CPU tant que vous ne choisissez pas aut
 
 - **GPU** : OpenCL sur les téléphones Snapdragon avec Adreno 7xx ou 8xx, et Vulkan sur tout téléphone compatible Vulkan 1.2, par exemple Pixel, Samsung ou MediaTek. Les deux sont expérimentaux. Sur un GPU PowerVR (Pixel 10), Vulkan répond mal avec les fichiers `Q2_K` à `Q6_K`, donc NOIR les exécute sur le CPU.
 - **NPU** : puces Snapdragon avec Hexagon v73 ou plus récent. Expérimental, et présent seulement dans les versions compilées avec le Hexagon SDK de Qualcomm.
+- **NPU (.litertlm)** : MediaTek Dimensity 8100 à 9500. Utilisé automatiquement par les modèles `.litertlm` conçus pour cette puce précise. Sur Snapdragon, importez d’abord une bibliothèque de Qualcomm avec **Snapdragon NPU** sur la même page. Si un modèle fait planter l’application, NOIR n’utilise plus le NPU pour lui tant qu’un test de vitesse n’a pas réussi.
 - **Pixel TPU**: Utilisé automatiquement par les modèles `.litertlm` conçus pour lui. Les autres utilisent le GPU ou le CPU.
 
 **Automatique** effectue un court test de vitesse sur cette page. Il n’utilise le GPU ou le NPU que s’il est au moins 20 % plus rapide que le CPU et répond correctement.

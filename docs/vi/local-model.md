@@ -16,6 +16,8 @@ Khi mở, NOIR cũng hỏi Hugging Face danh sách hiện tại các mô hình t
 
 **Dành cho các Pixel khác** liệt kê các tệp dành cho chip Tensor khác. Chúng có thể không chạy trên máy của bạn.
 
+Trên điện thoại khác, danh sách này có tên **Mô hình cho điện thoại của bạn**. Mô hình ghi **GPU / CPU** chạy được trên mọi điện thoại 64-bit. Nếu bản dựng này dùng được NPU của máy, các tệp dành riêng cho chip của bạn sẽ đứng đầu.
+
 ## Cấu hình và sử dụng { #configure-and-use }
 
 Bối cảnh và khả năng tạo mô hình cụ thể phụ thuộc vào GGUF và bộ nhớ thiết bị có sẵn. Kích thước và mô hình ngữ cảnh lớn yêu cầu nhiều RAM hơn và có thể bị chậm hoặc không thành công trên các thiết bị bị ràng buộc.
@@ -26,6 +28,7 @@ Mô hình GGUF cục bộ chạy trên CPU cho đến khi bạn chọn khác. **
 
 - **GPU**: OpenCL trên điện thoại Snapdragon có Adreno 7xx hoặc 8xx, và Vulkan trên mọi điện thoại hỗ trợ Vulkan 1.2 như Pixel, Samsung hoặc MediaTek. Cả hai đang thử nghiệm. Trên GPU PowerVR (Pixel 10), Vulkan trả lời sai với tệp từ `Q2_K` đến `Q6_K`, nên NOIR chạy chúng trên CPU.
 - **NPU**: chip Snapdragon có Hexagon v73 trở lên. Đang thử nghiệm và chỉ có trong bản dựng dùng Hexagon SDK của Qualcomm.
+- **NPU (.litertlm)**: MediaTek Dimensity 8100 đến 9500. Được dùng tự động bởi mô hình `.litertlm` tạo cho đúng chip đó. Với Snapdragon, trước tiên hãy nhập thư viện của Qualcomm trong **Snapdragon NPU** ở cùng trang. Nếu một mô hình làm ứng dụng bị đóng, NOIR ngừng dùng NPU cho mô hình đó đến khi kiểm tra tốc độ thành công.
 - **Pixel TPU**: Mô hình `.litertlm` được tạo cho nó sẽ tự động dùng. Các mô hình `.litertlm` khác dùng GPU hoặc CPU.
 
 **Tự động** chạy một bài kiểm tra tốc độ ngắn trên trang đó. Chỉ dùng GPU hoặc NPU nếu nhanh hơn CPU ít nhất 20% và trả lời đúng.

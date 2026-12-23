@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,6 +98,23 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
                 set(model, LocalSpeechModelStatus.Failed(e.message ?: e.javaClass.simpleName))
             }
         }
+    }
+
+    /** Downloads [model] and waits for it. Throws [IOException] if that fails, and stops when cancelled. */
+    suspend fun install(model: LocalSpeechModel, source: ModelDownloadSource, progress: (Long) -> Unit) = coroutineScope {
+        download(model, source)
+        val watch = launch {
+            status.collect { all -> (all[model.id] as? LocalSpeechModelStatus.Downloading)?.let { progress(it.downloaded) } }
+        }
+        try {
+            jobs.join(model.id)
+        } catch (cancelled: CancellationException) {
+            cancel(model)
+            throw cancelled
+        } finally {
+            watch.cancel()
+        }
+        if (!isInstalled(model)) throw IOException("Could not install ${model.displayName}")
     }
 
     /** Stops a running download. Partial files stay so the next attempt resumes. */

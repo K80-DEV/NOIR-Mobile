@@ -14,6 +14,8 @@
     <string name="gguf_pixel_offline">No se pudo actualizar la lista. Ábrela de nuevo para reintentar.</string>
     <string name="gguf_pixel_other">Creados para otros Pixel</string>
     <string name="gguf_pixel_other_desc">Puede que no funcionen en tu %s</string>
-    <string name="gguf_pixel_tool_desc">Los archivos hechos para tu chip usan la TPU; los demás, la CPU</string>
+    <string name="gguf_pixel_tool_desc">Los archivos hechos para tu chip usan la %s; los demás, la CPU</string>
+    <string name="gguf_phone">Modelos para tu teléfono</string>
+    <string name="gguf_phone_cpu">Usan la CPU</string>
     <string name="gguf_pixel_selected">Seleccionado</string>
 </resources>

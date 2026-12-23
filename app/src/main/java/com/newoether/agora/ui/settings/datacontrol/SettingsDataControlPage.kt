@@ -50,6 +50,8 @@ internal fun DataControlRootPage(
     val importProgress by viewModel.importExport.importProgress.collectAsState()
     val importPreviewLoading by viewModel.importExport.importPreviewLoading.collectAsState()
     val importManifest by viewModel.importExport.importManifest.collectAsState()
+    val modelOffers by viewModel.importExport.localModelOffers.collectAsState()
+    val modelProgress by viewModel.importExport.localModelProgress.collectAsState()
     val importPreview by viewModel.importExport.importPreview.collectAsState()
 
     val claudeImportPreview by viewModel.importExport.claudeImportPreview.collectAsState()
@@ -294,8 +296,10 @@ internal fun DataControlRootPage(
                 progress = when {
                     importPreviewLoading -> null
                     isExporting -> exportProgress
-                    else -> importProgress
+                    else -> modelProgress?.let { it.bytes.toFloat() / it.total.coerceAtLeast(1) } ?: importProgress
                 },
+                models = modelProgress,
+                onSkipModels = viewModel.importExport::skipModelDownloads,
             )
         }
 
@@ -371,9 +375,10 @@ internal fun DataControlRootPage(
                 showImportPreviewDialog = false
                 viewModel.importExport.clearImportState()
             },
-            onImport = { decisions ->
+            models = modelOffers,
+            onImport = { decisions, models ->
                 showImportPreviewDialog = false
-                importUri?.let { viewModel.importExport.importData(it, decisions) }
+                importUri?.let { viewModel.importExport.importData(it, decisions, models) }
             }
         )
     }
@@ -489,7 +494,7 @@ internal fun DataControlRootPage(
                         if (claudeImportStrategy == DataImporter.ImportStrategy.REPLACE) {
                             pendingExternalReplace = true to finalIds
                         } else {
-                            viewModel.importExport.clearClaudeImportState()
+                            viewModel.importExport.clearClaudeImportState(importing = true)
                             claudeFileUri?.let { uri ->
                                 scope.launch {
                                     viewModel.importExport.importClaudeChat(
@@ -537,7 +542,7 @@ internal fun DataControlRootPage(
                     onClick = {
                         pendingExternalReplace = null
                         if (isClaude) {
-                            viewModel.importExport.clearClaudeImportState()
+                            viewModel.importExport.clearClaudeImportState(importing = true)
                             claudeFileUri?.let { uri ->
                                 scope.launch {
                                     viewModel.importExport.importClaudeChat(
@@ -548,7 +553,7 @@ internal fun DataControlRootPage(
                                 }
                             }
                         } else {
-                            viewModel.importExport.clearGptImportState()
+                            viewModel.importExport.clearGptImportState(importing = true)
                             gptFileUri?.let { uri ->
                                 scope.launch {
                                     viewModel.importExport.importGptChat(
@@ -723,7 +728,7 @@ internal fun DataControlRootPage(
                         if (gptImportStrategy == DataImporter.ImportStrategy.REPLACE) {
                             pendingExternalReplace = false to finalIds
                         } else {
-                            viewModel.importExport.clearGptImportState()
+                            viewModel.importExport.clearGptImportState(importing = true)
                             gptFileUri?.let { uri ->
                                 scope.launch {
                                     viewModel.importExport.importGptChat(

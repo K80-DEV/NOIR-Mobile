@@ -13,6 +13,7 @@ import android.os.Process
 import android.system.Os
 import androidx.core.content.edit
 import com.newoether.agora.api.local.LiteRtProcessor
+import com.newoether.agora.api.local.otherNpu
 import com.newoether.agora.api.local.pixelTpuAvailable
 import java.io.File
 import java.nio.ByteBuffer
@@ -40,6 +41,8 @@ internal data class PhoneHardware(
     val hexagonVersion: Int?,
     val npu: ProcessorSupport,
     val pixelTpu: Boolean,
+    /** The chip, if `.litertlm` models built for its NPU can run there. Pixels have [pixelTpu] instead. */
+    val liteRtNpu: String? = null,
 ) {
     val processors: List<LocalProcessor> = buildList {
         add(LocalProcessor.CPU)
@@ -149,6 +152,8 @@ internal object HardwareAcceleration {
     private const val UNSAFE = "unsafe"
     private const val WRONG = "wrong"
     private const val LITERT = "litert:"
+    private const val NPU_RUNNING = "npu_running"
+    private const val NPU_CRASHED = "npu_crashed"
 
     private val mutable = MutableStateFlow(State())
     val state: StateFlow<State> = mutable.asStateFlow()
@@ -184,6 +189,13 @@ internal object HardwareAcceleration {
                     putString(CRASHED, interrupted.name)
                     putStringSet(UNSAFE, (store.processors(UNSAFE) + interrupted).map { it.name }.toSet())
                 }
+            }
+        }
+        store.getString(NPU_RUNNING, null)?.let { path ->
+            val crashed = endedBadly(context, store.getInt(RUNNING_PID, 0))
+            store.edit(commit = true) {
+                remove(NPU_RUNNING)
+                if (crashed) putStringSet(NPU_CRASHED, store.getStringSet(NPU_CRASHED, null).orEmpty() + path)
             }
         }
         val automatic = store.getString(CHOICE, null) == AUTOMATIC
@@ -274,11 +286,39 @@ internal object HardwareAcceleration {
         prefs?.edit { remove(RUNNING) }
     }
 
+    /** The same mark for one `.litertlm` model on the TPU or NPU. A crash there says nothing about other models. */
+    fun beginNpu(path: String) {
+        prefs?.edit(commit = true) {
+            putString(NPU_RUNNING, path)
+            putInt(RUNNING_PID, Process.myPid())
+        }
+    }
+
+    fun endNpu() {
+        prefs?.edit { remove(NPU_RUNNING) }
+    }
+
+    fun npuCrashed(path: String): Boolean = path in prefs?.getStringSet(NPU_CRASHED, null).orEmpty()
+
+    /** Another library deserves another try. */
+    fun forgetNpuCrashes() {
+        prefs?.edit { remove(NPU_CRASHED) }
+    }
+
+    /** The speed test may try again, and it worked. */
+    fun npuWorked(path: String) {
+        val crashed = prefs?.getStringSet(NPU_CRASHED, null).orEmpty()
+        if (path in crashed) prefs?.edit { putStringSet(NPU_CRASHED, crashed - path) }
+    }
+
     fun reportLoad(asked: LocalProcessor, used: LocalProcessor) =
         mutable.update { it.copy(refused = asked.takeIf { asked != used }) }
 
     /** Takes a moment the first time: asks the graphics driver for its name. */
-    val phone: PhoneHardware by lazy(::detect)
+    private val detected: PhoneHardware by lazy(::detect)
+
+    /** The user can add or remove the library for the Snapdragon NPU at any time. */
+    val phone: PhoneHardware get() = detected.copy(liteRtNpu = appContext?.let(::otherNpu))
 
     private fun detect(): PhoneHardware {
         val chip = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL.takeIf { it != Build.UNKNOWN } else null

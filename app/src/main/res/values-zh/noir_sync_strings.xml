@@ -79,7 +79,7 @@
     <string name="hw_test_no_model">请先导入 GGUF 模型</string>
     <string name="hw_test_result">每秒 %1$s 个 token，%2$s 秒后出现第一个字</string>
     <string name="hw_test_failed">无法运行此模型</string>
-    <string name="hw_test_not_tpu">与 TPU 不兼容</string>
+    <string name="hw_test_not_tpu">与 %1$s 不兼容</string>
     <string name="hw_test_wrong">答案错误。NOIR 不使用此处理器。</string>
     <string name="hw_wrong">%1$s 在速度测试中给出了错误答案，因此模型在 CPU 上运行。</string>
     <string name="hw_powervr">已知问题：此 GPU 运行 Q2_K 至 Q6_K 文件时答案错误，因此 NOIR 用 CPU 运行这些文件。Q4_0 文件应可正常使用。</string>
@@ -98,4 +98,28 @@
     <string name="noir_source_code">源代码</string>
     <string name="noir_server">NOIR 服务器</string>
     <string name="noir_license_notice">Android 版 NOIR 是 Newo Ether 所开发 Agora %1$s 的修改版。K80.DEV 自 2026 年 12 月起对其进行修改。它是遵循 GNU 通用公共许可证第 3 版的自由软件。你可以在同一许可证下分享和修改它。它不提供任何担保。</string>
+    <string name="npu_setup">设置</string>
+    <string name="npu_installed">已安装库</string>
+    <string name="npu_needed">需要高通的库</string>
+    <string name="npu_other">NOIR 无法识别此库。如果模型在 NPU 上运行失败，请导入高通的 %1$s 版本。</string>
+    <string name="npu_failed">无法更改库。请检查可用存储空间后重试。</string>
+    <string name="npu_bad">NOIR 无法使用此文件。其中不包含所需的库。</string>
+    <string name="npu_info">专为您的芯片构建的模型可以在 NPU 上运行。这需要一个归高通所有、不属于 NOIR 的库。请从高通下载，然后在此导入文件。\n\n高通的许可是为应用开发者编写的，是否涵盖个人使用尚不明确。请阅读后自行决定。</string>
+    <string name="npu_license">阅读许可</string>
+    <string name="npu_accept">我已阅读并接受高通的条款</string>
+    <string name="npu_download">下载（84 MB）</string>
+    <string name="npu_import">导入文件</string>
+    <string name="npu_unknown_title">未知文件</string>
+    <string name="npu_unknown">这不是高通发布的 %1$s 版本。它可能是其他版本，或来自其他来源。\n\n它将在 NOIR 内部运行，可能会读取您的聊天和密钥。仅在您信任其来源时继续。</string>
+    <string name="npu_import_anyway">仍然导入</string>
+    <string name="import_models">本地模型</string>
+    <string name="import_models_total">从 %2$s 下载 %1$s。先下载模型，然后继续导入。</string>
+    <string name="import_models_have">此手机上已有：%1$s</string>
+    <string name="import_models_own">来自您自己的文件，请自行添加：%1$s</string>
+    <string name="import_models_none">不适用于此手机：%1$s</string>
+    <string name="import_models_metered">此连接可能产生费用，例如移动数据。</string>
+    <string name="import_models_space">存储空间不足：需要 %1$s，可用 %2$s。</string>
+    <string name="import_models_progress">正在下载 %1$s（%2$d/%3$d）</string>
+    <string name="import_models_skip">不下载模型并继续</string>
+    <string name="import_models_failed">无法下载：%1$s</string>
 </resources>

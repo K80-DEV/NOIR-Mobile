@@ -167,6 +167,7 @@ class ChatViewModel internal constructor(
             loopManager.cancelAllExecutionsForImport()
         },
         resumeAutomationScheduling = taskManager::refreshSchedulingAfterImport,
+        localModels = LocalModelRestore(application, settingsManager, speechInput.localModels, speechOutput.localModels, ragManager::useImportedModel),
     )
 
     /** Local (on-device) chat-model configuration CRUD. */

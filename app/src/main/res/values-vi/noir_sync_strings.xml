@@ -79,7 +79,7 @@
     <string name="hw_test_no_model">Hãy nhập mô hình GGUF trước</string>
     <string name="hw_test_result">%1$s token mỗi giây, từ đầu tiên sau %2$s giây</string>
     <string name="hw_test_failed">Không chạy được mô hình này</string>
-    <string name="hw_test_not_tpu">Không tương thích với TPU</string>
+    <string name="hw_test_not_tpu">Không tương thích với %1$s</string>
     <string name="hw_test_wrong">Trả lời sai. NOIR không dùng bộ xử lý này.</string>
     <string name="hw_wrong">%1$s trả lời sai trong bài kiểm tra tốc độ, nên mô hình chạy trên CPU.</string>
     <string name="hw_powervr">Lỗi đã biết: GPU này trả lời sai với tệp từ Q2_K đến Q6_K, nên NOIR chạy chúng trên CPU. Tệp Q4_0 có thể hoạt động.</string>
@@ -98,4 +98,28 @@
     <string name="noir_source_code">Mã nguồn</string>
     <string name="noir_server">Máy chủ NOIR</string>
     <string name="noir_license_notice">NOIR cho Android là phiên bản sửa đổi của Agora %1$s do Newo Ether phát triển. K80.DEV sửa đổi ứng dụng từ tháng 12 năm 2026. Đây là phần mềm tự do theo Giấy phép Công cộng GNU, phiên bản 3. Bạn có thể chia sẻ và sửa đổi theo cùng giấy phép. Ứng dụng không có bảo hành.</string>
+    <string name="npu_setup">Thiết lập</string>
+    <string name="npu_installed">Đã cài thư viện</string>
+    <string name="npu_needed">Cần một thư viện của Qualcomm</string>
+    <string name="npu_other">NOIR không nhận ra thư viện này. Nếu mô hình bị lỗi trên NPU, hãy nhập phiên bản %1$s của Qualcomm.</string>
+    <string name="npu_failed">Không thể thay đổi thư viện. Hãy kiểm tra dung lượng trống và thử lại.</string>
+    <string name="npu_bad">NOIR không dùng được tệp này. Tệp không chứa thư viện.</string>
+    <string name="npu_info">Mô hình tạo cho chip của bạn có thể chạy trên NPU. Việc này cần một thư viện thuộc về Qualcomm và không nằm trong NOIR. Hãy tải từ Qualcomm rồi nhập tệp tại đây.\n\nQualcomm viết giấy phép cho nhà phát triển ứng dụng. Chưa rõ giấy phép có áp dụng cho việc sử dụng cá nhân hay không. Hãy đọc và tự quyết định.</string>
+    <string name="npu_license">Đọc giấy phép</string>
+    <string name="npu_accept">Tôi đã đọc và chấp nhận điều khoản của Qualcomm</string>
+    <string name="npu_download">Tải xuống (84 MB)</string>
+    <string name="npu_import">Nhập tệp</string>
+    <string name="npu_unknown_title">Tệp không xác định</string>
+    <string name="npu_unknown">Đây không phải phiên bản %1$s do Qualcomm phát hành. Tệp có thể là phiên bản khác hoặc đến từ nguồn khác.\n\nTệp sẽ chạy bên trong NOIR và có thể đọc cuộc trò chuyện và khóa của bạn. Chỉ tiếp tục nếu bạn tin tưởng nguồn của tệp.</string>
+    <string name="npu_import_anyway">Vẫn nhập</string>
+    <string name="import_models">Mô hình cục bộ</string>
+    <string name="import_models_total">%1$s từ %2$s. Các mô hình được tải xuống trước, sau đó việc nhập sẽ tiếp tục.</string>
+    <string name="import_models_have">Đã có trên điện thoại này: %1$s</string>
+    <string name="import_models_own">Hãy tự thêm, chúng đến từ tệp của bạn: %1$s</string>
+    <string name="import_models_none">Không có cho điện thoại này: %1$s</string>
+    <string name="import_models_metered">Kết nối này có thể tốn phí, chẳng hạn như dữ liệu di động.</string>
+    <string name="import_models_space">Không đủ dung lượng: cần %1$s, còn trống %2$s.</string>
+    <string name="import_models_progress">Đang tải %1$s (%2$d/%3$d)</string>
+    <string name="import_models_skip">Tiếp tục không có mô hình</string>
+    <string name="import_models_failed">Không thể tải xuống: %1$s</string>
 </resources>

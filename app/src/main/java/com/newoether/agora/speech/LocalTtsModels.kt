@@ -146,5 +146,7 @@ internal object LocalTtsModels {
         ),
     )
 
-    fun byId(id: String): LocalTtsModel? = all.firstOrNull { it.id == id } ?: listed[id]
+    fun byId(id: String): LocalTtsModel? = builtIn(id) ?: listed[id]
+
+    fun builtIn(id: String): LocalTtsModel? = all.firstOrNull { it.id == id }
 }

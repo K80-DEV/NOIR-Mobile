@@ -1,5 +1,7 @@
 package com.newoether.agora.data
 
+import com.newoether.agora.api.local.chipNumber
+
 private fun gemma3(chip: String, size: Long, sha256: String) = RecommendedGguf(
     "gemma-3-1b-it-tpu", "Gemma 3 1B IT", "litert-community/Gemma3-1B-IT-Tensor-NPU",
     "6d0f86caa8926289c95d399c628589be9e37b9be", "Gemma3-1B-IT_w4a16_int8kv_aot_ekv4096_$chip.litertlm",
@@ -62,21 +64,25 @@ internal val recommendedPixelTools = listOf(
 )
 
 /**
- * For a Pixel with this [chip], such as "Tensor G4": one file per model, the TPU's own if there is one.
- * Then come files for another Pixel's TPU, for models that have none for this one.
+ * For a phone with this [chip], such as "Tensor G4", "MT6991" or "" for GPU and CPU only: one file per model, the TPU's own if there is one.
+ * On a Pixel, then come files for another Pixel's TPU, for models that have none for this one.
  */
 internal fun pixelModels(chip: String, use: ModelUse = ModelUse.CHAT): List<RecommendedGguf> {
     val generation = pixelGeneration(chip)
     val models = (recommendedPixelModels + recommendedPixelTools).filter { it.use == use }
     val fitting = models.filter { it.fits(generation) }.distinctBy { it.repo }
+    if (!isPixelChip(chip)) return fitting
     val others = models.filter { !it.fits(generation) && fitting.none { own -> own.repo == it.repo && own.tensor != null } }
         .groupBy { it.repo }.values
         .map { files -> files.minBy { generationDistance(it.tensor!!, generation) }.forOtherPixel() }
     return fitting + others
 }
 
-/** "Tensor G4" becomes "G4". Older chips have no such name. */
-internal fun pixelGeneration(chip: String): String? = Regex("\\bG\\d+$").find(chip.trim())?.value
+/** "Tensor G4" becomes "G4". Older Pixels have no such name, and other phones a number such as "SM8750". */
+internal fun pixelGeneration(chip: String): String? = Regex("\\bG\\d+$").find(chip.trim())?.value ?: chipNumber(chip)
+
+/** "Tensor G4", or "GS201" before that. */
+internal fun isPixelChip(chip: String): Boolean = chip.startsWith("Tensor") || chip.startsWith("GS")
 
 /** Runs on this phone. A file for another chip's TPU might, but nobody promises that. */
 internal fun RecommendedGguf.fits(generation: String?) = tensor == null || tensor == generation
