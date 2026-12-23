@@ -4,7 +4,15 @@ import android.content.Context
 import com.newoether.agora.model.SelectedAttachment
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.util.Collections
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 
 internal class NativeConversationMediaRestorer(
     private val context: Context,
@@ -41,14 +49,22 @@ internal class NativeConversationMediaRestorer(
         val createdFiles: List<File>,
     )
 
-    fun restoreConversationMedia(archive: NativeBackupArchive): RestoredMedia {
-        val archiveFiles = mutableMapOf<String, RestoredMediaFile>()
+    /** Copies several files at once, because most of them are small. [onProgress] gets the share of bytes that are done. */
+    suspend fun restoreConversationMedia(
+        archive: NativeBackupArchive,
+        skipped: Set<String> = emptySet(),
+        onProgress: (Float) -> Unit = {},
+    ): RestoredMedia {
+        val archiveFiles = ConcurrentHashMap<String, RestoredMediaFile>()
         val legacyImagesByMessage =
-            mutableMapOf<String, MutableMap<Int, String>>()
+            ConcurrentHashMap<String, MutableMap<Int, String>>()
         val legacyVideosByMessage =
-            mutableMapOf<String, MutableMap<Int, String>>()
-        val createdFiles = mutableListOf<File>()
-        val names = archive.names()
+            ConcurrentHashMap<String, MutableMap<Int, String>>()
+        val createdFiles = Collections.synchronizedList(mutableListOf<File>())
+        val names = archive.names() - skipped
+        val tasks = mutableListOf<Pair<String, () -> Unit>>()
+        val copied = AtomicLong()
+        var total = 1L
         try {
             val imagesDir = File(context.filesDir, "images")
             imagesDir.mkdirs()
@@ -73,7 +89,9 @@ internal class NativeConversationMediaRestorer(
                 val target = File(targetDir, "$prefix${UUID.randomUUID()}.$extension")
                 // An empty attachment is exported as a normal entry, so it is restored as one.
                 createdFiles += target
-                archive.copyTo(path, target) ?: return null
+                archive.copyTo(path, target) { count ->
+                    onProgress((copied.addAndGet(count.toLong()).toFloat() / total).coerceAtMost(1f))
+                } ?: return null
                 return RestoredMediaFile(target.absolutePath, "file://${target.absolutePath}")
             }
 
@@ -91,7 +109,7 @@ internal class NativeConversationMediaRestorer(
                         path.startsWith(NativeBackupFormat.FILE_MEDIA_PREFIX) -> "file"
                         else -> "draft"
                     }
-                    restoreEntry(path, kind)?.let { archiveFiles[path] = it }
+                    tasks += path to { restoreEntry(path, kind)?.let { archiveFiles[path] = it } }
                 }
 
             // v1-v3 media layout. Sort by the explicit numeric index instead of trusting ZIP
@@ -100,9 +118,11 @@ internal class NativeConversationMediaRestorer(
                 val parts = path.removePrefix("images/").split("/")
                 if (parts.size != 2) return@forEach
                 val index = parts[1].toIntOrNull() ?: return@forEach
-                restoreEntry(path, "image")?.let { restored ->
-                    legacyImagesByMessage
-                        .getOrPut(parts[0]) { mutableMapOf() }[index] = restored.absolutePath
+                tasks += path to {
+                    restoreEntry(path, "image")?.let { restored ->
+                        legacyImagesByMessage
+                            .computeIfAbsent(parts[0]) { ConcurrentHashMap() }[index] = restored.absolutePath
+                    }
                 }
             }
 
@@ -110,9 +130,25 @@ internal class NativeConversationMediaRestorer(
                 val parts = path.removePrefix("videos/").split("/")
                 if (parts.size != 2) return@forEach
                 val index = parts[1].toIntOrNull() ?: return@forEach
-                restoreEntry(path, "video")?.let { restored ->
-                    legacyVideosByMessage
-                        .getOrPut(parts[0]) { mutableMapOf() }[index] = restored.uri
+                tasks += path to {
+                    restoreEntry(path, "video")?.let { restored ->
+                        legacyVideosByMessage
+                            .computeIfAbsent(parts[0]) { ConcurrentHashMap() }[index] = restored.uri
+                    }
+                }
+            }
+
+            total = tasks.sumOf { (path, _) -> archive.size(path).coerceAtLeast(0) }.coerceAtLeast(1)
+            val next = AtomicInteger()
+            coroutineScope {
+                repeat(minOf(PARALLEL_COPIES, tasks.size)) {
+                    launch(Dispatchers.IO) {
+                        while (true) {
+                            val (_, copy) = tasks.getOrNull(next.getAndIncrement()) ?: break
+                            ensureActive()
+                            copy()
+                        }
+                    }
                 }
             }
         } catch (error: Exception) {
@@ -151,5 +187,9 @@ internal class NativeConversationMediaRestorer(
         )
         return restored.takeIf(List<SelectedAttachment>::isNotEmpty)
             ?.let(importJson::encodeToString)
+    }
+
+    private companion object {
+        const val PARALLEL_COPIES = 4
     }
 }

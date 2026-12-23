@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +32,14 @@ import com.newoether.agora.viewmodel.LocalModelProgress
  * spinner (for example while an archive preview loads); otherwise a determinate bar and percent.
  */
 @Composable
-internal fun NativeDataProgressDialog(title: String, progress: Float? = null, models: LocalModelProgress? = null, onSkipModels: () -> Unit = {}) {
+internal fun NativeDataProgressDialog(
+    title: String,
+    progress: Float? = null,
+    models: LocalModelProgress? = null,
+    note: String? = null,
+    onCancel: (() -> Unit)? = null,
+    onSkipModels: () -> Unit = {},
+) {
     val view = LocalView.current
     // Downloads can take a while, and stop when the phone goes to sleep.
     DisposableEffect(view, models != null) {
@@ -77,9 +85,18 @@ internal fun NativeDataProgressDialog(title: String, progress: Float? = null, mo
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (note != null) Text(
+                        note,
+                        Modifier.fillMaxWidth().padding(top = 16.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         },
+        dismissButton = if (onCancel == null) null else ({
+            TextButton(onCancel) { Text(stringResource(R.string.cancel)) }
+        }),
         confirmButton = {
             if (models != null) TextButton(onSkipModels) { Text(stringResource(R.string.import_models_skip)) }
         },

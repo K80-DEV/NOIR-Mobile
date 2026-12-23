@@ -29,9 +29,14 @@ internal class NativeBackupArchive private constructor(
     private val entries: Map<String, ZipArchiveEntry>,
     private val metadataLimitBytes: Long,
 ) : Closeable, NativeGraphEntrySource {
+    /** Called often while data is read. May throw to stop reading. */
+    @Volatile var checkpoint: () -> Unit = {}
+
     override fun has(name: String): Boolean = entries.containsKey(name)
 
     fun size(name: String): Long = entries[name]?.size ?: -1L
+
+    fun crc(name: String): Long = entries[name]?.crc ?: -1L
 
     override fun bytes(name: String): ByteArray? {
         val entry = entries[name] ?: return null
@@ -41,7 +46,7 @@ internal class NativeBackupArchive private constructor(
         if (isStreamedPayload(name)) {
             throw IOException("Streamed payload must be read as a stream: $name")
         }
-        return zip.getInputStream(entry).use { input ->
+        return open(entry).use { input ->
             readBounded(input, metadataLimitBytes, name)
         }
     }
@@ -53,13 +58,16 @@ internal class NativeBackupArchive private constructor(
         if (isResourceEntry(name)) {
             throw IOException("Resource entry must be copied to storage: $name")
         }
-        return CheckedEntryStream(zip.getInputStream(entry), entry.size, entry.crc, name)
+        return CheckedEntryStream(open(entry), entry.size, entry.crc, name) { checkpoint() }
     }
+
+    /** Several entries may be read at the same time, but only one may be opened. */
+    private fun open(entry: ZipArchiveEntry): InputStream = synchronized(zip) { zip.getInputStream(entry) }
 
     fun prefix(name: String, byteCount: Int): ByteArray? {
         require(byteCount >= 0)
         val entry = entries[name] ?: return null
-        return zip.getInputStream(entry).use { input ->
+        return open(entry).use { input ->
             val bytes = ByteArray(byteCount)
             var total = 0
             while (total < byteCount) {
@@ -81,9 +89,11 @@ internal class NativeBackupArchive private constructor(
         destinationRoot: File,
         customFontLimitBytes: Long = Long.MAX_VALUE,
         availableBytes: () -> Long = { destinationRoot.usableSpace },
+        /** Entries that will not be read. */
+        skipped: Set<String> = emptySet(),
     ): Long {
         val selected = entries.values.filter { entry ->
-            conversationsSelected && isConversationResource(entry.name)
+            conversationsSelected && isConversationResource(entry.name) && entry.name !in skipped
         }.toMutableList()
         if (settingsSelected) {
             val fontEntry = if (archiveVersion >= 4) {
@@ -97,7 +107,7 @@ internal class NativeBackupArchive private constructor(
         val spooledEntries = if (conversationsSelected && archiveVersion >= 5) {
             entries.values.filter { entry ->
                 entry.name == NativeBackupFormat.TASKS_ENTRY ||
-                    entry.name.startsWith(NativeBackupFormat.CONVERSATION_ENTRY_PREFIX)
+                    entry.name.startsWith(NativeBackupFormat.CONVERSATION_ENTRY_PREFIX) && entry.name !in skipped
             }
         } else {
             emptyList()
@@ -126,9 +136,10 @@ internal class NativeBackupArchive private constructor(
         target: File,
         maxBytes: Long = Long.MAX_VALUE,
         availableBytes: () -> Long = { target.parentFile?.usableSpace ?: target.usableSpace },
+        onBytes: (Int) -> Unit = {},
     ): Long? {
         val entry = entries[name] ?: return null
-        return zip.getInputStream(entry).use { input ->
+        return open(entry).use { input ->
             copyStreamToFile(
                 input = input,
                 target = target,
@@ -137,6 +148,7 @@ internal class NativeBackupArchive private constructor(
                 maxBytes = maxBytes,
                 availableBytes = availableBytes,
                 sourceName = name,
+                onBytes = { count -> checkpoint(); onBytes(count) },
             )
         }
     }
@@ -157,6 +169,8 @@ internal class NativeBackupArchive private constructor(
     companion object {
         internal const val MAX_METADATA_BYTES = 256L * 1024L * 1024L
         private const val BUFFER_BYTES = 32 * 1024
+        private const val COPY_BUFFER_BYTES = 256 * 1024
+        private const val SPACE_CHECK_BYTES = 64L * 1024 * 1024
         private const val NON_SEEKABLE_SOURCE_MESSAGE =
             "Backup source does not support random access; download it to local storage and select the local file"
 
@@ -252,8 +266,9 @@ internal class NativeBackupArchive private constructor(
             availableBytes: () -> Long = {
                 target.parentFile?.usableSpace ?: target.usableSpace
             },
-            bufferBytes: Int = BUFFER_BYTES,
+            bufferBytes: Int = COPY_BUFFER_BYTES,
             sourceName: String = target.name,
+            onBytes: (Int) -> Unit = {},
         ): Long {
             require(bufferBytes > 0)
             try {
@@ -269,8 +284,10 @@ internal class NativeBackupArchive private constructor(
                 if (declaredSize >= 0L) {
                     ensureAvailable(declaredSize, availableBytes(), target)
                 }
-                target.outputStream().buffered().use { output ->
+                target.outputStream().buffered(bufferBytes).use { output ->
                     val buffer = ByteArray(bufferBytes)
+                    // Asking for the free space takes longer than copying a few bytes. A known size was checked above.
+                    var spaceChecked = if (declaredSize >= 0L) SPACE_CHECK_BYTES else 0L
                     val crc = CRC32()
                     var total = 0L
                     while (true) {
@@ -293,7 +310,11 @@ internal class NativeBackupArchive private constructor(
                         if (total > maxBytes) {
                             throw IOException("$sourceName exceeds the import size limit")
                         }
-                        ensureAvailable(count.toLong(), availableBytes(), target)
+                        if (declaredSize < 0L || total > spaceChecked) {
+                            ensureAvailable(count.toLong(), availableBytes(), target)
+                            spaceChecked = total + SPACE_CHECK_BYTES
+                        }
+                        onBytes(count)
                         crc.update(buffer, 0, count)
                         output.write(buffer, 0, count)
                     }
@@ -522,6 +543,7 @@ private class CheckedEntryStream(
     private val declaredSize: Long,
     private val expectedCrc: Long,
     private val sourceName: String,
+    private val checkpoint: () -> Unit,
 ) : FilterInputStream(input) {
     private val crc = CRC32()
     private var total = 0L
@@ -534,6 +556,7 @@ private class CheckedEntryStream(
     }
 
     override fun read(b: ByteArray, off: Int, len: Int): Int {
+        checkpoint()
         val count = super.read(b, off, len)
         if (count < 0) verify() else record(count) { crc.update(b, off, count) }
         return count

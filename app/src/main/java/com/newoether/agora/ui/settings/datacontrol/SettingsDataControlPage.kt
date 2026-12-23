@@ -47,19 +47,15 @@ internal fun DataControlRootPage(
     val memoryCount by viewModel.dataControl.memoryCount.collectAsState()
     val promptCount by viewModel.dataControl.systemPromptCount.collectAsState()
     val exportProgress by viewModel.importExport.exportProgress.collectAsState()
-    val importProgress by viewModel.importExport.importProgress.collectAsState()
     val importPreviewLoading by viewModel.importExport.importPreviewLoading.collectAsState()
     val importManifest by viewModel.importExport.importManifest.collectAsState()
     val modelOffers by viewModel.importExport.localModelOffers.collectAsState()
-    val modelProgress by viewModel.importExport.localModelProgress.collectAsState()
     val importPreview by viewModel.importExport.importPreview.collectAsState()
 
     val claudeImportPreview by viewModel.importExport.claudeImportPreview.collectAsState()
-    val claudeImportProgress by viewModel.importExport.claudeImportProgress.collectAsState()
     val claudeImportResult by viewModel.importExport.claudeImportResult.collectAsState()
 
     val gptImportPreview by viewModel.importExport.gptImportPreview.collectAsState()
-    val gptImportProgress by viewModel.importExport.gptImportProgress.collectAsState()
     val gptImportResult by viewModel.importExport.gptImportResult.collectAsState()
     var showExportDialog by remember { mutableStateOf(false) }
     var showImportPreviewDialog by remember { mutableStateOf(false) }
@@ -94,7 +90,7 @@ internal fun DataControlRootPage(
     val autoDeletePeriodHours by viewModel.settings.autoDeletePeriodHours.collectAsState()
 
     val isExporting = exportProgress != null
-    val isImporting = importProgress != null
+    val isImporting = viewModel.importExport.session.running.collectAsState().value != null
 
     LaunchedEffect(Unit) { viewModel.dataControl.refreshCounts() }
 
@@ -161,15 +157,8 @@ internal fun DataControlRootPage(
         }
     }
 
-    val isClaudeImporting = claudeImportProgress != null
-    val isGptImporting = gptImportProgress != null
-    val isNativeProgressVisible = importPreviewLoading || isExporting || isImporting
-    val nativeProgressTitle = when {
-        importPreviewLoading -> R.string.loading_label
-        isExporting -> R.string.exporting_label
-        else -> R.string.importing_label
-    }
-    val isThirdPartyImporting = isClaudeImporting || isGptImporting
+    val isNativeProgressVisible = importPreviewLoading || isExporting
+    val nativeProgressTitle = if (importPreviewLoading) R.string.loading_label else R.string.exporting_label
 
     val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
     Box(modifier = Modifier.fillMaxSize()) {
@@ -293,43 +282,7 @@ internal fun DataControlRootPage(
         if (isNativeProgressVisible) {
             NativeDataProgressDialog(
                 title = stringResource(nativeProgressTitle),
-                progress = when {
-                    importPreviewLoading -> null
-                    isExporting -> exportProgress
-                    else -> modelProgress?.let { it.bytes.toFloat() / it.total.coerceAtLeast(1) } ?: importProgress
-                },
-                models = modelProgress,
-                onSkipModels = viewModel.importExport::skipModelDownloads,
-            )
-        }
-
-        if (isThirdPartyImporting) {
-            val progress = claudeImportProgress ?: gptImportProgress ?: 0f
-            val label = if (isClaudeImporting) {
-                stringResource(R.string.claude_import_progress)
-            } else {
-                stringResource(R.string.gpt_import_progress)
-            }
-            AlertDialog(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                onDismissRequest = { },
-                title = { Text(label, fontWeight = FontWeight.Bold) },
-                text = {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Spacer(Modifier.height(8.dp))
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            "${(progress * 100).toInt()}%",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                confirmButton = { },
+                progress = if (importPreviewLoading) null else exportProgress,
             )
         }
     }

@@ -1,6 +1,7 @@
 package com.newoether.agora.viewmodel
 
 import android.app.Application
+import android.content.Intent
 import android.net.Uri
 import com.newoether.agora.R
 import com.newoether.agora.automation.AutomationExecutionGate
@@ -24,6 +25,7 @@ import com.newoether.agora.data.repository.ConversationSettingsTransferCoordinat
 import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
 import com.newoether.agora.data.DataImporter.ImportStrategy
+import com.newoether.agora.service.ImportSession
 import com.newoether.agora.util.DebugLog
 import com.newoether.agora.util.SnackbarEvent
 import java.util.concurrent.atomic.AtomicReference
@@ -32,11 +34,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withContext
 
 private data class PlannedImportGraph(
     val runs: List<RunEntity>,
@@ -140,8 +145,8 @@ class ImportExportManager internal constructor(
     private val _exportProgress = MutableStateFlow<Float?>(null)
     val exportProgress: StateFlow<Float?> = _exportProgress.asStateFlow()
 
-    private val _importProgress = MutableStateFlow<Float?>(null)
-    val importProgress: StateFlow<Float?> = _importProgress.asStateFlow()
+    /** The import itself runs here, so that it outlives the screen that started it. */
+    internal val session: ImportSession get() = ImportSession.get(app)
 
     private val _importPreviewLoading = MutableStateFlow(false)
     val importPreviewLoading: StateFlow<Boolean> = _importPreviewLoading.asStateFlow()
@@ -155,17 +160,11 @@ class ImportExportManager internal constructor(
     private val _localModelOffers = MutableStateFlow<List<LocalModelOffer>>(emptyList())
     internal val localModelOffers: StateFlow<List<LocalModelOffer>> = _localModelOffers.asStateFlow()
 
-    /** Set while models of a backup are downloading. */
-    private val _localModelProgress = MutableStateFlow<LocalModelProgress?>(null)
-    internal val localModelProgress: StateFlow<LocalModelProgress?> = _localModelProgress.asStateFlow()
     @Volatile private var modelDownload: Job? = null
 
     // Claude import state
     private val _claudeImportPreview = MutableStateFlow<ClaudeChatImporter.ImportPreview?>(null)
     val claudeImportPreview: StateFlow<ClaudeChatImporter.ImportPreview?> = _claudeImportPreview.asStateFlow()
-
-    private val _claudeImportProgress = MutableStateFlow<Float?>(null)
-    val claudeImportProgress: StateFlow<Float?> = _claudeImportProgress.asStateFlow()
 
     private val _claudeImportResult = MutableStateFlow<ClaudeChatImporter.ImportResult?>(null)
     val claudeImportResult: StateFlow<ClaudeChatImporter.ImportResult?> = _claudeImportResult.asStateFlow()
@@ -177,9 +176,6 @@ class ImportExportManager internal constructor(
     // GPT import state
     private val _gptImportPreview = MutableStateFlow<GptChatImporter.ImportPreview?>(null)
     val gptImportPreview: StateFlow<GptChatImporter.ImportPreview?> = _gptImportPreview.asStateFlow()
-
-    private val _gptImportProgress = MutableStateFlow<Float?>(null)
-    val gptImportProgress: StateFlow<Float?> = _gptImportProgress.asStateFlow()
 
     private val _gptImportResult = MutableStateFlow<GptChatImporter.ImportResult?>(null)
     val gptImportResult: StateFlow<GptChatImporter.ImportResult?> = _gptImportResult.asStateFlow()
@@ -276,7 +272,7 @@ class ImportExportManager internal constructor(
         supervisorScope {
             val job = launch(start = CoroutineStart.LAZY) {
                 try {
-                    failed.set(localModels.download(offers, { _localModelProgress.value = it }, { done += it }))
+                    failed.set(localModels.download(offers, { session.models(it) }, { done += it }))
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
@@ -288,25 +284,31 @@ class ImportExportManager internal constructor(
             job.join()
         }
         modelDownload = null
-        _localModelProgress.value = null
+        session.models(null)
         return done to failed.get()
     }
 
     private fun retryModels(offers: List<LocalModelOffer>, select: Boolean) {
-        _importProgress.value = 0f
-        scope.launch(Dispatchers.IO) {
-            try {
-                val (done, failed) = downloadModels(offers)
-                if (select) localModels.select(done)
-                reportModels(done, failed, select)
-            } finally {
-                _importProgress.value = null
-            }
+        session.start(canCancel = true) {
+            val (done, failed) = downloadModels(offers)
+            if (select) localModels.select(done)
+            reportModels(done, failed, select)
         }
     }
 
+    /** Android would otherwise take the file away when the window closes. True if this has to be undone. */
+    private fun keepAccess(uri: Uri): Boolean = runCatching {
+        if (app.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }) return false
+        app.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }.isSuccess
+
+    /** As a snackbar for a user who is looking, or else as a notification. */
+    private suspend fun report(event: SnackbarEvent) {
+        if (!session.report(event.message, screenAlive = scope.isActive)) emitSnackbar(event)
+    }
+
     private suspend fun reportModels(done: List<LocalModelOffer>, failed: List<LocalModelOffer>, select: Boolean) {
-        emitSnackbar(
+        report(
             if (failed.isNotEmpty()) SnackbarEvent(
                 app.getString(R.string.import_models_failed, failed.joinToString { it.saved.name }),
                 app.getString(R.string.retry),
@@ -375,17 +377,16 @@ class ImportExportManager internal constructor(
     fun clearClaudeImportState(importing: Boolean = false) {
         if (!importing) claudeParsed = null
         _claudeImportPreview.value = null
-        _claudeImportProgress.value = null
         _claudeImportResult.value = null
     }
 
     fun importClaudeChat(uri: Uri, strategy: ImportStrategy, selectedIds: Set<String>) {
-        scope.launch(Dispatchers.IO) {
+        session.start(canCancel = false) {
             try {
-                _claudeImportProgress.value = 0.2f
+                session.progress(0.2f)
                 importSizeError(uri)?.let {
-                    emitSnackbar(SnackbarEvent(app.getString(R.string.claude_import_error_detail, it)))
-                    return@launch
+                    report(SnackbarEvent(app.getString(R.string.claude_import_error_detail, it)))
+                    return@start
                 }
 
                 val importer = ClaudeChatImporter()
@@ -393,21 +394,21 @@ class ImportExportManager internal constructor(
                     ?: importer.extractAndParse { openImportStream(uri) }
                 claudeParsed = null
                 if (parseResult.isFailure) {
-                    emitSnackbar(SnackbarEvent(app.getString(R.string.claude_import_error_detail, parseResult.exceptionOrNull()?.localizedMessage ?: app.getString(R.string.parse_error))))
-                    return@launch
+                    report(SnackbarEvent(app.getString(R.string.claude_import_error_detail, parseResult.exceptionOrNull()?.localizedMessage ?: app.getString(R.string.parse_error))))
+                    return@start
                 }
 
-                _claudeImportProgress.value = 0.4f
+                session.progress(0.4f)
                 val parsed = parseResult.getOrThrow()
                 val preview = importer.preview(parsed)
                 val importData = importer.toImportFormat(parsed, selectedIds)
 
                 if (preview.totalMessageCount == 0) {
-                    emitSnackbar(SnackbarEvent(app.getString(R.string.claude_import_no_data)))
-                    return@launch
+                    report(SnackbarEvent(app.getString(R.string.claude_import_no_data)))
+                    return@start
                 }
 
-                _claudeImportProgress.value = 0.6f
+                session.progress(0.6f)
 
                 // Convert to Room entities
                 val chatEntities = importData.conversations.map { ce ->
@@ -421,7 +422,7 @@ class ImportExportManager internal constructor(
                         messages = graph.messages,
                         replace = true,
                     )
-                    _claudeImportProgress.value = 0.8f
+                    session.progress(0.8f)
                     _claudeImportResult.value = ClaudeChatImporter.ImportResult(chatEntities.size, graph.messages.size)
                 } else {
                     val existingConvIds = conversations.getAllConversationsList().map { it.id }.toSet()
@@ -435,17 +436,16 @@ class ImportExportManager internal constructor(
                         messages = graph.messages,
                         replace = false,
                     )
-                    _claudeImportProgress.value = 0.8f
+                    session.progress(0.8f)
                     _claudeImportResult.value = ClaudeChatImporter.ImportResult(newCh.size, graph.messages.size)
                 }
-                _claudeImportProgress.value = null
                 onDataChanged()
+                val total = _claudeImportResult.value?.conversationsImported ?: 0
+                session.report(app.getString(R.string.import_success, "$total conversations"), scope.isActive, ownScreen = true)
             } catch (e: OutOfMemoryError) {
-                _claudeImportProgress.value = null
-                emitSnackbar(SnackbarEvent(app.getString(R.string.import_out_of_memory)))
+                report(SnackbarEvent(app.getString(R.string.import_out_of_memory)))
             } catch (e: Exception) {
-                _claudeImportProgress.value = null
-                emitSnackbar(SnackbarEvent(app.getString(R.string.claude_import_error_detail, e.localizedMessage ?: "")))
+                report(SnackbarEvent(app.getString(R.string.claude_import_error_detail, e.localizedMessage ?: "")))
             }
         }
     }
@@ -485,17 +485,16 @@ class ImportExportManager internal constructor(
     fun clearGptImportState(importing: Boolean = false) {
         if (!importing) gptParsed = null
         _gptImportPreview.value = null
-        _gptImportProgress.value = null
         _gptImportResult.value = null
     }
 
     fun importGptChat(uri: Uri, strategy: ImportStrategy, selectedIds: Set<String>) {
-        scope.launch(Dispatchers.IO) {
+        session.start(canCancel = false) {
             try {
-                _gptImportProgress.value = 0.2f
+                session.progress(0.2f)
                 importSizeError(uri)?.let {
-                    emitSnackbar(SnackbarEvent(app.getString(R.string.gpt_import_error_detail, it)))
-                    return@launch
+                    report(SnackbarEvent(app.getString(R.string.gpt_import_error_detail, it)))
+                    return@start
                 }
 
                 val importer = GptChatImporter()
@@ -503,21 +502,21 @@ class ImportExportManager internal constructor(
                     ?: importer.extractAndParse { openImportStream(uri) }
                 gptParsed = null
                 if (parseResult.isFailure) {
-                    emitSnackbar(SnackbarEvent(app.getString(R.string.gpt_import_error_detail, parseResult.exceptionOrNull()?.localizedMessage ?: app.getString(R.string.parse_error))))
-                    return@launch
+                    report(SnackbarEvent(app.getString(R.string.gpt_import_error_detail, parseResult.exceptionOrNull()?.localizedMessage ?: app.getString(R.string.parse_error))))
+                    return@start
                 }
 
-                _gptImportProgress.value = 0.4f
+                session.progress(0.4f)
                 val parsed = parseResult.getOrThrow()
                 val preview = importer.preview(parsed)
                 val importData = importer.toImportFormat(parsed, selectedIds)
 
                 if (preview.totalMessageCount == 0) {
-                    emitSnackbar(SnackbarEvent(app.getString(R.string.gpt_import_no_data)))
-                    return@launch
+                    report(SnackbarEvent(app.getString(R.string.gpt_import_no_data)))
+                    return@start
                 }
 
-                _gptImportProgress.value = 0.6f
+                session.progress(0.6f)
 
                 val chatEntities = importData.conversations.map { ce ->
                     ChatEntity(ce.id, ce.title, ce.lastUpdated, dataChangedAt = 0L, selectedBranchesJson = ce.selectedBranchesJson, systemPromptId = ce.systemPromptId, modelId = ce.modelId)
@@ -531,7 +530,7 @@ class ImportExportManager internal constructor(
                         messages = graph.messages,
                         replace = true,
                     )
-                    _gptImportProgress.value = 0.8f
+                    session.progress(0.8f)
                     _gptImportResult.value = GptChatImporter.ImportResult(chatEntities.size, graph.messages.size, thoughtsCount)
                 } else {
                     val existingConvIds = conversations.getAllConversationsList().map { it.id }.toSet()
@@ -546,17 +545,16 @@ class ImportExportManager internal constructor(
                         messages = graph.messages,
                         replace = false,
                     )
-                    _gptImportProgress.value = 0.8f
+                    session.progress(0.8f)
                     _gptImportResult.value = GptChatImporter.ImportResult(newCh.size, graph.messages.size, newThoughtsCount)
                 }
-                _gptImportProgress.value = null
                 onDataChanged()
+                val total = _gptImportResult.value?.conversationsImported ?: 0
+                session.report(app.getString(R.string.import_success, "$total conversations"), scope.isActive, ownScreen = true)
             } catch (e: OutOfMemoryError) {
-                _gptImportProgress.value = null
-                emitSnackbar(SnackbarEvent(app.getString(R.string.import_out_of_memory)))
+                report(SnackbarEvent(app.getString(R.string.import_out_of_memory)))
             } catch (e: Exception) {
-                _gptImportProgress.value = null
-                emitSnackbar(SnackbarEvent(app.getString(R.string.gpt_import_error_detail, e.localizedMessage ?: "")))
+                report(SnackbarEvent(app.getString(R.string.gpt_import_error_detail, e.localizedMessage ?: "")))
             }
         }
     }
@@ -567,8 +565,8 @@ class ImportExportManager internal constructor(
         models: List<LocalModelOffer> = emptyList(),
     ) {
         val offers = _localModelOffers.value
-        _importProgress.value = 0f
-        scope.launch(Dispatchers.IO) {
+        val keepsAccess = keepAccess(uri)
+        session.start(canCancel = true) {
             try {
                 val importer = DataImporter(
                     app,
@@ -580,9 +578,7 @@ class ImportExportManager internal constructor(
                     conversationSettingsTransfers,
                 )
                 val (downloaded, failed) = downloadModels(models)
-                suspend fun performImport() = importer.import(uri, decisions) { progress ->
-                    _importProgress.value = progress
-                }
+                suspend fun performImport() = importer.import(uri, decisions, session::beginWriting, session::progress)
                 val importsConversationGraph = decisions[DataExporter.ExportCategory.CONVERSATIONS]
                     ?.let { it != DataImporter.ImportStrategy.SKIP } == true
                 val result = if (importsConversationGraph) {
@@ -598,13 +594,15 @@ class ImportExportManager internal constructor(
                 }
                 val select = (decisions[DataExporter.ExportCategory.SETTINGS] ?: ImportStrategy.SKIP) != ImportStrategy.SKIP
                 if (select) localModels.select(downloaded + offers.filter { it.state == LocalModelOffer.State.ON_PHONE })
-                _importProgress.value = null
                 _importManifest.value = null
                 _importPreview.value = null
                 onDataChanged()
 
                 val parts = mutableListOf<String>()
                 if (result.conversationsImported > 0) parts.add("${result.conversationsImported} conversations")
+                if (result.conversationsUnchanged > 0) {
+                    parts.add(app.getString(R.string.import_unchanged_chats, result.conversationsUnchanged))
+                }
                 if (result.tasksImported > 0) parts.add("${result.tasksImported} tasks")
                 if (result.loopsImported > 0) parts.add("${result.loopsImported} loops")
                 if (result.memoriesImported > 0) parts.add("${result.memoriesImported} memories")
@@ -619,11 +617,18 @@ class ImportExportManager internal constructor(
                     app.getString(R.string.import_failed,
                         "${result.errors.size} error(s): ${result.errors.first()}")
                 }
-                emitSnackbar(SnackbarEvent(summary))
+                report(SnackbarEvent(summary))
                 if (failed.isNotEmpty()) reportModels(downloaded, failed, select)
+            } catch (cancelled: CancellationException) {
+                // The job is gone, so the message needs one that still runs.
+                withContext(NonCancellable) { report(SnackbarEvent(app.getString(R.string.import_cancelled))) }
+                throw cancelled
             } catch (e: Exception) {
-                _importProgress.value = null
-                emitSnackbar(SnackbarEvent(app.getString(R.string.import_failed, e.localizedMessage ?: "")))
+                report(SnackbarEvent(app.getString(R.string.import_failed, e.localizedMessage ?: "")))
+            } finally {
+                if (keepsAccess) runCatching {
+                    app.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
             }
         }
     }

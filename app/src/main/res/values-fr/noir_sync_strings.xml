@@ -5,7 +5,7 @@
     <string name="noir_sync_limit">Synchronise les discussions avec leurs pièces jointes et leur historique une fois les réponses terminées. Les modifications des deux côtés sont fusionnées. Si la même discussion a continué des deux côtés, vous choisissez la version à garder.</string>
     <string name="noir_sync_certificate_pick">Choisir le certificat du serveur</string>
     <string name="noir_sync_certificate_selected">Certificat du serveur sélectionné</string>
-    <string name="noir_sync_certificate_info">Utilisez le certificat public copié directement depuis votre serveur NOIR.</string>
+    <string name="noir_sync_certificate_info">Seulement pour un serveur avec son propre certificat. L’appli l’obtient aussi à la connexion et vous demande de le comparer.</string>
     <string name="noir_sync_certificate_error">Choisissez un fichier de certificat public de serveur valide.</string>
     <string name="noir_sync_address">URL HTTPS du serveur NOIR</string>
     <string name="noir_sync_username">Nom d\'utilisateur</string>
@@ -124,4 +124,20 @@
     <string name="import_models_progress">Téléchargement de %1$s (%2$d sur %3$d)</string>
     <string name="import_models_skip">Continuer sans les modèles</string>
     <string name="import_models_failed">Échec du téléchargement : %1$s</string>
+    <string name="import_background_info">Vous pouvez quitter NOIR. L’importation continue et vous recevrez une notification à la fin.</string>
+    <string name="import_cancelled">Importation annulée. Vos discussions et réglages n’ont pas été modifiés.</string>
+    <string name="import_interrupted">NOIR a été fermé pendant la dernière importation. Rien n’a été modifié. Importez à nouveau le fichier.</string>
+    <string name="import_interrupted_saving">NOIR a été fermé pendant l’enregistrement de la dernière importation. Importez à nouveau le même fichier pour que rien ne manque.</string>
+    <string name="import_channel">Importations en cours</string>
+    <string name="import_result_channel">Résultats d’importation</string>
+    <string name="noir_certificate_title">Est-ce bien votre serveur ?</string>
+    <string name="noir_certificate_compare">Comparez ce code avec celui du site NOIR : Settings, Tools &amp; connections, NOIR app. Continuez seulement s’ils sont identiques.</string>
+    <string name="noir_certificate_new">Ce n’est pas le certificat utilisé auparavant. C’est normal si vous l’avez renouvelé. Sinon, quelqu’un intercepte peut-être la connexion.</string>
+    <string name="noir_certificate_accept">Faire confiance à ce serveur</string>
+    <string name="noir_certificate_changed">Le certificat du serveur a changé. Déconnectez-vous puis reconnectez-vous.</string>
+    <string name="import_unchanged_chats">%1$d discussions inchangées ignorées</string>
+    <string name="noir_certificate_secure_title">La connexion est sécurisée</string>
+    <string name="noir_certificate_secure">Ce serveur a un certificat public valide. L’adresse est-elle correcte ?</string>
+    <string name="noir_certificate_unverified">Ce certificat ne vient pas d’une autorité publique, par exemple parce qu’il est autosigné. NOIR ne peut pas savoir si c’est vraiment votre serveur.</string>
+    <string name="noir_certificate_continue">Continuer</string>
 </resources>

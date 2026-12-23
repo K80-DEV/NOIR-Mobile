@@ -345,7 +345,7 @@ class NativeBackupArchiveTest {
         val stage = importer.substringAfter("private suspend fun stageConversationGraph(")
             .substringBefore("suspend fun import(")
         assertTrue(stage.contains("conversationSettingsTransfers.completePendingImport()"))
-        assertTrue(stage.contains("conversationMediaRestorer.restoreConversationMedia(archive)"))
+        assertTrue(stage.contains("conversationMediaRestorer.restoreConversationMedia(archive, "))
         assertTrue(stage.contains("readConversationGraphHeaders("))
         val preflightBody = sourceFile(
             "app/src/main/java/com/newoether/agora/data/NativeBackupArchive.kt",
@@ -362,7 +362,7 @@ class NativeBackupArchiveTest {
         val media = sourceFile(
             "app/src/main/java/com/newoether/agora/data/NativeConversationMediaRestorer.kt",
         )
-        assertTrue(media.contains("archive.copyTo(path, target)"))
+        assertTrue(media.contains("archive.copyTo(path, target) {"))
         assertFalse(media.contains("archive.stream(path)"))
     }
 

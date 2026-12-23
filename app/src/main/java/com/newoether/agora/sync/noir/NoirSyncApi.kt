@@ -1,5 +1,6 @@
 package com.newoether.agora.sync.noir
 
+import android.annotation.SuppressLint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -21,12 +22,16 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
 import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLException
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.resumeWithException
 
 @Serializable
@@ -109,6 +114,9 @@ private suspend fun Call.answer(): Response = suspendCancellableCoroutine { wait
             waiting.resume(response) { _, unused, _ -> unused.close() }
     })
 }
+
+/** [trusted] when Android accepts the certificate for this address, as for any website. */
+internal class NoirCertificate(val address: String, val encoded: ByteArray, val trusted: Boolean)
 
 internal class NoirHttpException(val status: Int, message: String) : IOException(message)
 
@@ -327,16 +335,68 @@ internal class NoirSyncApi private constructor(
             .readTimeout(15, TimeUnit.MINUTES)
             .build()
 
-        fun connect(address: String, serverCertificate: ByteArray): NoirSyncApi {
-            val url = address.trim().toHttpUrlOrNull()
+        /**
+         * Looks at the server's certificate without signing in. Nothing is sent to a server that Android does not
+         * trust: compare [fingerprint] with the one on the website first.
+         */
+        suspend fun certificateOf(address: String, android: OkHttpClient = defaults): NoirCertificate {
+            val url = checkedAddress(address)
+            fun found(certificate: X509Certificate, trusted: Boolean) =
+                NoirCertificate(withSlash(url).toString(), certificate.encoded, trusted)
+            val seen = AtomicReference<X509Certificate>()
+            @SuppressLint("CustomX509TrustManager")
+            val look = object : X509TrustManager {
+                override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+                    seen.set(chain.first())
+                    throw CertificateException("Not confirmed yet")
+                }
+                override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) = throw CertificateException()
+                override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+            }
+            suspend fun OkHttpClient.visit() = newCall(Request.Builder().url(url).head().build()).answer()
+                .use { it.handshake?.peerCertificates?.firstOrNull() as? X509Certificate }
+            try {
+                return found(checkNotNull(android.visit()) { "The server did not send a certificate." }, trusted = true)
+            } catch (_: SSLException) {
+                // Not trusted. The next connection only looks at the certificate and always fails.
+            }
+            val tls = SSLContext.getInstance("TLS").apply { init(null, arrayOf(look), null) }
+            try {
+                defaults.newBuilder().sslSocketFactory(tls.socketFactory, look).build().visit()
+            } catch (failure: IOException) {
+                if (seen.get() == null) throw failure
+            }
+            return found(checkNotNull(seen.get()) { "The server did not send a certificate." }, trusted = false)
+        }
+
+        private fun withSlash(url: HttpUrl): HttpUrl =
+            if (url.encodedPath.endsWith('/')) url else url.newBuilder().addPathSegment("").build()
+
+        /** The SHA-256 fingerprint in groups of four, as the website shows it. */
+        fun fingerprint(certificate: ByteArray): String {
+            val encoded = CertificateFactory.getInstance("X.509").generateCertificate(certificate.inputStream()).encoded
+            return MessageDigest.getInstance("SHA-256").digest(encoded).joinToString("") { "%02X".format(it) }
+                .chunked(4).joinToString(" ")
+        }
+
+        private fun checkedAddress(address: String): HttpUrl {
+            val typed = address.trim()
+            val url = (if ("://" in typed) typed else "https://$typed").toHttpUrlOrNull()
             require(url != null && url.isHttps && url.username.isEmpty() && url.password.isEmpty() &&
                 url.query == null && url.fragment == null) { "Enter a NOIR HTTPS URL, including its path prefix if used." }
-            val normalized = url.newBuilder().apply {
-                if (!url.encodedPath.endsWith('/')) addPathSegment("")
-            }.build()
+            return url
+        }
+
+        /**
+         * With [serverCertificate], only that certificate is accepted. Without it, Android decides as for any website,
+         * so a public certificate may be renewed at any time.
+         */
+        fun connect(address: String, serverCertificate: ByteArray?): NoirSyncApi {
+            val url = checkedAddress(address)
+            val normalized = withSlash(url)
+            if (serverCertificate == null) return NoirSyncApi(normalized, defaults)
             val certificate = CertificateFactory.getInstance("X.509")
                 .generateCertificate(serverCertificate.inputStream()) as X509Certificate
-            require(certificate.basicConstraints < 0) { "Choose the NOIR server certificate, rather than its CA certificate." }
             certificate.checkValidity()
 
             val roots = KeyStore.getInstance(KeyStore.getDefaultType()).apply {
@@ -353,6 +413,8 @@ internal class NoirSyncApi private constructor(
                 .build()
             val client = defaults.newBuilder().sslSocketFactory(tls.socketFactory, trust)
                 .certificatePinner(pin)
+                // Only this one certificate is accepted, so it does not matter which name or IP address it was made for.
+                .hostnameVerifier { _, session -> session.peerCertificates.firstOrNull() == certificate }
                 .build()
             return NoirSyncApi(normalized, client)
         }

@@ -7,7 +7,7 @@
     <string name="noir_sync_limit">Sync chats with attachments and history after responses finish. Changes on both sides are merged. If both sides continued the same chat, you choose which version to keep.</string>
     <string name="noir_sync_certificate_pick">Choose server certificate</string>
     <string name="noir_sync_certificate_selected">Server certificate selected</string>
-    <string name="noir_sync_certificate_info">Use the public certificate copied directly from your NOIR daemon.</string>
+    <string name="noir_sync_certificate_info">Only for a server with its own certificate. The app also gets it when you sign in and asks you to compare it.</string>
     <string name="noir_sync_certificate_error">Choose a valid public server certificate file.</string>
     <string name="noir_sync_address">NOIR server HTTPS URL</string>
     <string name="noir_sync_username">Username</string>
@@ -135,4 +135,20 @@
     <string name="import_models_progress">Downloading %1$s (%2$d of %3$d)</string>
     <string name="import_models_skip">Continue without models</string>
     <string name="import_models_failed">Could not download: %1$s</string>
+    <string name="import_background_info">You can leave NOIR. The import continues, and you get a notification when it is done.</string>
+    <string name="import_cancelled">Import cancelled. Your chats and settings were not changed.</string>
+    <string name="import_interrupted">NOIR was closed during the last import. Nothing was changed. Import the file again.</string>
+    <string name="import_interrupted_saving">NOIR was closed while it was saving the last import. Import the same file again to make sure that nothing is missing.</string>
+    <string name="import_channel">Running imports</string>
+    <string name="import_result_channel">Import results</string>
+    <string name="noir_certificate_title">Is this your server?</string>
+    <string name="noir_certificate_compare">Compare this code with the one on the NOIR website: Settings, Tools &amp; connections, NOIR app. Continue only if they match.</string>
+    <string name="noir_certificate_new">This is not the certificate you used before. That is normal if you renewed it. Otherwise someone may be intercepting the connection.</string>
+    <string name="noir_certificate_accept">Trust this server</string>
+    <string name="noir_certificate_changed">The server\'s certificate has changed. Sign out and sign in again.</string>
+    <string name="import_unchanged_chats">%1$d unchanged conversations skipped</string>
+    <string name="noir_certificate_secure_title">Connection is secure</string>
+    <string name="noir_certificate_secure">This server has a valid public certificate. Is the address right?</string>
+    <string name="noir_certificate_unverified">This certificate is not from a public authority, for example because it is self-signed. NOIR cannot tell whether this is really your server.</string>
+    <string name="noir_certificate_continue">Continue</string>
 </resources>

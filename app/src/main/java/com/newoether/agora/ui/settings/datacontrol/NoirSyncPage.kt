@@ -63,6 +63,8 @@ import com.newoether.agora.sync.noir.NoirConnection
 import com.newoether.agora.sync.noir.NoirConversation
 import com.newoether.agora.sync.noir.NoirPage
 import com.newoether.agora.sync.noir.NoirReviewException
+import com.newoether.agora.sync.noir.NoirCertificate
+import com.newoether.agora.sync.noir.NoirSyncApi
 import com.newoether.agora.ui.components.SecretVisibilityToggle
 import com.newoether.agora.ui.components.rememberSecretVisible
 import com.newoether.agora.ui.components.secretVisualTransformation
@@ -76,6 +78,7 @@ import kotlinx.coroutines.withContext
 import okio.buffer
 import okio.source
 import java.io.IOException
+import javax.net.ssl.SSLException
 
 @Composable
 fun SettingsDataControlPage(viewModel: ChatViewModel, onBack: () -> Unit) {
@@ -116,6 +119,8 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var passwordVisible by rememberSecretVisible()
     var certificate by remember { mutableStateOf(known?.certificateBytes()) }
+    var offered by remember { mutableStateOf<NoirCertificate?>(null) }
+    var confirmedAddress by remember { mutableStateOf(known?.takeIf { it.certificate.isEmpty() }?.address) }
     var page by remember { mutableStateOf<NoirPage?>(null) }
     var remote by remember { mutableStateOf(emptyList<NoirConversation>()) }
     var links by remember { mutableStateOf(emptyList<NoirBinding>()) }
@@ -125,6 +130,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     var review by remember { mutableStateOf(emptySet<String>()) }
     var options by remember { mutableStateOf<NoirChatOptions?>(null) }
     val genericError = stringResource(R.string.noir_sync_error)
+    val certificateChanged = stringResource(R.string.noir_certificate_changed)
 
     fun work(action: suspend () -> Unit) {
         if (busy) return
@@ -139,11 +145,28 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             } catch (failure: Exception) {
                 if (failure is NoirReviewException) review = review + failure.chats
                 val ended = noir.account.value?.let { noir.checkSession(it, failure) } == true
-                error = if (ended) null else failure.localizedMessage ?: genericError
+                error = when {
+                    ended -> null
+                    failure is SSLException && signedIn != null -> certificateChanged
+                    else -> failure.localizedMessage ?: genericError
+                }
             } finally {
                 busy = false
             }
         }
+    }
+
+    /** The password is sent only to a server that the user confirmed. A public certificate may change later, others not. */
+    suspend fun signIn() {
+        val found = NoirSyncApi.certificateOf(address)
+        val confirmed = if (found.trusted) confirmedAddress == found.address
+        else certificate?.let(NoirSyncApi::fingerprint) == NoirSyncApi.fingerprint(found.encoded)
+        if (!confirmed) {
+            offered = found
+            return
+        }
+        noir.signIn(address, found.encoded.takeUnless { found.trusted }, username.trim(), password, staySignedIn)
+        password = ""
     }
 
     suspend fun loadFirst(account: NoirAccount) {
@@ -195,6 +218,18 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     ) { padding ->
         val account = signedIn?.id
         val connection = signedIn?.api
+        offered?.let { found ->
+            NoirCertificateDialog(
+                found = found,
+                changed = !found.trusted && certificate != null,
+                onDismiss = { offered = null },
+                onAccept = {
+                    offered = null
+                    if (found.trusted) confirmedAddress = found.address else certificate = found.encoded
+                    work { signIn() }
+                },
+            )
+        }
         val activePage = page
         if (connection == null || account == null) {
             Column(
@@ -219,12 +254,8 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     label = { Text(stringResource(R.string.noir_sync_password)) })
                 NoirSwitch(R.string.noir_stay_signed_in, null, staySignedIn, !busy) { staySignedIn = it }
                 Button(
-                    enabled = !busy && certificate != null && address.isNotBlank() && username.isNotBlank() && password.isNotEmpty(),
-                    onClick = { work {
-                        val selectedCertificate = checkNotNull(certificate)
-                        noir.signIn(address, selectedCertificate, username.trim(), password, staySignedIn)
-                        password = ""
-                    } },
+                    enabled = !busy && address.isNotBlank() && username.isNotBlank() && password.isNotEmpty(),
+                    onClick = { work { signIn() } },
                 ) { Text(stringResource(R.string.noir_sync_sign_in)) }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
