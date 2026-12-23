@@ -286,14 +286,14 @@ internal class ConversationComposerController(
         ownerId: String, attachmentId: String, link: Boolean,
         pages: Set<Int>? = null,
         frames: Int? = null,
-        intervalMs: Long? = null,
+        intervalMs: Long? = null, fullVideo: Boolean = false,
     ): Boolean = withSession(ownerId) { session ->
         ensureLoaded(ownerId, session)
         withContext(NonCancellable) {
             session.mutex.withLock {
                 val replacement = commitDeliveryLocked(
                     session, drafts, attachmentPolicy() ?: return@withLock false,
-                    ownerId, attachmentId, link, pages, frames, intervalMs,
+                    ownerId, attachmentId, link, pages, frames, intervalMs, fullVideo,
                 ) { drafts.reloadAndMergeLocked(ownerId, session) } ?: return@withLock false
                 val generation = session.nextGeneration(attachmentId)
                 session.registerJobLocked(attachmentId, generation, processingJob(ownerId, session, replacement, generation))
@@ -312,9 +312,9 @@ internal class ConversationComposerController(
         ownerId: String,
         attachmentId: String,
         frameCount: Int,
-        intervalMs: Long,
+        intervalMs: Long, fullVideo: Boolean = false,
     ): Boolean = configureAttachment(ownerId, attachmentId, expectedType = "video") { attachment ->
-        attachment.copy(frameCount = frameCount, sliceIntervalMs = intervalMs)
+        attachment.copy(frameCount = frameCount, sliceIntervalMs = intervalMs, fullVideo = fullVideo)
     }
     suspend fun clearAccepted(
         ownerId: String, reclaimAttachments: Boolean = true, submissionId: Long? = null,

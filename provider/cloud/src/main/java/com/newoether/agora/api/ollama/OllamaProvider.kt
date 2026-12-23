@@ -197,7 +197,9 @@ class OllamaProvider : LlmProvider {
             }
 
             val images = if (config.includeImages && msg.participant == Participant.USER) {
-                msg.imageArtifactsForSend().mapNotNull { base64Files.register(it)?.placeholder }
+                msg.imageArtifactsForSend().mapNotNull { base64Files.register(it)?.placeholder } +
+                    // Ollama has one media field. A model that cannot read a video refuses it there.
+                    msg.videos.mapNotNull { base64Files.registerVideo(it)?.placeholder }
             } else null
 
             // Normal message: text + images only

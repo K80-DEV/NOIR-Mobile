@@ -21,6 +21,9 @@ internal fun embedLabel(type: String) = when (type) {
     else -> R.string.delivery_text
 }
 
+/** For a video, the default can only be "ask": Full video or Snapshots is chosen per clip. */
+private fun defaultEmbedLabel(type: String) = if (type == "video") R.string.video_ask_each_time else embedLabel(type)
+
 @Composable
 internal fun AttachmentDefaultsGroup(
     modes: AttachmentModes, enabled: Boolean, available: Boolean,
@@ -43,7 +46,7 @@ internal fun AttachmentDefaultsGroup(
                     trailingContent = {
                         Box {
                             val label = when {
-                                !enabled || !link -> embedLabel(type)
+                                !enabled || !link -> defaultEmbedLabel(type)
                                 !available -> R.string.delivery_pending
                                 else -> R.string.delivery_link
                             }
@@ -57,7 +60,7 @@ internal fun AttachmentDefaultsGroup(
                             ) {
                                 listOf(true, false).forEach { option ->
                                     AgoraDropdownMenuItem(
-                                        text = { Text(stringResource(if (option) R.string.delivery_link else embedLabel(type))) },
+                                        text = { Text(stringResource(if (option) R.string.delivery_link else defaultEmbedLabel(type))) },
                                         leadingIcon = {
                                             if (link == option) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
                                         },

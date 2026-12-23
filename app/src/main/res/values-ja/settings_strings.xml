@@ -591,7 +591,7 @@
     <string name="delivery_title">送信方法</string>
     <string name="delivery_link">サンドボックスリンク</string>
     <string name="delivery_image">画像を埋め込む</string>
-    <string name="delivery_frames">フレームを埋め込む</string>
+    <string name="delivery_frames">スナップショット</string>
     <string name="delivery_pages">ページを埋め込む</string>
     <string name="delivery_text">テキストを埋め込む</string>
     <string name="delivery_files">その他のファイル</string>
@@ -608,4 +608,12 @@
     <string name="delivery_embed_video">モデルには音声を含まない静止画が届きます（約 %1$d トークン）。</string>
     <string name="delivery_vision">視覚機能が必要です。ビジョンプロジェクターを追加するかモデルを変更してください。</string>
     <string name="delivery_failed">変更できません。再試行するか原本を再度添付してください。</string>
+    <string name="full_video">動画全体</string>
+    <string name="full_video_hint">音声付き。モデルが動画に対応していない場合は、モデルが知らせます。</string>
+    <string name="full_video_tokens">モデルは音声付きの動画全体を受け取ります（約 %1$d トークン）。</string>
+    <string name="full_video_unsupported">この端末上のモデルはまだ動画に対応していません。スナップショットか別のモデルを選んでください。</string>
+    <string name="video_send_title">動画を送信</string>
+    <string name="video_snapshots_hint">画像のみ、音声なし。</string>
+    <string name="video_ask_each_time">毎回確認</string>
+    <string name="video_send_snapshots_instead">代わりにスナップショットを送信</string>
 </resources>

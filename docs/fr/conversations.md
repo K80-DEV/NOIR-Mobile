@@ -24,6 +24,8 @@ Les titres de conversation peuvent être générés automatiquement à l'aide de
 
 Vous pouvez joindre des images, des vidéos, des fichiers PDF et des fichiers pris en charge dans le champ Message. Les capacités du fournisseur et les modèles de transcription/génération activés déterminent le traitement de chaque pièce jointe.
 
+Pour une vidéo, choisissez **Vidéo entière** (avec le son) ou **Instantanés** (images seulement). NOIR réduit la vidéo entière sur le téléphone à environ 7 Mo et la renvoie avec chaque message de cette discussion. Si le modèle ou le serveur n’accepte pas la vidéo, sa réponse l’indique, et **Envoyer des instantanés à la place** répète le message avec des images. Les modèles exécutés sur le téléphone ne reçoivent que des instantanés. Pour votre propre serveur, ajoutez-le comme fournisseur personnalisé compatible OpenAI, par exemple vLLM ou llama.cpp avec un modèle vidéo.
+
 ## Appels vocaux { #voice-calls }
 
 Utilisez le bouton d'appel vocal pour une conversation de va-et-vient. Pendant la transcription, vous pouvez continuer à parler. Si la reconnaissance est toujours en attente, NOIR rejoint la suite au même tour. Lorsque l'assistant lit à haute voix, NOIR vérifie une interruption avant d'envoyer un autre tour. Les écouteurs peuvent réduire l’écho du haut-parleur.

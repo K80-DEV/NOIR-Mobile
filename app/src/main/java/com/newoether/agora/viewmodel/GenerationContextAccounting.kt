@@ -59,6 +59,7 @@ internal class GenerationContextAccounting(
             openAiWebSearchEnabled = config.openAiWebSearchEnabled,
             tools = tools,
             includeImages = true,
+            includeVideo = context.acceptsVideo,
             includeAssistantReasoning = includesAssistantReasoning(config, context),
             replayReasoningInHistory = config.replayReasoningInHistory,
             requestResolver = resolver,

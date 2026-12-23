@@ -24,6 +24,8 @@ Gesprächstitel können automatisch mit [Titelgenerierung](title-generation.md) 
 
 Im Nachrichtenfeld können Sie unterstützte Bilder, Videos, PDFs und Dateien anhängen. Anbieterfunktionen und aktivierte Transkriptions- / Generierungsmodelle bestimmen, wie jeder Anhang verarbeitet wird.
 
+Wähle bei einem Video **Ganzes Video** (mit Ton) oder **Einzelbilder** (ohne Ton). NOIR verkleinert ein ganzes Video auf dem Handy auf etwa 7 MB und sendet es mit jeder Nachricht dieses Chats erneut. Kann das Modell oder der Server kein Video annehmen, steht das in der Antwort, und **Stattdessen Einzelbilder senden** wiederholt die Nachricht mit Bildern. Modelle auf dem Handy bekommen nur Einzelbilder. Füge deinen eigenen Server als benutzerdefinierten OpenAI-kompatiblen Anbieter hinzu, zum Beispiel vLLM oder llama.cpp mit einem Videomodell.
+
 ## Sprachanrufe { #voice-calls }
 
 Verwenden Sie die Taste „Sprachanruf“ für ein Hin- und Her-Gespräch. Während der Transkription können Sie weiter sprechen. Wenn die Anerkennung noch anhängig ist, schließt sich NOIR der Fortsetzung in denselben Zug an. Wenn der Assistent vorliest, prüft NOIR auf eine Unterbrechung, bevor er eine weitere Runde sendet. Kopfhörer können Lautsprecher-Echo reduzieren.

@@ -139,6 +139,7 @@ internal class ConversationContextProjector(
                     messages = it.context.withCompactPlan(durableProviderMessages),
                     // Stored descriptions remove only their own images before this projection.
                     includeImages = true,
+                    includeVideo = it.context.acceptsVideo,
                     userPrepend = it.config.userPrepend,
                     userPostpend = it.config.userPostpend,
                     assistantPrepend = it.config.assistantPrepend,

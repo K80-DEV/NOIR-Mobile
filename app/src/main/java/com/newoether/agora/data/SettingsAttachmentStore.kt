@@ -13,6 +13,8 @@ data class AttachmentModes(
     val video: Boolean = true,
     val pdf: Boolean = true,
     val file: Boolean = true,
+    /** Models whose last video was sent as Full video. Only preselects the choice. */
+    val fullVideoModels: Set<String> = emptySet(),
 ) {
     fun link(type: String): Boolean = when (type) {
         "image" -> image
@@ -29,6 +31,9 @@ internal class SettingsAttachmentStore(private val dataStore: DataStore<Preferen
             if (prefs[ATTACHMENT_MODE] == null && prefs[key("image")] == null) prefs[key("image")] = false
         }
 
+        private val FULL_VIDEO_MODELS =
+            androidx.datastore.preferences.core.stringSetPreferencesKey("full_video_models")
+
         private fun key(type: String) =
             androidx.datastore.preferences.core.booleanPreferencesKey("attachment_link_$type")
     }
@@ -40,7 +45,12 @@ internal class SettingsAttachmentStore(private val dataStore: DataStore<Preferen
             video = pref[key("video")] ?: legacy ?: true,
             pdf = pref[key("pdf")] ?: legacy ?: true,
             file = pref[key("file")] ?: legacy ?: true,
+            fullVideoModels = pref[FULL_VIDEO_MODELS].orEmpty(),
         )
+    }
+
+    suspend fun saveFullVideo(model: String, full: Boolean) {
+        dataStore.edit { it[FULL_VIDEO_MODELS] = it[FULL_VIDEO_MODELS].orEmpty().let { set -> if (full) set + model else set - model } }
     }
 
     suspend fun save(type: String, link: Boolean) {

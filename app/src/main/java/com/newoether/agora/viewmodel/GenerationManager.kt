@@ -502,7 +502,7 @@ class GenerationManager(
             } else {
                 projectGenerationInputMessages(
                     messages = dispatchPath,
-                    includeImages = providerConfig.includeImages,
+                    includeImages = providerConfig.includeImages, includeVideo = providerConfig.includeVideo,
                     userPrepend = config.userPrepend,
                     userPostpend = config.userPostpend,
                     assistantPrepend = config.assistantPrepend,
@@ -621,7 +621,7 @@ class GenerationManager(
                 } else {
                     projectGenerationInputMessages(
                         messages = toolPath,
-                        includeImages = providerConfig.includeImages,
+                        includeImages = providerConfig.includeImages, includeVideo = providerConfig.includeVideo,
                         userPrepend = config.userPrepend,
                         userPostpend = config.userPostpend,
                         assistantPrepend = config.assistantPrepend,

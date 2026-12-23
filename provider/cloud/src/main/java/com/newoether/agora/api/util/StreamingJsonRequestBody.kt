@@ -5,6 +5,7 @@ import com.newoether.agora.api.HttpClient
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.ImageArtifact
 import com.newoether.agora.model.ImageArtifactLimits
+import com.newoether.agora.model.VideoInput
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -129,6 +130,8 @@ internal class Base64FileRegistry {
         val image: RegisteredImage,
         val file: File,
         val byteCount: Int,
+        /** Set for a video, which is streamed as it is instead of being decoded and buffered. */
+        val videoModifiedAt: Long? = null,
     )
 
     private val lock = Any()
@@ -145,6 +148,18 @@ internal class Base64FileRegistry {
             files += FilePart(image, file, snapshot.bytes.size)
         }
         return image
+    }
+
+    fun registerVideo(video: VideoInput): RegisteredImage? {
+        val file = File(video.path)
+        val length = file.length()
+        if (!file.isFile || !file.canRead() || length !in 1..ImageArtifactLimits.MAX_ATTACHMENT_BYTES) return null
+        val registered = RegisteredImage("__AGORA_BASE64_${UUID.randomUUID()}__", video.mimeType)
+        synchronized(lock) {
+            check(!sealed) { "Image registry is already prepared" }
+            files += FilePart(registered, file, length.toInt(), file.lastModified())
+        }
+        return registered
     }
 
     fun prepare(templateJson: String): StreamingJsonRequest? {
@@ -246,6 +261,11 @@ internal class Base64FileRegistry {
             var written = 0
             for (element in array) {
                 val part = imagePart(element)
+                if (part?.videoModifiedAt != null) {
+                    if (written++ > 0) sink.writeByte(','.code)
+                    writeVideo(element, part, sink)
+                    continue
+                }
                 val image = if (part != null) {
                     readImageSnapshot(part.file)
                         ?: throw AttachmentUnavailableException("Image attachment is no longer readable")
@@ -278,7 +298,7 @@ internal class Base64FileRegistry {
             val isImage = when (element) {
                 is JsonPrimitive -> element.isString && element.content in filesByPlaceholder
                 is JsonObject -> (element["type"] as? JsonPrimitive)?.content in
-                    setOf("image_url", "input_image", "image") || element["inlineData"] != null
+                    setOf("image_url", "input_image", "image", "video_url", "input_video", "video") || element["inlineData"] != null
                 else -> false
             }
             if (!isImage) return null
@@ -292,6 +312,34 @@ internal class Base64FileRegistry {
             is JsonObject -> element.values.firstNotNullOfOrNull(::findPlaceholder)
             is JsonArray -> element.firstNotNullOfOrNull(::findPlaceholder)
             else -> null
+        }
+
+        private fun writeVideo(element: JsonElement, part: FilePart, sink: BufferedSink) {
+            if (part.file.length() != part.byteCount.toLong() || part.file.lastModified() != part.videoModifiedAt) {
+                throw AttachmentUnavailableException("Video attachment changed after the request was prepared")
+            }
+            val json = element.toString()
+            val position = json.indexOf(part.image.placeholder)
+            if (position < 0) throw IOException("Base64 placeholder is missing from serialized video element")
+            sink.writeUtf8(json.substring(0, position))
+            Base64.getEncoder().wrap(NonClosingOutputStream(sink.outputStream())).use { output ->
+                var remaining = part.byteCount
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                try {
+                    part.file.inputStream()
+                } catch (_: IOException) {
+                    throw AttachmentUnavailableException("Video attachment is no longer readable")
+                }.use { input ->
+                    while (remaining > 0) {
+                        checkImageReadCancellation()
+                        val count = input.read(buffer, 0, minOf(buffer.size, remaining))
+                        if (count < 0) throw AttachmentUnavailableException("Video attachment is incomplete")
+                        output.write(buffer, 0, count)
+                        remaining -= count
+                    }
+                }
+            }
+            sink.writeUtf8(json.substring(position + part.image.placeholder.length))
         }
 
         private fun writeImage(element: JsonElement, part: FilePart, image: ImageSnapshot, sink: BufferedSink) {

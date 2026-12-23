@@ -653,6 +653,14 @@ class AnthropicProvider(
                 ),
             )
         }
+        // Sent when the user chose Full video. A service without video answers with its own error.
+        for (item in msg.videos) {
+            val video = base64Files.registerVideo(item) ?: continue
+            parts.add(AnthropicContentPart(
+                type = "video",
+                source = AnthropicImageSource(mediaType = video.mimeType, data = video.placeholder),
+            ))
+        }
         // isNotBlank, NOT isNotEmpty: Anthropic rejects a whitespace-only text block with
         // 400 "text content blocks must contain non-whitespace text". Whitespace-only turns
         // are real — a stopped generation that emitted one newline, a tool-only assistant

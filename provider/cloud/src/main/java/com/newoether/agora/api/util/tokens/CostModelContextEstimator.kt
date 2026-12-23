@@ -160,6 +160,7 @@ class CostModelContextEstimator(val costs: ContextCostModel) {
         // reach this estimator through the API-only USER projection, never their source row.
         if (!isToolProtocol && message.participant == Participant.USER) {
             total += imageTokensTotal(message)
+            total += message.videos.sumOf { videoTokens(it.durationMs) }
         }
         if (!isToolProtocol && includeAssistantReasoning && message.participant != Participant.USER) {
             message.segments.orEmpty()
@@ -227,6 +228,9 @@ class CostModelContextEstimator(val costs: ContextCostModel) {
     /** Measured dimensions belong to each transmitted image, never an item's first page. */
     private fun imageTokensTotal(message: ChatMessage): Long =
         imageEstimates(listOf(message)).sumOf(ImageTokenEstimate::tokens)
+
+    /** Roughly one frame a second plus sound, which is what the documented services charge. */
+    fun videoTokens(durationMs: Long): Long = (durationMs.coerceAtLeast(1_000L) + 999L) / 1_000L * 300L
 
     private fun textRaw(text: String): Long = costs.text.count(text)
 

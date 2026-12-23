@@ -373,7 +373,7 @@ fun ChatApp(
     )
 
     val sidebarWidthDp by viewModel.settings.sidebarWidthDp.collectAsState()
-    CompositionLocalProvider(LocalAgoraHaptics provides haptics) {
+    CompositionLocalProvider(LocalAgoraHaptics provides haptics, com.newoether.agora.ui.chat.message.LocalVideoFallback provides viewModel) {
     ChatDrawerHost(
         state = drawerState,
         preferredWidth = sidebarWidthDp.dp,

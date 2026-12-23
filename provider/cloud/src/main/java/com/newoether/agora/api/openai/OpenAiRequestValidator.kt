@@ -158,6 +158,10 @@ internal fun List<OpenAiMessage>.toResponsesInput(
                     imageUrl = part.imageUrl?.url,
                     detail = "auto",
                 )
+                "video_url" -> OpenAiResponseInputContent(
+                    type = "input_video",
+                    videoUrl = part.videoUrl?.url,
+                )
                 else -> OpenAiResponseInputContent(
                     type = if (message.role == "assistant") "output_text" else "input_text",
                     text = part.text.orEmpty(),
@@ -430,6 +434,12 @@ private fun validateResponseContent(
                 violations += "$location is not valid input_image"
             }
         }
+        "input_video" -> {
+            if (role == "assistant") violations += "$location assistant message cannot contain input_video"
+            if (content.videoUrl.isNullOrBlank() || content.text != null || content.imageUrl != null) {
+                violations += "$location is not valid input_video"
+            }
+        }
         else -> violations += "$location has unsupported type ${content.type}"
     }
 }
@@ -458,6 +468,9 @@ private fun validateContent(
             "image_url" -> if (part.imageUrl?.url.isNullOrBlank() || part.text != null) {
                 violations += "$partLocation is not a valid image_url part"
             }
+            "video_url" -> if (part.videoUrl?.url.isNullOrBlank() || part.text != null || part.imageUrl != null) {
+                violations += "$partLocation is not a valid video_url part"
+            }
             else -> violations += "$partLocation has unsupported type ${part.type}"
         }
     }
@@ -466,5 +479,6 @@ private fun validateContent(
 private fun isSubstantivePart(part: OpenAiContentPart): Boolean = when (part.type) {
     "text" -> !part.text.isNullOrBlank()
     "image_url" -> !part.imageUrl?.url.isNullOrBlank()
+    "video_url" -> !part.videoUrl?.url.isNullOrBlank()
     else -> false
 }

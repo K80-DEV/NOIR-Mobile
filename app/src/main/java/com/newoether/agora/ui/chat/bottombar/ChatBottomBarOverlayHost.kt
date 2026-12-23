@@ -391,11 +391,14 @@ internal fun ChatAttachmentOverlayHost(
         val previewUri = pendingVideo.localPath
             ?.let { path -> Uri.fromFile(File(path)).toString() }
             ?: pendingVideo.uri
+        val videoPolicy = rememberDeliveryOwner(composerOwnerId, composerController).policy
         VideoSliceDialog(
             videoUri = previewUri,
             durationMs = pendingVideo.videoDurationMs ?: 0L,
+            video = videoPolicy?.let { com.newoether.agora.ui.chat.VideoChoice(it.video, it.prefersFullVideo) },
             onConfirm = { result ->
                 composer.showVideoSliceDialog = false
+                videoPolicy?.takeIf { it.video }?.run { rememberVideo?.invoke(modelId, result.fullVideo) }
                 val ownerId = attachmentOwner(composer, composerOwnerId, pdf = false)
                 if (isFrozen(ownerId)) {
                     composer.resetPendingVideoState()
@@ -408,6 +411,7 @@ internal fun ChatAttachmentOverlayHost(
                                 pendingVideo.localId,
                                 result.frameCount,
                                 result.intervalMs,
+                                result.fullVideo,
                             )
                         }
                     } finally {

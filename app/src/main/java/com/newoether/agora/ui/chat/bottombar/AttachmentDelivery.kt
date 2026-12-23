@@ -46,8 +46,12 @@ internal fun rememberDeliveryOwner(ownerId: String, controller: ConversationComp
 }
 
 @Composable
-internal fun DeliveryWarning(link: Boolean) {
-    Text(stringResource(if (link) R.string.delivery_blocked else R.string.delivery_vision),
+internal fun DeliveryWarning(link: Boolean, video: Boolean = false) {
+    Text(stringResource(when {
+        link -> R.string.delivery_blocked
+        video -> R.string.full_video_unsupported
+        else -> R.string.delivery_vision
+    }),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
 }
@@ -63,7 +67,9 @@ internal fun DeliverySheet(
     val source = item.draftOriginal ?: return
     val total = item.pageCount ?: 0
     val duration = item.videoDurationMs ?: 0L
-    var link by remember { mutableStateOf(item.storage.isLocalSandbox) }
+    var mode by remember { mutableStateOf(item.deliveryMode()) }
+    val link = mode == DeliveryMode.LINK
+    val full = mode == DeliveryMode.FULL_VIDEO
     var pages by remember {
         mutableStateOf(item.originalPages ?: (0 until minOf(total, 5)).toSet())
     }
@@ -98,14 +104,15 @@ internal fun DeliverySheet(
 
     val inlineAllowed = item.canEmbed() && (item.type == "file" || policy.vision)
     val options = buildList {
-        if (policy.links) add(true)
-        if (inlineAllowed) add(false)
+        if (policy.links) add(DeliveryMode.LINK)
+        if (inlineAllowed && item.type == "video" && policy.video) add(DeliveryMode.FULL_VIDEO)
+        if (inlineAllowed) add(DeliveryMode.EMBED)
     }
-    val allowed = link in options && (link || item.type != "pdf" || pages.isNotEmpty())
-    val changed = link != item.storage.isLocalSandbox || item.importState == AttachmentImportState.FAILED ||
+    val allowed = mode in options && (link || item.type != "pdf" || pages.isNotEmpty())
+    val changed = mode != item.deliveryMode() || item.importState == AttachmentImportState.FAILED ||
         (!link && when (item.type) {
             "pdf" -> pages != item.originalPages
-            "video" -> frames != item.frameCount || interval != item.sliceIntervalMs
+            "video" -> !full && (frames != item.frameCount || interval != item.sliceIntervalMs)
             else -> false
         })
     MotionAwareModalBottomSheet(
@@ -122,11 +129,15 @@ internal fun DeliverySheet(
             Spacer(Modifier.height(12.dp))
             if (options.isNotEmpty()) {
                 PillTabSwitcher(
-                    tabs = options.map { isLink ->
-                        stringResource(if (isLink) R.string.delivery_link else embedLabel(item.type))
+                    tabs = options.map {
+                        stringResource(when (it) {
+                            DeliveryMode.LINK -> R.string.delivery_link
+                            DeliveryMode.FULL_VIDEO -> R.string.full_video
+                            DeliveryMode.EMBED -> embedLabel(item.type)
+                        })
                     },
-                    selectedIndex = options.indexOf(link),
-                    onSelect = { link = options[it] },
+                    selectedIndex = options.indexOf(mode),
+                    onSelect = { mode = options[it] },
                     enabled = !busy,
                 )
             }
@@ -137,14 +148,18 @@ internal fun DeliverySheet(
             }
             val details = DeliveryDetails(
                 picker = when {
-                    link || !inlineAllowed -> null
+                    link || full || !inlineAllowed -> null
                     item.type == "video" -> stringResource(R.string.delivery_frame_count, frames)
                     item.type == "pdf" -> stringResource(R.string.pdf_pages_selected, pages.size) + " / " + total
                     else -> null
                 },
-                explanation = if (link in options) deliveryExplanation(item, policy, link, count) else null,
+                explanation = if (mode in options) deliveryExplanation(item, policy, mode, count) else null,
                 warning = when {
-                    link !in options -> stringResource(if (link) R.string.delivery_blocked else R.string.delivery_vision)
+                    mode !in options -> stringResource(when {
+                        link -> R.string.delivery_blocked
+                        full && policy.vision -> R.string.full_video_unsupported
+                        else -> R.string.delivery_vision
+                    })
                     failed -> stringResource(R.string.delivery_failed)
                     else -> null
                 },
@@ -160,7 +175,12 @@ internal fun DeliverySheet(
                     if (closing || applying) return@Button
                     applying = true
                     scope.launch {
-                        failed = !owner.controller.changeDelivery(owner.ownerId, item.localId, link, pages, frames, interval)
+                        val slice = if (full) com.newoether.agora.ui.chat.fullVideoSelection("", duration) else null
+                        failed = !owner.controller.changeDelivery(owner.ownerId, item.localId, link, pages,
+                            slice?.frameCount ?: frames, slice?.intervalMs ?: interval, full)
+                        if (!failed && !link && item.type == "video" && policy.video) {
+                            policy.rememberVideo?.invoke(policy.modelId, full)
+                        }
                         applying = false
                         if (!failed) dismiss()
                     }
@@ -179,6 +199,14 @@ internal fun DeliverySheet(
             initialFrames = frames, onConfirm = { frames = it.frameCount; interval = it.intervalMs; picking = false },
             onDismiss = { picking = false })
     }
+}
+
+private enum class DeliveryMode { LINK, FULL_VIDEO, EMBED }
+
+private fun SelectedAttachment.deliveryMode() = when {
+    storage.isLocalSandbox -> DeliveryMode.LINK
+    type == "video" && fullVideo -> DeliveryMode.FULL_VIDEO
+    else -> DeliveryMode.EMBED
 }
 
 private data class DeliveryDetails(val picker: String?, val explanation: String?, val warning: String?)
@@ -214,10 +242,11 @@ private fun DeliveryDetailsContent(details: DeliveryDetails, enabled: Boolean, o
 private fun deliveryExplanation(
     item: SelectedAttachment,
     policy: AttachmentPolicy,
-    link: Boolean,
+    mode: DeliveryMode,
     count: Int,
 ): String {
-    if (link) return stringResource(when (item.type) {
+    if (mode == DeliveryMode.FULL_VIDEO) return stringResource(R.string.full_video_tokens, policy.videoCost(item.videoDurationMs ?: 0L))
+    if (mode == DeliveryMode.LINK) return stringResource(when (item.type) {
         "pdf" -> R.string.delivery_link_pdf
         "video" -> R.string.delivery_link_video
         else -> R.string.delivery_link_original

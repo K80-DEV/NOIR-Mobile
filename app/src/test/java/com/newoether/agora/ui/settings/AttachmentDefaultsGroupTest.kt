@@ -35,7 +35,7 @@ class AttachmentDefaultsGroupTest {
             compose.onNodeWithText(label).assertWidthIsEqualTo(360.dp).assertHeightIsAtLeast(64.dp)
         }
         compose.onNodeWithText("Videos").performClick()
-        compose.onNodeWithText("Embed Frames").performClick()
+        compose.onNodeWithText("Ask each time").performClick()
         compose.runOnIdle {
             assertEquals(AttachmentModes(video = false), modes)
             enabled = false
@@ -46,6 +46,6 @@ class AttachmentDefaultsGroupTest {
         compose.onNodeWithText("Embed Pages").assertIsDisplayed()
         compose.runOnIdle { enabled = true }
         compose.onAllNodesWithText("Sandbox Link").assertCountEquals(2)
-        compose.onNodeWithText("Embed Frames").assertIsDisplayed()
+        compose.onNodeWithText("Ask each time").assertIsDisplayed()
     }
 }

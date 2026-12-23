@@ -81,6 +81,9 @@ internal class MessagePayloadBuilder {
                 sandboxPath = attachment.sandboxPath,
                 imageArtifacts = attachment.artifactsFor(paths),
                 unavailable = attachment.unavailable,
+                fullVideoMs = (attachment.videoDurationMs ?: 0L).takeIf {
+                    attachment.type == "video" && attachment.fullVideo && !attachment.storage.isLocalSandbox
+                },
             )
         }
         return MessagePayload(allImages, metaItems.takeIf(List<*>::isNotEmpty)?.let(::AttachmentMeta))

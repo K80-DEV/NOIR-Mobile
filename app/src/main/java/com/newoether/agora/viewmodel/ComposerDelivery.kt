@@ -8,7 +8,7 @@ import kotlinx.coroutines.withContext
 /** Called with the owner mutex held. The previous generation stays valid until persistence succeeds. */
 internal suspend fun commitDeliveryLocked(
     session: ComposerOwnerSession, drafts: ComposerDraftController, capability: AttachmentPolicy,
-    ownerId: String, attachmentId: String, link: Boolean, pages: Set<Int>?, frames: Int?, intervalMs: Long?,
+    ownerId: String, attachmentId: String, link: Boolean, pages: Set<Int>?, frames: Int?, intervalMs: Long?, fullVideo: Boolean,
     reload: suspend () -> Unit,
 ): SelectedAttachment? {
     if (session.frozenSubmissionId != null || attachmentId in session.transientAttachmentIds) {
@@ -26,6 +26,7 @@ internal suspend fun commitDeliveryLocked(
     if (!link && item.type == "video" &&
         (frames == null || frames < 2 || intervalMs == null || intervalMs !in 0..Long.MAX_VALUE / 1000)
     ) return null
+    if (fullVideo && (link || item.type != "video" || !capability.video)) return null
     if (link && item.storage.isLocalSandbox && item.importState != AttachmentImportState.FAILED) {
         return null
     }
@@ -42,6 +43,7 @@ internal suspend fun commitDeliveryLocked(
         originalPages = if (!link && item.type == "pdf") pages else item.originalPages,
         frameCount = if (!link && item.type == "video") frames else item.frameCount,
         sliceIntervalMs = if (!link && item.type == "video") intervalMs else item.sliceIntervalMs,
+        fullVideo = fullVideo,
     )
     val next = durableAttachmentProjection(session.durable, current, attachmentId, replacement)
     val result = drafts.persist(ownerId, session.durable.revision, current.text, next)

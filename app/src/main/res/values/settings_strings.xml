@@ -608,7 +608,7 @@
     <string name="delivery_title">Send As</string>
     <string name="delivery_link">Sandbox Link</string>
     <string name="delivery_image">Embed Image</string>
-    <string name="delivery_frames">Embed Frames</string>
+    <string name="delivery_frames">Snapshots</string>
     <string name="delivery_pages">Embed Pages</string>
     <string name="delivery_text">Embed Text</string>
     <string name="delivery_files">Other Files</string>
@@ -625,4 +625,12 @@
     <string name="delivery_embed_video">The model sees still frames without audio (about %1$d tokens).</string>
     <string name="delivery_vision">This model needs vision support. Add a vision projector or switch models.</string>
     <string name="delivery_failed">Change failed. Try again or add the original again.</string>
+    <string name="full_video">Full video</string>
+    <string name="full_video_hint">With sound. If the model can’t take video, it will tell you.</string>
+    <string name="full_video_tokens">The model gets the whole video with sound (about %1$d tokens).</string>
+    <string name="full_video_unsupported">Models on this device can’t take video yet. Choose Snapshots or another model.</string>
+    <string name="video_send_title">Send video</string>
+    <string name="video_snapshots_hint">Pictures only, no sound.</string>
+    <string name="video_ask_each_time">Ask each time</string>
+    <string name="video_send_snapshots_instead">Send snapshots instead</string>
 </resources>

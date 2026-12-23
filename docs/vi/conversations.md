@@ -24,6 +24,8 @@ Tiêu đề hội thoại có thể được tạo tự động bằng [Tạo ti
 
 Bạn có thể đính kèm hình ảnh, video, tệp PDF và tệp được hỗ trợ trong trường tin nhắn. Khả năng của nhà cung cấp và các mô hình phiên mã / tạo được kích hoạt xác định cách xử lý từng tệp đính kèm.
 
+Với video, hãy chọn **Toàn bộ video** (có âm thanh) hoặc **Ảnh chụp** (chỉ có ảnh). NOIR thu nhỏ toàn bộ video trên điện thoại còn khoảng 7 MB và gửi lại cùng mỗi tin nhắn trong cuộc trò chuyện đó. Nếu mô hình hoặc máy chủ không nhận video, câu trả lời sẽ cho biết, và **Gửi ảnh chụp thay thế** sẽ gửi lại tin nhắn bằng ảnh. Mô hình chạy trên điện thoại chỉ nhận ảnh chụp. Với máy chủ của bạn, hãy thêm nó làm nhà cung cấp tùy chỉnh tương thích OpenAI, ví dụ vLLM hoặc llama.cpp với mô hình video.
+
 ## Các cuộc gọi thoại { #voice-calls }
 
 Sử dụng nút gọi thoại để trò chuyện qua lại. Trong quá trình phiên âm, bạn có thể tiếp tục nói. Nếu sự công nhận vẫn đang chờ xử lý, NOIR tham gia tiếp tục vào cùng một lượt. Khi trợ lý đang đọc to, NOIR kiểm tra xem có gián đoạn trước khi gửi một lượt khác. Tai nghe có thể làm giảm tiếng vang của loa.

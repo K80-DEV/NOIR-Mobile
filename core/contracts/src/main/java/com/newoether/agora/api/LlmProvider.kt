@@ -116,6 +116,8 @@ data class ProviderConfig(
     val userPrepend: String? = null,
     val userPostpend: String? = null,
     val includeImages: Boolean = true,
+    /** The service takes whole videos. Otherwise a Full video attachment is sent as its snapshots. */
+    val includeVideo: Boolean = false,
     /** Counts and retains ordinary assistant thought segments that this request serializes. */
     val includeAssistantReasoning: Boolean = false,
     /** Always send `reasoning_content` on assistant turns, empty when nothing was stored (#198). */

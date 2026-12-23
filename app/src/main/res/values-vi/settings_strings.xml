@@ -591,7 +591,7 @@
     <string name="delivery_title">Gửi dưới dạng</string>
     <string name="delivery_link">Liên kết hộp cát</string>
     <string name="delivery_image">Nhúng ảnh</string>
-    <string name="delivery_frames">Nhúng khung hình</string>
+    <string name="delivery_frames">Ảnh chụp</string>
     <string name="delivery_pages">Nhúng trang</string>
     <string name="delivery_text">Nhúng văn bản</string>
     <string name="delivery_files">Tệp khác</string>
@@ -608,4 +608,12 @@
     <string name="delivery_embed_video">Mô hình xem các khung hình không có âm thanh (khoảng %1$d token).</string>
     <string name="delivery_vision">Thêm bộ chiếu hình ảnh hoặc đổi mô hình.</string>
     <string name="delivery_failed">Không thể thay đổi. Thử lại hoặc thêm lại bản gốc.</string>
+    <string name="full_video">Toàn bộ video</string>
+    <string name="full_video_hint">Có âm thanh. Nếu mô hình không nhận video, nó sẽ báo cho bạn.</string>
+    <string name="full_video_tokens">Mô hình nhận toàn bộ video có âm thanh (khoảng %1$d token).</string>
+    <string name="full_video_unsupported">Mô hình trên thiết bị này chưa nhận video. Hãy chọn Ảnh chụp hoặc mô hình khác.</string>
+    <string name="video_send_title">Gửi video</string>
+    <string name="video_snapshots_hint">Chỉ có ảnh, không có âm thanh.</string>
+    <string name="video_ask_each_time">Hỏi mỗi lần</string>
+    <string name="video_send_snapshots_instead">Gửi ảnh chụp thay thế</string>
 </resources>

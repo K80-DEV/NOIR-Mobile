@@ -99,6 +99,7 @@ data class OpenAiResponseInputContent(
     val text: String? = null,
     @SerialName("image_url") val imageUrl: String? = null,
     val detail: String? = null,
+    @SerialName("video_url") val videoUrl: String? = null,
 )
 
 @Serializable
@@ -236,8 +237,12 @@ data class OpenAiRequestFunction(
 data class OpenAiContentPart(
     val type: String,
     val text: String? = null,
-    @SerialName("image_url") val imageUrl: OpenAiImageUrl? = null
+    @SerialName("image_url") val imageUrl: OpenAiImageUrl? = null,
+    @SerialName("video_url") val videoUrl: OpenAiVideoUrl? = null,
 )
+
+@Serializable
+data class OpenAiVideoUrl(val url: String)
 
 @Serializable
 data class OpenAiImageUrl(

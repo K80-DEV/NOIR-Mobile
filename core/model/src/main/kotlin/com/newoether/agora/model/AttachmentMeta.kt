@@ -73,6 +73,11 @@ data class AttachmentItem(
     val unavailable: Boolean = false,
     /** One measured artifact per image, page or frame, in the same order as its image range. */
     val imageArtifacts: List<ImageArtifact> = emptyList(),
+    /**
+     * Set only when the user chose Full video: the length of the clip behind [originalUri]. The
+     * snapshots are kept too, for previews and for models that cannot take a video.
+     */
+    @SerialName("full_video_ms") val fullVideoMs: Long? = null,
 )
 
 /** Used for passing attachment metadata from ChatBottomBar to ViewModel. */
@@ -89,6 +94,8 @@ data class SelectedAttachment(
     val sliceIntervalMs: Long? = null,
     val pageCount: Int? = null,
     val videoDurationMs: Long? = null,
+    /** The user's choice for a video: send the clip itself, with sound, instead of snapshots. */
+    val fullVideo: Boolean = false,
     val fileName: String? = null,
     val mimeType: String? = null,
     val fileSize: Long? = null,

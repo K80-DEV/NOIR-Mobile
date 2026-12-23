@@ -3,7 +3,7 @@ const TEXT = {
   en: {
     deliveryHint: "Long-press or right-click for Send As",
     delivery: "Send As", linkMode: "Sandbox Link", reviewMode: "Review",
-    embed: { image: "Embed Image", pdf: "Embed Pages", video: "Embed Frames", file: "Embed Text" },
+    embed: { image: "Embed Image", pdf: "Embed Pages", video: "Snapshots", file: "Embed Text" },
     linkScope: {
       original: "The model receives a file path and can open the original in the sandbox.",
       pdf: "Tools can read the entire PDF, including pages you did not select.",
@@ -18,7 +18,11 @@ const TEXT = {
     linkBlocked: "Link unavailable. Restore sandbox access, change how the attachment is sent or remove it.",
     visionRequired: "This model needs vision support. Add a vision projector or switch models.",
     resolveMode: "Check the attachment mode, model and sandbox access, or remove the attachment.",
-    silentFrames: "Frames do not include audio.", applyMode: "Apply",
+    sendVideo: "Send video", fullVideo: "Full video",
+    fullVideoHint: "With sound. If the model can’t take video, it will tell you.",
+    fullVideoUnsupported: "Models on this device can’t take video yet. Choose Snapshots or another model.",
+    fullVideoScope: tokens => `The model gets the whole video with sound (about ${tokens} tokens).`,
+    silentFrames: "Pictures only, no sound.", applyMode: "Apply",
     title: "NOIR",
     signInTitle: "Sign In",
     signInHint: "Enter the WebUI password set in the NOIR app.",
@@ -155,7 +159,7 @@ const TEXT = {
   zh: {
     deliveryHint: "长按或右键修改发送方式",
     delivery: "发送方式", linkMode: "沙箱链接", reviewMode: "待处理",
-    embed: { image: "内嵌图片", pdf: "内嵌页面", video: "内嵌视频帧", file: "内嵌文本" },
+    embed: { image: "内嵌图片", pdf: "内嵌页面", video: "快照", file: "内嵌文本" },
     linkScope: {
       original: "模型收到文件路径，可通过沙箱打开原文件。",
       pdf: "工具可读取整份 PDF，包括未选中的页面。",
@@ -170,7 +174,11 @@ const TEXT = {
     linkBlocked: "链接不可用。请恢复沙箱访问、更改发送方式或移除附件。",
     visionRequired: "当前模型需要视觉支持。请添加视觉组件或切换模型。",
     resolveMode: "请检查发送方式、模型和沙箱访问权限，或移除附件。",
-    silentFrames: "视频帧不包含声音。", applyMode: "应用",
+    sendVideo: "发送视频", fullVideo: "完整视频",
+    fullVideoHint: "包含声音。如果模型不支持视频，它会告诉您。",
+    fullVideoUnsupported: "此设备上的模型尚不支持视频。请选择“快照”或其他模型。",
+    fullVideoScope: tokens => `模型会收到带声音的完整视频（约 ${tokens} 个 token）。`,
+    silentFrames: "仅图片，没有声音。", applyMode: "应用",
     title: "NOIR",
     pinned: "置顶", pin: "置顶", unpin: "取消置顶", loading: "加载中",
     rename: "重命名", renameChat: "重命名对话", generateTitle: "生成标题",

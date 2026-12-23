@@ -73,6 +73,7 @@ internal fun SelectedAttachment.withProcessingConfiguration(
         "video" -> copy(
             frameCount = current.frameCount ?: frameCount,
             sliceIntervalMs = current.sliceIntervalMs ?: sliceIntervalMs,
+            fullVideo = current.fullVideo || fullVideo,
         )
         else -> this
     }

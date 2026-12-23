@@ -608,7 +608,7 @@
     <string name="delivery_title">发送方式</string>
     <string name="delivery_link">沙箱链接</string>
     <string name="delivery_image">内嵌图片</string>
-    <string name="delivery_frames">内嵌视频帧</string>
+    <string name="delivery_frames">快照</string>
     <string name="delivery_pages">内嵌页面</string>
     <string name="delivery_text">内嵌文本</string>
     <string name="delivery_files">其他文件</string>
@@ -625,4 +625,12 @@
     <string name="delivery_embed_video">模型只会看到抽取的画面，不含音频，预计占用 %1$d 个 token。</string>
     <string name="delivery_vision">当前模型需要视觉支持。请添加视觉组件或切换模型。</string>
     <string name="delivery_failed">修改失败，请重试或重新添加原件。</string>
+    <string name="full_video">完整视频</string>
+    <string name="full_video_hint">包含声音。如果模型不支持视频，它会告诉您。</string>
+    <string name="full_video_tokens">模型会收到带声音的完整视频（约 %1$d 个 token）。</string>
+    <string name="full_video_unsupported">此设备上的模型尚不支持视频。请选择“快照”或其他模型。</string>
+    <string name="video_send_title">发送视频</string>
+    <string name="video_snapshots_hint">仅图片，没有声音。</string>
+    <string name="video_ask_each_time">每次询问</string>
+    <string name="video_send_snapshots_instead">改为发送快照</string>
 </resources>

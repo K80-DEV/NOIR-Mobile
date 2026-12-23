@@ -358,6 +358,12 @@ class GeminiProvider(
                     )
                 }
             }
+            if (config.includeImages && msg.participant == Participant.USER) {
+                for (item in msg.videos) {
+                    val video = base64Files.registerVideo(item) ?: continue
+                    parts.add(ApiRequestPart(inlineData = ApiInlineData(video.mimeType, video.placeholder)))
+                }
+            }
             if (parts.isEmpty()) parts.add(ApiRequestPart(text = "Continue"))
             entries.add(ApiRequestContent(
                 role = if (msg.participant == Participant.USER) "user" else "model",

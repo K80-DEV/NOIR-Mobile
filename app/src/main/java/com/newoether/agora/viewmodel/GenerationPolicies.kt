@@ -266,12 +266,14 @@ internal fun projectGenerationInputMessages(
     assistantPostpend: String? = null,
     initialUserPrompt: String? = null,
     phoneMaxScreenshots: Int = com.newoether.agora.phone.PHONE_MAX_SCREENSHOTS_DEFAULT,
+    includeVideo: Boolean = false,
 ): List<ChatMessage> {
+    val source = if (includeImages && includeVideo) messages.map(::projectFullVideos) else messages
     val projected = applyMessageTemplatesToMessages(
         messages = projectToolResultImagesToUserMessage(
             messages = projectAssistantImagesToLatestUserMessage(
                 projectAutomaticMessagesForApi(
-                    projectPhoneToolImages(messages, phoneMaxScreenshots).map(::projectSandboxGeneratedImages),
+                    projectPhoneToolImages(source, phoneMaxScreenshots).map(::projectSandboxGeneratedImages),
                 ),
                 includeImages,
             ),

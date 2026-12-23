@@ -406,6 +406,7 @@ class GenerationRequestBuilder(
             automaticCompact = automaticCompact.copy(
                 mainModelId = ordinaryConfig.modelId,
                 mainImageTranscriptionEnabled = context.imageTranscriptionEnabled,
+                mainAcceptsVideo = context.acceptsVideo,
                 mainPhoneMaxScreenshots = ordinaryConfig.phoneMaxScreenshots,
                 userPrepend = ordinaryConfig.userPrepend,
                 userPostpend = ordinaryConfig.userPostpend,
@@ -628,6 +629,7 @@ class GenerationRequestBuilder(
             imageTranscriptionEnabled =
                 settings.imageTranscriptionEnabled.value &&
                     settings.imageTranscriptionEnabledModels.value.contains(modelId),
+            acceptsVideo = acceptsVideo(ModelId.parse(modelId).providerName),
             imageTranscriptionModel = transcriptionModel,
             imageTranscriptionBatchSize = settings.imageTranscriptionBatchSize.value,
             imageTranscriptionPrompt = settings.imageTranscriptionPrompt.value,
@@ -739,6 +741,7 @@ class GenerationRequestBuilder(
         val projectedMessages = projectGenerationInputMessages(
             messages = messages,
             includeImages = providerConfig.includeImages,
+            includeVideo = providerConfig.includeVideo,
             userPrepend = resolved.userPrepend,
             userPostpend = resolved.userPostpend,
             assistantPrepend = resolved.assistantPrepend,
