@@ -53,6 +53,7 @@ hide:
 ## 裝置與應用程式 { #device }
 
 - [:agora-local-model: 本機模型](local-model.md)
+- [:agora-devices: 手機助理](assistant.md)
 - [:agora-palette: 外觀](appearance.md)
 - [:agora-translate: 語言](language.md)
 - [:agora-lan: 網路代理](proxy.md)

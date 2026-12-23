@@ -10,6 +10,12 @@ NOIR는 장치에 있는 Llama.cpp 추론을 위해 GGUF 언어 모델을 가져
 
 QWEN3.5(0.8B, 2B, 4B), Gemma 4(E2B IT, E4B It) 및 MiniCPM5(1B, 2B) 중에서 선택합니다. 메모리가 제한된 장치에서 먼저 QWEN3.5 0.8B 또는 MiniCPM5 1B를 사용해 보십시오. QWEN3.5 및 Gemma 4의 경우 다운로드하기 전에 **mmproj**를 선택하여 이미지 입력을 위한 일치하는 비전 프로젝터를 포함합니다. 크기와 진행 상황은 두 파일을 모두 포함합니다. 텍스트만 선택하지 않은 상태로 두십시오.
 
+Pixel에서는 **내 Pixel용 모델**을 열면 칩에 맞는 `.litertlm` 모델 목록이 나옵니다. Tensor G3~G6에는 TPU용 모델이 있습니다. **GPU / CPU**로 표시된 모델은 하드웨어 가속을 켜지 않으면 CPU를 사용합니다. Gemma 4는 도구, 이미지, 답변 전 사고를 지원합니다. Qwen3는 도구와 사고를 지원합니다. Gemma 3는 텍스트 전용입니다.
+
+목록을 열면 NOIR는 Hugging Face에서 LiteRT Community의 최신 채팅 모델 목록도 가져옵니다. 로그인이 필요 없고 휴대전화 메모리에 맞는 모델만 표시합니다. NOIR가 시험한 모델이 먼저 나옵니다. 나머지는 시험하지 않았으며 기능은 모델에 따라 다릅니다. 연결이 없으면 마지막 목록을 표시합니다.
+
+**다른 Pixel용**에는 다른 Tensor 칩용 파일이 표시됩니다. 사용 중인 기기에서는 작동하지 않을 수 있습니다.
+
 ## 구성하고 사용합니다 { #configure-and-use }
 
 모델별 컨텍스트 및 생성 기능은 GGUF 및 사용 가능한 장치 메모리에 따라 다릅니다. 큰 컨텍스트 크기와 모델은 더 많은 RAM이 필요하며 제한된 장치에서 느리거나 실패할 수 있습니다.
@@ -18,7 +24,7 @@ QWEN3.5(0.8B, 2B, 4B), Gemma 4(E2B IT, E4B It) 및 MiniCPM5(1B, 2B) 중에서 �
 
 로컬 GGUF 모델은 다른 것을 선택할 때까지 CPU에서 실행됩니다. **설정 → 하드웨어 가속**에서 이 휴대전화에서 NOIR가 사용할 수 있는 다른 프로세서를 확인할 수 있습니다.
 
-- **GPU**: Adreno 7xx 또는 8xx가 있는 Snapdragon 휴대전화에서는 OpenCL을, Vulkan 1.2를 지원하는 모든 휴대전화(Pixel, 삼성, MediaTek 등)에서는 Vulkan을 사용합니다. 둘 다 실험적 기능입니다.
+- **GPU**: Adreno 7xx 또는 8xx가 있는 Snapdragon 휴대전화에서는 OpenCL을, Vulkan 1.2를 지원하는 모든 휴대전화(Pixel, 삼성, MediaTek 등)에서는 Vulkan을 사용합니다. 둘 다 실험적 기능입니다. PowerVR GPU(Pixel 10)에서는 `Q2_K`~`Q6_K` 파일에서 Vulkan이 틀린 답을 내므로 NOIR가 CPU에서 실행합니다.
 - **NPU**: Hexagon v73 이상의 Snapdragon 칩. 실험적 기능이며 Qualcomm Hexagon SDK로 만든 빌드에만 포함됩니다.
 - **Pixel TPU**: 전용으로 만든 `.litertlm` 모델이 자동으로 사용합니다. 다른 `.litertlm` 모델은 GPU 또는 CPU를 사용합니다.
 

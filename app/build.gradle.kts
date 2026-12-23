@@ -7,6 +7,7 @@ plugins {
 }
 
 import java.util.Properties
+import java.util.zip.ZipFile
 
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("local.properties")
@@ -197,7 +198,73 @@ val manualAssets = tasks.register<ManualAssetsTask>("manualAssets") {
     pages.from(rootProject.fileTree("docs") { include("*/*.md") })
 }
 
+/**
+ * Speech for `.litertlm` models. MediaPipe reports its use to Google, with no way to turn that off. So its
+ * address is replaced by one on the phone itself that nobody listens on. Nothing else in the library changes.
+ */
+abstract class QuietMediaPipeTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val archives: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val classes: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val libraries: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val notices: DirectoryProperty
+
+    @TaskAction
+    fun run() {
+        listOf(classes, libraries, notices).forEach { it.get().asFile.deleteRecursively() }
+        archives.files.forEach { archive ->
+            val name = archive.name.substringBeforeLast('-')
+            ZipFile(archive).use { zip ->
+                fun read(path: String) = zip.getInputStream(zip.getEntry(path)).use { it.readBytes() }
+                fun write(target: File, bytes: ByteArray) {
+                    target.parentFile.mkdirs()
+                    target.writeBytes(bytes)
+                }
+                write(classes.get().file("$name.jar").asFile, read("classes.jar"))
+                if (name == "tasks-audio") {
+                    val library = "libmediapipe_tasks_audio_jni.so"
+                    for (abi in listOf("arm64-v8a", "x86_64")) {
+                        write(libraries.get().file("$abi/$library").asFile, silence(read("jni/$abi/$library")))
+                    }
+                    write(notices.get().file("licenses/mediapipe-NOTICE.txt").asFile, read("META-INF/NOTICE"))
+                }
+            }
+        }
+    }
+
+    private fun silence(library: ByteArray): ByteArray {
+        val address = "https://play.googleapis.com/log".toByteArray()
+        val nowhere = "https://localhost:9/aaaaaaaaaaa".toByteArray()
+        check(address.size == nowhere.size)
+        val found = (0..library.size - address.size).filter { start ->
+            library[start] == address[0] && address.indices.all { library[start + it] == address[it] }
+        }
+        check(found.size == 1) { "Expected one reporting address in MediaPipe, found ${found.size}. Check the new version." }
+        nowhere.copyInto(library, found.single())
+        return library
+    }
+}
+
+val mediaPipe: Configuration by configurations.creating {
+    isTransitive = false
+    isCanBeConsumed = false
+}
+
+val quietMediaPipe = tasks.register<QuietMediaPipeTask>("quietMediaPipe") {
+    archives.from(mediaPipe)
+    classes.set(layout.buildDirectory.dir("generated/mediapipe/classes"))
+}
+
 androidComponents.onVariants { variant ->
+    variant.sources.jniLibs?.addGeneratedSourceDirectory(quietMediaPipe, QuietMediaPipeTask::libraries)
+    variant.sources.assets?.addGeneratedSourceDirectory(quietMediaPipe, QuietMediaPipeTask::notices)
     variant.sources.assets?.addGeneratedSourceDirectory(manualAssets, ManualAssetsTask::output)
 }
 
@@ -262,6 +329,15 @@ dependencies {
         exclude(group = "com.google.ai.edge.litert", module = "litert-ynnpack")
     }
     implementation("com.google.ai.edge.litert:litert:2.5.0")
+    mediaPipe("com.google.mediapipe:tasks-audio:1.5.0@aar")
+    mediaPipe("com.google.mediapipe:tasks-core:1.5.0@aar")
+    implementation(files(
+        quietMediaPipe.flatMap { it.classes.file("tasks-audio.jar") },
+        quietMediaPipe.flatMap { it.classes.file("tasks-core.jar") },
+    ))
+    // MediaPipe's own dependencies.
+    implementation("com.google.protobuf:protobuf-javalite:4.26.1")
+    implementation("com.google.guava:guava:33.3.1-android")
     implementation(libs.material.color.utilities)
     implementation(libs.lottie.compose)
     implementation(libs.work.runtime.ktx)

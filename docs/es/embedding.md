@@ -15,6 +15,8 @@ Los ajustes preestablecidos disponibles actualmente incluyen:
 
 Las incrustaciones remotas utilizan las credenciales y la URL base configuradas para el proveedor seleccionado. Por lo tanto, el texto enviado para la inserción deja el dispositivo para ese proveedor. Las incrustaciones locales permanecen en el dispositivo.
 
+En un Pixel, **Modelos para tu Pixel** también aparece aquí y en los ajustes de voz, con modelos `.litertlm` para búsqueda, voz a texto y lectura en voz alta. Se ejecutan en la TPU si hay un archivo para tu chip; si no, en la CPU.
+
 ## RAG controles { #rag-controls }
 
 - Rango de contexto: 4–32 pasos de conversación, en pasos de 4

@@ -73,18 +73,29 @@
     <string name="hw_refused">%1$s 无法加载上一个模型，因此改由 CPU 运行。</string>
     <string name="hw_test">速度测试</string>
     <string name="hw_test_start">比较速度</string>
+    <string name="hw_test_model">测试模型</string>
     <string name="hw_testing">正在测试 %1$s…</string>
     <string name="hw_test_desc">%1$s 会在每个处理器上数到十。请确认回答是否合理。</string>
     <string name="hw_test_no_model">请先导入 GGUF 模型</string>
     <string name="hw_test_result">每秒 %1$s 个 token，%2$s 秒后出现第一个字</string>
     <string name="hw_test_failed">无法运行此模型</string>
+    <string name="hw_test_not_tpu">与 TPU 不兼容</string>
+    <string name="hw_test_wrong">答案错误。NOIR 不使用此处理器。</string>
+    <string name="hw_wrong">%1$s 在速度测试中给出了错误答案，因此模型在 CPU 上运行。</string>
+    <string name="hw_powervr">已知问题：此 GPU 运行 Q2_K 至 Q6_K 文件时答案错误，因此 NOIR 用 CPU 运行这些文件。Q4_0 文件应可正常使用。</string>
     <string name="noir_tensor_model_import_desc">请选择 GGUF 文件或 .litertlm 聊天模型。Pixel TPU 需要专为其芯片制作的 .litertlm 模型。</string>
     <string name="noir_model_import_error">无法导入模型</string>
     <string name="noir_tensor_model_import_error">请选择有效的 GGUF 或 .litertlm 文件。视觉投影器需要 GGUF。</string>
-    <string name="noir_theme_controls">此 NOIR 主题会设置颜色以及浅色或深色模式。</string>
+    <string name="noir_theme_controls">此 NOIR 主题始终为浅色或始终为深色。</string>
     <string name="noir_upstream_links">Agora 原项目</string>
-    <string name="noir_upstream_updates">Agora 原项目版本</string>
     <plurals name="noir_sync_updated">
         <item quantity="other">已同步 %d 项。</item>
     </plurals>
+    <string name="noir_links">NOIR 项目</string>
+    <string name="noir_updates">NOIR 更新</string>
+    <string name="noir_based_on">基于</string>
+    <string name="noir_based_on_desc">Newo Ether 开发的 Agora %1$s</string>
+    <string name="noir_source_code">源代码</string>
+    <string name="noir_server">NOIR 服务器</string>
+    <string name="noir_license_notice">Android 版 NOIR 是 Newo Ether 所开发 Agora %1$s 的修改版。K80.DEV 自 2026 年 12 月起对其进行修改。它是遵循 GNU 通用公共许可证第 3 版的自由软件。你可以在同一许可证下分享和修改它。它不提供任何担保。</string>
 </resources>

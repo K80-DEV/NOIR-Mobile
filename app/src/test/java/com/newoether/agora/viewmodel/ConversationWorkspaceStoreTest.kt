@@ -45,6 +45,25 @@ class ConversationWorkspaceStoreTest {
     }
 
     @Test
+    fun aSessionLocalNewChatIgnoresWhatTheUserIsPreparing() = runTest {
+        val fixture = Fixture(backgroundScope, StandardTestDispatcher(testScheduler))
+        fixture.store.setModel(NEW_CHAT_WORKSPACE_ID, "provider:model")
+        fixture.store.updateDraft(NEW_CHAT_WORKSPACE_ID, "unsent", "attachments-json")
+        runCurrent()
+
+        val own = fixture.store.captureNewChat(sessionLocal = true).awaitCaptured()
+        assertNull(own.persisted)
+        assertNull(own.modelId)
+        assertEquals("provider:model", fixture.store.captureNewChat(sessionLocal = false).awaitCaptured().modelId)
+
+        val drafts = NoComposerDrafts()
+        drafts.updateDraft(NEW_CHAT_WORKSPACE_ID, "spoken", null)
+        drafts.clearAcceptedDraft(NEW_CHAT_WORKSPACE_ID)
+        assertEquals("", drafts.loadDraft(NEW_CHAT_WORKSPACE_ID).text)
+        assertEquals("unsent", fixture.persisted.value?.draftText)
+    }
+
+    @Test
     fun defaultValuedMutationStillCreatesSingletonRow() = runTest {
         val fixture = Fixture(backgroundScope, StandardTestDispatcher(testScheduler))
         runCurrent()

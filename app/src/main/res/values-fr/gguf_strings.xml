@@ -7,4 +7,13 @@
     <string name="gguf_integrity">Échec de la vérification. Téléchargez à nouveau le fichier.</string>
     <string name="gguf_failed">Téléchargement interrompu. Vérifiez votre connexion et réessayez.</string>
     <string name="gguf_resume">Reprendre</string>
+    <string name="gguf_from">Téléchargé depuis %s, pas depuis Hugging Face</string>
+    <string name="gguf_pixel">Modèles pour votre Pixel</string>
+    <string name="gguf_pixel_desc">Gemma 4 utilise des outils et voit les images, Qwen3 utilise des outils, Gemma 3 est limité au texte</string>
+    <string name="gguf_pixel_loading">Recherche d’autres modèles sur Hugging Face…</string>
+    <string name="gguf_pixel_offline">Impossible de mettre à jour la liste. Rouvrez-la pour réessayer.</string>
+    <string name="gguf_pixel_other">Conçus pour d’autres Pixel</string>
+    <string name="gguf_pixel_other_desc">Ils pourraient ne pas fonctionner sur votre %s</string>
+    <string name="gguf_pixel_tool_desc">Les fichiers conçus pour votre puce utilisent le TPU, les autres le CPU</string>
+    <string name="gguf_pixel_selected">Sélectionné</string>
 </resources>

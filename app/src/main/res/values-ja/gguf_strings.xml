@@ -7,4 +7,13 @@
     <string name="gguf_integrity">ファイルの検証に失敗しました。再度ダウンロードしてください。</string>
     <string name="gguf_failed">ダウンロードが中断されました。接続を確認して再試行してください。</string>
     <string name="gguf_resume">再開</string>
+    <string name="gguf_from">Hugging Face ではなく %s からダウンロードします</string>
+    <string name="gguf_pixel">Pixel 向けモデル</string>
+    <string name="gguf_pixel_desc">Gemma 4 はツールと画像に対応、Qwen3 はツールに対応、Gemma 3 はテキストのみ</string>
+    <string name="gguf_pixel_loading">Hugging Face でほかのモデルを探しています…</string>
+    <string name="gguf_pixel_offline">リストを更新できませんでした。開き直すと再試行します。</string>
+    <string name="gguf_pixel_other">ほかの Pixel 向け</string>
+    <string name="gguf_pixel_other_desc">お使いの %s では動作しない場合があります</string>
+    <string name="gguf_pixel_tool_desc">お使いのチップ向けのファイルは TPU、それ以外は CPU で動作します</string>
+    <string name="gguf_pixel_selected">選択中</string>
 </resources>

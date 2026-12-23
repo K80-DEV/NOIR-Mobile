@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.LocalChatModelConfig
+import com.newoether.agora.data.readsImages
 import com.newoether.agora.util.Constants
 import com.newoether.agora.viewmodel.ChatViewModel
 import com.newoether.agora.ui.components.AgoraDropdownMenu
@@ -132,7 +133,7 @@ private fun LocalProviderSettingsList(
                                             modifier = Modifier.padding(top = 1.dp)
                                         ) {
                                             ProcessorBadge(model)
-                                            if (model.mmprojPath.isNotBlank()) {
+                                            if (remember(model) { model.readsImages() }) {
                                                 Surface(
                                                     shape = RoundedCornerShape(5.dp),
                                                     color = MaterialTheme.colorScheme.tertiaryContainer,

@@ -73,19 +73,30 @@
     <string name="hw_refused">Die %1$s konnte das letzte Modell nicht laden. Es lief auf der CPU.</string>
     <string name="hw_test">Tempotest</string>
     <string name="hw_test_start">Tempo vergleichen</string>
+    <string name="hw_test_model">Modell für den Test</string>
     <string name="hw_testing">%1$s wird getestet…</string>
     <string name="hw_test_desc">%1$s zählt auf jedem Prozessor bis zehn. Prüfe, ob die Antworten Sinn ergeben.</string>
     <string name="hw_test_no_model">Importiere zuerst ein GGUF-Modell</string>
     <string name="hw_test_result">%1$s Token pro Sekunde, erstes Wort nach %2$s s</string>
     <string name="hw_test_failed">Konnte dieses Modell nicht ausführen</string>
+    <string name="hw_test_not_tpu">Nicht mit der TPU kompatibel</string>
+    <string name="hw_test_wrong">Falsche Antwort. NOIR nutzt diesen Prozessor nicht.</string>
+    <string name="hw_wrong">Die %1$s hat im Geschwindigkeitstest falsch geantwortet. Modelle laufen auf der CPU.</string>
+    <string name="hw_powervr">Bekanntes Problem: Diese GPU antwortet mit Q2_K- bis Q6_K-Dateien falsch, daher laufen sie in NOIR auf der CPU. Q4_0-Dateien sollten funktionieren.</string>
     <string name="noir_tensor_model_import_desc">Wähle eine GGUF-Datei oder ein .litertlm-Chatmodell. Die Pixel-TPU braucht ein für ihren Chip gebautes .litertlm-Modell.</string>
     <string name="noir_model_import_error">Modell konnte nicht importiert werden</string>
     <string name="noir_tensor_model_import_error">Wähle eine gültige GGUF- oder .litertlm-Datei. Vision-Projektoren benötigen GGUF.</string>
-    <string name="noir_theme_controls">Dieses NOIR-Design legt die Farben und den hellen oder dunklen Modus fest.</string>
+    <string name="noir_theme_controls">Dieses NOIR-Design ist immer hell oder immer dunkel.</string>
     <string name="noir_upstream_links">Ursprüngliches Agora-Projekt</string>
-    <string name="noir_upstream_updates">Ursprüngliche Agora-Versionen</string>
     <plurals name="noir_sync_updated">
         <item quantity="one">%d Element synchronisiert.</item>
         <item quantity="other">%d Elemente synchronisiert.</item>
     </plurals>
+    <string name="noir_links">NOIR-Projekt</string>
+    <string name="noir_updates">NOIR-Updates</string>
+    <string name="noir_based_on">Basiert auf</string>
+    <string name="noir_based_on_desc">Agora %1$s von Newo Ether</string>
+    <string name="noir_source_code">Quellcode</string>
+    <string name="noir_server">NOIR-Server</string>
+    <string name="noir_license_notice">NOIR für Android ist eine geänderte Version von Agora %1$s von Newo Ether. K80.DEV ändert sie seit Dezember 2026. Sie ist freie Software unter der GNU General Public License, Version 3. Du darfst sie unter derselben Lizenz weitergeben und ändern. Es gibt keine Garantie.</string>
 </resources>

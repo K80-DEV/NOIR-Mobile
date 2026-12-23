@@ -10,6 +10,12 @@ Chọn **Mô hình đề xuất** Trong trình chỉnh sửa mô hình cục b�
 
 Chọn từ Qwen3.5 (0,8b, 2b, 4b), Gemma 4 (E2B, E4B) và MiniCPM5 (1B, 2B). Trên các thiết bị có bộ nhớ hạn chế, hãy thử QWEN3.5 0.8b hoặc MiniCPM5 1B trước. Đối với Qwen3.5 và Gemma 4, hãy chọn **mmproj** trước khi tải xuống để bao gồm máy chiếu thị giác phù hợp cho đầu vào hình ảnh. Kích thước và tiến độ sau đó bao gồm cả hai tệp. Chỉ để nó bỏ chọn cho văn bản.
 
+Trên Pixel, **Mô hình cho Pixel của bạn** mở danh sách mô hình `.litertlm` với tệp phù hợp cho chip của bạn. Tensor G3 đến G6 có mô hình dành cho TPU. Mô hình ghi **GPU / CPU** dùng CPU trừ khi bạn bật tăng tốc phần cứng. Gemma 4 dùng được công cụ, xem được hình ảnh và suy nghĩ trước khi trả lời. Qwen3 dùng được công cụ và suy nghĩ. Gemma 3 chỉ có văn bản.
+
+Khi mở, NOIR cũng hỏi Hugging Face danh sách hiện tại các mô hình trò chuyện của LiteRT Community không cần đăng nhập và vừa với bộ nhớ điện thoại. Các mô hình NOIR đã thử được xếp trước. Những mô hình khác chưa được thử và khả năng tùy theo từng mô hình. Khi không có mạng, bạn sẽ thấy danh sách gần nhất.
+
+**Dành cho các Pixel khác** liệt kê các tệp dành cho chip Tensor khác. Chúng có thể không chạy trên máy của bạn.
+
 ## Cấu hình và sử dụng { #configure-and-use }
 
 Bối cảnh và khả năng tạo mô hình cụ thể phụ thuộc vào GGUF và bộ nhớ thiết bị có sẵn. Kích thước và mô hình ngữ cảnh lớn yêu cầu nhiều RAM hơn và có thể bị chậm hoặc không thành công trên các thiết bị bị ràng buộc.
@@ -18,7 +24,7 @@ Bối cảnh và khả năng tạo mô hình cụ thể phụ thuộc vào GGUF 
 
 Mô hình GGUF cục bộ chạy trên CPU cho đến khi bạn chọn khác. **Cài đặt → Tăng tốc phần cứng** cho biết NOIR có thể dùng những bộ xử lý nào khác trên điện thoại của bạn:
 
-- **GPU**: OpenCL trên điện thoại Snapdragon có Adreno 7xx hoặc 8xx, và Vulkan trên mọi điện thoại hỗ trợ Vulkan 1.2 như Pixel, Samsung hoặc MediaTek. Cả hai đang thử nghiệm.
+- **GPU**: OpenCL trên điện thoại Snapdragon có Adreno 7xx hoặc 8xx, và Vulkan trên mọi điện thoại hỗ trợ Vulkan 1.2 như Pixel, Samsung hoặc MediaTek. Cả hai đang thử nghiệm. Trên GPU PowerVR (Pixel 10), Vulkan trả lời sai với tệp từ `Q2_K` đến `Q6_K`, nên NOIR chạy chúng trên CPU.
 - **NPU**: chip Snapdragon có Hexagon v73 trở lên. Đang thử nghiệm và chỉ có trong bản dựng dùng Hexagon SDK của Qualcomm.
 - **Pixel TPU**: Mô hình `.litertlm` được tạo cho nó sẽ tự động dùng. Các mô hình `.litertlm` khác dùng GPU hoặc CPU.
 

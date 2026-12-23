@@ -26,6 +26,9 @@ import java.io.File
 
 enum class ThemeMode { LIGHT, DARK, FOLLOW_DEVICE }
 
+/** Pure black or white backgrounds, without decoration drawn over them. */
+internal val LocalAmoled = compositionLocalOf { false }
+
 private val LocalUiFontDensity = compositionLocalOf<Density?> { null }
 private val LocalChatFontDensity = compositionLocalOf<Density?> { null }
 private val LocalCodeBlockFontDensity = compositionLocalOf<Density?> { null }
@@ -127,18 +130,19 @@ fun AgoraTheme(
         ThemeMode.FOLLOW_DEVICE -> systemDark
     }
 
-    val baseColorScheme = when {
-        colorSchemePreset.noirDarkMode == null && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        else -> remember(colorSchemePreset, schemeStyle, darkTheme) {
-            colorSchemeForPreset(colorSchemePreset, schemeStyle, darkTheme)
-        }
+    val presetColorScheme = remember(colorSchemePreset, schemeStyle, darkTheme) {
+        colorSchemeForPreset(colorSchemePreset, schemeStyle, darkTheme)
     }
+    val baseColorScheme = if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val context = LocalContext.current
+        val wallpaper = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        if (colorSchemePreset.noirDarkMode == null) wallpaper
+        else remember(presetColorScheme, wallpaper) { presetColorScheme.withWallpaperAccents(wallpaper) }
+    } else presetColorScheme
 
-    val colorScheme = remember(baseColorScheme, darkTheme, amoledEnabled, colorSchemePreset) {
-        baseColorScheme.withAmoledBackground(darkTheme, amoledEnabled && colorSchemePreset.noirDarkMode == null)
+    val amoled = colorSchemePreset.isAmoled(amoledEnabled)
+    val colorScheme = remember(baseColorScheme, darkTheme, amoled) {
+        baseColorScheme.withAmoledBackground(darkTheme, amoled)
     }
 
     val fontFamily = effectiveFontFamily(fontPreference, customFontPath)
@@ -164,6 +168,7 @@ fun AgoraTheme(
         typography = typography,
     ) {
         CompositionLocalProvider(
+            LocalAmoled provides amoled,
             LocalDensity provides uiDensity,
             LocalUiFontDensity provides uiDensity,
             LocalChatFontDensity provides chatDensity,

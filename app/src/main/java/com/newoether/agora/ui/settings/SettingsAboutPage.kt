@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -103,9 +104,19 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 // -- App Info --
                 SettingsGroup(title = stringResource(R.string.about_info), items = listOf({
                 SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.noir_app_name)) },
+                    supportingContent = { Text(NOIR_MEANING) },
+                    leadingContent = {
+                        Icon(painterResource(R.drawable.ic_notification), contentDescription = null, modifier = Modifier.size(24.dp))
+                    },
+                )
+            }, {
+                SettingsItem(
                     headlineContent = { Text(stringResource(R.string.about_developer)) },
-                    supportingContent = { Text(stringResource(R.string.about_developer_name)) },
-                    leadingContent = { Icon(Icons.Rounded.Person, contentDescription = null) }
+                    supportingContent = { Text("K80.DEV") },
+                    leadingContent = { Icon(Icons.Rounded.Person, contentDescription = null) },
+                    trailingContent = { OpensBrowserIcon() },
+                    modifier = Modifier.clickable { openUrl(NOIR_DEVELOPER) },
                 )
             }, {
                 SettingsItem(
@@ -114,10 +125,25 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     leadingContent = { Icon(Icons.Rounded.Info, contentDescription = null) },
                     modifier = Modifier.clickable(onClick = ::onVersionTapped),
                 )
+            }, {
+                SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.noir_based_on)) },
+                    supportingContent = { Text(stringResource(R.string.noir_based_on_desc, AGORA_BASE_VERSION)) },
+                    leadingContent = { Icon(Icons.Rounded.AccountTree, contentDescription = null) },
+                    trailingContent = { OpensBrowserIcon() },
+                    modifier = Modifier.clickable { openUrl(AGORA_SOURCE) },
+                )
+            }, {
+                SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.about_license)) },
+                    supportingContent = { Text(stringResource(R.string.about_license_desc)) },
+                    leadingContent = { Icon(Icons.Rounded.Policy, contentDescription = null) },
+                    modifier = Modifier.clickable { showLicenseDialog = true }
+                )
             }))
 
             // -- Updates --
-            SettingsGroup(title = stringResource(R.string.noir_upstream_updates), items = buildList {
+            SettingsGroup(title = stringResource(R.string.noir_updates), items = buildList {
                 add {
                     val updateLabel = if (isChecking) {
                         stringResource(R.string.about_checking)
@@ -198,33 +224,47 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 )
             }))
 
-            // -- Links --
+            // -- NOIR --
+            SettingsGroup(title = stringResource(R.string.noir_links), items = listOf({
+                SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.noir_source_code)) },
+                    supportingContent = { Text("github.com/$NOIR_REPOSITORY") },
+                    leadingContent = { Icon(Icons.Rounded.Code, contentDescription = null) },
+                    trailingContent = { OpensBrowserIcon() },
+                    modifier = Modifier.clickable { openUrl("https://github.com/$NOIR_REPOSITORY/tree/noir-mobile") },
+                )
+            }, {
+                SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.noir_server)) },
+                    supportingContent = { Text("github.com/K80-DEV/noir") },
+                    leadingContent = { Icon(Icons.Rounded.Dns, contentDescription = null) },
+                    trailingContent = { OpensBrowserIcon() },
+                    modifier = Modifier.clickable { openUrl("https://github.com/K80-DEV/noir") },
+                )
+            }, {
+                SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.about_privacy_policy), modifier = Modifier.padding(vertical = 6.dp)) },
+                    leadingContent = { Icon(Icons.Rounded.VerifiedUser, contentDescription = null) },
+                    trailingContent = { OpensBrowserIcon() },
+                    modifier = Modifier.clickable { openUrl("$NOIR_SOURCE/PRIVACY.md") },
+                )
+            }))
+
+            // -- The original project --
             SettingsGroup(title = stringResource(R.string.noir_upstream_links), items = listOf({
                 SettingsItem(
                     headlineContent = { Text(stringResource(R.string.about_website)) },
                     supportingContent = { Text("agora.newoether.com") },
                     leadingContent = { Icon(Icons.Rounded.Language, contentDescription = null) },
-                    trailingContent = {
-                        Icon(
-                            Icons.Rounded.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
+                    trailingContent = { OpensBrowserIcon() },
                     modifier = Modifier.clickable { openUrl("https://agora.newoether.com") }
                 )
             }, {
                 SettingsItem(
                     headlineContent = { Text(stringResource(R.string.about_github), modifier = Modifier.padding(vertical = 6.dp)) },
                     leadingContent = { Icon(Icons.Rounded.Code, contentDescription = null) },
-                    trailingContent = {
-                        Icon(
-                            Icons.Rounded.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
-                    modifier = Modifier.clickable { openUrl("https://github.com/newo-ether/Agora") }
+                    trailingContent = { OpensBrowserIcon() },
+                    modifier = Modifier.clickable { openUrl(AGORA_SOURCE) }
                 )
             }, {
                 AboutSponsorItem(available = GITHUB_SPONSORS_AVAILABLE, openUrl = ::openUrl)
@@ -232,47 +272,15 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 SettingsItem(
                     headlineContent = { Text(stringResource(R.string.about_issue_tracker), modifier = Modifier.padding(vertical = 6.dp)) },
                     leadingContent = { Icon(Icons.Rounded.BugReport, contentDescription = null) },
-                    trailingContent = {
-                        Icon(
-                            Icons.Rounded.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
+                    trailingContent = { OpensBrowserIcon() },
                     modifier = Modifier.clickable { openUrl("https://github.com/newo-ether/Agora/issues") }
                 )
             }, {
                 SettingsItem(
                     headlineContent = { Text(stringResource(R.string.about_contribute), modifier = Modifier.padding(vertical = 6.dp)) },
                     leadingContent = { Icon(Icons.Rounded.VolunteerActivism, contentDescription = null) },
-                    trailingContent = {
-                        Icon(
-                            Icons.Rounded.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
+                    trailingContent = { OpensBrowserIcon() },
                     modifier = Modifier.clickable { openUrl("https://github.com/newo-ether/Agora/pulls") }
-                )
-            }, {
-                SettingsItem(
-                    headlineContent = { Text(stringResource(R.string.about_privacy_policy), modifier = Modifier.padding(vertical = 6.dp)) },
-                    leadingContent = { Icon(Icons.Rounded.VerifiedUser, contentDescription = null) },
-                    trailingContent = {
-                        Icon(
-                            Icons.Rounded.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
-                    modifier = Modifier.clickable { openUrl("https://github.com/newo-ether/Agora/blob/master/PRIVACY.md") }
-                )
-            }, {
-                SettingsItem(
-                    headlineContent = { Text(stringResource(R.string.about_license)) },
-                    supportingContent = { Text(stringResource(R.string.about_license_desc)) },
-                    leadingContent = { Icon(Icons.Rounded.Policy, contentDescription = null) },
-                    modifier = Modifier.clickable { showLicenseDialog = true }
                 )
             }))
 
@@ -300,6 +308,18 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             }
     }
 }
+
+internal const val NOIR_REPOSITORY = "K80-DEV/NOIR-Mobile"
+internal const val NOIR_SOURCE = "https://github.com/$NOIR_REPOSITORY/blob/noir-mobile"
+/** The Agora release that NOIR was last brought up to date with. Change it together with every merge. */
+internal const val AGORA_BASE_VERSION = "2.4.1"
+private const val AGORA_SOURCE = "https://github.com/newo-ether/Agora"
+private const val NOIR_DEVELOPER = "https://github.com/K80-DEV"
+private const val NOIR_MEANING = "Network of Ongoing Intelligence and Recall"
+
+@Composable
+private fun OpensBrowserIcon() =
+    Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
 
 // Enable only once the developer's public GitHub Sponsors listing accepts sponsorships.
 private const val GITHUB_SPONSORS_AVAILABLE = false

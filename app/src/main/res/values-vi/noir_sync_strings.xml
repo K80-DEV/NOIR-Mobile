@@ -73,18 +73,29 @@
     <string name="hw_refused">%1$s không tải được mô hình gần nhất, nên CPU đã chạy.</string>
     <string name="hw_test">Kiểm tra tốc độ</string>
     <string name="hw_test_start">So sánh tốc độ</string>
+    <string name="hw_test_model">Mô hình để kiểm tra</string>
     <string name="hw_testing">Đang kiểm tra %1$s…</string>
     <string name="hw_test_desc">%1$s đếm đến mười trên từng bộ xử lý. Hãy kiểm tra câu trả lời có hợp lý không.</string>
     <string name="hw_test_no_model">Hãy nhập mô hình GGUF trước</string>
     <string name="hw_test_result">%1$s token mỗi giây, từ đầu tiên sau %2$s giây</string>
     <string name="hw_test_failed">Không chạy được mô hình này</string>
+    <string name="hw_test_not_tpu">Không tương thích với TPU</string>
+    <string name="hw_test_wrong">Trả lời sai. NOIR không dùng bộ xử lý này.</string>
+    <string name="hw_wrong">%1$s trả lời sai trong bài kiểm tra tốc độ, nên mô hình chạy trên CPU.</string>
+    <string name="hw_powervr">Lỗi đã biết: GPU này trả lời sai với tệp từ Q2_K đến Q6_K, nên NOIR chạy chúng trên CPU. Tệp Q4_0 có thể hoạt động.</string>
     <string name="noir_tensor_model_import_desc">Chọn tệp GGUF hoặc mô hình trò chuyện .litertlm. TPU của Pixel cần mô hình .litertlm được tạo cho chip đó.</string>
     <string name="noir_model_import_error">Không thể nhập mô hình</string>
     <string name="noir_tensor_model_import_error">Chọn tệp GGUF hoặc .litertlm hợp lệ. Bộ chiếu hình ảnh cần GGUF.</string>
-    <string name="noir_theme_controls">Chủ đề NOIR này đặt màu sắc và chế độ sáng hoặc tối.</string>
+    <string name="noir_theme_controls">Chủ đề NOIR này luôn sáng hoặc luôn tối.</string>
     <string name="noir_upstream_links">Dự án Agora gốc</string>
-    <string name="noir_upstream_updates">Bản phát hành Agora gốc</string>
     <plurals name="noir_sync_updated">
         <item quantity="other">Đã đồng bộ %d mục.</item>
     </plurals>
+    <string name="noir_links">Dự án NOIR</string>
+    <string name="noir_updates">Cập nhật NOIR</string>
+    <string name="noir_based_on">Dựa trên</string>
+    <string name="noir_based_on_desc">Agora %1$s của Newo Ether</string>
+    <string name="noir_source_code">Mã nguồn</string>
+    <string name="noir_server">Máy chủ NOIR</string>
+    <string name="noir_license_notice">NOIR cho Android là phiên bản sửa đổi của Agora %1$s do Newo Ether phát triển. K80.DEV sửa đổi ứng dụng từ tháng 12 năm 2026. Đây là phần mềm tự do theo Giấy phép Công cộng GNU, phiên bản 3. Bạn có thể chia sẻ và sửa đổi theo cùng giấy phép. Ứng dụng không có bảo hành.</string>
 </resources>

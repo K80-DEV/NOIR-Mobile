@@ -1,13 +1,11 @@
 package com.newoether.agora.api
 
-import android.content.Context
 import com.newoether.agora.api.anthropic.AnthropicProvider
 import com.newoether.agora.api.gemini.GeminiProvider
-import com.newoether.agora.api.local.LocalProvider
+import com.newoether.agora.api.local.buildTemplateMessages
 import com.newoether.agora.api.ollama.OllamaProvider
 import com.newoether.agora.api.openai.CustomOpenAiProvider
 import com.newoether.agora.api.util.prepareMessages
-import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.Participant
@@ -109,12 +107,7 @@ class BuiltInToolWireNamesTest {
             ProviderRequestInput(messages, "fixed")
         })
         val resolved = config.resolveRequest(history)
-        val provider = LocalProvider(mockk<Context>(), mockk<SettingsRepository>())
-        val method = LocalProvider::class.java.getDeclaredMethod(
-            "buildTemplateMessages", List::class.java, String::class.java, MutableList::class.java,
-        ).apply { isAccessible = true }
-        @Suppress("UNCHECKED_CAST")
-        val template = method.invoke(provider, resolved.messages, resolved.systemPrompt, null) as List<ChatTemplateMessage>
+        val template = buildTemplateMessages(resolved.messages, resolved.systemPrompt, null)
         assertEquals(BuiltInToolNames.legacyToCanonical.values.toSet(), template.flatMap { it.toolCalls.toList() }.map { it.name }.toSet())
         assertEquals(BuiltInToolNames.legacyToCanonical.values.toSet(), template.filter { it.role == "tool" }.map { it.toolName }.toSet())
         assertEquals("fixed", template.first().content)

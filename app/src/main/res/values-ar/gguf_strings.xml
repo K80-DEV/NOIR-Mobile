@@ -7,4 +7,13 @@
     <string name="gguf_integrity">تعذر التحقق من الملف. أعد التنزيل.</string>
     <string name="gguf_failed">توقف التنزيل. تحقق من اتصالك وحاول مجددًا.</string>
     <string name="gguf_resume">استئناف</string>
+    <string name="gguf_from">يتم التنزيل من %s وليس من Hugging Face</string>
+    <string name="gguf_pixel">نماذج لهاتف Pixel لديك</string>
+    <string name="gguf_pixel_desc">يستخدم Gemma 4 الأدوات ويرى الصور، ويستخدم Qwen3 الأدوات، أما Gemma 3 فللنص فقط</string>
+    <string name="gguf_pixel_loading">جارٍ البحث عن المزيد من النماذج على Hugging Face…</string>
+    <string name="gguf_pixel_offline">تعذّر تحديث القائمة. افتحها مرة أخرى لإعادة المحاولة.</string>
+    <string name="gguf_pixel_other">مصممة لهواتف Pixel أخرى</string>
+    <string name="gguf_pixel_other_desc">قد لا تعمل على %s لديك</string>
+    <string name="gguf_pixel_tool_desc">الملفات المصنوعة لشريحتك تعمل على TPU، والبقية على CPU</string>
+    <string name="gguf_pixel_selected">محدد</string>
 </resources>

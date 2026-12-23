@@ -20,13 +20,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.ModelDownloadSource
+import com.newoether.agora.data.ModelUse
+import com.newoether.agora.data.PixelModelCatalog
 import com.newoether.agora.data.RecommendedGguf
+import com.newoether.agora.api.local.pixelChip
 import com.newoether.agora.data.recommendedGgufs
 import com.newoether.agora.speech.formatSize
 import com.newoether.agora.ui.components.LocalDestinationActive
 import com.newoether.agora.ui.icons.LocalModelIcon
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.*
 
 // Keep the editor draft and its file ownership above the child-page transition.
@@ -74,6 +78,8 @@ internal fun RecommendedModelsPage(
     imports: LocalChatModelImports,
     embedding: Boolean,
     onBack: () -> Unit,
+    pixelChip: String? = remember { pixelChip() },
+    catalog: PixelModelCatalog? = rememberPixelModelCatalog(pixelChip, if (embedding) ModelUse.SEARCH else ModelUse.CHAT),
     onReady: (RecommendedGguf, DownloadedGguf) -> Unit,
 ) {
     val context = LocalContext.current
@@ -83,6 +89,28 @@ internal fun RecommendedModelsPage(
         val directory = File(context.noBackupFilesDir, "gguf-downloads")
         recommendedGgufs.filter { it.embedding == embedding }.map { GgufDownload(directory, it) }
     }
+    // One download per file, however often the list changes.
+    val pixelDownload = remember(context) {
+        val directory = File(context.noBackupFilesDir, "gguf-downloads")
+        val known = ConcurrentHashMap<String, GgufDownload>()
+        fun(model: RecommendedGguf) = known.getOrPut(model.sha256) { GgufDownload(directory, model) }
+    }
+    val pixelList = remember(context, embedding, pixelChip, catalog) {
+        PixelModelList(pixelChip, catalog, if (embedding) ModelUse.SEARCH else ModelUse.CHAT) { pixelDownload(it).hasPartial() }
+    }
+    val row: @Composable (GgufDownload) -> Unit = { download ->
+        val model = download.model
+        RecommendedDownloadRow(
+            download = download,
+            imports = imports,
+            running = active == model,
+            available = active == null,
+            source = source,
+            onStart = { if (active == null) active = model },
+            onStop = { if (active == model) active = null },
+            onReady = { files -> onReady(model, files) },
+        )
+    }
     CollapsingSettingsScaffold(title = stringResource(R.string.gguf_recommended), onBack = onBack) {
         SettingsGroup(
             title = stringResource(R.string.speech_general),
@@ -90,23 +118,10 @@ internal fun RecommendedModelsPage(
                 ModelDownloadSourceItem(source) { source = it }
             }),
         )
+        PixelModelsGroup(pixelList, active) { model -> row(pixelDownload(model)) }
         SettingsGroup(
             title = stringResource(if (embedding) R.string.gguf_search else R.string.gguf_chat),
-            items = downloads.map { download ->
-                @Composable {
-                    val model = download.model
-                    RecommendedDownloadRow(
-                        download = download,
-                        imports = imports,
-                        running = active == model,
-                        available = active == null,
-                        source = source,
-                        onStart = { if (active == null) active = model },
-                        onStop = { if (active == model) active = null },
-                        onReady = { files -> onReady(model, files) },
-                    )
-                }
-            },
+            items = downloads.map { download -> @Composable { row(download) } },
         )
     }
 }
@@ -190,7 +205,8 @@ internal fun RecommendedDownloadRow(
                 val size = if (verifying) stringResource(R.string.gguf_verifying)
                     else if (running || bytes > 0) "${formatSize(bytes)} / ${formatSize(total)}"
                     else formatSize(total)
-                Text("${model.quantization} · $size")
+                Text("${model.quantization} · $size" + if (model.liteRt) " · ${model.license}" else "")
+                DownloadHostNote(source)
                 if (error != 0) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
             },
             trailingContent = {

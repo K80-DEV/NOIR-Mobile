@@ -1,6 +1,7 @@
 package com.newoether.agora.speech
 
 import android.content.Context
+import com.google.mediapipe.tasks.audio.audiotranscriber.AudioTranscriber
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
@@ -25,7 +26,7 @@ import java.io.File
 private data class LoadedKey(val modelId: String, val language: String, val hotwords: String)
 
 /**
- * Runs sherpa-onnx offline recognition. Keeps one recognizer resident between dictations and frees
+ * Runs sherpa-onnx offline recognition, and models in LiteRT format. Keeps one recognizer resident between dictations and frees
  * it after [IDLE_RELEASE_MS] so a 1 GB model does not stay in memory. Silero VAD splits the clip
  * into speech segments of at most [MAX_SEGMENT_SECONDS] seconds, which bounds per-call decoder
  * length and drops silence that some models would otherwise hallucinate over. Adjacent segments
@@ -40,6 +41,7 @@ internal class LocalSpeechEngine(
     private val appContext = context.applicationContext
     private val mutex = Mutex()
     private var recognizer: OfflineRecognizer? = null
+    private var transcriber: AudioTranscriber? = null
     private var loadedKey: LoadedKey? = null
     private var releaseJob: Job? = null
 
@@ -57,6 +59,11 @@ internal class LocalSpeechEngine(
             mutex.withLock {
                 releaseJob?.cancel()
                 try {
+                    if (model.kind == LocalSpeechModelKind.LITERT) {
+                        val active = obtainTranscriber(model)
+                        // Works on five seconds at a time and may repeat a word where those meet, so keep each part short.
+                        return@withLock joinSegments(speechSegments(samples).map(active::listen))
+                    }
                     val active = obtain(model, config)
                     val chunks = packSegments(speechSegments(samples), MAX_SEGMENT_SAMPLES, SEGMENT_GAP_SAMPLES)
                     joinSegments(chunks.map { chunk -> decode(active, chunk) })
@@ -79,6 +86,21 @@ internal class LocalSpeechEngine(
             throw SpeechRecognitionException("Cannot load ${model.displayName}")
         }
         recognizer = created
+        loadedKey = key
+        return created
+    }
+
+    private fun obtainTranscriber(model: LocalSpeechModel): AudioTranscriber {
+        val key = LoadedKey(model.id, "", "")
+        transcriber?.let { if (loadedKey == key) return it }
+        unload()
+        val file = File(store.directory(model), model.files.single().path)
+        val created = try {
+            openTranscriber(appContext, file.path)
+        } catch (e: IllegalStateException) {
+            throw SpeechRecognitionException("Cannot load ${model.displayName}")
+        }
+        transcriber = created
         loadedKey = key
         return created
     }
@@ -142,6 +164,8 @@ internal class LocalSpeechEngine(
     private fun unload() {
         recognizer?.release()
         recognizer = null
+        transcriber?.close()
+        transcriber = null
         loadedKey = null
     }
 
@@ -194,6 +218,7 @@ private fun recognizerConfig(
             tokens = path("tokens.txt"),
             modelType = "nemo_transducer",
         )
+        LocalSpeechModelKind.LITERT -> error("Not a sherpa-onnx model")
     }.apply { numThreads = threads }
     return OfflineRecognizerConfig(modelConfig = modelConfig)
 }

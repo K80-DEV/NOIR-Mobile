@@ -7,4 +7,13 @@
     <string name="gguf_integrity">Файл не прошёл проверку. Загрузите его ещё раз.</string>
     <string name="gguf_failed">Загрузка прервана. Проверьте подключение и повторите попытку.</string>
     <string name="gguf_resume">Продолжить</string>
+    <string name="gguf_from">Загрузка с %s, а не с Hugging Face</string>
+    <string name="gguf_pixel">Модели для вашего Pixel</string>
+    <string name="gguf_pixel_desc">Gemma 4 работает с инструментами и изображениями, Qwen3 — с инструментами, Gemma 3 — только с текстом</string>
+    <string name="gguf_pixel_loading">Поиск других моделей на Hugging Face…</string>
+    <string name="gguf_pixel_offline">Не удалось обновить список. Откройте его снова, чтобы повторить.</string>
+    <string name="gguf_pixel_other">Для других Pixel</string>
+    <string name="gguf_pixel_other_desc">Могут не работать на вашем %s</string>
+    <string name="gguf_pixel_tool_desc">Файлы для вашего чипа работают на TPU, остальные — на CPU</string>
+    <string name="gguf_pixel_selected">Выбрано</string>
 </resources>

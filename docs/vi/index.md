@@ -53,6 +53,7 @@ hide:
 ## Thiết bị và ứng dụng { #device }
 
 - [:agora-local-model: Mô hình cục bộ](local-model.md)
+- [:agora-devices: Trợ lý điện thoại](assistant.md)
 - [:agora-palette: Giao diện](appearance.md)
 - [:agora-translate: Ngôn ngữ](language.md)
 - [:agora-lan: Proxy mạng](proxy.md)

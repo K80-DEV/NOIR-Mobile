@@ -1,7 +1,9 @@
 package com.newoether.agora.speech
 
-/** Which sherpa-onnx offline model family a preset loads; decides the recognizer config shape. */
-internal enum class LocalSpeechModelKind { SENSE_VOICE, QWEN3_ASR, NEMO_TRANSDUCER }
+import com.newoether.agora.data.RecommendedGguf
+
+/** LITERT files run in MediaPipe. For the others: which sherpa-onnx offline model family a preset loads; decides the recognizer config shape. */
+internal enum class LocalSpeechModelKind { SENSE_VOICE, QWEN3_ASR, NEMO_TRANSDUCER, LITERT }
 
 /** One file of a model, pinned by size and SHA-256 so every source yields identical bytes. */
 internal data class LocalSpeechModelFile(val path: String, val size: Long, val sha256: String)
@@ -21,11 +23,21 @@ internal data class LocalSpeechModel(
     val languages: List<String> = emptyList(),
     /** True when the model accepts vocabulary hints (hotwords). */
     val supportsVocabulary: Boolean = false,
+    /** Set for a model from the list for Pixel phones. */
+    val liteRt: RecommendedGguf? = null,
 ) {
     val totalBytes: Long get() = files.sumOf { it.size }
 }
 
 internal object LocalSpeechModels {
+    /** Models for Pixel phones that this phone knows. Filled when the app starts and when that list is opened. */
+    @Volatile
+    private var listed: Map<String, LocalSpeechModel> = emptyMap()
+
+    fun know(models: List<RecommendedGguf>) = synchronized(this) {
+        listed = listed + models.map { it.toSpeechModel() }.associateBy { it.id }
+    }
+
     val all: List<LocalSpeechModel> = listOf(
         LocalSpeechModel(
             // The original 2024-07-17 export. The 2025-09-09 Cantonese fine-tune emits no punctuation
@@ -81,7 +93,7 @@ internal object LocalSpeechModels {
 
     fun byId(id: String): LocalSpeechModel? {
         val current = renamed[id] ?: id
-        return all.firstOrNull { it.id == current }
+        return all.firstOrNull { it.id == current } ?: listed[current]
     }
 }
 

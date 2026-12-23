@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import com.newoether.agora.ui.theme.LocalAmoled
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -94,7 +95,6 @@ internal fun RemoteConversation(
     val haptics = LocalAgoraHaptics.current
     val chatWindow = androidx.compose.ui.platform.LocalWindowInfo.current
     val blur by settings.blurEffectsEnabled.collectAsState(initial = false)
-    val amoled by settings.amoledEnabled.collectAsState(initial = false)
     val inlineMath by settings.parseInlineDollarMath.collectAsState(initial = false)
     val stickToBottom by settings.stickToBottom.collectAsState(initial = true)
     val autoWrapCodeBlocks by settings.autoWrapCodeBlocks.collectAsState(initial = true)
@@ -293,7 +293,7 @@ internal fun RemoteConversation(
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).clearFocusOnTap()
         .onSizeChanged { scroll.recordViewportHeight(it.height) }) {
         val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-        if (!amoled) AnimatedBlobBackground(centerAlpha = if (dark) 0.02f else 0f,
+        if (!LocalAmoled.current) AnimatedBlobBackground(centerAlpha = if (dark) 0.02f else 0f,
             quarterAlpha = if (dark) 0.01f else 0f, blurRadius = 40f, dark = dark,
             blurEnabled = blur, motionEnabled = false)
         // Insets are declared explicitly via contentWindowInsets above; the empty

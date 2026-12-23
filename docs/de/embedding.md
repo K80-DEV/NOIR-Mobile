@@ -15,6 +15,8 @@ Die verfügbaren Voreinstellungen umfassen derzeit:
 
 Remote-Einbettungen Verwenden Sie die Anmeldeinformationen und die Basis-URL, die für den ausgewählten Anbieter konfiguriert wurden. Der zur Einbettung gesendete Text verlässt daher das Gerät für diesen Anbieter. Lokale Einbettungen bleiben auf dem Gerät.
 
+Auf einem Pixel gibt es **Modelle für dein Pixel** auch hier und in den Spracheinstellungen, mit `.litertlm`-Modellen für Suche, Spracherkennung und Vorlesen. Sie laufen auf der TPU, wenn es eine Datei für deinen Chip gibt, sonst auf der CPU.
+
 ## RAG Steuerung { #rag-controls }
 
 - Kontextbereich: 4–32 Konversationsschritte, in 4-Schritten

@@ -1,7 +1,14 @@
 package com.newoether.agora.data
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 internal data class VisionProjector(val file: String, val size: Long, val sha256: String)
 
+/** What a model in LiteRT format is for. */
+internal enum class ModelUse { CHAT, SEARCH, LISTEN, SPEAK }
+
+@Serializable
 internal data class RecommendedGguf(
     val modelId: String,
     val title: String,
@@ -13,13 +20,25 @@ internal data class RecommendedGguf(
     val embedding: Boolean = false,
     val license: String = "Apache-2.0",
     val projector: VisionProjector? = null,
+    /** The Google Tensor chip whose TPU this file was built for, such as "G4". It runs nowhere else. */
+    val tensor: String? = null,
+    /** Set when the file has a fixed context size. */
+    val context: Int? = null,
+    val use: ModelUse = if (embedding) ModelUse.SEARCH else ModelUse.CHAT,
 ) {
     fun url(source: ModelDownloadSource) = source.url(repo, revision, file)
-    val quantization get() = file.substringAfterLast('-').removeSuffix(".gguf")
+    val liteRt get() = file.isPixelTpuModelPath()
+    val extension get() = if (liteRt) "litertlm" else "gguf"
+    val magic get() = if (liteRt) "LITERTLM" else "GGUF"
+    val quantization get() = when {
+        tensor != null -> "Tensor $tensor TPU"
+        liteRt -> if (use == ModelUse.CHAT) "GPU / CPU" else "CPU"
+        else -> file.substringAfterLast('-').removeSuffix(".gguf")
+    }
     // Keep the recipe and immutable artifact in the saved path. A new selection
     // creates a new configuration ID, never a reinterpretation of an existing index.
     val prefix get() = when {
-        embedding -> "embedding_"
+        embedding -> if (liteRt) liteRtSearchPrefix(file) else "embedding_"
         file.startsWith("mmproj-") -> "mmproj_"
         else -> "chat_model_"
     } + "v1_${sha256}_"
@@ -110,8 +129,18 @@ internal fun recommendedEmbedding(path: String): RecommendedGguf? {
     return recommendedGgufs.firstOrNull { it.embedding && name.startsWith(it.prefix) }
 }
 
+/** Every EmbeddingGemma wants the same words around a text. The name of its file remembers that. */
+internal fun liteRtSearchPrefix(name: String) =
+    if (name.contains("embeddinggemma", ignoreCase = true)) GEMMA_SEARCH_PREFIX else "embedding_"
+
+private const val GEMMA_SEARCH_PREFIX = "embedding_gemma_"
+
+/** Downloaded in NOIR, instead of picked from the phone's files. */
+internal fun isRecommendedEmbedding(path: String): Boolean =
+    recommendedEmbedding(path) != null || path.substringAfterLast('/').matches(Regex("embedding_(gemma_)?v1_[a-f0-9]{64}_.*\\.litertlm"))
+
 internal fun embeddingInput(path: String, text: String, query: Boolean): String =
-    when (recommendedEmbedding(path)?.modelId) {
+    when (recommendedEmbedding(path)?.modelId ?: "embeddinggemma-2".takeIf { path.substringAfterLast('/').startsWith(GEMMA_SEARCH_PREFIX) }) {
         "embeddinggemma-300m", "embeddinggemma-2" -> if (query) "task: search result | query: $text" else "title: none | text: $text"
         "qwen3-embedding-0.6b" -> if (query) {
             "Instruct: Given a search query, retrieve relevant passages that answer the query\nQuery:$text"

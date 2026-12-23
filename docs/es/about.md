@@ -4,7 +4,7 @@ Abra **Ajustes → Acerca de** para ver la versión instalada, la información d
 
 ## Actualizaciones { #updates }
 
-NOIR solo busca actualizaciones cuando lo pides o si activas la comprobación automática. Consulta como máximo una vez al día los datos de versiones del proyecto Agora original, en el que se basa NOIR. No instala nada.
+NOIR solo busca actualizaciones cuando lo pides o si activas la comprobación automática. Consulta como máximo una vez al día las [versiones de NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases). No instala nada.
 
 ## Comentarios { #feedback }
 

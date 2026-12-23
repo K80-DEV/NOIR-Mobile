@@ -65,3 +65,8 @@
 
 # LiteRT-LM uses JNI names when dispatching to Google Tensor.
 -keep class com.google.ai.edge.litertlm.** { *; }
+
+# MediaPipe speech: native code uses these names, and protobuf-lite reads its fields by name.
+-keep class com.google.mediapipe.tasks.** { *; }
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite { <fields>; }
+-dontwarn com.google.mediapipe.**

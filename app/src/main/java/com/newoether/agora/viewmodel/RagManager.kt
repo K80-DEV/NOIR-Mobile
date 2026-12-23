@@ -434,7 +434,7 @@ class RagManager(
         scope.launch(Dispatchers.IO) {
             settings.awaitInitialLoad()
             val wasEmpty = settings.embeddingModels.value.isEmpty() &&
-                com.newoether.agora.data.recommendedEmbedding(config.localFilePath) == null
+                !com.newoether.agora.data.isRecommendedEmbedding(config.localFilePath)
             val models = settings.embeddingModels.value + config
             settings.saveEmbeddingModels(models)
             var added = false

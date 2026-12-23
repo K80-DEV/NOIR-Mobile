@@ -4,7 +4,7 @@ Open **Settings → About** to see the installed version, build information, pro
 
 ## Updates
 
-NOIR checks for updates only when you ask it to, or when you turn on automatic checks. The check retrieves release information of the original Agora project, on which NOIR is based, at most once a day. It installs nothing.
+NOIR checks for updates only when you ask it to, or when you turn on automatic checks. The check looks at the [releases of NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) at most once a day. It installs nothing.
 
 ## Feedback
 

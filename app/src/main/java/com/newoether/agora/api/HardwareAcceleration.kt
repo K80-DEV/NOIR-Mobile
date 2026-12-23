@@ -12,8 +12,11 @@ import android.os.Build
 import android.os.Process
 import android.system.Os
 import androidx.core.content.edit
+import com.newoether.agora.api.local.LiteRtProcessor
 import com.newoether.agora.api.local.pixelTpuAvailable
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -85,6 +88,33 @@ internal fun npuSupport(version: Int?, inBuild: Boolean, driver: () -> Boolean):
     else -> ProcessorSupport.UNTESTED
 }
 
+/** The GPU of the Pixel 10 and newer. */
+internal fun isPowerVr(gpuName: String?): Boolean = gpuName.orEmpty().contains("PowerVR", ignoreCase = true)
+
+/**
+ * Whether a GGUF file is one of the types from Q2_K to Q6_K. PowerVR GPUs calculate these wrongly
+ * with Vulkan, while Q4_0 and Q8_0 work:
+ * https://forums.imgtec.com/t/4291
+ */
+internal fun isKQuant(file: File): Boolean = runCatching {
+    val start = file.inputStream().use { input ->
+        val buffer = ByteArray(262_144)
+        var size = 0
+        while (size < buffer.size) {
+            val read = input.read(buffer, size, buffer.size - size)
+            if (read < 0) break
+            size += read
+        }
+        buffer.copyOf(size)
+    }
+    // The key is followed by its type, 4 for a whole number, and then by the number itself.
+    val key = "general.file_type"
+    val at = String(start, Charsets.ISO_8859_1).indexOf(key)
+    if (at < 0) return@runCatching Regex("Q[2-6]_K", RegexOption.IGNORE_CASE).containsMatchIn(file.name)
+    val value = ByteBuffer.wrap(start, at + key.length, 8).order(ByteOrder.LITTLE_ENDIAN)
+    value.getInt() == 4 && value.getInt() in (10..18) + 21
+}.getOrDefault(false)
+
 /**
  * Which processor runs GGUF models: the CPU, until the user chooses something else. The choice
  * belongs to the phone, so it is not part of backups.
@@ -106,6 +136,8 @@ internal object HardwareAcceleration {
         val refused: LocalProcessor? = null,
         /** Crashed the app before. Not tested again unless the user chooses it. */
         val unsafe: Set<LocalProcessor> = emptySet(),
+        /** Wrote nonsense in the last speed test. */
+        val wrong: Set<LocalProcessor> = emptySet(),
     )
 
     private const val CHOICE = "processor"
@@ -115,6 +147,8 @@ internal object HardwareAcceleration {
     private const val RUNNING_PID = "running_pid"
     private const val CRASHED = "crashed"
     private const val UNSAFE = "unsafe"
+    private const val WRONG = "wrong"
+    private const val LITERT = "litert:"
 
     private val mutable = MutableStateFlow(State())
     val state: StateFlow<State> = mutable.asStateFlow()
@@ -123,7 +157,13 @@ internal object HardwareAcceleration {
     private var nativeLibraryDir = ""
     private var vulkan12 = false
 
+    /** For models in LiteRT format. Kept here because touching [LlamaEngine] loads its native library. */
+    @Volatile
+    internal var appContext: Context? = null
+        private set
+
     fun initialize(context: Context) {
+        appContext = context.applicationContext
         val store = context.getSharedPreferences("hardware_acceleration", Context.MODE_PRIVATE)
         prefs = store
         nativeLibraryDir = context.applicationInfo.nativeLibraryDir.orEmpty()
@@ -142,7 +182,7 @@ internal object HardwareAcceleration {
                     remove(FASTEST)
                     remove(CHOICE)
                     putString(CRASHED, interrupted.name)
-                    putStringSet(UNSAFE, (store.unsafe() + interrupted).map { it.name }.toSet())
+                    putStringSet(UNSAFE, (store.processors(UNSAFE) + interrupted).map { it.name }.toSet())
                 }
             }
         }
@@ -152,20 +192,23 @@ internal object HardwareAcceleration {
             automatic = automatic,
             tested = store.contains(FASTEST),
             crashed = store.processor(CRASHED),
-            unsafe = store.unsafe(),
+            unsafe = store.processors(UNSAFE),
+            wrong = store.processors(WRONG),
         )
     }
 
     /** Null lets NOIR pick, which needs a speed test. */
     fun choose(processor: LocalProcessor?) {
         val unsafe = state.value.unsafe - setOfNotNull(processor)
+        val wrong = state.value.wrong - setOfNotNull(processor)
         prefs?.edit {
             putString(CHOICE, processor?.name ?: AUTOMATIC)
             putStringSet(UNSAFE, unsafe.map { it.name }.toSet())
+            putStringSet(WRONG, wrong.map { it.name }.toSet())
             remove(CRASHED)
         }
         mutable.update {
-            State(processor ?: LocalProcessor.CPU, processor == null, it.tested, unsafe = unsafe)
+            State(processor ?: LocalProcessor.CPU, processor == null, it.tested, unsafe = unsafe, wrong = wrong)
         }
         if (processor == null) resolve(phone)
     }
@@ -176,17 +219,48 @@ internal object HardwareAcceleration {
         return state.value.processor
     }
 
+    /** The processor for the model in [modelPath], which is the CPU if the GPU is known to calculate it wrongly. */
+    fun processor(modelPath: String): LocalProcessor {
+        val processor = processor()
+        return if (processor == LocalProcessor.VULKAN && isPowerVr(phone.gpuName) && isKQuant(File(modelPath))) {
+            LocalProcessor.CPU
+        } else {
+            processor
+        }
+    }
+
     /** The winner of the speed test. Without one there is no proof that anything beats the CPU. */
     private fun resolve(hardware: PhoneHardware) = mutable.update {
         val tested = prefs?.processor(FASTEST)?.takeIf { it in hardware.processors }
         if (it.automatic) it.copy(processor = tested ?: LocalProcessor.CPU) else it
     }
 
-    fun reportSpeeds(results: List<LocalSpeed>) {
-        val ideal = idealProcessor(results)
-        prefs?.edit { putString(FASTEST, ideal.name) }
-        mutable.update { it.copy(processor = if (it.automatic) ideal else it.processor, tested = true) }
+    /** A processor that wrote nonsense is given up, even if the user chose it. */
+    fun reportSpeeds(results: List<LocalSpeed<LocalProcessor>>) {
+        val ideal = idealProcessor(results, LocalProcessor.CPU)
+        val wrong = wrongProcessors(results, LocalProcessor.CPU)
+        val giveUp = !state.value.automatic && state.value.processor in wrong
+        prefs?.edit {
+            putString(FASTEST, ideal.name)
+            putStringSet(WRONG, wrong.map { it.name }.toSet())
+            if (giveUp) remove(CHOICE)
+        }
+        mutable.update {
+            it.copy(
+                processor = if (it.automatic) ideal else if (giveUp) LocalProcessor.CPU else it.processor,
+                tested = true,
+                wrong = wrong,
+            )
+        }
     }
+
+    /** What the speed test found best for one `.litertlm` model. */
+    fun rememberLiteRt(path: String, processor: LiteRtProcessor) {
+        prefs?.edit { putString(LITERT + path, processor.name) }
+    }
+
+    fun rememberedLiteRt(path: String): LiteRtProcessor? =
+        prefs?.getString(LITERT + path, null)?.let { name -> LiteRtProcessor.entries.find { it.name == name } }
 
     /** Written straight to disk: after a crash there is no later. */
     fun begin(processor: LocalProcessor) {
@@ -232,8 +306,8 @@ internal object HardwareAcceleration {
     private fun SharedPreferences.processor(key: String) =
         getString(key, null)?.let { name -> LocalProcessor.entries.find { it.name == name } }
 
-    private fun SharedPreferences.unsafe() =
-        getStringSet(UNSAFE, null).orEmpty().mapNotNull { name -> LocalProcessor.entries.find { it.name == name } }.toSet()
+    private fun SharedPreferences.processors(key: String) =
+        getStringSet(key, null).orEmpty().mapNotNull { name -> LocalProcessor.entries.find { it.name == name } }.toSet()
 
     private fun endedBadly(context: Context, pid: Int): Boolean {
         if (Build.VERSION.SDK_INT < 30) return true

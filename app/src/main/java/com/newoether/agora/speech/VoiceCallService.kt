@@ -176,6 +176,9 @@ class VoiceCallService : Service() {
          * Mirrors [uiState] into the call notification for as long as [scope] lives: starts the
          * service when a session opens and stops it when the session closes. Must be called while
          * the app is in the foreground so Android allows the microphone service to start.
+         *
+         * The app and the assistant panel each bind their own calls. Only one call is open at a
+         * time: a new one hangs up the other, and the notification's buttons act on the open one.
          */
         fun bind(
             context: Context,
@@ -185,7 +188,7 @@ class VoiceCallService : Service() {
             onToggleMute: () -> Unit,
         ): Job {
             val appContext = context.applicationContext
-            handlers = Handlers(onHangUp, onToggleMute)
+            val own = Handlers(onHangUp, onToggleMute)
             return scope.launch {
                 try {
                     uiState
@@ -200,15 +203,32 @@ class VoiceCallService : Service() {
                         }
                         .distinctUntilChanged()
                         .collect { next ->
+                            if (next == null) {
+                                if (handlers === own) {
+                                    handlers = null
+                                    notificationState.value = null
+                                }
+                                return@collect
+                            }
+                            val other = handlers.takeIf { it !== own }
+                            handlers = own
+                            other?.onHangUp?.invoke()
                             val wasOpen = notificationState.value != null
                             notificationState.value = next
-                            if (next != null && !wasOpen) startService(appContext)
+                            if (!wasOpen) startService(appContext)
                         }
                 } finally {
-                    notificationState.value = null
-                    handlers = null
+                    if (handlers === own) {
+                        handlers = null
+                        notificationState.value = null
+                    }
                 }
             }
+        }
+
+        /** Ends whichever call is open, so that another one can have the microphone. */
+        fun hangUpOpenCall() {
+            handlers?.onHangUp?.invoke()
         }
 
         private fun startService(context: Context) {

@@ -64,11 +64,12 @@ internal class GgufDownload(
         return DownloadedGguf(main.absolutePath, vision?.absolutePath.orEmpty())
     }
 
-    private companion object {
-        val slots = mutableMapOf<File, Slot>()
+    companion object {
+        private val slots = mutableMapOf<File, Slot>()
         val client by lazy { OkHttpClient.Builder().followSslRedirects(false).build() }
     }
 
+    fun hasPartial() = part.length() > 0
     suspend fun partialSize() = withContext(Dispatchers.IO) { part.length() }
     suspend fun discard() = withContext(Dispatchers.IO) {
         lock.withLock {
@@ -88,8 +89,8 @@ internal class GgufDownload(
             if (part.length() < model.size) transfer(source, progress)
             currentCoroutineContext().ensureActive()
             progress(model.size)
-            val magic = ByteArray(4).also { bytes -> part.inputStream().use { it.read(bytes) } }
-            if (!magic.contentEquals("GGUF".toByteArray()) || part.length() != model.size || sha256(part) != model.sha256) {
+            val magic = ByteArray(model.magic.length).also { bytes -> part.inputStream().use { it.read(bytes) } }
+            if (!magic.contentEquals(model.magic.toByteArray()) || part.length() != model.size || sha256(part) != model.sha256) {
                 part.delete()
                 throw GgufIntegrityException()
             }
@@ -103,7 +104,7 @@ internal class GgufDownload(
         try {
             if (slot.verifiedBy !== owner) return null
             slot.verifiedBy = null
-            val result = File(filesDir, model.prefix + UUID.randomUUID() + ".gguf")
+            val result = File(filesDir, model.prefix + UUID.randomUUID() + "." + model.extension)
             if (part.length() != model.size || !part.renameTo(result)) return null
             if (imports.accept(result)) return result
             result.delete()

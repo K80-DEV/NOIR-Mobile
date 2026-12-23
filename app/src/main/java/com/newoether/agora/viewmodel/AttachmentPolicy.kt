@@ -1,7 +1,7 @@
 package com.newoether.agora.viewmodel
 
 import com.newoether.agora.data.AttachmentModes
-import com.newoether.agora.data.isPixelTpuModelPath
+import com.newoether.agora.data.readsImages
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.AttachmentImportState
 import com.newoether.agora.model.AttachmentStorage
@@ -41,9 +41,8 @@ internal data class AttachmentPolicy(
         val local = settings.localChatModels.value.firstOrNull { it.modelId == id.modelName }
         return copy(
             modelId = model,
-            tools = local?.localFilePath?.isPixelTpuModelPath() != true &&
-                id.modelName !in settings.localToolIncapableModels.value,
-            vision = local == null || (!local.localFilePath.isPixelTpuModelPath() && local.mmprojPath.isNotBlank()),
+            tools = id.modelName !in settings.localToolIncapableModels.value,
+            vision = local == null || local.readsImages(),
         )
     }
 }

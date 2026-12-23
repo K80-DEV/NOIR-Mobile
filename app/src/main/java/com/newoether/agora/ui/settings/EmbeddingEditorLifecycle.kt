@@ -11,6 +11,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.newoether.agora.api.local.liteRtAvailable
+import com.newoether.agora.data.isPixelTpuModelPath
+import com.newoether.agora.data.liteRtSearchPrefix
 import java.io.File
 import java.util.UUID
 
@@ -49,17 +52,23 @@ internal suspend fun importEmbeddingGguf(
     uri: Uri,
     imports: LocalChatModelImports,
 ): ImportedLocalChatFile? = withContext(Dispatchers.IO) {
-    val dest = File(context.filesDir, "embedding_${UUID.randomUUID()}.gguf")
-    val displayName = runCatching {
+    val name = runCatching {
         context.contentResolver.query(
             uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null,
         )?.use { cursor ->
             val column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
             if (column >= 0 && cursor.moveToFirst()) cursor.getString(column) else null
         }
-    }.getOrNull().orEmpty().ifBlank { dest.name }
+    }.getOrNull().orEmpty()
+    val liteRt = name.isPixelTpuModelPath()
+    if (liteRt && !liteRtAvailable()) return@withContext null
+    val dest = File(
+        context.filesDir,
+        if (liteRt) "${liteRtSearchPrefix(name)}${UUID.randomUUID()}.litertlm" else "embedding_${UUID.randomUUID()}.gguf",
+    )
+    val displayName = name.ifBlank { dest.name }
     val input = context.contentResolver.openInputStream(uri) ?: return@withContext null
-    if (copyLocalChatGguf(input, dest, imports)) {
+    if (if (liteRt) copyLiteRtModel(input, dest, imports) else copyLocalChatGguf(input, dest, imports)) {
         ImportedLocalChatFile(dest.absolutePath, displayName)
     } else null
 }

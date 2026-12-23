@@ -53,6 +53,7 @@ hide:
 ## Appareil et application { #device }
 
 - [:agora-local-model: Modèles locaux](local-model.md)
+- [:agora-devices: Assistant du téléphone](assistant.md)
 - [:agora-palette: Apparence](appearance.md)
 - [:agora-translate: Langue](language.md)
 - [:agora-lan: Proxy réseau](proxy.md)

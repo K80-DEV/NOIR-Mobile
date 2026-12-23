@@ -4,7 +4,7 @@ Ouvrez **Paramètres → À propos** pour voir la version installée, les inform
 
 ## Mises à jour { #updates }
 
-NOIR ne recherche des mises à jour que si vous le demandez ou si vous activez la vérification automatique. Elle récupère au plus une fois par jour les informations de version du projet Agora d’origine, sur lequel NOIR est basé. Elle n’installe rien.
+NOIR ne recherche des mises à jour que si vous le demandez ou si vous activez la vérification automatique. Elle consulte au plus une fois par jour les [versions de NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases). Elle n’installe rien.
 
 ## Commentaires { #feedback }
 

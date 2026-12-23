@@ -1,5 +1,7 @@
 package com.newoether.agora.api
 
+import com.newoether.agora.api.local.liteRtEmbeddings
+import com.newoether.agora.data.isPixelTpuModelPath
 import com.newoether.agora.util.DebugLog
 import java.io.File
 import kotlinx.coroutines.currentCoroutineContext
@@ -43,6 +45,9 @@ object LlamaEngine {
 
     suspend fun computeEmbeddings(texts: List<String>, modelPath: String, query: Boolean = false): List<FloatArray?> {
         if (texts.isEmpty()) return emptyList()
+        if (modelPath.isPixelTpuModelPath()) {
+            return HardwareAcceleration.appContext?.let { liteRtEmbeddings(it, modelPath, texts, query) } ?: texts.map { null }
+        }
         val caller = currentCoroutineContext()
         val start = System.currentTimeMillis()
         return LocalModelRuntime.runEmbedding(modelPath) {

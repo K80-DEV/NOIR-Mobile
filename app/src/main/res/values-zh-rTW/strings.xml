@@ -81,7 +81,6 @@
     <string name="about_info">資訊</string>
     <string name="about_links">連結</string>
     <string name="about_developer">開發者</string>
-    <string name="about_developer_name">Newo Ether · 獨立開發者</string>
     <string name="about_website">官方網站</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">贊助</string>
@@ -104,7 +103,7 @@
     <string name="about_update_available">有新版本：v%1$s</string>
     <string name="about_up_to_date">已是最新版本 (v%1$s)</string>
     <string name="about_checking">檢查中…</string>
-    <string name="about_available_body">Agora 的新版本已在 GitHub 上發布。</string>
+    <string name="about_available_body">NOIR 的新版本已在 GitHub 上發布。</string>
     <string name="about_view_release">檢視版本</string>
     <string name="about_later">稍後</string>
     <string name="rating_title">評價 Agora</string>

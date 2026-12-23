@@ -4,7 +4,7 @@ Mở **Cài đặt → Giới thiệu** để xem phiên bản đã cài đặt,
 
 ## Cập nhật { #updates }
 
-NOIR chỉ kiểm tra bản cập nhật khi bạn yêu cầu hoặc khi bạn bật kiểm tra tự động. Việc kiểm tra lấy thông tin phát hành của dự án Agora gốc mà NOIR dựa trên, tối đa một lần mỗi ngày, và không cài đặt gì.
+NOIR chỉ kiểm tra bản cập nhật khi bạn yêu cầu hoặc khi bạn bật kiểm tra tự động. Việc kiểm tra xem [các bản phát hành của NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) tối đa một lần mỗi ngày và không cài đặt gì.
 
 ## Thông tin phản hồi { #feedback }
 

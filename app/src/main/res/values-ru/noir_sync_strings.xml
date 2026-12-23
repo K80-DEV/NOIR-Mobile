@@ -73,21 +73,32 @@
     <string name="hw_refused">%1$s не удалось загрузить последнюю модель, поэтому её выполнил CPU.</string>
     <string name="hw_test">Тест скорости</string>
     <string name="hw_test_start">Сравнить скорость</string>
+    <string name="hw_test_model">Модель для теста</string>
     <string name="hw_testing">Проверка %1$s…</string>
     <string name="hw_test_desc">%1$s считает до десяти на каждом процессоре. Проверьте, что ответы осмысленны.</string>
     <string name="hw_test_no_model">Сначала импортируйте модель GGUF</string>
     <string name="hw_test_result">%1$s токенов в секунду, первое слово через %2$s с</string>
     <string name="hw_test_failed">Не удалось запустить эту модель</string>
+    <string name="hw_test_not_tpu">Несовместима с TPU</string>
+    <string name="hw_test_wrong">Неверный ответ. NOIR не использует этот процессор.</string>
+    <string name="hw_wrong">%1$s дал неверные ответы в тесте скорости, поэтому модели работают на CPU.</string>
+    <string name="hw_powervr">Известная проблема: этот GPU даёт неверные ответы с файлами от Q2_K до Q6_K, поэтому NOIR запускает их на CPU. Файлы Q4_0 должны работать.</string>
     <string name="noir_tensor_model_import_desc">Выберите файл GGUF или модель чата .litertlm. Для TPU Pixel нужна модель .litertlm, созданная для его чипа.</string>
     <string name="noir_model_import_error">Не удалось импортировать модель</string>
     <string name="noir_tensor_model_import_error">Выберите действительный файл GGUF или .litertlm. Для проекторов изображений нужен GGUF.</string>
-    <string name="noir_theme_controls">Эта тема NOIR задаёт цвета и светлый или тёмный режим.</string>
+    <string name="noir_theme_controls">Эта тема NOIR всегда светлая или всегда тёмная.</string>
     <string name="noir_upstream_links">Исходный проект Agora</string>
-    <string name="noir_upstream_updates">Выпуски исходного проекта Agora</string>
     <plurals name="noir_sync_updated">
         <item quantity="one">Синхронизировано: %d.</item>
         <item quantity="few">Синхронизировано: %d.</item>
         <item quantity="many">Синхронизировано: %d.</item>
         <item quantity="other">Синхронизировано: %d.</item>
     </plurals>
+    <string name="noir_links">Проект NOIR</string>
+    <string name="noir_updates">Обновления NOIR</string>
+    <string name="noir_based_on">Основано на</string>
+    <string name="noir_based_on_desc">Agora %1$s, автор Newo Ether</string>
+    <string name="noir_source_code">Исходный код</string>
+    <string name="noir_server">Сервер NOIR</string>
+    <string name="noir_license_notice">NOIR для Android — изменённая версия Agora %1$s, автор которой Newo Ether. K80.DEV вносит изменения с декабря 2026 года. Это свободная программа под лицензией GNU General Public License версии 3. Её можно распространять и изменять на условиях той же лицензии. Никаких гарантий нет.</string>
 </resources>

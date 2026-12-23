@@ -243,6 +243,22 @@ internal class ConversationSelectionController(
         }
     }
 
+    /** Uses [model] for what is sent next without storing it as the user's choice. */
+    fun useTemporaryModel(model: String?) {
+        if (_activeModelOverride.value != model) _activeModelOverride.value = model
+    }
+
+    /** Ends [useTemporaryModel]: the open chat goes back to the user's usual model. */
+    fun releaseTemporaryModel(model: String) {
+        if (_activeModelOverride.value == model) _activeModelOverride.value = null
+        val conversationId = _currentConversationId.value ?: return
+        scope.launch {
+            if (conversations.getConversation(conversationId)?.modelId == model) {
+                workspaces.setModel(conversationId, null)
+            }
+        }
+    }
+
     fun createNewChat() = createNewChat(force = false)
 
     /** Cancels any stale selection and republishes New Chat even when it is already projected. */

@@ -10,6 +10,12 @@ Escolha **Modelos recomendados** no editor de modelo local ou durante a configur
 
 Escolha entre Qwen3.5 (0.8B, 2B, 4B), Gemma 4 (E2B IT, E4B IT) e MiniCPM5 (1B, 2B). Em dispositivos com memória limitada, tente primeiro QWEN3.5 0.8B ou MiniCPM5 1B. Para Qwen3.5 e Gemma 4, selecione **mmproj** antes de fazer o download para incluir o projetor de visão correspondente para a entrada de imagem. O tamanho e o progresso cobrem ambos os arquivos. Deixe-o desmarcado apenas para texto.
 
+Em um Pixel, **Modelos para o seu Pixel** abre uma lista de modelos `.litertlm` com o arquivo certo para o seu chip. Do Tensor G3 ao G6 há modelos criados para a TPU. Os marcados **GPU / CPU** usam a CPU, a menos que você ative a aceleração por hardware. O Gemma 4 pode usar ferramentas, ver imagens e pensar antes de responder. O Qwen3 pode usar ferramentas e pensar. O Gemma 3 é só texto.
+
+Ao abrir, o NOIR também pede ao Hugging Face a lista atual de modelos de chat da LiteRT Community que não exigem login e cabem na memória do telefone. Os testados pelo NOIR aparecem primeiro. Os outros não foram testados, e o que fazem depende do modelo. Sem conexão, você vê a última lista.
+
+**Feitos para outros Pixels** mostra arquivos para outro chip Tensor. Eles podem não funcionar no seu.
+
 ## Configure e use { #configure-and-use }
 
 O contexto específico do modelo e a capacidade de geração dependem do GGUF e da memória disponível do dispositivo. Grandes tamanhos e modelos de contexto exigem mais RAM e podem ser lentos ou falhar em dispositivos restritos.
@@ -18,7 +24,7 @@ O contexto específico do modelo e a capacidade de geração dependem do GGUF e 
 
 Os modelos GGUF locais são executados na CPU até você escolher outra opção. **Configurações → Aceleração por hardware** mostra quais outros processadores o NOIR pode usar no seu telefone:
 
-- **GPU**: OpenCL em telefones Snapdragon com Adreno 7xx ou 8xx, e Vulkan em qualquer telefone com Vulkan 1.2, como Pixel, Samsung ou MediaTek. Ambos são experimentais.
+- **GPU**: OpenCL em telefones Snapdragon com Adreno 7xx ou 8xx, e Vulkan em qualquer telefone com Vulkan 1.2, como Pixel, Samsung ou MediaTek. Ambos são experimentais. Em uma GPU PowerVR (Pixel 10), o Vulkan dá respostas erradas com arquivos `Q2_K` a `Q6_K`, então o NOIR os executa na CPU.
 - **NPU**: chips Snapdragon com Hexagon v73 ou mais recente. Experimental e presente apenas em compilações feitas com o Hexagon SDK da Qualcomm.
 - **Pixel TPU**: Usado automaticamente por modelos `.litertlm` criados para ele. Os demais usam a GPU ou a CPU.
 

@@ -73,18 +73,29 @@
     <string name="hw_refused">%1$s에서 마지막 모델을 불러오지 못해 CPU에서 실행했습니다.</string>
     <string name="hw_test">속도 테스트</string>
     <string name="hw_test_start">속도 비교</string>
+    <string name="hw_test_model">테스트할 모델</string>
     <string name="hw_testing">%1$s 테스트 중…</string>
     <string name="hw_test_desc">%1$s 모델이 각 프로세서에서 10까지 셉니다. 답이 올바른지 확인하세요.</string>
     <string name="hw_test_no_model">먼저 GGUF 모델을 가져오세요</string>
     <string name="hw_test_result">초당 %1$s 토큰, 첫 단어까지 %2$s초</string>
     <string name="hw_test_failed">이 모델을 실행하지 못했습니다</string>
+    <string name="hw_test_not_tpu">TPU와 호환되지 않음</string>
+    <string name="hw_test_wrong">답이 틀렸습니다. NOIR는 이 프로세서를 사용하지 않습니다.</string>
+    <string name="hw_wrong">속도 테스트에서 %1$s의 답이 틀려 모델을 CPU에서 실행합니다.</string>
+    <string name="hw_powervr">알려진 문제: 이 GPU는 Q2_K~Q6_K 파일에서 틀린 답을 내므로 NOIR가 CPU에서 실행합니다. Q4_0 파일은 작동할 것입니다.</string>
     <string name="noir_tensor_model_import_desc">GGUF 파일 또는 .litertlm 채팅 모델을 선택하세요. Pixel TPU에는 해당 칩용으로 만든 .litertlm 모델이 필요합니다.</string>
     <string name="noir_model_import_error">모델을 가져오지 못했습니다</string>
     <string name="noir_tensor_model_import_error">유효한 GGUF 또는 .litertlm 파일을 선택하세요. 비전 프로젝터에는 GGUF가 필요합니다.</string>
-    <string name="noir_theme_controls">이 NOIR 테마는 색상과 밝은 모드 또는 어두운 모드를 설정합니다.</string>
+    <string name="noir_theme_controls">이 NOIR 테마는 항상 밝거나 항상 어둡습니다.</string>
     <string name="noir_upstream_links">원본 Agora 프로젝트</string>
-    <string name="noir_upstream_updates">원본 Agora 릴리스</string>
     <plurals name="noir_sync_updated">
         <item quantity="other">%d개 항목이 동기화되었습니다.</item>
     </plurals>
+    <string name="noir_links">NOIR 프로젝트</string>
+    <string name="noir_updates">NOIR 업데이트</string>
+    <string name="noir_based_on">기반</string>
+    <string name="noir_based_on_desc">Newo Ether의 Agora %1$s</string>
+    <string name="noir_source_code">소스 코드</string>
+    <string name="noir_server">NOIR 서버</string>
+    <string name="noir_license_notice">Android용 NOIR는 Newo Ether의 Agora %1$s를 수정한 버전입니다. K80.DEV가 2026년 12월부터 수정하고 있습니다. GNU 일반 공중 사용 허가서 버전 3을 따르는 자유 소프트웨어입니다. 같은 라이선스로 공유하고 수정할 수 있습니다. 어떠한 보증도 없습니다.</string>
 </resources>

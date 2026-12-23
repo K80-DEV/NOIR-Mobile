@@ -79,6 +79,35 @@ class ColorSchemeTest {
         assertEquals(Color(0xFF1D211B), dark.surfaceContainer)
     }
 
+    @Test
+    fun noirThemesWorkWithAmoledAndWallpaperColors() {
+        val wallpapers = listOf(false, true).associateWith { colorSchemeForPreset(ColorSchemePreset.ROSE, isDark = it) }
+        for (preset in ColorSchemePreset.entries) {
+            val dark = preset.noirDarkMode ?: continue
+            val theme = colorSchemeForPreset(preset)
+            val tinted = theme.withWallpaperAccents(wallpapers.getValue(dark))
+            assertEquals(wallpapers.getValue(dark).primary, tinted.primary)
+            assertEquals(theme.background, tinted.background)
+            assertEquals(theme.onSurface, tinted.onSurface)
+            for (scheme in listOf(theme, tinted)) with(scheme.withAmoledBackground(dark, preset.isAmoled(true))) {
+                val endpoint = if (dark) Color.Black else Color.White
+                assertEquals(listOf(endpoint, endpoint, endpoint), listOf(background, surface, surfaceContainerLowest))
+                for ((back, front) in listOf(
+                    background to onBackground, surface to onSurface, surface to onSurfaceVariant,
+                    primaryContainer to onPrimaryContainer, primary to onPrimary, secondary to onSecondary,
+                    tertiary to onTertiary,
+                )) assertTrue("$preset: $front on $back", contrast(front, back) >= 4.5f)
+                assertTrue("$preset: accent", contrast(primary, background) >= 3f)
+            }
+        }
+    }
+
+    @Test
+    fun onlyTheOledThemeIsAmoledByItself() {
+        assertEquals(listOf(ColorSchemePreset.NOIR_OLED), ColorSchemePreset.entries.filter { it.isAmoled(false) })
+        assertTrue(ColorSchemePreset.entries.all { it.isAmoled(true) })
+    }
+
     private fun roleValues(scheme: ColorScheme): Map<String, Color> =
         ColorScheme::class.java.methods
             .filter { it.name.startsWith("get") && it.parameterCount == 0 && it.returnType == Long::class.javaPrimitiveType }

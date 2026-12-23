@@ -6,6 +6,9 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.newoether.agora.api.HardwareAcceleration
@@ -13,6 +16,8 @@ import com.newoether.agora.api.LocalProcessor
 import com.newoether.agora.api.LocalSpeed
 import com.newoether.agora.api.PhoneHardware
 import com.newoether.agora.api.ProcessorSupport
+import com.newoether.agora.api.local.LiteRtProcessor
+import com.newoether.agora.data.LocalChatModelConfig
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -28,20 +33,33 @@ class SettingsHardwarePageTest {
     private val moto = PhoneHardware(
         "SM6450", "Adreno (TM) 710", ProcessorSupport.UNTESTED, ProcessorSupport.UNSUPPORTED, 73, ProcessorSupport.NOT_IN_BUILD, false,
     )
-    private var measured = emptyList<LocalSpeed>()
+    private var measured = emptyList<LocalSpeed<LocalProcessor>>()
+    private var liteRtMeasured = emptyList<LocalSpeed<LiteRtProcessor>>()
+    private val tested = mutableListOf<String>()
     private val chosen = mutableListOf<LocalProcessor?>()
 
     private fun show(
         phone: PhoneHardware = moto,
         state: HardwareAcceleration.State = HardwareAcceleration.State(),
-        model: String? = "Tiny",
+        models: List<LocalChatModelConfig> = listOf(model("Tiny")),
+        liteRt: (LiteRtProcessor) -> LocalSpeed<LiteRtProcessor> = { LocalSpeed(it, null) },
     ) = compose.setContent {
         MaterialTheme {
-            HardwareSettings(phone, state, model, { chosen += it }, { measured = it }) {
-                if (it == LocalProcessor.CPU) LocalSpeed(it, 8.25, 1.5, "One, two, three") else LocalSpeed(it, null)
-            }
+            HardwareSettings(
+                phone, state, models, { chosen += it }, { measured = it },
+                measure = { model, processor ->
+                    tested += model.alias
+                    if (processor == LocalProcessor.CPU) LocalSpeed(processor, 8.25, 1.5, "One, two, three")
+                    else LocalSpeed(processor, null)
+                },
+                onLiteRtMeasured = { _, results -> liteRtMeasured = results },
+                measureLiteRt = { _, processor -> liteRt(processor) },
+            )
         }
     }
+
+    private fun model(name: String, file: String = "$name.gguf") =
+        LocalChatModelConfig(id = name, modelId = name, alias = name, localFilePath = file)
 
     private fun choice(name: String) = compose.onNode(hasText(name) and hasClickAction())
 
@@ -79,12 +97,12 @@ class SettingsHardwarePageTest {
     fun `automatic does not repeat a finished test`() {
         show(state = HardwareAcceleration.State(automatic = true, tested = true))
         compose.waitForIdle()
-        assertEquals(emptyList<LocalSpeed>(), measured)
+        assertEquals(emptyList<LocalSpeed<LocalProcessor>>(), measured)
     }
 
     @Test
     fun `speed test needs a model`() {
-        show(model = null)
+        show(models = emptyList())
         compose.onNodeWithText("Import a GGUF model first").assertIsNotEnabled()
     }
 
@@ -92,5 +110,47 @@ class SettingsHardwarePageTest {
     fun `explains why the CPU is back`() {
         show(state = HardwareAcceleration.State(crashed = LocalProcessor.OPENCL))
         compose.onNodeWithText("while using the GPU (OpenCL)", substring = true).assertExists()
+    }
+
+    @Test
+    fun `the user picks the model to test`() {
+        show(models = listOf(model("Tiny"), model("Large"), model("Gemma", "gemma.litertlm")))
+        compose.onNodeWithText("Tiny").performClick()
+        compose.onNodeWithText("Large").performClick()
+        compose.onAllNodesWithText("Compare speed").onFirst().performClick()
+        compose.waitForIdle()
+        assertEquals(setOf("Large"), tested.toSet())
+    }
+
+    @Test
+    fun `a model built for the TPU is only tested there`() {
+        show(moto.copy(pixelTpu = true), models = listOf(model("Gemma", "gemma.litertlm"))) {
+            LocalSpeed(it, 20.0, 0.3, "One, two, three")
+        }
+        compose.onAllNodesWithText("Compare speed").onLast().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(LiteRtProcessor.TPU), liteRtMeasured.map { it.processor })
+    }
+
+    @Test
+    fun `any other litertlm model is tested on the CPU and GPU and nonsense is marked`() {
+        show(moto.copy(pixelTpu = true), models = listOf(model("Qwen", "qwen.litertlm"))) {
+            when (it) {
+                LiteRtProcessor.TPU -> LocalSpeed(it, null)
+                LiteRtProcessor.CPU -> LocalSpeed(it, 9.0, 0.3, "One, two, three")
+                LiteRtProcessor.GPU -> LocalSpeed(it, 30.0, 0.3, "ouslyously")
+            }
+        }
+        compose.onAllNodesWithText("Compare speed").onLast().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(LiteRtProcessor.TPU, LiteRtProcessor.CPU, LiteRtProcessor.GPU), liteRtMeasured.map { it.processor })
+        compose.onNodeWithText("Incompatible with TPU").assertExists()
+        compose.onNodeWithText("Wrong answer. NOIR does not use this processor.\nouslyously").assertExists()
+    }
+
+    @Test
+    fun `without litertlm models there is no second test`() {
+        show()
+        compose.onNodeWithText("litertlm", substring = true).assertDoesNotExist()
     }
 }

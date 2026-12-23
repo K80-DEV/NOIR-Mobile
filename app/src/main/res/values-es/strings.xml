@@ -81,7 +81,6 @@
     <string name="about_info">Información</string>
     <string name="about_links">Enlaces</string>
     <string name="about_developer">Desarrollador</string>
-    <string name="about_developer_name">Newo Ether · Desarrollador independiente</string>
     <string name="about_website">Sitio web</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">Patrocinar</string>
@@ -104,7 +103,7 @@
     <string name="about_update_available">Actualización disponible: v%1$s</string>
     <string name="about_up_to_date">Estás al día (v%1$s)</string>
     <string name="about_checking">Comprobando...</string>
-    <string name="about_available_body">Hay una nueva versión de Agora disponible en GitHub.</string>
+    <string name="about_available_body">Hay una nueva versión de NOIR disponible en GitHub.</string>
     <string name="about_view_release">Ver versión</string>
     <string name="about_later">Más tarde</string>
     <string name="rating_title">Valorar Agora</string>

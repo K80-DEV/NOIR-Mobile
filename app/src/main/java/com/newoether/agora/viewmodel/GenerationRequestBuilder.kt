@@ -49,8 +49,8 @@ class GenerationRequestBuilder(
     private val phoneReady: suspend (String) -> Boolean = { false },
 ) {
     /** Optional runtime-only system prompt addendum (e.g. live Voice Chat guidance & cutNote). */
-    @Volatile
-    internal var extraSystemPromptProvider: ((conversationId: String) -> String?)? = null
+    internal val extraSystemPromptProviders =
+        java.util.concurrent.CopyOnWriteArrayList<(conversationId: String) -> String?>()
 
     data class ProviderKey(val providerName: String, val apiKey: String)
 
@@ -716,7 +716,7 @@ class GenerationRequestBuilder(
         phoneMaxScreenshots: Int,
     ): ProviderRequestResolver = ProviderRequestResolver { messages, providerConfig ->
         val resolved = resolvePromptTemplate(promptTemplate, activeModel)
-        val extraPrompt = extraSystemPromptProvider?.invoke(conversationId)?.trim().orEmpty()
+        val extraPrompt = extraSystemPromptProviders.firstNotNullOfOrNull { it(conversationId) }?.trim().orEmpty()
         val effectiveSystemPrompt = when {
             extraPrompt.isEmpty() -> resolved.systemPrompt
             resolved.systemPrompt.isNullOrBlank() -> extraPrompt

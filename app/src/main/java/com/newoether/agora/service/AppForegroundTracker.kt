@@ -47,6 +47,17 @@ object AppForegroundTracker {
         presented: String? = _presentedConversation.value,
     ): Boolean = foreground && chatPresented && (conversationId == null || conversationId == presented)
 
+    /** Conversation the assistant panel shows over other apps, or null while the panel is closed. */
+    @Volatile
+    var assistantConversation: String? = null
+
+    /** Whether the user is looking at an answer in [conversationId], in the app or the assistant panel. */
+    fun isConversationSeen(conversationId: String): Boolean =
+        assistantConversation == conversationId || (
+            isInForeground && isChatPresented &&
+                _presentedConversation.value.let { it == null || it == conversationId }
+            )
+
     fun setChatPresented(presented: Boolean) {
         if (isChatPresented == presented) return
         isChatPresented = presented

@@ -15,6 +15,8 @@ Available presets currently include:
 
 Remote embeddings use the credentials and base URL configured for the selected provider. Text sent for embedding therefore leaves the device for that provider. Local embeddings remain on-device.
 
+On a Pixel, **Models for your Pixel** also appears here and in the speech settings, with `.litertlm` models for search, speech to text and reading aloud. They run on the TPU if there is a file for your chip, otherwise on the CPU.
+
 ## RAG controls
 
 - Context range: 4–32 conversation steps, in steps of 4

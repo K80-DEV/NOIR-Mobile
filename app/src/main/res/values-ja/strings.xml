@@ -81,7 +81,6 @@
     <string name="about_info">情報</string>
     <string name="about_links">リンク</string>
     <string name="about_developer">開発者</string>
-    <string name="about_developer_name">Newo Ether · 個人開発者</string>
     <string name="about_website">公式サイト</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">スポンサーになる</string>
@@ -104,7 +103,7 @@
     <string name="about_update_available">アップデートが利用可能: v%1$s</string>
     <string name="about_up_to_date">最新の状態です（v%1$s）</string>
     <string name="about_checking">確認中...</string>
-    <string name="about_available_body">Agora の新しいバージョンが GitHub で利用可能です。</string>
+    <string name="about_available_body">NOIR の新しいバージョンが GitHub で利用可能です。</string>
     <string name="about_view_release">リリースを表示</string>
     <string name="about_later">後で</string>
     <string name="rating_title">Agora を評価</string>

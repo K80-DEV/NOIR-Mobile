@@ -91,7 +91,6 @@
     <string name="about_info">Info</string>
     <string name="about_links">Links</string>
     <string name="about_developer">Developer</string>
-    <string name="about_developer_name">Newo Ether · Solo developer</string>
     <string name="about_website">Website</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">Sponsor</string>
@@ -114,7 +113,7 @@
     <string name="about_update_available">Update available: v%1$s</string>
     <string name="about_up_to_date">You\'re up to date (v%1$s)</string>
     <string name="about_checking">Checking...</string>
-    <string name="about_available_body">A new version of Agora is available on GitHub.</string>
+    <string name="about_available_body">A new version of NOIR is available on GitHub.</string>
     <string name="about_view_release">View Release</string>
     <string name="about_later">Later</string>
     <string name="rating_title">Rate Agora</string>

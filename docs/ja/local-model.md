@@ -10,6 +10,12 @@ NOIR は、オンデバイス llama.cpp 推論用に GGUF 言語モデルをイ�
 
 QWEN3.5 (0.8B、2B、4B)、Gemma 4 (E2B IT、E4B IT)、MiniCPM5 (1B、2B) から選択します。メモリが限られているデバイスでは、最初に QWEN3.5 0.8B または MiniCPM5 1B を試してください。QWEN3.5 および Gemma 4 の場合、ダウンロードする前に **mmproj** を選択して、一致する画像入力用の Vision プロジェクターを含めます。サイズと進行状況が両方のファイルをカバーします。テキストのみの場合はチェックを外してください。
 
+Pixel では、**Pixel 向けモデル** を開くと、お使いのチップに合う `.litertlm` モデルの一覧が表示されます。Tensor G3～G6 には TPU 用モデルがあります。**GPU / CPU** と表示されたモデルは、ハードウェアアクセラレーションを有効にしない限り CPU を使います。Gemma 4 はツール、画像、回答前の思考に対応しています。Qwen3 はツールと思考に対応しています。Gemma 3 はテキストのみです。
+
+開くと、NOIR は Hugging Face から LiteRT Community の最新のチャットモデル一覧も取得します。サインインが不要で、端末のメモリに収まるものだけを表示します。NOIR が試したモデルが先に並びます。それ以外は未確認で、できることはモデルによって異なります。接続がないときは前回の一覧を表示します。
+
+**ほかの Pixel 向け** には、別の Tensor チップ用のファイルが並びます。お使いの端末では動作しない場合があります。
+
 ## 構成して使用します { #configure-and-use }
 
 モデル固有のコンテキストと生成機能は、GGUF と使用可能なデバイス メモリに依存します。大規模なコンテキスト サイズとモデルは、より多くの RAM を必要とし、制約のあるデバイスでは動作が遅くなったり、失敗したりする可能性があります。
@@ -18,7 +24,7 @@ QWEN3.5 (0.8B、2B、4B)、Gemma 4 (E2B IT、E4B IT)、MiniCPM5 (1B、2B) から
 
 ローカルの GGUF モデルは、変更するまで CPU で動作します。**設定 → ハードウェアアクセラレーション** で、この端末で NOIR が使えるほかのプロセッサを確認できます。
 
-- **GPU**: Adreno 7xx または 8xx 搭載の Snapdragon 端末では OpenCL、Vulkan 1.2 に対応する端末（Pixel、Samsung、MediaTek など）では Vulkan を使います。どちらも試験的機能です。
+- **GPU**: Adreno 7xx または 8xx 搭載の Snapdragon 端末では OpenCL、Vulkan 1.2 に対応する端末（Pixel、Samsung、MediaTek など）では Vulkan を使います。どちらも試験的機能です。PowerVR GPU（Pixel 10）では、`Q2_K`～`Q6_K` のファイルで Vulkan が誤った回答をするため、NOIR は CPU で実行します。
 - **NPU**: Hexagon v73 以降の Snapdragon チップ。試験的機能で、Qualcomm の Hexagon SDK を使ったビルドにのみ含まれます。
 - **Pixel TPU**: 専用に作られた `.litertlm` モデルが自動的に使用します。ほかの `.litertlm` モデルは GPU または CPU を使います。
 

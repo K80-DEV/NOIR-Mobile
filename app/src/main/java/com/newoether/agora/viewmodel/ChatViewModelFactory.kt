@@ -48,16 +48,21 @@ class ChatViewModelFactory(
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(ChatViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return ChatViewModel(
-                application, database, chatDao, settingsManager, memoryManager, skillManager, context, sandboxFactory,
-                autoBackupManager, conversationRepository, settingsRepository,
-                conversationSettingsTransfers, startProcessServices, providerRegistry,
-                taskManager, loopManager, conversationExecutionCoordinator,
-                automationExecutionGate, conversationStateRegistry, shellConfirmationController,
-                askUserController,
-                mcpRegistry, chatRuntime,
-            ) as T
+            return create(ownDrafts = null) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
+
+    /** The chat behind the assistant panel, which leaves the drafts written in the app alone. */
+    internal fun createForAssistant(): ChatViewModel = create(ownDrafts = NoComposerDrafts())
+
+    private fun create(ownDrafts: ComposerDraftPersistence?) = ChatViewModel(
+        application, database, chatDao, settingsManager, memoryManager, skillManager, context, sandboxFactory,
+        autoBackupManager, conversationRepository, settingsRepository,
+        conversationSettingsTransfers, startProcessServices, providerRegistry,
+        taskManager, loopManager, conversationExecutionCoordinator,
+        automationExecutionGate, conversationStateRegistry, shellConfirmationController,
+        askUserController,
+        mcpRegistry, chatRuntime, ownDrafts,
+    )
 }

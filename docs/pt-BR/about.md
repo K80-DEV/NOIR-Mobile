@@ -4,7 +4,7 @@ Abrir **Configurações → Sobre** para ver a versão instalada, informações 
 
 ## Atualizações { #updates }
 
-O NOIR só procura atualizações quando você pede ou quando ativa a verificação automática. Ela consulta, no máximo uma vez por dia, os dados de versões do projeto Agora original, no qual o NOIR se baseia. Nada é instalado.
+O NOIR só procura atualizações quando você pede ou quando ativa a verificação automática. Ela consulta, no máximo uma vez por dia, as [versões do NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases). Nada é instalado.
 
 ## Feedback { #feedback }
 

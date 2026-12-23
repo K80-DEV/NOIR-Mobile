@@ -81,7 +81,6 @@
     <string name="about_info">معلومات</string>
     <string name="about_links">روابط</string>
     <string name="about_developer">المطوّر</string>
-    <string name="about_developer_name">Newo Ether · مطوّر منفرد</string>
     <string name="about_website">الموقع الإلكتروني</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">رعاية المشروع</string>
@@ -104,7 +103,7 @@
     <string name="about_update_available">يتوفر تحديث: v%1$s</string>
     <string name="about_up_to_date">أنت محدّث (v%1$s)</string>
     <string name="about_checking">جارٍ التحقق...</string>
-    <string name="about_available_body">يتوفر إصدار جديد من Agora على GitHub.</string>
+    <string name="about_available_body">يتوفر إصدار جديد من NOIR على GitHub.</string>
     <string name="about_view_release">عرض الإصدار</string>
     <string name="about_later">لاحقًا</string>
     <string name="rating_title">قيّم Agora</string>

@@ -81,7 +81,6 @@
     <string name="about_info">Informações</string>
     <string name="about_links">Links</string>
     <string name="about_developer">Desenvolvedor</string>
-    <string name="about_developer_name">Newo Ether · Desenvolvedor solo</string>
     <string name="about_website">Site</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">Patrocinar</string>
@@ -104,7 +103,7 @@
     <string name="about_update_available">Atualização disponível: v%1$s</string>
     <string name="about_up_to_date">Você está atualizado (v%1$s)</string>
     <string name="about_checking">Verificando...</string>
-    <string name="about_available_body">Uma nova versão do Agora está disponível no GitHub.</string>
+    <string name="about_available_body">Uma nova versão do NOIR está disponível no GitHub.</string>
     <string name="about_view_release">Ver versão</string>
     <string name="about_later">Mais tarde</string>
     <string name="rating_title">Avaliar o Agora</string>

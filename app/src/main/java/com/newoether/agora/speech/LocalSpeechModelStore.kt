@@ -1,6 +1,8 @@
 package com.newoether.agora.speech
 
 import com.newoether.agora.data.ModelDownloadSource
+import com.newoether.agora.data.ModelUse
+import com.newoether.agora.data.RecommendedGguf
 
 import android.content.Context
 import android.os.StatFs
@@ -48,17 +50,29 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
         .callTimeout(0, TimeUnit.SECONDS)
         .build()
 
+    private val downloaded = downloadedLiteRt(root, ModelUse.LISTEN).also(LocalSpeechModels::know)
     private val _status = MutableStateFlow(
-        LocalSpeechModels.all.associate { it.id to initialStatus(it) },
+        (LocalSpeechModels.all + downloaded.mapNotNull { LocalSpeechModels.byId(it.speechId()) }).associate { it.id to initialStatus(it) },
     )
     val status: StateFlow<Map<String, LocalSpeechModelStatus>> = _status.asStateFlow()
 
     init {
         // Directories of retired presets are unreachable from the UI, so nothing else frees them.
         scope.launch(Dispatchers.IO) {
-            val known = LocalSpeechModels.all.mapTo(HashSet()) { it.id }
+            val known = (LocalSpeechModels.all.map { it.id } + downloaded.map { it.speechId() }).toSet()
             root.listFiles()?.filter { it.isDirectory && it.name !in known }?.forEach { it.deleteRecursively() }
         }
+    }
+
+    /** A chosen model stays known after a restart, also before its download. */
+    fun remember(listed: RecommendedGguf): LocalSpeechModel {
+        val model = listed.toSpeechModel()
+        LocalSpeechModels.know(listOf(listed))
+        if (model.id !in _status.value) set(model, initialStatus(model))
+        scope.launch(Dispatchers.IO) {
+            if (directory(model).mkdirs()) describeLiteRt(directory(model), listed)
+        }
+        return model
     }
 
     fun directory(model: LocalSpeechModel): File = File(root, model.id)
@@ -118,6 +132,7 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
         }
         val needed = (model.totalBytes - present).coerceAtLeast(0L)
         dir.mkdirs()
+        model.liteRt?.let { describeLiteRt(dir, it) }
         if (StatFs(dir.path).availableBytes < needed + FREE_SPACE_MARGIN) {
             throw IOException("Not enough storage: ${formatSize(needed)} required")
         }

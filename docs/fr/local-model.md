@@ -10,6 +10,12 @@ Choisissez **Modèles recommandés** dans l'éditeur de modèles locaux ou lors 
 
 Choisissez parmi Qwen3.5 (0.8b, 2b, 4b), Gemma 4 (E2B IT, E4B IT) et MiniCPM5 (1B, 2B). Sur les appareils avec une mémoire limitée, essayez d'abord QWEN3.5 0.8b ou MiniCPM5 1b. Pour QWEN3.5 et Gemma 4, sélectionnez **mmproj** avant de télécharger pour inclure le projecteur de vision correspondant pour l'entrée d'image. La taille et la progression couvrent les deux fichiers. Laissez-le non coché pour le texte uniquement.
 
+Sur un Pixel, **Modèles pour votre Pixel** ouvre une liste de modèles `.litertlm` avec le fichier adapté à votre puce. Les Tensor G3 à G6 ont des modèles conçus pour le TPU. Ceux marqués **GPU / CPU** utilisent le CPU tant que l’accélération matérielle n’est pas activée. Gemma 4 peut utiliser des outils, voir les images et réfléchir avant de répondre. Qwen3 peut utiliser des outils et réfléchir. Gemma 3 est limité au texte.
+
+À l’ouverture, NOIR demande aussi à Hugging Face la liste actuelle des modèles de chat de LiteRT Community qui ne nécessitent pas de connexion à un compte et tiennent dans la mémoire du téléphone. Les modèles testés par NOIR sont affichés en premier. Les autres ne sont pas testés et leurs capacités dépendent du modèle. Hors ligne, la dernière liste est affichée.
+
+**Conçus pour d’autres Pixel** affiche les fichiers destinés à une autre puce Tensor. Ils pourraient ne pas fonctionner sur la vôtre.
+
 ## Configurer et utiliser { #configure-and-use }
 
 Le contexte et la capacité de génération spécifiques au modèle dépendent du GGUF et de la mémoire de l'appareil disponible. Les grandes tailles de contexte et les modèles nécessitent plus de RAM et peuvent être lents ou échouer sur les appareils contraints.
@@ -18,7 +24,7 @@ Le contexte et la capacité de génération spécifiques au modèle dépendent d
 
 Les modèles GGUF locaux tournent sur le CPU tant que vous ne choisissez pas autre chose. **Paramètres → Accélération matérielle** indique les autres processeurs que NOIR peut utiliser sur votre téléphone :
 
-- **GPU** : OpenCL sur les téléphones Snapdragon avec Adreno 7xx ou 8xx, et Vulkan sur tout téléphone compatible Vulkan 1.2, par exemple Pixel, Samsung ou MediaTek. Les deux sont expérimentaux.
+- **GPU** : OpenCL sur les téléphones Snapdragon avec Adreno 7xx ou 8xx, et Vulkan sur tout téléphone compatible Vulkan 1.2, par exemple Pixel, Samsung ou MediaTek. Les deux sont expérimentaux. Sur un GPU PowerVR (Pixel 10), Vulkan répond mal avec les fichiers `Q2_K` à `Q6_K`, donc NOIR les exécute sur le CPU.
 - **NPU** : puces Snapdragon avec Hexagon v73 ou plus récent. Expérimental, et présent seulement dans les versions compilées avec le Hexagon SDK de Qualcomm.
 - **Pixel TPU**: Utilisé automatiquement par les modèles `.litertlm` conçus pour lui. Les autres utilisent le GPU ou le CPU.
 

@@ -53,6 +53,7 @@ hide:
 ## 设备与应用 { #device }
 
 - [:agora-local-model: 本地模型](local-model.md)
+- [:agora-devices: 手机助手](assistant.md)
 - [:agora-palette: 外观](appearance.md)
 - [:agora-translate: 语言](language.md)
 - [:agora-lan: 网络代理](proxy.md)

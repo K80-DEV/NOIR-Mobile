@@ -53,6 +53,7 @@ hide:
 ## 기기 및 앱 { #device }
 
 - [:agora-local-model: 로컬 모델](local-model.md)
+- [:agora-devices: 휴대폰 어시스턴트](assistant.md)
 - [:agora-palette: 모양](appearance.md)
 - [:agora-translate: 언어](language.md)
 - [:agora-lan: 네트워크 프록시](proxy.md)

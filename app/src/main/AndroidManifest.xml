@@ -24,6 +24,10 @@
     <!-- Lets voice capture switch Bluetooth headset communication routing when requested. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Assistant: looks up a name the user asks to call or message. Optional. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Assistant: sets alarms and timers in the clock app. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- Optional user-granted access; exact automation remains off by default. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Make system activity lookups visible before launching the picker. -->
@@ -90,6 +94,53 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <!-- Digital assistant: the button or gesture opens a panel over the current app. -->
+        <activity
+            android:name=".assistant.AssistActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.Agora.Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- Exported because Android's assistant settings link to it. -->
+        <activity
+            android:name=".assistant.AssistantSetupActivity"
+            android:exported="true"
+            android:label="@string/assistant_title"
+            android:theme="@style/Theme.Agora" />
+        <!-- Only Android itself may bind to these two. -->
+        <service
+            android:name=".assistant.NoirAssistantService"
+            android:exported="true"
+            android:label="@string/noir_app_name"
+            android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <meta-data
+                android:name="android.voice_interaction"
+                android:resource="@xml/assistant" />
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".assistant.NoirAssistantSessionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION" />
+        <!-- Passes dictation requests of other apps on to the phone's own recognizer. -->
+        <service
+            android:name=".assistant.RelayRecognitionService"
+            android:exported="true"
+            android:label="@string/noir_app_name"
+            android:permission="android.permission.RECORD_AUDIO">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
         <!-- Receives a system share only long enough to copy the sender's streams out of its grant. -->
         <activity
             android:name=".ShareIngressActivity"

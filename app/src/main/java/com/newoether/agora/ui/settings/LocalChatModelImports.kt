@@ -69,7 +69,7 @@ internal suspend fun importLocalChatModel(
     val dest = File(context.filesDir, "${prefix}_${UUID.randomUUID()}.$extension")
     val input = context.contentResolver.openInputStream(uri) ?: return@withContext null
     val copied = if (tensor) {
-        copyLocalChatFile(input, dest, imports, "LITERTLM")
+        copyLiteRtModel(input, dest, imports)
     } else {
         copyLocalChatGguf(input, dest, imports)
     }
@@ -84,6 +84,9 @@ internal suspend fun copyLocalChatGguf(
     dest: File,
     imports: LocalChatModelImports,
 ): Boolean = copyLocalChatFile(input, dest, imports, "GGUF")
+
+internal suspend fun copyLiteRtModel(input: InputStream, dest: File, imports: LocalChatModelImports): Boolean =
+    copyLocalChatFile(input, dest, imports, "LITERTLM")
 
 private suspend fun copyLocalChatFile(
     input: InputStream,

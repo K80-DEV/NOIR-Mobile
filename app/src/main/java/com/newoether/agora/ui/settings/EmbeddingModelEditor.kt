@@ -137,7 +137,7 @@ private fun initialDraft(initial: EmbeddingModelConfig, isNew: Boolean, preset: 
 
 /**
  * Full-page editor for one embedding model. New remote models pick a provider, key and model id;
- * new local models import a GGUF file. Existing models keep their model id, endpoint and file,
+ * new local models import a GGUF or `.litertlm` file. Existing models keep their model id, endpoint and file,
  * because cached vectors belong to that exact model; only name, batch size and key change.
  */
 @Composable
@@ -182,7 +182,7 @@ internal fun EmbeddingModelEditor(
         usingSavedKey -> savedKey!!.key
         else -> draft.apiKey.trim()
     }
-    val defaultName = if (isRemote) draft.modelName.trim() else draft.localFileName.removeSuffix(".gguf")
+    val defaultName = if (isRemote) draft.modelName.trim() else draft.localFileName.removeSuffix(".gguf").removeSuffix(".litertlm")
     val canSave = !isTesting && !isImporting && when {
         !isNew -> (draft.name.isNotBlank() || defaultName.isNotBlank())
         isRemote -> draft.modelName.isNotBlank() && draft.baseUrl.isNotBlank()

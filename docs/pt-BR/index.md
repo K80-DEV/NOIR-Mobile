@@ -53,6 +53,7 @@ hide:
 ## Dispositivo e aplicativo { #device }
 
 - [:agora-local-model: Modelos locais](local-model.md)
+- [:agora-devices: Assistente do celular](assistant.md)
 - [:agora-palette: Aparência](appearance.md)
 - [:agora-translate: Idioma](language.md)
 - [:agora-lan: Proxy de rede](proxy.md)

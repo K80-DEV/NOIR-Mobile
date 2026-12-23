@@ -15,6 +15,8 @@ Les préréglages disponibles incluent actuellement :
 
 Les intégrations distantes utilisent les informations d'identification et l'URL de base configurées pour le fournisseur sélectionné. Le texte envoyé pour l'intégration laisse donc l'appareil pour ce fournisseur. Les intégrations locales restent sur l'appareil.
 
+Sur un Pixel, **Modèles pour votre Pixel** apparaît aussi ici et dans les réglages vocaux, avec des modèles `.litertlm` pour la recherche, la reconnaissance vocale et la lecture à voix haute. Ils tournent sur la TPU s’il existe un fichier pour votre puce, sinon sur le CPU.
+
 ## RAG Contrôles { #rag-controls }
 
 - Plage de contexte : 4 à 32 étapes de conversation, par étapes de 4

@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.newoether.agora.ui.theme.LocalAmoled
 import com.newoether.agora.R
 import com.newoether.agora.TopLevelPresentation
 import com.newoether.agora.api.DebugProvider
@@ -156,7 +157,6 @@ fun ChatApp(
     val displayMessagesState = remember(messagesState, customProviders) { derivedStateOf { messagesState.value.map { it.forDisplay(customProviders) } } }
     val webSearchApiKeys by viewModel.settings.webSearchApiKeys.collectAsState()
     val shellDevices by viewModel.settings.shellDevices.collectAsState()
-    val amoledEnabled by viewModel.settings.amoledEnabled.collectAsState()
     val toolCallDisplayMode by viewModel.settings.toolCallDisplayMode.collectAsState()
     val thinkingSegmentDisplayMode by viewModel.settings.thinkingSegmentDisplayMode.collectAsState()
     val autoExpandActiveGroup by viewModel.settings.autoExpandActiveGroup.collectAsState()
@@ -424,7 +424,7 @@ fun ChatApp(
                 isSwitching = isSwitching,
                 newChatEntryId = newChatEntryId,
             )
-            if (!amoledEnabled) {
+            if (!LocalAmoled.current) {
                 AnimatedBlobBackground(
                     centerAlpha = ca,
                     quarterAlpha = qa,

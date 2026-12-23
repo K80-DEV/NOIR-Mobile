@@ -12,6 +12,9 @@ import com.newoether.agora.data.CustomEndpointProtocol
 import com.newoether.agora.data.EmbeddingModelConfig
 import com.newoether.agora.data.EmbeddingModelType
 import com.newoether.agora.data.ModelDownloadSource
+import com.newoether.agora.data.ModelUse
+import com.newoether.agora.data.PixelModelCatalog
+import com.newoether.agora.data.pixelModels
 import com.newoether.agora.data.recommendedGgufs
 import com.newoether.agora.speech.LocalSpeechModelStore
 import com.newoether.agora.speech.LocalSpeechModels
@@ -22,6 +25,8 @@ import com.newoether.agora.ui.onboarding.ApiKeyPage
 import com.newoether.agora.ui.onboarding.WelcomeRecommendations
 import com.newoether.agora.util.Constants
 import com.newoether.agora.viewmodel.ChatViewModel
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +58,7 @@ class RecommendedModelsTest {
         }
         compose.onNodeWithText("hf-mirror.net").performClick()
         compose.onNodeWithText("hf-mirror.net").assertIsDisplayed()
+        compose.onAllNodesWithText("Downloads from hf-mirror.net, not Hugging Face", substring = true).onFirst().assertExists()
         compose.onNodeWithText("Hugging Face").assertDoesNotExist()
     }
 
@@ -136,6 +142,106 @@ class RecommendedModelsTest {
             compose.onNodeWithText(label).performScrollTo().assertIsDisplayed()
         }
         compose.onNodeWithText("EmbeddingGemma 2").assertDoesNotExist()
+    }
+
+    private fun showCatalog(chip: String?, embedding: Boolean = false, catalog: PixelModelCatalog? = null) = compose.setContent {
+        MaterialTheme { RecommendedModelsPage(LocalChatModelImports(), embedding, {}, chip, catalog) { _, _ -> } }
+    }
+
+    @Test fun pixelModelsOpenAndClose() {
+        showCatalog("Tensor G4")
+        compose.onNodeWithText("Gemma 3 1B IT").assertDoesNotExist()
+        compose.onNodeWithText("Models for your Pixel").performClick()
+        compose.onNodeWithText("Gemma 3 1B IT").assertIsDisplayed()
+        compose.onNodeWithText("Tensor G4 TPU", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Models for your Pixel").performClick()
+        compose.onNodeWithText("Gemma 3 1B IT").assertDoesNotExist()
+    }
+
+    @Test fun pixelListAddsCurrentModelsOnceOpened() {
+        val more = pixelModels("Tensor G4").first { it.tensor == null }.copy(
+            title = "Brand new", repo = "litert-community/New", sha256 = "a".repeat(64), license = "mit",
+        )
+        val catalog = mockk<PixelModelCatalog> {
+            every { cached() } returns emptyList()
+            coEvery { refresh(any()) } returns listOf(more)
+        }
+        showCatalog("Tensor G4", catalog = catalog)
+        compose.waitForIdle()
+        coVerify(exactly = 0) { catalog.refresh(any()) }
+        compose.onNodeWithText("Models for your Pixel").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Brand new").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("mit", substring = true).assertExists()
+        compose.onNodeWithText("Gemma 3 1B IT").assertExists()
+    }
+
+    @Test fun modelsForOtherPixelsAreSeparate() {
+        showCatalog("Tensor G4")
+        compose.onNodeWithText("Models for your Pixel").performClick()
+        compose.onNodeWithText("Tensor G5 TPU", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("These might not work on your Tensor G4").assertExists()
+        compose.onNodeWithText("Made for other Pixels").performScrollTo().performClick()
+        compose.onNodeWithText("Tensor G5 TPU", substring = true).assertExists()
+    }
+
+    @Test fun pixelListStaysUsableOffline() {
+        val catalog = mockk<PixelModelCatalog> {
+            every { cached() } returns emptyList()
+            coEvery { refresh(any()) } throws IOException("offline")
+        }
+        showCatalog("Tensor G4", catalog = catalog)
+        compose.onNodeWithText("Models for your Pixel").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Could not update", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Gemma 3 1B IT").assertExists()
+    }
+
+    @Test fun otherPhonesDoNotSeePixelModels() {
+        showCatalog(null)
+        compose.onNodeWithText("Qwen3.5 0.8B").assertExists()
+        compose.onNodeWithText("Models for your Pixel").assertDoesNotExist()
+    }
+
+    @Test fun searchModelsHaveTheirOwnPixelGroup() {
+        showCatalog("Tensor G5", embedding = true)
+        compose.onNodeWithText("Tensor G5 TPU", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Models for your Pixel").performClick()
+        compose.onNodeWithText("Tensor G5 TPU", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Gemma 3 1B IT").assertDoesNotExist()
+        compose.onNodeWithText("Made for other Pixels").assertDoesNotExist()
+    }
+
+    @Test fun otherPhonesDoNotSeePixelSearchModels() {
+        showCatalog(null, embedding = true)
+        compose.onNodeWithText("Models for your Pixel").assertDoesNotExist()
+    }
+
+    @Test fun pixelSpeechModelsAreSelectedFromTheirOwnList() {
+        for (use in listOf(ModelUse.LISTEN, ModelUse.SPEAK)) {
+            assertTrue(use.name, pixelModels("Tensor G5", use).any { it.tensor == "G5" })
+            assertTrue(use.name, pixelModels("Tensor G4", use).any { it.tensor == null })
+        }
+        val chosen = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                PixelSpeechModels(
+                    ModelUse.LISTEN, null, ModelDownloadSource.entries.last(), { false },
+                    { chosen += it.sha256 }, "Tensor G5", null,
+                )
+            }
+        }
+        val own = pixelModels("Tensor G5", ModelUse.LISTEN).first()
+        compose.onNodeWithText(own.title).assertDoesNotExist()
+        compose.onNodeWithText("Models for your Pixel").performClick()
+        compose.onAllNodesWithText("not Hugging Face", substring = true).onFirst().assertExists()
+        compose.onAllNodesWithText(own.title).onFirst().performClick()
+        compose.runOnIdle { assertEquals(listOf(own.sha256), chosen) }
+    }
+
+    @Test fun speechListIsHiddenOnOtherPhones() {
+        compose.setContent {
+            MaterialTheme { PixelSpeechModels(ModelUse.SPEAK, null, ModelDownloadSource.DEFAULT, { false }, {}, null, null) }
+        }
+        compose.onNodeWithText("Models for your Pixel").assertDoesNotExist()
     }
 
     @Test fun inlineDownloadBecomesRingAndPausesWithoutDiscardingPartialBytes() {
