@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,6 +66,10 @@ class ProotSandboxManager internal constructor(
     override var lastError: String? = null
 
     private val homeMountDir = File(context.filesDir, "sandbox-home")
+    private companion object {
+        const val UNUSED_WAIT_NANOS = 20_000_000_000L
+    }
+
     private val homeMountPath = "/home/agora"
     private val sharedStorageMountPath = "/mnt/shared"
     private fun rootfs(distribution: SandboxDistribution = _distribution.value) =
@@ -200,6 +205,25 @@ class ProotSandboxManager internal constructor(
             if (updated != content) passwd.writeText(updated)
         }
         return true
+    }
+
+    override suspend fun <T : Any> whileUnused(changes: Boolean, action: suspend () -> T): T? = withContext(Dispatchers.IO) {
+        shellJobs.recover()
+        // A job may run for a day, so nobody can wait for it.
+        val until = System.nanoTime() + UNUSED_WAIT_NANOS
+        while (!mutationMutex.tryLock()) {
+            if (System.nanoTime() > until) return@withContext null
+            delay(250)
+        }
+        try {
+            action()
+        } finally {
+            if (changes) {
+                _distribution.value = readDistribution()
+                _packageList.value = emptyList()
+            }
+            mutationMutex.unlock()
+        }
     }
 
     override suspend fun install(): Boolean = install(notifyFailure = false)

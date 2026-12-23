@@ -1,5 +1,6 @@
 package com.newoether.agora.ui.settings.datacontrol
 
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -9,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -18,7 +20,10 @@ import com.newoether.agora.ui.settings.PillTabSwitcher
 import com.newoether.agora.data.DataExporter
 import com.newoether.agora.data.DataImporter
 import com.newoether.agora.data.LocalModelOffer
+import com.newoether.agora.data.LocalSandbox
 import com.newoether.agora.data.NativeBackupFormat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun ExportDataDialog(
@@ -33,8 +38,13 @@ internal fun ExportDataDialog(
     var exportPrompts by remember { mutableStateOf(true) }
     var exportSettings by remember { mutableStateOf(true) }
     var exportApiKeys by remember { mutableStateOf(false) }
+    var exportSandbox by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val sandboxBytes by produceState<Long?>(null) {
+        value = withContext(Dispatchers.IO) { runCatching { LocalSandbox(context).bytes() }.getOrNull() }
+    }
 
-    val anyChecked = exportConversations || exportMemories || exportPrompts || exportSettings || exportApiKeys
+    val anyChecked = exportConversations || exportMemories || exportPrompts || exportSettings || exportApiKeys || exportSandbox
 
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -52,6 +62,11 @@ internal fun ExportDataDialog(
                     stringResource(R.string.export_category_settings))
                 CheckRow(exportApiKeys, { exportApiKeys = it },
                     stringResource(R.string.export_category_api_keys))
+                sandboxBytes?.let { bytes ->
+                    CheckRow(exportSandbox, { exportSandbox = it },
+                        "${stringResource(R.string.export_category_sandbox)} (${Formatter.formatShortFileSize(context, bytes)})")
+                    if (exportSandbox) Text(stringResource(R.string.export_sandbox_info), style = MaterialTheme.typography.bodySmall)
+                }
                 if (exportApiKeys) {
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -75,6 +90,7 @@ internal fun ExportDataDialog(
                     if (exportPrompts) cats.add(DataExporter.ExportCategory.SYSTEM_PROMPTS)
                     if (exportSettings) cats.add(DataExporter.ExportCategory.SETTINGS)
                     if (exportApiKeys) cats.add(DataExporter.ExportCategory.API_KEYS)
+                    if (exportSandbox) cats.add(DataExporter.ExportCategory.SANDBOX)
                     onExport(cats, exportApiKeys)
                 }, enabled = anyChecked) {
                 Text(stringResource(R.string.export_button))
@@ -115,6 +131,7 @@ internal fun ImportPreviewDialog(
     var memStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
     var promptStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
     var settingsStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
+    var sandboxStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
     var keysStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.SKIP) }
 
     AlertDialog(
@@ -185,6 +202,16 @@ internal fun ImportPreviewDialog(
                             }
                         }
                     }
+                    preview.sandboxBytes?.let { bytes ->
+                        Column {
+                            StrategyRow(
+                                "${stringResource(R.string.export_category_sandbox)} " +
+                                    "(${Formatter.formatShortFileSize(LocalContext.current, bytes)})",
+                                sandboxStrategy, { sandboxStrategy = it })
+                            Spacer(Modifier.height(8.dp))
+                            Text(stringResource(R.string.import_sandbox_info), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                     if (models.isNotEmpty()) ImportLocalModels(
                         models, chosen, { chosen = if (it in chosen) chosen - it else chosen + it },
                     )
@@ -202,6 +229,7 @@ internal fun ImportPreviewDialog(
                 if (preview.systemPromptCount > 0) decisions[DataExporter.ExportCategory.SYSTEM_PROMPTS] = promptStrategy
                 if (preview.settingsPresent) decisions[DataExporter.ExportCategory.SETTINGS] = settingsStrategy
                 if (preview.apiKeysPresent) decisions[DataExporter.ExportCategory.API_KEYS] = keysStrategy
+                if (preview.sandboxBytes != null) decisions[DataExporter.ExportCategory.SANDBOX] = sandboxStrategy
                 onImport(decisions, downloads.filter { it in chosen })
                 },
                 enabled = preview.isSupportedVersion,

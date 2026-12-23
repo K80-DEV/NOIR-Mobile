@@ -15,7 +15,7 @@ NOIR is an open-source AI client for Android. Chat history lives on your device.
 
 | From your phone | What you can do |
 | --- | --- |
-| **[Cross-device sync](#cross-device-sync)** | Pick up a Windows chat on Android with its branches, attachments and tool history. Switch models and keep going. |
+| **[Cross-device sync](#cross-device-sync)** | Continue a chat from your own NOIR server on your phone, with its branches, attachments and history. Switch models and keep going. |
 | **[Multi-device shell access](#multi-device-shell-access)** | Ask one agent to check a render on your workstation, copy a preview to your file server and show it in chat. |
 | **[Phone Use](#phone-use)** | Let the agent operate Android apps. With Shizuku it can work on a separate screen while you use yours. Not available in the Google Play build. |
 | **[Remote Codex and Claude Code sessions](#remote-codex-and-claude-code-sessions)** | Step away from your computer, follow a coding session on your phone and send instructions back to the native client. |
@@ -28,17 +28,7 @@ Each feature has its own setup. **Pairing a PC does not grant shell access or co
 
 ## Cross-device sync
 
-Pair **one Android phone and one Windows PC** over a private network. The devices exchange selected data directly with end-to-end encryption. If you continue a chat offline on both devices, you can switch between the two replies as branches after reconnecting.
-
-1. Install [Agora Desktop for Windows x64](https://github.com/newo-ether/AgoraDesktop/releases/latest). Keep both apps up to date and open **Settings → Device Sync** on each.
-2. Choose **Pair Device** on Windows. Scan the QR code on Android or paste the invitation. Approve only if every group of the verification code matches.
-3. Choose **Sync Chat** on an existing conversation. **Sync New Chats** is off by default and applies only to new ordinary chats created on the device where you enable it. Keep Desktop running and NOIR in the foreground on Android for transfers.
-
-**Shared chats** include branches, tool history, eligible attachments, Compact summaries, plans and subagent conversations. Receiving a transcript does not start a job. Configure providers, credentials and tool permissions separately on each device.
-
-**Libraries** are independent of chat sharing. Approve System Prompts, Skills, Saved Memories and Active Memory separately on both devices. Each enabled category includes existing entries, future edits and confirmed deletions. **Even a tool running in a private chat can change a shared library.** Review conflicting versions in Device Sync.
-
-**Move to Trash** affects a shared conversation on both devices, with 30 days to restore it. Deleting individual messages or branches bypasses Trash. Use **Save a Local Copy** for an independent copy.
+Connect the app to your own [NOIR](https://github.com/K80-DEV/noir) server under **[Settings → NOIR Sync](docs/en/noir-sync.md)**. Chats with their attachments and history, memories and system prompts then move between the website and the phone, and you can answer the server's command requests from the app. If both sides changed the same thing, the app asks which version to keep.
 
 ## Multi-device shell access
 
@@ -95,7 +85,7 @@ Controls vary by session. History can be partial, especially for Claude sessions
 
 Pick a model in the chat bar and send a message. You can also share content from another app or select text and choose **Ask NOIR**.
 
-**Built-in connections** include OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen (DashScope), Groq, OpenRouter, OpenCode Go and Ollama. Account sign-in is available for ChatGPT, DeepSeek and OpenCode. You can keep multiple keys, assign model aliases and adjust generation or reasoning settings where supported.
+**Built-in connections** include OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen (DashScope), Groq, OpenRouter, OpenCode Go, Chutes and Ollama. Account sign-in is available for ChatGPT, DeepSeek and OpenCode. You can keep multiple keys, assign model aliases and adjust generation or reasoning settings where supported.
 
 **On-device inference** uses llama.cpp. Check download size, license and source before downloading. Pause or resume model downloads, tune inference threads and KV cache precision, and set an idle unload time. Low Context Mode reduces tool overhead to Shell and Web Search, subject to their individual switches.
 
@@ -176,4 +166,4 @@ Contributions are welcome through issues and pull requests. By submitting a pull
 
 For GPL releases, redistributors must keep the copyright and license notices, state that they changed the files, and make the complete corresponding source available under the same license. The Agora name, logo, and screenshots are not covered by the code license, and modified builds must not imply that they are official or endorsed.
 
-Bundled third-party payloads keep their own licenses. The Termux bootstrap and toolchain that NOIR provisions (see `build-proot.sh` and `thirdparty/`) include GPLv3 components, and their corresponding source is available from the upstream projects they come from.
+Bundled third-party payloads keep their own licenses. Push messages use the UnifiedPush connector and Google Tink, both under the Apache License 2.0. The Termux bootstrap and toolchain that NOIR provisions (see `build-proot.sh` and `thirdparty/`) include GPLv3 components, and their corresponding source is available from the upstream projects they come from.

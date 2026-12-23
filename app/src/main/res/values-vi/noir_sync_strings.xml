@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_chat_synced">Đã đồng bộ với NOIR</string>
+    <string name="noir_chat_waiting">Thay đổi chưa được đồng bộ</string>
+    <string name="noir_chat_phone_only">Chỉ có trên điện thoại này</string>
+    <string name="noir_sync_choose_done">Không có mục nào cần lựa chọn.</string>
+    <string name="noir_sync_choose">Cần bạn lựa chọn</string>
+    <string name="noir_sync_account_data">Dữ liệu tài khoản</string>
+    <string name="noir_sync_keep_info">Với mỗi mục này, phiên bản bạn giữ sẽ thay thế vĩnh viễn phiên bản kia.</string>
+    <string name="noir_sync_subtitle">Trò chuyện và dữ liệu tài khoản trên máy chủ NOIR</string>
     <string name="noir_sync_description">Đăng nhập để đồng bộ cuộc trò chuyện và dữ liệu tài khoản với máy chủ NOIR của bạn.</string>
     <string name="noir_sync_limit">Đồng bộ cuộc trò chuyện cùng tệp đính kèm và lịch sử sau khi phản hồi hoàn tất. Thay đổi ở cả hai phía được hợp nhất. Nếu cùng một cuộc trò chuyện được tiếp tục ở cả hai phía, bạn chọn phiên bản cần giữ.</string>
     <string name="noir_sync_certificate_pick">Chọn chứng chỉ máy chủ</string>
@@ -52,6 +60,30 @@
     <string name="noir_connection_channel">Kết nối máy chủ</string>
     <string name="noir_connection_active">Đang chờ yêu cầu chạy lệnh</string>
     <string name="noir_connection_stop">Tắt</string>
+    <string name="noir_command_background_ask">Hiển thị thông báo khi một lệnh cần bạn trả lời.</string>
+    <string name="noir_push_title">Cách nhận yêu cầu</string>
+    <string name="noir_push_own">Kết nối riêng của NOIR</string>
+    <string name="noir_push_via">Qua %1$s</string>
+    <string name="noir_push_info">Không có thông báo cố định. %1$s biết khi nào có tin nhắn nhưng không thấy nội dung.</string>
+    <string name="noir_push_none">Để tránh thông báo cố định, hãy cài một ứng dụng push như Sunup, ntfy hoặc NextPush cho Nextcloud.</string>
+    <string name="noir_push_find">Tìm ứng dụng push</string>
+    <string name="noir_push_connecting">Đang kết nối…</string>
+    <string name="noir_push_ready">Tin nhắn push hoạt động. NOIR không cần kết nối riêng.</string>
+    <string name="noir_push_allow_owner">%1$s nằm trong mạng của bạn. Cho phép máy chủ NOIR gửi tin nhắn đến đó?</string>
+    <string name="noir_push_allow">Cho phép</string>
+    <string name="noir_push_ask_owner">%1$s nằm trong mạng của bạn. Hãy nhờ chủ sở hữu máy chủ NOIR cho phép.</string>
+    <string name="noir_push_failed_server">NOIR không thể dùng ứng dụng push này: %1$s</string>
+    <string name="noir_push_failed_old">Hãy cập nhật máy chủ NOIR để dùng tin nhắn push.</string>
+    <string name="noir_push_failed_provider">Ứng dụng push không thể kết nối điện thoại này.</string>
+    <string name="noir_push_failed_gone">Ứng dụng push không còn được cài đặt.</string>
+    <string name="noir_push_failed_open">Mở ứng dụng push và hoàn tất thiết lập.</string>
+    <string name="noir_push_failed_network">Không thể kết nối đến máy chủ NOIR hoặc dịch vụ push.</string>
+    <string name="noir_push_fallback">Cho đến khi hoạt động, NOIR giữ kết nối riêng.</string>
+    <string name="noir_push_retry">Thử lại</string>
+    <string name="noir_push_test">Gửi tin nhắn thử</string>
+    <string name="noir_push_test_sent">Đã gửi. Một thông báo sẽ xuất hiện.</string>
+    <string name="noir_push_test_arrived">Tin nhắn push hoạt động.</string>
+    <string name="noir_push_stopped">Tin nhắn push đã ngừng. Mở NOIR để nhận lại yêu cầu về lệnh.</string>
     <string name="agent_name">Tên tác nhân trong thông báo</string>
     <string name="agent_name_desc">Để trống để dùng %1$s.</string>
     <string name="hw_title">Tăng tốc phần cứng</string>
@@ -123,6 +155,11 @@
     <string name="import_models_skip">Tiếp tục không có mô hình</string>
     <string name="import_models_failed">Không thể tải xuống: %1$s</string>
     <string name="import_background_info">Bạn có thể rời khỏi NOIR. Quá trình nhập vẫn tiếp tục và bạn sẽ nhận được thông báo khi hoàn tất.</string>
+    <string name="export_category_sandbox">Sandbox cục bộ</string>
+    <string name="export_sandbox_info">Tệp của bạn và các hệ thống Linux đã cài. Dung lượng có thể lớn và có thể chứa mật khẩu hoặc khóa bạn đã lưu ở đó.</string>
+    <string name="import_sandbox_info">Hợp nhất giữ phiên bản mới hơn của từng tệp và thêm hệ thống Linux còn thiếu. Thay thế lấy cả hai từ bản sao lưu.</string>
+    <string name="import_sandbox_changed">Cảnh báo: %1$d tệp trỏ ra ngoài sandbox và đã bị bỏ qua. Có thể ai đó đã thay đổi bản sao lưu này.</string>
+    <string name="backup_sandbox_busy">Đã sao lưu xong trừ sandbox, vì vẫn có lệnh đang chạy trong đó. Hãy dừng lệnh và sao lưu lại.</string>
     <string name="import_cancelled">Đã hủy nhập. Các cuộc trò chuyện và cài đặt của bạn không thay đổi.</string>
     <string name="import_interrupted">NOIR đã bị đóng trong lần nhập trước. Không có gì thay đổi. Hãy nhập lại tệp.</string>
     <string name="import_interrupted_saving">NOIR đã bị đóng khi đang lưu lần nhập trước. Hãy nhập lại cùng tệp đó để không thiếu gì.</string>

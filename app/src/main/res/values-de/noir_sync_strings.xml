@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_chat_synced">Mit NOIR synchronisiert</string>
+    <string name="noir_chat_waiting">Änderungen noch nicht synchronisiert</string>
+    <string name="noir_chat_phone_only">Nur auf diesem Telefon</string>
+    <string name="noir_sync_choose_done">Es gibt nichts zu entscheiden.</string>
+    <string name="noir_sync_choose">Deine Entscheidung</string>
+    <string name="noir_sync_account_data">Kontodaten</string>
+    <string name="noir_sync_keep_info">Die Version, die du behältst, ersetzt bei diesen Einträgen die andere dauerhaft.</string>
+    <string name="noir_sync_subtitle">Chats und Kontodaten auf deinem NOIR-Server</string>
     <string name="noir_sync_description">Melde dich an, um Unterhaltungen und Kontodaten mit deinem NOIR-Server zu synchronisieren.</string>
     <string name="noir_sync_limit">Synchronisiert Chats mit Anhängen und Verlauf, sobald Antworten fertig sind. Änderungen auf beiden Seiten werden zusammengeführt. Wurde derselbe Chat auf beiden Seiten fortgesetzt, wählst du, welche Version bleibt.</string>
     <string name="noir_sync_certificate_pick">Serverzertifikat auswählen</string>
@@ -52,6 +60,30 @@
     <string name="noir_connection_channel">Serververbindung</string>
     <string name="noir_connection_active">Wartet auf Befehlsanfragen</string>
     <string name="noir_connection_stop">Ausschalten</string>
+    <string name="noir_command_background_ask">Zeigt eine Benachrichtigung, wenn ein Befehl deine Antwort braucht.</string>
+    <string name="noir_push_title">So kommen Anfragen an</string>
+    <string name="noir_push_own">Eigene Verbindung von NOIR</string>
+    <string name="noir_push_via">Über %1$s</string>
+    <string name="noir_push_info">Keine dauerhafte Benachrichtigung. %1$s sieht, wann eine Nachricht kommt, aber nicht, was darin steht.</string>
+    <string name="noir_push_none">Um die dauerhafte Benachrichtigung zu vermeiden, installiere eine Push-App wie Sunup, ntfy oder NextPush für Nextcloud.</string>
+    <string name="noir_push_find">Push-Apps finden</string>
+    <string name="noir_push_connecting">Verbinden…</string>
+    <string name="noir_push_ready">Push-Nachrichten funktionieren. NOIR braucht keine eigene Verbindung.</string>
+    <string name="noir_push_allow_owner">%1$s liegt in deinem eigenen Netzwerk. Darf dein NOIR-Server dorthin Nachrichten senden?</string>
+    <string name="noir_push_allow">Erlauben</string>
+    <string name="noir_push_ask_owner">%1$s liegt in deinem eigenen Netzwerk. Bitte den Besitzer des NOIR-Servers, es zu erlauben.</string>
+    <string name="noir_push_failed_server">NOIR konnte diese Push-App nicht nutzen: %1$s</string>
+    <string name="noir_push_failed_old">Aktualisiere deinen NOIR-Server, um Push-Nachrichten zu nutzen.</string>
+    <string name="noir_push_failed_provider">Die Push-App konnte dieses Telefon nicht verbinden.</string>
+    <string name="noir_push_failed_gone">Die Push-App ist nicht mehr installiert.</string>
+    <string name="noir_push_failed_open">Öffne die Push-App und schließe ihre Einrichtung ab.</string>
+    <string name="noir_push_failed_network">Dein NOIR-Server oder der Push-Dienst ist nicht erreichbar.</string>
+    <string name="noir_push_fallback">Bis das funktioniert, behält NOIR seine eigene Verbindung.</string>
+    <string name="noir_push_retry">Erneut versuchen</string>
+    <string name="noir_push_test">Testnachricht senden</string>
+    <string name="noir_push_test_sent">Gesendet. Es sollte eine Benachrichtigung erscheinen.</string>
+    <string name="noir_push_test_arrived">Push-Nachrichten funktionieren.</string>
+    <string name="noir_push_stopped">Push-Nachrichten kommen nicht mehr an. Öffne NOIR, um wieder Befehlsanfragen zu erhalten.</string>
     <string name="agent_name">Name des Agenten in Benachrichtigungen</string>
     <string name="agent_name_desc">Leer lassen, um %1$s zu verwenden.</string>
     <string name="hw_title">Hardwarebeschleunigung</string>
@@ -124,6 +156,11 @@
     <string name="import_models_skip">Ohne Modelle fortfahren</string>
     <string name="import_models_failed">Download fehlgeschlagen: %1$s</string>
     <string name="import_background_info">Du kannst NOIR verlassen. Der Import läuft weiter, und du bekommst eine Benachrichtigung, wenn er fertig ist.</string>
+    <string name="export_category_sandbox">Lokale Sandbox</string>
+    <string name="export_sandbox_info">Deine Dateien darin und die installierten Linux-Systeme. Das kann viel sein. Es können Passwörter oder Schlüssel dabei sein, die du dort gespeichert hast.</string>
+    <string name="import_sandbox_info">Zusammenführen behält von jeder deiner Dateien die neuere Version und ergänzt Linux-Systeme, die hier fehlen. Ersetzen übernimmt beides aus dem Backup.</string>
+    <string name="import_sandbox_changed">Warnung: %1$d Sandbox-Dateien zeigten aus der Sandbox hinaus und wurden ausgelassen. Vielleicht hat jemand dieses Backup geändert.</string>
+    <string name="backup_sandbox_busy">Das Backup ist fertig, aber ohne die Sandbox, weil dort noch ein Befehl läuft. Stoppe ihn und sichere erneut.</string>
     <string name="import_cancelled">Import abgebrochen. Deine Chats und Einstellungen wurden nicht geändert.</string>
     <string name="import_interrupted">NOIR wurde beim letzten Import beendet. Es wurde nichts geändert. Importiere die Datei noch einmal.</string>
     <string name="import_interrupted_saving">NOIR wurde beendet, während der letzte Import gespeichert wurde. Importiere dieselbe Datei noch einmal, damit nichts fehlt.</string>

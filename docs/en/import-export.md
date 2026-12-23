@@ -11,12 +11,13 @@ A `.agora` file is a versioned ZIP archive (currently format version 4). Dependi
 - active memory, saved memories, and Skills;
 - system prompts;
 - application settings and an imported custom font;
+- the [local sandbox](sandbox.md): your files and the installed Linux systems, only when explicitly selected;
 - provider API keys and other secrets, only when explicitly selected.
 
 !!! warning "Protect archives that contain secrets"
     Included secrets are stored unencrypted inside the archive. Store and transfer that file as carefully as the original credentials.
 
-Before a native import, NOIR loads a preview and lists the categories present. Choose **Merge**, **Replace**, or **Skip** independently for conversations, memories, system prompts, settings, and API keys. An archive version the installed app does not support displays an error and disables the Import confirmation.
+Before a native import, NOIR loads a preview and lists the categories present. Choose **Merge**, **Replace**, or **Skip** independently for conversations, memories, system prompts, settings, API keys, and the local sandbox. An archive version the installed app does not support displays an error and disables the Import confirmation.
 
 An import continues when you leave the app. A notification shows the progress and tells you when it is done or why it failed. **Cancel** works until NOIR starts to save. Nothing is changed before that. If Android ends the app during an import, NOIR tells you so the next time you open it.
 
@@ -39,6 +40,17 @@ A backup with settings also remembers your local models: names, settings and whi
 When you import such a backup, NOIR looks for those models in its own lists and shows them with their size. All are selected. Clear any you do not want. The models download first, then the import goes on by itself. If your new phone has another chip, NOIR picks the version of the model that fits it.
 
 **Continue without models** skips the rest, and a failed download never stops your chats from being imported. Models you added from your own files are only listed by name, so add those again yourself.
+
+## Local Sandbox
+
+Tick **Local Sandbox** in an export or in the automatic backup to include it. The size shown is before packing, and there is no limit. Your files there may contain passwords or keys, so protect such a backup.
+
+- **Merge** keeps the newer version of each of your files, adds what is missing and deletes nothing. A Linux system with its packages cannot be merged, so one that is already installed here stays as it is, and a missing one is added.
+- **Replace** takes your files and the Linux systems from the backup. Linux systems that are not in the backup stay.
+
+Sandbox links in old chats are not restored, but the files are in `/home/agora/attachments`. Shared storage is never included. If a command is still running in the sandbox, the backup is made without it and NOIR tells you.
+
+If someone changed a backup so that files would end up outside the sandbox, NOIR leaves those out, imports the rest and warns you. A damaged backup is refused, and nothing is changed. Older NOIR versions and Agora may not open a backup that contains the sandbox.
 
 ## ChatGPT and Claude Imports
 

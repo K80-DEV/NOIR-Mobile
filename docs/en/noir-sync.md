@@ -4,7 +4,7 @@ NOIR Sync connects the app to your own [NOIR](https://github.com/K80-DEV/noir) s
 
 ## Connect { #connect }
 
-1. Open **Settings → Data Control → NOIR Sync**.
+1. Open **Settings → NOIR Sync**.
 2. Enter the HTTPS address, your username and your password, then select **Sign in**.
 
 If your server has a certificate from a public authority, such as Let's Encrypt, the app tells you that the connection is secure and shows the address once. Select **Continue**. The certificate may be renewed at any time.
@@ -20,7 +20,14 @@ With **Stay signed in on this phone**, the session is saved encrypted with a key
 
 **Sync all chats and account data** copies chats in both directions, including attachments and history. Long chats are sent in pieces, and an interrupted sync continues where it stopped. A chat that has not changed is not sent again.
 
-Changes on both sides are merged. If both sides continued the same chat, open **Options** next to it and choose which version to keep. The other version is replaced permanently.
+Changes on both sides are merged. Sometimes only you can decide, for example when both sides continued the same chat, or when a chat is on both sides but was never linked. NOIR Sync then shows **Needs your choice** at the top. Open it and choose under **Options** which version to keep. The other version is replaced permanently. For account data, your choice applies to all the items listed there.
+
+While you are signed in, an icon in the chat list shows the state of each chat since the last sync:
+
+- a cloud with a check mark: synced with NOIR
+- a cloud with an arrow: changes on the phone that are not synced yet
+- a crossed-out cloud: only on this phone
+- a red warning: needs your choice
 
 Turn on **Sync automatically** to do this while the app is open and once more when you leave it.
 
@@ -32,7 +39,19 @@ When NOIR wants to run a command after reading something from outside, such as a
 - **Deny** tells the assistant not to run it.
 - **Later** hides the question. It stays on the NOIR Sync page until it expires.
 
-**Ask about commands when the app is closed** keeps a connection open, so requests arrive as notifications. Android shows a permanent notification for it. A short command can be approved from the notification after you unlock the phone. A long command opens in the app so that you can read all of it. On Android 11 and older, approval always happens in the app.
+**Ask about commands when the app is closed** shows requests as notifications. A short command can be approved from the notification after you unlock the phone. A long command opens in the app so that you can read all of it. On Android 11 and older, approval always happens in the app.
+
+### How requests arrive { #push-messages }
+
+By default the app keeps its own connection to the server. That uses some battery, and Android shows a permanent notification for it.
+
+A push app replaces this connection, so the permanent notification goes away. NOIR works with every app that supports [UnifiedPush](https://unifiedpush.org/users/distributors/), for example Sunup, ntfy or NextPush for Nextcloud. Set the push app up first, then choose it below the switch and select **Send test message**.
+
+The push provider sees when a message comes, but not what is in it: the server encrypts each message for your phone. Google's service is not involved unless the push app you choose uses it.
+
+If your push server is in your own network, the owner of the NOIR server allows it once, in the app or on the website under **Settings → Tools & connections → NOIR app**. Without that, NOIR sends nothing to private addresses. The NOIR server needs to reach the push server, and a push server outside your network must use HTTPS.
+
+A request can arrive without your VPN. To answer it, the phone still needs to reach your NOIR server. If the push app is removed or stops, the app tells you and uses its own connection again.
 
 ### Run commands without asking { #run-without-asking }
 

@@ -22,6 +22,10 @@ The dashboard shows approximate private file usage for the selected Linux system
 
 **Browse Files** opens the sandbox in the system file manager. On F-Droid, to mount device shared files at `/mnt/shared`, turn on **Shared Storage**, review the warning and tap **Grant Storage Access**. After Android grants access, sandbox commands can read and modify these files.
 
+## Back up the sandbox
+
+An export or automatic backup can include your files and the installed systems. See [Import & Export](import-export.md).
+
 ## Reset an environment
 
 **Reset Environment** deletes only the selected distribution’s Linux system and its installed packages. Shared home files and other distributions remain intact. The deleted system cannot be recovered through Undo; use **Install** if you want a fresh system for that distribution.

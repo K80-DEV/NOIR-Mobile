@@ -196,7 +196,9 @@ class ImportExportManager internal constructor(
                 _exportProgress.value = null
                 emitSnackbar(
                     SnackbarEvent(
-                        if (result.missingResourceCount > 0) {
+                        if (result.sandboxBusy) {
+                            app.getString(R.string.backup_sandbox_busy)
+                        } else if (result.missingResourceCount > 0) {
                             app.getString(
                                 R.string.export_success_missing_resources,
                                 result.missingResourceCount,
@@ -302,9 +304,9 @@ class ImportExportManager internal constructor(
         app.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }.isSuccess
 
-    /** As a snackbar for a user who is looking, or else as a notification. */
-    private suspend fun report(event: SnackbarEvent) {
-        if (!session.report(event.message, screenAlive = scope.isActive)) emitSnackbar(event)
+    /** As a snackbar for a user who is looking, or else as a notification. A [failure] stays until the user closes it. */
+    private suspend fun report(event: SnackbarEvent, failure: Boolean = false) {
+        if (!session.report(event.message, screenAlive = scope.isActive && !failure)) emitSnackbar(event)
     }
 
     private suspend fun reportModels(done: List<LocalModelOffer>, failed: List<LocalModelOffer>, select: Boolean) {
@@ -609,6 +611,7 @@ class ImportExportManager internal constructor(
                 if (result.systemPromptsImported > 0) parts.add("${result.systemPromptsImported} prompts")
                 if (result.settingsImported) parts.add("settings")
                 if (result.apiKeysImported) parts.add("API keys")
+                if (result.sandboxImported) parts.add("sandbox")
                 parts += downloaded.map { it.saved.name }
 
                 val summary = if (result.errors.isEmpty()) {
@@ -617,14 +620,17 @@ class ImportExportManager internal constructor(
                     app.getString(R.string.import_failed,
                         "${result.errors.size} error(s): ${result.errors.first()}")
                 }
-                report(SnackbarEvent(summary))
+                val warning = if (result.sandboxRefused == 0) "" else {
+                    " " + app.getString(R.string.import_sandbox_changed, result.sandboxRefused)
+                }
+                report(SnackbarEvent(summary + warning), failure = result.errors.isNotEmpty())
                 if (failed.isNotEmpty()) reportModels(downloaded, failed, select)
             } catch (cancelled: CancellationException) {
                 // The job is gone, so the message needs one that still runs.
                 withContext(NonCancellable) { report(SnackbarEvent(app.getString(R.string.import_cancelled))) }
                 throw cancelled
             } catch (e: Exception) {
-                report(SnackbarEvent(app.getString(R.string.import_failed, e.localizedMessage ?: "")))
+                report(SnackbarEvent(app.getString(R.string.import_failed, e.localizedMessage ?: "")), failure = true)
             } finally {
                 if (keepsAccess) runCatching {
                     app.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)

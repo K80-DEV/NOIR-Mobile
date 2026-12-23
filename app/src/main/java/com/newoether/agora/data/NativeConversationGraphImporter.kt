@@ -69,6 +69,7 @@ internal class NativeConversationGraphImporter(
         // Fractions of importConversationGraph reported through onProgress.
         const val PROGRESS_PLANNED = 0.1f
         const val PROGRESS_PREPARED = 0.45f
+        const val PROGRESS_DELETED = 0.6f
         const val PROGRESS_WRITTEN = 0.95f
     }
 
@@ -657,13 +658,25 @@ internal class NativeConversationGraphImporter(
             onProgress(PROGRESS_PREPARED)
             var writtenCount = 0
             val at = System.currentTimeMillis()
-            database.withSemanticGraphMutation(
+            var writingFrom = PROGRESS_PREPARED
+            keepingFirstError { failing -> database.withSemanticGraphMutation(
                 snapshot = semanticSnapshot,
                 clearMessageIds = plannedRunGraph.assignments.keys,
                 clearAllEmbeddings = strategy == ImportStrategy.REPLACE,
                 updatedAt = at,
-            ) { ImportDatabaseCache.use(database, databaseCacheKib()) {
+            ) { failing { ImportDatabaseCache.use(database, databaseCacheKib()) {
                 if (strategy == ImportStrategy.REPLACE) {
+                    val old = chatDao.countMessageRows()
+                    var deleted = 0
+                    while (chatDao.deleteSomeEmbeddingRows() > 0) kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    while (deleted < old) {
+                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                        val count = chatDao.deleteSomeMessageRows()
+                        if (count == 0) break
+                        deleted += count
+                        onProgress(PROGRESS_PREPARED + (PROGRESS_DELETED - PROGRESS_PREPARED) * (deleted.toFloat() / old).coerceAtMost(1f))
+                    }
+                    if (old > 0) writingFrom = PROGRESS_DELETED
                     chatDao.deleteAllLoops()
                     chatDao.deleteAllConversations()
                     chatDao.deleteAllTasks()
@@ -725,7 +738,7 @@ internal class NativeConversationGraphImporter(
                     })
                     writtenCount += batch.size
                     onProgress(
-                        PROGRESS_PREPARED + (PROGRESS_WRITTEN - PROGRESS_PREPARED) *
+                        writingFrom + (PROGRESS_WRITTEN - writingFrom) *
                             (writtenCount.toFloat() / preparedCount.coerceAtLeast(1)).coerceAtMost(1f),
                     )
                 }
@@ -742,7 +755,7 @@ internal class NativeConversationGraphImporter(
                         at,
                     )
                 }
-            } }
+            } } } }
         }
         onImported(changedAt)
         scheduleMaintenance()

@@ -25,14 +25,20 @@ internal class NoirSyncLibrary(
     private val memory: MemoryManager,
     private val settings: SettingsManager,
 ) {
-    suspend fun sync(api: NoirSyncApi, base: Map<String, String>, save: (Map<String, String>) -> Unit): Int {
+    /** [keep] is the user's choice for the items that changed on both sides. */
+    suspend fun sync(
+        api: NoirSyncApi,
+        base: Map<String, String>,
+        keep: NoirKeep? = null,
+        save: (Map<String, String>) -> Unit,
+    ): Int {
         val prompts = settings.systemPrompts.first()
         val local = snapshot(prompts)
         val remote = api.library()
         val download = mutableMapOf<String, NoirLibraryEntry?>()
         val upload = mutableMapOf<String, NoirLibraryEntry?>()
         val settled = mutableMapOf<String, String>()
-        var conflicts = 0
+        val conflicts = mutableListOf<String>()
         for (key in base.keys + local.keys + remote.entries.keys) {
             val here = local[key]
             val there = remote.entries[key]
@@ -41,8 +47,16 @@ internal class NoirSyncLibrary(
                 prompts.any { it.id == key.removePrefix(promptPrefix) }
             val after = when {
                 protectedPrompt -> {
-                    if (there != null) conflicts++
-                    continue
+                    // NOIR cannot show a prompt that is made of several parts, so the phone's one is never sent.
+                    val kept = there?.let { PHONE_ONLY + it.fingerprint() } ?: continue
+                    if (keep == NoirKeep.NOIR) {
+                        download[key] = there
+                        there
+                    } else {
+                        if (keep == NoirKeep.PHONE || before == kept) settled[key] = kept
+                        else conflicts += name(key, there)
+                        continue
+                    }
                 }
                 here == there -> here
                 here?.fingerprint() == before -> {
@@ -53,8 +67,16 @@ internal class NoirSyncLibrary(
                     upload[key] = here
                     here
                 }
+                keep == NoirKeep.PHONE -> {
+                    upload[key] = here
+                    here
+                }
+                keep == NoirKeep.NOIR -> {
+                    download[key] = there
+                    there
+                }
                 else -> {
-                    conflicts++
+                    conflicts += name(key, here ?: there)
                     if (before != null) settled[key] = before
                     continue
                 }
@@ -64,9 +86,14 @@ internal class NoirSyncLibrary(
         if (upload.isNotEmpty()) api.patchLibrary(NoirLibraryPatch(remote.revision, upload))
         if (download.isNotEmpty()) apply(local, download)
         save(settled)
-        check(conflicts == 0) { "$conflicts account item(s) need review. Both versions of those items were kept." }
+        if (conflicts.isNotEmpty()) throw NoirReviewException(
+            emptySet(), "${conflicts.size} account item(s) need review. Both versions of those items were kept.", conflicts,
+        )
         return download.size + upload.size
     }
+
+    private fun name(key: String, entry: NoirLibraryEntry?): String =
+        if (key.startsWith(memoryPrefix)) key.removePrefix(memoryPrefix) else entry?.label.orEmpty().ifBlank { "Compact" }
 
     private suspend fun snapshot(prompts: List<SystemPromptEntry>): Map<String, NoirLibraryEntry> = buildMap {
         val compactionPrompt = settings.contextCompactPrompt.first()
@@ -106,13 +133,15 @@ internal class NoirSyncLibrary(
             val updated = prompts.mapNotNull { prompt ->
                 val key = promptPrefix + prompt.id
                 if (key !in promptChanges) prompt else promptChanges[key]?.let {
+                    // The user chose NOIR's plain text over a prompt of several parts.
+                    if (key !in before) return@let SystemPromptEntry(id = prompt.id, title = it.label, content = it.text)
                     prompt.copy(
                         title = it.label, content = it.text,
                         systemItems = prompt.systemItems.map { item -> item.copy(value = it.text) },
                     )
                 }
             }.toMutableList()
-            promptChanges.filterKeys { it !in before }.forEach { (key, value) ->
+            promptChanges.filterKeys { key -> key !in before && prompts.none { promptPrefix + it.id == key } }.forEach { (key, value) ->
                 if (value != null) updated.add(SystemPromptEntry(
                     id = key.removePrefix(promptPrefix), title = value.label, content = value.text,
                 ))
@@ -138,6 +167,7 @@ internal class NoirSyncLibrary(
             .joinToString("") { "%02x".format(it) }
 
     private companion object {
+        const val PHONE_ONLY = "phone:"
         const val memoryPrefix = "memory:"
         const val promptPrefix = "prompt:"
         const val compactionKey = "setting:compaction_prompt"

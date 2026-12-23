@@ -29,6 +29,26 @@ import org.robolectric.annotation.Config
 class DrawerSyncLayoutTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun eachNoirStateHasItsOwnIcon() {
+        var state by mutableStateOf<com.newoether.agora.sync.noir.NoirChatStatus?>(null)
+        val labels = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                labels.clear()
+                for (id in listOf(R.string.noir_chat_synced, R.string.noir_chat_waiting, R.string.noir_chat_phone_only,
+                    R.string.noir_sync_choose)) labels += stringResource(id)
+                DrawerTrailingStatus(null, DrawerConversationIndicator.NONE, Color.White, state)
+            }
+        }
+        compose.waitForIdle()
+        labels.toList().forEach { compose.onNodeWithContentDescription(it).assertDoesNotExist() }
+        com.newoether.agora.sync.noir.NoirChatStatus.entries.forEachIndexed { index, next ->
+            compose.runOnIdle { state = next }
+            compose.waitForIdle()
+            compose.onNodeWithContentDescription(labels[index]).assertExists()
+        }
+    }
+
     @Test fun deliveryUsesOneIconAndGivesAllUnusedSpaceToTheTitle() {
         var status by mutableStateOf<String?>("Synced")
         var indicator by mutableStateOf(DrawerConversationIndicator.NONE)

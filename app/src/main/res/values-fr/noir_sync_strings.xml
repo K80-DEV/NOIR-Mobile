@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_chat_synced">Synchronisé avec NOIR</string>
+    <string name="noir_chat_waiting">Modifications pas encore synchronisées</string>
+    <string name="noir_chat_phone_only">Uniquement sur ce téléphone</string>
+    <string name="noir_sync_choose_done">Aucun choix en attente.</string>
+    <string name="noir_sync_choose">À vous de choisir</string>
+    <string name="noir_sync_account_data">Données du compte</string>
+    <string name="noir_sync_keep_info">Pour chacun de ces éléments, la version conservée remplace l’autre définitivement.</string>
+    <string name="noir_sync_subtitle">Discussions et données du compte sur votre serveur NOIR</string>
     <string name="noir_sync_description">Connectez-vous pour synchroniser les conversations et les données du compte avec votre serveur NOIR.</string>
     <string name="noir_sync_limit">Synchronise les discussions avec leurs pièces jointes et leur historique une fois les réponses terminées. Les modifications des deux côtés sont fusionnées. Si la même discussion a continué des deux côtés, vous choisissez la version à garder.</string>
     <string name="noir_sync_certificate_pick">Choisir le certificat du serveur</string>
@@ -52,6 +60,30 @@
     <string name="noir_connection_channel">Connexion au serveur</string>
     <string name="noir_connection_active">En attente de demandes de commande</string>
     <string name="noir_connection_stop">Désactiver</string>
+    <string name="noir_command_background_ask">Affiche une notification quand une commande attend votre réponse.</string>
+    <string name="noir_push_title">Arrivée des demandes</string>
+    <string name="noir_push_own">Connexion propre à NOIR</string>
+    <string name="noir_push_via">Via %1$s</string>
+    <string name="noir_push_info">Pas de notification permanente. %1$s voit quand un message arrive, mais pas son contenu.</string>
+    <string name="noir_push_none">Pour éviter la notification permanente, installez une appli push comme Sunup, ntfy ou NextPush pour Nextcloud.</string>
+    <string name="noir_push_find">Trouver des applis push</string>
+    <string name="noir_push_connecting">Connexion…</string>
+    <string name="noir_push_ready">Les messages push fonctionnent. NOIR n’a pas besoin de sa propre connexion.</string>
+    <string name="noir_push_allow_owner">%1$s est dans votre propre réseau. Autoriser votre serveur NOIR à y envoyer des messages ?</string>
+    <string name="noir_push_allow">Autoriser</string>
+    <string name="noir_push_ask_owner">%1$s est dans votre propre réseau. Demandez au propriétaire du serveur NOIR de l’autoriser.</string>
+    <string name="noir_push_failed_server">NOIR n’a pas pu utiliser cette appli push : %1$s</string>
+    <string name="noir_push_failed_old">Mettez à jour votre serveur NOIR pour utiliser les messages push.</string>
+    <string name="noir_push_failed_provider">L’appli push n’a pas pu connecter ce téléphone.</string>
+    <string name="noir_push_failed_gone">L’appli push n’est plus installée.</string>
+    <string name="noir_push_failed_open">Ouvrez l’appli push et terminez sa configuration.</string>
+    <string name="noir_push_failed_network">Votre serveur NOIR ou le service push est injoignable.</string>
+    <string name="noir_push_fallback">En attendant, NOIR garde sa propre connexion.</string>
+    <string name="noir_push_retry">Réessayer</string>
+    <string name="noir_push_test">Envoyer un message de test</string>
+    <string name="noir_push_test_sent">Envoyé. Une notification devrait apparaître.</string>
+    <string name="noir_push_test_arrived">Les messages push fonctionnent.</string>
+    <string name="noir_push_stopped">Les messages push n’arrivent plus. Ouvrez NOIR pour recevoir à nouveau les demandes de commandes.</string>
     <string name="agent_name">Nom de l’agent dans les notifications</string>
     <string name="agent_name_desc">Laissez vide pour utiliser %1$s.</string>
     <string name="hw_title">Accélération matérielle</string>
@@ -125,6 +157,11 @@
     <string name="import_models_skip">Continuer sans les modèles</string>
     <string name="import_models_failed">Échec du téléchargement : %1$s</string>
     <string name="import_background_info">Vous pouvez quitter NOIR. L’importation continue et vous recevrez une notification à la fin.</string>
+    <string name="export_category_sandbox">Bac à sable local</string>
+    <string name="export_sandbox_info">Vos fichiers et les systèmes Linux installés. Cela peut être volumineux et contenir des mots de passe ou des clés que vous y avez enregistrés.</string>
+    <string name="import_sandbox_info">Fusionner garde la version la plus récente de chaque fichier et ajoute les systèmes Linux absents ici. Remplacer reprend les deux depuis la sauvegarde.</string>
+    <string name="import_sandbox_changed">Attention : %1$d fichiers pointaient hors du bac à sable et ont été ignorés. Quelqu’un a peut-être modifié cette sauvegarde.</string>
+    <string name="backup_sandbox_busy">La sauvegarde est terminée, sauf le bac à sable, car une commande y est en cours. Arrêtez-la et recommencez.</string>
     <string name="import_cancelled">Importation annulée. Vos discussions et réglages n’ont pas été modifiés.</string>
     <string name="import_interrupted">NOIR a été fermé pendant la dernière importation. Rien n’a été modifié. Importez à nouveau le fichier.</string>
     <string name="import_interrupted_saving">NOIR a été fermé pendant l’enregistrement de la dernière importation. Importez à nouveau le même fichier pour que rien ne manque.</string>

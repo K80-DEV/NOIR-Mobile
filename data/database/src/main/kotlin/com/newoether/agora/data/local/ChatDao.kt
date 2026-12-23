@@ -692,6 +692,11 @@ interface ChatDao :
         ON d.conversationId=c.id AND d.backupAt=c.dataChangedAt WHERE c.id=:id""")
     suspend fun sharedClock(id: String): SyncDraftClock?
 
+    @Query("""SELECT c.id AS conversationId,c.dataChangedAt AS backupAt,
+        coalesce(d.sharedAt,c.dataChangedAt) AS sharedAt FROM conversations c LEFT JOIN sync_draft_clock d
+        ON d.conversationId=c.id AND d.backupAt=c.dataChangedAt""")
+    fun observeSharedClocks(): Flow<List<SyncDraftClock>>
+
     @Upsert
     suspend fun saveDraftClock(clock: SyncDraftClock)
 

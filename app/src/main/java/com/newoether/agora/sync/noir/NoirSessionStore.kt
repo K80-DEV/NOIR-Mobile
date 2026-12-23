@@ -57,6 +57,16 @@ internal class NoirSessionStore(
         get() = preferences.getBoolean("background_approvals", false)
         set(value) = preferences.edit { putBoolean("background_approvals", value) }
 
+    /** The app that delivers push messages, or null for the connection that NOIR keeps itself. */
+    var pushProvider: String?
+        get() = preferences.getString("push_provider", null)
+        set(value) = preferences.edit { putString("push_provider", value) }
+
+    /** Whether the server confirmed that it reaches this phone through [pushProvider]. */
+    var pushReady: Boolean
+        get() = preferences.getBoolean("push_ready", false)
+        set(value) = preferences.edit { putBoolean("push_ready", value) }
+
     var autoSync: Boolean
         get() = preferences.getBoolean("auto_sync", false)
         set(value) = preferences.edit { putBoolean("auto_sync", value) }

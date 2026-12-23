@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.AgoraApplication
+import com.newoether.agora.R
+import com.newoether.agora.sync.noir.NoirChatStatus
 import com.newoether.agora.ui.motion.IdentityLabelCrossfade
 import com.newoether.agora.ui.settings.peerChatStatus
 import kotlinx.coroutines.Dispatchers
@@ -29,10 +31,42 @@ internal fun rememberDrawerPeer(visible: Boolean): com.newoether.agora.sync.Peer
     }.value
 }
 
+/** Only read while the list is visible. */
 @Composable
-internal fun DrawerTrailingStatus(status: String?, indicator: DrawerConversationIndicator, tint: Color) {
+internal fun rememberNoirStatuses(visible: Boolean): Map<String, NoirChatStatus> {
+    val application = LocalContext.current.applicationContext as? AgoraApplication
+    return produceState(emptyMap<String, NoirChatStatus>(), visible, application) {
+        if (visible && application != null) {
+            withContext(Dispatchers.IO) { application.requireContainer().noir }.chatStatus.collect { value = it }
+        }
+    }.value
+}
+
+@Composable
+private fun NoirStatusIcon(status: NoirChatStatus) {
+    val colors = MaterialTheme.colorScheme
+    val quiet = colors.onSurfaceVariant.copy(alpha = .65f)
+    val (glyph, label, color) = when (status) {
+        NoirChatStatus.SYNCED -> Triple(Icons.Rounded.CloudDone, R.string.noir_chat_synced, quiet)
+        NoirChatStatus.WAITING -> Triple(Icons.Rounded.CloudUpload, R.string.noir_chat_waiting, colors.primary)
+        NoirChatStatus.PHONE_ONLY -> Triple(Icons.Rounded.CloudOff, R.string.noir_chat_phone_only, quiet)
+        NoirChatStatus.CHOICE -> Triple(Icons.Rounded.SyncProblem, R.string.noir_sync_choose, colors.error)
+    }
+    Icon(glyph, stringResource(label), Modifier.size(16.dp), tint = color)
+}
+
+@Composable
+internal fun DrawerTrailingStatus(
+    status: String?,
+    indicator: DrawerConversationIndicator,
+    tint: Color,
+    noir: NoirChatStatus? = null,
+) {
     DrawerStatus(indicator, tint)
-    if (status.isNullOrBlank()) return
+    if (status.isNullOrBlank()) {
+        if (noir != null) IdentityLabelCrossfade(noir, Modifier.padding(start = 8.dp).size(16.dp)) { NoirStatusIcon(it) }
+        return
+    }
     // Only the delivery glyph crossfades. A sync update must not restart the generation spinner.
     IdentityLabelCrossfade(status, Modifier.padding(start = 8.dp).size(16.dp)) { state ->
         val (glyph, color) = when (state) {

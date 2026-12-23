@@ -149,6 +149,8 @@ class ProviderRegistry(
         Constants.PROVIDER_OLLAMA to OllamaProvider(),
         Constants.PROVIDER_OPEN_ROUTER to OpenRouterProvider(),
         Constants.PROVIDER_OPENCODE_GO to OpenCodeGoProvider(),
+        // Its chat API is the common one, so it needs no code of its own.
+        Constants.PROVIDER_CHUTES to CustomOpenAiProvider(Constants.PROVIDER_CHUTES, "https://llm.chutes.ai/v1"),
         Constants.PROVIDER_LOCAL to localProvider
     )
 

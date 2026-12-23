@@ -258,6 +258,15 @@
                 android:value="Connection to the user's own NOIR server that delivers command requests which expire within minutes" />
         </service>
 
+        <!-- Push messages from the provider that the user picked; the UnifiedPush library calls it. -->
+        <service
+            android:name=".sync.noir.NoirPushReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+            </intent-filter>
+        </service>
+
         <!-- WorkManager owns the foreground lifecycle for scheduled automation runs. -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

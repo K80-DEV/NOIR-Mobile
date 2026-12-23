@@ -52,8 +52,8 @@ class NoirApprovalService : Service() {
         scope.launch {
             val noir = (application as AgoraApplication).awaitContainer()?.noir
             noir?.awaitRestored()
-            if (noir != null) combine(noir.account, noir.background, noir.mayApprove) { account, on, may ->
-                account != null && on && may
+            if (noir != null) combine(noir.account, noir.background, noir.mayApprove, noir.pushReady) { account, on, may, push ->
+                account != null && on && may && !push
             }.first { needed -> !needed }
             stopSelf()
         }
@@ -79,7 +79,7 @@ class NoirApprovalService : Service() {
         /** Call while the app is visible or the phone has just started. Android refuses it otherwise. */
         internal suspend fun startIfNeeded(context: Context, noir: NoirConnection) {
             noir.awaitRestored()
-            if (noir.account.value == null || !noir.background.value || !noir.mayApprove.value) return
+            if (noir.account.value == null || !noir.background.value || !noir.mayApprove.value || noir.pushReady.value) return
             runCatching { ContextCompat.startForegroundService(context, Intent(context, NoirApprovalService::class.java)) }
                 .onFailure { DebugLog.w("NoirApprovalService", "Could not keep the NOIR connection open", it) }
         }

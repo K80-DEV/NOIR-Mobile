@@ -180,6 +180,7 @@ internal fun ChatDrawerContent(
 
     val conversationList by viewModel.conversations.collectAsState()
     val peer = rememberDrawerPeer(drawerVisible && conversationList != null)
+    val noirStatuses = rememberNoirStatuses(drawerVisible && conversationList != null)
     val peerStatuses = peer?.chatStatuses?.collectAsState()
     val peerReady = peer?.state?.collectAsState()?.value?.paired == true && peer.pairId != null
     var peerDetails by remember { mutableStateOf<String?>(null) }
@@ -525,6 +526,7 @@ internal fun ChatDrawerContent(
                                                 }
                                                 DrawerTrailingStatus(
                                                     peerStatuses?.value?.get(conversation.id), indicator, selectionIndicatorColor,
+                                                    noirStatuses[conversation.id],
                                                 )
                                             }
                                         }

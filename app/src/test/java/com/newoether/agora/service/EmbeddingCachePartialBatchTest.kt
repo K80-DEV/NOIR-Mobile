@@ -28,6 +28,9 @@ import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -98,6 +101,49 @@ class EmbeddingCachePartialBatchTest {
         }
         assertPartialBatchAndReplay(SemanticIndexLedgerEntity.STATE_PENDING)
         assertEquals(0, dao.getWorkCountThroughRevision(model.id, Long.MAX_VALUE))
+    }
+
+    @Test
+    fun twoLocalModelsFinishOneAfterTheOtherInsteadOfLoadingForEveryBatch() = runBlocking {
+        val locals = listOf("a", "b").map {
+            EmbeddingModelConfig(id = it, name = it, type = EmbeddingModelType.LOCAL, localFilePath = "/$it.gguf", batchSize = 1)
+        }
+        every { settings.embeddingModels } returns flowOf(locals)
+        locals.forEach { database.semanticIndexDao().admitModel(it.id, 1) }
+        val used = java.util.Collections.synchronizedList(mutableListOf<String>())
+        var embed: suspend (List<String>, String) -> List<FloatArray?> = { texts, path ->
+            used += path
+            delay(20)
+            texts.map { floatArrayOf(1f, 0f) }
+        }
+        fun local() = worker().apply { localModelReady = { true }; embedLocally = { texts, path -> embed(texts, path) } }
+        val results = locals.map { async(Dispatchers.IO) { local().cacheModel(it.id, database, settings) } }.awaitAll()
+        assertTrue(results.all { it is Result.Success })
+        assertEquals(8, used.size)
+        assertEquals("each model loads once", 1, used.zipWithNext().count { (one, next) -> one != next })
+
+        // Someone else has the turn until the time is up: nothing runs, and the work is planned again.
+        database.chatDao().insertMessage(MessageEntity(id = "later", conversationId = "root", text = "Later text",
+            participant = Participant.USER, timestamp = 2, runId = "run"))
+        database.semanticIndexDao().requestReconcile("a", 3)
+        database.semanticIndexDao().requestReconcile("b", 3)
+        var again = 0
+        val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val finish = kotlinx.coroutines.CompletableDeferred<Unit>()
+        embed = { texts, path ->
+            if (path == "/a.gguf") {
+                started.complete(Unit)
+                finish.await()
+            }
+            texts.map { floatArrayOf(1f, 0f) }
+        }
+        val first = async(Dispatchers.IO) { local().cacheModel("a", database, settings) }
+        started.await()
+        assertTrue(local().cacheModel("b", database, settings, { true }) { again++ } is Result.Success)
+        assertEquals(1, again)
+        finish.complete(Unit)
+        assertTrue(first.await() is Result.Success)
+        assertTrue(local().cacheModel("b", database, settings) is Result.Success)
     }
 
     private suspend fun assertPartialBatchAndReplay(pendingState: String) {
