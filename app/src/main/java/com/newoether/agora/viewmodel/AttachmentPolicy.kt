@@ -19,7 +19,12 @@ internal data class AttachmentPolicy(
     val modelId: String = "",
     val tools: Boolean = true,
     val vision: Boolean = true,
+    /** False only for a model that runs in this app. Others are asked, and answer for themselves. */
+    val video: Boolean = false,
+    /** Remembers the last choice for a model, only to preselect it the next time. */
+    val rememberVideo: ((String, Boolean) -> Unit)? = null,
 ) {
+    val prefersFullVideo get() = video && modelId in modes.fullVideoModels
     val links get() = enabled && available && tools
 
     fun admit(item: SelectedAttachment): SelectedAttachment {
@@ -31,13 +36,17 @@ internal data class AttachmentPolicy(
 
     fun conflict(item: SelectedAttachment): Boolean = when {
         item.storage.isLocalSandbox -> !links || item.importState == AttachmentImportState.FAILED
-        item.type != "file" -> !vision
+        item.type != "file" -> !vision || (item.fullVideo && !video)
         else -> !item.canEmbed()
     }
 
     fun forModel(settings: SettingsRepository, model: String): AttachmentPolicy {
         val id = ModelId.parse(model)
-        if (id.providerName != Constants.PROVIDER_LOCAL) return copy(modelId = model)
+        if (acceptsVideo(id.providerName)) return copy(
+            modelId = model,
+            video = true,
+            rememberVideo = settings::setFullVideo,
+        )
         val local = settings.localChatModels.value.firstOrNull { it.modelId == id.modelName }
         return copy(
             modelId = model,
@@ -70,6 +79,9 @@ internal fun AttachmentPolicy.imageCost(item: SelectedAttachment?, count: Int): 
         estimator.imageTokens(com.newoether.agora.api.util.tokens.ImageDescriptor(it.sizeBytes, it.width, it.height))
     }
 }
+
+internal fun AttachmentPolicy.videoCost(durationMs: Long): Long =
+    com.newoether.agora.api.util.ContextTokenEstimator.forModel(modelId).videoTokens(durationMs)
 
 internal fun ChatViewModel.activeAttachmentPolicy() = AttachmentPolicy(
     settings.attachmentModes.value, settings.sandboxEnabled.value, sandboxAttachmentReady,

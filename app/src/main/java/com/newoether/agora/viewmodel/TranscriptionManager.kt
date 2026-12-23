@@ -66,6 +66,7 @@ class TranscriptionManager(
     suspend fun collectTargets(
         conversationId: String,
         parentId: String?,
+        keepFullVideo: Boolean = false,
     ): List<TranscriptionTarget> = collectTargets(
         contextLoader.load(
             DurableSelectedContextRequest(
@@ -74,10 +75,14 @@ class TranscriptionManager(
                 includeStoredTranscriptions = false,
             ),
         ),
+        keepFullVideo,
     )
 
     /** Collection is read-only; missing legacy metadata is committed with successful results. */
-    internal fun collectTargets(loaded: DurableSelectedContext): List<TranscriptionTarget> {
+    internal fun collectTargets(
+        loaded: DurableSelectedContext,
+        keepFullVideo: Boolean = false,
+    ): List<TranscriptionTarget> {
         val mediaById = loaded.messages.associateBy(ChatMessage::id)
         val latestUserId = loaded.entities.lastOrNull {
             it.participant == Participant.USER && !it.id.startsWith(Constants.RESULT_MSG_PREFIX)
@@ -154,6 +159,7 @@ class TranscriptionManager(
                     val itemIndex = owners[entityIndex]
                     val item = items[itemIndex]
                     val artifact = occurrences[projectedIndex]
+                    if (keepFullVideo && item.fullVideoMs != null) return@forEach
                     if (path.isBlank() || artifact.unavailable || artifact.path != path) return@forEach
                     if (message.id == latestUserId || item.transcription.isNullOrBlank()) {
                         add(TranscriptionTarget(

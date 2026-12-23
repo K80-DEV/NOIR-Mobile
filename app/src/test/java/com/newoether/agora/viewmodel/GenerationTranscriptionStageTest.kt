@@ -29,7 +29,7 @@ class GenerationTranscriptionStageTest {
 
         assertFalse(outcome.performed)
         assertNull(execution.incompleteSnapshot())
-        coVerify(exactly = 0) { manager.collectTargets(any(), any()) }
+        coVerify(exactly = 0) { manager.collectTargets(any<String>(), any(), any()) }
     }
 
     @Test

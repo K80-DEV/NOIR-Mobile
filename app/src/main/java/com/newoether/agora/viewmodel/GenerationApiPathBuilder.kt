@@ -116,6 +116,7 @@ internal class GenerationApiPathBuilder(
                     // Successful stored descriptions have already removed their own image range.
                     // Undescribed images remain part of dispatch and context accounting.
                     includeImages = true,
+                    includeVideo = request.context.acceptsVideo,
                     includeAssistantReasoning = includeAssistantReasoning,
                     replayReasoningInHistory = config.replayReasoningInHistory,
                     systemPrompt = config.effectiveSystemPrompt,

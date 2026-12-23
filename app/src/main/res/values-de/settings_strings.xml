@@ -591,7 +591,7 @@
     <string name="delivery_title">Senden als</string>
     <string name="delivery_link">Sandbox-Link</string>
     <string name="delivery_image">Bild einbetten</string>
-    <string name="delivery_frames">Frames einbetten</string>
+    <string name="delivery_frames">Einzelbilder</string>
     <string name="delivery_pages">Seiten einbetten</string>
     <string name="delivery_text">Text einbetten</string>
     <string name="delivery_files">Andere Dateien</string>
@@ -608,4 +608,12 @@
     <string name="delivery_embed_video">Das Modell sieht einzelne Bilder ohne Ton (ca. %1$d Tokens).</string>
     <string name="delivery_vision">Vision-Projektor hinzufügen oder Modell wechseln.</string>
     <string name="delivery_failed">Änderung fehlgeschlagen. Erneut versuchen oder Original neu hinzufügen.</string>
+    <string name="full_video">Ganzes Video</string>
+    <string name="full_video_hint">Mit Ton. Wenn das Modell keine Videos annimmt, sagt es dir das.</string>
+    <string name="full_video_tokens">Das Modell bekommt das ganze Video mit Ton (ca. %1$d Tokens).</string>
+    <string name="full_video_unsupported">Modelle auf diesem Gerät nehmen noch keine Videos an. Wähle Einzelbilder oder ein anderes Modell.</string>
+    <string name="video_send_title">Video senden</string>
+    <string name="video_snapshots_hint">Nur Bilder, kein Ton.</string>
+    <string name="video_ask_each_time">Jedes Mal fragen</string>
+    <string name="video_send_snapshots_instead">Stattdessen Einzelbilder senden</string>
 </resources>

@@ -24,6 +24,8 @@ Os títulos das conversas podem ser gerados automaticamente usando [Geração de
 
 Você pode anexar imagens, vídeos, PDFs e arquivos compatíveis no campo de mensagem. Os recursos do provedor e os modelos de transcrição/geração habilitados determinam como cada anexo é processado.
 
+Para um vídeo, escolha **Vídeo completo** (com som) ou **Capturas** (só imagens). O NOIR reduz o vídeo completo no telefone para cerca de 7 MB e o envia de novo com cada mensagem dessa conversa. Se o modelo ou servidor não aceitar vídeo, a resposta dirá isso, e **Enviar capturas no lugar** repete a mensagem com imagens. Modelos que rodam no telefone só recebem capturas. Para seu próprio servidor, adicione-o como provedor personalizado compatível com OpenAI, por exemplo vLLM ou llama.cpp com um modelo de vídeo.
+
 ## Chamadas de voz { #voice-calls }
 
 Use o botão de chamada de voz para uma conversa de ida e volta. Durante a transcrição, você pode continuar falando. Se o reconhecimento ainda estiver pendente, o NOIR une a continuação ao mesmo turno. Quando o assistente está lendo em voz alta, NOIR verifica uma interrupção antes de enviar outra curva. Os fones de ouvido podem reduzir o eco do alto-falante.

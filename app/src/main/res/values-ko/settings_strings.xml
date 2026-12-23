@@ -591,7 +591,7 @@
     <string name="delivery_title">전송 방식</string>
     <string name="delivery_link">샌드박스 링크</string>
     <string name="delivery_image">이미지 삽입</string>
-    <string name="delivery_frames">프레임 삽입</string>
+    <string name="delivery_frames">스냅샷</string>
     <string name="delivery_pages">페이지 삽입</string>
     <string name="delivery_text">텍스트 삽입</string>
     <string name="delivery_files">기타 파일</string>
@@ -608,4 +608,12 @@
     <string name="delivery_embed_video">모델은 소리 없이 추출한 프레임만 봅니다(약 %1$d토큰).</string>
     <string name="delivery_vision">비전 프로젝터를 추가하거나 모델을 변경하세요.</string>
     <string name="delivery_failed">변경하지 못했습니다. 다시 시도하거나 원본을 다시 추가하세요.</string>
+    <string name="full_video">전체 동영상</string>
+    <string name="full_video_hint">소리 포함. 모델이 동영상을 받지 못하면 알려 줍니다.</string>
+    <string name="full_video_tokens">모델이 소리를 포함한 전체 동영상을 받습니다(약 %1$d 토큰).</string>
+    <string name="full_video_unsupported">이 기기의 모델은 아직 동영상을 받지 않습니다. 스냅샷이나 다른 모델을 선택하세요.</string>
+    <string name="video_send_title">동영상 보내기</string>
+    <string name="video_snapshots_hint">사진만, 소리 없음.</string>
+    <string name="video_ask_each_time">매번 묻기</string>
+    <string name="video_send_snapshots_instead">대신 스냅샷 보내기</string>
 </resources>

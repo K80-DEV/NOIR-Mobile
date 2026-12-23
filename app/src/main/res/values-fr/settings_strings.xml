@@ -591,7 +591,7 @@
     <string name="delivery_title">Envoyer comme</string>
     <string name="delivery_link">Lien sandbox</string>
     <string name="delivery_image">Intégrer une image</string>
-    <string name="delivery_frames">Intégrer des images</string>
+    <string name="delivery_frames">Instantanés</string>
     <string name="delivery_pages">Intégrer des pages</string>
     <string name="delivery_text">Intégrer le texte</string>
     <string name="delivery_files">Autres fichiers</string>
@@ -608,4 +608,12 @@
     <string name="delivery_embed_video">Le modèle voit des images fixes sans son (environ %1$d jetons).</string>
     <string name="delivery_vision">Ajoutez un projecteur visuel ou changez de modèle.</string>
     <string name="delivery_failed">Échec. Réessayez ou ajoutez à nouveau le fichier.</string>
+    <string name="full_video">Vidéo entière</string>
+    <string name="full_video_hint">Avec le son. Si le modèle n’accepte pas la vidéo, il vous le dira.</string>
+    <string name="full_video_tokens">Le modèle reçoit la vidéo entière avec le son (environ %1$d jetons).</string>
+    <string name="full_video_unsupported">Les modèles sur cet appareil n’acceptent pas encore la vidéo. Choisissez Instantanés ou un autre modèle.</string>
+    <string name="video_send_title">Envoyer la vidéo</string>
+    <string name="video_snapshots_hint">Images seulement, sans le son.</string>
+    <string name="video_ask_each_time">Demander à chaque fois</string>
+    <string name="video_send_snapshots_instead">Envoyer des instantanés à la place</string>
 </resources>

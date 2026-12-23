@@ -104,6 +104,7 @@ internal data class AutomaticCompactConfig(
     /** Main-request transcription policy. Compact's policy applies only to its summary request. */
     val mainImageTranscriptionEnabled: Boolean = false,
     /** Main-request Phone image budget, captured independently from Compact's configuration. */
+    val mainAcceptsVideo: Boolean = false,
     val mainPhoneMaxScreenshots: Int = com.newoether.agora.phone.PHONE_MAX_SCREENSHOTS_DEFAULT,
     /** Filled by the effect owner that has the exact frozen tool-definition set. */
     val fixedTokenCost: Int = 0,

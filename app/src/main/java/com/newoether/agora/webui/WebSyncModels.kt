@@ -22,6 +22,7 @@ internal data class WebSyncCommand(
     val pages: List<Int> = emptyList(),
     val frameCount: Int? = null,
     val intervalMs: Long? = null,
+    val fullVideo: Boolean = false,
     val setting: String? = null,
     val toolGroup: String? = null,
     val enabled: Boolean? = null,

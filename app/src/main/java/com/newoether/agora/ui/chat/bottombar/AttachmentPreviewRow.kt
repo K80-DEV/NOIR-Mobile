@@ -139,7 +139,7 @@ internal fun AttachmentPreviewRow(
     var editing by remember(delivery?.ownerId) { mutableStateOf<String?>(null) }
     if (delivery != null && policy != null) {
         val conflict = attachments.firstOrNull(policy::conflict)
-        if (conflict != null) DeliveryWarning(conflict.storage.isLocalSandbox)
+        if (conflict != null) DeliveryWarning(conflict.storage.isLocalSandbox, conflict.fullVideo && policy.vision)
         val active = attachments.firstOrNull { it.localId == editing }
         if (active != null && editable) {
             DeliverySheet(delivery, active, policy, onRemove) { editing = null }
@@ -273,7 +273,7 @@ internal fun AttachmentPreviewRow(
                     }
                     val sendAs = stringResource(R.string.delivery_title)
                     val mode = stringResource(if (attachment.storage.isLocalSandbox) R.string.delivery_link
-                        else embedLabel(attachment.type))
+                        else if (attachment.fullVideo) R.string.full_video else embedLabel(attachment.type))
                     val clickableModifier = when {
                         edit != null -> Modifier.combinedClickable(
                             onClick = tap ?: edit, onClickLabel = if (tap == null) sendAs else null,

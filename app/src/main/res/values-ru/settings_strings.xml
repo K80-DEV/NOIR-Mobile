@@ -591,7 +591,7 @@
     <string name="delivery_title">Способ отправки</string>
     <string name="delivery_link">Ссылка в песочнице</string>
     <string name="delivery_image">Встроить изображение</string>
-    <string name="delivery_frames">Встроить кадры</string>
+    <string name="delivery_frames">Снимки</string>
     <string name="delivery_pages">Встроить страницы</string>
     <string name="delivery_text">Встроить текст</string>
     <string name="delivery_files">Другие файлы</string>
@@ -608,4 +608,12 @@
     <string name="delivery_embed_video">Модель видит отдельные кадры без звука (около %1$d токенов).</string>
     <string name="delivery_vision">Добавьте проектор для изображений или смените модель.</string>
     <string name="delivery_failed">Ошибка изменения. Повторите попытку или заново добавьте оригинал.</string>
+    <string name="full_video">Видео целиком</string>
+    <string name="full_video_hint">Со звуком. Если модель не принимает видео, она об этом сообщит.</string>
+    <string name="full_video_tokens">Модель получит всё видео со звуком (около %1$d токенов).</string>
+    <string name="full_video_unsupported">Модели на этом устройстве пока не принимают видео. Выберите «Снимки» или другую модель.</string>
+    <string name="video_send_title">Отправить видео</string>
+    <string name="video_snapshots_hint">Только кадры, без звука.</string>
+    <string name="video_ask_each_time">Спрашивать каждый раз</string>
+    <string name="video_send_snapshots_instead">Отправить снимки</string>
 </resources>

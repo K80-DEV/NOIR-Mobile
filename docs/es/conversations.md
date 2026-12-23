@@ -24,6 +24,8 @@ Los títulos de conversación se pueden generar automáticamente usando [Generac
 
 Puede adjuntar imágenes, videos, archivos PDF y archivos compatibles en el campo de mensaje. Las capacidades del proveedor y los modelos de transcripción/generación habilitados determinan cómo se procesa cada archivo adjunto.
 
+Para un vídeo, elige **Vídeo completo** (con sonido) o **Capturas** (solo imágenes). NOIR reduce el vídeo completo en el teléfono a unos 7 MB y lo vuelve a enviar con cada mensaje de ese chat. Si el modelo o el servidor no acepta vídeo, lo dirá en su respuesta, y **Enviar capturas en su lugar** repite el mensaje con imágenes. Los modelos que funcionan en el teléfono solo reciben capturas. Para tu propio servidor, añádelo como proveedor personalizado compatible con OpenAI, por ejemplo vLLM o llama.cpp con un modelo de vídeo.
+
 ## Llamadas de voz { #voice-calls }
 
 Use el botón de llamada de voz para una conversación de ida y vuelta. Durante la transcripción, puede seguir hablando. Si el reconocimiento aún está pendiente, NOIR une la continuación al mismo turno. Cuando el asistente lee en voz alta, NOIR busca una interrupción antes de enviar otro turno. Los auriculares pueden reducir el eco del altavoz.

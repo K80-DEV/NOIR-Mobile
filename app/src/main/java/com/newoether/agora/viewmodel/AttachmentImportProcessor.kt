@@ -71,6 +71,8 @@ internal class AttachmentImportProcessor(
     private val measureArtifact: suspend (source: String) -> ImageArtifact = { source ->
         ImageProcessor(app).measureArtifact(source)
     },
+    private val compactVideo: suspend (source: String, durationMs: Long, outputOwner: Any?) -> String =
+        { source, durationMs, owner -> com.newoether.agora.util.VideoCompactor(app).compact(source, durationMs, owner) },
 ) {
     sealed interface StageResult {
         data class Success(
@@ -366,15 +368,25 @@ internal class AttachmentImportProcessor(
             return ProcessResult.Failure(IllegalStateException("Video frame extraction failed"))
         }
         val artifacts = measureCreatedArtifacts(frames)
+        val clip = if (!attachment.fullVideo) stagedPath else try {
+            compactVideo(stagedPath, attachment.videoDurationMs ?: 0L, outputOwner)
+        } catch (failure: Exception) {
+            frames.forEach { File(it).delete() }
+            throw failure
+        }
         return ProcessResult.Ready(
             attachment = attachment.copy(
+                localPath = clip,
+                mimeType = if (clip == stagedPath) attachment.mimeType else "video/mp4",
+                fileSize = if (clip == stagedPath) attachment.fileSize else File(clip).length(),
                 processedFrames = frames,
                 pixelWidth = artifacts.first().width,
                 pixelHeight = artifacts.first().height,
                 imageArtifacts = artifacts,
                 importState = AttachmentImportState.READY,
             ),
-            createdPaths = frames,
+            createdPaths = frames + listOf(clip).filterNot { it == stagedPath },
+            obsoletePaths = listOf(stagedPath).filterNot { it == clip },
         )
     }
 

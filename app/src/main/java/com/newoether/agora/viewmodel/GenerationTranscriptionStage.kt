@@ -46,6 +46,7 @@ internal class GenerationTranscriptionStage(
             val targets = manager.collectTargets(
                 request.conversationId,
                 request.parentId,
+                keepFullVideo = context.acceptsVideo,
             )
             if (targets.isEmpty()) return GenerationTranscriptionStageOutcome(performed = false)
             if (context.transcriptionModelId.isBlank()) return GenerationTranscriptionStageOutcome(

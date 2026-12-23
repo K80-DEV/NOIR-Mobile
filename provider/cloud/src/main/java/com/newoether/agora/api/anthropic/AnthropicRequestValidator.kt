@@ -94,7 +94,7 @@ internal fun AnthropicRequest.requireValidWireFormat() {
                         violations += "$partLocation is not a valid nonblank text block"
                     }
                 }
-                "image" -> {
+                "image", "video" -> {
                     if (
                         message.role != "user" ||
                         part.source?.mediaType.isNullOrBlank() ||

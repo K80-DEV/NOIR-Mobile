@@ -61,6 +61,8 @@ data class GenerationContext(
     val sandboxEnabled: Boolean = false,
     val sandboxSharedStorageEnabled: Boolean = false,
     val imageTranscriptionEnabled: Boolean = false,
+    /** The service behind this generation takes whole videos. */
+    val acceptsVideo: Boolean = false,
     val imageTranscriptionModel: String? = null,
     val imageTranscriptionBatchSize: Int = 3,
     val imageTranscriptionPrompt: String = GenerationDefaults.IMAGE_TRANSCRIPTION_USER,

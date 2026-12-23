@@ -24,6 +24,8 @@ Conversation titles can be generated automatically using [Title Generation](titl
 
 The composer can attach supported images, videos, PDFs, and files. Provider capabilities and enabled transcription/generation models determine how each attachment is processed.
 
+For a video, choose **Full video** (with sound) or **Snapshots** (pictures only). NOIR shrinks a full video on the phone to about 7 MB and sends it again with every message of that chat. If the model or server can’t take video, its answer says so, and **Send snapshots instead** repeats the message with pictures. Models that run on the phone only get snapshots. For your own server, add it as a custom OpenAI-compatible provider, for example vLLM or llama.cpp with a video model.
+
 ## Voice calls
 
 Use the voice call button for a back-and-forth conversation. During transcription, you can continue speaking. If recognition is still pending, NOIR joins the continuation to the same turn. When the assistant is reading aloud, NOIR checks for an interruption before sending another turn. Headphones can reduce speaker echo.

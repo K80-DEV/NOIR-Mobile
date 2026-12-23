@@ -5,6 +5,7 @@ import com.newoether.agora.api.OpenAiImageUrl
 import com.newoether.agora.api.OpenAiMessage
 import com.newoether.agora.api.OpenAiRequestFunction
 import com.newoether.agora.api.OpenAiRequestToolCall
+import com.newoether.agora.api.OpenAiVideoUrl
 import com.newoether.agora.api.util.tokens.ContextCostModel
 import com.newoether.agora.api.util.tokens.CostModelContextEstimator
 import com.newoether.agora.model.ChatMessage
@@ -155,6 +156,18 @@ internal fun convertToOpenAiMessages(
                             url = "data:${image.mimeType};base64,${image.placeholder}",
                             detail = "auto",
                         ),
+                    ),
+                )
+            }
+        }
+
+        if (includeImages && msg.participant == Participant.USER) {
+            for (item in msg.videos) {
+                val video = base64Files.registerVideo(item) ?: continue
+                parts.add(
+                    OpenAiContentPart(
+                        type = "video_url",
+                        videoUrl = OpenAiVideoUrl("data:${video.mimeType};base64,${video.placeholder}"),
                     ),
                 )
             }

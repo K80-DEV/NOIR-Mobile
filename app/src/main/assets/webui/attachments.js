@@ -143,7 +143,7 @@ export function AttachmentTile({ attachment: a, editable, onPreview, onDelivery 
     : a.type === "video" && a.storage !== "APP_PRIVATE" ? decoded : !source || decoded);
   const canChange = !!(editable && a.canChange && !blocked && onDelivery);
   const gesture = useDeliveryGesture(a.id, canChange && onDelivery, activate);
-  const caption = a.blocked ? t.reviewMode : a.storage === "LOCAL_SANDBOX_PENDING" ? t.linkMode :
+  const caption = a.blocked ? t.reviewMode : a.storage === "LOCAL_SANDBOX_PENDING" ? t.linkMode : a.fullVideo ? t.fullVideo :
     a.type === "video" && a.framePreviewCount ? t.frames(a.framePreviewCount) :
     a.type === "pdf" && a.pagePreviewCount ? t.pagesSelected(a.pagePreviewCount) : t.embed?.[a.type];
   const label = retry ? t.retry : a.name || t.attachments;
@@ -194,7 +194,8 @@ export function AttachmentTile({ attachment: a, editable, onPreview, onDelivery 
   </div>`;
 }
 
-function deliveryExplanation(a, link, count) {
+function deliveryExplanation(a, link, count, full) {
+  if (full) return a.canFullVideo ? t.fullVideoScope(a.fullVideoTokens) : t.fullVideoUnsupported;
   if (link) return a.canLink ? t.linkScope[a.type] ?? t.linkScope.original : t.linkBlocked;
   if (!a.canEmbed) return a.type === "file" ? t.resolveMode : t.visionRequired;
   if (a.type === "file") return t.embedScope.file;
@@ -208,6 +209,9 @@ export function AttachmentEditor({ attachment: a, editable, onPreview, onClose }
   const pdf = a.type === "pdf";
   const editing = !!onClose;
   const [link, setLink] = useState(editing && a.storage === "LOCAL_SANDBOX_PENDING");
+  // Full video sends the clip with its sound; Snapshots sends still pictures. The user picks.
+  const [fullChoice, setFull] = useState(a.type === "video" && !!(editing ? a.fullVideo : a.canFullVideo && a.preferFullVideo));
+  const full = fullChoice && !link;
   const thumbnails = !editing && !a.lazyPages;
   const [pages, setPages] = useState(() => (editing && a.originalPages) || Array.from({ length: Math.min(5, a.pageCount || 0) }, (_, i) => i));
   const [countMode, setCountMode] = useState(true);
@@ -217,12 +221,12 @@ export function AttachmentEditor({ attachment: a, editable, onPreview, onClose }
   const frames = countMode ? Number(count) : Math.max(2, Math.min(2147483647, Math.floor(seconds / interval)));
   const sliceMs = countMode ? Math.floor((a.durationMs || 0) / Math.max(2, frames)) : interval * 1000;
   const loading = pdf && thumbnails && a.pagePreviewCount !== a.pageCount;
-  const valid = link ? a.canLink : editing && !a.canEmbed ? false : pdf ? pages.length > 0 && !loading : a.type !== "video" || Number.isInteger(frames) && frames >= 2 && frames <= 2147483647;
+  const valid = link ? a.canLink : editing && !a.canEmbed ? false : full ? !!a.canFullVideo : pdf ? pages.length > 0 && !loading : a.type !== "video" || Number.isInteger(frames) && frames >= 2 && frames <= 2147483647;
   const unchangedVideo = a.storage === "APP_PRIVATE" && a.state !== "FAILED" &&
     frames === a.frameCount && sliceMs === a.intervalMs;
   const imageCount = pdf ? pages.length : a.type !== "video" ? 1 :
     unchangedVideo && a.framePreviewCount ? a.framePreviewCount : frames;
-  const explanation = editing && deliveryExplanation(a, link, imageCount);
+  const explanation = editing && deliveryExplanation(a, link, imageCount, full);
   const exitAction = useRef(null);
   const target = sync.attachmentTarget();
   const dismiss = useDialog(dialog, () => {
@@ -236,15 +240,16 @@ export function AttachmentEditor({ attachment: a, editable, onPreview, onClose }
     dismiss();
   }
   function cancel() { if (editing) dismiss(); else finish("attachment_remove"); }
-  const title = editing ? t.delivery : pdf ? t.pdfTitle : t.videoTitle;
+  const title = editing ? t.delivery : pdf ? t.pdfTitle : t.sendVideo;
   return html`<dialog ref=${dialog} class="attachment-editor" data-delivery=${editing || null} aria-label=${title}
     onCancel=${event => { event.preventDefault(); cancel(); }} onClick=${event => { if (event.target === dialog.current) cancel(); }} onKeyDown=${event => event.stopPropagation()}>
     <section><h2>${title}</h2>
     ${editing && html`<p class="delivery-name">${a.name}</p><div class="delivery-modes" role="group" aria-label=${title}>
       ${a.canLink && html`<button type="button" aria-pressed=${link} onClick=${() => setLink(true)}>${t.linkMode}</button>`}
-      ${a.canEmbed && html`<button type="button" aria-pressed=${!link} onClick=${() => setLink(false)}>${t.embed[a.type]}</button>`}
+      ${a.canEmbed && a.canFullVideo && html`<button type="button" aria-pressed=${full} onClick=${() => { setLink(false); setFull(true); }}>${t.fullVideo}</button>`}
+      ${a.canEmbed && html`<button type="button" aria-pressed=${!link && !full} onClick=${() => { setLink(false); setFull(false); }}>${t.embed[a.type]}</button>`}
     </div>`}
-    ${explanation && html`<p class="delivery-explanation" role="status" data-warning=${link ? !a.canLink : !a.canEmbed}>${explanation}</p>`}
+    ${explanation && html`<p class="delivery-explanation" role="status" data-warning=${link ? !a.canLink : full ? !a.canFullVideo : !a.canEmbed}>${explanation}</p>`}
     ${link || (editing && !a.canEmbed) ? null : pdf ? html`${!editing && html`<p>${t.pdfSubtitle(a.pageCount)}</p>`}<div class="attachment-editor-row"><span>${t.pagesSelected(pages.length)}</span>
       <button type="button" disabled=${loading || !editable} onClick=${() => setPages(pages.length === a.pageCount ? [] : Array.from({ length: a.pageCount }, (_, i) => i))}>${pages.length === a.pageCount ? t.deselectAll : t.selectAll}</button></div>
       ${loading ? html`<div class="pdf-loading"><${Spinner} size=${18} stroke=${3} /><p>${t.renderingPages(a.previewDone || 0, a.previewTotal || a.pageCount)}</p></div>` : html`
@@ -252,14 +257,18 @@ export function AttachmentEditor({ attachment: a, editable, onPreview, onClose }
         <button type="button" aria-label=${t.page(i + 1)} onClick=${() => thumbnails ? onPreview(i) : setPages(pages.includes(i) ? pages.filter(n => n !== i) : [...pages, i])}>${thumbnails && html`<img src=${sync.attachmentUrl(a.id, "page", i)} alt=${t.page(i + 1)} />`}<span>${i + 1}</span></button>
         <input type="checkbox" aria-label=${t.page(i + 1)} checked=${pages.includes(i)} disabled=${!editable}
           onChange=${() => setPages(pages.includes(i) ? pages.filter(page => page !== i) : [...pages, i])} />
-      </div>`)}</div>`}` : a.type !== "video" ? null : html`${!editing && html`<p>${t.silentFrames}</p>`}<p>${t.duration(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`)}</p>
+      </div>`)}</div>`}` : a.type !== "video" ? null : html`${!editing && a.canFullVideo && html`<div class="delivery-modes" role="group" aria-label=${title}>
+        <button type="button" aria-pressed=${full} onClick=${() => setFull(true)}>${t.fullVideo}</button>
+        <button type="button" aria-pressed=${!full} onClick=${() => setFull(false)}>${t.embed.video}</button></div>`}
+      ${!editing && html`<p>${full ? t.fullVideoHint : a.canFullVideo ? t.silentFrames : `${t.silentFrames} ${t.fullVideoUnsupported}`}</p>`}<p>${t.duration(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`)}</p>
       ${a.storage !== "LOCAL_SANDBOX_PENDING" && html`<video class="video-edit-preview" src=${sync.attachmentUrl(a.id, "source")} preload="metadata" muted></video>`}
-      <div class="video-modes">${[true, false].map(mode => html`<button type="button" aria-pressed=${countMode === mode} onClick=${() => setCountMode(mode)}>${mode ? t.byFrameCount : t.byInterval}</button>`)}</div>
+      ${full ? null : html`<div class="video-modes">${[true, false].map(mode => html`<button type="button" aria-pressed=${countMode === mode} onClick=${() => setCountMode(mode)}>${mode ? t.byFrameCount : t.byInterval}</button>`)}</div>
       ${countMode ? html`<label>${t.frames(frames || 2)}<input type="number" min="2" max="2147483647" value=${count} aria-invalid=${!valid} onInput=${event => setCount(event.currentTarget.value)} /></label><p>${t.betweenFrames(sliceMs < 1000 ? `${sliceMs}ms` : `${Math.round(sliceMs / 1000)}s`)}</p>`
-        : html`<label>${t.interval(interval)}<input type="range" min="1" max=${Math.max(1, Math.min(seconds, 30))} style=${sliderStyle(1, Math.max(1, Math.min(seconds, 30)), interval)} value=${interval} onInput=${event => setInterval(Number(event.currentTarget.value))} /></label><p>${t.frames(frames)}</p>`}`}
+        : html`<label>${t.interval(interval)}<input type="range" min="1" max=${Math.max(1, Math.min(seconds, 30))} style=${sliderStyle(1, Math.max(1, Math.min(seconds, 30)), interval)} value=${interval} onInput=${event => setInterval(Number(event.currentTarget.value))} /></label><p>${t.frames(frames)}</p>`}`}`}
     <footer><button type="button" disabled=${!editable} onClick=${cancel}>${t.cancel}</button>
       <button class="filled" type="button" disabled=${!editable || !valid} onClick=${() => finish(editing ? (link ? "attachment_link" : "attachment_embed") : pdf ? "attachment_pdf" : "attachment_video",
-        link ? {} : pdf ? { pages } : a.type === "video" ? { frameCount: frames, intervalMs: sliceMs } : {})}>${editing ? t.applyMode : pdf ? t.sendPages(pages.length) : t.extractFrames(frames)}</button></footer>
+        link ? {} : pdf ? { pages } : full ? { frameCount: a.defaultFrameCount, intervalMs: Math.floor((a.durationMs || 0) / a.defaultFrameCount), fullVideo: true }
+          : a.type === "video" ? { frameCount: frames, intervalMs: sliceMs } : {})}>${editing ? t.applyMode : pdf ? t.sendPages(pages.length) : full ? t.fullVideo : t.extractFrames(frames)}</button></footer>
     </section></dialog>`;
 }
 

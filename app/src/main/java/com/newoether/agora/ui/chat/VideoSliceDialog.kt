@@ -34,8 +34,12 @@ import kotlin.math.roundToInt
 data class VideoSliceResult(
     val uri: String,
     val frameCount: Int,
-    val intervalMs: Long
+    val intervalMs: Long,
+    val fullVideo: Boolean = false,
 )
+
+/** Whether the service takes a whole video, and what this model got the last time. */
+data class VideoChoice(val supported: Boolean, val preferFull: Boolean)
 
 object VideoSliceDefaults {
     fun defaultFrameCount(durationMs: Long): Int {
@@ -52,6 +56,12 @@ object VideoSliceDefaults {
     }
 }
 
+/** Full video still gets the default snapshots, for its preview and for models without video. */
+internal fun fullVideoSelection(uri: String, durationMs: Long): VideoSliceResult {
+    val frames = VideoSliceDefaults.defaultFrameCount(durationMs)
+    return VideoSliceResult(uri, frames, durationMs / frames, fullVideo = true)
+}
+
 @Composable
 fun VideoSliceDialog(
     videoUri: String,
@@ -59,11 +69,29 @@ fun VideoSliceDialog(
     onConfirm: (VideoSliceResult) -> Unit,
     onDismiss: () -> Unit,
     initialFrames: Int? = null,
+    /** Null hides the choice: the caller only wants snapshots. */
+    video: VideoChoice? = null,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        VideoSliceContent(videoUri, durationMs, onConfirm, onDismiss, initialFrames, video)
+    }
+}
+
+@Composable
+internal fun VideoSliceContent(
+    videoUri: String,
+    durationMs: Long,
+    onConfirm: (VideoSliceResult) -> Unit,
+    onDismiss: () -> Unit,
+    initialFrames: Int? = null,
+    /** Null hides the choice: the caller only wants snapshots. */
+    video: VideoChoice? = null,
 ) {
     val context = LocalContext.current
     val seconds = durationMs / 1000
     val defaultFrames = initialFrames ?: VideoSliceDefaults.defaultFrameCount(durationMs)
 
+    var full by remember(video) { mutableStateOf(video != null && video.supported && video.preferFull) }
     var useFrameCountMode by remember { mutableStateOf(true) }
     var frameCountInput by remember(defaultFrames) {
         mutableStateOf(defaultFrames.toString())
@@ -127,132 +155,150 @@ fun VideoSliceDialog(
         "${m}:${s.toString().padStart(2, '0')}"
     }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 3.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    stringResource(R.string.video_slice_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 3.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text(
+                stringResource(if (video == null) R.string.video_slice_title else R.string.video_send_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.video_duration, durationFormatted),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            val previewBitmap = thumbnail
+            if (previewBitmap != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                ) {
+                    Image(
+                        bitmap = previewBitmap.asImageBitmap(),
+                        contentDescription = stringResource(R.string.video_preview),
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+
+            if (video?.supported == true) {
+                com.newoether.agora.ui.settings.PillTabSwitcher(
+                    tabs = listOf(stringResource(R.string.full_video), stringResource(R.string.delivery_frames)),
+                    selectedIndex = if (full) 0 else 1,
+                    onSelect = { full = it == 0 },
                 )
                 Spacer(Modifier.height(8.dp))
+            }
+            if (video != null) {
                 Text(
-                    stringResource(R.string.video_duration, durationFormatted),
+                    stringResource(when {
+                        !video.supported -> R.string.full_video_unsupported
+                        full -> R.string.full_video_hint
+                        else -> R.string.video_snapshots_hint
+                    }),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+
+            if (!full) Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+            ) {
+                ModeChip(selected = useFrameCountMode, onClick = { useFrameCountMode = true }, label = stringResource(R.string.by_frame_count), modifier = Modifier.weight(1f))
+                ModeChip(selected = !useFrameCountMode, onClick = { useFrameCountMode = false }, label = stringResource(R.string.by_interval), modifier = Modifier.weight(1f))
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            if (full) Unit else if (useFrameCountMode) {
+                val betweenLabel = (effectiveIntervalMs / 1000f).let {
+                    if (it < 1) "${(it * 1000).roundToInt()}ms" else "${it.roundToInt()}s"
+                }
+                OutlinedTextField(
+                    value = frameCountInput,
+                    onValueChange = { input ->
+                        if (input.isEmpty() || input.all(Char::isDigit)) {
+                            frameCountInput = input.trimStart('0').ifEmpty {
+                                if (input.isEmpty()) "" else "0"
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    label = {
+                        Text(stringResource(R.string.frames_count, effectiveFrameCount))
+                    },
+                    supportingText = {
+                        Text(stringResource(R.string.video_between_frames, betweenLabel))
+                    },
+                    singleLine = true,
+                    isError = frameCount == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            } else {
+                val maxIntervalSec = seconds.coerceIn(1L, 30L).toInt()
+                Text(
+                    stringResource(R.string.interval_seconds, effectiveIntervalMs / 1000),
                     style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Slider(
+                    value = intervalSec.toFloat(),
+                    onValueChange = {
+                        intervalSec = it.roundToInt().coerceIn(1, maxIntervalSec)
+                    },
+                    valueRange = 1f..maxOf(2f, maxIntervalSec.toFloat()),
+                    steps = (maxIntervalSec - 1).coerceIn(0, 29),
+                )
+                Text(
+                    stringResource(R.string.frames_count, effectiveFrameCount),
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
 
-                Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp))
 
-                val previewBitmap = thumbnail
-                if (previewBitmap != null) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
-                    ) {
-                        Image(
-                            bitmap = previewBitmap.asImageBitmap(),
-                            contentDescription = stringResource(R.string.video_preview),
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = onDismiss, shape = RoundedCornerShape(50)) {
+                    Text(stringResource(R.string.cancel))
+                }
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        onConfirm(
+                            if (full) fullVideoSelection(videoUri, durationMs)
+                            else VideoSliceResult(videoUri, effectiveFrameCount, effectiveIntervalMs),
                         )
-                    }
-                    Spacer(Modifier.height(12.dp))
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+                    },
+                    enabled = full || !useFrameCountMode || frameCount != null,
+                    shape = RoundedCornerShape(50),
                 ) {
-                    val shape = RoundedCornerShape(50)
-                    ModeChip(selected = useFrameCountMode, onClick = { useFrameCountMode = true }, label = stringResource(R.string.by_frame_count), modifier = Modifier.weight(1f))
-                    ModeChip(selected = !useFrameCountMode, onClick = { useFrameCountMode = false }, label = stringResource(R.string.by_interval), modifier = Modifier.weight(1f))
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                if (useFrameCountMode) {
-                    val betweenLabel = (effectiveIntervalMs / 1000f).let {
-                        if (it < 1) "${(it * 1000).roundToInt()}ms" else "${it.roundToInt()}s"
-                    }
-                    OutlinedTextField(
-                        value = frameCountInput,
-                        onValueChange = { input ->
-                            if (input.isEmpty() || input.all(Char::isDigit)) {
-                                frameCountInput = input.trimStart('0').ifEmpty {
-                                    if (input.isEmpty()) "" else "0"
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        label = {
-                            Text(stringResource(R.string.frames_count, effectiveFrameCount))
-                        },
-                        supportingText = {
-                            Text(stringResource(R.string.video_between_frames, betweenLabel))
-                        },
-                        singleLine = true,
-                        isError = frameCount == null,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    )
-                } else {
-                    val maxIntervalSec = seconds.coerceIn(1L, 30L).toInt()
                     Text(
-                        stringResource(R.string.interval_seconds, effectiveIntervalMs / 1000),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary
+                        if (full) stringResource(R.string.full_video)
+                        else stringResource(R.string.extract_frames, effectiveFrameCount),
                     )
-                    Slider(
-                        value = intervalSec.toFloat(),
-                        onValueChange = {
-                            intervalSec = it.roundToInt().coerceIn(1, maxIntervalSec)
-                        },
-                        valueRange = 1f..maxOf(2f, maxIntervalSec.toFloat()),
-                        steps = (maxIntervalSec - 1).coerceIn(0, 29),
-                    )
-                    Text(
-                        stringResource(R.string.frames_count, effectiveFrameCount),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TextButton(onClick = onDismiss, shape = RoundedCornerShape(50)) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Button(
-                        onClick = {
-                            onConfirm(
-                                VideoSliceResult(
-                                    videoUri,
-                                    effectiveFrameCount,
-                                    effectiveIntervalMs,
-                                ),
-                            )
-                        },
-                        enabled = !useFrameCountMode || frameCount != null,
-                        shape = RoundedCornerShape(50),
-                    ) {
-                        Text(stringResource(R.string.extract_frames, effectiveFrameCount))
-                    }
                 }
             }
         }

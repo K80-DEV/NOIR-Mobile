@@ -129,7 +129,7 @@ Choose which tool groups a conversation can use. The model can call tools over s
 
 **[Phone assistant](docs/en/assistant.md)** opens NOIR over any app with the assistant button or gesture. It can look at the screen when you ask, set alarms and timers, open apps, and prepare calls and messages.
 
-**Attachments** let you send images, select [PDF pages](docs/en/pdf-import.md) or sample still frames from a video. Use [image transcription](docs/en/transcription.md) to provide text descriptions to a model without vision. Configure [image generation and editing](docs/en/image-generation.md) separately with a compatible OpenAI or Gemini endpoint.
+**Attachments** let you send images, select [PDF pages](docs/en/pdf-import.md) or send a video, whole with its sound or as snapshots. Use [image transcription](docs/en/transcription.md) to provide text descriptions to a model without vision. Configure [image generation and editing](docs/en/image-generation.md) separately with a compatible OpenAI or Gemini endpoint.
 
 **Replies** can include Markdown, LaTeX, code, citations and playable media. Open an interactive HTML preview in the chat, including a page saved in Local Sandbox or on a Conch host. Adjust themes, fonts, haptics, language and how reasoning and tool activity appear.
 

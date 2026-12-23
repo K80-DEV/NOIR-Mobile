@@ -183,6 +183,7 @@ internal fun automaticCompactNeeded(
     assistantPostpend: String? = null,
     costs: ContextCostModel = ContextCostModel.Default,
     phoneMaxScreenshots: Int = com.newoether.agora.phone.PHONE_MAX_SCREENSHOTS_DEFAULT,
+    includeVideo: Boolean = false,
 ): Boolean {
     val selectedPath = ConversationUiState.resolvePath(
         allMessages = entities.map { it.toUiChatMessage { text -> text } },
@@ -209,6 +210,7 @@ internal fun automaticCompactNeeded(
         assistantPostpend = assistantPostpend,
         // Stored descriptions remove only their own images before admission accounting.
         includeImages = true,
+        includeVideo = includeVideo,
         costs = costs,
         phoneMaxScreenshots = phoneMaxScreenshots,
     )
@@ -227,6 +229,7 @@ internal fun automaticCompactNeeded(
     includeImages: Boolean = true,
     costs: ContextCostModel = ContextCostModel.Default,
     phoneMaxScreenshots: Int = com.newoether.agora.phone.PHONE_MAX_SCREENSHOTS_DEFAULT,
+    includeVideo: Boolean = false,
 ): Boolean {
     if (path.isEmpty() || retainLogicalMessages < 0) return false
     val semanticPath = path.filterNot { it.isContextCompact() && !it.isSuccessfulContextCompact() }
@@ -240,6 +243,7 @@ internal fun automaticCompactNeeded(
             projectGenerationInputMessages(
                 messages = semanticPath,
                 includeImages = includeImages,
+                includeVideo = includeVideo,
                 userPrepend = userPrepend,
                 userPostpend = userPostpend,
                 assistantPrepend = assistantPrepend,
@@ -297,6 +301,7 @@ internal class ContextCompactor(
             assistantPrepend = mainPrompt?.assistantPrepend ?: config.assistantPrepend,
             assistantPostpend = mainPrompt?.assistantPostpend ?: config.assistantPostpend,
             includeImages = true,
+            includeVideo = config.mainAcceptsVideo,
             phoneMaxScreenshots = config.mainPhoneMaxScreenshots,
         )
     }

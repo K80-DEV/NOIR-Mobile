@@ -183,6 +183,10 @@ enum class MessageStatus {
     TRANSCRIBING, SENDING, THINKING, TOOL_CALLING, SUCCESS, STOPPED, ERROR
 }
 
+/** A whole video file on its way to a provider. */
+@Immutable
+data class VideoInput(val path: String, val mimeType: String, val durationMs: Long)
+
 @Immutable
 data class ChatMessage(
     val id: String = UUID.randomUUID().toString(),
@@ -216,6 +220,8 @@ data class ChatMessage(
     val preparedMarkdownBytes: Long = 0,
     /** Facts keyed by the exact file paths in [images], including API-only tool image rows. */
     val imageArtifacts: Map<String, ImageArtifact> = emptyMap(),
+    /** Request-only: whole clips for a service that takes video. Never persisted. */
+    val videos: List<VideoInput> = emptyList(),
     /** Request-only rendering of the nearest Compact snapshot or a subsequent user delta. */
     val compactPlan: String? = null,
     /** Provider projection only. Read through the current Plan permissions before rendering. */

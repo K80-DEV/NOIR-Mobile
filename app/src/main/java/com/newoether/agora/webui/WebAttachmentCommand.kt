@@ -2,6 +2,10 @@ package com.newoether.agora.webui
 
 import com.newoether.agora.viewmodel.ConversationComposerController
 
+private fun rememberVideo(composers: ConversationComposerController, full: Boolean) {
+    composers.attachmentPolicy()?.takeIf { it.video }?.run { rememberVideo?.invoke(modelId, full) }
+}
+
 internal suspend fun applyAttachmentCommand(
     command: WebSyncCommand, composers: ConversationComposerController, owner: String,
 ) {
@@ -9,9 +13,11 @@ internal suspend fun applyAttachmentCommand(
     val attachment = composers.state(owner).value.attachments.firstOrNull { it.localId == id }
         ?: return
     when (command.type) {
-        "attachment_link", "attachment_embed" -> composers.changeDelivery(
-            owner, id, command.type == "attachment_link", command.pages.toSet(), command.frameCount, command.intervalMs,
-        )
+        "attachment_link", "attachment_embed" -> if (composers.changeDelivery(
+                owner, id, command.type == "attachment_link", command.pages.toSet(), command.frameCount, command.intervalMs,
+                command.fullVideo,
+            ) && attachment.type == "video" && command.type == "attachment_embed"
+        ) rememberVideo(composers, command.fullVideo)
         "attachment_remove" -> composers.remove(owner, id)
         "attachment_retry" -> composers.retry(owner, id)
         "attachment_pdf" -> {
@@ -27,7 +33,10 @@ internal suspend fun applyAttachmentCommand(
             if (attachment.type == "video" && attachment.importState == com.newoether.agora.model.AttachmentImportState.PROCESSING &&
                 attachment.storage != com.newoether.agora.model.AttachmentStorage.LOCAL_SANDBOX_PENDING &&
                 attachment.frameCount == null && frames != null && frames >= 2 && interval != null && interval in 0..Long.MAX_VALUE / 1000) {
-                composers.configureVideo(owner, id, frames, interval)
+                if (command.fullVideo && composers.attachmentPolicy()?.video != true) return
+                if (composers.configureVideo(owner, id, frames, interval, command.fullVideo)) {
+                    rememberVideo(composers, command.fullVideo)
+                }
             }
         }
     }

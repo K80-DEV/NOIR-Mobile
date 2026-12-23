@@ -419,6 +419,7 @@ class SettingsManager(internal val context: Context) {
         context.dataStore.edit { it[LAST_UPDATE_CHECK_TIME] = time }
     }
     suspend fun saveModelSearchMethod(method: String) { context.dataStore.edit { it[MODEL_SEARCH_METHOD] = method } }
+    suspend fun saveFullVideo(model: String, full: Boolean) = attachmentStore.saveFullVideo(model, full)
     suspend fun saveAttachmentMode(type: String, link: Boolean) = attachmentStore.save(type, link)
     suspend fun saveManualSearchMethod(method: String) { context.dataStore.edit { it[MANUAL_SEARCH_METHOD] = method } }
     suspend fun saveEmbeddingModels(models: List<EmbeddingModelConfig>) {

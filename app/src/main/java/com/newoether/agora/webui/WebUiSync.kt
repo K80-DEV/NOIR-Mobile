@@ -298,7 +298,7 @@ internal class WebUiSync(
                                                     put("storage", attachment.storage.name)
                                                     put("unavailable", attachment.unavailable)
                                                     put("pageCount", attachment.pageCount)
-                                                    put("durationMs", attachment.videoDurationMs)
+                                                    putVideo(attachment, mode)
                                                     put("frameCount", attachment.frameCount)
                                                     put("intervalMs", attachment.sliceIntervalMs)
                                                     put("staged", attachment.localPath != null)

@@ -476,6 +476,9 @@ internal fun AssistantMessageContent(
                                 ?: retainedShowLocalContextHelp,
                     )
                 }
+                if (presentation.showsErrorBar) {
+                    VideoSnapshotFallback(message.id)
+                }
                 AnimatedVisibility(
                     visible = presentation.showsStoppedBar(message, isStreaming),
                     enter = fadeIn(tween(durationMillis = 180, easing = LinearEasing)),

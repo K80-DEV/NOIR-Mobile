@@ -168,7 +168,7 @@ private data class ProviderMediaProjection(
 )
 
 /** Per-item image slots claimed by the durable attachment metadata, in original image order. */
-private fun imageRangesByItem(images: List<String>, metadata: AttachmentMeta): List<List<Int>> {
+internal fun imageRangesByItem(images: List<String>, metadata: AttachmentMeta): List<List<Int>> {
     val claimed = mutableSetOf<Int>()
     return metadata.items.map { item ->
         if (item.type !in setOf("image", "pdf", "video")) {
