@@ -206,7 +206,7 @@ class SemanticIndexMutationSourceContractTest {
 
         val importGraph = graphImporter.section(
             "suspend fun importConversationGraph(",
-            "// Internal data classes",
+            "\n    }\n",
         )
         assertTrue(importGraph.contains("semanticSnapshot: SemanticModelSnapshot"))
         assertTrue(importGraph.contains("database.withSemanticGraphMutation("))

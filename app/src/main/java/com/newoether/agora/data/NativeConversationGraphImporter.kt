@@ -1,6 +1,9 @@
 package com.newoether.agora.data
 
 import com.newoether.agora.data.NativeExportChatEntity as ExportChatEntity
+import com.newoether.agora.data.NativeArchiveLoop as ExportLoopEntity
+import com.newoether.agora.data.NativeArchiveRun as ExportRunEntity
+import com.newoether.agora.data.NativeArchiveTask as ExportTaskEntity
 
 import kotlinx.coroutines.ensureActive
 import android.util.JsonReader
@@ -32,8 +35,10 @@ import com.newoether.agora.model.RunEndReason
 import com.newoether.agora.service.MaintenanceDebtWorker
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.DecodeSequenceMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.decodeToSequence
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.util.UUID
@@ -55,6 +60,8 @@ internal class NativeConversationGraphImporter(
     private val importJson: Json,
     private val mediaRestorer: NativeConversationMediaRestorer,
     private val scheduleMaintenance: () -> Unit = { MaintenanceDebtWorker.schedule() },
+    /** Memory for the database while it writes, or 0 for what it has anyway. */
+    private val databaseCacheKib: () -> Int = { 0 },
 ) {
     private companion object {
         const val IMPORT_MESSAGE_BATCH_SIZE = 64
@@ -352,8 +359,38 @@ internal class NativeConversationGraphImporter(
         )
     }
 
+    /** Decodes one message after the other. The messages of a large backup do not fit into memory together. */
+    private suspend fun <T> readMessages(
+        graphSource: NativeConversationGraphSource,
+        read: suspend (Sequence<NativeExportMessageEntity>) -> T,
+    ): T {
+        graphSource.openMessages()?.let { stream ->
+            return stream.use {
+                @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+                read(importJson.decodeToSequence(it, DecodeSequenceMode.ARRAY_WRAPPED))
+            }
+        }
+        // An older backup has everything in one file.
+        val stream = graphSource.open(NativeConversationGraphSource.Part.MESSAGES)
+        return JsonReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
+            read(sequence {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    if (reader.nextName() != "messages") {
+                        reader.skipValue()
+                        continue
+                    }
+                    reader.beginArray()
+                    while (reader.hasNext()) yield(importJson.decodeFromJsonElement(importJson.readNativeGraphValue(reader)))
+                    reader.endArray()
+                }
+                reader.endObject()
+            })
+        }
+    }
+
     private suspend fun prepareMessagesFromGraph(
-        stream: InputStream,
+        messages: Sequence<NativeExportMessageEntity>,
         write: (MessageEntity) -> Unit,
         availableConversationIds: Set<String>,
         restoredMedia: RestoredMedia,
@@ -363,119 +400,89 @@ internal class NativeConversationGraphImporter(
         messageParentOverrides: Map<String, String>,
         archiveVersion: Int,
     ) {
-        JsonReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
-            reader.beginObject()
-            while (reader.hasNext()) {
-                if (reader.nextName() != "messages") {
-                    reader.skipValue()
-                    continue
-                }
-                reader.beginArray()
-                while (reader.hasNext()) {
-                    val exported = importJson.decodeFromJsonElement<NativeExportMessageEntity>(
-                        importJson.readNativeGraphValue(reader)
+        for (exported in messages) {
+            if (exported.conversationId in availableConversationIds) {
+                if (exported.id in deletedMessageIds) continue
+                var message = exported.toMessageEntity(
+                        restoredMedia,
+                        checkNotNull(assignments[exported.id]) {
+                            "Message ${exported.id} has no planned Run assignment"
+                        },
+                        recoveredRunIds,
+                        archiveVersion,
                     )
-                    if (exported.conversationId in availableConversationIds) {
-                        if (exported.id in deletedMessageIds) continue
-                        var message = exported.toMessageEntity(
-                                restoredMedia,
-                                checkNotNull(assignments[exported.id]) {
-                                    "Message ${exported.id} has no planned Run assignment"
-                                },
-                                recoveredRunIds,
-                                archiveVersion,
-                            )
-                        messageParentOverrides[exported.id]?.let { repairedParentId ->
-                            message = message.copy(parentId = repairedParentId)
-                        }
-                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                        write(message)
-                    }
+                messageParentOverrides[exported.id]?.let { repairedParentId ->
+                    message = message.copy(parentId = repairedParentId)
                 }
-                reader.endArray()
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                write(message)
             }
-            reader.endObject()
         }
     }
 
     private fun planNativeRunGraph(
-        stream: InputStream,
+        messages: Sequence<NativeExportMessageEntity>,
         headers: ConversationGraphHeaders,
     ): PlannedNativeRunGraph {
         val messagesByConversation = mutableMapOf<String, MutableList<LegacyMessageRecord>>()
         val repairMessagesByConversation =
             mutableMapOf<String, MutableList<V17MessageRecord>>()
         val archivedOwnership = mutableListOf<ArchivedMessageRunOwnership>()
-        JsonReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
-            reader.beginObject()
-            while (reader.hasNext()) {
-                if (reader.nextName() != "messages") {
-                    reader.skipValue()
-                    continue
+        for (exported in messages) {
+            if (exported.conversationId in headers.availableConversationIds) {
+                val participant = try {
+                    Participant.valueOf(exported.participant)
+                } catch (_: Exception) {
+                    Participant.MODEL
                 }
-                reader.beginArray()
-                while (reader.hasNext()) {
-                    val exported = importJson.decodeFromJsonElement<NativeExportMessageEntity>(
-                        importJson.readNativeGraphValue(reader)
-                    )
-                    if (exported.conversationId in headers.availableConversationIds) {
-                        val participant = try {
-                            Participant.valueOf(exported.participant)
-                        } catch (_: Exception) {
-                            Participant.MODEL
-                        }
-                        val status = try {
-                            MessageStatus.valueOf(exported.status)
-                        } catch (_: Exception) {
-                            MessageStatus.SUCCESS
-                        }
-                        archivedOwnership += ArchivedMessageRunOwnership(
-                            messageId = exported.id,
-                            conversationId = exported.conversationId,
-                            runId = exported.runId,
-                            runSequence = exported.runSequence,
-                            consumedAtPass = exported.consumedAtPass,
+                val status = try {
+                    MessageStatus.valueOf(exported.status)
+                } catch (_: Exception) {
+                    MessageStatus.SUCCESS
+                }
+                archivedOwnership += ArchivedMessageRunOwnership(
+                    messageId = exported.id,
+                    conversationId = exported.conversationId,
+                    runId = exported.runId,
+                    runSequence = exported.runSequence,
+                    consumedAtPass = exported.consumedAtPass,
+                )
+                messagesByConversation.getOrPut(exported.conversationId) { mutableListOf() }
+                    .add(
+                        LegacyMessageRecord(
+                            id = exported.id,
+                            parentId = exported.parentId,
+                            participant = participant,
+                            status = status,
+                            timestamp = exported.timestamp,
                         )
-                        messagesByConversation.getOrPut(exported.conversationId) { mutableListOf() }
-                            .add(
-                                LegacyMessageRecord(
-                                    id = exported.id,
-                                    parentId = exported.parentId,
-                                    participant = participant,
-                                    status = status,
-                                    timestamp = exported.timestamp,
-                                )
-                            )
-                        val runId = exported.runId
-                        val runSequence = exported.runSequence
-                        if (runId != null && runSequence != null) {
-                            repairMessagesByConversation
-                                .getOrPut(exported.conversationId) { mutableListOf() }
-                                .add(
-                                    V17MessageRecord(
-                                        id = exported.id,
-                                        parentId = exported.parentId,
-                                        participant = participant,
-                                        timestamp = exported.timestamp,
-                                        runId = runId,
-                                        runSequence = runSequence,
-                                        inputFingerprint = if (participant == Participant.USER) {
-                                            regenerationInputFingerprint(
-                                                exported.text,
-                                                exported.images.size,
-                                                exported.attachmentMeta,
-                                            )
-                                        } else {
-                                            ""
-                                        },
+                    )
+                val runId = exported.runId
+                val runSequence = exported.runSequence
+                if (runId != null && runSequence != null) {
+                    repairMessagesByConversation
+                        .getOrPut(exported.conversationId) { mutableListOf() }
+                        .add(
+                            V17MessageRecord(
+                                id = exported.id,
+                                parentId = exported.parentId,
+                                participant = participant,
+                                timestamp = exported.timestamp,
+                                runId = runId,
+                                runSequence = runSequence,
+                                inputFingerprint = if (participant == Participant.USER) {
+                                    regenerationInputFingerprint(
+                                        exported.text,
+                                        exported.images.size,
+                                        exported.attachmentMeta,
                                     )
-                                )
-                        }
-                    }
+                                } else {
+                                    ""
+                                },
+                            )
+                        )
                 }
-                reader.endArray()
             }
-            reader.endObject()
         }
 
         val archiveOwnershipIsComplete = NativeRunArchivePolicy.hasCompleteOwnership(
@@ -602,16 +609,18 @@ internal class NativeConversationGraphImporter(
         archiveVersion: Int,
         semanticSnapshot: SemanticModelSnapshot,
         syncTarget: Pair<String, Long?>? = null,
+        /** Per chat that exists already: whether the backup (true) or this phone (false) has the newer version. */
+        newer: Map<String, Boolean> = emptyMap(),
         /** Gets the time of change of each imported chat. */
         onImported: (Map<String, Long>) -> Unit = {},
         onProgress: (Float) -> Unit = {},
     ): String {
-        val plannedRunGraph = graphSource.open(NativeConversationGraphSource.Part.MESSAGES).use { stream ->
-            planNativeRunGraph(stream, headers)
+        val plannedRunGraph = readMessages(graphSource) { messages ->
+            planNativeRunGraph(messages, headers)
         }
         onProgress(PROGRESS_PLANNED)
         val importedConversationIds = headers.conversations.mapTo(mutableSetOf()) { it.id }
-        val importedSettings = headers.conversationSettings.filterKeys(importedConversationIds::contains)
+        val importedSettings = headers.conversationSettings.filterKeys { it in importedConversationIds && newer[it] != false }
         val settingsTransfer = ConversationSettingsImportTransferEntity(
             transferId = UUID.randomUUID().toString(),
             settingsJson = importJson.encodeToString(importedSettings),
@@ -633,9 +642,9 @@ internal class NativeConversationGraphImporter(
         var preparedCount = 0
         graphSource.withPreparedMessages(
             prepare = { write ->
-                graphSource.open(NativeConversationGraphSource.Part.MESSAGES).use { stream ->
+                readMessages(graphSource) { messages ->
                     prepareMessagesFromGraph(
-                        stream,
+                        messages,
                         { message -> preparedCount++; write(message) },
                         headers.availableConversationIds, restoredMedia,
                         plannedRunGraph.assignments, plannedRunGraph.recoveredRunIds,
@@ -653,7 +662,7 @@ internal class NativeConversationGraphImporter(
                 clearMessageIds = plannedRunGraph.assignments.keys,
                 clearAllEmbeddings = strategy == ImportStrategy.REPLACE,
                 updatedAt = at,
-            ) {
+            ) { ImportDatabaseCache.use(database, databaseCacheKib()) {
                 if (strategy == ImportStrategy.REPLACE) {
                     chatDao.deleteAllLoops()
                     chatDao.deleteAllConversations()
@@ -685,8 +694,12 @@ internal class NativeConversationGraphImporter(
                 headers.tasks.forEach { chatDao.upsertTask(it) }
                 conversations.forEach { imported ->
                     // Without it the next incremental backup would take the chat for unchanged.
-                    val previous = chatDao.getConversation(imported.id)?.dataChangedAt ?: draftOwner?.dataChangedAt ?: 0L
-                    val conversation = imported.copy(dataChangedAt = maxOf(previous + 1, at))
+                    val here = chatDao.getConversation(imported.id)
+                    val previous = here?.dataChangedAt ?: draftOwner?.dataChangedAt ?: 0L
+                    // The title and all else about the chat comes from the newer version. Messages come from both.
+                    val latest = here?.takeIf { newer[imported.id] == false }
+                        ?.let { it.copy(lastUpdated = maxOf(it.lastUpdated, imported.lastUpdated)) } ?: imported
+                    val conversation = latest.copy(dataChangedAt = maxOf(previous + 1, at))
                     // An unsent draft belongs to this device and outlives a synced update.
                     val draft = draftOwner
                     chatDao.upsertConversation(
@@ -707,14 +720,16 @@ internal class NativeConversationGraphImporter(
                     val existingIds = if (strategy == ImportStrategy.MERGE && syncTarget == null) {
                         chatDao.findExistingMessageIds(batch.map { it.id }).toSet()
                     } else emptySet()
-                    chatDao.upsertMessages(batch.filter { it.id !in existingIds || it.images.isNotEmpty() })
+                    chatDao.upsertMessages(batch.filter {
+                        it.id !in existingIds || newer[it.conversationId] ?: it.images.isNotEmpty()
+                    })
                     writtenCount += batch.size
                     onProgress(
                         PROGRESS_PREPARED + (PROGRESS_WRITTEN - PROGRESS_PREPARED) *
                             (writtenCount.toFloat() / preparedCount.coerceAtLeast(1)).coerceAtMost(1f),
                     )
                 }
-                headers.loops.forEach { chatDao.upsertLoop(it) }
+                headers.loops.forEach { if (newer[it.conversationId] != false) chatDao.upsertLoop(it) }
                 importedSettings.keys.forEach { conversationId ->
                     chatDao.deleteConversationSettingsTransfer(conversationId)
                 }
@@ -727,73 +742,11 @@ internal class NativeConversationGraphImporter(
                         at,
                     )
                 }
-            }
+            } }
         }
         onImported(changedAt)
         scheduleMaintenance()
         onProgress(1f)
         return settingsTransfer.transferId
     }
-
-    // Internal data classes for parsing export files
-
-    @Serializable
-    private data class ExportRunEntity(
-        val id: String,
-        val conversationId: String,
-        val parentRunId: String? = null,
-        val status: String = "COMPLETED",
-        val startedAt: Long,
-        val lastCheckpointAt: Long,
-        val stopRequestedAt: Long? = null,
-        val endedAt: Long? = null,
-        val endReason: String? = null,
-        val currentPass: Int = 0,
-        val legacyAmbiguous: Boolean = false,
-    )
-
-    @Serializable
-    private data class ExportTaskEntity(
-        val id: String,
-        val name: String,
-        val prompt: String,
-        val systemPrompt: String? = null,
-        val systemPromptId: String? = null,
-        val modelId: String? = null,
-        val cronExpr: String,
-        /** One-shot fire instant; null for a recurring (cron) task. */
-        val runAt: Long? = null,
-        /** Informational only; import always clears this device-local schedule epoch. */
-        val nextRunAt: Long = 0L,
-        val enabled: Boolean = true,
-        val createdAt: Long,
-        val lastRunAt: Long? = null
-    )
-
-    @Serializable
-    private data class ExportLoopEntity(
-        val conversationId: String,
-        val intervalMs: Long,
-        val prompt: String? = null,
-        val nextFireAt: Long = 0L,
-        val cycleCount: Int = 0,
-        /** Nullable so an explicit null from an early v2 backup can be decoded and normalized. */
-        val maxCycles: Int? = LoopPolicy.DEFAULT_MAX_CYCLES,
-        val active: Boolean = true,
-        val revision: Long = 0L
-    )
-
-    private fun ExportRunEntity.toArchivedSnapshot() = ArchivedRunSnapshot(
-        id = id,
-        conversationId = conversationId,
-        parentRunId = parentRunId,
-        status = status,
-        startedAt = startedAt,
-        lastCheckpointAt = lastCheckpointAt,
-        stopRequestedAt = stopRequestedAt,
-        endedAt = endedAt,
-        endReason = endReason,
-        currentPass = currentPass,
-        legacyAmbiguous = legacyAmbiguous,
-    )
 }

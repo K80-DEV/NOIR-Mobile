@@ -37,6 +37,8 @@ internal object NativeBackupFormat {
     const val SYSTEM_PROMPTS_ENTRY = "system_prompts.json"
     /** Optional names and settings of the models on the phone, without their files. */
     const val LOCAL_MODELS_ENTRY = "local_models.json"
+    /** Optional time of the last change of each entry below memories/. */
+    const val MEMORY_TIMES_ENTRY = "memory_times.json"
     const val CUSTOM_FONT_ENTRY = "custom_font/font"
 
     const val IMAGE_MEDIA_PREFIX = "media/images/"

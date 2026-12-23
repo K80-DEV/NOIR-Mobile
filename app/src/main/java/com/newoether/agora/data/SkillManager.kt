@@ -176,6 +176,7 @@ class SkillManager(context: Context) {
             }
             if (metadataChanged) {
                 metadata.write(requireNotNull(values))
+                if (replacementContent == null) target.setLastModified(System.currentTimeMillis())
             }
         } catch (error: Exception) {
             val rollbackFile = if (renamed) target else file
@@ -227,6 +228,16 @@ class SkillManager(context: Context) {
         _catalogRevision.value += 1
         libraryMoved?.invoke(file.name, null)
         return "Deleted ${file.name}"
+    }
+
+    /** The time of the last change, or 0 if there is no such file. */
+    @Synchronized
+    internal fun changedAt(name: String): Long = (resolveFile(name)).lastModified()
+
+    /** A restored file keeps the time of its last change, so that a later merge can tell which one is newer. */
+    @Synchronized
+    internal fun setChangedAt(name: String, at: Long) {
+        (resolveFile(name)).setLastModified(at.coerceIn(1L, System.currentTimeMillis()))
     }
 
     private fun updateDescription(

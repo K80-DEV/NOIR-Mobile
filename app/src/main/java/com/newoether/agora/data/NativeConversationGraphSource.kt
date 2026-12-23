@@ -1,14 +1,9 @@
 package com.newoether.agora.data
 
-import android.util.JsonReader
-import android.util.JsonToken
-import android.util.JsonWriter
 import java.io.ByteArrayInputStream
 import java.io.Closeable
 import java.io.File
 import java.io.InputStream
-import java.io.InputStreamReader
-import java.io.OutputStreamWriter
 import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
 import java.io.FilterInputStream
@@ -48,6 +43,10 @@ internal class NativeConversationGraphSource private constructor(
         synchronized(handedOut) { handedOut += stream }
         return stream
     }
+
+    /** All messages as one JSON array, or null if the backup keeps them together with everything else. */
+    fun openMessages(): InputStream? = spool?.part("messages")?.inputStream()
+        ?.also { stream -> synchronized(handedOut) { handedOut += stream } }
 
     /**
      * Decode and restore archive records before acquiring the writer. This private, transient
@@ -161,6 +160,8 @@ internal class NativeConversationGraphSource private constructor(
             version: Int,
             cacheDir: File,
             skippedChats: Set<String> = emptySet(),
+            /** Gets the name of each entry that has been read. */
+            onRead: (String) -> Unit = {},
         ): NativeConversationGraphSource {
             if (version < 5) {
                 require(archive.has(NativeBackupFormat.CONVERSATIONS_ENTRY))
@@ -173,7 +174,7 @@ internal class NativeConversationGraphSource private constructor(
                 ?.let { Json.decodeFromString<NativeConversationIndex>(it) }
                 ?: error("${NativeBackupFormat.CONVERSATION_INDEX_ENTRY} is missing")
             val spool = Spool(Files.createTempDirectory(cacheDir.toPath(), "agora-import-v5-").toFile())
-            val writers = mutableMapOf<String, JsonWriter>()
+            val outputs = mutableMapOf<String, JsonArrayOutput>()
             try {
                 val seenIds = mutableSetOf<String>()
                 index.conversations.forEach { item ->
@@ -183,90 +184,30 @@ internal class NativeConversationGraphSource private constructor(
                     }
                 }
                 GRAPH_FIELDS.forEach { field ->
-                    writers[field] = JsonWriter(
-                        OutputStreamWriter(spool.part(field).outputStream().buffered(), Charsets.UTF_8),
-                    ).apply { beginArray() }
+                    outputs[field] = JsonArrayOutput(spool.part(field).outputStream().buffered(SPOOL_BUFFER_BYTES))
                 }
                 // One pass per item: every field is routed to its own array file.
+                val chatFields = outputs - "tasks"
                 index.conversations.forEach { item ->
                     if (item.id in skippedChats) return@forEach
-                    archive.stream(item.entry)?.use { splitItem(it, writers) }
+                    archive.stream(item.entry)?.use { NativeGraphSplitter(it).split(chatFields) }
                         ?: error("${item.entry} is missing")
+                    onRead(item.entry)
                 }
                 archive.stream(NativeBackupFormat.TASKS_ENTRY)?.use {
-                    copyArrayField(it, "tasks", writers.getValue("tasks"))
+                    NativeGraphSplitter(it).split(mapOf("tasks" to outputs.getValue("tasks")))
                 } ?: error("${NativeBackupFormat.TASKS_ENTRY} is missing")
                 GRAPH_FIELDS.forEach { field ->
-                    writers.remove(field)!!.apply { endArray() }.close()
+                    outputs.remove(field)!!.end()
                 }
                 return NativeConversationGraphSource(archive, null, spool, cacheDir)
             } catch (error: Throwable) {
-                writers.values.forEach { runCatching { it.close() } }
+                outputs.values.forEach { runCatching { it.close() } }
                 spool.delete()
                 throw error
             }
         }
+        private const val SPOOL_BUFFER_BYTES = 256 * 1024
         private val GRAPH_FIELDS = listOf("conversations", "runs", "messages", "loops", "tasks")
-        // The readers below are not closed: the caller owns the stream, and reading it to its end
-        // after the parse is what verifies an archive entry.
-        private fun splitItem(stream: InputStream, writers: Map<String, JsonWriter>) {
-            val reader = JsonReader(InputStreamReader(stream, Charsets.UTF_8))
-            reader.beginObject()
-            while (reader.hasNext()) {
-                val name = reader.nextName()
-                val writer = writers[name]?.takeIf { name != "tasks" }
-                if (writer == null) {
-                    reader.skipValue()
-                    continue
-                }
-                reader.beginArray()
-                while (reader.hasNext()) copyValue(reader, writer)
-                reader.endArray()
-            }
-            reader.endObject()
-            stream.readToEnd()
-        }
-        private fun copyArrayField(stream: InputStream, field: String, writer: JsonWriter) {
-            val reader = JsonReader(InputStreamReader(stream, Charsets.UTF_8))
-            reader.beginObject()
-            while (reader.hasNext()) {
-                if (reader.nextName() == field) {
-                    reader.beginArray()
-                    while (reader.hasNext()) copyValue(reader, writer)
-                    reader.endArray()
-                } else {
-                    reader.skipValue()
-                }
-            }
-            reader.endObject()
-            stream.readToEnd()
-        }
-
-        private fun copyValue(reader: JsonReader, writer: JsonWriter) {
-            when (reader.peek()) {
-                JsonToken.BEGIN_ARRAY -> {
-                    reader.beginArray(); writer.beginArray()
-                    while (reader.hasNext()) copyValue(reader, writer)
-                    reader.endArray(); writer.endArray()
-                }
-                JsonToken.BEGIN_OBJECT -> {
-                    reader.beginObject(); writer.beginObject()
-                    while (reader.hasNext()) {
-                        writer.name(reader.nextName())
-                        copyValue(reader, writer)
-                    }
-                    reader.endObject(); writer.endObject()
-                }
-                JsonToken.STRING -> writer.value(reader.nextString())
-                JsonToken.NUMBER -> {
-                    val raw = reader.nextString()
-                    val asLong = raw.toLongOrNull()
-                    if (asLong != null) writer.value(asLong) else writer.value(raw.toDouble())
-                }
-                JsonToken.BOOLEAN -> writer.value(reader.nextBoolean())
-                JsonToken.NULL -> { reader.nextNull(); writer.nullValue() }
-                else -> error("Unexpected JSON token ${reader.peek()}")
-            }
-        }
     }
 }
