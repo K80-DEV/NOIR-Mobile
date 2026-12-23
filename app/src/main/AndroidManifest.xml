@@ -215,6 +215,12 @@
             android:foregroundServiceType="dataSync"
             android:exported="false" />
 
+        <!-- Finishes an import when the user leaves the app. -->
+        <service
+            android:name=".service.ImportService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+
         <!-- Holds Android's MediaProjection foreground obligation while live screen sharing is active in Voice Chat. -->
         <service
             android:name=".speech.VoiceScreenCaptureService"

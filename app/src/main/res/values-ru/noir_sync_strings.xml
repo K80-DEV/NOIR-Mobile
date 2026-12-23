@@ -5,7 +5,7 @@
     <string name="noir_sync_limit">Синхронизирует чаты с вложениями и историей после завершения ответов. Изменения с обеих сторон объединяются. Если один и тот же чат продолжен с обеих сторон, вы выбираете, какую версию оставить.</string>
     <string name="noir_sync_certificate_pick">Выбрать сертификат сервера</string>
     <string name="noir_sync_certificate_selected">Сертификат сервера выбран</string>
-    <string name="noir_sync_certificate_info">Используйте открытый сертификат, скопированный непосредственно с вашего сервера NOIR.</string>
+    <string name="noir_sync_certificate_info">Только для сервера с собственным сертификатом. Приложение также получает его при входе и просит сравнить.</string>
     <string name="noir_sync_certificate_error">Выберите действительный файл открытого сертификата сервера.</string>
     <string name="noir_sync_address">HTTPS-адрес сервера NOIR</string>
     <string name="noir_sync_username">Имя пользователя</string>
@@ -125,4 +125,20 @@
     <string name="import_models_progress">Загрузка %1$s (%2$d из %3$d)</string>
     <string name="import_models_skip">Продолжить без моделей</string>
     <string name="import_models_failed">Не удалось загрузить: %1$s</string>
+    <string name="import_background_info">Можно выйти из NOIR. Импорт продолжится, и вы получите уведомление, когда он завершится.</string>
+    <string name="import_cancelled">Импорт отменён. Ваши чаты и настройки не изменены.</string>
+    <string name="import_interrupted">NOIR был закрыт во время последнего импорта. Ничего не изменено. Импортируйте файл ещё раз.</string>
+    <string name="import_interrupted_saving">NOIR был закрыт при сохранении последнего импорта. Импортируйте тот же файл ещё раз, чтобы ничего не пропало.</string>
+    <string name="import_channel">Текущий импорт</string>
+    <string name="import_result_channel">Результаты импорта</string>
+    <string name="noir_certificate_title">Это ваш сервер?</string>
+    <string name="noir_certificate_compare">Сравните этот код с кодом на сайте NOIR: Settings, Tools &amp; connections, NOIR app. Продолжайте, только если они совпадают.</string>
+    <string name="noir_certificate_new">Это не тот сертификат, который использовался раньше. Это нормально, если вы его обновили. Иначе кто-то может перехватывать соединение.</string>
+    <string name="noir_certificate_accept">Доверять этому серверу</string>
+    <string name="noir_certificate_changed">Сертификат сервера изменился. Выйдите и войдите снова.</string>
+    <string name="import_unchanged_chats">пропущено чатов без изменений: %1$d</string>
+    <string name="noir_certificate_secure_title">Соединение защищено</string>
+    <string name="noir_certificate_secure">У этого сервера действительный публичный сертификат. Адрес верный?</string>
+    <string name="noir_certificate_unverified">Этот сертификат выдан не публичным центром, например потому, что он самоподписанный. NOIR не может определить, действительно ли это ваш сервер.</string>
+    <string name="noir_certificate_continue">Продолжить</string>
 </resources>

@@ -5,7 +5,7 @@
     <string name="noir_sync_limit">Sincroniza conversas com anexos e histórico quando as respostas terminam. As alterações dos dois lados são mescladas. Se a mesma conversa continuou nos dois lados, você escolhe qual versão manter.</string>
     <string name="noir_sync_certificate_pick">Escolher certificado do servidor</string>
     <string name="noir_sync_certificate_selected">Certificado do servidor selecionado</string>
-    <string name="noir_sync_certificate_info">Use o certificado público copiado diretamente do seu servidor NOIR.</string>
+    <string name="noir_sync_certificate_info">Somente para servidores com certificado próprio. O app também o obtém ao entrar e pede que você o compare.</string>
     <string name="noir_sync_certificate_error">Escolha um arquivo válido de certificado público do servidor.</string>
     <string name="noir_sync_address">URL HTTPS do servidor NOIR</string>
     <string name="noir_sync_username">Nome de usuário</string>
@@ -124,4 +124,20 @@
     <string name="import_models_progress">Baixando %1$s (%2$d de %3$d)</string>
     <string name="import_models_skip">Continuar sem os modelos</string>
     <string name="import_models_failed">Não foi possível baixar: %1$s</string>
+    <string name="import_background_info">Você pode sair do NOIR. A importação continua e você recebe uma notificação quando terminar.</string>
+    <string name="import_cancelled">Importação cancelada. Suas conversas e configurações não foram alteradas.</string>
+    <string name="import_interrupted">O NOIR foi fechado durante a última importação. Nada foi alterado. Importe o arquivo novamente.</string>
+    <string name="import_interrupted_saving">O NOIR foi fechado enquanto salvava a última importação. Importe o mesmo arquivo novamente para que nada falte.</string>
+    <string name="import_channel">Importações em andamento</string>
+    <string name="import_result_channel">Resultados de importação</string>
+    <string name="noir_certificate_title">Este é o seu servidor?</string>
+    <string name="noir_certificate_compare">Compare este código com o do site do NOIR: Settings, Tools &amp; connections, NOIR app. Continue somente se forem iguais.</string>
+    <string name="noir_certificate_new">Este não é o certificado usado antes. Isso é normal se você o renovou. Caso contrário, alguém pode estar interceptando a conexão.</string>
+    <string name="noir_certificate_accept">Confiar neste servidor</string>
+    <string name="noir_certificate_changed">O certificado do servidor mudou. Saia e entre novamente.</string>
+    <string name="import_unchanged_chats">%1$d conversas sem alterações ignoradas</string>
+    <string name="noir_certificate_secure_title">A conexão é segura</string>
+    <string name="noir_certificate_secure">Este servidor tem um certificado público válido. O endereço está correto?</string>
+    <string name="noir_certificate_unverified">Este certificado não é de uma autoridade pública, por exemplo por ser autoassinado. O NOIR não consegue saber se este é mesmo o seu servidor.</string>
+    <string name="noir_certificate_continue">Continuar</string>
 </resources>

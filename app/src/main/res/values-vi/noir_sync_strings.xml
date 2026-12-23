@@ -5,7 +5,7 @@
     <string name="noir_sync_limit">Đồng bộ cuộc trò chuyện cùng tệp đính kèm và lịch sử sau khi phản hồi hoàn tất. Thay đổi ở cả hai phía được hợp nhất. Nếu cùng một cuộc trò chuyện được tiếp tục ở cả hai phía, bạn chọn phiên bản cần giữ.</string>
     <string name="noir_sync_certificate_pick">Chọn chứng chỉ máy chủ</string>
     <string name="noir_sync_certificate_selected">Đã chọn chứng chỉ máy chủ</string>
-    <string name="noir_sync_certificate_info">Dùng chứng chỉ công khai được sao chép trực tiếp từ máy chủ NOIR của bạn.</string>
+    <string name="noir_sync_certificate_info">Chỉ dành cho máy chủ có chứng chỉ riêng. Ứng dụng cũng lấy chứng chỉ khi đăng nhập và yêu cầu bạn so sánh.</string>
     <string name="noir_sync_certificate_error">Hãy chọn một tệp chứng chỉ máy chủ công khai hợp lệ.</string>
     <string name="noir_sync_address">URL HTTPS của máy chủ NOIR</string>
     <string name="noir_sync_username">Tên người dùng</string>
@@ -122,4 +122,20 @@
     <string name="import_models_progress">Đang tải %1$s (%2$d/%3$d)</string>
     <string name="import_models_skip">Tiếp tục không có mô hình</string>
     <string name="import_models_failed">Không thể tải xuống: %1$s</string>
+    <string name="import_background_info">Bạn có thể rời khỏi NOIR. Quá trình nhập vẫn tiếp tục và bạn sẽ nhận được thông báo khi hoàn tất.</string>
+    <string name="import_cancelled">Đã hủy nhập. Các cuộc trò chuyện và cài đặt của bạn không thay đổi.</string>
+    <string name="import_interrupted">NOIR đã bị đóng trong lần nhập trước. Không có gì thay đổi. Hãy nhập lại tệp.</string>
+    <string name="import_interrupted_saving">NOIR đã bị đóng khi đang lưu lần nhập trước. Hãy nhập lại cùng tệp đó để không thiếu gì.</string>
+    <string name="import_channel">Quá trình nhập đang chạy</string>
+    <string name="import_result_channel">Kết quả nhập</string>
+    <string name="noir_certificate_title">Đây có phải là máy chủ của bạn không?</string>
+    <string name="noir_certificate_compare">Hãy so sánh mã này với mã trên trang web NOIR: Settings, Tools &amp; connections, NOIR app. Chỉ tiếp tục nếu chúng khớp nhau.</string>
+    <string name="noir_certificate_new">Đây không phải là chứng chỉ bạn đã dùng trước đây. Điều đó bình thường nếu bạn đã gia hạn. Nếu không, có thể ai đó đang chặn kết nối.</string>
+    <string name="noir_certificate_accept">Tin cậy máy chủ này</string>
+    <string name="noir_certificate_changed">Chứng chỉ của máy chủ đã thay đổi. Hãy đăng xuất rồi đăng nhập lại.</string>
+    <string name="import_unchanged_chats">đã bỏ qua %1$d cuộc trò chuyện không thay đổi</string>
+    <string name="noir_certificate_secure_title">Kết nối an toàn</string>
+    <string name="noir_certificate_secure">Máy chủ này có chứng chỉ công khai hợp lệ. Địa chỉ có đúng không?</string>
+    <string name="noir_certificate_unverified">Chứng chỉ này không do tổ chức công khai cấp, ví dụ vì nó tự ký. NOIR không thể biết đây có thực sự là máy chủ của bạn không.</string>
+    <string name="noir_certificate_continue">Tiếp tục</string>
 </resources>

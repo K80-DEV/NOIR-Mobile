@@ -4,9 +4,15 @@ NOIR Sync connects the app to your own [NOIR](https://github.com/K80-DEV/noir) s
 
 ## Connect { #connect }
 
-1. Copy the public certificate file directly from your NOIR server to the phone. The app trusts only this certificate for the connection.
-2. Open **Settings → Import & Export → NOIR Sync**.
-3. Choose the certificate, enter the HTTPS address, your username and your password, then select **Sign in**.
+1. Open **Settings → Data Control → NOIR Sync**.
+2. Enter the HTTPS address, your username and your password, then select **Sign in**.
+
+If your server has a certificate from a public authority, such as Let's Encrypt, the app tells you that the connection is secure and shows the address once. Select **Continue**. The certificate may be renewed at any time.
+
+If the server made its own certificate, the app warns you and shows a code before it sends your password. On a device that already trusts the website, open **Settings → Tools & connections → NOIR app** and compare the two codes. Continue only if they match. From then on the app accepts only this certificate and asks again when it changes. You can also choose the certificate file yourself.
+
+NOIR can serve HTTPS itself. Behind a proxy such as Caddy on the same machine, the owner first allows it on the website
+under Settings, Connection & TLS. The proxy can then read what is synced.
 
 With **Stay signed in on this phone**, the session is saved encrypted with a key that cannot leave the phone. Your password is not saved. **Sign out** ends the session on the server as well. If you lose the phone, open the website and choose **Log out all devices**.
 

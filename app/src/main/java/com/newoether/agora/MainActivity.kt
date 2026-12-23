@@ -222,6 +222,7 @@ class MainActivity : ComponentActivity() {
                                 shareRequest = shareRequests.firstOrNull(),
                                 onShareConsumed = shareInbox::consume,
                             )
+                            com.newoether.agora.ui.settings.datacontrol.ImportStatus(viewModel)
                         }
                     }
                     }

@@ -5,7 +5,7 @@
     <string name="noir_sync_limit">在回复完成后同步聊天及其附件和历史记录。两端的更改会自动合并。如果同一聊天在两端都有后续内容，由您选择保留哪个版本。</string>
     <string name="noir_sync_certificate_pick">选择服务器证书</string>
     <string name="noir_sync_certificate_selected">已选择服务器证书</string>
-    <string name="noir_sync_certificate_info">请使用直接从 NOIR 服务器复制的公开证书。</string>
+    <string name="noir_sync_certificate_info">仅适用于使用自有证书的服务器。登录时应用也会获取证书并请你比较。</string>
     <string name="noir_sync_certificate_error">请选择有效的公开服务器证书文件。</string>
     <string name="noir_sync_address">NOIR 服务器 HTTPS 网址</string>
     <string name="noir_sync_username">用户名</string>
@@ -122,4 +122,20 @@
     <string name="import_models_progress">正在下载 %1$s（%2$d/%3$d）</string>
     <string name="import_models_skip">不下载模型并继续</string>
     <string name="import_models_failed">无法下载：%1$s</string>
+    <string name="import_background_info">你可以离开 NOIR。导入会继续，完成后你会收到通知。</string>
+    <string name="import_cancelled">已取消导入。你的聊天和设置没有更改。</string>
+    <string name="import_interrupted">上次导入时 NOIR 被关闭。没有任何更改。请重新导入该文件。</string>
+    <string name="import_interrupted_saving">NOIR 在保存上次导入时被关闭。请再次导入同一文件，以确保没有遗漏。</string>
+    <string name="import_channel">正在进行的导入</string>
+    <string name="import_result_channel">导入结果</string>
+    <string name="noir_certificate_title">这是你的服务器吗？</string>
+    <string name="noir_certificate_compare">请将此代码与 NOIR 网站上的代码比较：Settings、Tools &amp; connections、NOIR app。仅在一致时继续。</string>
+    <string name="noir_certificate_new">这不是你之前使用的证书。如果你更新过证书，这是正常的。否则可能有人在拦截连接。</string>
+    <string name="noir_certificate_accept">信任此服务器</string>
+    <string name="noir_certificate_changed">服务器证书已更改。请退出登录后重新登录。</string>
+    <string name="import_unchanged_chats">已跳过 %1$d 个未更改的聊天</string>
+    <string name="noir_certificate_secure_title">连接安全</string>
+    <string name="noir_certificate_secure">此服务器拥有有效的公共证书。地址正确吗？</string>
+    <string name="noir_certificate_unverified">此证书并非由公共机构颁发，例如它是自签名的。NOIR 无法判断这是否真的是你的服务器。</string>
+    <string name="noir_certificate_continue">继续</string>
 </resources>

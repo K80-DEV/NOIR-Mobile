@@ -156,7 +156,12 @@ internal class NativeConversationGraphSource private constructor(
             }
         }
 
-        fun open(archive: NativeGraphEntrySource, version: Int, cacheDir: File): NativeConversationGraphSource {
+        fun open(
+            archive: NativeGraphEntrySource,
+            version: Int,
+            cacheDir: File,
+            skippedChats: Set<String> = emptySet(),
+        ): NativeConversationGraphSource {
             if (version < 5) {
                 require(archive.has(NativeBackupFormat.CONVERSATIONS_ENTRY))
                 return NativeConversationGraphSource(
@@ -184,6 +189,7 @@ internal class NativeConversationGraphSource private constructor(
                 }
                 // One pass per item: every field is routed to its own array file.
                 index.conversations.forEach { item ->
+                    if (item.id in skippedChats) return@forEach
                     archive.stream(item.entry)?.use { splitItem(it, writers) }
                         ?: error("${item.entry} is missing")
                 }

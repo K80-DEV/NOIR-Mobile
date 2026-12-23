@@ -657,7 +657,7 @@ class NativeConversationGraphImportContractTest {
         }
     }
 
-    private fun restoreArchive(entries: Map<String, ByteArray>): NativeConversationMediaRestorer.RestoredMedia {
+    private suspend fun restoreArchive(entries: Map<String, ByteArray>): NativeConversationMediaRestorer.RestoredMedia {
         val archive = tempFolder.newFile("media-${System.nanoTime()}.zip")
         ZipOutputStream(archive.outputStream()).use { zip ->
             entries.forEach { (name, bytes) ->

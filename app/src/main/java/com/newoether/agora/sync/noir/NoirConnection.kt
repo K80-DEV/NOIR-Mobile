@@ -105,7 +105,7 @@ internal class NoirConnection(
 
     suspend fun awaitRestored() = restored.await()
 
-    suspend fun signIn(address: String, certificate: ByteArray, username: String, password: String, stay: Boolean): NoirPage {
+    suspend fun signIn(address: String, certificate: ByteArray?, username: String, password: String, stay: Boolean): NoirPage {
         val api = withContext(Dispatchers.IO) { NoirSyncApi.connect(address, certificate) }
         val page = api.signIn(username, password)
         val saved = withContext(Dispatchers.IO) {

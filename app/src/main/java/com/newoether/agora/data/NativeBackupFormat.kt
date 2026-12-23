@@ -29,6 +29,8 @@ internal object NativeBackupFormat {
      * baseline never has to be decompressed. Archives without it fall back to a full inflate check.
      */
     const val RAW_CHECKSUMS_ENTRY = "conv/raw_crc.json"
+    /** In a backup that has only the chats that changed since the backup before it. */
+    const val CHANGES_ONLY_ENTRY = "conv/changes_only.json"
     const val SETTINGS_ENTRY = "settings.json"
     const val LEGACY_EXTRA_SETTINGS_ENTRY = "extra_settings.json"
     const val SECRETS_ENTRY = "api_keys.json"

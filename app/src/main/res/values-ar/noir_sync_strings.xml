@@ -5,7 +5,7 @@
     <string name="noir_sync_limit">تتم مزامنة المحادثات مع المرفقات والسجل بعد انتهاء الردود. تُدمج التغييرات من الجانبين. إذا استمرت المحادثة نفسها على الجانبين، فأنت تختار النسخة التي تريد الاحتفاظ بها.</string>
     <string name="noir_sync_certificate_pick">اختيار شهادة الخادم</string>
     <string name="noir_sync_certificate_selected">تم اختيار شهادة الخادم</string>
-    <string name="noir_sync_certificate_info">استخدم الشهادة العامة المنسوخة مباشرة من خادم NOIR.</string>
+    <string name="noir_sync_certificate_info">فقط للخوادم ذات الشهادة الخاصة. يحصل عليها التطبيق أيضًا عند تسجيل الدخول ويطلب منك مقارنتها.</string>
     <string name="noir_sync_certificate_error">اختر ملف شهادة خادم عامة صالحًا.</string>
     <string name="noir_sync_address">عنوان HTTPS لخادم NOIR</string>
     <string name="noir_sync_username">اسم المستخدم</string>
@@ -127,4 +127,20 @@
     <string name="import_models_progress">جارٍ تنزيل %1$s (%2$d من %3$d)</string>
     <string name="import_models_skip">المتابعة بدون النماذج</string>
     <string name="import_models_failed">تعذر التنزيل: %1$s</string>
+    <string name="import_background_info">يمكنك مغادرة NOIR. يستمر الاستيراد وسيصلك إشعار عند الانتهاء.</string>
+    <string name="import_cancelled">أُلغي الاستيراد. لم تتغير محادثاتك وإعداداتك.</string>
+    <string name="import_interrupted">أُغلق NOIR أثناء الاستيراد الأخير. لم يتغير شيء. استورد الملف مرة أخرى.</string>
+    <string name="import_interrupted_saving">أُغلق NOIR أثناء حفظ الاستيراد الأخير. استورد الملف نفسه مرة أخرى حتى لا ينقص شيء.</string>
+    <string name="import_channel">عمليات الاستيراد الجارية</string>
+    <string name="import_result_channel">نتائج الاستيراد</string>
+    <string name="noir_certificate_title">هل هذا خادمك؟</string>
+    <string name="noir_certificate_compare">قارن هذا الرمز بالرمز على موقع NOIR: Settings، ثم Tools &amp; connections، ثم NOIR app. تابع فقط إذا كانا متطابقين.</string>
+    <string name="noir_certificate_new">هذه ليست الشهادة التي استخدمتها من قبل. هذا طبيعي إذا جددتها. وإلا فقد يكون أحدهم يعترض الاتصال.</string>
+    <string name="noir_certificate_accept">الوثوق بهذا الخادم</string>
+    <string name="noir_certificate_changed">تغيرت شهادة الخادم. سجّل الخروج ثم سجّل الدخول مرة أخرى.</string>
+    <string name="import_unchanged_chats">المحادثات غير المتغيرة التي تم تخطيها: %1$d</string>
+    <string name="noir_certificate_secure_title">الاتصال آمن</string>
+    <string name="noir_certificate_secure">لدى هذا الخادم شهادة عامة صالحة. هل العنوان صحيح؟</string>
+    <string name="noir_certificate_unverified">هذه الشهادة ليست من جهة عامة، مثلًا لأنها موقعة ذاتيًا. لا يستطيع NOIR معرفة ما إذا كان هذا خادمك فعلًا.</string>
+    <string name="noir_certificate_continue">متابعة</string>
 </resources>

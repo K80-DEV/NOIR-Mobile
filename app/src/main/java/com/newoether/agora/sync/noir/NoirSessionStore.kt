@@ -8,14 +8,14 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.Base64
 
-/** Where to sign in. The certificate is public, so nothing here is secret. */
+/** Where to sign in. Nothing here is secret. [certificate] is empty if Android trusts the server by itself. */
 @Serializable
 internal data class NoirServer(val address: String, val certificate: String, val username: String) {
-    fun certificateBytes(): ByteArray = Base64.getDecoder().decode(certificate)
+    fun certificateBytes(): ByteArray? = certificate.takeIf { it.isNotEmpty() }?.let(Base64.getDecoder()::decode)
 
     companion object {
-        fun of(address: String, certificate: ByteArray, username: String) =
-            NoirServer(address, Base64.getEncoder().encodeToString(certificate), username)
+        fun of(address: String, certificate: ByteArray?, username: String) =
+            NoirServer(address, certificate?.let(Base64.getEncoder()::encodeToString).orEmpty(), username)
     }
 }
 

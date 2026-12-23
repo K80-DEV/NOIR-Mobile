@@ -1,6 +1,6 @@
 # Import & Export
 
-Open **Settings → Import & Export** to move or back up NOIR data.
+Open **Settings → Data Control** to move or back up NOIR data.
 
 ## NOIR Archives
 
@@ -18,7 +18,11 @@ A `.agora` file is a versioned ZIP archive (currently format version 4). Dependi
 
 Before a native import, NOIR loads a preview and lists the categories present. Choose **Merge**, **Replace**, or **Skip** independently for conversations, memories, system prompts, settings, and API keys. An archive version the installed app does not support displays an error and disables the Import confirmation.
 
-Native preview loading, import, and export use non-cancelable circular progress dialogs labeled **Loading…**, **Importing…**, and **Exporting…** respectively.
+An import continues when you leave the app. A notification shows the progress and tells you when it is done or why it failed. **Cancel** works until NOIR starts to save. Nothing is changed before that. If Android ends the app during an import, NOIR tells you so the next time you open it.
+
+## Import Only What Is New
+
+With **Merge**, NOIR skips chats that have changed neither in the backup nor on this phone since you last imported them. So you can export again after a few new messages, and the second import takes only a moment. NOIR reads a chat again if you changed or deleted it here, or if the backup does not reliably tell when it changed. **Replace** always reads everything.
 
 ## Local Models
 
@@ -26,7 +30,7 @@ A backup with settings also remembers your local models: names, settings and whi
 
 When you import such a backup, NOIR looks for those models in its own lists and shows them with their size. All are selected. Clear any you do not want. The models download first, then the import goes on by itself. If your new phone has another chip, NOIR picks the version of the model that fits it.
 
-Keep NOIR open while it downloads. **Continue without models** skips the rest, and a failed download never stops your chats from being imported. Models you added from your own files are only listed by name, so add those again yourself.
+**Continue without models** skips the rest, and a failed download never stops your chats from being imported. Models you added from your own files are only listed by name, so add those again yourself.
 
 ## ChatGPT and Claude Imports
 
@@ -35,7 +39,7 @@ ChatGPT and Claude export ZIP files can be imported directly. Preview the export
 - **Merge** keeps other existing conversations and imports the selected conversations.
 - **Replace** deletes all existing conversations and keeps only the selected imported conversations. NOIR shows a second destructive confirmation before it starts.
 
-These imports use a non-cancelable percentage-based linear progress dialog. Claude attachment records may contain metadata without the original attachment bytes, depending on the source export.
+These imports also continue when you leave the app, but they cannot be canceled. Claude attachment records may contain metadata without the original attachment bytes, depending on the source export.
 
 ## Automatic Backup
 

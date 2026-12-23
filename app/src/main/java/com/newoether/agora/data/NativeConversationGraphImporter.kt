@@ -602,6 +602,8 @@ internal class NativeConversationGraphImporter(
         archiveVersion: Int,
         semanticSnapshot: SemanticModelSnapshot,
         syncTarget: Pair<String, Long?>? = null,
+        /** Gets the time of change of each imported chat. */
+        onImported: (Map<String, Long>) -> Unit = {},
         onProgress: (Float) -> Unit = {},
     ): String {
         val plannedRunGraph = graphSource.open(NativeConversationGraphSource.Part.MESSAGES).use { stream ->
@@ -627,6 +629,7 @@ internal class NativeConversationGraphImporter(
                     ?.let(::encodeStoredSelections) ?: conversation.selectedRunBranchesJson,
             )
         }
+        val changedAt = mutableMapOf<String, Long>()
         var preparedCount = 0
         graphSource.withPreparedMessages(
             prepare = { write ->
@@ -680,7 +683,10 @@ internal class NativeConversationGraphImporter(
                     }
                 }
                 headers.tasks.forEach { chatDao.upsertTask(it) }
-                conversations.forEach { conversation ->
+                conversations.forEach { imported ->
+                    // Without it the next incremental backup would take the chat for unchanged.
+                    val previous = chatDao.getConversation(imported.id)?.dataChangedAt ?: draftOwner?.dataChangedAt ?: 0L
+                    val conversation = imported.copy(dataChangedAt = maxOf(previous + 1, at))
                     // An unsent draft belongs to this device and outlives a synced update.
                     val draft = draftOwner
                     chatDao.upsertConversation(
@@ -713,6 +719,7 @@ internal class NativeConversationGraphImporter(
                     chatDao.deleteConversationSettingsTransfer(conversationId)
                 }
                 chatDao.upsertConversationSettingsImportTransfer(settingsTransfer)
+                conversations.forEach { chat -> chatDao.getConversation(chat.id)?.let { changedAt[chat.id] = it.dataChangedAt } }
                 MaintenanceDebtEntity.RECONCILE_KINDS.forEach { kind ->
                     database.maintenanceDebtDao().enqueue(
                         kind,
@@ -722,6 +729,7 @@ internal class NativeConversationGraphImporter(
                 }
             }
         }
+        onImported(changedAt)
         scheduleMaintenance()
         onProgress(1f)
         return settingsTransfer.transferId
