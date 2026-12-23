@@ -633,4 +633,14 @@
     <string name="video_snapshots_hint">仅图片，没有声音。</string>
     <string name="video_ask_each_time">每次询问</string>
     <string name="video_send_snapshots_instead">改为发送快照</string>
+    <string name="featherless_browse">浏览 Featherless 模型</string>
+    <string name="featherless_found">%1$s 个模型</string>
+    <string name="featherless_popular">热门</string>
+    <string name="featherless_newest">最新</string>
+    <string name="featherless_images">图像</string>
+    <string name="featherless_tools">工具</string>
+    <string name="featherless_context">%1$dK 上下文</string>
+    <string name="featherless_gated">需要 Hugging Face 访问权限</string>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="settings_search_empty">没有匹配的设置</string>
 </resources>

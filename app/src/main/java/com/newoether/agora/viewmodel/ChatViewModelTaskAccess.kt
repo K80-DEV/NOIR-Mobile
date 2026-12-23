@@ -1,6 +1,8 @@
 package com.newoether.agora.viewmodel
 
 import androidx.lifecycle.viewModelScope
+import com.newoether.agora.AgoraApplication
+import com.newoether.agora.automation.TaskServerException
 import com.newoether.agora.data.local.TaskEntity
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -21,13 +23,40 @@ internal fun ChatViewModel.executionSummariesForTask(taskId: String) =
 
 internal suspend fun ChatViewModel.getTask(taskId: String) = taskManager.getTask(taskId)
 
-internal fun ChatViewModel.saveTask(task: TaskEntity) {
-    viewModelScope.launch { taskManager.saveTask(task) }
+/** The NOIR server that shares its tasks with this phone. */
+internal val ChatViewModel.noirTasks
+    get() = getApplication<AgoraApplication>().requireContainer().noirTasks
+
+internal val ChatViewModel.taskModels
+    get() = getApplication<AgoraApplication>().requireContainer().taskModels
+
+/** [onDone] gets null when the task was saved. */
+internal fun ChatViewModel.saveTask(
+    task: TaskEntity,
+    cloudAllowed: Boolean = false,
+    onDone: (TaskServerException?) -> Unit = ::showTaskProblem,
+) {
+    viewModelScope.launch { onDone(problemOf { taskManager.saveTask(task, cloudAllowed) }) }
 }
 
 internal fun ChatViewModel.deleteTask(taskId: String) {
-    viewModelScope.launch { taskManager.deleteTask(taskId) }
+    viewModelScope.launch { showTaskProblem(problemOf { taskManager.deleteTask(taskId) }) }
 }
 
-internal fun ChatViewModel.runTaskNow(task: TaskEntity, preservePersistedEnabled: Boolean = true) =
-    taskManager.runNow(task, preservePersistedEnabled)
+internal suspend fun problemOf(block: suspend () -> Unit): TaskServerException? = try {
+    block()
+    null
+} catch (failure: TaskServerException) {
+    failure
+}
+
+internal fun ChatViewModel.showTaskProblem(problem: TaskServerException?) {
+    problem?.message?.let { emitSnackbar(it) }
+}
+
+internal fun ChatViewModel.runTaskNow(
+    task: TaskEntity,
+    preservePersistedEnabled: Boolean = true,
+    cloudAllowed: Boolean = false,
+    onServerProblem: (TaskServerException) -> Unit = ::showTaskProblem,
+) = taskManager.runNow(task, preservePersistedEnabled, cloudAllowed, onServerProblem)

@@ -203,6 +203,7 @@ internal fun MessageItem(
             modelAliases = modelAliases.map,
             showProviderName = modelProviderNameShown(message.modelName, modelAliases.providerNames),
             customProviders = customProviders,
+            chat = conversationMessages,
             onDismiss = { showInfoDialog = false }
         )
     }

@@ -274,4 +274,17 @@
     <string name="conversation_read_page">Página: mensagens %1$d-%2$d</string>
     <string name="conversation_read_more">Use um deslocamento maior para ver mais mensagens.</string>
 
+    <string name="cache_not_reported">Do cache: não informado pelo provedor</string>
+    <string name="cache_reply">Do cache: %1$s da entrada (%2$d tokens)</string>
+    <string name="cache_chat">Este chat inteiro: %1$s do cache</string>
+    <string name="cache_reason">Causa provável: %1$s</string>
+    <string name="cache_loss_first">Foi a primeira solicitação do chat. Ainda não havia nada para reutilizar.</string>
+    <string name="cache_loss_model">O modelo ou o provedor mudou. Cada um tem seu próprio cache.</string>
+    <string name="cache_loss_tools">As ferramentas mudaram, por exemplo uma ferramenta, habilidade ou servidor MCP ativado ou desativado.</string>
+    <string name="cache_loss_time">O prompt contém a hora ou a data atual, então é diferente a cada vez. Use a hora e a data de envio no modelo do usuário.</string>
+    <string name="cache_loss_prompt">O prompt do sistema mudou: o texto, uma memória ou a lista de habilidades.</string>
+    <string name="cache_loss_history">Mensagens anteriores mudaram: editadas, compactadas ou omitidas porque o chat não cabe mais.</string>
+    <string name="cache_loss_short">A solicitação é curta. A maioria dos provedores só usa cache a partir de cerca de 1.000 tokens.</string>
+    <string name="cache_loss_pause">Passaram mais de 5 minutos desde a última solicitação. Muitos provedores já esqueceram.</string>
+    <string name="cache_loss_provider">Nada mudou do lado do NOIR. O provedor não usou o cache.</string>
 </resources>

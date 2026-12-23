@@ -633,4 +633,14 @@
     <string name="video_snapshots_hint">Pictures only, no sound.</string>
     <string name="video_ask_each_time">Ask each time</string>
     <string name="video_send_snapshots_instead">Send snapshots instead</string>
+    <string name="featherless_browse">Browse Featherless models</string>
+    <string name="featherless_found">%1$s models</string>
+    <string name="featherless_popular">Popular</string>
+    <string name="featherless_newest">Newest</string>
+    <string name="featherless_images">Images</string>
+    <string name="featherless_tools">Tools</string>
+    <string name="featherless_context">%1$dK context</string>
+    <string name="featherless_gated">needs access on Hugging Face</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_empty">No matching settings</string>
 </resources>

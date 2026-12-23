@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 
 private data class NoirPalette(
@@ -69,7 +70,8 @@ internal fun ColorSchemePreset.noirColorScheme(): ColorScheme? {
         secondary = accent2, onSecondary = readableOn(accent2),
         tertiary = accent2, onTertiary = readableOn(accent2),
         primaryContainer = user, onPrimaryContainer = text,
-        secondaryContainer = assistant, onSecondaryContainer = text,
+        // Marks what is selected, so it has to stand out from every surface.
+        secondaryContainer = accent.copy(alpha = 0.24f).compositeOver(surface), onSecondaryContainer = text,
         tertiaryContainer = tool, onTertiaryContainer = text,
         background = bg, onBackground = text,
         surface = surface, onSurface = text,

@@ -616,4 +616,14 @@
     <string name="video_snapshots_hint">Solo imágenes, sin sonido.</string>
     <string name="video_ask_each_time">Preguntar cada vez</string>
     <string name="video_send_snapshots_instead">Enviar capturas en su lugar</string>
+    <string name="featherless_browse">Explorar modelos de Featherless</string>
+    <string name="featherless_found">%1$s modelos</string>
+    <string name="featherless_popular">Populares</string>
+    <string name="featherless_newest">Más recientes</string>
+    <string name="featherless_images">Imágenes</string>
+    <string name="featherless_tools">Herramientas</string>
+    <string name="featherless_context">%1$dK de contexto</string>
+    <string name="featherless_gated">requiere acceso en Hugging Face</string>
+    <string name="settings_search_hint">Buscar en los ajustes</string>
+    <string name="settings_search_empty">No hay ajustes que coincidan</string>
 </resources>

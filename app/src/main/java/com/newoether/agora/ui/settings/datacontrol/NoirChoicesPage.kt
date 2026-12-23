@@ -2,11 +2,12 @@ package com.newoether.agora.ui.settings.datacontrol
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.SyncProblem
@@ -20,11 +21,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.sync.noir.NoirBinding
 import com.newoether.agora.sync.noir.NoirReview
+import com.newoether.agora.ui.settings.SettingsGroupRow
+import com.newoether.agora.ui.settings.SettingsItem
 
 /** What waits for the user's decision. A chat is listed once, although its two copies can have different IDs. */
 internal fun noirChoices(
@@ -59,36 +63,36 @@ internal fun NoirChoicesRow(count: Int, onClick: () -> Unit) = ListItem(
         leadingIconColor = MaterialTheme.colorScheme.onErrorContainer,
         trailingIconColor = MaterialTheme.colorScheme.onErrorContainer,
     ),
-    modifier = Modifier.clickable(onClick = onClick),
+    modifier = Modifier.clip(RoundedCornerShape(24.dp)).clickable(onClick = onClick),
 )
 
-@Composable
-internal fun NoirChoicesList(
+internal fun LazyListScope.noirChoicesList(
     choices: List<NoirChatOptions>,
     accountItems: List<String>,
     busy: Boolean,
     error: String?,
-    modifier: Modifier,
     onOpen: (NoirChatOptions) -> Unit,
-) = LazyColumn(modifier.fillMaxSize()) {
-    item {
+) {
+    item("info") {
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        val text = when {
+        NoirNote(when {
             error != null -> error
             choices.isNotEmpty() -> stringResource(R.string.noir_sync_keep_info)
             busy -> ""
             else -> stringResource(R.string.noir_sync_choose_done)
-        }
-        Text(text, Modifier.padding(16.dp),
-            color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+        }, isError = error != null)
+        Spacer(Modifier.height(16.dp))
     }
-    items(choices, key = { "choice:${it.id}" }) { choice ->
-        ListItem(
-            headlineContent = { Text(choice.title) },
-            supportingContent = if (choice.accountData) ({ Text(accountItems.joinToString()) }) else null,
-            trailingContent = { TextButton(enabled = !busy, onClick = { onOpen(choice) }) {
-                Text(stringResource(R.string.noir_sync_options))
-            } },
-        )
+    itemsIndexed(choices, key = { _, it -> "choice:${it.id}" }) { index, choice ->
+        SettingsGroupRow(index, choices.size) {
+            SettingsItem(
+                headlineContent = { Text(choice.title) },
+                supportingContent = if (choice.accountData) ({ Text(accountItems.joinToString()) }) else null,
+                trailingContent = { TextButton(enabled = !busy, onClick = { onOpen(choice) }) {
+                    Text(stringResource(R.string.noir_sync_options))
+                } },
+                endPadding = 8.dp,
+            )
+        }
     }
 }

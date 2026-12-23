@@ -44,9 +44,33 @@ internal class NativeConversationGraphSource private constructor(
         return stream
     }
 
-    /** All messages as one JSON array, or null if the backup keeps them together with everything else. */
-    fun openMessages(): InputStream? = spool?.part("messages")?.inputStream()
-        ?.also { stream -> synchronized(handedOut) { handedOut += stream } }
+    /**
+     * All messages as one JSON array, or null if the backup keeps them together with everything else.
+     * [onRead] gets the part that has been read, a hundred times at most.
+     */
+    fun openMessages(onRead: (Float) -> Unit = {}): InputStream? {
+        val file = spool?.part("messages") ?: return null
+        val stream = CountedInput(file.inputStream(), file.length(), onRead)
+        synchronized(handedOut) { handedOut += stream }
+        return stream
+    }
+
+    private class CountedInput(input: InputStream, private val size: Long, private val onRead: (Float) -> Unit) : FilterInputStream(input) {
+        private var count = 0L
+        private var step = 0L
+
+        private fun add(read: Int): Int {
+            if (read > 0) count += read
+            if (count * 100 / size.coerceAtLeast(1) > step) {
+                step = count * 100 / size
+                onRead(count.toFloat() / size)
+            }
+            return read
+        }
+
+        override fun read(): Int = super.read().also { if (it >= 0) add(1) }
+        override fun read(bytes: ByteArray, offset: Int, length: Int): Int = add(super.read(bytes, offset, length))
+    }
 
     /**
      * Decode and restore archive records before acquiring the writer. This private, transient

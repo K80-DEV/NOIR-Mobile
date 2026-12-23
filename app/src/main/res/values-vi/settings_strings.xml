@@ -616,4 +616,14 @@
     <string name="video_snapshots_hint">Chỉ có ảnh, không có âm thanh.</string>
     <string name="video_ask_each_time">Hỏi mỗi lần</string>
     <string name="video_send_snapshots_instead">Gửi ảnh chụp thay thế</string>
+    <string name="featherless_browse">Duyệt mô hình Featherless</string>
+    <string name="featherless_found">%1$s mô hình</string>
+    <string name="featherless_popular">Phổ biến</string>
+    <string name="featherless_newest">Mới nhất</string>
+    <string name="featherless_images">Hình ảnh</string>
+    <string name="featherless_tools">Công cụ</string>
+    <string name="featherless_context">Ngữ cảnh %1$dK</string>
+    <string name="featherless_gated">cần quyền truy cập trên Hugging Face</string>
+    <string name="settings_search_hint">Tìm trong cài đặt</string>
+    <string name="settings_search_empty">Không có cài đặt phù hợp</string>
 </resources>

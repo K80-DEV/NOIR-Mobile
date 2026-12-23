@@ -30,7 +30,6 @@
     <string name="noir_sync_library">アカウントデータを同期</string>
     <string name="noir_sync_refresh">更新</string>
     <string name="noir_sync_more">会話をさらに読み込む</string>
-    <string name="noir_sync_back">戻る</string>
     <string name="noir_sync_options">オプション</string>
     <string name="noir_sync_options_info">一方のバージョンを残すと、もう一方は完全に置き換えられます。リンクを解除しても、どちらのコピーも変わりません。</string>
     <string name="noir_sync_options_info_server">このチャットはこのデバイスにありません。もう一度追加するにはリンクを解除してください。サーバーのコピーは変わりません。</string>
@@ -166,7 +165,7 @@
     <string name="import_channel">実行中のインポート</string>
     <string name="import_result_channel">インポートの結果</string>
     <string name="noir_certificate_title">これはあなたのサーバーですか？</string>
-    <string name="noir_certificate_compare">このコードを NOIR のウェブサイト（Settings、Tools &amp; connections、NOIR app）のコードと比べてください。一致する場合だけ続けてください。</string>
+    <string name="noir_certificate_compare">このコードを NOIR のウェブサイト（Settings、Connections、NOIR app）のコードと比べてください。一致する場合だけ続けてください。</string>
     <string name="noir_certificate_new">以前使った証明書と異なります。更新した場合は正常です。そうでなければ、誰かが接続を傍受している可能性があります。</string>
     <string name="noir_certificate_accept">このサーバーを信頼</string>
     <string name="noir_certificate_changed">サーバーの証明書が変わりました。サインアウトして、もう一度サインインしてください。</string>
@@ -175,4 +174,14 @@
     <string name="noir_certificate_secure">このサーバーには有効な公的証明書があります。アドレスは正しいですか？</string>
     <string name="noir_certificate_unverified">この証明書は公的な認証局のものではありません（自己署名など）。本当にあなたのサーバーかどうか、NOIR には判断できません。</string>
     <string name="noir_certificate_continue">続ける</string>
+    <string name="kai_import_title">Kai からインポート</string>
+    <string name="kai_import_subtitle">Kai の設定エクスポート（kai-settings.json）のチャット、メモリ、システムプロンプト。</string>
+    <string name="kai_import_invalid">Kai の設定エクスポートではないか、空のファイルです。</string>
+    <string name="kai_import_info">既存のチャットには新しいメッセージだけが追加されます。Kai が保存するのは各チャットの直近 20 回のやり取りまでです。キー、パスワード、アカウント、タスク、MCP サーバーはインポートされません。</string>
+    <string name="kai_import_memories">メモリ（%1$d）</string>
+    <string name="kai_import_prompt">システムプロンプト</string>
+    <string name="kai_import_done">Kai からインポートしました：チャット %1$d 件、メッセージ %2$d 件。</string>
+    <string name="kai_import_nothing">このファイルの内容はすべてインポート済みです。</string>
+    <string name="kai_import_memory_done">メモリは %1$s にあります。</string>
+    <string name="kai_import_prompt_done">システムプロンプト「Kai」を一覧に追加しました。使用するには選択してください。</string>
 </resources>

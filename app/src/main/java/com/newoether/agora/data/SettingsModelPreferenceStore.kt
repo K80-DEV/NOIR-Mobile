@@ -402,6 +402,7 @@ internal class SettingsModelPreferenceStore(
             replaceNullableReference(IMAGE_GEN_MODEL)
             replaceNullableReference(CONTEXT_COMPACT_MODEL)
             replaceNullableReference(SUBAGENT_RECOMMENDED_MODEL)
+            prefs.changeTaskBackups { if (it == oldModelId) newModelId else it }
         }
     }
 
@@ -594,9 +595,7 @@ internal class SettingsModelPreferenceStore(
             if (rawSubagentModels != null) prefs[SUBAGENT_ENABLED_MODELS] = subagentModels
             val customModels = rawCustomModels?.mapTo(linkedSetOf(), ::remap).orEmpty()
             val enabledModels = rawEnabledModels?.mapTo(linkedSetOf(), ::remap).orEmpty()
-            val transcriptionModels = rawTranscriptionModels
-                ?.mapTo(linkedSetOf(), ::remap)
-                .orEmpty()
+            val transcriptionModels = rawTranscriptionModels?.mapTo(linkedSetOf(), ::remap).orEmpty()
             if (rawCustomModels != null) prefs[CUSTOM_MODELS] = customModels
             if (rawEnabledModels != null) prefs[ENABLED_MODELS] = enabledModels
             if (rawTranscriptionModels != null) {
@@ -785,6 +784,7 @@ internal fun MutablePreferences.renameProviderModelReferences(
     ).forEach { key ->
         this[key]?.let { modelId -> this[key] = remap(modelId) }
     }
+    changeTaskBackups(remap)
     runCatching { json.decodeFromString<Map<String, String>>(this[MODEL_ALIASES_JSON] ?: "{}") }
         .getOrNull()?.let { aliases ->
             this[MODEL_ALIASES_JSON] = json.encodeToString(remapModelPreferenceKeys(aliases, migration))

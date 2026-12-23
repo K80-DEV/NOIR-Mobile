@@ -30,7 +30,6 @@
     <string name="noir_sync_library">مزامنة بيانات الحساب</string>
     <string name="noir_sync_refresh">تحديث</string>
     <string name="noir_sync_more">تحميل المزيد من المحادثات</string>
-    <string name="noir_sync_back">رجوع</string>
     <string name="noir_sync_options">خيارات</string>
     <string name="noir_sync_options_info">الاحتفاظ بنسخة يستبدل الأخرى نهائيًا. إلغاء الربط لا يغيّر أيًا من النسختين.</string>
     <string name="noir_sync_options_info_server">لم تعد هذه المحادثة على هذا الجهاز. ألغِ ربطها لإضافتها من جديد. لن تتغير نسخة الخادم.</string>
@@ -171,7 +170,7 @@
     <string name="import_channel">عمليات الاستيراد الجارية</string>
     <string name="import_result_channel">نتائج الاستيراد</string>
     <string name="noir_certificate_title">هل هذا خادمك؟</string>
-    <string name="noir_certificate_compare">قارن هذا الرمز بالرمز على موقع NOIR: Settings، ثم Tools &amp; connections، ثم NOIR app. تابع فقط إذا كانا متطابقين.</string>
+    <string name="noir_certificate_compare">قارن هذا الرمز بالرمز على موقع NOIR: Settings، ثم Connections، ثم NOIR app. تابع فقط إذا كانا متطابقين.</string>
     <string name="noir_certificate_new">هذه ليست الشهادة التي استخدمتها من قبل. هذا طبيعي إذا جددتها. وإلا فقد يكون أحدهم يعترض الاتصال.</string>
     <string name="noir_certificate_accept">الوثوق بهذا الخادم</string>
     <string name="noir_certificate_changed">تغيرت شهادة الخادم. سجّل الخروج ثم سجّل الدخول مرة أخرى.</string>
@@ -180,4 +179,14 @@
     <string name="noir_certificate_secure">لدى هذا الخادم شهادة عامة صالحة. هل العنوان صحيح؟</string>
     <string name="noir_certificate_unverified">هذه الشهادة ليست من جهة عامة، مثلًا لأنها موقعة ذاتيًا. لا يستطيع NOIR معرفة ما إذا كان هذا خادمك فعلًا.</string>
     <string name="noir_certificate_continue">متابعة</string>
+    <string name="kai_import_title">الاستيراد من Kai</string>
+    <string name="kai_import_subtitle">المحادثات والذكريات وموجّه النظام من ملف تصدير إعدادات Kai (kai-settings.json).</string>
+    <string name="kai_import_invalid">هذا ليس ملف تصدير إعدادات Kai، أو أنه فارغ.</string>
+    <string name="kai_import_info">لا تُضاف إلى المحادثات الموجودة إلا رسائلها الجديدة. يحفظ Kai آخر 20 تبادلاً كحد أقصى من كل محادثة. لا تُستورد المفاتيح وكلمات المرور والحسابات والمهام وخوادم MCP.</string>
+    <string name="kai_import_memories">الذكريات (%1$d)</string>
+    <string name="kai_import_prompt">موجّه النظام</string>
+    <string name="kai_import_done">تم الاستيراد من Kai: %1$d محادثة، %2$d رسالة.</string>
+    <string name="kai_import_nothing">كل ما في هذا الملف موجود هنا بالفعل.</string>
+    <string name="kai_import_memory_done">الذكريات موجودة في %1$s.</string>
+    <string name="kai_import_prompt_done">موجّه النظام «Kai» موجود في قائمتك. اختره لاستخدامه.</string>
 </resources>

@@ -274,4 +274,17 @@
     <string name="conversation_read_page">Page : messages %1$d-%2$d</string>
     <string name="conversation_read_more">Utilisez un décalage plus élevé pour voir plus de messages.</string>
 
+    <string name="cache_not_reported">Depuis le cache : non indiqué par le fournisseur</string>
+    <string name="cache_reply">Depuis le cache : %1$s de l\'entrée (%2$d tokens)</string>
+    <string name="cache_chat">Toute cette discussion : %1$s depuis le cache</string>
+    <string name="cache_reason">Cause probable : %1$s</string>
+    <string name="cache_loss_first">C\'était la première requête de la discussion. Il n\'y avait encore rien à réutiliser.</string>
+    <string name="cache_loss_model">Le modèle ou le fournisseur a changé. Chacun a son propre cache.</string>
+    <string name="cache_loss_tools">Les outils ont changé, par exemple un outil, une compétence ou un serveur MCP activé ou désactivé.</string>
+    <string name="cache_loss_time">Le prompt contient l\'heure ou la date actuelle, il est donc différent à chaque fois. Utilisez plutôt l\'heure et la date d\'envoi dans le modèle utilisateur.</string>
+    <string name="cache_loss_prompt">Le prompt système a changé : son texte, un souvenir ou la liste des compétences.</string>
+    <string name="cache_loss_history">Des messages précédents ont changé : modifiés, compactés ou omis parce que la discussion ne tient plus.</string>
+    <string name="cache_loss_short">La requête est courte. La plupart des fournisseurs ne mettent en cache qu\'à partir d\'environ 1 000 tokens.</string>
+    <string name="cache_loss_pause">Plus de 5 minutes se sont écoulées depuis la dernière requête. Beaucoup de fournisseurs l\'ont alors oubliée.</string>
+    <string name="cache_loss_provider">Rien n\'a changé du côté de NOIR. Le fournisseur n\'a pas utilisé son cache.</string>
 </resources>

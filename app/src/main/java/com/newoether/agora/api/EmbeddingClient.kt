@@ -28,8 +28,12 @@ private data class EmbeddingRequest(val input: String, val model: String)
 @Serializable
 private data class BatchEmbeddingRequest(val input: List<String>, val model: String)
 
+/** The provider wants fewer requests for a while. */
+class EmbeddingProviderBusy(code: Int) : java.io.IOException("Embedding provider is busy (HTTP $code)")
+
 object EmbeddingClient {
     private val json = Json { ignoreUnknownKeys = true }
+    private val BUSY = setOf(429, 503, 529)
 
     suspend fun computeEmbedding(
         text: String,
@@ -40,6 +44,7 @@ object EmbeddingClient {
         json.encodeToString(EmbeddingRequest(text, model)), 1, apiKey, baseUrl,
     ).single()
 
+    /** Throws [EmbeddingProviderBusy] when the provider asks to slow down. */
     suspend fun computeEmbeddings(
         texts: List<String>,
         apiKey: String,
@@ -48,7 +53,7 @@ object EmbeddingClient {
     ): List<FloatArray?> {
         if (texts.isEmpty()) return emptyList()
         return requestEmbeddings(
-            json.encodeToString(BatchEmbeddingRequest(texts, model)), texts.size, apiKey, baseUrl,
+            json.encodeToString(BatchEmbeddingRequest(texts, model)), texts.size, apiKey, baseUrl, tellBusy = true,
         )
     }
 
@@ -57,6 +62,7 @@ object EmbeddingClient {
         expectedCount: Int,
         apiKey: String,
         baseUrl: String,
+        tellBusy: Boolean = false,
     ): List<FloatArray?> = withContext(Dispatchers.IO) {
         try {
             val response = coroutineScope {
@@ -79,7 +85,7 @@ object EmbeddingClient {
                 }
                 try {
                     HttpClient.withStreamScope(requestScope, HttpClient.boundRequestTrace()) {
-                        HttpClient.post("${baseUrl.trimEnd('/')}/embeddings", body, buildMap {
+                        HttpClient.postTextResponse("${baseUrl.trimEnd('/')}/embeddings", body, buildMap {
                             put("Content-Type", "application/json")
                             if (apiKey.isNotBlank()) put("Authorization", "Bearer $apiKey")
                         })
@@ -90,8 +96,13 @@ object EmbeddingClient {
                 }
             }
             currentCoroutineContext().ensureActive()
-            if (response == null) List(expectedCount) { null }
-            else parseEmbeddings(response, expectedCount)
+            if (tellBusy && response.code in BUSY) throw EmbeddingProviderBusy(response.code)
+            if (!response.isSuccessful) {
+                DebugLog.e("EmbeddingClient", "Embedding request failed: HTTP ${response.code}")
+                List(expectedCount) { null }
+            } else parseEmbeddings(response.body, expectedCount)
+        } catch (busy: EmbeddingProviderBusy) {
+            throw busy
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

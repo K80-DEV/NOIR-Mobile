@@ -136,7 +136,19 @@ class AppContainer(
             scope = appScope,
             foreground = com.newoether.agora.service.AppForegroundTracker.foreground,
             onAgentName = settingsManager::saveServerAgentName,
+            syncTasks = { noirTasks.refresh() },
         ).also { com.newoether.agora.sync.noir.NoirApprovalNotifier.start(appScope, appContext, it) }
+    }
+
+    /** The task list that this phone shares with the NOIR server. */
+    internal val noirTasks: com.newoether.agora.sync.noir.NoirTasks by lazy {
+        val kept = com.newoether.agora.sync.noir.NoirTaskPreferences(appContext)
+        com.newoether.agora.sync.noir.NoirTasks(noir, taskRepository, appScope, kept.device, kept,
+            storeShared = { taskManager.storeShared(it) }, dropShared = { taskManager.dropShared(it) })
+    }
+
+    val taskModels by lazy {
+        com.newoether.agora.automation.TaskModels(settingsManager.taskBackups, settingsRepository, providerRegistry)
     }
 
     /** Command requests through a push app. */
@@ -422,6 +434,9 @@ class AppContainer(
             conversationExecutionCoordinator = conversationExecutionCoordinator,
             automationExecutionGate = automationExecutionGate,
             titleExecutionConversation = taskExecutionEngine::updateTaskExecutionTitle,
+            server = noirTasks,
+            modelOrder = taskModels::order,
+            continuation = { reason -> appContext.getString(com.newoether.agora.R.string.task_continue_prompt, reason) },
         )
     }
 

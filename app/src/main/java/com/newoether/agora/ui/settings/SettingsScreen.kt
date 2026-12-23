@@ -255,6 +255,9 @@ internal data class SettingsGroupData(
 )
 
 internal val baseSettingsGroups = listOf(
+    SettingsGroupData(titleRes = R.string.noir_server, items = listOf(
+        SettingsCategory("sync", R.string.noir_sync_title, R.string.noir_sync_subtitle, Icons.Rounded.Sync),
+    )),
     SettingsGroupData(titleRes = R.string.settings_group_services, items = listOf(
         SettingsCategory("provider", R.string.settings_provider, R.string.settings_provider_desc, Icons.Rounded.Api),
         SettingsCategory("models", R.string.settings_models, R.string.settings_models_desc, Icons.Rounded.Layers),
@@ -291,9 +294,6 @@ internal val baseSettingsGroups = listOf(
     SettingsGroupData(titleRes = R.string.settings_group_network, items = listOf(
         SettingsCategory("proxy", R.string.settings_proxy, R.string.settings_proxy_desc, Icons.Rounded.Lan),
         SettingsCategory("webui", R.string.settings_webui, R.string.settings_webui_desc, Icons.Rounded.Web),
-    )),
-    SettingsGroupData(titleRes = R.string.remote_devices, items = listOf(
-        SettingsCategory("sync", R.string.noir_sync_title, R.string.noir_sync_subtitle, Icons.Rounded.Sync),
     )),
     SettingsGroupData(titleRes = R.string.settings_group_memory_data, items = listOf(
         SettingsCategory("memory", R.string.settings_memory, R.string.settings_memory_desc, Icons.Rounded.Description),
@@ -348,6 +348,7 @@ fun SettingsScreen(
             add(aboutSettingsGroup)
         }
     }
+    var query by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     val navigationListState = rememberLazyListState()
     val scrollRetention = remember { SettingsScrollRetention() }
@@ -358,7 +359,11 @@ fun SettingsScreen(
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val twoPane = maxWidth >= SettingsTwoPaneMinWidth
             BackHandler {
-                if (twoPane || selectedCategory == null) onBack() else selectedCategory = null
+                when {
+                    !twoPane && selectedCategory != null -> selectedCategory = null
+                    query.isNotEmpty() -> query = ""
+                    else -> onBack()
+                }
             }
             if (twoPane) {
                 SettingsTwoPaneScreen(
@@ -366,6 +371,8 @@ fun SettingsScreen(
                     settingsGroups = settingsGroups,
                     navigationListState = navigationListState,
                     selectedCategory = selectedCategory ?: "provider",
+                    query = query,
+                    onQuery = { query = it },
                     onCategorySelected = { selectedCategory = it },
                     onBack = onBack,
                 )
@@ -384,6 +391,8 @@ fun SettingsScreen(
                         SettingsCategoryHome(
                             settingsGroups = settingsGroups,
                             listState = listState,
+                            query = query,
+                            onQuery = { query = it },
                             onBack = onBack,
                             onCategorySelected = { selectedCategory = it },
                         )

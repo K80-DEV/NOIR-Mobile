@@ -60,6 +60,13 @@ class NativeConversationGraphSourceTest {
         val source = NativeConversationGraphSource.open(archive, version = 5, cacheDir = cacheDir)
         try {
             assertEquals(1, spoolNames(cacheDir).size)
+            val parts = mutableListOf<Float>()
+            val messages = checkNotNull(source.openMessages(parts::add)).use { stream ->
+                buildList { while (true) stream.read().also { if (it < 0) return@buildList else add(it.toByte()) } }
+            }
+            assertEquals(1, Json.parseToJsonElement(messages.toByteArray().decodeToString()).jsonArray.size)
+            assertEquals(1f, parts.last())
+            assertTrue(parts.size in 2..100 && parts == parts.sorted())
             // Each item is decompressed once, not once per graph field.
             assertEquals(1, archive.streamCount(one))
             assertEquals(1, archive.streamCount(two))

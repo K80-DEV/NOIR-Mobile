@@ -23,6 +23,7 @@ import com.newoether.agora.data.local.EmbeddingEntity
 import com.newoether.agora.data.local.IndexableMessage
 import com.newoether.agora.data.local.ReconcileIndexableMessage
 import com.newoether.agora.data.local.SEMANTIC_SOURCE_PREFIX_BYTES
+import com.newoether.agora.data.local.SemanticConversationEntity
 import com.newoether.agora.data.local.SemanticIndexLedgerEntity
 import com.newoether.agora.data.local.commitSemanticEmbedding
 import com.newoether.agora.data.local.semanticSourceFingerprint
@@ -32,10 +33,12 @@ import com.newoether.agora.util.DebugLog
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -91,6 +94,12 @@ class EmbeddingCacheWorker(
 
     /** Vectors written by this run across both work kinds, so the projected count never regresses. */
     private var runEmbedded = 0
+    private val progressLock = Mutex()
+    private val repeated = RepeatedTexts()
+
+    /** How many requests a provider gets at the same time. The phone itself works on one after the other. */
+    internal var remoteRequests = 4
+    private val pace by lazy { EmbeddingPace(remoteRequests) }
 
     // Tests replace these, because the native engine only loads on a phone.
     internal var embedLocally: suspend (List<String>, String) -> List<FloatArray?> = { texts, path -> LlamaEngine.computeEmbeddings(texts, path) }
@@ -130,12 +139,17 @@ class EmbeddingCacheWorker(
             ?: return Result.success()
         val semanticDao = database.semanticIndexDao()
 
+        val sliceEnded = sliceExpired
+        // The model that search uses goes first: any other local model makes way for it.
+        val active = model.type == EmbeddingModelType.LOCAL && settingsManager.activeEmbeddingModelId.first() == model.id
+        val sliceExpired = { sliceEnded() || (!active && model.type == EmbeddingModelType.LOCAL && activeWaits) }
+
         return try {
             val ledger = semanticDao.getLedger(modelId) ?: return Result.success()
             if (!database.semanticMetadataDao().ensureMetadataState().complete) return Result.retry()
             val completed = if (ledger.state == SemanticIndexLedgerEntity.STATE_CURRENT) {
                 true
-            } else inTurn(model, sliceExpired) {
+            } else inTurn(model, active, sliceEnded) {
                 val exactWorkCompleted = consumeExactWork(
                     sliceExpired = sliceExpired,
                     model = model,
@@ -188,13 +202,19 @@ class EmbeddingCacheWorker(
      */
     private suspend fun inTurn(
         model: EmbeddingModelConfig,
+        active: Boolean,
         sliceExpired: () -> Boolean,
         work: suspend () -> Boolean,
     ): Boolean {
         if (model.type != EmbeddingModelType.LOCAL) return work()
-        while (!localTurn.tryLock()) {
-            if (sliceExpired()) return false
-            delay(TURN_CHECK_MS)
+        try {
+            while ((!active && activeWaits) || !localTurn.tryLock()) {
+                if (sliceExpired()) return false
+                if (active) activeWaits = true
+                delay(TURN_CHECK_MS)
+            }
+        } finally {
+            if (active) activeWaits = false
         }
         try {
             return work()
@@ -240,7 +260,7 @@ class EmbeddingCacheWorker(
                 maxSourceRevision = admittedRevision,
                 afterSourceRevision = afterRevision,
                 afterMessageId = afterMessageId,
-                limit = model.batchSize.coerceIn(1, MAX_BATCH_SIZE),
+                limit = model.batchSize.coerceIn(1, MAX_BATCH_SIZE) * parallel(model),
             )
             if (page.isEmpty()) break
             afterRevision = page.last().sourceRevision
@@ -270,19 +290,20 @@ class EmbeddingCacheWorker(
                 remoteConfig = resolveEmbeddingConfig(model, settingsManager)
                 embeddingConfigResolved = true
             }
-            if (
-                !embedCandidates(
-                    model = model,
-                    remoteConfig = remoteConfig,
-                    candidates = candidates,
-                    database = database,
-                    expectedReconcileRevision = expectedReconcileRevision,
-                )
-            ) {
-                complete = false
-            } else {
-                runEmbedded += candidates.size
-            }
+            val embedded = together(model, candidates.chunked(model.batchSize.coerceIn(1, MAX_BATCH_SIZE))) { batch ->
+                if (
+                    !embedCandidates(
+                        model = model,
+                        remoteConfig = remoteConfig,
+                        candidates = batch,
+                        database = database,
+                        sliceExpired = sliceExpired,
+                        expectedReconcileRevision = expectedReconcileRevision,
+                    )
+                ) 0 else batch.size
+            }.sum()
+            if (embedded < candidates.size) complete = false
+            runEmbedded += embedded
             processed += page.size
             publishProgress(
                 EmbeddingCacheProgress(
@@ -316,18 +337,20 @@ class EmbeddingCacheWorker(
     ): Boolean {
         val semanticDao = database.semanticIndexDao()
         val metadataDao = database.semanticMetadataDao()
+        val newest = ArrayDeque(metadataDao.getNewestConversationIds(NEWEST_CONVERSATIONS).chunked(NEWEST_PAGE_SIZE))
+        val unfinished = hashSetOf<String>()
         var afterConversationId: String? = null
-        var embeddingConfigResolved = false
-        var remoteConfig: Pair<String, String>? = null
-        var complete = true
-        val embeddingBatchSize = model.batchSize.coerceIn(1, MAX_BATCH_SIZE)
         while (true) {
             currentCoroutineContext().ensureActive()
             if (semanticDao.getLedger(model.id)?.reconcileRevision != expectedReconcileRevision) {
                 return false
             }
             val conversationCursor = afterConversationId
-            val conversations = metadataDao.getDirtyConversations(
+            // Newest chats first, so that search is soon useful. Then whatever else is left, by ID.
+            val ids = newest.removeFirstOrNull()
+            val conversations = if (ids != null) {
+                metadataDao.getDirtyConversationsByIds(model.id, ids).sortedBy { ids.indexOf(it.conversationId) }
+            } else metadataDao.getDirtyConversations(
                 modelId = model.id,
                 afterConversationId = conversationCursor,
                 limit = RECONCILE_CONVERSATION_PAGE_SIZE,
@@ -340,111 +363,27 @@ class EmbeddingCacheWorker(
             ) {
                 return false
             }
-            if (conversations.isEmpty()) break
-            check((conversationCursor == null ||
-                conversations.first().conversationId.isAfterSqliteId(conversationCursor)) &&
-                conversations.zipWithNext().all { (previous, next) ->
-                    next.conversationId.isAfterSqliteId(previous.conversationId)
-                }) {
-                "Semantic conversation reconciliation cursor did not advance"
+            if (ids == null) {
+                if (conversations.isEmpty()) break
+                check((conversationCursor == null ||
+                    conversations.first().conversationId.isAfterSqliteId(conversationCursor)) &&
+                    conversations.zipWithNext().all { (previous, next) ->
+                        next.conversationId.isAfterSqliteId(previous.conversationId)
+                    }) {
+                    "Semantic conversation reconciliation cursor did not advance"
+                }
+                afterConversationId = conversations.last().conversationId
             }
-            afterConversationId = conversations.last().conversationId
-            for (conversation in conversations) {
-                currentCoroutineContext().ensureActive()
-                if (sliceExpired()) return false
-                if (semanticDao.getLedger(model.id)?.reconcileRevision != expectedReconcileRevision) {
-                    return false
-                }
-                var afterMessageId: String? = null
-                var conversationComplete = true
-                while (conversation.cacheEligible && conversation.eligibleCount > 0) {
-                    currentCoroutineContext().ensureActive()
-                    if (semanticDao.getLedger(model.id)?.reconcileRevision != expectedReconcileRevision) {
-                        return false
-                    }
-                    val messageCursor = afterMessageId
-                    val messageIds = metadataDao.getConversationSourceIds(
-                        conversationId = conversation.conversationId,
-                        afterMessageId = messageCursor,
-                        limit = RECONCILE_SCAN_PAGE_SIZE,
-                    )
-                    if (messageIds.isEmpty()) break
-                    check((messageCursor == null || messageIds.first().isAfterSqliteId(messageCursor)) &&
-                        messageIds.zipWithNext().all { (previous, next) -> next.isAfterSqliteId(previous) }) {
-                        "Semantic reconciliation cursor did not advance"
-                    }
-                    afterMessageId = messageIds.last()
-                    val page = semanticDao.getReconcileMessagesByIds(
-                        modelId = model.id,
-                        maxWorkRevision = admittedRevision,
-                        messageIds = messageIds,
-                        sourcePrefixBytes = SEMANTIC_SOURCE_PREFIX_BYTES,
-                    )
-                    val candidates = mutableListOf<EmbeddingCandidate>()
-                    page.forEach { row ->
-                        currentCoroutineContext().ensureActive()
-                        val text = row.text
-                        val fingerprint = semanticSourceFingerprint(text)
-                        // Source mutations remove old embeddings transactionally. Reusing a valid
-                        // legacy row avoids rewriting its BLOB just to fill a nullable fingerprint.
-                        val reusable = shouldReuseReconciledEmbedding(
-                            embeddingId = row.embeddingId,
-                            dimension = row.dimension,
-                            embeddingBytes = row.embeddingBytes,
-                            existingFingerprint = row.embeddingFingerprint,
-                            expectedFingerprint = fingerprint,
-                        )
-                        if (!reusable) candidates += row.toCandidate(fingerprint, text)
-                    }
-                    if (candidates.isNotEmpty() && !embeddingConfigResolved) {
-                        remoteConfig = resolveEmbeddingConfig(model, settingsManager)
-                        embeddingConfigResolved = true
-                    }
-                    for (batch in candidates.chunked(embeddingBatchSize)) {
-                        currentCoroutineContext().ensureActive()
-                        if (sliceExpired()) return false
-                        if (semanticDao.getLedger(model.id)?.reconcileRevision != expectedReconcileRevision) {
-                            return false
-                        }
-                        if (
-                            !embedCandidates(
-                                model = model,
-                                remoteConfig = remoteConfig,
-                                candidates = batch,
-                                database = database,
-                                expectedReconcileRevision = expectedReconcileRevision,
-                            )
-                        ) {
-                            conversationComplete = false
-                        } else {
-                            runEmbedded += batch.size
-                        }
-                        publishProgress(
-                            EmbeddingCacheProgress(
-                                generationRevision = admittedRevision,
-                                kind = EmbeddingCacheWorkKind.RECONCILE,
-                                processed = runEmbedded,
-                                total = runEmbedded.coerceAtLeast(1),
-                            ),
-                        )
-                    }
-                    yield()
-                }
-                if (conversationComplete) {
-                    // Persist each completed conversation before advancing. A retry then reads only
-                    // dirty owners; concurrent mutations and re-cache requests fail this atomic fence.
-                    conversationComplete = metadataDao.markConversationIndexed(
-                        modelId = model.id,
-                        conversationId = conversation.conversationId,
-                        sourceRevision = conversation.sourceRevision,
-                        expectedReconcileRevision = expectedReconcileRevision,
-                    )
-                }
-                if (!conversationComplete) complete = false
-                yield()
+            val outcomes = together(model, conversations.filterNot { it.conversationId in unfinished }) { conversation ->
+                val complete = reconcileConversation(
+                    conversation, sliceExpired, model, settingsManager, admittedRevision, expectedReconcileRevision, database,
+                )
+                if (complete == false) synchronized(unfinished) { unfinished += conversation.conversationId }
+                complete
             }
+            if (outcomes.any { it == null }) return false
         }
-        if (!complete) return false
+        if (unfinished.isNotEmpty()) return false
         if (
             !semanticDao.completeReconcile(
                 modelId = model.id,
@@ -457,6 +396,131 @@ class EmbeddingCacheWorker(
         val latest = semanticDao.getLedger(model.id) ?: return true
         return latest.state == SemanticIndexLedgerEntity.STATE_CURRENT &&
             latest.reconcileRevision == expectedReconcileRevision
+    }
+
+    /** True: indexed. False: something is missing. Null: stop, the time is up or newer work replaces this. */
+    private suspend fun reconcileConversation(
+        conversation: SemanticConversationEntity,
+        sliceExpired: () -> Boolean,
+        model: EmbeddingModelConfig,
+        settingsManager: SettingsManager,
+        admittedRevision: Long,
+        expectedReconcileRevision: Long,
+        database: ChatDatabase,
+    ): Boolean? {
+        val semanticDao = database.semanticIndexDao()
+        val metadataDao = database.semanticMetadataDao()
+        currentCoroutineContext().ensureActive()
+        if (sliceExpired()) return null
+        if (semanticDao.getLedger(model.id)?.reconcileRevision != expectedReconcileRevision) return null
+        var embeddingConfigResolved = false
+        var remoteConfig: Pair<String, String>? = null
+        var afterMessageId: String? = null
+        var conversationComplete = true
+        while (conversation.cacheEligible && conversation.eligibleCount > 0) {
+            currentCoroutineContext().ensureActive()
+            if (semanticDao.getLedger(model.id)?.reconcileRevision != expectedReconcileRevision) {
+                return null
+            }
+            val messageCursor = afterMessageId
+            val messageIds = metadataDao.getConversationSourceIds(
+                conversationId = conversation.conversationId,
+                afterMessageId = messageCursor,
+                limit = RECONCILE_SCAN_PAGE_SIZE,
+            )
+            if (messageIds.isEmpty()) break
+            check((messageCursor == null || messageIds.first().isAfterSqliteId(messageCursor)) &&
+                messageIds.zipWithNext().all { (previous, next) -> next.isAfterSqliteId(previous) }) {
+                "Semantic reconciliation cursor did not advance"
+            }
+            afterMessageId = messageIds.last()
+            val page = semanticDao.getReconcileMessagesByIds(
+                modelId = model.id,
+                maxWorkRevision = admittedRevision,
+                messageIds = messageIds,
+                sourcePrefixBytes = SEMANTIC_SOURCE_PREFIX_BYTES,
+            )
+            val candidates = mutableListOf<EmbeddingCandidate>()
+            page.forEach { row ->
+                currentCoroutineContext().ensureActive()
+                val text = row.text
+                val fingerprint = semanticSourceFingerprint(text)
+                // Source mutations remove old embeddings transactionally. Reusing a valid
+                // legacy row avoids rewriting its BLOB just to fill a nullable fingerprint.
+                val reusable = shouldReuseReconciledEmbedding(
+                    embeddingId = row.embeddingId,
+                    dimension = row.dimension,
+                    embeddingBytes = row.embeddingBytes,
+                    existingFingerprint = row.embeddingFingerprint,
+                    expectedFingerprint = fingerprint,
+                )
+                if (!reusable) candidates += row.toCandidate(fingerprint, text)
+            }
+            if (candidates.isNotEmpty() && !embeddingConfigResolved) {
+                remoteConfig = resolveEmbeddingConfig(model, settingsManager)
+                embeddingConfigResolved = true
+            }
+            val embeddingBatchSize = model.batchSize.coerceIn(1, MAX_BATCH_SIZE)
+            val batches = together(model, candidates.chunked(embeddingBatchSize)) { batch ->
+                currentCoroutineContext().ensureActive()
+                if (sliceExpired() ||
+                    semanticDao.getLedger(model.id)?.reconcileRevision != expectedReconcileRevision
+                ) return@together null
+                val embedded = embedCandidates(
+                    model = model,
+                    remoteConfig = remoteConfig,
+                    candidates = batch,
+                    database = database,
+                    sliceExpired = sliceExpired,
+                    expectedReconcileRevision = expectedReconcileRevision,
+                )
+                progressLock.withLock {
+                    if (embedded) runEmbedded += batch.size
+                    publishProgress(
+                        EmbeddingCacheProgress(
+                            generationRevision = admittedRevision,
+                            kind = EmbeddingCacheWorkKind.RECONCILE,
+                            processed = runEmbedded,
+                            total = runEmbedded.coerceAtLeast(1),
+                        ),
+                    )
+                }
+                embedded
+            }
+            if (batches.any { it == null }) return null
+            if (batches.any { it == false }) conversationComplete = false
+            yield()
+        }
+        if (conversationComplete) {
+            // Persist each completed conversation before advancing. A retry then reads only
+            // dirty owners; concurrent mutations and re-cache requests fail this atomic fence.
+            conversationComplete = metadataDao.markConversationIndexed(
+                modelId = model.id,
+                conversationId = conversation.conversationId,
+                sourceRevision = conversation.sourceRevision,
+                expectedReconcileRevision = expectedReconcileRevision,
+            )
+        }
+        yield()
+        return conversationComplete
+    }
+
+    private fun parallel(model: EmbeddingModelConfig) = if (model.type == EmbeddingModelType.LOCAL) 1 else remoteRequests
+
+    /** Runs [work] for all items, for remote models several at a time. Null stops the rest. */
+    private suspend fun <T, R> together(model: EmbeddingModelConfig, items: List<T>, work: suspend (T) -> R): List<R> {
+        val most = parallel(model)
+        val results = java.util.Collections.synchronizedList(ArrayList<R>(items.size))
+        val waiting = java.util.concurrent.ConcurrentLinkedQueue(items.map { listOf(it) })
+        val run: suspend () -> Unit = run@{
+            while (true) {
+                val result = work((waiting.poll() ?: return@run).single())
+                results += result
+                if (result == null) waiting.clear()
+            }
+        }
+        if (most == 1 || items.size < 2) run() else coroutineScope { repeat(minOf(most, items.size)) { launch { run() } } }
+        return results
     }
 
     // SQLite's BINARY text collation compares unsigned UTF-8 bytes, not UTF-16 chars.
@@ -476,23 +540,25 @@ class EmbeddingCacheWorker(
         remoteConfig: Pair<String, String>?,
         candidates: List<EmbeddingCandidate>,
         database: ChatDatabase,
+        sliceExpired: () -> Boolean,
         expectedReconcileRevision: Long? = null,
     ): Boolean {
         if (candidates.isEmpty()) return true
         val texts = candidates.map { candidate ->
             candidate.message.text.take(Constants.MAX_EMBEDDING_TEXT_LENGTH)
         }
-        val embeddings = if (model.type == EmbeddingModelType.LOCAL) {
-            embedLocally(texts, model.localFilePath)
-        } else {
-            val (apiKey, baseUrl) = requireNotNull(remoteConfig)
-            EmbeddingClient.computeEmbeddings(
-                texts = texts,
-                apiKey = apiKey,
-                model = model.remoteModelName,
-                baseUrl = baseUrl,
-            )
-        }
+        val embeddings = repeated.embed(texts) { open ->
+            if (model.type == EmbeddingModelType.LOCAL) embedLocally(open, model.localFilePath)
+            else pace.send(sliceExpired) {
+                val (apiKey, baseUrl) = requireNotNull(remoteConfig)
+                EmbeddingClient.computeEmbeddings(
+                    texts = open,
+                    apiKey = apiKey,
+                    model = model.remoteModelName,
+                    baseUrl = baseUrl,
+                )
+            }
+        } ?: return false
         if (embeddings.size != candidates.size) return false
         var complete = true
         candidates.forEachIndexed { index, candidate ->
@@ -582,12 +648,16 @@ class EmbeddingCacheWorker(
         const val TAG = "EmbeddingCache"
         private const val MAX_BATCH_SIZE = 32
         private const val RECONCILE_CONVERSATION_PAGE_SIZE = 16
+        /** Enough for nearly everyone; chats beyond that follow in any order. */
+        private const val NEWEST_CONVERSATIONS = 10_000
+        private const val NEWEST_PAGE_SIZE = 64
         private const val RECONCILE_SCAN_PAGE_SIZE = 128
         private const val RETRY_BACKOFF_SECONDS = 10L
         private const val LINEAR_RETRY_TAG = "embedding-cache-linear-v1"
         private const val TURN_CHECK_MS = 250L
         private val schedulingLock = Mutex()
         private val localTurn = Mutex()
+        @Volatile private var activeWaits = false
 
         fun workNameFor(modelId: String) = "embedding_cache_$modelId"
 

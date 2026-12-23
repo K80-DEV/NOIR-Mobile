@@ -30,7 +30,6 @@
     <string name="noir_sync_library">Sincronizar datos de la cuenta</string>
     <string name="noir_sync_refresh">Actualizar</string>
     <string name="noir_sync_more">Cargar más conversaciones</string>
-    <string name="noir_sync_back">Atrás</string>
     <string name="noir_sync_options">Opciones</string>
     <string name="noir_sync_options_info">Al conservar una versión, la otra se reemplaza de forma permanente. Desvincular no cambia ninguna copia.</string>
     <string name="noir_sync_options_info_server">Este chat ya no está en este dispositivo. Desvincúlalo para añadirlo de nuevo. La copia del servidor no cambia.</string>
@@ -168,7 +167,7 @@
     <string name="import_channel">Importaciones en curso</string>
     <string name="import_result_channel">Resultados de importación</string>
     <string name="noir_certificate_title">¿Es este tu servidor?</string>
-    <string name="noir_certificate_compare">Compara este código con el del sitio web de NOIR: Settings, Tools &amp; connections, NOIR app. Continúa solo si coinciden.</string>
+    <string name="noir_certificate_compare">Compara este código con el del sitio web de NOIR: Settings, Connections, NOIR app. Continúa solo si coinciden.</string>
     <string name="noir_certificate_new">Este no es el certificado que usabas antes. Es normal si lo renovaste. Si no, alguien podría estar interceptando la conexión.</string>
     <string name="noir_certificate_accept">Confiar en este servidor</string>
     <string name="noir_certificate_changed">El certificado del servidor ha cambiado. Cierra sesión y vuelve a iniciarla.</string>
@@ -177,4 +176,14 @@
     <string name="noir_certificate_secure">Este servidor tiene un certificado público válido. ¿Es correcta la dirección?</string>
     <string name="noir_certificate_unverified">Este certificado no es de una autoridad pública, por ejemplo porque es autofirmado. NOIR no puede saber si este es realmente tu servidor.</string>
     <string name="noir_certificate_continue">Continuar</string>
+    <string name="kai_import_title">Importar desde Kai</string>
+    <string name="kai_import_subtitle">Chats, recuerdos y prompt del sistema de una exportación de ajustes de Kai (kai-settings.json).</string>
+    <string name="kai_import_invalid">No es una exportación de ajustes de Kai o está vacía.</string>
+    <string name="kai_import_info">Los chats que ya existen solo reciben sus mensajes nuevos. Kai guarda como máximo los últimos 20 intercambios de un chat. No se importan claves, contraseñas, cuentas, tareas ni servidores MCP.</string>
+    <string name="kai_import_memories">Recuerdos (%1$d)</string>
+    <string name="kai_import_prompt">Prompt del sistema</string>
+    <string name="kai_import_done">Importado de Kai: %1$d chats, %2$d mensajes.</string>
+    <string name="kai_import_nothing">Todo lo de este archivo ya estaba aquí.</string>
+    <string name="kai_import_memory_done">Los recuerdos están en %1$s.</string>
+    <string name="kai_import_prompt_done">El prompt del sistema «Kai» está en tu lista. Selecciónalo para usarlo.</string>
 </resources>

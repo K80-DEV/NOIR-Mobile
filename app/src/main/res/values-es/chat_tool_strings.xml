@@ -274,4 +274,17 @@
     <string name="conversation_read_page">Página: mensajes %1$d-%2$d</string>
     <string name="conversation_read_more">Usa un desplazamiento mayor para ver más mensajes.</string>
 
+    <string name="cache_not_reported">Desde caché: el proveedor no lo indica</string>
+    <string name="cache_reply">Desde caché: %1$s de la entrada (%2$d tokens)</string>
+    <string name="cache_chat">Todo este chat: %1$s desde caché</string>
+    <string name="cache_reason">Causa probable: %1$s</string>
+    <string name="cache_loss_first">Fue la primera solicitud del chat. Aún no había nada que reutilizar.</string>
+    <string name="cache_loss_model">Cambió el modelo o el proveedor. Cada uno tiene su propia caché.</string>
+    <string name="cache_loss_tools">Cambiaron las herramientas, por ejemplo una herramienta, habilidad o servidor MCP que se activó o desactivó.</string>
+    <string name="cache_loss_time">El prompt contiene la hora o la fecha actual, así que es distinto cada vez. Usa la hora y la fecha de envío en la plantilla de usuario.</string>
+    <string name="cache_loss_prompt">Cambió el prompt del sistema: su texto, un recuerdo o la lista de habilidades.</string>
+    <string name="cache_loss_history">Cambiaron mensajes anteriores: editados, compactados u omitidos porque el chat ya no cabe.</string>
+    <string name="cache_loss_short">La solicitud es corta. La mayoría de los proveedores solo guardan a partir de unos 1.000 tokens.</string>
+    <string name="cache_loss_pause">Pasaron más de 5 minutos desde la última solicitud. Muchos proveedores ya la han olvidado.</string>
+    <string name="cache_loss_provider">Nada cambió por parte de NOIR. El proveedor no usó su caché.</string>
 </resources>

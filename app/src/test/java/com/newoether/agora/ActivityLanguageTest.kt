@@ -6,12 +6,14 @@ import android.content.Context
 import android.os.Looper
 import com.newoether.agora.data.SettingsManager
 import java.io.IOException
+import java.util.Locale
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,6 +35,14 @@ class ActivityLanguageTest {
     }
 
     private lateinit var context: Context
+    private val defaultLocale = Locale.getDefault()
+
+    /** Both values belong to the process, so the next test class would see them. */
+    @After
+    fun tearDown() {
+        ActivityLanguage.resetForTest()
+        Locale.setDefault(defaultLocale)
+    }
 
     @Before
     fun setUp() {

@@ -32,7 +32,6 @@
     <string name="noir_sync_library">Sync account data</string>
     <string name="noir_sync_refresh">Refresh</string>
     <string name="noir_sync_more">Load more conversations</string>
-    <string name="noir_sync_back">Back</string>
     <string name="noir_sync_options">Options</string>
     <string name="noir_sync_options_info">Keeping one version permanently replaces the other one. Unlinking changes neither copy.</string>
     <string name="noir_sync_options_info_server">This chat is no longer on this device. Unlink it to add it again. The server copy is not changed.</string>
@@ -179,7 +178,7 @@
     <string name="import_channel">Running imports</string>
     <string name="import_result_channel">Import results</string>
     <string name="noir_certificate_title">Is this your server?</string>
-    <string name="noir_certificate_compare">Compare this code with the one on the NOIR website: Settings, Tools &amp; connections, NOIR app. Continue only if they match.</string>
+    <string name="noir_certificate_compare">Compare this code with the one on the NOIR website: Settings, Connections, NOIR app. Continue only if they match.</string>
     <string name="noir_certificate_new">This is not the certificate you used before. That is normal if you renewed it. Otherwise someone may be intercepting the connection.</string>
     <string name="noir_certificate_accept">Trust this server</string>
     <string name="noir_certificate_changed">The server\'s certificate has changed. Sign out and sign in again.</string>
@@ -188,4 +187,14 @@
     <string name="noir_certificate_secure">This server has a valid public certificate. Is the address right?</string>
     <string name="noir_certificate_unverified">This certificate is not from a public authority, for example because it is self-signed. NOIR cannot tell whether this is really your server.</string>
     <string name="noir_certificate_continue">Continue</string>
+    <string name="kai_import_title">Import from Kai</string>
+    <string name="kai_import_subtitle">Chats, memories and system prompt from a Kai settings export (kai-settings.json).</string>
+    <string name="kai_import_invalid">This is not a Kai settings export, or it is empty.</string>
+    <string name="kai_import_info">Chats that are already here only get their new messages. Kai saves no more than the last 20 exchanges of a chat. Keys, passwords, accounts, tasks and MCP servers are not imported.</string>
+    <string name="kai_import_memories">Memories (%1$d)</string>
+    <string name="kai_import_prompt">System prompt</string>
+    <string name="kai_import_done">Imported from Kai: %1$d chats, %2$d messages.</string>
+    <string name="kai_import_nothing">Everything from this file was already here.</string>
+    <string name="kai_import_memory_done">The memories are in %1$s.</string>
+    <string name="kai_import_prompt_done">The system prompt “Kai” is in your list. Choose it to use it.</string>
 </resources>

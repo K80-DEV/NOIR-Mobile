@@ -1,6 +1,7 @@
 package com.newoether.agora.ui.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,8 +15,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.newoether.agora.R
 import com.newoether.agora.ui.settings.datacontrol.NoirChatOptions
-import com.newoether.agora.ui.settings.datacontrol.NoirChoicesList
 import com.newoether.agora.ui.settings.datacontrol.NoirChoicesRow
+import com.newoether.agora.ui.settings.datacontrol.noirChoicesList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -43,7 +44,7 @@ class NoirChoicesPageTest {
             MaterialTheme {
                 Column {
                     NoirChoicesRow(choices.size) { row = true }
-                    NoirChoicesList(choices, listOf("Agent", "notes.md"), false, null, Modifier) { opened += it }
+                    LazyColumn { noirChoicesList(choices, listOf("Agent", "notes.md"), false, null) { opened += it } }
                 }
             }
         }

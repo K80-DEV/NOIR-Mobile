@@ -2,6 +2,7 @@ package com.newoether.agora.viewmodel
 import com.newoether.agora.data.repository.renameConfiguredProviderModelReferences
 
 import com.newoether.agora.api.DebugProvider
+import com.newoether.agora.api.FeatherlessCatalog
 import com.newoether.agora.api.LlmProvider
 import com.newoether.agora.api.ModelFetchEmptyResultException
 import com.newoether.agora.api.ModelFetchTimeoutException
@@ -149,8 +150,10 @@ class ProviderRegistry(
         Constants.PROVIDER_OLLAMA to OllamaProvider(),
         Constants.PROVIDER_OPEN_ROUTER to OpenRouterProvider(),
         Constants.PROVIDER_OPENCODE_GO to OpenCodeGoProvider(),
-        // Its chat API is the common one, so it needs no code of its own.
+        // The chat API of these two is the common one, so they need no code of their own.
         Constants.PROVIDER_CHUTES to CustomOpenAiProvider(Constants.PROVIDER_CHUTES, "https://llm.chutes.ai/v1"),
+        // It lists only its 50 most popular models here. FeatherlessCatalog finds the others.
+        Constants.PROVIDER_FEATHERLESS to CustomOpenAiProvider(Constants.PROVIDER_FEATHERLESS, FeatherlessCatalog.BASE_URL),
         Constants.PROVIDER_LOCAL to localProvider
     )
 

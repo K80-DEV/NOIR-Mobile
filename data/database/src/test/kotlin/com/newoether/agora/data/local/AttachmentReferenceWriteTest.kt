@@ -110,6 +110,18 @@ class AttachmentReferenceWriteTest {
         for (table in listOf("members", "lifecycle", "removed", "details", "facts", "roots", "draft_clock", "run_hints")) {
             raw.execSQL("DROP TABLE sync_$table")
         }
+        removeTaskColumns(raw)
+    }
+
+    /** Version 60 added these. SQLite on Android 9 cannot drop columns, so the empty table is made again. */
+    private fun removeTaskColumns(raw: androidx.sqlite.db.SupportSQLiteDatabase) {
+        val statements = raw.query("SELECT sql FROM sqlite_master WHERE tbl_name = 'tasks' AND sql IS NOT NULL ORDER BY type = 'table' DESC")
+            .use { rows -> buildList { while (rows.moveToNext()) add(rows.getString(0)) } }
+        raw.execSQL("DROP TABLE tasks")
+        for (sql in statements) raw.execSQL(
+            sql.replace(", `backupModels` TEXT", "").replace(", `runsOn` TEXT NOT NULL DEFAULT 'phone'", "")
+                .replace(", `serverJson` TEXT", ""),
+        )
     }
 
     @Test fun migratingTextGrantKeepsItsOwnerAndDoesNotExpandConsent() = runBlocking {

@@ -279,7 +279,7 @@ class GenerationManager(
                 "api_path_ready",
                 "messages=${currentPath.size} tools=${rawProviderConfig.tools.orEmpty().size}",
             )
-            val providerConfig = rawProviderConfig
+            val providerConfig = PromptCacheWatch.watch(rawProviderConfig, conversationId, config.providerName)
             // The API-only invocation is part of the raw path so tool continuations (refused
             // rounds of a Preserve-Context Compact) keep it before their tool rows.
             val dispatchPath = config.initialUserPrompt?.takeIf(String::isNotBlank)
@@ -453,7 +453,7 @@ class GenerationManager(
                         ),
                     )
                 } finally {
-                    val requestUsage = output.tokenUsageAccumulator.finishRequest()
+                    val requestUsage = output.tokenUsageAccumulator.finishRequest { PromptCacheWatch.finish(conversationId, it) }
                     // A request the provider never answered is not counted as usage.
                     if (providerResponded) {
                         com.newoether.agora.data.UsageRecorder.record(

@@ -239,7 +239,8 @@ internal fun DataControlRootPage(
                             },
                             modifier = Modifier.clickable { claudeChatLauncher.launch(arrayOf("application/zip", "*/*")) }
                         )
-                    }
+                    },
+                    { KaiImportItem(viewModel.importExport.kai) },
                 ))
 
                 // ═══════════════════════════════════════════════

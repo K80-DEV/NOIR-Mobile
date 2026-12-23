@@ -616,4 +616,14 @@
     <string name="video_snapshots_hint">صور فقط، بدون صوت.</string>
     <string name="video_ask_each_time">السؤال كل مرة</string>
     <string name="video_send_snapshots_instead">إرسال اللقطات بدلاً من ذلك</string>
+    <string name="featherless_browse">تصفح نماذج Featherless</string>
+    <string name="featherless_found">%1$s نموذج</string>
+    <string name="featherless_popular">الأكثر شعبية</string>
+    <string name="featherless_newest">الأحدث</string>
+    <string name="featherless_images">الصور</string>
+    <string name="featherless_tools">الأدوات</string>
+    <string name="featherless_context">سياق %1$dK</string>
+    <string name="featherless_gated">يتطلب إذنًا على Hugging Face</string>
+    <string name="settings_search_hint">البحث في الإعدادات</string>
+    <string name="settings_search_empty">لا توجد إعدادات مطابقة</string>
 </resources>

@@ -5,7 +5,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.newoether.agora.automation.ServerTask
 import com.newoether.agora.automation.TaskManager
+import com.newoether.agora.automation.TaskPlace
+import com.newoether.agora.automation.link
+import com.newoether.agora.data.decodeModelList
+import com.newoether.agora.data.encodeModelList
 import com.newoether.agora.data.local.TaskEntity
 
 internal data class TaskExecutionHistorySnapshot(
@@ -36,6 +41,14 @@ internal class TaskEditorSessionViewModel : ViewModel() {
         private set
     var enabled by mutableStateOf(true)
         private set
+    var runsOn by mutableStateOf(TaskPlace.PHONE)
+        private set
+    /** Models of this phone. null = the list for all tasks. */
+    var backupModels by mutableStateOf<List<String>?>(null)
+        private set
+    /** Model, backups and waiting time on the server. */
+    var onServer by mutableStateOf(ServerTask())
+        private set
 
     var detailListIndex by mutableIntStateOf(0)
         private set
@@ -61,6 +74,9 @@ internal class TaskEditorSessionViewModel : ViewModel() {
         runAt = task.runAt
         scheduleEditorMode = initialScheduleEditorMode(task.cronExpr, task.runAt)
         enabled = task.enabled
+        runsOn = task.runsOn
+        backupModels = task.backupModels?.let(::decodeModelList)
+        onServer = task.link.task
         detailListIndex = 0
         detailListOffset = 0
         historyPreview = TaskHistoryPreviewState.Idle.copy(generation = historyPreview.generation + 1L)
@@ -96,6 +112,18 @@ internal class TaskEditorSessionViewModel : ViewModel() {
         enabled = value
     }
 
+    fun updateRunsOn(value: String) {
+        runsOn = value
+    }
+
+    fun updateBackupModels(value: List<String>?) {
+        backupModels = value
+    }
+
+    fun updateOnServer(value: ServerTask) {
+        onServer = value
+    }
+
     fun current(latestTask: TaskEntity? = null): TaskEntity? {
         val activeId = activeTaskId ?: return null
         val source = latestTask?.takeIf { it.id == activeId }
@@ -109,6 +137,12 @@ internal class TaskEditorSessionViewModel : ViewModel() {
             cronExpr = cronExpr,
             runAt = runAt,
             enabled = enabled,
+            runsOn = runsOn,
+            backupModels = backupModels?.let(::encodeModelList),
+            serverJson = if (runsOn == TaskPlace.PHONE && source.serverJson == null) null else source.link.let { link ->
+                link.copy(task = link.task.copy(model = onServer.model, backups = onServer.backups, waitMinutes = onServer.waitMinutes))
+                    .encode()
+            },
         )
     }
 
@@ -122,7 +156,10 @@ internal class TaskEditorSessionViewModel : ViewModel() {
                 systemPromptId != base.systemPromptId ||
                 cronExpr != base.cronExpr ||
                 runAt != base.runAt ||
-                enabled != base.enabled
+                enabled != base.enabled ||
+                runsOn != base.runsOn ||
+                backupModels != base.backupModels?.let(::decodeModelList) ||
+                base.link.task.let { it.model != onServer.model || it.backups != onServer.backups || it.waitMinutes != onServer.waitMinutes }
         }
 
     fun updateScroll(index: Int, offset: Int) {

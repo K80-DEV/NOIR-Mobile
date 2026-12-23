@@ -4,9 +4,23 @@ NOIR provides saved **Tasks** and conversation-scoped **Loops**. Open **Settings
 
 ## Tasks
 
-Open **Tasks** from the app navigation to create and manage saved prompts. A Task contains a name and prompt, an optional model override, and a manual, one-time, daily, weekly, monthly, yearly, or custom five-field cron schedule.
+Open **Tasks** from the app navigation to create and manage saved prompts. A Task contains a name and prompt, an optional model override, and a schedule: only by hand, once, every few hours, daily, weekly, monthly, yearly, or a custom five-field cron schedule.
 
 Use **Run now** to execute a Task without waiting for its schedule. Each execution creates history with its status and generated conversation. Disabling scheduled execution keeps the Task available for manual runs. A one-time schedule must be in the future.
+
+### Where a Task runs
+
+With NOIR Sync connected, **Runs on** offers three choices:
+
+- **Server**: the NOIR server runs the Task, even when the phone is off. New Tasks use this while a server is connected.
+- **This phone**: the app runs it.
+- **Server, then phone**: the server runs it, and the phone takes over when the server cannot be reached.
+
+Tasks that existed before stay where they were. If only the phone's connection is down while the server still works, a **Server, then phone** Task can run on both. Choose one side for a Task that must never run twice.
+
+### Backup models
+
+When a model cannot be reached, is over its limit or gives no answer, a backup model goes on where it stopped. Tool calls that already ran are not repeated. Set backup models for all Tasks, or give one Task its own list. NOIR asks before a cloud model may take over from a local one, because the prompt then leaves your device.
 
 ## Conversation Loops
 

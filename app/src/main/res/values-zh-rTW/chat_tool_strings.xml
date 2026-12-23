@@ -337,4 +337,17 @@
     <string name="conversation_prompt">對話指令</string>
     <string name="global_default_format">全域預設（%1$s）</string>
 
+    <string name="cache_not_reported">來自快取：供應商未回報</string>
+    <string name="cache_reply">來自快取：輸入的 %1$s（%2$d 個 token）</string>
+    <string name="cache_chat">整個聊天：%1$s 來自快取</string>
+    <string name="cache_reason">可能的原因：%1$s</string>
+    <string name="cache_loss_first">這是此聊天的第一個請求，還沒有可重複使用的內容。</string>
+    <string name="cache_loss_model">模型或供應商已更換，各自的快取是分開的。</string>
+    <string name="cache_loss_tools">工具發生了變化，例如開啟或關閉了某個工具、技能或 MCP 伺服器。</string>
+    <string name="cache_loss_time">提示詞包含目前的時間或日期，因此每次都不同。請改用使用者範本中的傳送時間和傳送日期。</string>
+    <string name="cache_loss_prompt">系統提示詞發生了變化：文字、記憶或技能清單。</string>
+    <string name="cache_loss_history">先前的訊息發生了變化：被編輯、壓縮，或因聊天過長而省略。</string>
+    <string name="cache_loss_short">請求較短。大多數供應商從約 1,000 個 token 起才快取。</string>
+    <string name="cache_loss_pause">距離上次請求已超過 5 分鐘，許多供應商此時已清除快取。</string>
+    <string name="cache_loss_provider">NOIR 這邊沒有任何變化，供應商沒有使用快取。</string>
 </resources>

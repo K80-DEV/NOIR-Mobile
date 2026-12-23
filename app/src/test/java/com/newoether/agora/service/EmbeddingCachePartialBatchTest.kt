@@ -109,6 +109,7 @@ class EmbeddingCachePartialBatchTest {
             EmbeddingModelConfig(id = it, name = it, type = EmbeddingModelType.LOCAL, localFilePath = "/$it.gguf", batchSize = 1)
         }
         every { settings.embeddingModels } returns flowOf(locals)
+        every { settings.activeEmbeddingModelId } returns flowOf("")
         locals.forEach { database.semanticIndexDao().admitModel(it.id, 1) }
         val used = java.util.Collections.synchronizedList(mutableListOf<String>())
         var embed: suspend (List<String>, String) -> List<FloatArray?> = { texts, path ->
@@ -144,6 +145,35 @@ class EmbeddingCachePartialBatchTest {
         finish.complete(Unit)
         assertTrue(first.await() is Result.Success)
         assertTrue(local().cacheModel("b", database, settings) is Result.Success)
+    }
+
+    @Test
+    fun theActiveModelDoesNotWaitUntilAnotherLocalModelIsDone() = runBlocking {
+        val locals = listOf("other", "active").map {
+            EmbeddingModelConfig(id = it, name = it, type = EmbeddingModelType.LOCAL, localFilePath = "/$it.gguf", batchSize = 1)
+        }
+        every { settings.embeddingModels } returns flowOf(locals)
+        every { settings.activeEmbeddingModelId } returns flowOf("active")
+        locals.forEach { database.semanticIndexDao().admitModel(it.id, 1) }
+        val used = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+        fun local() = worker().apply {
+            localModelReady = { true }
+            embedLocally = { texts, path ->
+                used += path
+                started.complete(Unit)
+                delay(400)
+                texts.map { floatArrayOf(1f, 0f) }
+            }
+        }
+        val other = async(Dispatchers.IO) { local().cacheModel("other", database, settings) }
+        started.await()
+        assertTrue(local().cacheModel("active", database, settings) is Result.Success)
+        assertTrue("made way: $used", used.count { it == "/other.gguf" } in 1..3)
+        assertEquals(4, used.count { it == "/active.gguf" })
+        assertTrue("goes on later", other.await() is Result.Retry)
+        assertTrue(local().cacheModel("other", database, settings) is Result.Success)
+        assertEquals("nothing is computed twice", 8, used.size)
     }
 
     private suspend fun assertPartialBatchAndReplay(pendingState: String) {

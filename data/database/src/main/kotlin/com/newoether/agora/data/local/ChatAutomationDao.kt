@@ -24,7 +24,14 @@ interface ChatAutomationDao {
     @Upsert
     suspend fun upsertTask(task: TaskEntity)
 
-    @Query("UPDATE tasks SET modelId = :newModelId WHERE modelId = :oldModelId")
+    @Query(
+        """
+        UPDATE tasks
+        SET modelId = CASE WHEN modelId = :oldModelId THEN :newModelId ELSE modelId END,
+            backupModels = replace(backupModels, '"' || :oldModelId || '"', coalesce('"' || :newModelId || '"', 'null'))
+        WHERE modelId = :oldModelId OR instr(backupModels, '"' || :oldModelId || '"') > 0
+        """
+    )
     suspend fun replaceTaskModelReferences(
         oldModelId: String,
         newModelId: String?,
@@ -33,8 +40,11 @@ interface ChatAutomationDao {
     @Query(
         """
         UPDATE tasks
-        SET modelId = :newProvider || substr(modelId, length(:oldProvider) + 1)
+        SET modelId = CASE WHEN substr(modelId, 1, length(:oldProvider) + 1) = :oldProvider || ':'
+                THEN :newProvider || substr(modelId, length(:oldProvider) + 1) ELSE modelId END,
+            backupModels = replace(backupModels, '"' || :oldProvider || ':', '"' || :newProvider || ':')
         WHERE substr(modelId, 1, length(:oldProvider) + 1) = :oldProvider || ':'
+            OR instr(backupModels, '"' || :oldProvider || ':') > 0
         """
     )
     suspend fun renameTaskProviderModelReferences(
@@ -56,6 +66,9 @@ interface ChatAutomationDao {
         expectedNextRunAt: Long,
         replacementNextRunAt: Long,
     ): Int
+
+    @Query("UPDATE tasks SET serverJson = :serverJson WHERE id = :id AND runsOn = 'phone'")
+    suspend fun setTaskServer(id: String, serverJson: String?)
 
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun deleteTask(id: String)

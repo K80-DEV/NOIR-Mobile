@@ -67,7 +67,7 @@ internal class NativeConversationGraphImporter(
         const val IMPORT_MESSAGE_BATCH_SIZE = 64
 
         // Fractions of importConversationGraph reported through onProgress.
-        const val PROGRESS_PLANNED = 0.1f
+        const val PROGRESS_PLANNED = 0.2f
         const val PROGRESS_PREPARED = 0.45f
         const val PROGRESS_DELETED = 0.6f
         const val PROGRESS_WRITTEN = 0.95f
@@ -178,6 +178,7 @@ internal class NativeConversationGraphImporter(
                 enabled = task.enabled,
                 createdAt = task.createdAt,
                 lastRunAt = task.lastRunAt,
+                backupModels = task.backupModels,
             ))
         }
         val availableTaskIds = if (strategy == ImportStrategy.MERGE) {
@@ -363,9 +364,12 @@ internal class NativeConversationGraphImporter(
     /** Decodes one message after the other. The messages of a large backup do not fit into memory together. */
     private suspend fun <T> readMessages(
         graphSource: NativeConversationGraphSource,
+        onRead: (Float) -> Unit = {},
         read: suspend (Sequence<NativeExportMessageEntity>) -> T,
     ): T {
-        graphSource.openMessages()?.let { stream ->
+        // With many messages this takes minutes, so it can be cancelled on the way.
+        val import = kotlinx.coroutines.currentCoroutineContext()
+        graphSource.openMessages { part -> import.ensureActive(); onRead(part) }?.let { stream ->
             return stream.use {
                 @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
                 read(importJson.decodeToSequence(it, DecodeSequenceMode.ARRAY_WRAPPED))
@@ -616,7 +620,7 @@ internal class NativeConversationGraphImporter(
         onImported: (Map<String, Long>) -> Unit = {},
         onProgress: (Float) -> Unit = {},
     ): String {
-        val plannedRunGraph = readMessages(graphSource) { messages ->
+        val plannedRunGraph = readMessages(graphSource, { onProgress(PROGRESS_PLANNED * it) }) { messages ->
             planNativeRunGraph(messages, headers)
         }
         onProgress(PROGRESS_PLANNED)
@@ -643,7 +647,7 @@ internal class NativeConversationGraphImporter(
         var preparedCount = 0
         graphSource.withPreparedMessages(
             prepare = { write ->
-                readMessages(graphSource) { messages ->
+                readMessages(graphSource, { onProgress(PROGRESS_PLANNED + (PROGRESS_PREPARED - PROGRESS_PLANNED) * it) }) { messages ->
                     prepareMessagesFromGraph(
                         messages,
                         { message -> preparedCount++; write(message) },

@@ -3,12 +3,18 @@ package com.newoether.agora.model
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+/** What made a request differ from the one before, so that the provider had to read it anew. */
+@Serializable
+enum class PromptCacheLoss { FIRST, MODEL, TOOLS, TIME, PROMPT, HISTORY, SHORT, PAUSE, PROVIDER }
+
 /** Small allowlisted summary of terminal Responses metadata. Never persist raw keys or IDs. */
 @Serializable
 data class ResponseDetails(
     val requestedTier: String? = null,
     val actualTier: String? = null,
     val retention: String? = null,
+    /** Why little of the input came from the provider's cache, as far as the requests show it. */
+    val cacheLoss: PromptCacheLoss? = null,
 ) {
     fun encode(): String = Json.encodeToString(serializer(), this)
 
@@ -16,6 +22,7 @@ data class ResponseDetails(
         merge(requestedTier, other.requestedTier),
         merge(actualTier, other.actualTier),
         merge(retention, other.retention),
+        cacheLoss ?: other.cacheLoss,
     )
 
     companion object {

@@ -46,16 +46,22 @@ class TaskManager(
         conversationId: String,
         response: String,
     ) -> Unit = { _, _ -> },
+    private val server: TaskServer? = null,
+    /** The models to try, in order. */
+    private val modelOrder: suspend (TaskEntity) -> List<String?> = { listOf(it.modelId) },
+    /** What a backup model reads when it takes over halfway. */
+    private val continuation: (reason: String) -> String = { it },
 ) {
     data class ExecutionSummary(
         val conversation: ChatConversation,
         val preview: String,
         val status: MessageStatus?,
         val timestamp: Long,
+        val model: String? = null,
     )
 
     sealed interface ExecutionResult {
-        data class Success(val conversationId: String, val response: String) : ExecutionResult
+        data class Success(val conversationId: String, val response: String, val model: String? = null) : ExecutionResult
         data class Failure(
             val conversationId: String,
             val reason: String,
@@ -122,13 +128,15 @@ class TaskManager(
                 preview = last?.preview.orEmpty(),
                 status = last?.status,
                 timestamp = last?.timestamp ?: 0L,
+                model = last?.modelName,
             )
         }
     }
 
     suspend fun getTask(id: String): TaskEntity? = taskRepository.getTask(id)
 
-    suspend fun saveTask(task: TaskEntity) {
+    /** A task that runs on the server is saved there first. Throws [TaskServerException] when that fails. */
+    suspend fun saveTask(task: TaskEntity, cloudAllowed: Boolean = false) {
         if (task.name.isBlank() || task.prompt.isBlank()) {
             return
         }
@@ -142,20 +150,58 @@ class TaskManager(
         withTaskLock(task.id) {
             val previous = taskRepository.getTask(task.id)
             val scheduleChanged = !task.enabled || !task.hasSchedule() ||
-                (previous != null && (previous.cronExpr != task.cronExpr || previous.runAt != task.runAt))
+                (previous != null && !previous.sameSchedule(task))
             if (scheduleChanged) cancelExecutions(task.id)
-            saveTaskLocked(task)
+            saveTaskLocked(task, cloudAllowed)
         }
     }
 
-    private suspend fun saveTaskLocked(task: TaskEntity) {
-        validateTask(task)
-        val now = System.currentTimeMillis()
+    private fun TaskEntity.sameSchedule(other: TaskEntity): Boolean =
+        cronExpr == other.cronExpr && runAt == other.runAt && runsOn == other.runsOn &&
+            phoneDelayMs == other.phoneDelayMs && zone == other.zone
+
+    private suspend fun saveTaskLocked(draft: TaskEntity, cloudAllowed: Boolean = false) {
+        validateTask(draft)
+        val previous = taskRepository.getTask(draft.id)
+        val shared = draft.runsOn == TaskPlace.SERVER || draft.runsOn == TaskPlace.SERVER_PHONE ||
+            previous?.runsOn == TaskPlace.SERVER || previous?.runsOn == TaskPlace.SERVER_PHONE
+        val task = if (!shared || draft == previous) draft
+        else draft.copy(serverJson = requireServer().save(draft, cloudAllowed).encode())
+        store(task, previous)
+        if (!shared) server?.refresh()
+    }
+
+    private fun requireServer(): TaskServer = server ?: throw TaskServerException("No NOIR server is connected")
+
+    /** Takes over what the server says about a task, unless this phone has saved a newer version in the meantime. */
+    suspend fun storeShared(task: TaskEntity) = withTaskLock(task.id) {
         val previous = taskRepository.getTask(task.id)
+        val known = previous?.link
+        val told = task.link
+        if (known != null && known.account == told.account &&
+            (known.task.updatedAt ?: 0.0) > (told.task.updatedAt ?: 0.0)) return@withTaskLock
+        val current = previous?.copy(name = task.name, prompt = task.prompt, cronExpr = task.cronExpr, runAt = task.runAt,
+            enabled = task.enabled, runsOn = task.runsOn, serverJson = task.serverJson) ?: task
+        val waiting = current.enabled && current.runsOn == TaskPlace.SERVER && current.nextRunAt <= System.currentTimeMillis()
+        if (current == previous && !waiting) return@withTaskLock
+        if (previous != null && !previous.sameSchedule(current)) cancelExecutions(task.id)
+        store(current, previous)
+    }
+
+    /** Forgets a task that no longer exists on the server. */
+    suspend fun dropShared(id: String) {
+        cancelExecutions(id)
+        withTaskLock(id) { taskRepository.getTask(id)?.let { deleteTaskAndExecutionsLocked(it) } }
+    }
+
+    private suspend fun store(task: TaskEntity, previous: TaskEntity?) {
+        val now = System.currentTimeMillis()
         val nextRunAt = when {
             !task.enabled || !task.hasSchedule() -> 0L
-            previous != null && previous.enabled && previous.cronExpr == task.cronExpr &&
-                previous.runAt == task.runAt && previous.nextRunAt > now -> previous.nextRunAt
+            // The alarm of a run that is due right now is still on its way.
+            previous != null && previous.enabled && previous.sameSchedule(task) &&
+                (previous.nextRunAt > now || task.runsOn == TaskPlace.SERVER_PHONE && previous.nextRunAt > now - MAX_OCCURRENCE_LATENCY_MS) ->
+                previous.nextRunAt
             else -> nextRunFor(task, now)
         }
         taskRepository.upsertTask(
@@ -189,6 +235,12 @@ class TaskManager(
             systemPromptId = systemPromptId?.trim()?.takeIf { it.isNotEmpty() },
             cronExpr = cronExpr.trim(),
             nextRunAt = 0L,
+            // A model or prompt of this phone does not exist on the server.
+            runsOn = if (server?.connected == true && modelId.isNullOrBlank() && systemPromptId.isNullOrBlank()) {
+                TaskPlace.SERVER
+            } else {
+                TaskPlace.PHONE
+            },
         )
         saveTask(task)
         return taskRepository.getTask(task.id) ?: task
@@ -204,6 +256,7 @@ class TaskManager(
     fun refreshSchedulingAfterImport() = refreshScheduling()
 
     suspend fun deleteTask(id: String) {
+        taskRepository.getTask(id)?.let { deleteOnServer(it) }
         cancelExecutions(id)
         withTaskLock(id) {
             taskRepository.getTask(id)?.let { deleteTaskAndExecutionsLocked(it) }
@@ -224,7 +277,18 @@ class TaskManager(
         return deleteResolvedTask(target)
     }
 
+    private suspend fun deleteOnServer(task: TaskEntity) {
+        if (task.serverJson == null) return
+        try {
+            requireServer().delete(task)
+        } catch (failure: TaskServerException) {
+            // A task of this phone goes in any case. The next sync removes it from the server's list.
+            if (task.runsOn != TaskPlace.PHONE) throw failure
+        }
+    }
+
     private suspend fun deleteResolvedTask(task: TaskEntity): DeleteResult {
+        deleteOnServer(task)
         cancelExecutions(task.id)
         return withTaskLock(task.id) {
             val fresh = taskRepository.getTask(task.id) ?: return@withTaskLock DeleteResult.NotFound
@@ -249,19 +313,19 @@ class TaskManager(
 
     fun nextRunFor(task: TaskEntity, now: Long): Long {
         if (!task.enabled) return 0L
-        val runAt = task.runAt
-        return when {
-            // One-shot: its instant IS the next run, and only while still in the future. Returning 0
-            // once it has passed is what retires the task after it fires (see finishScheduledRun).
-            runAt != null -> runAt.takeIf { it > now } ?: 0L
-            task.cronExpr.isNotBlank() -> CronExpression.parse(task.cronExpr)?.next(now) ?: 0L
-            else -> 0L
-        }
+        // One-shot: its instant IS the next run, and only while still in the future. Returning 0
+        // once it has passed is what retires the task after it fires (see finishScheduledRun).
+        return task.nextFireAfter(now) ?: 0L
     }
 
     /** Starts one exclusive manual run. A second tap while queued/running is ignored. */
-    fun runNow(task: TaskEntity, preservePersistedEnabled: Boolean = true) {
-        if (task.name.isBlank() || task.prompt.isBlank() || !reserve(task.id)) return
+    fun runNow(
+        task: TaskEntity,
+        preservePersistedEnabled: Boolean = true,
+        cloudAllowed: Boolean = false,
+        onServerProblem: (TaskServerException) -> Unit = {},
+    ) {
+        if (task.name.isBlank() || task.prompt.isBlank() || task.runsOn == TaskPlace.OTHER_PHONE || !reserve(task.id)) return
 
         lateinit var job: Job
         job = scope.launch(start = CoroutineStart.LAZY) {
@@ -275,8 +339,12 @@ class TaskManager(
                     } else {
                         task.enabled
                     }
-                    saveTaskLocked(task.copy(enabled = enabledForSave))
+                    saveTaskLocked(task.copy(enabled = enabledForSave), cloudAllowed)
                     val persisted = taskRepository.getTask(task.id) ?: task
+                    if (persisted.runsOn != TaskPlace.PHONE) {
+                        requireServer().run(persisted)
+                        return@withTaskLock
+                    }
                     executeLocked(
                         task = persisted,
                         requestedConversationId = UUID.randomUUID().toString(),
@@ -284,6 +352,8 @@ class TaskManager(
                         finishManualSchedule = true,
                     )
                 }
+            } catch (failure: TaskServerException) {
+                onServerProblem(failure)
             } finally {
                 release(task.id)
             }
@@ -329,12 +399,24 @@ class TaskManager(
                     )
                 }
             }
-            executeLocked(
+            if (!task.runsOnPhone) {
+                return@withTaskLock ExecutionResult.Skipped("The server runs this task", advancesSchedule = true)
+            }
+            val due = expectedRunAt.takeIf { it > 0L && task.link.account.isNotEmpty() }?.let(task::dueSecond)
+            if (due != null && task.runsOn == TaskPlace.SERVER_PHONE) when (requireServer().claim(task, due)) {
+                TaskTurn.OURS, TaskTurn.UNREACHABLE -> Unit
+                TaskTurn.TAKEN -> return@withTaskLock ExecutionResult.Skipped("The server ran this task", advancesSchedule = true)
+                TaskTurn.SIGNED_OUT ->
+                    return@withTaskLock ExecutionResult.Skipped("Signed out of the server", advancesSchedule = true)
+            }
+            val result = executeLocked(
                 task = task,
                 requestedConversationId = executionId,
                 foregroundServiceManagedExternally = true,
                 finishManualSchedule = false,
             )
+            if (due != null) reports[id] = due to result
+            result
         } finally {
             release(id)
         }
@@ -342,8 +424,10 @@ class TaskManager(
 
     /** Finalizes only the occurrence that actually ran; a later user edit always wins. */
     suspend fun finishScheduledRun(taskId: String, expectedRunAt: Long = 0L) {
+        val report = reports.remove(taskId)
         withTaskLock(taskId) {
             val fresh = taskRepository.getTask(taskId) ?: return@withTaskLock
+            if (report != null) server?.finish(fresh, report.first, report(report.second))
             val now = System.currentTimeMillis()
             val next = when {
                 // The expected occurrence ran (or was skipped-as-stale after the alarm fired).
@@ -366,6 +450,20 @@ class TaskManager(
                 taskRepository.upsertTask(fresh.copy(lastRunAt = now))
             }
         }
+    }
+
+    /** Runs of shared tasks that the worker has not completed yet: it may still try again. */
+    private val reports = ConcurrentHashMap<String, Pair<Long, ExecutionResult>>()
+
+    private suspend fun report(result: ExecutionResult): TaskReport = when (result) {
+        is ExecutionResult.Success -> TaskReport(true, result.model, false, "ok")
+        is ExecutionResult.Failure -> TaskReport(false, null, usedTools(result.conversationId), result.reason)
+        is ExecutionResult.Deferred -> TaskReport(false, null, false, result.reason)
+        is ExecutionResult.Skipped -> TaskReport(false, null, false, result.reason)
+    }
+
+    private suspend fun usedTools(conversationId: String): Boolean = conversationRepository.withReadSnapshot { reader ->
+        reader.getProviderContextTopologySnapshot(conversationId)?.messages.orEmpty().any { isSyntheticToolMessageId(it.id) }
     }
 
     private suspend fun finishManualRunLocked(taskId: String) {
@@ -425,11 +523,64 @@ class TaskManager(
             conversationRepository.deleteConversation(conversationId)
         }
 
+        val models = modelOrder(task).ifEmpty { listOf(task.modelId) }
+        var text = task.prompt
+        var attempt = 0
+        var outcome: ExecutionResult
+        createExecution(task, conversationId, models.first())
+        while (true) {
+            outcome = runModel(task, conversationId, text, models[attempt], foregroundServiceManagedExternally)
+            val reason = when (val last = outcome) {
+                is ExecutionResult.Failure -> last.reason
+                is ExecutionResult.Success -> if (last.response.isBlank()) "Empty reply" else null
+                else -> null
+            }
+            if (reason == null || attempt == models.lastIndex || !allowsAnotherModel(conversationId, reason)) break
+            attempt++
+            DebugLog.w("TaskManager", "Model ${attempt - 1} of the task failed, trying the next one")
+            if (usedTools(conversationId)) {
+                // The next model reads what has been done, so finished tools do not run again.
+                text = continuation(reason)
+            } else {
+                text = task.prompt
+                conversationRepository.deleteConversation(conversationId)
+                createExecution(task, conversationId, models[attempt])
+            }
+        }
+        if (finishManualSchedule) finishManualRunLocked(task.id)
+        val success = outcome as? ExecutionResult.Success ?: return outcome
+        // Title generation is post-processing, not part of the Task's running reservation.
+        scope.launch {
+            try {
+                titleExecutionConversation(conversationId, success.response)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                DebugLog.e(
+                    "TaskManager",
+                    "Task execution title update failed for conversation=$conversationId",
+                    e,
+                )
+            }
+        }
+        return outcome
+    }
+
+    /** Stopped by the user, or gone: then no other model may go on either. */
+    private suspend fun allowsAnotherModel(conversationId: String, reason: String): Boolean {
+        if (reason.startsWith("Execution cancelled") || reason.startsWith("Conversation not found")) return false
+        return conversationRepository.withReadSnapshot { reader ->
+            reader.getProviderContextTopologySnapshot(conversationId)?.messages.orEmpty()
+                .none { it.status == MessageStatus.STOPPED }
+        }
+    }
+
+    private suspend fun createExecution(task: TaskEntity, conversationId: String, modelId: String?) =
         conversationRepository.upsertConversation(
             ChatEntity(
                 id = conversationId,
                 title = task.name,
-                modelId = task.modelId,
+                modelId = modelId,
                 // A saved prompt is resolved per run through the ordinary conversation path, so its
                 // placeholders expand with this run's values instead of a frozen copy.
                 systemPromptId = task.systemPromptId,
@@ -438,19 +589,26 @@ class TaskManager(
             )
         )
 
+    private suspend fun runModel(
+        task: TaskEntity,
+        conversationId: String,
+        text: String,
+        modelId: String?,
+        foregroundServiceManagedExternally: Boolean,
+    ): ExecutionResult {
         val result = engine.runOnceWithAutomationGuardsHeld(
             conversationId = conversationId,
-            userText = task.prompt,
-            modelId = task.modelId,
+            userText = text,
+            modelId = modelId,
             // null hands prompt resolution back to the conversation, which carries the task's saved
             // prompt id. Without a saved prompt the literal text (blank = no prompt) still wins.
             systemPromptOverride = if (task.systemPromptId != null) null else task.systemPrompt ?: "",
             foregroundServiceManagedExternally = foregroundServiceManagedExternally,
             requestKind = "task",
         )
-        val outcome = when (result) {
+        return when (result) {
             is TaskExecutionEngine.Result.Success ->
-                ExecutionResult.Success(conversationId, result.text)
+                ExecutionResult.Success(conversationId, result.text, modelId)
             is TaskExecutionEngine.Result.Busy ->
                 ExecutionResult.Deferred(conversationId, result.reason)
             is TaskExecutionEngine.Result.Failure -> {
@@ -462,24 +620,6 @@ class TaskManager(
                 )
             }
         }
-        if (finishManualSchedule) finishManualRunLocked(task.id)
-        if (outcome is ExecutionResult.Success) {
-            // Title generation is post-processing, not part of the Task's running reservation.
-            scope.launch {
-                try {
-                    titleExecutionConversation(conversationId, outcome.response)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    DebugLog.e(
-                        "TaskManager",
-                        "Task execution title update failed for conversation=$conversationId",
-                        e,
-                    )
-                }
-            }
-        }
-        return outcome
     }
 
     /**

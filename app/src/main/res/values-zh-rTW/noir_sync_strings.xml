@@ -30,7 +30,6 @@
     <string name="noir_sync_library">同步帳戶資料</string>
     <string name="noir_sync_refresh">重新整理</string>
     <string name="noir_sync_more">載入更多對話</string>
-    <string name="noir_sync_back">返回</string>
     <string name="noir_sync_options">選項</string>
     <string name="noir_sync_options_info">保留一個版本會永久取代另一個版本。取消連結不會變更任何副本。</string>
     <string name="noir_sync_options_info_server">此聊天已不在此裝置上。取消連結後可重新新增。伺服器副本不會變更。</string>
@@ -166,7 +165,7 @@
     <string name="import_channel">正在進行的匯入</string>
     <string name="import_result_channel">匯入結果</string>
     <string name="noir_certificate_title">這是你的伺服器嗎？</string>
-    <string name="noir_certificate_compare">請將此代碼與 NOIR 網站上的代碼比對：Settings、Tools &amp; connections、NOIR app。僅在一致時繼續。</string>
+    <string name="noir_certificate_compare">請將此代碼與 NOIR 網站上的代碼比對：Settings、Connections、NOIR app。僅在一致時繼續。</string>
     <string name="noir_certificate_new">這不是你之前使用的憑證。如果你更新過憑證，這是正常的。否則可能有人在攔截連線。</string>
     <string name="noir_certificate_accept">信任此伺服器</string>
     <string name="noir_certificate_changed">伺服器憑證已變更。請登出後重新登入。</string>
@@ -175,4 +174,14 @@
     <string name="noir_certificate_secure">此伺服器擁有有效的公開憑證。位址正確嗎？</string>
     <string name="noir_certificate_unverified">此憑證並非由公開機構核發，例如它是自我簽署的。NOIR 無法判斷這是否真的是你的伺服器。</string>
     <string name="noir_certificate_continue">繼續</string>
+    <string name="kai_import_title">從 Kai 匯入</string>
+    <string name="kai_import_subtitle">來自 Kai 設定匯出檔（kai-settings.json）的聊天、記憶和系統提示詞。</string>
+    <string name="kai_import_invalid">這不是 Kai 的設定匯出檔，或者檔案是空的。</string>
+    <string name="kai_import_info">已有的聊天只會加入新訊息。Kai 最多保存每個聊天最近的 20 輪對話。不會匯入金鑰、密碼、帳號、任務和 MCP 伺服器。</string>
+    <string name="kai_import_memories">記憶（%1$d）</string>
+    <string name="kai_import_prompt">系統提示詞</string>
+    <string name="kai_import_done">已從 Kai 匯入：%1$d 個聊天，%2$d 則訊息。</string>
+    <string name="kai_import_nothing">此檔案中的所有內容都已存在。</string>
+    <string name="kai_import_memory_done">記憶儲存在 %1$s 中。</string>
+    <string name="kai_import_prompt_done">系統提示詞「Kai」已在清單中。選取後即可使用。</string>
 </resources>

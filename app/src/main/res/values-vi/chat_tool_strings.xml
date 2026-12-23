@@ -277,4 +277,17 @@
     <string name="conversation_read_page">Trang: tin nhắn từ %1$d-%2$d</string>
     <string name="conversation_read_more">Sử dụng giá trị offset lớn hơn để xem thêm tin nhắn.</string>
 
+    <string name="cache_not_reported">Từ bộ nhớ đệm: nhà cung cấp không báo</string>
+    <string name="cache_reply">Từ bộ nhớ đệm: %1$s đầu vào (%2$d token)</string>
+    <string name="cache_chat">Toàn bộ cuộc trò chuyện: %1$s từ bộ nhớ đệm</string>
+    <string name="cache_reason">Nguyên nhân có thể: %1$s</string>
+    <string name="cache_loss_first">Đây là yêu cầu đầu tiên của cuộc trò chuyện. Chưa có gì để dùng lại.</string>
+    <string name="cache_loss_model">Mô hình hoặc nhà cung cấp đã đổi. Mỗi bên có bộ nhớ đệm riêng.</string>
+    <string name="cache_loss_tools">Công cụ đã thay đổi, ví dụ một công cụ, kỹ năng hoặc máy chủ MCP được bật hoặc tắt.</string>
+    <string name="cache_loss_time">Prompt chứa giờ hoặc ngày hiện tại nên mỗi lần đều khác. Hãy dùng giờ gửi và ngày gửi trong mẫu người dùng.</string>
+    <string name="cache_loss_prompt">Prompt hệ thống đã thay đổi: nội dung, một ký ức hoặc danh sách kỹ năng.</string>
+    <string name="cache_loss_history">Các tin nhắn trước đã thay đổi: được sửa, nén hoặc bỏ bớt vì cuộc trò chuyện không còn vừa.</string>
+    <string name="cache_loss_short">Yêu cầu ngắn. Hầu hết nhà cung cấp chỉ lưu đệm từ khoảng 1.000 token.</string>
+    <string name="cache_loss_pause">Đã hơn 5 phút kể từ yêu cầu trước. Nhiều nhà cung cấp đã xóa bộ nhớ đệm.</string>
+    <string name="cache_loss_provider">Phía NOIR không có gì thay đổi. Nhà cung cấp đã không dùng bộ nhớ đệm.</string>
 </resources>

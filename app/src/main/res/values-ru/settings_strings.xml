@@ -616,4 +616,14 @@
     <string name="video_snapshots_hint">Только кадры, без звука.</string>
     <string name="video_ask_each_time">Спрашивать каждый раз</string>
     <string name="video_send_snapshots_instead">Отправить снимки</string>
+    <string name="featherless_browse">Обзор моделей Featherless</string>
+    <string name="featherless_found">Моделей: %1$s</string>
+    <string name="featherless_popular">Популярные</string>
+    <string name="featherless_newest">Новые</string>
+    <string name="featherless_images">Изображения</string>
+    <string name="featherless_tools">Инструменты</string>
+    <string name="featherless_context">Контекст %1$dK</string>
+    <string name="featherless_gated">нужен доступ на Hugging Face</string>
+    <string name="settings_search_hint">Поиск по настройкам</string>
+    <string name="settings_search_empty">Подходящих настроек нет</string>
 </resources>

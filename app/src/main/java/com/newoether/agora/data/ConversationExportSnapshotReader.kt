@@ -62,7 +62,8 @@ internal class ConversationExportSnapshotReader(private val context: Context) {
                 }
             }
             if (onlyConversation != null) return@withChatDatabaseReadSnapshot
-            for (task in snapshotDao.getAllTasksList()) {
+            // Tasks that run only on the server belong to the server's own backup.
+            for (task in snapshotDao.getAllTasksList().filter { it.runsOn == "phone" || it.runsOn == "server_phone" }) {
                 currentCoroutineContext().ensureActive()
                 onRecord(SnapshotRecord.Task(task))
             }

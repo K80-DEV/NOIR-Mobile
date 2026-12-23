@@ -67,6 +67,7 @@ class EmbeddingCacheWorkerTest {
         coEvery { metadata.ensureMetadataState() } answers {
             SemanticMetadataStateEntity(complete = metadataComplete)
         }
+        coEvery { metadata.getNewestConversationIds(any()) } returns emptyList()
         coEvery { metadata.getDirtyConversations(model.id, any(), any()) } answers {
             val after = secondArg<String?>()
             if (indexedRevision != conversationRevision && (after == null || after < "root")) {

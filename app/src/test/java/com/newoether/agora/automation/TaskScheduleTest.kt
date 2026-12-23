@@ -74,7 +74,8 @@ class TaskScheduleTest {
 
     @Test fun stepExpression_isUnmappable() {
         // A legacy "every hour" preset must be preserved as custom cron, not coerced.
-        assertNull(TaskSchedule.parse("0 * * * *", null))
+        assertNull(TaskSchedule.parse("0 */5 * * *", null))
+        assertNull(TaskSchedule.parse("0 */2 * * 1", null))
     }
 
     @Test fun withTime_onDaily_keepsCronAndChangesTime() {
@@ -100,6 +101,14 @@ class TaskScheduleTest {
         val daily = monthly.switchedTo(ScheduleType.DAILY)
         assertEquals(ScheduleType.DAILY, daily.type)
         assertEquals("0 7 * * *", daily.toCron())
+    }
+
+    @Test fun hourly_roundTrips() {
+        for (cron in listOf("0 * * * *", "15 */2 * * *", "5 */12 * * *")) {
+            val schedule = TaskSchedule.parse(cron, null)!!
+            assertEquals(ScheduleType.HOURLY, schedule.type)
+            assertEquals(cron, schedule.toCron())
+        }
     }
 
     @Test fun switchedTo_once_producesFutureInstant() {

@@ -29,6 +29,7 @@ data class ExecutionMessageSummaryRow(
     val status: MessageStatus,
     val timestamp: Long,
     val preview: String,
+    val modelName: String? = null,
 )
 
 /** Characters of message text an execution row reads; the list shows at most two lines. */

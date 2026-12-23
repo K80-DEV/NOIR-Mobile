@@ -274,4 +274,17 @@
     <string name="conversation_read_page">Seite: Nachrichten %1$d-%2$d</string>
     <string name="conversation_read_more">Verwende einen höheren Versatz, um mehr Nachrichten zu sehen.</string>
 
+    <string name="cache_not_reported">Aus dem Cache: vom Anbieter nicht angegeben</string>
+    <string name="cache_reply">Aus dem Cache: %1$s der Eingabe (%2$d Tokens)</string>
+    <string name="cache_chat">Dieser ganze Chat: %1$s aus dem Cache</string>
+    <string name="cache_reason">Wahrscheinliche Ursache: %1$s</string>
+    <string name="cache_loss_first">Das war die erste Anfrage des Chats. Es gab noch nichts zum Wiederverwenden.</string>
+    <string name="cache_loss_model">Das Modell oder der Anbieter hat gewechselt. Jeder hat seinen eigenen Cache.</string>
+    <string name="cache_loss_tools">Die Werkzeuge haben sich geändert, zum Beispiel ein Werkzeug, Skill oder MCP-Server, der ein- oder ausgeschaltet wurde.</string>
+    <string name="cache_loss_time">Der Prompt enthält die aktuelle Uhrzeit oder das aktuelle Datum und ist deshalb jedes Mal anders. Nimm stattdessen Sendezeit und Sendedatum in der Benutzervorlage.</string>
+    <string name="cache_loss_prompt">Der System-Prompt hat sich geändert: sein Text, eine Erinnerung oder die Liste der Skills.</string>
+    <string name="cache_loss_history">Frühere Nachrichten haben sich geändert: bearbeitet, komprimiert oder weggelassen, weil der Chat nicht mehr hineinpasst.</string>
+    <string name="cache_loss_short">Die Anfrage ist kurz. Die meisten Anbieter speichern erst ab etwa 1.000 Tokens.</string>
+    <string name="cache_loss_pause">Seit der letzten Anfrage sind mehr als 5 Minuten vergangen. Viele Anbieter vergessen bis dahin.</string>
+    <string name="cache_loss_provider">Auf der Seite von NOIR hat sich nichts geändert. Der Anbieter hat seinen Cache nicht verwendet.</string>
 </resources>

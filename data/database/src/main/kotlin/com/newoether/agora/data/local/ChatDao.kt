@@ -664,7 +664,7 @@ interface ChatDao :
      * Only the summary columns and a bounded text prefix are read: a full message row can
      * exceed the CursorWindow and crash the execution list. */
     @Query(
-        "SELECT m.id, m.conversationId, m.participant, m.status, m.timestamp, " +
+        "SELECT m.id, m.conversationId, m.participant, m.status, m.timestamp, m.modelName, " +
             "substr(m.text, 1, $EXECUTION_PREVIEW_MAX_CHARS) AS preview " +
             "FROM messages m INNER JOIN conversations c ON m.conversationId = c.id " +
             "WHERE c.taskId = :taskId AND m.participant IN ('MODEL', 'ERROR') ORDER BY m.timestamp ASC",

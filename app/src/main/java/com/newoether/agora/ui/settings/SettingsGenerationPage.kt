@@ -22,6 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.stringResource
@@ -134,7 +135,7 @@ fun SettingsGenerationPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 // ── Section 3: Default OpenAI service tier ──
                 SettingsGroup(
                     title = stringResource(R.string.default_service_tier),
-                    items = listOf(
+                    items = listOfNotNull(
                         {
                             SettingsItem(
                                 headlineContent = {
@@ -169,7 +170,7 @@ fun SettingsGenerationPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                 },
                             )
                         },
-                        {
+                        if (!openAiServiceTierEnabled) null else ({
                             OpenAiServiceTierControlPanel(
                                 enabled = openAiServiceTierEnabled,
                                 tier = openAiServiceTier,
@@ -182,7 +183,7 @@ fun SettingsGenerationPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                 ),
                                 showHeader = false,
                             )
-                        },
+                        }),
                     ),
                 )
 
@@ -379,7 +380,8 @@ private fun GenParamSlider(
                     },
                     valueRange = valueRange,
                     steps = steps,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    // Without a value nothing is sent, so the handle does not look like a setting.
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).alpha(if (hasExplicitOrDraftValue) 1f else 0.35f)
                 )
             }
         }
@@ -499,7 +501,8 @@ private fun GenParamSlider(
                     },
                     valueRange = 0f..(presets.size - 1).toFloat(),
                     steps = presets.size - 2,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    // Without a value nothing is sent, so the handle does not look like a setting.
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).alpha(if (hasExplicitOrDraftValue) 1f else 0.35f)
                 )
             }
         }

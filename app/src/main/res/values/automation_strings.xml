@@ -35,7 +35,6 @@
     <string name="task_select_month_day">Select Month and Day</string>
     <string name="task_switch_to_date_input">Switch to Date Input</string>
     <string name="task_switch_to_calendar">Switch to Calendar</string>
-    <string name="task_repeat">Repeat</string>
     <string name="task_repeat_once">Once</string>
     <string name="task_repeat_daily">Daily</string>
     <string name="task_repeat_weekly">Weekly</string>
@@ -46,7 +45,6 @@
     <string name="task_save">Save</string>
     <!-- Multi-select of Sun..Sat. NOT "Weekdays": in English that idiomatically means Mon-Fri,
          which is one possible selection here, so it would read as a filter rather than a picker. -->
-    <string name="task_days_of_week">Days of Week</string>
     <string name="task_day_of_month">Day of Month</string>
     <string name="task_day_ordinal">Day %1$d</string>
     <string name="task_once_past">That time has already passed.</string>
@@ -96,4 +94,46 @@
     <string name="tool_started_loop">Started loop</string>
     <string name="tool_stopping_loop">Stopping loop…</string>
     <string name="tool_stopped_loop">Stopped loop</string>
+    <string name="task_runs_on">Runs on</string>
+    <string name="task_place_phone">This phone</string>
+    <string name="task_place_server">NOIR server</string>
+    <string name="task_place_server_phone">Server, then phone</string>
+    <string name="task_place_other">On %1$s</string>
+    <string name="task_server_phone_desc">The phone steps in after %1$d minutes if it cannot reach the server, or if the server did not run the task. If only the phone’s connection is down, both can run it.</string>
+    <string name="task_wait_minutes">Wait before the phone steps in</string>
+    <string name="task_minutes">%1$d min</string>
+    <string name="task_backups">Backup models</string>
+    <string name="task_backups_desc">When a model cannot be reached, is over its limit or gives no answer, the next one goes on where it stopped. Commands that have already run do not run again.</string>
+    <string name="task_backups_default">Same as for all tasks</string>
+    <string name="task_backups_none">None</string>
+    <string name="task_backups_own">Only for this task</string>
+    <string name="task_backups_add">Add a model</string>
+    <string name="task_backups_all">Backup models for all tasks</string>
+    <string name="task_backups_phone">On this phone</string>
+    <string name="task_backups_server">On the server</string>
+    <string name="task_server_model">Model on the server</string>
+    <string name="task_server_model_default">The account’s model</string>
+    <string name="task_server_provider">Provider</string>
+    <string name="task_server_provider_default">My provider</string>
+    <string name="task_server_search">Model name</string>
+    <string name="task_cloud_title">Let a cloud model take over?</string>
+    <string name="task_cloud_text">The usual model runs locally and a backup runs in the cloud. If the backup takes over, the task and everything it has read so far is sent to that provider.</string>
+    <string name="task_cloud_allow">Allow for all tasks</string>
+    <string name="task_server_zone">Times follow the server’s time zone: %1$s</string>
+    <string name="task_server_last">Last run on the server</string>
+    <string name="task_remove_from_list">Remove from list</string>
+    <string name="task_continue_prompt">The previous model stopped before it was done (%1$s). Go on where it left off. Everything above has already happened, so do not do it again.</string>
+    <string name="task_started_on_server">Started on the server</string>
+    <string name="task_move_up">Move up</string>
+    <string name="task_repeat_hourly">Hourly</string>
+    <string name="task_minute">Minutes Past the Hour</string>
+    <string name="task_words_hour">Every hour</string>
+    <string name="task_words_hours">Every %1$d hours</string>
+    <string name="task_words_minute">%1$d minutes past</string>
+    <string name="task_words_daily">Every day at %1$s</string>
+    <string name="task_words_weekly">Every %1$s at %2$s</string>
+    <string name="task_words_monthly">Monthly on day %1$d at %2$s</string>
+    <string name="task_words_yearly">Every year on %1$s at %2$s</string>
+    <string name="task_words_once">Once on %1$s at %2$s</string>
+    <string name="task_any_moment">any moment</string>
 </resources>
