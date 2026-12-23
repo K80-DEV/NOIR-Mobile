@@ -4,7 +4,7 @@ Open **Settings → Providers**, then select a provider to edit its endpoint, pr
 
 ## Built-in Providers
 
-NOIR includes configurations for OpenAI, Anthropic, Google Gemini, DeepSeek, DashScope/Qwen, OpenRouter, OpenCode Go, Groq, Chutes, Ollama, and Local models. Provider catalogs and endpoint behavior can change independently of the app.
+NOIR includes configurations for OpenAI, Anthropic, Google Gemini, DeepSeek, DashScope/Qwen, OpenRouter, OpenCode Go, Groq, Chutes, Featherless, Ollama, and Local models. Provider catalogs and endpoint behavior can change independently of the app.
 
 For a remote provider, the Base URL field shows its effective built-in default when no override is stored. Providers without a built-in endpoint may show a placeholder instead. A blank override resolves back to the provider default where one exists. Base URL edits save automatically after a 500 ms pause; there is no separate Save action.
 
@@ -35,6 +35,12 @@ For GPT-6.2 and later, NOIR places reusable guidance at the beginning as a devel
 For the built-in Anthropic provider and custom providers using the Anthropic protocol, **Advanced** appears below API Keys. **Cache** is on by default. While enabled, **Cache Duration** offers **5m** and **1h**, with **1h** selected by default. Each provider saves changes immediately.
 
 Turning Cache off omits NOIR's top-level `cache_control` request marker and retains the selected duration for later. It does not disable caching added by a relay. Match the duration to your relay policy, or turn off NOIR's marker when the relay manages caching. Changing a custom provider to another protocol hides these controls without erasing their values.
+
+## How much came from the cache
+
+**Message Info** shows how much of a reply's input came from the provider's cache, and the share of the whole chat. **Settings → Usage** shows it over time. "Not reported" means that the provider does not say; it does not mean zero.
+
+When less than half came from the cache, Message Info also names the likely cause. NOIR finds it by comparing the request with the one before in the same chat: a changed model, tools, system prompt or history, the current time in the prompt, a long pause, or a request that is too short. It is an estimate, and it is only known for replies made while the app was running since the request before.
 
 ## Local Models
 

@@ -30,7 +30,6 @@
     <string name="noir_sync_library">Synchroniser les données du compte</string>
     <string name="noir_sync_refresh">Actualiser</string>
     <string name="noir_sync_more">Charger plus de conversations</string>
-    <string name="noir_sync_back">Retour</string>
     <string name="noir_sync_options">Options</string>
     <string name="noir_sync_options_info">Garder une version remplace définitivement l\'autre. La dissociation ne modifie aucune copie.</string>
     <string name="noir_sync_options_info_server">Cette discussion n\'est plus sur cet appareil. Dissociez-la pour l\'ajouter à nouveau. La copie du serveur n\'est pas modifiée.</string>
@@ -168,7 +167,7 @@
     <string name="import_channel">Importations en cours</string>
     <string name="import_result_channel">Résultats d’importation</string>
     <string name="noir_certificate_title">Est-ce bien votre serveur ?</string>
-    <string name="noir_certificate_compare">Comparez ce code avec celui du site NOIR : Settings, Tools &amp; connections, NOIR app. Continuez seulement s’ils sont identiques.</string>
+    <string name="noir_certificate_compare">Comparez ce code avec celui du site NOIR : Settings, Connections, NOIR app. Continuez seulement s’ils sont identiques.</string>
     <string name="noir_certificate_new">Ce n’est pas le certificat utilisé auparavant. C’est normal si vous l’avez renouvelé. Sinon, quelqu’un intercepte peut-être la connexion.</string>
     <string name="noir_certificate_accept">Faire confiance à ce serveur</string>
     <string name="noir_certificate_changed">Le certificat du serveur a changé. Déconnectez-vous puis reconnectez-vous.</string>
@@ -177,4 +176,14 @@
     <string name="noir_certificate_secure">Ce serveur a un certificat public valide. L’adresse est-elle correcte ?</string>
     <string name="noir_certificate_unverified">Ce certificat ne vient pas d’une autorité publique, par exemple parce qu’il est autosigné. NOIR ne peut pas savoir si c’est vraiment votre serveur.</string>
     <string name="noir_certificate_continue">Continuer</string>
+    <string name="kai_import_title">Importer depuis Kai</string>
+    <string name="kai_import_subtitle">Discussions, souvenirs et prompt système d’un export des réglages de Kai (kai-settings.json).</string>
+    <string name="kai_import_invalid">Ce n’est pas un export des réglages de Kai, ou il est vide.</string>
+    <string name="kai_import_info">Les discussions déjà présentes ne reçoivent que leurs nouveaux messages. Kai conserve au plus les 20 derniers échanges d’une discussion. Les clés, mots de passe, comptes, tâches et serveurs MCP ne sont pas importés.</string>
+    <string name="kai_import_memories">Souvenirs (%1$d)</string>
+    <string name="kai_import_prompt">Prompt système</string>
+    <string name="kai_import_done">Importé de Kai : %1$d discussions, %2$d messages.</string>
+    <string name="kai_import_nothing">Tout le contenu de ce fichier était déjà présent.</string>
+    <string name="kai_import_memory_done">Les souvenirs se trouvent dans %1$s.</string>
+    <string name="kai_import_prompt_done">Le prompt système « Kai » est dans votre liste. Sélectionnez-le pour l’utiliser.</string>
 </resources>

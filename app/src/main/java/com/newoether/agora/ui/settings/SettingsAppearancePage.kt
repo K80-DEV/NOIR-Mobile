@@ -172,8 +172,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                 "FOLLOW_DEVICE" to Pair(stringResource(R.string.theme_mode_follow_device), Icons.Rounded.SettingsBrightness)
                             )
                             SettingsItem(
-                                headlineContent = { Text(stringResource(R.string.theme_mode)) },
-                                supportingContent = { Text(selectedLabel) },
+                                headlineContent = { Text(stringResource(R.string.theme_mode), Modifier.padding(vertical = 6.dp)) },
                                 leadingContent = {
                                     Icon(selectedIcon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                                 },
@@ -317,8 +316,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                         var expanded by remember { mutableStateOf(false) }
                         val currentLabel = styleDisplayName(currentStyle)
                         SettingsItem(
-                            headlineContent = { Text(stringResource(R.string.scheme_style)) },
-                            supportingContent = { Text(currentLabel) },
+                            headlineContent = { Text(stringResource(R.string.scheme_style), Modifier.padding(vertical = 6.dp)) },
                             leadingContent = {
                                 Icon(
                                     Icons.Rounded.Style,

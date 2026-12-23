@@ -35,7 +35,9 @@ data class TokenUsage(
             addReported(cacheWriteInputTokenCount, other.cacheWriteInputTokenCount),
         uncachedInputTokenCount =
             addReported(uncachedInputTokenCount, other.uncachedInputTokenCount),
-        responseDetails = other.responseDetails?.let { responseDetails?.combine(it) },
+        responseDetails = (responseDetails ?: ResponseDetails())
+            .combine(other.responseDetails ?: ResponseDetails())
+            .takeUnless { it == ResponseDetails() },
         outputTokenCount = addReported(outputTokenCount, other.outputTokenCount),
         reasoningTokenCount =
             addReported(reasoningTokenCount, other.reasoningTokenCount),

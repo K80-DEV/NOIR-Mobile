@@ -8,6 +8,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.CertificatePinner
@@ -76,7 +77,7 @@ private data class NoirAppend(val base: String?, val title: String, val append: 
 private data class NoirAppendResult(val count: Int)
 
 @Serializable
-private data class NoirError(val error: String)
+private data class NoirError(val error: String, val confirm: String? = null)
 
 /** A command on the NOIR server that runs only after someone allows it. */
 @Serializable
@@ -141,7 +142,8 @@ private suspend fun Call.answer(): Response = suspendCancellableCoroutine { wait
 /** [trusted] when Android accepts the certificate for this address, as for any website. */
 internal class NoirCertificate(val address: String, val encoded: ByteArray, val trusted: Boolean)
 
-internal class NoirHttpException(val status: Int, message: String) : IOException(message)
+/** [confirm] names what the server wants the user to agree to before it does this. */
+internal class NoirHttpException(val status: Int, message: String, val confirm: String? = null) : IOException(message)
 
 internal class NoirSyncApi private constructor(
     private val base: HttpUrl,
@@ -188,6 +190,17 @@ internal class NoirSyncApi private constructor(
     suspend fun testPush(): String? = json.decodeFromString<NoirPushTest>(
         call("$syncPath/push/test", body = "{}", client = waitingClient)).let { if (it.ok) null else it.error.orEmpty() }
 
+    /** Throws HTTP 404 on an older server, and 403 when this account may not manage tasks. */
+    suspend fun tasks(): NoirTaskList = json.decodeFromString(call("$syncPath/tasks", client = waitingClient))
+
+    /** [action] is empty to save a task. */
+    suspend fun task(action: String, body: JsonObject): NoirTaskReply = json.decodeFromString(
+        call(listOf("$syncPath/tasks", action).filter(String::isNotEmpty).joinToString("/"),
+            body = body.toString(), client = waitingClient))
+
+    suspend fun taskModels(provider: String, search: String): List<String> = json.decodeFromString<NoirModelNames>(
+        call("$syncPath/tasks/models", client = waitingClient, params = mapOf("provider" to provider, "q" to search))).models
+
     // A lost connection must not hide new requests for the minutes that a large transfer may take.
     private val waitingClient by lazy { client.newBuilder().readTimeout(45, TimeUnit.SECONDS).build() }
 
@@ -202,10 +215,14 @@ internal class NoirSyncApi private constructor(
         body: String? = null,
         client: OkHttpClient = this.client,
         wait: Int? = null,
+        params: Map<String, String> = emptyMap(),
     ): String =
         withContext(Dispatchers.IO) {
             val target = url(path, param).newBuilder()
-                .apply { if (wait != null) addQueryParameter("wait", wait.toString()) }.build()
+                .apply {
+                    if (wait != null) addQueryParameter("wait", wait.toString())
+                    params.forEach(::addQueryParameter)
+                }.build()
             val request = Request.Builder().url(target).apply {
                 session?.takeIf { it.matches(target) }?.let { header("Cookie", "${it.name}=${it.value}") }
                 if (body != null) post(body.toRequestBody(jsonType))
@@ -219,14 +236,15 @@ internal class NoirSyncApi private constructor(
                 if (source.request(limit + 1)) throw IOException("NOIR returned too much data.")
                 val text = source.readUtf8()
                 if (!response.isSuccessful) {
-                    val error = runCatching { json.decodeFromString<NoirError>(text).error }.getOrNull()
+                    val reply = runCatching { json.decodeFromString<NoirError>(text) }.getOrNull()
+                    val error = reply?.error
                     val message = when {
                         response.isRedirect -> "Use the final HTTPS URL for your NOIR server."
                         response.code == 404 && path.endsWith("/transport") -> "This NOIR server does not have mobile sync enabled."
                         response.code == 401 -> "NOIR rejected the sign-in or the session expired."
                         else -> error ?: "NOIR returned HTTP ${response.code}."
                     }
-                    throw NoirHttpException(response.code, message)
+                    throw NoirHttpException(response.code, message, reply?.confirm)
                 }
                 if (path == "api/login") {
                     session = Cookie.parseAll(target, response.headers).firstOrNull { it.name == sessionCookie }

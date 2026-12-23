@@ -8,35 +8,31 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Autorenew
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.ManageAccounts
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,12 +42,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
@@ -69,8 +63,13 @@ import com.newoether.agora.sync.noir.NoirSyncApi
 import com.newoether.agora.ui.components.SecretVisibilityToggle
 import com.newoether.agora.ui.components.rememberSecretVisible
 import com.newoether.agora.ui.components.secretVisualTransformation
+import com.newoether.agora.ui.settings.CollapsingSettingsLazyScaffold
+import com.newoether.agora.ui.settings.CollapsingSettingsScaffold
 import com.newoether.agora.ui.settings.GuardedAnimatedContent
 import com.newoether.agora.ui.settings.PeerSyncPage
+import com.newoether.agora.ui.settings.SettingsGroup
+import com.newoether.agora.ui.settings.SettingsGroupColumn
+import com.newoether.agora.ui.settings.SettingsItem
 import com.newoether.agora.ui.settings.SettingsSecondaryPane
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlinx.coroutines.CancellationException
@@ -104,7 +103,6 @@ fun SettingsDataControlPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val local by viewModel.conversations.collectAsState()
@@ -206,120 +204,120 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (choosing) R.string.noir_sync_choose else R.string.noir_sync_title)) },
-                navigationIcon = {
-                    IconButton(onClick = { if (choosing) choosing = false else onBack() }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.noir_sync_back))
+    offered?.let { found ->
+        NoirCertificateDialog(
+            found = found,
+            changed = !found.trusted && certificate != null,
+            onDismiss = { offered = null },
+            onAccept = {
+                offered = null
+                if (found.trusted) confirmedAddress = found.address else certificate = found.encoded
+                work { signIn() }
+            },
+        )
+    }
+    val account = signedIn?.id
+    val connection = signedIn?.api
+    if (connection == null || account == null) {
+        CollapsingSettingsScaffold(title = stringResource(R.string.noir_sync_title), onBack = onBack) {
+            SettingsGroupColumn {
+                if (expired) NoirNote(stringResource(R.string.noir_signed_out), isError = true)
+                SettingsGroup(title = stringResource(R.string.noir_server), items = listOf({
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(R.string.noir_sync_description), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        NoirField(address, { address = it }, R.string.noir_sync_address, !busy, KeyboardType.Uri)
+                        NoirField(username, { username = it }, R.string.noir_sync_username, !busy)
+                        NoirField(password, { password = it }, R.string.noir_sync_password, !busy, KeyboardType.Password,
+                            secretVisualTransformation(passwordVisible)) {
+                            SecretVisibilityToggle(passwordVisible) { passwordVisible = !passwordVisible }
+                        }
                     }
-                },
-            )
-        },
-    ) { padding ->
-        val account = signedIn?.id
-        val connection = signedIn?.api
-        offered?.let { found ->
-            NoirCertificateDialog(
-                found = found,
-                changed = !found.trusted && certificate != null,
-                onDismiss = { offered = null },
-                onAccept = {
-                    offered = null
-                    if (found.trusted) confirmedAddress = found.address else certificate = found.encoded
-                    work { signIn() }
-                },
-            )
-        }
-        val activePage = page
-        if (connection == null || account == null) {
-            Column(
-                Modifier.padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (expired) Text(stringResource(R.string.noir_signed_out), color = MaterialTheme.colorScheme.error)
-                Text(stringResource(R.string.noir_sync_description))
-                OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(),
-                    enabled = !busy, singleLine = true, label = { Text(stringResource(R.string.noir_sync_address)) })
-                TextButton(enabled = !busy, onClick = { certificatePicker.launch(arrayOf("*/*")) }) {
-                    Text(stringResource(if (certificate == null) R.string.noir_sync_certificate_pick
-                    else R.string.noir_sync_certificate_selected))
-                }
-                Text(stringResource(R.string.noir_sync_certificate_info), style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(username, { username = it }, Modifier.fillMaxWidth(),
-                    enabled = !busy, singleLine = true, label = { Text(stringResource(R.string.noir_sync_username)) })
-                OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(),
-                    enabled = !busy, singleLine = true, visualTransformation = secretVisualTransformation(passwordVisible),
-                    trailingIcon = { SecretVisibilityToggle(passwordVisible) { passwordVisible = !passwordVisible } },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    label = { Text(stringResource(R.string.noir_sync_password)) })
-                NoirSwitch(R.string.noir_stay_signed_in, null, staySignedIn, !busy) { staySignedIn = it }
+                }, {
+                    NoirSwitch(Icons.Rounded.Key, R.string.noir_stay_signed_in, null, staySignedIn, !busy) { staySignedIn = it }
+                }, {
+                    NoirAction(
+                        Icons.Rounded.Shield,
+                        if (certificate == null) R.string.noir_sync_certificate_pick else R.string.noir_sync_certificate_selected,
+                        stringResource(R.string.noir_sync_certificate_info), !busy,
+                    ) { certificatePicker.launch(arrayOf("*/*")) }
+                }))
+                error?.let { NoirNote(it, isError = true) }
                 Button(
                     enabled = !busy && address.isNotBlank() && username.isNotBlank() && password.isNotEmpty(),
                     onClick = { work { signIn() } },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) { Text(stringResource(R.string.noir_sync_sign_in)) }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
-        } else {
-            val localLinks = links.associateBy { it.localId }
-            val remoteLinks = links.associateBy { it.remoteId }
-            val localIds = local.orEmpty().mapTo(mutableSetOf()) { it.id }
-            val choices = if (local == null) emptyList() else noirChoices(review, local.orEmpty().associate { it.id to it.title },
-                remote.associate { it.id to it.title }, links,
-                stringResource(R.string.noir_sync_account_data), stringResource(R.string.noir_sync_server))
-            options?.let { chat ->
-                NoirChatOptionsDialog(
-                    chat = chat,
-                    onDismiss = { options = null },
-                    onKeep = { keep ->
-                        options = null
-                        work {
-                            if (chat.accountData) {
-                                changed = noir.sync.syncLibrary(connection, account, keep)
-                                noir.settleItems()
-                                return@work
-                            }
-                            changed = noir.sync.resolve(connection, account, chat.id, keep)
-                            noir.settle(chat.id, localLinks[chat.id]?.remoteId)
-                            links = noir.sync.links(account)
-                        }
-                    },
-                    onUnlink = {
-                        options = null
-                        work {
-                            noir.sync.unlink(account, chat.id)
-                            noir.settle(chat.id, localLinks[chat.id]?.remoteId, remoteLinks[chat.id]?.localId)
-                            links = noir.sync.links(account)
-                        }
-                    },
-                )
+        }
+        return
+    }
+    val localLinks = links.associateBy { it.localId }
+    val remoteLinks = links.associateBy { it.remoteId }
+    val localIds = local.orEmpty().mapTo(mutableSetOf()) { it.id }
+    val choices = if (local == null) emptyList() else noirChoices(review, local.orEmpty().associate { it.id to it.title },
+        remote.associate { it.id to it.title }, links,
+        stringResource(R.string.noir_sync_account_data), stringResource(R.string.noir_sync_server))
+    options?.let { chat ->
+        NoirChatOptionsDialog(
+            chat = chat,
+            onDismiss = { options = null },
+            onKeep = { keep ->
+                options = null
+                work {
+                    if (chat.accountData) {
+                        changed = noir.sync.syncLibrary(connection, account, keep)
+                        noir.settleItems()
+                        return@work
+                    }
+                    changed = noir.sync.resolve(connection, account, chat.id, keep)
+                    noir.settle(chat.id, localLinks[chat.id]?.remoteId)
+                    links = noir.sync.links(account)
+                }
+            },
+            onUnlink = {
+                options = null
+                work {
+                    noir.sync.unlink(account, chat.id)
+                    noir.settle(chat.id, localLinks[chat.id]?.remoteId, remoteLinks[chat.id]?.localId)
+                    links = noir.sync.links(account)
+                }
+            },
+        )
+    }
+    if (choosing) {
+        CollapsingSettingsLazyScaffold(title = stringResource(R.string.noir_sync_choose), onBack = { choosing = false }) {
+            noirChoicesList(choices, review.items, busy, error) { options = it }
+        }
+        return
+    }
+    val ready = !busy && page != null
+    CollapsingSettingsLazyScaffold(
+        title = stringResource(R.string.noir_sync_title),
+        onBack = onBack,
+        actions = {
+            IconButton(enabled = !busy, onClick = { work { signedIn?.let { loadFirst(it) } } }) {
+                Icon(Icons.Rounded.Refresh, stringResource(R.string.noir_sync_refresh), tint = MaterialTheme.colorScheme.onSurface)
             }
-            if (choosing) return@Scaffold NoirChoicesList(
-                choices, review.items, busy, error, Modifier.padding(padding),
-            ) { options = it }
-            LazyColumn(Modifier.padding(padding).fillMaxSize()) {
-                if (choices.isNotEmpty()) item { NoirChoicesRow(choices.size) {
+        },
+    ) {
+        item("overview") {
+            SettingsGroupColumn {
+                if (choices.isNotEmpty()) NoirChoicesRow(choices.size) {
                     error = null
                     changed = null
                     choosing = true
-                } }
-                item {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Text(connection.address, style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.noir_sync_limit), style = MaterialTheme.typography.bodySmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(enabled = !busy, onClick = { work {
-                                signedIn?.let { loadFirst(it) }
-                            } }) { Text(stringResource(R.string.noir_sync_refresh)) }
-                            TextButton(enabled = !busy, onClick = { work {
-                                noir.signOut()
-                            } }) { Text(stringResource(R.string.noir_sync_sign_out)) }
-                        }
-                        NoirConnectionOptions(noir, signedIn?.saved == true) { on -> work { noir.setAllowAll(on) } }
-                        Button(enabled = !busy && page != null && local != null, onClick = { work {
+                }
+                SettingsGroup(title = stringResource(R.string.noir_server), items = listOf({
+                    SettingsItem(
+                        headlineContent = { Text(connection.address) },
+                        supportingContent = { Text(stringResource(R.string.noir_sync_limit)) },
+                        leadingContent = { Icon(Icons.Rounded.Dns, null, tint = MaterialTheme.colorScheme.primary) },
+                    )
+                }, {
+                    NoirAction(Icons.Rounded.Sync, R.string.noir_sync_all, null, ready && local != null) {
+                        work {
                             try {
                                 changed = noir.sync.syncAll(connection, account, local.orEmpty().map { it.id })
                                 noir.replaceReview(null, withItems = true)
@@ -333,66 +331,71 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                             check(first.account == account)
                             remote = first.items
                             page = first
-                        } }) { Text(stringResource(R.string.noir_sync_all)) }
-                        TextButton(enabled = !busy && page != null, onClick = { work {
-                            changed = noir.sync.syncLibrary(connection, account)
-                            noir.settleItems()
-                        } }) { Text(stringResource(R.string.noir_sync_library)) }
-                        if (busy || autoSync.running) LinearProgressIndicator(Modifier.fillMaxWidth())
-                        (error ?: autoSync.review?.message?.takeIf { choices.isNotEmpty() })?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                        changed?.let {
-                            Text(if (it == 0) stringResource(R.string.noir_sync_current)
-                            else pluralStringResource(R.plurals.noir_sync_updated, it, it))
                         }
                     }
-                }
-                item { NoirSyncHeading(R.string.noir_sync_device) }
-                items(local.orEmpty(), key = { "local:${it.id}" }) { chat ->
-                    val linked = localLinks[chat.id]?.linked == true
-                    ListItem(
-                        headlineContent = { Text(chat.title) },
-                        trailingContent = { Row {
-                            if (linked || chat.id in review.chats) TextButton(enabled = !busy, onClick = {
-                                options = NoirChatOptions(chat.id, chat.title, onPhone = true)
-                            }) { Text(stringResource(R.string.noir_sync_options)) }
-                            TextButton(enabled = !busy, onClick = { work {
-                                changed = noir.sync.syncLocal(connection, account, chat.id)
-                                links = noir.sync.links(account)
-                                val first = connection.list()
-                                check(first.account == account)
-                                remote = first.items
-                                page = first
-                            } }) { Text(stringResource(if (linked) R.string.noir_sync_now else R.string.noir_sync_publish)) }
-                        } },
-                    )
-                }
-                item { NoirSyncHeading(R.string.noir_sync_server) }
-                items(remote, key = { "remote:${it.id}" }) { chat ->
-                    val linked = remoteLinks[chat.id]?.linked == true
-                    ListItem(
-                        headlineContent = { Text(chat.title) },
-                        trailingContent = { Row {
-                            // A chat that is also on the phone has its options in the list above.
-                            if (linked && remoteLinks[chat.id]?.localId !in localIds) TextButton(enabled = !busy, onClick = {
-                                options = NoirChatOptions(chat.id, chat.title, onPhone = false)
-                            }) { Text(stringResource(R.string.noir_sync_options)) }
-                            TextButton(enabled = !busy, onClick = { work {
-                                changed = noir.sync.syncRemote(connection, account, chat.id)
-                                links = noir.sync.links(account)
-                            } }) { Text(stringResource(if (linked) R.string.noir_sync_now else R.string.noir_sync_pull)) }
-                        } },
-                    )
-                }
-                activePage?.next?.let { cursor ->
-                    item {
-                        TextButton(enabled = !busy, onClick = { work {
-                            val next = connection.list(cursor)
-                            check(next.account == account)
-                            remote = (remote + next.items).distinctBy { it.id }
-                            page = next
-                        } }) { Text(stringResource(R.string.noir_sync_more)) }
+                }, {
+                    NoirAction(Icons.Rounded.ManageAccounts, R.string.noir_sync_library, null, ready) {
+                        work {
+                            changed = noir.sync.syncLibrary(connection, account)
+                            noir.settleItems()
+                        }
                     }
+                }, {
+                    NoirAction(Icons.AutoMirrored.Rounded.Logout, R.string.noir_sync_sign_out, null, !busy) { work { noir.signOut() } }
+                }))
+                if (busy || autoSync.running) LinearProgressIndicator(Modifier.fillMaxWidth())
+                (error ?: autoSync.review?.message?.takeIf { choices.isNotEmpty() })?.let { NoirNote(it, isError = true) }
+                changed?.let {
+                    NoirNote(if (it == 0) stringResource(R.string.noir_sync_current)
+                    else pluralStringResource(R.plurals.noir_sync_updated, it, it))
                 }
+                NoirConnectionOptions(noir, signedIn?.saved == true) { on -> work { noir.setAllowAll(on) } }
+            }
+        }
+        val chats = local.orEmpty()
+        if (chats.isNotEmpty()) item("local") { NoirListLabel(R.string.noir_sync_device) }
+        itemsIndexed(chats, key = { _, it -> "local:${it.id}" }) { index, chat ->
+            val linked = localLinks[chat.id]?.linked == true
+            NoirChatRow(
+                index, chats.size, chat.title, if (linked) R.string.noir_sync_now else R.string.noir_sync_publish, !busy,
+                onOptions = if (linked || chat.id in review.chats) ({
+                    options = NoirChatOptions(chat.id, chat.title, onPhone = true)
+                }) else null,
+            ) {
+                work {
+                    changed = noir.sync.syncLocal(connection, account, chat.id)
+                    links = noir.sync.links(account)
+                    val first = connection.list()
+                    check(first.account == account)
+                    remote = first.items
+                    page = first
+                }
+            }
+        }
+        if (remote.isNotEmpty()) item("remote") { NoirListLabel(R.string.noir_sync_server) }
+        itemsIndexed(remote, key = { _, it -> "remote:${it.id}" }) { index, chat ->
+            val linked = remoteLinks[chat.id]?.linked == true
+            NoirChatRow(
+                index, remote.size, chat.title, if (linked) R.string.noir_sync_now else R.string.noir_sync_pull, !busy,
+                // A chat that is also on the phone has its options in the list above.
+                onOptions = if (linked && remoteLinks[chat.id]?.localId !in localIds) ({
+                    options = NoirChatOptions(chat.id, chat.title, onPhone = false)
+                }) else null,
+            ) {
+                work {
+                    changed = noir.sync.syncRemote(connection, account, chat.id)
+                    links = noir.sync.links(account)
+                }
+            }
+        }
+        page?.next?.let { cursor ->
+            item("more") {
+                TextButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = { work {
+                    val next = connection.list(cursor)
+                    check(next.account == account)
+                    remote = (remote + next.items).distinctBy { it.id }
+                    page = next
+                } }) { Text(stringResource(R.string.noir_sync_more)) }
             }
         }
     }
@@ -420,55 +423,43 @@ private fun NoirConnectionOptions(noir: NoirConnection, saved: Boolean, onAllowA
         }) { Text(stringResource(R.string.noir_command_allow_all)) } },
         dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) } },
     )
-    if (waiting.isNotEmpty()) Button(onClick = noir::showPostponed) {
+    fun turnOn() {
+        noir.setBackground(true)
+        scope.launch { NoirApprovalService.startIfNeeded(context, noir) }
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) turnOn() }
+    if (waiting.isNotEmpty()) Button(onClick = noir::showPostponed, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.noir_command_waiting, waiting.size))
     }
-    NoirSwitch(R.string.noir_auto_sync, R.string.noir_auto_sync_info, auto) { noir.setAutoSync(it) }
-    allowAll?.let { on ->
-        NoirSwitch(R.string.noir_command_allow_all, R.string.noir_command_allow_all_info, on) {
-            if (it) confirming = true else onAllowAll(false)
-        }
-    }
-    // Without a saved session, nothing would be left to wait for once Android closes the app.
-    if (mayApprove && saved) {
-        fun turnOn() {
-            noir.setBackground(true)
-            scope.launch { NoirApprovalService.startIfNeeded(context, noir) }
-        }
-        val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) turnOn() }
-        NoirSwitch(R.string.noir_command_background, R.string.noir_command_background_ask, background) { on ->
-            when {
-                !on -> noir.setBackground(false)
-                NotificationManagerCompat.from(context).areNotificationsEnabled() -> turnOn()
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else -> context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+    SettingsGroup(title = stringResource(R.string.noir_sync_options), items = buildList {
+        add { NoirSwitch(Icons.Rounded.Autorenew, R.string.noir_auto_sync, R.string.noir_auto_sync_info, auto) { noir.setAutoSync(it) } }
+        allowAll?.let { on ->
+            add {
+                NoirSwitch(Icons.Rounded.Terminal, R.string.noir_command_allow_all, R.string.noir_command_allow_all_info, on) {
+                    if (it) confirming = true else onAllowAll(false)
+                }
             }
         }
-        if (background) NoirPushOptions((context.applicationContext as AgoraApplication).requireContainer().noirPush) {
-            // Android allows the start of the own connection only now, while the app is visible.
-            scope.launch { NoirApprovalService.startIfNeeded(context, noir) }
+        // Without a saved session, nothing would be left to wait for once Android closes the app.
+        if (!mayApprove || !saved) return@buildList
+        add {
+            NoirSwitch(Icons.Rounded.Notifications, R.string.noir_command_background, R.string.noir_command_background_ask, background) { on ->
+                when {
+                    !on -> noir.setBackground(false)
+                    NotificationManagerCompat.from(context).areNotificationsEnabled() -> turnOn()
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else -> context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                }
+            }
         }
-    }
-}
-
-@Composable
-private fun NoirSwitch(title: Int, info: Int?, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = onChange).padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(title))
-            info?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+        if (background) add {
+            Box(Modifier.padding(16.dp)) {
+                NoirPushOptions((context.applicationContext as AgoraApplication).requireContainer().noirPush) {
+                    // Android allows the start of the own connection only now, while the app is visible.
+                    scope.launch { NoirApprovalService.startIfNeeded(context, noir) }
+                }
+            }
         }
-        Switch(on, onCheckedChange = null, enabled = enabled)
-    }
-}
-
-@Composable
-private fun NoirSyncHeading(id: Int) {
-    HorizontalDivider()
-    Text(stringResource(id), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    })
 }

@@ -43,12 +43,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 
-private data class PlannedImportGraph(
+internal data class PlannedImportGraph(
     val runs: List<RunEntity>,
     val messages: List<MessageEntity>,
 )
 
-private fun planImportedLegacyMessages(
+internal fun planImportedLegacyMessages(
     messages: List<ClaudeChatImporter.ImportMessageEntity>,
 ): PlannedImportGraph {
     val runs = mutableListOf<RunEntity>()
@@ -172,6 +172,8 @@ class ImportExportManager internal constructor(
     // What the preview read, so that the import does not read a large file again.
     @Volatile private var claudeParsed: Pair<Uri, ClaudeChatImporter.ClaudeConversations>? = null
     @Volatile private var gptParsed: Pair<Uri, List<GptChatImporter.GptConversation>>? = null
+
+    internal val kai = KaiImport(app, conversations, settingsManager, memoryManager, scope, session, emitSnackbar, onDataChanged)
 
     // GPT import state
     private val _gptImportPreview = MutableStateFlow<GptChatImporter.ImportPreview?>(null)

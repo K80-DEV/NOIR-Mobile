@@ -144,6 +144,7 @@ internal object PortableSettingsArchive {
         putNullableString("subagentRecommendedModel", sm.subagentRecommendedModel.first())
         putEncoded("shellDevices", sm.shellDevices.first().map(ShellDeviceConfig::withoutSecrets))
         put("automationToolsEnabled", JsonPrimitive(sm.automationToolsEnabled.first()))
+        putEncoded("taskBackupModels", sm.taskBackups.models.first())
         put("exactExecutionEnabled", JsonPrimitive(sm.exactExecutionEnabled.first()))
         put("automationWakeLockEnabled", JsonPrimitive(sm.automationWakeLockEnabled.first()))
         putEncoded("customProviders", sm.customProviders.first())
@@ -503,6 +504,9 @@ internal object PortableSettingsArchive {
             )
         }
         obj.boolean("automationToolsEnabled")?.let { sm.saveAutomationToolsEnabled(it) }
+        obj["taskBackupModels"]?.let { decodeModelList(it.toString()).mapNotNull(::remapModel) }?.let { imported ->
+            if (replace || sm.taskBackups.models.first().isEmpty()) sm.taskBackups.save(imported)
+        }
         obj.boolean("exactExecutionEnabled")?.let { sm.saveExactExecutionEnabled(it) }
         obj.boolean("automationWakeLockEnabled")?.let {
             sm.saveAutomationWakeLockEnabled(it)

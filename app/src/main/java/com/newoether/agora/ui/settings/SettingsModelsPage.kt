@@ -76,6 +76,7 @@ fun SettingsModelsPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val isSyncingModels by viewModel.isSyncingModels.collectAsState()
     var showActiveModelDialog by remember { mutableStateOf(false) }
     var showModelAliasDialog by remember { mutableStateOf<String?>(null) }
+    var browseFeatherless by rememberSaveable { mutableStateOf(false) }
     var showCustomModelDialog by remember { mutableStateOf(false) }
     var editingCustomModel by remember { mutableStateOf<String?>(null) }
     var deletingCustomModel by remember { mutableStateOf<String?>(null) }
@@ -162,7 +163,7 @@ fun SettingsModelsPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     CollapsingSettingsLazyScaffold(
         title = stringResource(R.string.models_title),
         onBack = onBack,
-        contentHorizontalPadding = 0.dp,
+        contentHorizontalPadding = 8.dp,
         floatingActionButton = { if (showDocFab) DocumentationFab("models.md") }
     ) {
             // ── Default Model section ──
@@ -286,6 +287,16 @@ fun SettingsModelsPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                         )
                     },
                 )
+            }
+
+            if (Constants.PROVIDER_FEATHERLESS in providerList) item(key = "featherless") {
+                CardSurface(shape = MidRounded, addTopGap = true) {
+                    SettingsItem(
+                        headlineContent = { Text(stringResource(R.string.featherless_browse)) },
+                        leadingContent = { Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary) },
+                        modifier = Modifier.clickable { browseFeatherless = true },
+                    )
+                }
             }
 
             item(key = "manual_add") {
@@ -447,6 +458,18 @@ fun SettingsModelsPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             if (showDocFab) {
                 item(key = "doc_spacer") { Spacer(modifier = Modifier.height(80.dp)) }
             }
+    }
+
+    if (browseFeatherless) {
+        val prefix = Constants.PROVIDER_FEATHERLESS + ":"
+        FeatherlessModelsDialog(
+            picked = customModels.filter { it.startsWith(prefix) }.mapTo(mutableSetOf()) { it.removePrefix(prefix) },
+            onPick = { name, pick ->
+                if (pick) viewModel.settings.addCustomModel(Constants.PROVIDER_FEATHERLESS, name)
+                else viewModel.customModelConfiguration.deleteModel(prefix + name)
+            },
+            onDismiss = { browseFeatherless = false },
+        )
     }
 
     // ── Active Model Dialog ──

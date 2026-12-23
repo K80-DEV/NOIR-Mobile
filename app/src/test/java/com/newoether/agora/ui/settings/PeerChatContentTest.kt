@@ -41,12 +41,11 @@ class PeerChatContentTest {
     private var refreshes = 0
     private val changes = mutableListOf<Pair<String, Boolean>>()
 
-    @Test fun deviceSyncHasItsOwnGroupAfterNetwork() {
+    @Test fun noirSyncComesFirstInAGroupOfItsOwn() {
         val network = baseSettingsGroups.single { it.titleRes == R.string.settings_group_network }
         assertEquals(listOf("proxy", "webui"), network.items.map { it.key })
-        val devices = baseSettingsGroups.single { group -> group.items.any { it.key == "sync" } }
-        assertEquals(R.string.remote_devices, devices.titleRes)
-        assertEquals(baseSettingsGroups.indexOf(network) + 1, baseSettingsGroups.indexOf(devices))
+        val devices = baseSettingsGroups.first()
+        assertEquals(R.string.noir_server, devices.titleRes)
         assertEquals("sync", devices.items.single().key)
         assertEquals(R.string.noir_sync_title, devices.items.single().titleRes)
     }

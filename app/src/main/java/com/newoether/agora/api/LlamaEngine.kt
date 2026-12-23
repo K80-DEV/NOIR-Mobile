@@ -22,7 +22,7 @@ object LlamaEngine {
     private external fun nativeCanOpenLibrary(name: String): Boolean
     private external fun nativeLoadModel(path: String, lastToken: Boolean): Long
     private external fun nativeFreeModel(handle: Long)
-    private external fun nativeComputeEmbedding(handle: Long, text: String): FloatArray?
+    private external fun nativeComputeEmbeddings(handle: Long, texts: Array<String>): Array<FloatArray?>?
     private external fun nativeGetEmbeddingDim(handle: Long): Int
 
     internal fun initializeBackends(nativeLibraryDir: String): Boolean =
@@ -51,19 +51,17 @@ object LlamaEngine {
         val caller = currentCoroutineContext()
         val start = System.currentTimeMillis()
         return LocalModelRuntime.runEmbedding(modelPath) {
-            texts.mapIndexed { i, text ->
+            texts.map { com.newoether.agora.data.embeddingInput(modelPath, it, query) }.shortTogether().flatMap { group ->
                 caller.ensureActive()
-                try {
-                    val input = com.newoether.agora.data.embeddingInput(modelPath, text, query)
-                    val embd = nativeComputeEmbedding(nativeHandle, input)
-                    if (embd == null) {
-                        DebugLog.e(TAG, "nativeComputeEmbedding returned null for text len=${text.length} (${i + 1}/${texts.size})")
-                    }
-                    embd
+                val vectors = try {
+                    nativeComputeEmbeddings(nativeHandle, group.toTypedArray())?.toList()
                 } catch (e: Exception) {
-                    DebugLog.e(TAG, "Embedding computation crashed for text ${i + 1}/${texts.size}", e)
+                    DebugLog.e(TAG, "Embedding computation crashed", e)
                     null
-                }
+                } ?: group.map { null }
+                val missing = vectors.count { it == null }
+                if (missing > 0) DebugLog.e(TAG, "No embedding for $missing of ${group.size} texts")
+                vectors
             }
         }?.also {
             DebugLog.d(TAG, "Batch complete: ${texts.size} texts in ${System.currentTimeMillis() - start}ms")
@@ -91,4 +89,19 @@ object LlamaEngine {
         nativeHandle = 0L
         if (handle != 0L) nativeFreeModel(handle)
     }
+}
+
+/** Groups of up to 8 texts that are faster together. Long ones stay alone, so that stopping stays quick. */
+internal fun List<String>.shortTogether(): List<List<String>> {
+    val groups = mutableListOf<MutableList<String>>()
+    var length = 0
+    forEach { text ->
+        if (groups.isEmpty() || groups.last().size == 8 || length + text.length > 800) {
+            groups += mutableListOf<String>()
+            length = 0
+        }
+        groups.last() += text
+        length += text.length
+    }
+    return groups
 }

@@ -30,7 +30,6 @@
     <string name="noir_sync_library">Синхронизировать данные аккаунта</string>
     <string name="noir_sync_refresh">Обновить</string>
     <string name="noir_sync_more">Загрузить ещё чаты</string>
-    <string name="noir_sync_back">Назад</string>
     <string name="noir_sync_options">Параметры</string>
     <string name="noir_sync_options_info">Если оставить одну версию, другая будет заменена навсегда. Отмена связи не меняет ни одну из копий.</string>
     <string name="noir_sync_options_info_server">Этого чата больше нет на устройстве. Отмените связь, чтобы добавить его снова. Копия на сервере не изменится.</string>
@@ -169,7 +168,7 @@
     <string name="import_channel">Текущий импорт</string>
     <string name="import_result_channel">Результаты импорта</string>
     <string name="noir_certificate_title">Это ваш сервер?</string>
-    <string name="noir_certificate_compare">Сравните этот код с кодом на сайте NOIR: Settings, Tools &amp; connections, NOIR app. Продолжайте, только если они совпадают.</string>
+    <string name="noir_certificate_compare">Сравните этот код с кодом на сайте NOIR: Settings, Connections, NOIR app. Продолжайте, только если они совпадают.</string>
     <string name="noir_certificate_new">Это не тот сертификат, который использовался раньше. Это нормально, если вы его обновили. Иначе кто-то может перехватывать соединение.</string>
     <string name="noir_certificate_accept">Доверять этому серверу</string>
     <string name="noir_certificate_changed">Сертификат сервера изменился. Выйдите и войдите снова.</string>
@@ -178,4 +177,14 @@
     <string name="noir_certificate_secure">У этого сервера действительный публичный сертификат. Адрес верный?</string>
     <string name="noir_certificate_unverified">Этот сертификат выдан не публичным центром, например потому, что он самоподписанный. NOIR не может определить, действительно ли это ваш сервер.</string>
     <string name="noir_certificate_continue">Продолжить</string>
+    <string name="kai_import_title">Импорт из Kai</string>
+    <string name="kai_import_subtitle">Чаты, воспоминания и системный промпт из экспорта настроек Kai (kai-settings.json).</string>
+    <string name="kai_import_invalid">Это не экспорт настроек Kai, или файл пуст.</string>
+    <string name="kai_import_info">В уже существующие чаты добавляются только новые сообщения. Kai хранит не более 20 последних обменов репликами в чате. Ключи, пароли, учётные записи, задачи и серверы MCP не импортируются.</string>
+    <string name="kai_import_memories">Воспоминания (%1$d)</string>
+    <string name="kai_import_prompt">Системный промпт</string>
+    <string name="kai_import_done">Импортировано из Kai: чатов — %1$d, сообщений — %2$d.</string>
+    <string name="kai_import_nothing">Всё из этого файла уже было здесь.</string>
+    <string name="kai_import_memory_done">Воспоминания находятся в файле %1$s.</string>
+    <string name="kai_import_prompt_done">Системный промпт «Kai» есть в вашем списке. Выберите его, чтобы использовать.</string>
 </resources>

@@ -30,7 +30,6 @@
     <string name="noir_sync_library">Đồng bộ dữ liệu tài khoản</string>
     <string name="noir_sync_refresh">Làm mới</string>
     <string name="noir_sync_more">Tải thêm cuộc trò chuyện</string>
-    <string name="noir_sync_back">Quay lại</string>
     <string name="noir_sync_options">Tùy chọn</string>
     <string name="noir_sync_options_info">Giữ một phiên bản sẽ thay thế vĩnh viễn phiên bản kia. Hủy liên kết không thay đổi bản nào.</string>
     <string name="noir_sync_options_info_server">Cuộc trò chuyện này không còn trên thiết bị. Hủy liên kết để thêm lại. Bản trên máy chủ không thay đổi.</string>
@@ -166,7 +165,7 @@
     <string name="import_channel">Quá trình nhập đang chạy</string>
     <string name="import_result_channel">Kết quả nhập</string>
     <string name="noir_certificate_title">Đây có phải là máy chủ của bạn không?</string>
-    <string name="noir_certificate_compare">Hãy so sánh mã này với mã trên trang web NOIR: Settings, Tools &amp; connections, NOIR app. Chỉ tiếp tục nếu chúng khớp nhau.</string>
+    <string name="noir_certificate_compare">Hãy so sánh mã này với mã trên trang web NOIR: Settings, Connections, NOIR app. Chỉ tiếp tục nếu chúng khớp nhau.</string>
     <string name="noir_certificate_new">Đây không phải là chứng chỉ bạn đã dùng trước đây. Điều đó bình thường nếu bạn đã gia hạn. Nếu không, có thể ai đó đang chặn kết nối.</string>
     <string name="noir_certificate_accept">Tin cậy máy chủ này</string>
     <string name="noir_certificate_changed">Chứng chỉ của máy chủ đã thay đổi. Hãy đăng xuất rồi đăng nhập lại.</string>
@@ -175,4 +174,14 @@
     <string name="noir_certificate_secure">Máy chủ này có chứng chỉ công khai hợp lệ. Địa chỉ có đúng không?</string>
     <string name="noir_certificate_unverified">Chứng chỉ này không do tổ chức công khai cấp, ví dụ vì nó tự ký. NOIR không thể biết đây có thực sự là máy chủ của bạn không.</string>
     <string name="noir_certificate_continue">Tiếp tục</string>
+    <string name="kai_import_title">Nhập từ Kai</string>
+    <string name="kai_import_subtitle">Cuộc trò chuyện, ký ức và lời nhắc hệ thống từ tệp xuất cài đặt của Kai (kai-settings.json).</string>
+    <string name="kai_import_invalid">Đây không phải tệp xuất cài đặt của Kai hoặc tệp trống.</string>
+    <string name="kai_import_info">Cuộc trò chuyện đã có chỉ nhận thêm tin nhắn mới. Kai chỉ lưu tối đa 20 lượt trao đổi gần nhất của mỗi cuộc trò chuyện. Khóa, mật khẩu, tài khoản, tác vụ và máy chủ MCP không được nhập.</string>
+    <string name="kai_import_memories">Ký ức (%1$d)</string>
+    <string name="kai_import_prompt">Lời nhắc hệ thống</string>
+    <string name="kai_import_done">Đã nhập từ Kai: %1$d cuộc trò chuyện, %2$d tin nhắn.</string>
+    <string name="kai_import_nothing">Mọi thứ trong tệp này đã có sẵn.</string>
+    <string name="kai_import_memory_done">Ký ức nằm trong %1$s.</string>
+    <string name="kai_import_prompt_done">Lời nhắc hệ thống “Kai” có trong danh sách của bạn. Hãy chọn để sử dụng.</string>
 </resources>

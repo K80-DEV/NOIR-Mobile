@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -60,6 +61,8 @@ internal fun SettingsTwoPaneScreen(
     settingsGroups: List<SettingsGroupData>,
     navigationListState: LazyListState,
     selectedCategory: String,
+    query: String,
+    onQuery: (String) -> Unit,
     onCategorySelected: (String) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -74,6 +77,8 @@ internal fun SettingsTwoPaneScreen(
             settingsGroups = settingsGroups,
             listState = navigationListState,
             selectedCategory = selectedCategory,
+            query = query,
+            onQuery = onQuery,
             onCategorySelected = onCategorySelected,
             onBack = onBack,
             modifier = Modifier
@@ -123,10 +128,13 @@ private fun SettingsNavigationPane(
     settingsGroups: List<SettingsGroupData>,
     listState: LazyListState,
     selectedCategory: String,
+    query: String,
+    onQuery: (String) -> Unit,
     onCategorySelected: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val found = rememberSettingsFound(settingsGroups, query)
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Column(modifier = modifier.background(MaterialTheme.colorScheme.background)) {
         Row(
@@ -146,6 +154,7 @@ private fun SettingsNavigationPane(
                 fontWeight = FontWeight.Bold,
             )
         }
+        SettingsSearchField(query, onQuery, Modifier.padding(horizontal = 12.dp).padding(bottom = 4.dp))
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -156,7 +165,9 @@ private fun SettingsNavigationPane(
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            settingsGroups.forEach { group ->
+            if (found?.isEmpty() == true) item("nothing") { SettingsNothingFound() }
+            val shown = found?.let { pages -> listOf(SettingsGroupData(items = pages.map { it.category })) } ?: settingsGroups
+            shown.forEach { group ->
                 group.titleRes?.let { titleRes ->
                     item("header:$titleRes") {
                         Text(
@@ -275,93 +286,65 @@ private fun SettingsNavigationItem(
 internal fun SettingsCategoryHome(
     settingsGroups: List<SettingsGroupData>,
     listState: androidx.compose.foundation.lazy.LazyListState,
+    query: String,
+    onQuery: (String) -> Unit,
     onBack: () -> Unit,
     onCategorySelected: (String) -> Unit,
 ) {
+    val found = rememberSettingsFound(settingsGroups, query)
     CollapsingSettingsLazyScaffold(
         title = stringResource(R.string.settings_title),
         onBack = onBack,
         listState = listState,
     ) {
+        item("search") { SettingsSearchField(query, onQuery) }
+        if (found != null) {
+            item("found") {
+                Spacer(Modifier.height(20.dp))
+                if (found.isEmpty()) SettingsNothingFound()
+                found.forEachIndexed { index, page ->
+                    SettingsGroupRow(index, found.size) {
+                        SettingsCategoryRow(page.category, page.settings) { onCategorySelected(page.category.key) }
+                    }
+                }
+            }
+            return@CollapsingSettingsLazyScaffold
+        }
         items(settingsGroups.size) { groupIndex ->
             val group = settingsGroups[groupIndex]
             Column(modifier = Modifier.fillMaxWidth()) {
-                group.titleRes?.let { titleRes ->
-                    Text(
-                        text = stringResource(titleRes),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
-                }
+                Spacer(modifier = Modifier.height(if (groupIndex == 0) 12.dp else 20.dp))
+                group.titleRes?.let { SettingsGroupLabel(stringResource(it)) }
                 group.items.forEachIndexed { index, category ->
-                    if (index > 0) Spacer(modifier = Modifier.height(2.dp))
-                    val shape = when {
-                        group.items.size == 1 -> RoundedCornerShape(24.dp)
-                        index == 0 -> RoundedCornerShape(
-                            topStart = 24.dp, topEnd = 24.dp,
-                            bottomStart = 5.dp, bottomEnd = 5.dp,
-                        )
-                        index == group.items.lastIndex -> RoundedCornerShape(
-                            topStart = 5.dp, topEnd = 5.dp,
-                            bottomStart = 24.dp, bottomEnd = 24.dp,
-                        )
-                        else -> RoundedCornerShape(5.dp)
-                    }
-                    Surface(
-                        shape = shape,
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 1.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(shape)
-                            .clickable { onCategorySelected(category.key) },
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (category.iconRes != null) {
-                                Icon(
-                                    painter = painterResource(category.iconRes),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = checkNotNull(category.icon),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(category.titleRes),
-                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                        fontWeight = FontWeight.Medium,
-                                    ),
-                                )
-                                Spacer(modifier = Modifier.height(3.dp))
-                                Text(
-                                    text = stringResource(category.descriptionRes),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+                    SettingsGroupRow(index, group.items.size) {
+                        SettingsCategoryRow(category) { onCategorySelected(category.key) }
                     }
                 }
-            }
-            if (groupIndex < settingsGroups.lastIndex) {
-                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
+}
+
+@Composable
+private fun SettingsNothingFound() = Text(
+    text = stringResource(R.string.settings_search_empty),
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+)
+
+@Composable
+private fun SettingsCategoryRow(category: SettingsCategory, found: List<String> = emptyList(), onClick: () -> Unit) {
+    SettingsItem(
+        headlineContent = { Text(stringResource(category.titleRes)) },
+        supportingContent = { Text(if (found.isEmpty()) stringResource(category.descriptionRes) else found.joinToString()) },
+        leadingContent = {
+            val painter = category.iconRes?.let { painterResource(it) }
+                ?: rememberVectorPainter(checkNotNull(category.icon))
+            Icon(painter, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        },
+        modifier = Modifier.clickable(onClick = onClick),
+    )
 }
 
 @Composable

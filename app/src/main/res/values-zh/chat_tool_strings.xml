@@ -344,4 +344,17 @@
     <string name="conversation_prompt">对话指令</string>
     <string name="global_default_format">全局默认（%1$s）</string>
 
+    <string name="cache_not_reported">来自缓存：提供商未报告</string>
+    <string name="cache_reply">来自缓存：输入的 %1$s（%2$d 个 token）</string>
+    <string name="cache_chat">整个聊天：%1$s 来自缓存</string>
+    <string name="cache_reason">可能的原因：%1$s</string>
+    <string name="cache_loss_first">这是该聊天的第一个请求，还没有可重复使用的内容。</string>
+    <string name="cache_loss_model">模型或提供商已更换，各自的缓存是分开的。</string>
+    <string name="cache_loss_tools">工具发生了变化，例如开启或关闭了某个工具、技能或 MCP 服务器。</string>
+    <string name="cache_loss_time">提示词包含当前时间或日期，因此每次都不同。请改用用户模板中的发送时间和发送日期。</string>
+    <string name="cache_loss_prompt">系统提示词发生了变化：文本、记忆或技能列表。</string>
+    <string name="cache_loss_history">之前的消息发生了变化：被编辑、压缩，或因聊天过长而省略。</string>
+    <string name="cache_loss_short">请求较短。大多数提供商从约 1,000 个 token 起才缓存。</string>
+    <string name="cache_loss_pause">距离上次请求已超过 5 分钟，许多提供商此时已清除缓存。</string>
+    <string name="cache_loss_provider">NOIR 这边没有任何变化，提供商没有使用缓存。</string>
 </resources>

@@ -167,7 +167,13 @@ data class TaskEntity(
     val nextRunAt: Long,
     val enabled: Boolean = true,
     val createdAt: Long = System.currentTimeMillis(),
-    val lastRunAt: Long? = null
+    val lastRunAt: Long? = null,
+    /** JSON list of the models that take over, in order. null = the list for all tasks; "[]" = none. */
+    val backupModels: String? = null,
+    /** "phone", "server", "server_phone", or "other_phone" for one that is only listed here. */
+    @ColumnInfo(defaultValue = "phone") val runsOn: String = "phone",
+    /** What the NOIR server knows about a shared task, as JSON. */
+    val serverJson: String? = null,
 )
 
 /** A loop attached to a single conversation: periodically re-injects a user turn in-context. */

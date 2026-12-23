@@ -80,21 +80,13 @@ class TasksScreenTest {
     }
 
     @Test
-    fun countdown_clampsExpiredRunsToZero() {
-        assertEquals("0:00", formatTaskCountdown(-1L))
-        assertEquals("0:00", formatTaskCountdown(0L))
-    }
-
-    @Test
-    fun countdown_roundsUpPartialSeconds() {
-        assertEquals("0:01", formatTaskCountdown(1L))
-        assertEquals("0:43", formatTaskCountdown(42_001L))
-    }
-
-    @Test
-    fun countdown_includesHoursWithoutWrappingAtOneDay() {
-        assertEquals("1:02:03", formatTaskCountdown(3_723_000L))
-        assertEquals("25:00:00", formatTaskCountdown(90_000_000L))
+    fun daysInARowAreShortened() {
+        val names = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+        val fromMonday = listOf(1, 2, 3, 4, 5, 6, 0)
+        assertEquals("Mon–Fri", dayList(setOf(5, 4, 3, 2, 1), fromMonday, names))
+        assertEquals("Fri–Sun", dayList(setOf(0, 5, 6), fromMonday, names))
+        assertEquals("Sun, Fri, Sat", dayList(setOf(0, 5, 6), (0..6).toList(), names))
+        assertEquals("Sat, Sun", dayList(setOf(0, 6), fromMonday, names))
     }
 
     @Test
@@ -104,8 +96,12 @@ class TasksScreenTest {
             initialScheduleEditorMode("30 9 * * *", null),
         )
         assertEquals(
-            ScheduleEditorMode.CUSTOM,
+            ScheduleEditorMode.HOURLY,
             initialScheduleEditorMode("0 */2 * * *", null),
+        )
+        assertEquals(
+            ScheduleEditorMode.CUSTOM,
+            initialScheduleEditorMode("*/20 9-17 * * 1-5", null),
         )
         assertEquals(
             ScheduleEditorMode.CUSTOM,

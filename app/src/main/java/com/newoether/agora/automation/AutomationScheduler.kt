@@ -95,7 +95,7 @@ class AutomationScheduler(
             // A one-shot's instant is absolute, so a clock/timezone change must not move it —
             // only cron occurrences are re-derived from the new wall clock.
             tasks.filter { it.enabled && it.cronExpr.isNotBlank() }.forEach { task ->
-                val next = CronExpression.parse(task.cronExpr)?.next(now) ?: 0L
+                val next = task.nextFireAfter(now) ?: 0L
                 taskRepository.updateTaskNextRunAtIfUnchanged(task, next)
             }
             loops.forEach { loop ->
@@ -129,7 +129,8 @@ class AutomationScheduler(
         val useExact = snapshot.exactRequested && canScheduleExactAlarms()
 
         val activeTasks = snapshot.tasks.filter {
-            it.enabled && it.name.isNotBlank() && it.prompt.isNotBlank() && when (val runAt = it.runAt) {
+            it.enabled && it.runsOnPhone && it.name.isNotBlank() && it.prompt.isNotBlank() &&
+                when (val runAt = it.runAt?.plus(it.phoneDelayMs)) {
                 null -> it.cronExpr.isNotBlank() && CronExpression.isValid(it.cronExpr)
                 // Doze can delay an armed one-shot past its due time. A Room or foreground
                 // emission must not cancel that pending broadcast while it is still valid.
@@ -139,14 +140,13 @@ class AutomationScheduler(
         val activeTaskIds = activeTasks.mapTo(mutableSetOf()) { it.id }
         (armedTasks.keys - activeTaskIds).toList().forEach(::cancelTaskLocked)
         activeTasks.forEach { task ->
-            if (task.runAt?.let { it <= now } == true) return@forEach
+            if (task.runAt?.let { it + task.phoneDelayMs <= now } == true) return@forEach
             // nextRunAt may be 0 for an enabled task if a prior path cleared it without recomputing
             // (e.g. a future bug or a manual edit). Arm from cron in that case, and persist the
             // computed value so executeById's stale check matches and the alarm doesn't fire into
             // a permanent H4-style skip loop.
             val logicalFireAt = task.nextRunAt.takeIf { it > 0L }
-                ?: (task.runAt?.takeIf { it > now }
-                    ?: CronExpression.parse(task.cronExpr)?.next(now))?.also { next ->
+                ?: task.nextFireAfter(now)?.also { next ->
                     taskRepository.updateTaskNextRunAtIfUnchanged(task, next)
                 } ?: return@forEach
             val desired = ArmedAlarm(logicalFireAt, useExact)

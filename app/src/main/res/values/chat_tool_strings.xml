@@ -320,4 +320,17 @@
     <string name="conversation_read_page">Page: messages %1$d-%2$d</string>
     <string name="conversation_read_more">Use a higher offset to see more messages.</string>
 
+    <string name="cache_not_reported">From cache: not reported by the provider</string>
+    <string name="cache_reply">From cache: %1$s of the input (%2$d tokens)</string>
+    <string name="cache_chat">This whole chat: %1$s from cache</string>
+    <string name="cache_reason">Likely cause: %1$s</string>
+    <string name="cache_loss_first">This was the first request of the chat. There was nothing to reuse yet.</string>
+    <string name="cache_loss_model">The model or provider changed. Each has a cache of its own.</string>
+    <string name="cache_loss_tools">The tools changed, for example a tool, skill or MCP server that was switched on or off.</string>
+    <string name="cache_loss_time">The prompt contains the current time or date, so it is different every time. Use the send time and send date in the user template instead.</string>
+    <string name="cache_loss_prompt">The system prompt changed: its text, a memory or the list of skills.</string>
+    <string name="cache_loss_history">Earlier messages changed: edited, compacted, or left out because the chat no longer fits.</string>
+    <string name="cache_loss_short">The request is short. Most providers cache only from about 1,000 tokens.</string>
+    <string name="cache_loss_pause">More than 5 minutes passed since the last request. Many providers forget by then.</string>
+    <string name="cache_loss_provider">Nothing changed on the side of NOIR. The provider did not use its cache.</string>
 </resources>

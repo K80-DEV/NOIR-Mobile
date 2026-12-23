@@ -274,4 +274,17 @@
     <string name="conversation_read_page">الصفحة: الرسائل %1$d-%2$d</string>
     <string name="conversation_read_more">استخدم إزاحة أكبر لعرض المزيد من الرسائل.</string>
 
+    <string name="cache_not_reported">من الذاكرة المؤقتة: لم يذكرها المزوّد</string>
+    <string name="cache_reply">من الذاكرة المؤقتة: %1$s من الإدخال (%2$d رمزًا)</string>
+    <string name="cache_chat">هذه المحادثة كاملة: %1$s من الذاكرة المؤقتة</string>
+    <string name="cache_reason">السبب المحتمل: %1$s</string>
+    <string name="cache_loss_first">كان هذا أول طلب في المحادثة، ولم يكن هناك ما يُعاد استخدامه بعد.</string>
+    <string name="cache_loss_model">تغيّر النموذج أو المزوّد. لكل منهما ذاكرة مؤقتة خاصة به.</string>
+    <string name="cache_loss_tools">تغيّرت الأدوات، مثل تشغيل أو إيقاف أداة أو مهارة أو خادم MCP.</string>
+    <string name="cache_loss_time">يحتوي الموجّه على الوقت أو التاريخ الحالي، لذلك يختلف في كل مرة. استخدم وقت الإرسال وتاريخ الإرسال في قالب المستخدم بدلًا من ذلك.</string>
+    <string name="cache_loss_prompt">تغيّر موجّه النظام: نصه أو ذكرى أو قائمة المهارات.</string>
+    <string name="cache_loss_history">تغيّرت رسائل سابقة: عُدّلت أو ضُغطت أو حُذفت لأن المحادثة لم تعد تتسع.</string>
+    <string name="cache_loss_short">الطلب قصير. معظم المزوّدين لا يخزّنون إلا ابتداءً من نحو 1000 رمز.</string>
+    <string name="cache_loss_pause">مرّت أكثر من 5 دقائق منذ آخر طلب، وكثير من المزوّدين ينسون بحلول ذلك.</string>
+    <string name="cache_loss_provider">لم يتغيّر شيء من جهة NOIR. لم يستخدم المزوّد ذاكرته المؤقتة.</string>
 </resources>

@@ -85,7 +85,7 @@ Controls vary by session. History can be partial, especially for Claude sessions
 
 Pick a model in the chat bar and send a message. You can also share content from another app or select text and choose **Ask NOIR**.
 
-**Built-in connections** include OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen (DashScope), Groq, OpenRouter, OpenCode Go, Chutes and Ollama. Account sign-in is available for ChatGPT, DeepSeek and OpenCode. You can keep multiple keys, assign model aliases and adjust generation or reasoning settings where supported.
+**Built-in connections** include OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen (DashScope), Groq, OpenRouter, OpenCode Go, Chutes, Featherless and Ollama. Account sign-in is available for ChatGPT, DeepSeek and OpenCode. You can keep multiple keys, assign model aliases and adjust generation or reasoning settings where supported.
 
 **On-device inference** uses llama.cpp. Check download size, license and source before downloading. Pause or resume model downloads, tune inference threads and KV cache precision, and set an idle unload time. Low Context Mode reduces tool overhead to Shell and Web Search, subject to their individual switches.
 
@@ -133,7 +133,7 @@ NOIR stores chat history locally and sends model requests directly to the provid
 
 - **Review what leaves the device.** Requests may include history, memories, attachments, screenshots and tool results. Remote embedding and speech services receive the text or audio they process. Review proxy bypass rules for local services.
 - **Limit access.** Shell commands run with the target account's permissions. A Conch API key enables application-layer encryption. Without one, Conch sends plain JSON and relies on HTTPS for confidentiality. Use WebUI only on trusted networks.
-- **Back up deliberately.** [Import or export](docs/en/import-export.md) selected data in `.agora` ZIP archives, schedule backups that reuse unchanged data, or import ChatGPT and Claude histories. Exported secrets are unencrypted inside the archive. Android normally protects secret settings with Keystore-backed AES-GCM, but legacy values and an encryption-failure fallback can leave plaintext in DataStore.
+- **Back up deliberately.** [Import or export](docs/en/import-export.md) selected data in `.agora` ZIP archives, schedule backups that reuse unchanged data, or import Kai, ChatGPT and Claude histories. Exported secrets are unencrypted inside the archive. Android normally protects secret settings with Keystore-backed AES-GCM, but legacy values and an encryption-failure fallback can leave plaintext in DataStore.
 
 Inspect request and token activity in **Settings → Usage**. Update checks can contact external services. Ratings and crash reports are sent only when you submit them. See [Privacy & Security](docs/en/privacy.md) and the [Privacy Policy](PRIVACY.md).
 

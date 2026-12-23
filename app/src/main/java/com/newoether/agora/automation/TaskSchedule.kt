@@ -13,7 +13,7 @@ import java.util.Calendar
  * A cron that predates this model (or was hand-written) may not map to any type; [parse] returns
  * null for those, and the editor keeps the raw expression untouched until the user picks a type.
  */
-enum class ScheduleType { ONCE, DAILY, WEEKLY, MONTHLY, YEARLY }
+enum class ScheduleType { ONCE, HOURLY, DAILY, WEEKLY, MONTHLY, YEARLY }
 
 /** True when the task carries a schedule at all — a recurring cron OR a one-shot instant.
  *  Everything that used to test `cronExpr.isNotBlank()` must go through this, or one-shots
@@ -25,6 +25,7 @@ fun com.newoether.agora.data.local.TaskEntity.hasSchedule(): Boolean =
  * @param daysOfWeek WEEKLY only. 0 = Sunday … 6 = Saturday, matching cron's day-of-week field.
  * @param dayOfMonth MONTHLY / YEARLY: 1..31.
  * @param month YEARLY only: 1..12.
+ * @param everyHours HOURLY only: one of [HOUR_STEPS]. [hour] is kept for a change of type.
  * @param onceAtMillis ONCE only: the absolute instant to fire.
  */
 data class TaskSchedule(
@@ -35,10 +36,12 @@ data class TaskSchedule(
     val dayOfMonth: Int = 1,
     val month: Int = 1,
     val onceAtMillis: Long = 0L,
+    val everyHours: Int = 1,
 ) {
     /** The cron this schedule runs on, or "" for a one-shot (which uses [runAt] instead). */
     fun toCron(): String = when (type) {
         ScheduleType.ONCE -> ""
+        ScheduleType.HOURLY -> if (everyHours == 1) "$minute * * * *" else "$minute */$everyHours * * *"
         ScheduleType.DAILY -> "$minute $hour * * *"
         // An empty selection would produce a malformed field; treat it as "every day", which is
         // what a weekly schedule with nothing ticked can only sensibly mean.
@@ -146,14 +149,16 @@ data class TaskSchedule(
     }
 
     companion object {
+        /** A day divides evenly by these. Cron starts again at midnight, so others would leave a gap there. */
+        val HOUR_STEPS = listOf(1, 2, 3, 4, 6, 8, 12)
+
         /** Default for a brand-new task: every day at 09:00. */
         fun default(): TaskSchedule = TaskSchedule(ScheduleType.DAILY, hour = 9, minute = 0)
 
         /**
          * Reads a stored schedule back into the editor model, or null when [cronExpr] is a valid
-         * cron that this model cannot express (e.g. the legacy "0 * * * *" hourly preset, or a
-         * hand-written step expression). Callers must leave such expressions alone rather than
-         * rewriting them into an approximation.
+         * cron that this model cannot express (e.g. a hand-written one for office hours). Callers
+         * must leave such expressions alone rather than rewriting them into an approximation.
          */
         fun parse(cronExpr: String, runAt: Long?): TaskSchedule? {
             if (runAt != null && runAt > 0L) {
@@ -172,11 +177,16 @@ data class TaskSchedule(
             val (minField, hourField, domField, monthField, dowField) = parts
             // Only a single literal minute/hour maps to an "at HH:MM" row.
             val minute = minField.singleCronValue(0, 59) ?: return null
-            val hour = hourField.singleCronValue(0, 23) ?: return null
-
             val domAny = domField == "*"
             val monthAny = monthField == "*"
             val dowAny = dowField == "*"
+            val step = if (hourField == "*") 1 else hourField.takeIf { it.startsWith("*/") }?.drop(2)?.toIntOrNull()
+            if (step != null) {
+                return if (step in HOUR_STEPS && domAny && monthAny && dowAny)
+                    TaskSchedule(ScheduleType.HOURLY, default().hour, minute, everyHours = step)
+                else null
+            }
+            val hour = hourField.singleCronValue(0, 23) ?: return null
 
             return when {
                 domAny && monthAny && dowAny ->

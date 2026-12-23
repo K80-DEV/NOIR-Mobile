@@ -14,6 +14,13 @@ internal data class TokenUsagePresentation(
         } else null
 }
 
+/** The part of all input that came from the provider's cache, over the replies whose provider says so. */
+internal fun cacheShare(usages: List<TokenUsage?>): Double? {
+    val told = usages.map(::tokenUsagePresentation).filter { it.cacheHitFraction != null }
+    val input = told.sumOf { it.input?.toLong() ?: 0 }
+    return if (input == 0L) null else told.sumOf { it.cachedInput?.toLong() ?: 0 }.toDouble() / input
+}
+
 internal fun tokenUsagePresentation(
     usage: TokenUsage?,
 ): TokenUsagePresentation {

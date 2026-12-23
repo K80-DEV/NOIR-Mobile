@@ -274,4 +274,17 @@
     <string name="conversation_read_page">Страница: сообщения %1$d-%2$d</string>
     <string name="conversation_read_more">Используйте больший сдвиг, чтобы увидеть больше сообщений.</string>
 
+    <string name="cache_not_reported">Из кэша: провайдер не сообщает</string>
+    <string name="cache_reply">Из кэша: %1$s ввода (%2$d токенов)</string>
+    <string name="cache_chat">Весь этот чат: %1$s из кэша</string>
+    <string name="cache_reason">Вероятная причина: %1$s</string>
+    <string name="cache_loss_first">Это был первый запрос чата. Использовать повторно было ещё нечего.</string>
+    <string name="cache_loss_model">Сменилась модель или провайдер. У каждого свой кэш.</string>
+    <string name="cache_loss_tools">Изменились инструменты, например был включён или выключен инструмент, навык или сервер MCP.</string>
+    <string name="cache_loss_time">В промпте есть текущее время или дата, поэтому он каждый раз другой. Используйте время и дату отправки в шаблоне пользователя.</string>
+    <string name="cache_loss_prompt">Изменился системный промпт: текст, воспоминание или список навыков.</string>
+    <string name="cache_loss_history">Изменились прежние сообщения: отредактированы, сжаты или опущены, потому что чат больше не помещается.</string>
+    <string name="cache_loss_short">Запрос короткий. Большинство провайдеров кэшируют примерно от 1000 токенов.</string>
+    <string name="cache_loss_pause">С последнего запроса прошло больше 5 минут. Многие провайдеры к этому времени всё забывают.</string>
+    <string name="cache_loss_provider">Со стороны NOIR ничего не изменилось. Провайдер не использовал кэш.</string>
 </resources>

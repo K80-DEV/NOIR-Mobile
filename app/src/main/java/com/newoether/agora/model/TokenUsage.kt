@@ -58,13 +58,15 @@ internal class RequestTokenUsageAccumulator(
     }
 
     /** Closes the active request and returns its final usage snapshot, if the provider reported one. */
-    fun finishRequest(): TokenUsage? {
+    fun finishRequest(cacheLoss: (TokenUsage) -> PromptCacheLoss? = { null }): TokenUsage? {
         if (!requestActive) return null
         pauseGeneration()
         val requestUsage = currentRequestUsage?.let { usage ->
             usage.copy(
                 generationDurationMs = usage.generationDurationMs
                     ?: (completedGenerationNanos / 1_000_000L).takeIf { it > 0 },
+                responseDetails = cacheLoss(usage)
+                    ?.let { (usage.responseDetails ?: ResponseDetails()).copy(cacheLoss = it) } ?: usage.responseDetails,
             )
         }
         requestUsage?.let { completedUsage = completedUsage?.plusRequest(it) ?: it }

@@ -30,7 +30,6 @@
     <string name="noir_sync_library">Sincronizar dados da conta</string>
     <string name="noir_sync_refresh">Atualizar</string>
     <string name="noir_sync_more">Carregar mais conversas</string>
-    <string name="noir_sync_back">Voltar</string>
     <string name="noir_sync_options">Opções</string>
     <string name="noir_sync_options_info">Manter uma versão substitui a outra permanentemente. Desvincular não altera nenhuma cópia.</string>
     <string name="noir_sync_options_info_server">Esta conversa não está mais neste dispositivo. Desvincule-a para adicioná-la novamente. A cópia do servidor não é alterada.</string>
@@ -168,7 +167,7 @@
     <string name="import_channel">Importações em andamento</string>
     <string name="import_result_channel">Resultados de importação</string>
     <string name="noir_certificate_title">Este é o seu servidor?</string>
-    <string name="noir_certificate_compare">Compare este código com o do site do NOIR: Settings, Tools &amp; connections, NOIR app. Continue somente se forem iguais.</string>
+    <string name="noir_certificate_compare">Compare este código com o do site do NOIR: Settings, Connections, NOIR app. Continue somente se forem iguais.</string>
     <string name="noir_certificate_new">Este não é o certificado usado antes. Isso é normal se você o renovou. Caso contrário, alguém pode estar interceptando a conexão.</string>
     <string name="noir_certificate_accept">Confiar neste servidor</string>
     <string name="noir_certificate_changed">O certificado do servidor mudou. Saia e entre novamente.</string>
@@ -177,4 +176,14 @@
     <string name="noir_certificate_secure">Este servidor tem um certificado público válido. O endereço está correto?</string>
     <string name="noir_certificate_unverified">Este certificado não é de uma autoridade pública, por exemplo por ser autoassinado. O NOIR não consegue saber se este é mesmo o seu servidor.</string>
     <string name="noir_certificate_continue">Continuar</string>
+    <string name="kai_import_title">Importar do Kai</string>
+    <string name="kai_import_subtitle">Conversas, memórias e prompt do sistema de uma exportação de configurações do Kai (kai-settings.json).</string>
+    <string name="kai_import_invalid">Este arquivo não é uma exportação de configurações do Kai ou está vazio.</string>
+    <string name="kai_import_info">As conversas que já existem recebem apenas as mensagens novas. O Kai guarda no máximo as últimas 20 trocas de uma conversa. Chaves, senhas, contas, tarefas e servidores MCP não são importados.</string>
+    <string name="kai_import_memories">Memórias (%1$d)</string>
+    <string name="kai_import_prompt">Prompt do sistema</string>
+    <string name="kai_import_done">Importado do Kai: %1$d conversas, %2$d mensagens.</string>
+    <string name="kai_import_nothing">Tudo neste arquivo já estava aqui.</string>
+    <string name="kai_import_memory_done">As memórias estão em %1$s.</string>
+    <string name="kai_import_prompt_done">O prompt do sistema “Kai” está na sua lista. Selecione-o para usá-lo.</string>
 </resources>

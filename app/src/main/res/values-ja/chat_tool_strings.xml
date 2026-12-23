@@ -274,4 +274,17 @@
     <string name="conversation_read_page">ページ: メッセージ %1$d-%2$d</string>
     <string name="conversation_read_more">さらにメッセージを表示するには、より大きいオフセットを使用してください。</string>
 
+    <string name="cache_not_reported">キャッシュ利用: プロバイダーからの報告なし</string>
+    <string name="cache_reply">キャッシュ利用: 入力の %1$s（%2$d トークン）</string>
+    <string name="cache_chat">このチャット全体: %1$s がキャッシュ</string>
+    <string name="cache_reason">考えられる原因: %1$s</string>
+    <string name="cache_loss_first">このチャットの最初のリクエストで、再利用できるものがまだありませんでした。</string>
+    <string name="cache_loss_model">モデルまたはプロバイダーが変わりました。キャッシュはそれぞれ別です。</string>
+    <string name="cache_loss_tools">ツールが変わりました（ツール、スキル、MCP サーバーのオン・オフなど）。</string>
+    <string name="cache_loss_time">プロンプトに現在の時刻や日付が含まれ、毎回内容が変わります。代わりにユーザーテンプレートの送信時刻と送信日を使ってください。</string>
+    <string name="cache_loss_prompt">システムプロンプトが変わりました（本文、メモリ、スキル一覧のいずれか）。</string>
+    <string name="cache_loss_history">以前のメッセージが変わりました（編集、圧縮、または入りきらず省略）。</string>
+    <string name="cache_loss_short">リクエストが短すぎます。多くのプロバイダーは約 1,000 トークン以上でキャッシュします。</string>
+    <string name="cache_loss_pause">前回のリクエストから 5 分以上経過しました。多くのプロバイダーはその頃には破棄します。</string>
+    <string name="cache_loss_provider">NOIR 側の変更はありません。プロバイダーがキャッシュを使いませんでした。</string>
 </resources>

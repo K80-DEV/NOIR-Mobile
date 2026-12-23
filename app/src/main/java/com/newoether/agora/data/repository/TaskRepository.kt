@@ -35,6 +35,9 @@ class TaskRepository(
         replacementNextRunAt = replacementNextRunAt,
     ) > 0
 
+    /** Remembers that the server lists this task of the phone. */
+    suspend fun setTaskServer(id: String, serverJson: String?) = chatDao.setTaskServer(id, serverJson)
+
     suspend fun deleteTask(id: String) = chatDao.deleteTask(id)
 
     suspend fun deleteAllTasks() = chatDao.deleteAllTasks()

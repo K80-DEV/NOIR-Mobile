@@ -328,20 +328,22 @@ class SemanticIndexMutationSourceContractTest {
             "sourceFingerprint == null", "semanticDao.completeExactWork(work",
             "semanticDao.getSearchableMessageText(work.messageId)",
             "semanticSourceFingerprint(text) == sourceFingerprint", "!embedCandidates(")
-        val reconcile = worker.section("private suspend fun reconcileModel(", "private suspend fun embedCandidates(")
-        assertOrdered(reconcile, "while (true)", "semanticDao.getLedger(model.id)?.reconcileRevision",
+        val pages = worker.section("private suspend fun reconcileModel(", "private suspend fun reconcileConversation(")
+        assertOrdered(pages, "getNewestConversationIds(", "while (true)", "semanticDao.getLedger(model.id)?.reconcileRevision",
             "metadataDao.getDirtyConversations(", "pageLedger.sourceRevision != admittedRevision",
-            "afterConversationId = conversations.last().conversationId", "for (conversation in conversations)",
-            "var afterMessageId: String? = null", "metadataDao.getConversationSourceIds(",
+            "afterConversationId = conversations.last().conversationId", "reconcileConversation(",
+            "if (unfinished.isNotEmpty()) return false", "semanticDao.completeReconcile(")
+        val reconcile = worker.section("private suspend fun reconcileConversation(", "private suspend fun embedCandidates(")
+        assertOrdered(reconcile, "var afterMessageId: String? = null", "metadataDao.getConversationSourceIds(",
             "afterMessageId = messageIds.last()", "semanticDao.getReconcileMessagesByIds(",
-            "semanticSourceFingerprint(text)", "!embedCandidates(", "publishProgress(",
-            "EmbeddingCacheWorkKind.RECONCILE", "yield()",
+            "semanticSourceFingerprint(text)", "embedCandidates(", "publishProgress(",
+            "EmbeddingCacheWorkKind.RECONCILE", "batches.any { it == false }", "yield()",
             "metadataDao.markConversationIndexed(", "sourceRevision = conversation.sourceRevision",
-            "expectedReconcileRevision = expectedReconcileRevision", "semanticDao.completeReconcile(")
+            "expectedReconcileRevision = expectedReconcileRevision")
         assertFalse(reconcile.contains("getReconcileMessageCount"))
         assertTrue(reconcile.contains("kind = EmbeddingCacheWorkKind.RECONCILE"))
         assertTrue(reconcile.contains("conversation.cacheEligible && conversation.eligibleCount > 0"))
-        assertTrue(reconcile.contains("if (!conversationComplete) complete = false"))
+        assertTrue(reconcile.contains("if (conversationComplete) {"))
         val commit = worker.section("private suspend fun embedCandidates(", "private suspend fun resolveEmbeddingConfig(")
         assertOrdered(commit, "database.commitSemanticEmbedding(", "expectedFingerprint = candidate.fingerprint",
             "expectedWorkRevision = candidate.workRevision",

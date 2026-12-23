@@ -28,6 +28,40 @@ struct LlamaHandle {
     bool use_last         = false;
 };
 
+static constexpr size_t MAX_TOKENS = 512;
+static constexpr jsize MAX_TEXTS = 8;
+// Measured: short texts are 1.4 to 2 times as fast together, but longer ones are slower together than alone.
+static constexpr size_t SHARED_TOKENS = 200;
+
+/** At most MAX_TOKENS tokens; empty when there is nothing to compute. */
+static std::vector<llama_token> tokenize(const LlamaHandle * handle, const std::string & input) {
+    if (input.empty()) return {};
+    std::vector<llama_token> tokens(input.length() + 32);
+    int32_t n_tokens = llama_tokenize(handle->vocab, input.c_str(), input.size(), tokens.data(),
+                                      tokens.size(), true, true);
+    if (n_tokens < 0) {
+        tokens.resize(-n_tokens);
+        n_tokens = llama_tokenize(handle->vocab, input.c_str(), input.size(), tokens.data(),
+                                  tokens.size(), true, true);
+    }
+    if (n_tokens <= 0) {
+        LOGE("Tokenization returned 0 tokens for text len=%zu", input.size());
+        return {};
+    }
+    tokens.resize(n_tokens);
+
+    // Last-token pooling needs the sequence terminator even after truncation.
+    if (handle->use_last) {
+        const auto eos = llama_vocab_eos(handle->vocab);
+        if (eos != LLAMA_TOKEN_NULL && tokens.back() != eos) tokens.push_back(eos);
+    }
+    if (tokens.size() > MAX_TOKENS) {
+        if (handle->use_last) tokens[MAX_TOKENS - 1] = tokens.back();
+        tokens.resize(MAX_TOKENS);
+    }
+    return tokens;
+}
+
 extern "C" {
 
 JNIEXPORT jboolean JNICALL
@@ -82,6 +116,8 @@ Java_com_newoether_agora_api_LlamaEngine_nativeLoadModel(
     ctx_params.n_ctx = 512;   // enough for embedding input
     ctx_params.n_batch = 512;
     ctx_params.n_ubatch = 512;
+    ctx_params.n_seq_max = MAX_TEXTS;   // short texts share a batch
+    ctx_params.kv_unified = true;       // and one long text may still use all of it
     ctx_params.no_perf = false;
 
     handle->ctx = llama_init_from_model(handle->model, ctx_params);
@@ -111,89 +147,80 @@ Java_com_newoether_agora_api_LlamaEngine_nativeFreeModel(
     delete handle;
 }
 
-JNIEXPORT jfloatArray JNICALL
-Java_com_newoether_agora_api_LlamaEngine_nativeComputeEmbedding(
-    JNIEnv * env, jclass /*clazz*/, jlong handle_ptr, jstring text) {
+/** One vector per text, null for a text that failed. Short texts are computed together, up to MAX_TEXTS at once. */
+JNIEXPORT jobjectArray JNICALL
+Java_com_newoether_agora_api_LlamaEngine_nativeComputeEmbeddings(
+    JNIEnv * env, jclass /*clazz*/, jlong handle_ptr, jobjectArray texts) {
 
-    if (!handle_ptr) return nullptr;
+    if (!handle_ptr || !texts) return nullptr;
     LlamaHandle * handle = reinterpret_cast<LlamaHandle *>(handle_ptr);
     if (!handle->ctx || !handle->model) return nullptr;
 
-    std::string input;
-    if (!read_java_string(env, text, input)) return nullptr;
+    const jsize count = env->GetArrayLength(texts);
+    jclass vector_class = env->FindClass("[F");
+    if (!vector_class) return nullptr;
+    jobjectArray results = env->NewObjectArray(count, vector_class, nullptr);
+    if (!results) return nullptr;
 
-    if (input.empty()) return nullptr;
-
-    // Tokenize
-    const int32_t n_tokens_max = input.length() + 32;
-    std::vector<llama_token> tokens(n_tokens_max);
-    int32_t n_tokens = llama_tokenize(handle->vocab, input.c_str(),
-                                      input.size(), tokens.data(),
-                                      n_tokens_max, true, true);
-    if (n_tokens < 0) {
-        tokens.resize(-n_tokens);
-        n_tokens = llama_tokenize(handle->vocab, input.c_str(),
-                                  input.size(), tokens.data(),
-                                  -n_tokens, true, true);
-    }
-    if (n_tokens <= 0) {
-        LOGE("Tokenization returned 0 tokens for text len=%zu", input.size());
-        return nullptr;
-    }
-    tokens.resize(n_tokens);
-    LOGD("Tokenized: %d tokens for text len=%zu", n_tokens, input.size());
-
-    // Last-token pooling needs the sequence terminator even after truncation.
-    if (handle->use_last) {
-        const auto eos = llama_vocab_eos(handle->vocab);
-        if (eos != LLAMA_TOKEN_NULL && tokens.back() != eos) tokens.push_back(eos);
-    }
-    if (tokens.size() > 512) {
-        if (handle->use_last) tokens[511] = tokens.back();
-        tokens.resize(512);
-    }
-    n_tokens = static_cast<int32_t>(tokens.size());
-
-    // Every input is an independent embedding sequence, even when the native model/context stays
-    // resident across a batch or later request. Positions restart at zero below, so stale sequence
-    // memory must be cleared before encode/decode.
-    llama_memory_clear(llama_get_memory(handle->ctx), true);
-
-    // Create batch
-    llama_batch batch = llama_batch_init(n_tokens, 0, 1);
-    for (int i = 0; i < n_tokens; i++) {
-        batch.token[i]    = tokens[i];
-        batch.pos[i]      = i;
-        batch.n_seq_id[i] = 1;
-        batch.seq_id[i][0]= 0;
-        batch.logits[i]   = (i == n_tokens - 1) ? 1 : 0;
-    }
-    batch.n_tokens = n_tokens;
-
-    // Run inference
-    int32_t ret;
-    if (handle->is_encoder) {
-        ret = llama_encode(handle->ctx, batch);
-    } else {
-        ret = llama_decode(handle->ctx, batch);
-    }
-    llama_batch_free(batch);
-
-    if (ret != 0) {
-        LOGE("llama_encode/decode returned error code %d", ret);
-        return nullptr;
+    std::vector<std::vector<llama_token>> inputs(count);
+    for (jsize i = 0; i < count; i++) {
+        auto text = static_cast<jstring>(env->GetObjectArrayElement(texts, i));
+        if (!text) continue;
+        std::string input;
+        const bool read = read_java_string(env, text, input);
+        env->DeleteLocalRef(text);
+        if (!read) return nullptr;
+        inputs[i] = tokenize(handle, input);
     }
 
-    // Get pooled embedding (mean pooling is done by llama.cpp when pooling_type is MEAN)
-    const float * embd = llama_get_embeddings_seq(handle->ctx, 0);
-    if (!embd) {
-        LOGE("llama_get_embeddings_seq returned null");
-        return nullptr;
-    }
+    for (jsize first = 0; first < count;) {
+        // The next text, and more while the batch stays small.
+        size_t total = 0;
+        jsize next = first;
+        while (next < count && next - first < MAX_TEXTS &&
+               (total == 0 || total + inputs[next].size() <= SHARED_TOKENS)) {
+            total += inputs[next++].size();
+        }
+        if (total == 0) {
+            first = next;
+            continue;
+        }
 
-    jfloatArray result = env->NewFloatArray(handle->n_embd);
-    env->SetFloatArrayRegion(result, 0, handle->n_embd, embd);
-    return result;
+        // Every text is a sequence of its own with positions from zero, so what an earlier batch left behind
+        // must go before encode/decode.
+        llama_memory_clear(llama_get_memory(handle->ctx), true);
+        llama_batch batch = llama_batch_init(static_cast<int32_t>(total), 0, 1);
+        for (jsize i = first; i < next; i++) {
+            for (size_t k = 0; k < inputs[i].size(); k++) {
+                const int32_t at = batch.n_tokens++;
+                batch.token[at]     = inputs[i][k];
+                batch.pos[at]       = static_cast<llama_pos>(k);
+                batch.n_seq_id[at]  = 1;
+                batch.seq_id[at][0] = i - first;
+                batch.logits[at]    = 1;
+            }
+        }
+        const int32_t ret = handle->is_encoder ? llama_encode(handle->ctx, batch) : llama_decode(handle->ctx, batch);
+        llama_batch_free(batch);
+        if (ret != 0) LOGE("llama_encode/decode returned error code %d", ret);
+
+        for (jsize i = first; ret == 0 && i < next; i++) {
+            if (inputs[i].empty()) continue;
+            // Mean or last-token pooling is done by llama.cpp.
+            const float * embd = llama_get_embeddings_seq(handle->ctx, i - first);
+            if (!embd) {
+                LOGE("llama_get_embeddings_seq returned null");
+                continue;
+            }
+            jfloatArray vector = env->NewFloatArray(handle->n_embd);
+            if (!vector) return nullptr;
+            env->SetFloatArrayRegion(vector, 0, handle->n_embd, embd);
+            env->SetObjectArrayElement(results, i, vector);
+            env->DeleteLocalRef(vector);
+        }
+        first = next;
+    }
+    return results;
 }
 
 JNIEXPORT jint JNICALL

@@ -95,6 +95,7 @@ internal data class NativeExportTaskEntity(
     val enabled: Boolean = true,
     val createdAt: Long,
     val lastRunAt: Long? = null,
+    val backupModels: String? = null,
 )
 
 @Serializable

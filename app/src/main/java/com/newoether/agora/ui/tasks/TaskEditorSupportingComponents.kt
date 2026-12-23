@@ -24,7 +24,6 @@ import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -388,50 +387,6 @@ private fun utcDateMillis(year: Int, zeroBasedMonth: Int, day: Int): Long =
     }.timeInMillis
 
 @Composable
-internal fun WeekdayDialog(
-    selected: Set<Int>,
-    onConfirm: (Set<Int>) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val names = weekdayNames()
-    var working by remember { mutableStateOf(selected) }
-    AlertDialog(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.task_days_of_week), fontWeight = FontWeight.Bold) },
-        text = {
-            androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                items(7) { dow ->
-                    val checked = dow in working
-                    SettingsItem(
-                        modifier = Modifier.optionClickable {
-                            working = if (checked) working - dow else working + dow
-                        },
-                        headlineContent = {
-                            Text(names[dow], fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal)
-                        },
-                        leadingContent = {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = { working = if (checked) working - dow else working + dow },
-                            )
-                        },
-                    )
-                }
-            }
-        },
-        // Multi-select needs an explicit commit — unlike the single-choice pickers, one tap here
-        // is not the final answer.
-        confirmButton = {
-            TextButton(enabled = working.isNotEmpty(), onClick = { onConfirm(working) }) {
-                Text(stringResource(R.string.provider_save))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
-}
-
-@Composable
 internal fun DayOfMonthDialog(
     selected: Int,
     onSelect: (Int) -> Unit,
@@ -505,7 +460,8 @@ internal fun ExecutionRow(
             supportingContent = {
                 Column {
                     Text(
-                        text = listOf(statusText, formattedTime)
+                        text = listOf(statusText, formattedTime,
+                            execution.model?.let { modelAliasDisplayName(it, emptyMap(), customProviders) }.orEmpty())
                             .filter { it.isNotBlank() }
                             .joinToString(" · "),
                         style = MaterialTheme.typography.labelMedium,
@@ -583,6 +539,7 @@ internal fun ModelPickerDialog(
     selected: String?,
     onSelect: (String?) -> Unit,
     onDismiss: () -> Unit,
+    withDefault: Boolean = true,
 ) {
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -590,7 +547,7 @@ internal fun ModelPickerDialog(
         title = { Text(stringResource(R.string.task_model), fontWeight = FontWeight.Bold) },
         text = {
             androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                item {
+                if (withDefault) item {
                     ChoiceRow(
                         label = stringResource(R.string.task_model_default),
                         sub = null,
@@ -618,7 +575,7 @@ internal fun ModelPickerDialog(
  *  leading slot is the radio, with the selected label in bold. Shared by both Task pickers so
  *  they are indistinguishable from every other picker in the app. */
 @Composable
-private fun ChoiceRow(label: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
+internal fun ChoiceRow(label: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
     SettingsItem(
         // Dialog options press inside the shared rounded option highlight, never a bare rectangle.
         modifier = Modifier.optionClickable(onClick = onClick),

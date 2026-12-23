@@ -9,7 +9,7 @@ NOIR Sync connects the app to your own [NOIR](https://github.com/K80-DEV/noir) s
 
 If your server has a certificate from a public authority, such as Let's Encrypt, the app tells you that the connection is secure and shows the address once. Select **Continue**. The certificate may be renewed at any time.
 
-If the server made its own certificate, the app warns you and shows a code before it sends your password. On a device that already trusts the website, open **Settings → Tools & connections → NOIR app** and compare the two codes. Continue only if they match. From then on the app accepts only this certificate and asks again when it changes. You can also choose the certificate file yourself.
+If the server made its own certificate, the app warns you and shows a code before it sends your password. On a device that already trusts the website, open **Settings → Connections → NOIR app** and compare the two codes. Continue only if they match. From then on the app accepts only this certificate and asks again when it changes. You can also choose the certificate file yourself.
 
 NOIR can serve HTTPS itself. Behind a proxy such as Caddy on the same machine, the owner first allows it on the website
 under Settings, Connection & TLS. The proxy can then read what is synced.
@@ -49,7 +49,7 @@ A push app replaces this connection, so the permanent notification goes away. NO
 
 The push provider sees when a message comes, but not what is in it: the server encrypts each message for your phone. Google's service is not involved unless the push app you choose uses it.
 
-If your push server is in your own network, the owner of the NOIR server allows it once, in the app or on the website under **Settings → Tools & connections → NOIR app**. Without that, NOIR sends nothing to private addresses. The NOIR server needs to reach the push server, and a push server outside your network must use HTTPS.
+If your push server is in your own network, the owner of the NOIR server allows it once, in the app or on the website under **Settings → Connections → NOIR app**. Without that, NOIR sends nothing to private addresses. The NOIR server needs to reach the push server, and a push server outside your network must use HTTPS.
 
 A request can arrive without your VPN. To answer it, the phone still needs to reach your NOIR server. If the push app is removed or stops, the app tells you and uses its own connection again.
 

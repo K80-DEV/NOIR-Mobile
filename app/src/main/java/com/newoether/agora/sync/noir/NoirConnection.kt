@@ -42,6 +42,7 @@ internal class NoirConnection(
     private val onAgentName: suspend (String) -> Unit = {},
     private val syncEvery: Long = 120_000,
     private val retryFirst: Long = 2_000,
+    private val syncTasks: suspend () -> Unit = {},
 ) {
     private val _account = MutableStateFlow<NoirAccount?>(null)
     val account: StateFlow<NoirAccount?> = _account.asStateFlow()
@@ -281,6 +282,7 @@ internal class NoirConnection(
         var withLibrary = visible
         while (true) {
             _autoStatus.update { it.copy(running = true) }
+            syncTasks()
             var review: NoirReviewException? = null
             val library = withLibrary
             try {

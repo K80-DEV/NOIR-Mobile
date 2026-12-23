@@ -126,7 +126,8 @@ class DataExporter(
         /** One-shot fire instant; null for a recurring (cron) task. */
         val runAt: Long? = null,
         val createdAt: Long,
-        val lastRunAt: Long? = null
+        val lastRunAt: Long? = null,
+        val backupModels: String? = null,
     )
 
     @Serializable
@@ -381,6 +382,7 @@ class DataExporter(
                                         runAt = task.runAt,
                                         createdAt = task.createdAt,
                                         lastRunAt = task.lastRunAt,
+                                        backupModels = task.backupModels,
                                     ),
                                 ),
                             )

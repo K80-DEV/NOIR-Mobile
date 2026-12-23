@@ -33,7 +33,8 @@ internal data class NativeArchiveTask(
     val nextRunAt: Long = 0L,
     val enabled: Boolean = true,
     val createdAt: Long,
-    val lastRunAt: Long? = null
+    val lastRunAt: Long? = null,
+    val backupModels: String? = null,
 )
 
 @Serializable

@@ -306,6 +306,60 @@ class SemanticConversationWorkerTest {
         assertEquals(listOf("a", "b"), dirtyOwners())
     }
 
+    private suspend fun addChats(count: Int, text: (Int) -> String) {
+        val dao = database.chatDao()
+        repeat(count) { n ->
+            dao.upsertConversation(ChatEntity(id = "c$n", title = "c$n", lastUpdated = 10L + n))
+            dao.upsertRun(RunEntity(id = "run-c$n", conversationId = "c$n", parentRunId = null,
+                status = RunStatus.ACTIVE, activeSlot = 1, startedAt = 1, lastCheckpointAt = 1))
+            dao.insertMessage(MessageEntity(id = "message-c$n", conversationId = "c$n", text = text(n),
+                participant = Participant.USER, timestamp = 1, runId = "run-c$n"))
+        }
+        resetObservations()
+    }
+
+    @Test
+    fun theNewestChatsAreIndexedFirst() = runBlocking {
+        addChats(3) { "Chat number $it" }
+        assertTrue(cache() is Result.Success)
+        assertEquals(listOf("Chat number 2", "Chat number 1", "Chat number 0", message("a").text, message("b").text),
+            requestedTexts())
+    }
+
+    @Test
+    fun aRepeatedShortTextIsComputedOnce() = runBlocking {
+        addChats(5) { "Thanks" }
+        assertTrue(cache() is Result.Success)
+        assertEquals(1, requestedTexts().count { it == "Thanks" })
+        assertEquals(7, cachedMessageIds().size)
+    }
+
+    @Test
+    fun severalChatsAreSentAtTheSameTimeUpToTheLimit() = runBlocking {
+        addChats(12) { "Chat number $it" }
+        val now = java.util.concurrent.atomic.AtomicInteger()
+        val most = java.util.concurrent.atomic.AtomicInteger()
+        coEvery { EmbeddingClient.computeEmbeddings(any(), any(), any(), any()) } coAnswers {
+            most.accumulateAndGet(now.incrementAndGet(), ::maxOf)
+            kotlinx.coroutines.delay(50)
+            now.decrementAndGet()
+            firstArg<List<String>>().map { floatArrayOf(1f, 0f) }
+        }
+        assertTrue(worker(requests = 4).cacheModel(model.id, database, settings) is Result.Success)
+        assertEquals(4, most.get())
+        assertEquals(14, cachedMessageIds().size)
+        assertTrue(dirtyOwners().isEmpty())
+    }
+
+    @Test
+    fun aFailedChatDoesNotStopTheOthersAndIsNotSentTwiceInOneRun() = runBlocking {
+        addChats(6) { "Chat number $it" }
+        invalidText = "Chat number 3"
+        assertTrue(worker(requests = 4).cacheModel(model.id, database, settings) is Result.Retry)
+        assertEquals(listOf("c3"), dirtyOwners())
+        assertEquals(1, requestedTexts().count { it == invalidText })
+    }
+
     private suspend fun cache(): Result = worker().cacheModel(model.id, database, settings)
 
     private fun message(owner: String): MessageEntity = requireNotNull(messages[owner])
@@ -368,7 +422,7 @@ class SemanticConversationWorkerTest {
         val release = CountDownLatch(1)
     }
 
-    private fun worker(): EmbeddingCacheWorker {
+    private fun worker(requests: Int = 1): EmbeddingCacheWorker {
         val updater = mockk<ProgressUpdater>()
         every { updater.updateProgress(any(), any(), any()) } returns
             SettableFuture.create<Void>().apply { set(null) }
@@ -376,6 +430,7 @@ class SemanticConversationWorkerTest {
         every { params.id } returns UUID.randomUUID()
         every { params.workerContext } returns Dispatchers.Unconfined
         every { params.progressUpdater } returns updater
-        return EmbeddingCacheWorker(context, params)
+        // One at a time keeps the races below exact. The tests of several at a time say so.
+        return EmbeddingCacheWorker(context, params).apply { remoteRequests = requests }
     }
 }

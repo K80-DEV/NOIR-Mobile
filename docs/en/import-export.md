@@ -61,6 +61,14 @@ ChatGPT and Claude export ZIP files can be imported directly. Preview the export
 
 These imports also continue when you leave the app, but they cannot be canceled. Claude attachment records may contain metadata without the original attachment bytes, depending on the source export.
 
+## Kai Imports
+
+In Kai 9000, open Settings, export and keep **Conversations** selected. Then choose **Import from Kai** in NOIR and pick `kai-settings.json`. Choose the chats, and whether to import Kai's memories and system prompt.
+
+A Kai import only adds. If you import a newer export, chats that are already here get only their new messages. Kai saves no more than the last 20 exchanges of a chat and no time per message, so NOIR gives the messages the time of the chat in their order. Memories go into a file of their own, and the system prompt appears in your list as "Kai" without being selected.
+
+A Kai export can contain API keys and passwords in plain text. NOIR does not import them, nor accounts, tasks or MCP servers. Keep that file private and delete it when you no longer need it.
+
 ## Automatic Backup
 
 WorkManager can create periodic backups with a selected destination, schedule, category set, and retention policy. Android background scheduling is best-effort; battery policy and storage access can affect timing.

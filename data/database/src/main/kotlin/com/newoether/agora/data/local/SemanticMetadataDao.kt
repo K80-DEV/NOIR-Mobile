@@ -157,6 +157,10 @@ interface SemanticMetadataDao {
     @Query("SELECT c.* FROM semantic_conversations c LEFT JOIN semantic_model_conversations m ON m.conversationId = c.conversationId AND m.modelId = :modelId WHERE c.conversationId IN (:ids) AND (m.indexedRevision IS NULL OR m.indexedRevision != c.sourceRevision) ORDER BY c.conversationId")
     suspend fun getDirtyConversationsByIds(modelId: String, ids: List<String>): List<SemanticConversationEntity>
 
+    /** The chats that a search is most likely about come first. */
+    @Query("SELECT id FROM conversations ORDER BY lastUpdated DESC, id LIMIT :limit")
+    suspend fun getNewestConversationIds(limit: Int): List<String>
+
     /** Bound physical candidates before filtering; clean pages must still advance and yield. */
     suspend fun getDirtyConversations(
         modelId: String,

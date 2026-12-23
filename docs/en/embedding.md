@@ -17,6 +17,10 @@ Remote embeddings use the credentials and base URL configured for the selected p
 
 On a Pixel, **Models for your Pixel** also appears here and in the speech settings, with `.litertlm` models for search, speech to text and reading aloud. They run on the TPU if there is a file for your chip, otherwise on the CPU.
 
+## Building the search index
+
+NOIR indexes the newest chats first, so that search is soon useful. A remote model gets up to four requests at the same time, and fewer when the provider says it is too much. Local models work one after the other, and the model that search uses goes first.
+
 ## RAG controls
 
 - Context range: 4–32 conversation steps, in steps of 4

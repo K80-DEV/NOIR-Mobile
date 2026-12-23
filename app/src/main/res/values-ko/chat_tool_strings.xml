@@ -274,4 +274,17 @@
     <string name="conversation_read_page">페이지: 메시지 %1$d-%2$d</string>
     <string name="conversation_read_more">더 많은 메시지를 보려면 더 큰 오프셋을 사용하세요.</string>
 
+    <string name="cache_not_reported">캐시 사용: 제공업체가 알려주지 않음</string>
+    <string name="cache_reply">캐시 사용: 입력의 %1$s (%2$d 토큰)</string>
+    <string name="cache_chat">이 채팅 전체: %1$s 캐시 사용</string>
+    <string name="cache_reason">예상 원인: %1$s</string>
+    <string name="cache_loss_first">이 채팅의 첫 요청이라 재사용할 내용이 아직 없었습니다.</string>
+    <string name="cache_loss_model">모델이나 제공업체가 바뀌었습니다. 캐시는 각각 따로 있습니다.</string>
+    <string name="cache_loss_tools">도구가 바뀌었습니다. 예: 도구, 스킬 또는 MCP 서버를 켜거나 끔.</string>
+    <string name="cache_loss_time">프롬프트에 현재 시간이나 날짜가 있어 매번 달라집니다. 대신 사용자 템플릿의 보낸 시간과 보낸 날짜를 사용하세요.</string>
+    <string name="cache_loss_prompt">시스템 프롬프트가 바뀌었습니다: 본문, 메모리 또는 스킬 목록.</string>
+    <string name="cache_loss_history">이전 메시지가 바뀌었습니다: 편집, 압축되었거나 채팅이 너무 길어 생략됨.</string>
+    <string name="cache_loss_short">요청이 짧습니다. 대부분의 제공업체는 약 1,000 토큰부터 캐시합니다.</string>
+    <string name="cache_loss_pause">마지막 요청 후 5분이 넘게 지났습니다. 많은 제공업체는 그때쯤 캐시를 지웁니다.</string>
+    <string name="cache_loss_provider">NOIR 쪽에서는 바뀐 것이 없습니다. 제공업체가 캐시를 사용하지 않았습니다.</string>
 </resources>
