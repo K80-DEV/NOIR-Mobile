@@ -45,7 +45,6 @@ internal data class DeepSeekCredential(
  */
 class DeepSeekAccount internal constructor(
     context: Context,
-    private val appVersion: String,
 ) : OAuthTokenSource, OAuthAccount {
     private val appContext = context.applicationContext
     private val file = OAuthCredentialFile(appContext, "deepseek")
@@ -260,10 +259,10 @@ class DeepSeekAccount internal constructor(
     private fun clientHeaders(): okhttp3.Headers = okhttp3.Headers.Builder()
         .add("x-client-bundle-id", "")
         .add("x-client-platform", "web")
-        .add("x-client-version", appVersion)
+        .add("x-client-version", "")
         .add("x-client-locale", wireLocale())
         .add("x-client-timezone-offset", (TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1000).toString())
-        .add("User-Agent", "Agora/$appVersion")
+        .add("User-Agent", "NOIR")
         .build()
 
     private fun accountLabel(user: JsonElement?): String? {

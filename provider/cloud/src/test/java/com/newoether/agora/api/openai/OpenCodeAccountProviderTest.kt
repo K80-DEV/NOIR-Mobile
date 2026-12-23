@@ -20,11 +20,11 @@ class OpenCodeAccountProviderTest {
     @Test fun pinsGoRequestsAndFiltersCatalogAfterOneRefresh() = runBlocking {
         val tokens = Tokens()
         val sessions = mutableListOf<String>()
-        val provider = OpenCodeAccountProvider(tokens, "test") { url, headers ->
+        val provider = OpenCodeAccountProvider(tokens) { url, headers ->
             assertEquals("https://opencode.ai/inference/go/v1/models", url)
             assertEquals("Bearer token-${tokens.rotations}", headers["Authorization"])
             assertEquals("org-test", headers["x-org-id"])
-            assertEquals("Agora/test", headers["User-Agent"])
+            assertEquals("NOIR", headers["User-Agent"])
             sessions += headers.getValue("x-opencode-session")
             when (tokens.rotations) {
                 0 -> HttpClient.TextResponse(401, "", false)
@@ -54,7 +54,7 @@ class OpenCodeAccountProviderTest {
     @Test fun noFallbackAfterSubscriptionRejection() = runBlocking {
         val tokens = Tokens()
         var calls = 0
-        val provider = OpenCodeAccountProvider(tokens, "test") { _, _ ->
+        val provider = OpenCodeAccountProvider(tokens) { _, _ ->
             calls++
             HttpClient.TextResponse(403, "Subscription required", false)
         }

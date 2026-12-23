@@ -46,7 +46,6 @@ private class ExpiredGrant : IOException()
 
 /** Browser device authorization with rotating, organization-scoped console credentials. */
 class OpenCodeAccount internal constructor(
-    private val appVersion: String,
     load: () -> String?,
     private val save: (String?) -> Unit,
     private val browser: (String) -> Unit,
@@ -56,10 +55,8 @@ class OpenCodeAccount internal constructor(
 ) : OpenCodeTokenSource, OAuthAccount {
     internal constructor(
         context: Context,
-        appVersion: String,
         file: OAuthCredentialFile = OAuthCredentialFile(context, "opencode-go", requireEncryption = true),
     ) : this(
-        appVersion,
         load = file::read,
         save = { if (it == null) file.delete() else file.write(it) },
         browser = { openInBrowser(context, it) },
@@ -203,7 +200,7 @@ class OpenCodeAccount internal constructor(
     }
 
     private fun request(path: String) = Request.Builder()
-        .url("${CONSOLE}auth/$path").header("User-Agent", "Agora/$appVersion").header("Accept", "application/json")
+        .url("${CONSOLE}auth/$path").header("User-Agent", "NOIR").header("Accept", "application/json")
 
     private suspend fun post(path: String, data: JsonObject): Pair<Int, JsonObject> {
         val body = data.toString().toRequestBody("application/json".toMediaType())

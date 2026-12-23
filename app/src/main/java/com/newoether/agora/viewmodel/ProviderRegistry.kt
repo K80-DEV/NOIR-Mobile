@@ -137,7 +137,6 @@ class ProviderRegistry(
     private val conversations: ConversationRepository,
     localProvider: LocalProvider,
     private val scope: CoroutineScope,
-    appVersion: String = "?",
     accountProviders: Map<String, LlmProvider> = emptyMap(),
 ) {
     private val builtInProviders: Map<String, LlmProvider> = accountProviders + mapOf(
@@ -149,7 +148,7 @@ class ProviderRegistry(
         Constants.PROVIDER_GROQ to GroqProvider(),
         Constants.PROVIDER_OLLAMA to OllamaProvider(),
         Constants.PROVIDER_OPEN_ROUTER to OpenRouterProvider(),
-        Constants.PROVIDER_OPENCODE_GO to OpenCodeGoProvider(appVersion),
+        Constants.PROVIDER_OPENCODE_GO to OpenCodeGoProvider(),
         Constants.PROVIDER_LOCAL to localProvider
     )
 

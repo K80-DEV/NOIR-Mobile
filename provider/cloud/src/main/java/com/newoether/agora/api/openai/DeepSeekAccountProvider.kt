@@ -24,7 +24,6 @@ import java.io.IOException
  */
 class DeepSeekAccountProvider(
     override val tokenSource: OAuthTokenSource,
-    private val appVersion: String = "?",
 ) : DeepSeekProvider(), OAuthBackedProvider {
     override val name: String = Constants.PROVIDER_DEEPSEEK_ACCOUNT
 
@@ -44,6 +43,6 @@ class DeepSeekAccountProvider(
 
     private suspend fun accountHeaders(): Map<String, String> {
         val token = tokenSource.accessToken() ?: throw IOException("Not signed in to DeepSeek")
-        return mapOf("x-dsh-auth-token" to token, "User-Agent" to "Agora/$appVersion")
+        return mapOf("x-dsh-auth-token" to token, "User-Agent" to "NOIR")
     }
 }

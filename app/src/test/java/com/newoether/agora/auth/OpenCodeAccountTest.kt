@@ -25,7 +25,6 @@ class OpenCodeAccountTest {
         val requests = mutableListOf<Request>()
         val replies = ArrayDeque<Pair<Int, String>>()
         fun account() = OpenCodeAccount(
-            appVersion = "test",
             load = { stored },
             save = { stored = it },
             browser = { browser = it },

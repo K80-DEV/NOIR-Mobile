@@ -26,7 +26,8 @@ object UpdateChecker {
     private data class GitHubRelease(
         val tag_name: String,
         val html_url: String,
-        val body: String? = null
+        val body: String? = null,
+        val draft: Boolean = false,
     )
 
     /**
@@ -36,7 +37,7 @@ object UpdateChecker {
     suspend fun check(currentVersion: String): UpdateInfo? = withContext(Dispatchers.IO) {
         try {
             val request = Request.Builder()
-                .url("https://api.github.com/repos/K80-DEV/NOIR-Mobile/releases/latest")
+                .url("https://api.github.com/repos/K80-DEV/NOIR-Mobile/releases?per_page=30")
                 .header("Accept", "application/vnd.github+json")
                 .build()
 
@@ -44,18 +45,7 @@ object UpdateChecker {
                 if (response.isSuccessful) response.body.string() else null
             } ?: return@withContext null
 
-            val release = json.decodeFromString<GitHubRelease>(body)
-            val latestVersion = release.tag_name.removePrefix("v")
-
-            if (compareVersions(latestVersion, currentVersion) > 0) {
-                UpdateInfo(
-                    version = latestVersion,
-                    url = release.html_url,
-                    body = release.body.orEmpty()
-                )
-            } else {
-                null
-            }
+            parse(body, currentVersion)
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -63,24 +53,48 @@ object UpdateChecker {
         }
     }
 
+    /** Early versions are offered to those who run one. */
+    private fun newest(releases: List<GitHubRelease>, currentVersion: String): UpdateInfo? = releases
+        .filter { !it.draft && (isEarly(currentVersion) || !isEarly(it.tag_name)) }
+        .maxWithOrNull { a, b -> compareVersions(a.tag_name, b.tag_name) }
+        ?.takeIf { compareVersions(it.tag_name, currentVersion) > 0 }
+        ?.let { UpdateInfo(number(it.tag_name), it.html_url, it.body.orEmpty()) }
+
+    internal fun parse(releases: String, currentVersion: String): UpdateInfo? =
+        newest(json.decodeFromString(releases), currentVersion)
+
     /**
-     * Compare two semver strings (e.g. "1.0.10" vs "1.0.9").
-     * Returns positive if [a] > [b], negative if [a] < [b], 0 if equal.
+     * Positive if [a] is newer than [b]. "0.2.0-alpha" is older than "0.2.0", and "0.2.0-alpha.2" is
+     * between them. Anything before the first digit is ignored, as in "noir-v0.2.0".
      */
     internal fun compareVersions(a: String, b: String): Int {
-        val partsA = versionParts(a)
-        val partsB = versionParts(b)
-        val maxLen = maxOf(partsA.size, partsB.size)
-        for (i in 0 until maxLen) {
-            val va = partsA.getOrElse(i) { 0 }
-            val vb = partsB.getOrElse(i) { 0 }
-            if (va != vb) return va - vb
+        val (mainA, earlyA) = split(a)
+        val (mainB, earlyB) = split(b)
+        val main = comparePart(mainA, mainB)
+        return when {
+            main != 0 -> main
+            earlyA.isEmpty() || earlyB.isEmpty() -> earlyB.length.compareTo(earlyA.length)
+            else -> comparePart(earlyA, earlyB)
+        }
+    }
+
+    private fun number(version: String) = version.dropWhile { !it.isDigit() }
+
+    private fun isEarly(version: String) = split(version).second.isNotEmpty()
+
+    private fun split(version: String) = number(version).let { it.substringBefore('-') to it.substringAfter('-', "") }
+
+    private fun comparePart(a: String, b: String): Int {
+        val partsA = a.split('.')
+        val partsB = b.split('.')
+        for (i in 0 until maxOf(partsA.size, partsB.size)) {
+            val textA = partsA.getOrElse(i) { "0" }
+            val textB = partsB.getOrElse(i) { "0" }
+            val numberA = textA.toIntOrNull()
+            val numberB = textB.toIntOrNull()
+            val order = if (numberA != null && numberB != null) numberA.compareTo(numberB) else textA.compareTo(textB)
+            if (order != 0) return order
         }
         return 0
     }
-
-    /** Also reads "2.5.0-alpha" and "NOIR-2.5.0". */
-    private fun versionParts(version: String): List<Int> =
-        version.dropWhile { !it.isDigit() }.split(".")
-            .map { part -> part.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
 }
