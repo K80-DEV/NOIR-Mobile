@@ -37,6 +37,8 @@ android {
         applicationId = "dev.k80.noir.android"
         minSdk = 26
         targetSdk = 36
+        // NOIR's own version. The Agora version it is based on is AGORA_BASE_VERSION in SettingsAboutPage.kt.
+        // Raise versionCode with every release, or Android refuses to install it over the last one.
         versionCode = 1
         versionName = "0.5"
 

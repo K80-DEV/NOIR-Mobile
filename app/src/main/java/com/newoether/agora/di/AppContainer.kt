@@ -65,13 +65,6 @@ class AppContainer(
 ) {
     private val application = appContext.applicationContext as Application
 
-    private fun currentAppVersion(): String =
-        try {
-            appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName ?: "?"
-        } catch (_: Exception) {
-            "?"
-        }
-
     init {
         LocalModelRuntime.initialize(application.applicationInfo.nativeLibraryDir)
         HardwareAcceleration.initialize(application)
@@ -233,11 +226,11 @@ class AppContainer(
         com.newoether.agora.auth.ChatGptAccount(appContext)
     }
     val deepSeekAccount: com.newoether.agora.auth.DeepSeekAccount by lazy {
-        com.newoether.agora.auth.DeepSeekAccount(appContext, currentAppVersion())
+        com.newoether.agora.auth.DeepSeekAccount(appContext)
     }
 
     val openCodeAccount: com.newoether.agora.auth.OpenCodeAccount by lazy {
-        com.newoether.agora.auth.OpenCodeAccount(appContext, currentAppVersion())
+        com.newoether.agora.auth.OpenCodeAccount(appContext)
     }
 
     fun oauthAccount(providerName: String): com.newoether.agora.auth.OAuthAccount? = when (providerName) {
@@ -278,14 +271,13 @@ class AppContainer(
             conversationRepository,
             localProvider,
             appScope,
-            currentAppVersion(),
             accountProviders = mapOf(
                 com.newoether.agora.util.Constants.PROVIDER_CHATGPT to
                     com.newoether.agora.api.openai.ChatGptProvider(chatGptAccount),
                 com.newoether.agora.util.Constants.PROVIDER_DEEPSEEK_ACCOUNT to
-                    com.newoether.agora.api.openai.DeepSeekAccountProvider(deepSeekAccount, currentAppVersion()),
+                    com.newoether.agora.api.openai.DeepSeekAccountProvider(deepSeekAccount),
                 com.newoether.agora.util.Constants.PROVIDER_OPENCODE_ACCOUNT to
-                    com.newoether.agora.api.openai.OpenCodeAccountProvider(openCodeAccount, currentAppVersion()),
+                    com.newoether.agora.api.openai.OpenCodeAccountProvider(openCodeAccount),
             ),
         )
     }

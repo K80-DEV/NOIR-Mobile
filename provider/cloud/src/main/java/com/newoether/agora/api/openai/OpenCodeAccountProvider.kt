@@ -29,11 +29,10 @@ interface OpenCodeTokenSource : OAuthTokenSource {
 
 class OpenCodeAccountProvider internal constructor(
     override val tokenSource: OpenCodeTokenSource,
-    private val appVersion: String,
     private val models: (String, Map<String, String>) -> HttpClient.TextResponse,
 ) : BaseOpenAiProvider(), OAuthBackedProvider {
-    constructor(tokenSource: OpenCodeTokenSource, appVersion: String) :
-        this(tokenSource, appVersion, { url, headers -> HttpClient.fetchModelsResponse(url, headers) })
+    constructor(tokenSource: OpenCodeTokenSource) :
+        this(tokenSource, { url, headers -> HttpClient.fetchModelsResponse(url, headers) })
 
     override val name = Constants.PROVIDER_OPENCODE_ACCOUNT
     override val defaultBaseUrl = "https://opencode.ai/inference/go/v1"
@@ -78,7 +77,7 @@ class OpenCodeAccountProvider internal constructor(
         return buildMap {
             put("Authorization", "Bearer ${session.token}")
             session.organization?.let { put("x-org-id", it) }
-            put("User-Agent", "Agora/$appVersion")
+            put("User-Agent", "NOIR")
             put("x-opencode-session", sessionId)
         }
     }
