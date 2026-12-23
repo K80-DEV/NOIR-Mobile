@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_chat_synced">Синхронизировано с NOIR</string>
+    <string name="noir_chat_waiting">Изменения ещё не синхронизированы</string>
+    <string name="noir_chat_phone_only">Только на этом телефоне</string>
+    <string name="noir_sync_choose_done">Нет ничего, что требует выбора.</string>
+    <string name="noir_sync_choose">Нужен ваш выбор</string>
+    <string name="noir_sync_account_data">Данные аккаунта</string>
+    <string name="noir_sync_keep_info">Для каждого из этих элементов сохранённая версия навсегда заменит другую.</string>
+    <string name="noir_sync_subtitle">Чаты и данные аккаунта на вашем сервере NOIR</string>
     <string name="noir_sync_description">Войдите, чтобы синхронизировать чаты и данные аккаунта с вашим сервером NOIR.</string>
     <string name="noir_sync_limit">Синхронизирует чаты с вложениями и историей после завершения ответов. Изменения с обеих сторон объединяются. Если один и тот же чат продолжен с обеих сторон, вы выбираете, какую версию оставить.</string>
     <string name="noir_sync_certificate_pick">Выбрать сертификат сервера</string>
@@ -52,6 +60,30 @@
     <string name="noir_connection_channel">Соединение с сервером</string>
     <string name="noir_connection_active">Ожидание запросов команд</string>
     <string name="noir_connection_stop">Выключить</string>
+    <string name="noir_command_background_ask">Показывает уведомление, когда команда ждёт вашего ответа.</string>
+    <string name="noir_push_title">Как приходят запросы</string>
+    <string name="noir_push_own">Собственное соединение NOIR</string>
+    <string name="noir_push_via">Через %1$s</string>
+    <string name="noir_push_info">Без постоянного уведомления. %1$s видит, когда приходит сообщение, но не его содержимое.</string>
+    <string name="noir_push_none">Чтобы убрать постоянное уведомление, установите push-приложение, например Sunup, ntfy или NextPush для Nextcloud.</string>
+    <string name="noir_push_find">Найти push-приложения</string>
+    <string name="noir_push_connecting">Подключение…</string>
+    <string name="noir_push_ready">Push-сообщения работают. Собственное соединение NOIR не нужно.</string>
+    <string name="noir_push_allow_owner">%1$s находится в вашей сети. Разрешить серверу NOIR отправлять туда сообщения?</string>
+    <string name="noir_push_allow">Разрешить</string>
+    <string name="noir_push_ask_owner">%1$s находится в вашей сети. Попросите владельца сервера NOIR разрешить его.</string>
+    <string name="noir_push_failed_server">NOIR не удалось использовать это push-приложение: %1$s</string>
+    <string name="noir_push_failed_old">Обновите сервер NOIR, чтобы использовать push-сообщения.</string>
+    <string name="noir_push_failed_provider">Push-приложению не удалось подключить этот телефон.</string>
+    <string name="noir_push_failed_gone">Push-приложение больше не установлено.</string>
+    <string name="noir_push_failed_open">Откройте push-приложение и завершите его настройку.</string>
+    <string name="noir_push_failed_network">Сервер NOIR или push-служба недоступны.</string>
+    <string name="noir_push_fallback">Пока это не заработает, NOIR сохраняет собственное соединение.</string>
+    <string name="noir_push_retry">Повторить</string>
+    <string name="noir_push_test">Отправить тестовое сообщение</string>
+    <string name="noir_push_test_sent">Отправлено. Должно появиться уведомление.</string>
+    <string name="noir_push_test_arrived">Push-сообщения работают.</string>
+    <string name="noir_push_stopped">Push-сообщения больше не приходят. Откройте NOIR, чтобы снова получать запросы на команды.</string>
     <string name="agent_name">Имя агента в уведомлениях</string>
     <string name="agent_name_desc">Оставьте пустым, чтобы использовать %1$s.</string>
     <string name="hw_title">Аппаратное ускорение</string>
@@ -126,6 +158,11 @@
     <string name="import_models_skip">Продолжить без моделей</string>
     <string name="import_models_failed">Не удалось загрузить: %1$s</string>
     <string name="import_background_info">Можно выйти из NOIR. Импорт продолжится, и вы получите уведомление, когда он завершится.</string>
+    <string name="export_category_sandbox">Локальная песочница</string>
+    <string name="export_sandbox_info">Ваши файлы и установленные системы Linux. Могут занимать много места и содержать сохранённые там пароли или ключи.</string>
+    <string name="import_sandbox_info">Объединение оставляет новую версию каждого файла и добавляет недостающие системы Linux. Замена берёт и то и другое из копии.</string>
+    <string name="import_sandbox_changed">Внимание: пропущено файлов, указывавших за пределы песочницы: %1$d. Возможно, эту копию кто-то изменил.</string>
+    <string name="backup_sandbox_busy">Копия готова, но без песочницы: в ней ещё выполняется команда. Остановите её и создайте копию снова.</string>
     <string name="import_cancelled">Импорт отменён. Ваши чаты и настройки не изменены.</string>
     <string name="import_interrupted">NOIR был закрыт во время последнего импорта. Ничего не изменено. Импортируйте файл ещё раз.</string>
     <string name="import_interrupted_saving">NOIR был закрыт при сохранении последнего импорта. Импортируйте тот же файл ещё раз, чтобы ничего не пропало.</string>

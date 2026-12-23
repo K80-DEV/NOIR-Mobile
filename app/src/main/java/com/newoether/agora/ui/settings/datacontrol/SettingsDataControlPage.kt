@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.newoether.agora.AgoraApplication
 import com.newoether.agora.R
 import com.newoether.agora.ui.settings.CollapsingSettingsScaffold
 import com.newoether.agora.ui.settings.DocumentationFab
@@ -38,7 +39,7 @@ internal fun DataControlRootPage(
     viewModel: ChatViewModel,
     onBack: () -> Unit,
     onOpenStorage: () -> Unit,
-    onOpenNoir: () -> Unit,
+    onOpenPeer: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -161,6 +162,11 @@ internal fun DataControlRootPage(
     val nativeProgressTitle = if (importPreviewLoading) R.string.loading_label else R.string.exporting_label
 
     val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
+    // The desktop app of Agora. Only who has paired it before still needs a way to manage it.
+    val paired by produceState(false) {
+        val peer = withContext(Dispatchers.IO) { (context.applicationContext as AgoraApplication).requireContainer().peerSync }
+        peer.state.collect { value = it.paired }
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         CollapsingSettingsScaffold(
             title = stringResource(R.string.settings_data_control),
@@ -169,17 +175,7 @@ internal fun DataControlRootPage(
         ) {
                 // Import/Export group
                 SettingsGroupColumn {
-                    SettingsGroup(title = stringResource(R.string.settings_data_control), items = listOf(
-                    {
-                        SettingsItem(
-                            headlineContent = { Text(stringResource(R.string.noir_sync_title)) },
-                            supportingContent = { Text(stringResource(R.string.noir_sync_description)) },
-                            leadingContent = {
-                                Icon(Icons.Rounded.Sync, null, tint = MaterialTheme.colorScheme.primary)
-                            },
-                            modifier = Modifier.clickable(onClick = onOpenNoir)
-                        )
-                    },
+                    SettingsGroup(title = stringResource(R.string.settings_data_control), items = listOfNotNull(
                     {
                         SettingsItem(
                             headlineContent = { Text(stringResource(R.string.data_import_title)) },
@@ -209,7 +205,17 @@ internal fun DataControlRootPage(
                             },
                             modifier = Modifier.clickable(onClick = onOpenStorage)
                         )
-                    }
+                    },
+                    if (!paired) null else ({
+                        SettingsItem(
+                            headlineContent = { Text(stringResource(R.string.peer_title)) },
+                            supportingContent = { Text(stringResource(R.string.peer_desc)) },
+                            leadingContent = {
+                                Icon(Icons.Rounded.Devices, null, tint = MaterialTheme.colorScheme.primary)
+                            },
+                            modifier = Modifier.clickable(onClick = onOpenPeer)
+                        )
+                    })
                 ))
 
                 // Third party group

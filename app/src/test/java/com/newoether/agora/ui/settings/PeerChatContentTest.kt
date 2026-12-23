@@ -48,6 +48,7 @@ class PeerChatContentTest {
         assertEquals(R.string.remote_devices, devices.titleRes)
         assertEquals(baseSettingsGroups.indexOf(network) + 1, baseSettingsGroups.indexOf(devices))
         assertEquals("sync", devices.items.single().key)
+        assertEquals(R.string.noir_sync_title, devices.items.single().titleRes)
     }
 
     private fun open(records: List<PeerRecord> = emptyList(), details: (PeerRecord) -> Unit = {}) {

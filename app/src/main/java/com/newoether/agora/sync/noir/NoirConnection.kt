@@ -6,17 +6,23 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal class NoirAccount(val api: NoirSyncApi, val id: String, val username: String, val saved: Boolean)
+
+/** [chats] holds IDs, [items] the names of account data. */
+internal data class NoirReview(val chats: Set<String> = emptySet(), val items: List<String> = emptyList())
 
 /** [finished] counts the automatic syncs, so that an open page knows when to show the result. */
 internal data class NoirAutoSyncStatus(val running: Boolean = false, val finished: Int = 0, val review: NoirReviewException? = null)
@@ -62,8 +68,35 @@ internal class NoirConnection(
     private val _background = MutableStateFlow(store.backgroundApprovals)
     val background: StateFlow<Boolean> = _background.asStateFlow()
 
+    /** Requests arrive through a push app, so this class needs no connection while the app is closed. */
+    private val _pushReady = MutableStateFlow(store.pushReady)
+    val pushReady: StateFlow<Boolean> = _pushReady.asStateFlow()
+
     private val _autoSync = MutableStateFlow(store.autoSync)
     val autoSync: StateFlow<Boolean> = _autoSync.asStateFlow()
+
+    /** What the user still has to decide. Kept until they do, or until a new full sync no longer finds it. */
+    private val _review = MutableStateFlow(NoirReview())
+    val review: StateFlow<NoirReview> = _review.asStateFlow()
+
+    /** By Android chat ID. Empty while signed out. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val chatStatus: Flow<Map<String, NoirChatStatus>> = account.flatMapLatest { signedIn ->
+        if (signedIn == null) flowOf(emptyMap())
+        else combine(sync.status(signedIn.id), review) { chats, open ->
+            chats + chats.keys.filter { it in open.chats }.associateWith { NoirChatStatus.CHOICE }
+        }
+    }
+
+    fun addReview(found: NoirReviewException) =
+        _review.update { NoirReview(it.chats + found.chats, found.items.ifEmpty { it.items }) }
+
+    fun replaceReview(found: NoirReviewException?, withItems: Boolean) =
+        _review.update { NoirReview(found?.chats.orEmpty(), if (withItems) found?.items.orEmpty() else it.items) }
+
+    fun settle(vararg chats: String?) = _review.update { it.copy(chats = it.chats - chats.filterNotNull().toSet()) }
+
+    fun settleItems() = _review.update { it.copy(items = emptyList()) }
 
     private val _autoStatus = MutableStateFlow(NoirAutoSyncStatus())
     val autoStatus: StateFlow<NoirAutoSyncStatus> = _autoStatus.asStateFlow()
@@ -87,10 +120,18 @@ internal class NoirConnection(
             }
         }
         scope.launch {
-            combine(_account, foreground, _background, _mayApprove) { account, visible, background, may ->
-                account.takeIf { may && (visible || background) }
-            }.distinctUntilChanged().collectLatest { account ->
-                if (account == null) _approvals.value = emptyList() else watchApprovals(account)
+            combine(_account, foreground, _background, _mayApprove, _pushReady) { account, visible, background, may, push ->
+                when {
+                    account == null || !may || !(visible || background) -> null to false
+                    visible || !push -> account to true
+                    else -> account to false
+                }
+            }.distinctUntilChanged().collectLatest { (account, watch) ->
+                when {
+                    account == null -> _approvals.value = emptyList()
+                    watch -> watchApprovals(account)
+                    else -> dropExpired()
+                }
             }
         }
         scope.launch {
@@ -152,12 +193,25 @@ internal class NoirConnection(
         _postponed.value = emptySet()
         _allowAll.value = null
         _autoStatus.update { NoirAutoSyncStatus(finished = it.finished) }
+        _review.value = NoirReview()
         return true
     }
 
     fun setBackground(on: Boolean) {
         store.backgroundApprovals = on
         _background.value = on
+    }
+
+    fun setPushReady(on: Boolean) { _pushReady.value = on }
+
+    /** A request that a push message announced. Opening the app replaces it with what the server says. */
+    fun pushed(request: NoirApproval) = _approvals.update { all -> all.filterNot { it.id == request.id } + request }
+
+    /** Without a connection nobody tells when a request ends, so its own time counts. */
+    private suspend fun dropExpired(): Unit = _approvals.collectLatest { waiting ->
+        val next = waiting.minOfOrNull { it.left } ?: return@collectLatest
+        delay(next.coerceAtLeast(1) * 1000L)
+        _approvals.update { all -> all.map { it.copy(left = it.left - next) }.filter { it.left > 0 } }
     }
 
     fun setAutoSync(on: Boolean) {
@@ -228,14 +282,17 @@ internal class NoirConnection(
         while (true) {
             _autoStatus.update { it.copy(running = true) }
             var review: NoirReviewException? = null
+            val library = withLibrary
             try {
                 sync.syncAll(account.api, account.id, localIds(), withLibrary)
                 withLibrary = false
+                replaceReview(null, library)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
                 if (checkSession(account, failure)) return
                 review = failure as? NoirReviewException
+                review?.let { replaceReview(it, library) }
                 DebugLog.w(TAG, "Automatic NOIR sync did not finish", failure)
             } finally {
                 _autoStatus.update { NoirAutoSyncStatus(false, it.finished + 1, review) }

@@ -8,6 +8,7 @@ import androidx.room.Upsert
 
 /** Each id is used twice in one statement, and old Android versions allow 999 values there. */
 private const val MESSAGE_BATCH = 256
+private const val DELETE_BATCH = 256
 
 /** Public message/graph writes own their derived semantic input; raw primitives stay here. */
 interface SemanticMutationDao : SemanticEmbeddingDao {
@@ -163,9 +164,22 @@ interface SemanticMutationDao : SemanticEmbeddingDao {
     @Query("DELETE FROM conversations")
     suspend fun deleteAllConversationRows()
 
+    // Until a statement ends, Android keeps the old content of everything it changes in memory. A single
+    // statement for all chats therefore needs as much memory as the whole database.
+    @Query("DELETE FROM embeddings WHERE rowid IN (SELECT rowid FROM embeddings LIMIT :limit)")
+    suspend fun deleteSomeEmbeddingRows(limit: Int = DELETE_BATCH): Int
+
+    @Query("DELETE FROM messages WHERE rowid IN (SELECT rowid FROM messages LIMIT :limit)")
+    suspend fun deleteSomeMessageRows(limit: Int = DELETE_BATCH): Int
+
+    @Query("SELECT COUNT(*) FROM messages")
+    suspend fun countMessageRows(): Int
+
     @Transaction
     suspend fun deleteAllConversations() {
+        while (deleteSomeEmbeddingRows() > 0) Unit
         deleteAllEmbeddings()
+        while (deleteSomeMessageRows() > 0) Unit
         unlinkAllRuns()
         deleteAllConversationRows()
         advanceLegacyMetadata(null, true)

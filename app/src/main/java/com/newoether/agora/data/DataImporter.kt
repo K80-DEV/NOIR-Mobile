@@ -12,6 +12,7 @@ import com.newoether.agora.data.local.invalidateSemanticModel
 import com.newoether.agora.data.local.semanticModelSnapshot
 import com.newoether.agora.data.local.TaskEntity
 import com.newoether.agora.data.repository.ConversationSettingsTransferCoordinator
+import com.newoether.agora.sandbox.SandboxBackup
 import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -117,6 +118,7 @@ class DataImporter(
         // Progress weights relative to one unit per lightweight category.
         private const val CONVERSATION_STAGE_UNITS = 3f
         private const val CONVERSATION_WRITE_UNITS = 6f
+        private const val SANDBOX_STAGE_UNITS = 5f
         // Fraction of staging reached once conversation media has been restored.
         private const val STAGE_MEDIA_RESTORED = 0.7f
     }
@@ -181,12 +183,14 @@ class DataImporter(
         val settingsPresent: Boolean = false,
         val apiKeysPresent: Boolean = false,
         val localModels: List<BackupLocalModel> = emptyList(),
+        /** Size of the sandbox once it is unpacked, or null without one. */
+        val sandboxBytes: Long? = null,
     ) {
         val hasConversationGraph: Boolean
             get() = conversationCount > 0 || taskCount > 0
         val hasImportableData: Boolean
             get() = hasConversationGraph || memoryCount > 0 || systemPromptCount > 0 ||
-                settingsPresent || apiKeysPresent || localModels.isNotEmpty()
+                settingsPresent || apiKeysPresent || localModels.isNotEmpty() || sandboxBytes != null
         val isSupportedVersion: Boolean
             get() = NativeBackupFormat.isSupported(manifest.version)
     }
@@ -201,6 +205,9 @@ class DataImporter(
         val systemPromptsImported: Int = 0,
         val settingsImported: Boolean = false,
         val apiKeysImported: Boolean = false,
+        val sandboxImported: Boolean = false,
+        /** Files of the sandbox that were left out because they pointed outside of it. */
+        val sandboxRefused: Int = 0,
         val errors: List<String> = emptyList()
     )
 
@@ -267,6 +274,7 @@ class DataImporter(
             settingsPresent = settingsPresent,
             apiKeysPresent = apiKeysPresent,
             localModels = readLocalModels(archive),
+            sandboxBytes = SandboxBackup.index(archive)?.trees?.sumOf { it.bytes },
         )
     }
 
@@ -438,8 +446,12 @@ class DataImporter(
                 // Conversations dominate import time, so they carry more units than the other
                 // categories, split between staging and writing.
                 val conversationsActive = DataExporter.ExportCategory.CONVERSATIONS in activeCategories
+                val sandboxDecision = decisions[DataExporter.ExportCategory.SANDBOX] ?: ImportStrategy.SKIP
+                val sandboxIndex = SandboxBackup.index(opened).takeIf { sandboxDecision != ImportStrategy.SKIP }
+                val replaceSandbox = sandboxDecision == ImportStrategy.REPLACE
                 val totalUnits = (activeCategories.size - if (conversationsActive) 1 else 0) +
-                    if (conversationsActive) CONVERSATION_STAGE_UNITS + CONVERSATION_WRITE_UNITS else 0f
+                    (if (conversationsActive) CONVERSATION_STAGE_UNITS + CONVERSATION_WRITE_UNITS else 0f) +
+                    if (sandboxIndex != null) SANDBOX_STAGE_UNITS else 0f
                 var completed = 0f
                 fun report(extra: Float = 0f) {
                     onProgress(((completed + extra) / totalUnits.coerceAtLeast(1f)).coerceIn(0f, 1f))
@@ -470,6 +482,7 @@ class DataImporter(
                 val unchanged = if (merging) imported.unchanged(opened, tracked, changedHere) else ImportedChats.Unchanged()
                 val newer = if (merging) imported.newer(opened, tracked, changedHere) else emptyMap()
 
+                val sandbox = LocalSandbox(context)
                 opened.preflightImportResources(
                     conversationsSelected = convDecision != null &&
                         convDecision != ImportStrategy.SKIP,
@@ -479,6 +492,7 @@ class DataImporter(
                     destinationRoot = context.filesDir,
                     customFontLimitBytes = MAX_CUSTOM_FONT_BYTES,
                     skipped = unchanged.media + unchanged.chats.map(NativeBackupFormat::conversationEntry),
+                    sandboxBytes = sandboxIndex?.let { sandbox.bytesToUnpack(it, replaceSandbox) } ?: 0L,
                 )
 
                 val promptsSelected = promptsDecision != null && promptsDecision != ImportStrategy.SKIP
@@ -534,10 +548,22 @@ class DataImporter(
                 } else {
                     null
                 }
+                val stagedSandbox = try {
+                    sandboxIndex?.let {
+                        sandbox.stage(opened, it, replaceSandbox) { part -> report(SANDBOX_STAGE_UNITS * part) }
+                    }.also { if (it != null) step(SANDBOX_STAGE_UNITS) }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    staged?.discard()
+                    throw cancelled
+                } catch (error: Exception) {
+                    staged?.discard()
+                    return@withContext ImportResult(errors = errors + "Sandbox: ${error.localizedMessage ?: "Unknown error"}")
+                }
                 try {
                     beforeWrite()
                 } catch (error: Throwable) {
                     staged?.discard()
+                    stagedSandbox?.discard()
                     throw error
                 }
                 if (promptPlan != null) {
@@ -548,17 +574,29 @@ class DataImporter(
                         systemPromptsImported = promptPlan.result.importedCount
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         staged?.discard()
+                        stagedSandbox?.discard()
                         throw cancelled
                     } catch (error: Exception) {
                         // Staged conversations may reference the remapped prompt ids, so they cannot
                         // be written without the prompts.
                         staged?.discard()
+                        stagedSandbox?.discard()
                         return@withContext ImportResult(
                             errors = errors + "System prompts: ${error.localizedMessage ?: "Unknown error"}",
                         )
                     }
                 }
                 if (promptsSelected) step()
+                var sandboxImported = false
+                if (stagedSandbox != null) {
+                    try {
+                        sandbox.commit(stagedSandbox)
+                        sandboxImported = true
+                    } catch (error: Exception) {
+                        errors += "Sandbox: ${error.localizedMessage ?: "Unknown error"}"
+                    }
+                    step()
+                }
                 if (staged != null) {
                     var graphCommitted = false
                     try {
@@ -597,7 +635,8 @@ class DataImporter(
                         throw cancelled
                     } catch (error: Exception) {
                         if (!graphCommitted) staged.discardMedia()
-                        errors += "Conversations: ${error.localizedMessage ?: "Unknown error"}"
+                        errors += if (graphCommitted) "Conversations: ${error.localizedMessage ?: "Unknown error"}"
+                            else chatsNotImported(error)
                     } finally {
                         staged.close()
                     }
@@ -716,6 +755,8 @@ class DataImporter(
                     systemPromptsImported = systemPromptsImported,
                     settingsImported = settingsImported,
                     apiKeysImported = apiKeysImported,
+                    sandboxImported = sandboxImported,
+                    sandboxRefused = if (sandboxImported) stagedSandbox?.refused ?: 0 else 0,
                     errors = errors,
                 )
             }

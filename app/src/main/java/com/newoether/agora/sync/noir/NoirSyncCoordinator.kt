@@ -8,6 +8,12 @@ import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.data.repository.ConversationSettingsTransferCoordinator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -29,11 +35,18 @@ internal data class NoirBinding(
     val linked: Boolean get() = revision != null || confirmed > 0
 }
 
+/** What the phone knows about a chat since its last sync. [PHONE_ONLY] chats were never sent or fetched. */
+internal enum class NoirChatStatus { SYNCED, WAITING, PHONE_ONLY, CHOICE }
+
 /** The copy that replaces the other one when the user resolves a chat by hand. */
 internal enum class NoirKeep { PHONE, NOIR }
 
-/** Sync stopped without changing either copy. [chats] holds the IDs the user can resolve or unlink. */
-internal class NoirReviewException(val chats: Set<String>, message: String) : IllegalStateException(message)
+/** Sync stopped without changing either copy. [chats] holds the IDs the user can resolve or unlink, [items] names account data. */
+internal class NoirReviewException(
+    val chats: Set<String>,
+    message: String,
+    val items: List<String> = emptyList(),
+) : IllegalStateException(message)
 
 internal class NoirSyncCoordinator(
     context: Context,
@@ -43,12 +56,28 @@ internal class NoirSyncCoordinator(
     skills: SkillManager,
     transfers: ConversationSettingsTransferCoordinator,
 ) {
+    private val clocks = repository.chatDao
+    private val saves = MutableStateFlow(0)
     private val archive = NoirArchiveHistory(context, repository, settings, memory, skills, transfers)
     private val transfer = NoirTransfer(context, archive)
     private val legacy = NoirLocalHistory(repository)
     private val library = NoirSyncLibrary(memory, settings)
     private val metadata = context.getSharedPreferences("noir_sync_links", Context.MODE_PRIVATE)
     private val lock = Mutex()
+
+    /** Never asks the server, so a change that was made there shows only after the next sync. */
+    fun status(account: String): Flow<Map<String, NoirChatStatus>> =
+        combine(clocks.observeSharedClocks(), saves) { chats, _ ->
+            val links = load(key(account)).associateBy { it.localId }
+            chats.associate { chat ->
+                val link = links[chat.conversationId]
+                chat.conversationId to when {
+                    link?.linked != true -> NoirChatStatus.PHONE_ONLY
+                    link.pending == null && link.stamp == chat.sharedAt -> NoirChatStatus.SYNCED
+                    else -> NoirChatStatus.WAITING
+                }
+            }
+        }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
     suspend fun links(account: String): List<NoirBinding> = withContext(Dispatchers.IO) {
         lock.withLock { load(key(account)) }
@@ -72,11 +101,12 @@ internal class NoirSyncCoordinator(
         }
     }
 
-    suspend fun syncLibrary(api: NoirSyncApi, account: String): Int = withContext(Dispatchers.IO) {
+    /** [keep] replaces one version of the account data that changed on both sides with the other. */
+    suspend fun syncLibrary(api: NoirSyncApi, account: String, keep: NoirKeep? = null): Int = withContext(Dispatchers.IO) {
         lock.withLock {
             val key = "library:" + key(account)
             val baseline = metadata.getString(key, null)?.let { Json.decodeFromString<Map<String, String>>(it) }.orEmpty()
-            library.sync(api, baseline) { hashes ->
+            library.sync(api, baseline, keep) { hashes ->
                 check(metadata.edit().putString(key, Json.encodeToString(hashes)).commit()) {
                     "Could not save the NOIR account sync checkpoint."
                 }
@@ -101,13 +131,17 @@ internal class NoirSyncCoordinator(
         } while (cursor != null)
         val failures = mutableListOf<String>()
         val review = mutableSetOf<String>()
+        val items = mutableListOf<String>()
         suspend fun attempt(block: suspend () -> Int): Int = try {
             block()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
             failures += failure.message.orEmpty()
-            if (failure is NoirReviewException) review += failure.chats
+            if (failure is NoirReviewException) {
+                review += failure.chats
+                items += failure.items
+            }
             0
         }
         val covered = existing.filter { it.localId in localIds }.mapTo(mutableSetOf()) { it.remoteId }
@@ -123,7 +157,7 @@ internal class NoirSyncCoordinator(
         if (withLibrary) updated += attempt { syncLibrary(api, account) }
         if (failures.isNotEmpty()) {
             throw NoirReviewException(
-                review, "$updated items synced. ${failures.size} operations need review. ${failures.first()}",
+                review, "$updated items synced. ${failures.size} operations need review. ${failures.first()}", items,
             )
         }
         return updated
@@ -230,6 +264,7 @@ internal class NoirSyncCoordinator(
         check(metadata.edit().putString(key, Json.encodeToString(bindings)).commit()) {
             "Could not save NOIR sync links on this device."
         }
+        saves.update { it + 1 }
     }
 
     private companion object {

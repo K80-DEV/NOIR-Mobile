@@ -52,7 +52,8 @@ class DataExporter(
         MEMORIES("memories"),
         SYSTEM_PROMPTS("system_prompts"),
         SETTINGS("settings"),
-        API_KEYS("api_keys");
+        API_KEYS("api_keys"),
+        SANDBOX("sandbox");
 
         companion object {
             fun fromManifestKey(key: String): ExportCategory? =
@@ -144,6 +145,8 @@ class DataExporter(
         val baselineAccepted: Boolean = false,
         val reusedConversations: Int = 0,
         val totalConversations: Int = 0,
+        /** The sandbox was selected, but a command was still running in it. */
+        val sandboxBusy: Boolean = false,
     )
 
     /** Captured JSONL spool file plus the byte-slice index describing its layout. */
@@ -673,7 +676,9 @@ class DataExporter(
         // Each non-conversation category and the manifest count as one unit; conversations count
         // one unit per conversation because they dominate export time.
         val conversationUnits = conversationSpool?.index?.conversations?.size?.coerceAtLeast(1) ?: 0
-        val totalUnits = (categories - ExportCategory.CONVERSATIONS).size + 1 + conversationUnits
+        // The sandbox is usually larger than everything else.
+        val sandboxUnits = if (ExportCategory.SANDBOX in categories) maxOf(10, conversationUnits) else 0
+        val totalUnits = (categories - ExportCategory.CONVERSATIONS).size + 1 + conversationUnits + sandboxUnits
         var completed = 0
         fun advance(units: Int = 1) {
             completed += units
@@ -681,6 +686,7 @@ class DataExporter(
         }
         fun step() = advance()
         onProgress(0f)
+        var sandboxBusy = false
         try {
             val rawOutput = context.contentResolver.openOutputStream(uri)
                 ?: throw IOException("Could not open the selected backup destination")
@@ -752,6 +758,12 @@ class DataExporter(
                 step()
             }
 
+            if (ExportCategory.SANDBOX in categories) {
+                val unreadable = LocalSandbox(context).export(zip) { onProgress((completed + sandboxUnits * it) / totalUnits) }
+                if (unreadable == null) sandboxBusy = true else missingResourceCount += unreadable
+                advance(sandboxUnits + 1)
+            }
+
                 zip.finish()
                 zip.flush()
             }
@@ -763,6 +775,7 @@ class DataExporter(
                 baselineAccepted = baseline != null,
                 reusedConversations = conversationSpool?.reusedConversationIds?.size ?: 0,
                 totalConversations = conversationSpool?.index?.conversations?.size ?: 0,
+                sandboxBusy = sandboxBusy,
             )
         } finally {
             baseline?.close()

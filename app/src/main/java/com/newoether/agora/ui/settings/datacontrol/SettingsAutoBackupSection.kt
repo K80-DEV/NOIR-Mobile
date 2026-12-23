@@ -29,6 +29,7 @@ private fun categoryLabelRes(key: String): Int = when (key) {
     "system_prompts" -> R.string.export_category_system_prompts
     "settings" -> R.string.export_category_settings
     "api_keys" -> R.string.export_category_api_keys
+    "sandbox" -> R.string.export_category_sandbox
     else -> R.string.export_category_settings // fallback, never hit
 }
 
@@ -260,7 +261,8 @@ private fun AutoBackupCategoriesDialog(
         "memories" to R.string.export_category_memories,
         "system_prompts" to R.string.export_category_system_prompts,
         "settings" to R.string.export_category_settings,
-        "api_keys" to R.string.export_category_api_keys
+        "api_keys" to R.string.export_category_api_keys,
+        "sandbox" to R.string.export_category_sandbox,
     )
     var current by remember { mutableStateOf(selectedKeys) }
     val apiKeysChecked = "api_keys" in current
@@ -281,6 +283,10 @@ private fun AutoBackupCategoriesDialog(
                         label = stringResource(labelRes)
                     )
                 }
+                if ("sandbox" in current) Text(
+                    stringResource(R.string.export_sandbox_info),
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 if (apiKeysChecked) {
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {

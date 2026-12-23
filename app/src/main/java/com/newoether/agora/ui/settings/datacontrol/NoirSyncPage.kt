@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
+import com.newoether.agora.AgoraApplication
 import com.newoether.agora.R
 import com.newoether.agora.sync.noir.NoirAccount
 import com.newoether.agora.sync.noir.NoirApprovalService
@@ -69,6 +70,7 @@ import com.newoether.agora.ui.components.SecretVisibilityToggle
 import com.newoether.agora.ui.components.rememberSecretVisible
 import com.newoether.agora.ui.components.secretVisualTransformation
 import com.newoether.agora.ui.settings.GuardedAnimatedContent
+import com.newoether.agora.ui.settings.PeerSyncPage
 import com.newoether.agora.ui.settings.SettingsSecondaryPane
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlinx.coroutines.CancellationException
@@ -89,14 +91,14 @@ fun SettingsDataControlPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             "storage" -> SettingsSecondaryPane {
                 SettingsStoragePage(viewModel = viewModel, onBack = { child = null })
             }
-            "noir" -> SettingsSecondaryPane {
-                NoirSyncPage(viewModel = viewModel, onBack = { child = null })
+            "peer" -> SettingsSecondaryPane {
+                PeerSyncPage(viewModel = viewModel, onBack = { child = null })
             }
             else -> DataControlRootPage(
                 viewModel = viewModel,
                 onBack = onBack,
                 onOpenStorage = { child = "storage" },
-                onOpenNoir = { child = "noir" },
+                onOpenPeer = { child = "peer" },
             )
         }
     }
@@ -127,7 +129,9 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var changed by remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var review by remember { mutableStateOf(emptySet<String>()) }
+    val review by noir.review.collectAsState()
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = choosing) { choosing = false }
     var options by remember { mutableStateOf<NoirChatOptions?>(null) }
     val genericError = stringResource(R.string.noir_sync_error)
     val certificateChanged = stringResource(R.string.noir_certificate_changed)
@@ -143,7 +147,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                if (failure is NoirReviewException) review = review + failure.chats
+                if (failure is NoirReviewException) noir.addReview(failure)
                 val ended = noir.account.value?.let { noir.checkSession(it, failure) } == true
                 error = when {
                     ended -> null
@@ -182,11 +186,10 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     LaunchedEffect(signedIn) {
         val account = signedIn
         page = null
-        review = emptySet()
+        if (account == null) choosing = false
         if (account != null) work { loadFirst(account) }
     }
     LaunchedEffect(autoSync.finished) {
-        review = review + autoSync.review?.chats.orEmpty()
         val account = signedIn
         if (account != null && page != null && autoSync.finished > 0) work { loadFirst(account) }
     }
@@ -207,9 +210,9 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.noir_sync_title)) },
+                title = { Text(stringResource(if (choosing) R.string.noir_sync_choose else R.string.noir_sync_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = { if (choosing) choosing = false else onBack() }) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.noir_sync_back))
                     }
                 },
@@ -264,6 +267,9 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             val localLinks = links.associateBy { it.localId }
             val remoteLinks = links.associateBy { it.remoteId }
             val localIds = local.orEmpty().mapTo(mutableSetOf()) { it.id }
+            val choices = if (local == null) emptyList() else noirChoices(review, local.orEmpty().associate { it.id to it.title },
+                remote.associate { it.id to it.title }, links,
+                stringResource(R.string.noir_sync_account_data), stringResource(R.string.noir_sync_server))
             options?.let { chat ->
                 NoirChatOptionsDialog(
                     chat = chat,
@@ -271,8 +277,13 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     onKeep = { keep ->
                         options = null
                         work {
+                            if (chat.accountData) {
+                                changed = noir.sync.syncLibrary(connection, account, keep)
+                                noir.settleItems()
+                                return@work
+                            }
                             changed = noir.sync.resolve(connection, account, chat.id, keep)
-                            review = review - chat.id
+                            noir.settle(chat.id, localLinks[chat.id]?.remoteId)
                             links = noir.sync.links(account)
                         }
                     },
@@ -280,13 +291,21 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                         options = null
                         work {
                             noir.sync.unlink(account, chat.id)
-                            review = review - chat.id
+                            noir.settle(chat.id, localLinks[chat.id]?.remoteId, remoteLinks[chat.id]?.localId)
                             links = noir.sync.links(account)
                         }
                     },
                 )
             }
+            if (choosing) return@Scaffold NoirChoicesList(
+                choices, review.items, busy, error, Modifier.padding(padding),
+            ) { options = it }
             LazyColumn(Modifier.padding(padding).fillMaxSize()) {
+                if (choices.isNotEmpty()) item { NoirChoicesRow(choices.size) {
+                    error = null
+                    changed = null
+                    choosing = true
+                } }
                 item {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                         Text(connection.address, style = MaterialTheme.typography.bodyMedium)
@@ -303,6 +322,10 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                         Button(enabled = !busy && page != null && local != null, onClick = { work {
                             try {
                                 changed = noir.sync.syncAll(connection, account, local.orEmpty().map { it.id })
+                                noir.replaceReview(null, withItems = true)
+                            } catch (failure: NoirReviewException) {
+                                noir.replaceReview(failure, withItems = true)
+                                throw failure
                             } finally {
                                 links = noir.sync.links(account)
                             }
@@ -313,9 +336,10 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                         } }) { Text(stringResource(R.string.noir_sync_all)) }
                         TextButton(enabled = !busy && page != null, onClick = { work {
                             changed = noir.sync.syncLibrary(connection, account)
+                            noir.settleItems()
                         } }) { Text(stringResource(R.string.noir_sync_library)) }
                         if (busy || autoSync.running) LinearProgressIndicator(Modifier.fillMaxWidth())
-                        (error ?: autoSync.review?.message)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        (error ?: autoSync.review?.message?.takeIf { choices.isNotEmpty() })?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         changed?.let {
                             Text(if (it == 0) stringResource(R.string.noir_sync_current)
                             else pluralStringResource(R.plurals.noir_sync_updated, it, it))
@@ -328,7 +352,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     ListItem(
                         headlineContent = { Text(chat.title) },
                         trailingContent = { Row {
-                            if (linked || chat.id in review) TextButton(enabled = !busy, onClick = {
+                            if (linked || chat.id in review.chats) TextButton(enabled = !busy, onClick = {
                                 options = NoirChatOptions(chat.id, chat.title, onPhone = true)
                             }) { Text(stringResource(R.string.noir_sync_options)) }
                             TextButton(enabled = !busy, onClick = { work {
@@ -412,7 +436,7 @@ private fun NoirConnectionOptions(noir: NoirConnection, saved: Boolean, onAllowA
             scope.launch { NoirApprovalService.startIfNeeded(context, noir) }
         }
         val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) turnOn() }
-        NoirSwitch(R.string.noir_command_background, R.string.noir_command_background_info, background) { on ->
+        NoirSwitch(R.string.noir_command_background, R.string.noir_command_background_ask, background) { on ->
             when {
                 !on -> noir.setBackground(false)
                 NotificationManagerCompat.from(context).areNotificationsEnabled() -> turnOn()
@@ -420,6 +444,10 @@ private fun NoirConnectionOptions(noir: NoirConnection, saved: Boolean, onAllowA
                 else -> context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
             }
+        }
+        if (background) NoirPushOptions((context.applicationContext as AgoraApplication).requireContainer().noirPush) {
+            // Android allows the start of the own connection only now, while the app is visible.
+            scope.launch { NoirApprovalService.startIfNeeded(context, noir) }
         }
     }
 }

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.ui.components.CircularBackButton
+import com.newoether.agora.ui.settings.datacontrol.NoirSyncPage
 import com.newoether.agora.ui.settings.datacontrol.SettingsDataControlPage
 import com.newoether.agora.viewmodel.ChatViewModel
 
@@ -392,7 +393,7 @@ internal fun SettingsDestination(
         "automation" -> SettingsAutomationPage(viewModel, onBack)
         "proxy" -> SettingsProxyPage(viewModel, onBack)
         "webui" -> SettingsWebUiPage(viewModel, onBack)
-        "sync" -> PeerSyncPage(viewModel, onBack)
+        "sync" -> NoirSyncPage(viewModel, onBack)
         "language" -> SettingsLanguagePage(viewModel, onBack)
         "titlegen" -> SettingsTitleGenPage(viewModel, onBack)
         "transcription" -> SettingsTranscriptionPage(viewModel, onBack)

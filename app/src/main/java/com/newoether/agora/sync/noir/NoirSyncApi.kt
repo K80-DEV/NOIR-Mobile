@@ -100,6 +100,29 @@ internal data class NoirApprovals(
 )
 
 @Serializable
+internal data class NoirPushInfo(val key: String, val registered: Boolean = false, val error: String? = null)
+
+@Serializable
+private data class NoirPushPhone(
+    val endpoint: String,
+    val p256dh: String,
+    val auth: String,
+    @SerialName("allow_host") val allowHost: String? = null,
+)
+
+/** Without [registered], [host] is a push server in the own network that the owner has to allow first. */
+@Serializable
+internal data class NoirPushReply(
+    val registered: Boolean = false,
+    val host: String? = null,
+    @SerialName("can_allow") val canAllow: Boolean = false,
+    val error: String? = null,
+)
+
+@Serializable
+private data class NoirPushTest(val ok: Boolean, val error: String? = null)
+
+@Serializable
 private data class NoirDecision(val id: String, val action: String)
 
 @Serializable
@@ -149,6 +172,21 @@ internal class NoirSyncApi private constructor(
     suspend fun allowAll(on: Boolean) {
         call(approvalPath, body = json.encodeToString(NoirAllowAll(on, "allow_all")), client = waitingClient)
     }
+
+    /** The key that the push provider needs to know this server. Throws HTTP 404 on an older server. */
+    suspend fun pushInfo(): NoirPushInfo = json.decodeFromString<NoirPushInfo>(call("$syncPath/push", client = waitingClient))
+
+    suspend fun registerPush(endpoint: NoirPushEndpoint, allowHost: String?): NoirPushReply = json.decodeFromString<NoirPushReply>(
+        call("$syncPath/push", body = json.encodeToString(
+            NoirPushPhone(endpoint.url, endpoint.key, endpoint.auth, allowHost)), client = waitingClient))
+
+    suspend fun removePush() {
+        call("$syncPath/push/remove", body = "{}", client = waitingClient)
+    }
+
+    /** Sends a message to this phone. Returns why it failed, or null. */
+    suspend fun testPush(): String? = json.decodeFromString<NoirPushTest>(
+        call("$syncPath/push/test", body = "{}", client = waitingClient)).let { if (it.ok) null else it.error.orEmpty() }
 
     // A lost connection must not hide new requests for the minutes that a large transfer may take.
     private val waitingClient by lazy { client.newBuilder().readTimeout(45, TimeUnit.SECONDS).build() }

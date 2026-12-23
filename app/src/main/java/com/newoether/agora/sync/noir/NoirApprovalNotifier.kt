@@ -29,6 +29,7 @@ internal object NoirApprovalNotifier {
     private const val CHANNEL_ID = "noir_command_approvals"
     private const val NOTIFICATION_ID = 7_321
     private const val SESSION_TAG = "noir-session"
+    private const val TEST_TAG = "noir-push"
     private const val FULL_CHARS = 240
     private const val FULL_LINES = 6
 
@@ -52,7 +53,7 @@ internal object NoirApprovalNotifier {
     }
 
     /** Whether a notification can show every character of the command. Otherwise the app must show it. */
-    fun showsAll(preview: String): Boolean = preview.length <= FULL_CHARS && preview.lines().size <= FULL_LINES
+    fun showsAll(preview: String): Boolean = preview.isNotEmpty() && preview.length <= FULL_CHARS && preview.lines().size <= FULL_LINES
 
     fun post(context: Context, request: NoirApproval, failed: Boolean = false) {
         val whole = showsAll(request.preview)
@@ -79,6 +80,17 @@ internal object NoirApprovalNotifier {
         notify(context, request.id, builder)
     }
 
+    /** The server sent this message only to show that push works. */
+    fun postTest(context: Context) = notify(context, TEST_TAG,
+        builder(context).setContentTitle(context.getString(R.string.noir_app_name))
+            .setContentText(context.getString(R.string.noir_push_test_arrived)))
+
+    fun postPushStopped(context: Context) {
+        val text = context.getString(R.string.noir_push_stopped)
+        notify(context, TEST_TAG, builder(context).setContentTitle(context.getString(R.string.noir_app_name))
+            .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text)))
+    }
+
     private fun postExpired(context: Context) = notify(context, SESSION_TAG,
         builder(context).setContentTitle(context.getString(R.string.noir_app_name))
             .setContentText(context.getString(R.string.noir_signed_out)))
@@ -91,6 +103,8 @@ internal object NoirApprovalNotifier {
         .setContentTitle(context.getString(R.string.noir_command_title))
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setAutoCancel(true)
+        // A push message and the app itself may both show the same request.
+        .setOnlyAlertOnce(true)
         .setContentIntent(openApp(context))
 
     private fun notify(context: Context, tag: String, builder: NotificationCompat.Builder) {

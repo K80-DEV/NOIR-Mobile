@@ -41,6 +41,10 @@ internal object NativeBackupFormat {
     const val MEMORY_TIMES_ENTRY = "memory_times.json"
     const val CUSTOM_FONT_ENTRY = "custom_font/font"
 
+    /** Optional files of the local sandbox: one tar file for each tree, cut into pieces. */
+    const val SANDBOX_PREFIX = "sandbox/"
+    const val SANDBOX_INDEX_ENTRY = "sandbox/index.json"
+
     const val IMAGE_MEDIA_PREFIX = "media/images/"
     const val VIDEO_MEDIA_PREFIX = "media/videos/"
     const val DRAFT_MEDIA_PREFIX = "media/drafts/"

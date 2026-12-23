@@ -61,7 +61,9 @@ class AutoBackupManager(
         val backup = performBackup(config) ?: return BackupResult.FAILED
         runCatching { settingsManager.saveLastBackupTimestamp(now) }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
-        if (backup.export.missingResourceCount > 0) {
+        if (backup.export.sandboxBusy) {
+            sendNotification(context.getString(R.string.auto_backup_title), context.getString(R.string.backup_sandbox_busy))
+        } else if (backup.export.missingResourceCount > 0) {
             sendMissingResourceNotification(backup.export.missingResourceCount)
         } else {
             withContext(Dispatchers.IO) { cleanupOldBackups(backup.target, config) }

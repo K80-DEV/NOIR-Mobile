@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_chat_synced">已与 NOIR 同步</string>
+    <string name="noir_chat_waiting">更改尚未同步</string>
+    <string name="noir_chat_phone_only">仅在此手机上</string>
+    <string name="noir_sync_choose_done">没有需要你选择的项目。</string>
+    <string name="noir_sync_choose">需要你选择</string>
+    <string name="noir_sync_account_data">账户数据</string>
+    <string name="noir_sync_keep_info">对于这些项目，保留的版本将永久替换另一个版本。</string>
+    <string name="noir_sync_subtitle">NOIR 服务器上的对话和账户数据</string>
     <string name="noir_sync_description">登录后即可与您的 NOIR 服务器同步对话和账户数据。</string>
     <string name="noir_sync_limit">在回复完成后同步聊天及其附件和历史记录。两端的更改会自动合并。如果同一聊天在两端都有后续内容，由您选择保留哪个版本。</string>
     <string name="noir_sync_certificate_pick">选择服务器证书</string>
@@ -52,6 +60,30 @@
     <string name="noir_connection_channel">服务器连接</string>
     <string name="noir_connection_active">正在等待命令请求</string>
     <string name="noir_connection_stop">关闭</string>
+    <string name="noir_command_background_ask">当命令需要你答复时显示通知。</string>
+    <string name="noir_push_title">请求的接收方式</string>
+    <string name="noir_push_own">NOIR 自己的连接</string>
+    <string name="noir_push_via">通过 %1$s</string>
+    <string name="noir_push_info">没有常驻通知。%1$s 能看到消息何时到达，但看不到内容。</string>
+    <string name="noir_push_none">要避免常驻通知，请安装推送应用，例如 Sunup、ntfy 或用于 Nextcloud 的 NextPush。</string>
+    <string name="noir_push_find">查找推送应用</string>
+    <string name="noir_push_connecting">正在连接…</string>
+    <string name="noir_push_ready">推送消息可用。NOIR 不需要自己的连接。</string>
+    <string name="noir_push_allow_owner">%1$s 位于你自己的网络中。允许 NOIR 服务器向它发送消息吗？</string>
+    <string name="noir_push_allow">允许</string>
+    <string name="noir_push_ask_owner">%1$s 位于你自己的网络中。请让 NOIR 服务器的所有者允许它。</string>
+    <string name="noir_push_failed_server">NOIR 无法使用此推送应用：%1$s</string>
+    <string name="noir_push_failed_old">请更新 NOIR 服务器以使用推送消息。</string>
+    <string name="noir_push_failed_provider">推送应用无法连接此手机。</string>
+    <string name="noir_push_failed_gone">推送应用已被卸载。</string>
+    <string name="noir_push_failed_open">请打开推送应用并完成设置。</string>
+    <string name="noir_push_failed_network">无法连接 NOIR 服务器或推送服务。</string>
+    <string name="noir_push_fallback">在此之前，NOIR 会保持自己的连接。</string>
+    <string name="noir_push_retry">重试</string>
+    <string name="noir_push_test">发送测试消息</string>
+    <string name="noir_push_test_sent">已发送。应会出现一条通知。</string>
+    <string name="noir_push_test_arrived">推送消息可用。</string>
+    <string name="noir_push_stopped">推送消息已停止。请打开 NOIR 以重新接收命令请求。</string>
     <string name="agent_name">通知中的智能体名称</string>
     <string name="agent_name_desc">留空则使用 %1$s。</string>
     <string name="hw_title">硬件加速</string>
@@ -123,6 +155,11 @@
     <string name="import_models_skip">不下载模型并继续</string>
     <string name="import_models_failed">无法下载：%1$s</string>
     <string name="import_background_info">你可以离开 NOIR。导入会继续，完成后你会收到通知。</string>
+    <string name="export_category_sandbox">本地沙盒</string>
+    <string name="export_sandbox_info">沙盒中的文件和已安装的 Linux 系统。体积可能较大，也可能包含你保存在其中的密码或密钥。</string>
+    <string name="import_sandbox_info">合并会保留每个文件的较新版本，并添加此处缺少的 Linux 系统。替换则两者都采用备份中的内容。</string>
+    <string name="import_sandbox_changed">警告：有 %1$d 个文件指向沙盒之外，已被略过。此备份可能被人修改过。</string>
+    <string name="backup_sandbox_busy">备份已完成，但不含沙盒，因为其中仍有命令在运行。请停止该命令后重新备份。</string>
     <string name="import_cancelled">已取消导入。你的聊天和设置没有更改。</string>
     <string name="import_interrupted">上次导入时 NOIR 被关闭。没有任何更改。请重新导入该文件。</string>
     <string name="import_interrupted_saving">NOIR 在保存上次导入时被关闭。请再次导入同一文件，以确保没有遗漏。</string>

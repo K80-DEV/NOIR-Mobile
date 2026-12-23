@@ -11,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import com.newoether.agora.R
 import com.newoether.agora.sync.noir.NoirKeep
 
-internal data class NoirChatOptions(val id: String, val title: String, val onPhone: Boolean)
+internal data class NoirChatOptions(val id: String, val title: String, val onPhone: Boolean, val accountData: Boolean = false)
 
 /** Lets the user settle a chat that sync will not change by itself. */
 @Composable
@@ -27,7 +27,7 @@ internal fun NoirChatOptionsDialog(
         title = { Text(chat.title) },
         text = {
             Text(stringResource(
-                if (chat.onPhone) R.string.noir_sync_options_info else R.string.noir_sync_options_info_server,
+                if (chat.accountData) R.string.noir_sync_keep_info else if (chat.onPhone) R.string.noir_sync_options_info else R.string.noir_sync_options_info_server,
             ))
         },
         confirmButton = {
@@ -40,7 +40,7 @@ internal fun NoirChatOptionsDialog(
                         Text(stringResource(R.string.noir_sync_keep_noir))
                     }
                 }
-                TextButton(onClick = onUnlink) { Text(stringResource(R.string.noir_sync_unlink)) }
+                if (!chat.accountData) TextButton(onClick = onUnlink) { Text(stringResource(R.string.noir_sync_unlink)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         },

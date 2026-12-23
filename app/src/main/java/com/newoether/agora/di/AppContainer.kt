@@ -139,6 +139,12 @@ class AppContainer(
         ).also { com.newoether.agora.sync.noir.NoirApprovalNotifier.start(appScope, appContext, it) }
     }
 
+    /** Command requests through a push app. */
+    internal val noirPush by lazy {
+        com.newoether.agora.sync.noir.NoirPush(noir, com.newoether.agora.sync.noir.NoirSessionStore(appContext),
+            com.newoether.agora.sync.noir.UnifiedPushProviders(appContext), appScope)
+    }
+
     /** Starts necessary process work after the narrow conversation list has published. */
     @Synchronized
     fun startProcessServices() {
@@ -147,7 +153,7 @@ class AppContainer(
         taskManager.start()
         automationScheduler.start()
         processServicesStarted = true
-        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { noir }
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { noirPush }
         appScope.launch { settingsManager.shownAgentName.collect { com.newoether.agora.data.AgentName.current = it } }
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (peerSync.state.value.enabled) peerSync.resume()

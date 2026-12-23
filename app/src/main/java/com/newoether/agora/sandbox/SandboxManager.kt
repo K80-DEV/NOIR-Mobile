@@ -74,6 +74,12 @@ interface SandboxManager {
     /** Human-readable error from the last check, if any. */
     val lastError: String?
 
+    /**
+     * Runs [action] while no command, installation or tool uses the sandbox. Returns null if one still
+     * does after a short wait. With [changes], the manager then looks again at what is installed.
+     */
+    suspend fun <T : Any> whileUnused(changes: Boolean = false, action: suspend () -> T): T? = action()
+
     /** Fast synchronous check — does the rootfs minimally exist? Returns immediately. */
     fun isAvailableSync(): Boolean
 

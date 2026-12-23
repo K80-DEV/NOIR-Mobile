@@ -91,6 +91,8 @@ internal class NativeBackupArchive private constructor(
         availableBytes: () -> Long = { destinationRoot.usableSpace },
         /** Entries that will not be read. */
         skipped: Set<String> = emptySet(),
+        /** What the sandbox needs once it is unpacked. */
+        sandboxBytes: Long = 0L,
     ): Long {
         val selected = entries.values.filter { entry ->
             conversationsSelected && isConversationResource(entry.name) && entry.name !in skipped
@@ -115,7 +117,7 @@ internal class NativeBackupArchive private constructor(
         val spoolBytes = spooledEntries.fold(0L) { total, entry ->
             checkedAdd(total, entry.size, "Conversation data size is too large")
         }
-        val requiredBytes = selected.fold(spoolBytes) { total, entry ->
+        val requiredBytes = selected.fold(checkedAdd(spoolBytes, sandboxBytes, "The sandbox is too large")) { total, entry ->
             val extractedSize = if (
                 isLegacyCustomFont(entry.name) && entry.size > customFontLimitBytes
             ) {
@@ -418,7 +420,8 @@ internal class NativeBackupArchive private constructor(
         private fun isStreamedPayload(name: String): Boolean =
             name == NativeBackupFormat.CONVERSATIONS_ENTRY ||
                 name == NativeBackupFormat.TASKS_ENTRY ||
-                name.startsWith(NativeBackupFormat.CONVERSATION_ENTRY_PREFIX)
+                name.startsWith(NativeBackupFormat.CONVERSATION_ENTRY_PREFIX) ||
+                name.startsWith(NativeBackupFormat.SANDBOX_PREFIX) && name != NativeBackupFormat.SANDBOX_INDEX_ENTRY
 
         private fun isInMemoryMetadata(name: String): Boolean =
             !isResourceEntry(name) && !isStreamedPayload(name)

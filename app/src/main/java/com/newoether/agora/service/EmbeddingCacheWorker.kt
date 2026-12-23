@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -91,6 +92,10 @@ class EmbeddingCacheWorker(
     /** Vectors written by this run across both work kinds, so the projected count never regresses. */
     private var runEmbedded = 0
 
+    // Tests replace these, because the native engine only loads on a phone.
+    internal var embedLocally: suspend (List<String>, String) -> List<FloatArray?> = { texts, path -> LlamaEngine.computeEmbeddings(texts, path) }
+    internal var localModelReady: (String) -> Boolean = { LlamaEngine.isModelReady(it) }
+
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         // Leave room for the current inference batch and the durable WorkManager handoff.
         val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.MINUTES.toMillis(7)
@@ -130,7 +135,7 @@ class EmbeddingCacheWorker(
             if (!database.semanticMetadataDao().ensureMetadataState().complete) return Result.retry()
             val completed = if (ledger.state == SemanticIndexLedgerEntity.STATE_CURRENT) {
                 true
-            } else {
+            } else inTurn(model, sliceExpired) {
                 val exactWorkCompleted = consumeExactWork(
                     sliceExpired = sliceExpired,
                     model = model,
@@ -174,6 +179,27 @@ class EmbeddingCacheWorker(
                 settingsManager.customProviders.first(),
             )
             Result.failure(workDataOf(KEY_ERROR to displayError))
+        }
+    }
+
+    /**
+     * Only one local model fits in memory. If two took turns batch by batch, each batch would load a whole model again,
+     * so one keeps its turn until it is done or its time is up. False when the turn never came.
+     */
+    private suspend fun inTurn(
+        model: EmbeddingModelConfig,
+        sliceExpired: () -> Boolean,
+        work: suspend () -> Boolean,
+    ): Boolean {
+        if (model.type != EmbeddingModelType.LOCAL) return work()
+        while (!localTurn.tryLock()) {
+            if (sliceExpired()) return false
+            delay(TURN_CHECK_MS)
+        }
+        try {
+            return work()
+        } finally {
+            localTurn.unlock()
         }
     }
 
@@ -457,7 +483,7 @@ class EmbeddingCacheWorker(
             candidate.message.text.take(Constants.MAX_EMBEDDING_TEXT_LENGTH)
         }
         val embeddings = if (model.type == EmbeddingModelType.LOCAL) {
-            LlamaEngine.computeEmbeddings(texts, model.localFilePath)
+            embedLocally(texts, model.localFilePath)
         } else {
             val (apiKey, baseUrl) = requireNotNull(remoteConfig)
             EmbeddingClient.computeEmbeddings(
@@ -526,7 +552,7 @@ class EmbeddingCacheWorker(
         settingsManager: SettingsManager,
     ): Pair<String, String>? {
         if (model.type == EmbeddingModelType.LOCAL) {
-            check(LlamaEngine.isModelReady(model.localFilePath)) { "Local model file not found" }
+            check(localModelReady(model.localFilePath)) { "Local model file not found" }
             return null
         }
         val apiKey = model.remoteApiKey.ifBlank { resolveApiKey(settingsManager) ?: "" }
@@ -559,7 +585,9 @@ class EmbeddingCacheWorker(
         private const val RECONCILE_SCAN_PAGE_SIZE = 128
         private const val RETRY_BACKOFF_SECONDS = 10L
         private const val LINEAR_RETRY_TAG = "embedding-cache-linear-v1"
+        private const val TURN_CHECK_MS = 250L
         private val schedulingLock = Mutex()
+        private val localTurn = Mutex()
 
         fun workNameFor(modelId: String) = "embedding_cache_$modelId"
 

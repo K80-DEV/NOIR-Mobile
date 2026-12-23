@@ -80,6 +80,7 @@ internal fun NoirApprovalDialog(
             sending = false
         }
     }
+    // A push message leaves out a long command. It cannot be approved before the server has sent the text.
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = { if (!sending) onLater() },
@@ -106,7 +107,7 @@ internal fun NoirApprovalDialog(
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(enabled = !sending && ready, onClick = { send(false) }) { Text(stringResource(R.string.noir_command_deny)) }
-                Button(enabled = !sending && ready, onClick = { send(true) }) { Text(stringResource(R.string.noir_command_approve)) }
+                Button(enabled = !sending && ready && request.preview.isNotEmpty(), onClick = { send(true) }) { Text(stringResource(R.string.noir_command_approve)) }
             }
         },
         dismissButton = {

@@ -22,6 +22,7 @@ import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import java.io.ByteArrayOutputStream
 import java.io.File
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
@@ -82,6 +83,21 @@ class NoirSyncCoordinatorTest {
         rename("From phone")
         assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
         assertTrue(server.contains("From phone"))
+    }
+
+    @Test fun theListKnowsWhichChatsAreSynced() = runBlocking {
+        suspend fun status() = sync.status(ACCOUNT).first()[CHAT]
+        createChat()
+        assertEquals(NoirChatStatus.PHONE_ONLY, status())
+        sync.syncLocal(server.api, ACCOUNT, CHAT)
+        assertEquals(NoirChatStatus.SYNCED, status())
+        rename("From phone")
+        assertEquals(NoirChatStatus.WAITING, status())
+        sync.syncLocal(server.api, ACCOUNT, CHAT)
+        assertEquals(NoirChatStatus.SYNCED, status())
+        sync.unlink(ACCOUNT, CHAT)
+        assertEquals(NoirChatStatus.PHONE_ONLY, status())
+        assertTrue(sync.status("someone else").first().values.all { it == NoirChatStatus.PHONE_ONLY })
     }
 
     @Test fun conflictKeepsBothCopiesUntilThePhoneVersionIsChosen() = runBlocking {

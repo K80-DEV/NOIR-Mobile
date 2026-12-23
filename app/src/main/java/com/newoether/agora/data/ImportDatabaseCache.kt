@@ -2,6 +2,8 @@ package com.newoether.agora.data
 
 import android.app.ActivityManager
 import android.content.Context
+import android.database.sqlite.SQLiteFullException
+import android.database.sqlite.SQLiteOutOfMemoryException
 import com.newoether.agora.data.local.ChatDatabase
 
 /**
@@ -37,4 +39,36 @@ internal object ImportDatabaseCache {
             pragma("cache_size=$before")
         }
     }
+}
+
+/**
+ * When SQLite runs out of memory or storage, it undoes the transaction by itself. Android then tries the same again and
+ * reports only that this failed. [block] gets a function for the work inside the transaction, whose error comes first.
+ */
+internal suspend fun <T> keepingFirstError(block: suspend (inside: suspend (suspend () -> T) -> T) -> T): T {
+    var first: Throwable? = null
+    return try {
+        block { work ->
+            try {
+                work()
+            } catch (error: Throwable) {
+                first = error
+                throw error
+            }
+        }
+    } catch (error: Throwable) {
+        val cause = first ?: throw error
+        if (cause !== error) cause.addSuppressed(error)
+        throw cause
+    }
+}
+
+/** For the user, when the chats could not be written. The transaction was undone at this point. */
+internal fun chatsNotImported(error: Throwable): String {
+    val reason = when (error) {
+        is SQLiteFullException -> "The phone does not have enough free storage"
+        is SQLiteOutOfMemoryException, is OutOfMemoryError -> "The phone does not have enough free memory"
+        else -> error.localizedMessage ?: "Unknown error"
+    }
+    return "Conversations: ${reason.trimEnd('.')}. The chats on this phone were not changed."
 }

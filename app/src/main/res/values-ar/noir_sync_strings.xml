@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="noir_sync_title">NOIR Sync</string>
+    <string name="noir_chat_synced">تمت المزامنة مع NOIR</string>
+    <string name="noir_chat_waiting">تغييرات لم تتم مزامنتها بعد</string>
+    <string name="noir_chat_phone_only">على هذا الهاتف فقط</string>
+    <string name="noir_sync_choose_done">لا يوجد ما ينتظر اختيارك.</string>
+    <string name="noir_sync_choose">بحاجة إلى اختيارك</string>
+    <string name="noir_sync_account_data">بيانات الحساب</string>
+    <string name="noir_sync_keep_info">لكل عنصر من هذه العناصر، تستبدل النسخة التي تحتفظ بها النسخة الأخرى نهائيًا.</string>
+    <string name="noir_sync_subtitle">المحادثات وبيانات الحساب على خادم NOIR</string>
     <string name="noir_sync_description">سجّل الدخول لمزامنة المحادثات وبيانات الحساب مع خادم NOIR الخاص بك.</string>
     <string name="noir_sync_limit">تتم مزامنة المحادثات مع المرفقات والسجل بعد انتهاء الردود. تُدمج التغييرات من الجانبين. إذا استمرت المحادثة نفسها على الجانبين، فأنت تختار النسخة التي تريد الاحتفاظ بها.</string>
     <string name="noir_sync_certificate_pick">اختيار شهادة الخادم</string>
@@ -52,6 +60,30 @@
     <string name="noir_connection_channel">الاتصال بالخادم</string>
     <string name="noir_connection_active">في انتظار طلبات الأوامر</string>
     <string name="noir_connection_stop">إيقاف</string>
+    <string name="noir_command_background_ask">يعرض إشعارًا عندما يحتاج أمر إلى ردك.</string>
+    <string name="noir_push_title">كيف تصل الطلبات</string>
+    <string name="noir_push_own">اتصال NOIR الخاص</string>
+    <string name="noir_push_via">عبر %1$s</string>
+    <string name="noir_push_info">بلا إشعار دائم. يرى %1$s وقت وصول الرسالة، لكنه لا يرى محتواها.</string>
+    <string name="noir_push_none">لتجنّب الإشعار الدائم، ثبّت تطبيق إشعارات مثل Sunup أو ntfy أو NextPush لـ Nextcloud.</string>
+    <string name="noir_push_find">البحث عن تطبيقات الإشعارات</string>
+    <string name="noir_push_connecting">جارٍ الاتصال…</string>
+    <string name="noir_push_ready">رسائل الإشعارات تعمل. لا يحتاج NOIR إلى اتصال خاص به.</string>
+    <string name="noir_push_allow_owner">%1$s موجود في شبكتك. هل تسمح لخادم NOIR بإرسال الرسائل إليه؟</string>
+    <string name="noir_push_allow">سماح</string>
+    <string name="noir_push_ask_owner">%1$s موجود في شبكتك. اطلب من مالك خادم NOIR السماح به.</string>
+    <string name="noir_push_failed_server">تعذّر على NOIR استخدام تطبيق الإشعارات هذا: %1$s</string>
+    <string name="noir_push_failed_old">حدّث خادم NOIR لاستخدام رسائل الإشعارات.</string>
+    <string name="noir_push_failed_provider">تعذّر على تطبيق الإشعارات ربط هذا الهاتف.</string>
+    <string name="noir_push_failed_gone">لم يعد تطبيق الإشعارات مثبتًا.</string>
+    <string name="noir_push_failed_open">افتح تطبيق الإشعارات وأكمل إعداده.</string>
+    <string name="noir_push_failed_network">تعذّر الوصول إلى خادم NOIR أو خدمة الإشعارات.</string>
+    <string name="noir_push_fallback">إلى أن يعمل ذلك، يحتفظ NOIR باتصاله الخاص.</string>
+    <string name="noir_push_retry">إعادة المحاولة</string>
+    <string name="noir_push_test">إرسال رسالة تجريبية</string>
+    <string name="noir_push_test_sent">تم الإرسال. يُفترض أن يظهر إشعار.</string>
+    <string name="noir_push_test_arrived">رسائل الإشعارات تعمل.</string>
+    <string name="noir_push_stopped">توقفت رسائل الإشعارات. افتح NOIR لتلقي طلبات الأوامر من جديد.</string>
     <string name="agent_name">اسم الوكيل في الإشعارات</string>
     <string name="agent_name_desc">اتركه فارغًا لاستخدام %1$s.</string>
     <string name="hw_title">تسريع العتاد</string>
@@ -128,6 +160,11 @@
     <string name="import_models_skip">المتابعة بدون النماذج</string>
     <string name="import_models_failed">تعذر التنزيل: %1$s</string>
     <string name="import_background_info">يمكنك مغادرة NOIR. يستمر الاستيراد وسيصلك إشعار عند الانتهاء.</string>
+    <string name="export_category_sandbox">البيئة المعزولة المحلية</string>
+    <string name="export_sandbox_info">ملفاتك وأنظمة Linux المثبتة. قد يكون حجمها كبيرًا وقد تحتوي على كلمات مرور أو مفاتيح حفظتها هناك.</string>
+    <string name="import_sandbox_info">يحتفظ الدمج بأحدث نسخة من كل ملف ويضيف أنظمة Linux الناقصة هنا. أما الاستبدال فيأخذ كليهما من النسخة الاحتياطية.</string>
+    <string name="import_sandbox_changed">تحذير: تم تجاهل %1$d من الملفات لأنها تشير إلى خارج البيئة المعزولة. ربما عدّل أحدهم هذه النسخة الاحتياطية.</string>
+    <string name="backup_sandbox_busy">اكتمل النسخ الاحتياطي باستثناء البيئة المعزولة لأن أمرًا ما زال يعمل فيها. أوقفه ثم أعد النسخ الاحتياطي.</string>
     <string name="import_cancelled">أُلغي الاستيراد. لم تتغير محادثاتك وإعداداتك.</string>
     <string name="import_interrupted">أُغلق NOIR أثناء الاستيراد الأخير. لم يتغير شيء. استورد الملف مرة أخرى.</string>
     <string name="import_interrupted_saving">أُغلق NOIR أثناء حفظ الاستيراد الأخير. استورد الملف نفسه مرة أخرى حتى لا ينقص شيء.</string>
