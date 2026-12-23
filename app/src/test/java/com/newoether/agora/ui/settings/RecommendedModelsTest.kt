@@ -201,6 +201,15 @@ class RecommendedModelsTest {
         compose.onNodeWithText("Models for your Pixel").assertDoesNotExist()
     }
 
+    @Test fun otherPhonesGetModelsForThemselves() {
+        showCatalog("SM8750")
+        compose.onNodeWithText("Models for your Pixel").assertDoesNotExist()
+        compose.onNodeWithText("Models for your phone").performClick()
+        compose.onNodeWithText("Qwen3 0.6B").assertExists()
+        compose.onNodeWithText("Tensor", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Made for other Pixels").assertDoesNotExist()
+    }
+
     @Test fun searchModelsHaveTheirOwnPixelGroup() {
         showCatalog("Tensor G5", embedding = true)
         compose.onNodeWithText("Tensor G5 TPU", substring = true).assertDoesNotExist()

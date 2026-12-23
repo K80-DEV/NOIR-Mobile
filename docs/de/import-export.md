@@ -20,6 +20,14 @@ Vor einem nativen Import lädt NOIR eine Vorschau und listet die vorhandenen Kat
 
 Native Vorschau-Laden, -Import und -Export Verwenden Sie Dialoge mit den Namen **Wird geladen…**, **Importieren…** und **Exportieren…**.
 
+## Lokale Modelle { #local-models }
+
+Eine Sicherung mit Einstellungen merkt sich auch deine lokalen Modelle: Namen, Einstellungen und welches in Gebrauch ist. Die Modelldateien sind wegen ihrer Größe nicht enthalten.
+
+Beim Import sucht NOIR diese Modelle in den eigenen Listen und zeigt sie mit ihrer Größe an. Alle sind ausgewählt. Entferne die Häkchen bei Modellen, die du nicht möchtest. Zuerst werden die Modelle geladen, dann geht der Import von selbst weiter. Hat dein neues Handy einen anderen Chip, wählt NOIR die passende Version des Modells.
+
+Lass NOIR während des Downloads geöffnet. **Ohne Modelle fortfahren** überspringt den Rest, und ein fehlgeschlagener Download hält den Import deiner Chats nie auf. Modelle aus deinen eigenen Dateien werden nur mit Namen aufgeführt. Füge sie selbst wieder hinzu.
+
 ## ChatGPT und Claude Importe { #chatgpt-and-claude-imports }
 
 ChatGPT und Claude Export-ZIP-Dateien können direkt importiert werden. Vorschau des Exports und wählen Sie die zu importierenden Konversationen aus.

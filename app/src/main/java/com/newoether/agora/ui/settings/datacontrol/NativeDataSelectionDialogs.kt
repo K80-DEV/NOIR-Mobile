@@ -17,6 +17,7 @@ import com.newoether.agora.ui.components.optionClickable
 import com.newoether.agora.ui.settings.PillTabSwitcher
 import com.newoether.agora.data.DataExporter
 import com.newoether.agora.data.DataImporter
+import com.newoether.agora.data.LocalModelOffer
 import com.newoether.agora.data.NativeBackupFormat
 
 @Composable
@@ -105,8 +106,11 @@ internal fun ImportPreviewDialog(
     manifest: DataImporter.ImportManifest,
     preview: DataImporter.ImportPreview,
     onDismiss: () -> Unit,
-    onImport: (Map<DataExporter.ExportCategory, DataImporter.ImportStrategy>) -> Unit
+    models: List<LocalModelOffer> = emptyList(),
+    onImport: (Map<DataExporter.ExportCategory, DataImporter.ImportStrategy>, List<LocalModelOffer>) -> Unit
 ) {
+    val downloads = models.filter { it.state == LocalModelOffer.State.DOWNLOAD }
+    var chosen by remember(models) { mutableStateOf(downloads.toSet()) }
     var convStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
     var memStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
     var promptStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
@@ -181,6 +185,9 @@ internal fun ImportPreviewDialog(
                             }
                         }
                     }
+                    if (models.isNotEmpty()) ImportLocalModels(
+                        models, chosen, { chosen = if (it in chosen) chosen - it else chosen + it },
+                    )
                 }
             }
         },
@@ -195,7 +202,7 @@ internal fun ImportPreviewDialog(
                 if (preview.systemPromptCount > 0) decisions[DataExporter.ExportCategory.SYSTEM_PROMPTS] = promptStrategy
                 if (preview.settingsPresent) decisions[DataExporter.ExportCategory.SETTINGS] = settingsStrategy
                 if (preview.apiKeysPresent) decisions[DataExporter.ExportCategory.API_KEYS] = keysStrategy
-                onImport(decisions)
+                onImport(decisions, downloads.filter { it in chosen })
                 },
                 enabled = preview.isSupportedVersion,
             ) { Text(stringResource(R.string.import_button)) }

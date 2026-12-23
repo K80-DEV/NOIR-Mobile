@@ -79,7 +79,7 @@
     <string name="hw_test_no_model">先に GGUF モデルをインポートしてください</string>
     <string name="hw_test_result">毎秒 %1$s トークン、最初の単語まで %2$s 秒</string>
     <string name="hw_test_failed">このモデルを実行できませんでした</string>
-    <string name="hw_test_not_tpu">TPU に対応していません</string>
+    <string name="hw_test_not_tpu">%1$s に対応していません</string>
     <string name="hw_test_wrong">回答が誤っています。NOIR はこのプロセッサを使いません。</string>
     <string name="hw_wrong">速度テストで %1$s が誤った回答をしたため、モデルは CPU で実行します。</string>
     <string name="hw_powervr">既知の問題: この GPU は Q2_K から Q6_K のファイルで誤った回答をするため、NOIR は CPU で実行します。Q4_0 のファイルは動作するはずです。</string>
@@ -98,4 +98,28 @@
     <string name="noir_source_code">ソースコード</string>
     <string name="noir_server">NOIR サーバー</string>
     <string name="noir_license_notice">Android 版 NOIR は、Newo Ether による Agora %1$s の改変版です。K80.DEV が 2026 年 12 月から変更を加えています。GNU 一般公衆利用許諾書バージョン 3 に基づくフリーソフトウェアです。同じライセンスの下で共有と改変ができます。いかなる保証もありません。</string>
+    <string name="npu_setup">設定する</string>
+    <string name="npu_installed">ライブラリをインストール済み</string>
+    <string name="npu_needed">Qualcomm のライブラリが必要です</string>
+    <string name="npu_other">NOIR はこのライブラリを認識できません。NPU でモデルが動かない場合は、Qualcomm のバージョン %1$s をインポートしてください。</string>
+    <string name="npu_failed">ライブラリを変更できませんでした。空き容量を確認して、もう一度お試しください。</string>
+    <string name="npu_bad">このファイルは使用できません。ライブラリが含まれていません。</string>
+    <string name="npu_info">お使いのチップ専用のモデルは NPU で実行できます。それには Qualcomm が所有するライブラリが必要ですが、NOIR には含まれていません。Qualcomm からダウンロードし、ここでファイルをインポートしてください。\n\nQualcomm のライセンスはアプリ開発者向けに書かれており、個人利用が対象かどうかは不明です。内容を読んでご自身で判断してください。</string>
+    <string name="npu_license">ライセンスを読む</string>
+    <string name="npu_accept">Qualcomm の条件を読み、同意します</string>
+    <string name="npu_download">ダウンロード（84 MB）</string>
+    <string name="npu_import">ファイルをインポート</string>
+    <string name="npu_unknown_title">不明なファイル</string>
+    <string name="npu_unknown">これは Qualcomm が公開したバージョン %1$s ではありません。別のバージョンか、別の提供元のものかもしれません。\n\nこのファイルは NOIR の中で動作し、チャットやキーを読み取れる可能性があります。入手元を信頼できる場合のみ続行してください。</string>
+    <string name="npu_import_anyway">それでもインポート</string>
+    <string name="import_models">ローカルモデル</string>
+    <string name="import_models_total">%2$s から %1$s。先にモデルをダウンロードし、その後インポートを続けます。</string>
+    <string name="import_models_have">このスマートフォンに既にあります: %1$s</string>
+    <string name="import_models_own">ご自身のファイルから追加したモデルです。手動で追加してください: %1$s</string>
+    <string name="import_models_none">このスマートフォンでは利用できません: %1$s</string>
+    <string name="import_models_metered">モバイルデータなど、料金がかかる可能性のある接続です。</string>
+    <string name="import_models_space">空き容量が不足しています。必要: %1$s、空き: %2$s</string>
+    <string name="import_models_progress">%1$s をダウンロード中（%2$d / %3$d）</string>
+    <string name="import_models_skip">モデルなしで続行</string>
+    <string name="import_models_failed">ダウンロードできませんでした: %1$s</string>
 </resources>

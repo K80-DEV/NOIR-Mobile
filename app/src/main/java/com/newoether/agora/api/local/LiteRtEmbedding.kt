@@ -6,6 +6,7 @@ import com.google.ai.edge.litertlm.EmbeddingEngine
 import com.google.ai.edge.litertlm.EmbeddingEngineConfig
 import com.google.ai.edge.litertlm.InputData
 import com.google.ai.edge.litertlm.LiteRtLmJniException
+import com.newoether.agora.api.HardwareAcceleration
 import com.newoether.agora.api.LocalModelRuntime
 import com.newoether.agora.data.embeddingInput
 import com.newoether.agora.util.DebugLog
@@ -47,14 +48,14 @@ private fun openEmbedding(context: Context, path: String, order: List<LiteRtProc
     val engine = EmbeddingEngine(EmbeddingEngineConfig(
         modelPath = path,
         backend = if (processor == LiteRtProcessor.TPU) {
-            Backend.NPU(nativeLibraryDir = context.applicationInfo.nativeLibraryDir)
+            Backend.NPU(nativeLibraryDir = npuLibraryDir(context))
         } else {
             Backend.CPU()
         },
         cacheDir = context.cacheDir.absolutePath,
     ))
     try {
-        engine.initialize()
+        guardNpu(path, processor) { engine.initialize() }
         engine
     } catch (error: Throwable) {
         runCatching { engine.close() }
@@ -81,17 +82,29 @@ internal fun embedShortened(text: String, embed: (String) -> FloatArray): FloatA
     }
 }
 
+/** Leaves a mark while a model uses the TPU or NPU, because a faulty driver can take the whole app down. */
+internal inline fun <T> guardNpu(path: String, processor: LiteRtProcessor?, block: () -> T): T {
+    if (processor != LiteRtProcessor.TPU) return block()
+    HardwareAcceleration.beginNpu(path)
+    try {
+        return block()
+    } finally {
+        HardwareAcceleration.endNpu()
+    }
+}
+
 /** One vector for each text, or null where that failed. */
 internal suspend fun liteRtEmbeddings(context: Context, path: String, texts: List<String>, query: Boolean): List<FloatArray?> {
     val caller = currentCoroutineContext()
     var results = texts.map<String, FloatArray?> { null }
     try {
-        val order = liteRtToolOrder(tpuReady(context))
+        val order = liteRtToolOrder(npuReady(context, path))
         LocalModelRuntime.runLiteRt(
             path, window = 0, images = 0, order.map { it.name },
             open = { openEmbedding(context, path, order) },
         ) { engine ->
-            results = texts.map { text ->
+            // Which processor took the model is not known here. The mark also does no harm on the CPU.
+            results = guardNpu(path, order.first()) { texts.map { text ->
                 caller.ensureActive()
                 try {
                     embedShortened(text) {
@@ -101,7 +114,7 @@ internal suspend fun liteRtEmbeddings(context: Context, path: String, texts: Lis
                     DebugLog.e("LiteRt", "No embedding for a text of ${text.length} characters", error)
                     null
                 }
-            }
+            } }
         }
     } catch (cancelled: CancellationException) {
         throw cancelled

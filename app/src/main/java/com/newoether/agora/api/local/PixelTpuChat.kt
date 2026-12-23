@@ -58,7 +58,12 @@ internal fun pixelChip(): String? =
 /** `.litertlm` models also run on the GPU or CPU of any 64-bit ARM phone. */
 internal fun liteRtAvailable(): Boolean = Process.is64Bit() && "arm64-v8a" in Build.SUPPORTED_ABIS
 
-internal enum class LiteRtProcessor { TPU, GPU, CPU }
+/** [TPU] is the Pixel's TPU or the NPU of another phone. The name is stored, so it stays. */
+internal enum class LiteRtProcessor {
+    TPU, GPU, CPU;
+
+    fun label(pixel: Boolean) = if (this == TPU && !pixel) "NPU" else name
+}
 
 /** Best first. The GPU is left out after it crashed the app, or when the user wants the CPU. */
 internal fun liteRtOrder(tpu: Boolean, state: HardwareAcceleration.State): List<LiteRtProcessor> = buildList {
@@ -109,9 +114,8 @@ internal fun openEngine(
     images: Int,
     order: List<LiteRtProcessor>,
 ): LiteRtModel {
-    val nativeDirectory = context.applicationInfo.nativeLibraryDir
     fun backend(processor: LiteRtProcessor) = when (processor) {
-        LiteRtProcessor.TPU -> Backend.NPU(nativeLibraryDir = nativeDirectory)
+        LiteRtProcessor.TPU -> Backend.NPU(nativeLibraryDir = npuLibraryDir(context))
         LiteRtProcessor.GPU -> Backend.GPU()
         LiteRtProcessor.CPU -> Backend.CPU()
     }
@@ -123,6 +127,7 @@ internal fun openEngine(
             ExperimentalFlags.enableBenchmark = processor != LiteRtProcessor.TPU
             val gpu = processor == LiteRtProcessor.GPU || vision == LiteRtProcessor.GPU
             if (gpu) HardwareAcceleration.begin(LocalProcessor.OPENCL)
+            if (processor == LiteRtProcessor.TPU) HardwareAcceleration.beginNpu(path)
             var engine: Engine? = null
             try {
                 engine = Engine(EngineConfig(
@@ -135,6 +140,7 @@ internal fun openEngine(
                     cacheDir = context.cacheDir.absolutePath,
                 ))
                 engine.initialize()
+                if (processor == LiteRtProcessor.TPU) HardwareAcceleration.npuWorked(path)
                 // A speed test asks for a single processor, which says nothing about the best one.
                 if (order.size > 1) liteRtProcessors.update { it + (path to processor) }
                 return LiteRtModel(engine, processor, gpu)
@@ -144,6 +150,7 @@ internal fun openEngine(
                 failure = error
             } finally {
                 if (gpu) HardwareAcceleration.end()
+                if (processor == LiteRtProcessor.TPU) HardwareAcceleration.endNpu()
             }
             DebugLog.e("PixelTpuChat", "The model does not run on the $processor (images: $vision)", failure)
             runCatching { engine?.close() }
@@ -184,7 +191,7 @@ internal fun liteRtResponse(
     val images = turns.sumOf { it.images.size }
     if (images > 0 && !model.readsImages()) return@flow fail("This .litertlm model cannot see images.")
 
-    val order = liteRtOrder(tpuReady(context), HardwareAcceleration.state.value)
+    val order = liteRtOrder(npuReady(context, model.localFilePath), HardwareAcceleration.state.value)
     val slots = liteRtImageSlots(images)
     val maxTokens = minOf(config.maxTokens ?: model.maxTokens, window).coerceAtLeast(1)
     val thinking = ThinkingResolution.resolve(
@@ -221,6 +228,7 @@ internal fun liteRtResponse(
                 thinkingConfig = ThinkingConfig(thinking.enabled),
             )
             if (engine.usesGpu) HardwareAcceleration.begin(LocalProcessor.OPENCL)
+            if (engine.processor == LiteRtProcessor.TPU) HardwareAcceleration.beginNpu(model.localFilePath)
             try {
                 engine.conversation(conversationConfig).use { answer(it, turns.last(), maxTokens) }
             } catch (error: LiteRtLmJniException) {
@@ -228,6 +236,7 @@ internal fun liteRtResponse(
                 fail(context.getString(R.string.local_context_exceeded, prompt, limit), LOCAL_CONTEXT_CAPACITY_ERROR_CODE)
             } finally {
                 if (engine.usesGpu) HardwareAcceleration.end()
+                if (engine.processor == LiteRtProcessor.TPU) HardwareAcceleration.endNpu()
             }
         }
     } catch (cancelled: CancellationException) {
@@ -237,7 +246,9 @@ internal fun liteRtResponse(
         fail("The LiteRT runtime could not start.")
     } catch (error: Exception) {
         DebugLog.e("PixelTpuChat", ".litertlm generation failed", error)
-        fail("This phone could not run the model. Models built for a Tensor chip only run on that chip.")
+        fail(if (HardwareAcceleration.npuCrashed(model.localFilePath)) {
+            "NOIR closed unexpectedly while this model used the TPU or NPU. To try again, run the speed test under Settings, Hardware acceleration."
+        } else "This phone could not run the model. Models built for one chip only run on that chip.")
     }
 }
 

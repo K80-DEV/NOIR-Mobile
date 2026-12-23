@@ -14,6 +14,8 @@
     <string name="gguf_pixel_offline">Không thể cập nhật danh sách. Mở lại để thử lần nữa.</string>
     <string name="gguf_pixel_other">Dành cho các Pixel khác</string>
     <string name="gguf_pixel_other_desc">Có thể không chạy trên %s của bạn</string>
-    <string name="gguf_pixel_tool_desc">Tệp dành cho chip của bạn chạy trên TPU, các tệp khác chạy trên CPU</string>
+    <string name="gguf_pixel_tool_desc">Tệp dành cho chip của bạn chạy trên %s, các tệp khác chạy trên CPU</string>
+    <string name="gguf_phone">Mô hình cho điện thoại của bạn</string>
+    <string name="gguf_phone_cpu">Chạy trên CPU</string>
     <string name="gguf_pixel_selected">Đã chọn</string>
 </resources>

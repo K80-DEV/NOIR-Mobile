@@ -16,6 +16,8 @@ NOIR 可匯入 GGUF 模型，透過 llama.cpp 在裝置端推理。
 
 **為其他 Pixel 建置** 列出為其他 Tensor 晶片建置的檔案，在你的手機上可能無法執行。
 
+在其他手機上，同一清單名為 **適用於您手機的模型**。標有 **GPU / CPU** 的模型可在任何 64 位元手機上執行。如果此版本能使用您手機的 NPU，專為您的晶片建置的檔案會排在前面。
+
 ## 設定與使用 { #configure-and-use }
 
 模型所需記憶體、上下文能力和速度取決於 GGUF 與裝置。大模型或大上下文可能很慢，或在記憶體不足時失敗。
@@ -26,6 +28,7 @@ NOIR 可匯入 GGUF 模型，透過 llama.cpp 在裝置端推理。
 
 - **GPU**：配備 Adreno 7xx 或 8xx 的 Snapdragon 手機可用 OpenCL，任何支援 Vulkan 1.2 的手機（如 Pixel、三星或聯發科機型）可用 Vulkan。兩者皆為實驗性功能。在 PowerVR GPU（Pixel 10）上，Vulkan 執行 `Q2_K` 至 `Q6_K` 檔案時答案錯誤，因此 NOIR 用 CPU 執行這些檔案。
 - **NPU**：配備 Hexagon v73 或更新版本的 Snapdragon 晶片。實驗性功能，僅包含在使用 Qualcomm Hexagon SDK 製作的版本中。
+- **NPU (.litertlm)**：聯發科天璣 8100 至 9500，由專為該晶片建置的 `.litertlm` 模型自動使用。Snapdragon 手機需先在同一頁面的 **Snapdragon NPU** 中匯入 Qualcomm 的程式庫。如果某個模型導致應用程式當機，在速度測試成功之前，NOIR 不會再對該模型使用 NPU。
 - **Pixel TPU**：由專為其製作的 `.litertlm` 模型自動使用。其他 `.litertlm` 模型使用 GPU 或 CPU。
 
 **自動** 會在該頁面執行簡短的速度測試。只有在 GPU 或 NPU 比 CPU 至少快 20% 且回答正確時才會使用。

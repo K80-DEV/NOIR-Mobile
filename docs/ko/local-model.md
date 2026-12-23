@@ -16,6 +16,8 @@ Pixel에서는 **내 Pixel용 모델**을 열면 칩에 맞는 `.litertlm` 모�
 
 **다른 Pixel용**에는 다른 Tensor 칩용 파일이 표시됩니다. 사용 중인 기기에서는 작동하지 않을 수 있습니다.
 
+다른 휴대전화에서는 같은 목록이 **내 휴대전화용 모델**로 표시됩니다. **GPU / CPU** 모델은 모든 64비트 휴대전화에서 작동합니다. 이 빌드가 휴대전화의 NPU를 지원하면 해당 칩 전용 파일이 먼저 표시됩니다.
+
 ## 구성하고 사용합니다 { #configure-and-use }
 
 모델별 컨텍스트 및 생성 기능은 GGUF 및 사용 가능한 장치 메모리에 따라 다릅니다. 큰 컨텍스트 크기와 모델은 더 많은 RAM이 필요하며 제한된 장치에서 느리거나 실패할 수 있습니다.
@@ -26,6 +28,7 @@ Pixel에서는 **내 Pixel용 모델**을 열면 칩에 맞는 `.litertlm` 모�
 
 - **GPU**: Adreno 7xx 또는 8xx가 있는 Snapdragon 휴대전화에서는 OpenCL을, Vulkan 1.2를 지원하는 모든 휴대전화(Pixel, 삼성, MediaTek 등)에서는 Vulkan을 사용합니다. 둘 다 실험적 기능입니다. PowerVR GPU(Pixel 10)에서는 `Q2_K`~`Q6_K` 파일에서 Vulkan이 틀린 답을 내므로 NOIR가 CPU에서 실행합니다.
 - **NPU**: Hexagon v73 이상의 Snapdragon 칩. 실험적 기능이며 Qualcomm Hexagon SDK로 만든 빌드에만 포함됩니다.
+- **NPU (.litertlm)**: MediaTek Dimensity 8100~9500. 정확히 그 칩용으로 만든 `.litertlm` 모델이 자동으로 사용합니다. Snapdragon에서는 먼저 같은 페이지의 **Snapdragon NPU**에서 Qualcomm 라이브러리를 가져오세요. 모델 때문에 앱이 종료되면 속도 테스트가 성공할 때까지 해당 모델에는 NPU를 사용하지 않습니다.
 - **Pixel TPU**: 전용으로 만든 `.litertlm` 모델이 자동으로 사용합니다. 다른 `.litertlm` 모델은 GPU 또는 CPU를 사용합니다.
 
 **자동**은 해당 페이지에서 짧은 속도 테스트를 합니다. GPU나 NPU는 CPU보다 20% 이상 빠르고 올바르게 답할 때만 사용합니다.

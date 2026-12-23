@@ -20,6 +20,14 @@ Before a native import, NOIR loads a preview and lists the categories present. C
 
 Native preview loading, import, and export use non-cancelable circular progress dialogs labeled **Loading…**, **Importing…**, and **Exporting…** respectively.
 
+## Local Models
+
+A backup with settings also remembers your local models: names, settings and which one is in use. The model files are not in it, because they are large.
+
+When you import such a backup, NOIR looks for those models in its own lists and shows them with their size. All are selected. Clear any you do not want. The models download first, then the import goes on by itself. If your new phone has another chip, NOIR picks the version of the model that fits it.
+
+Keep NOIR open while it downloads. **Continue without models** skips the rest, and a failed download never stops your chats from being imported. Models you added from your own files are only listed by name, so add those again yourself.
+
 ## ChatGPT and Claude Imports
 
 ChatGPT and Claude export ZIP files can be imported directly. Preview the export and choose which conversations to import.

@@ -177,4 +177,40 @@ class NativeRunArchivePolicyTest {
         runSequence = runSequence,
         consumedAtPass = null,
     )
+
+    @Test
+    fun `any set of runs keeps the order it always had`() {
+        fun reference(rawRuns: List<RunEntity>): List<RunEntity> {
+            val order = compareBy<RunEntity> { it.startedAt }.thenBy { it.id }
+            val ids = rawRuns.mapTo(mutableSetOf()) { it.id }
+            val remaining = rawRuns.map {
+                if (it.parentRunId != null && it.parentRunId !in ids) it.copy(parentRunId = null, legacyAmbiguous = true) else it
+            }.associateByTo(linkedMapOf()) { it.id }
+            val ordered = mutableListOf<RunEntity>()
+            val inserted = mutableSetOf<String>()
+            while (remaining.isNotEmpty()) {
+                val ready = remaining.values.filter { it.parentRunId == null || it.parentRunId in inserted }.sortedWith(order)
+                if (ready.isEmpty()) {
+                    val first = remaining.values.minWith(order)
+                    remaining[first.id] = first.copy(parentRunId = null, legacyAmbiguous = true)
+                }
+                for (run in ready) { ordered += run; inserted += run.id; remaining.remove(run.id) }
+            }
+            return ordered
+        }
+        val random = java.util.Random(7)
+        repeat(500) {
+            val size = random.nextInt(12)
+            val runs = List(size) { index ->
+                val at = random.nextInt(4).toLong()
+                RunEntity(
+                    id = "r$index", conversationId = "c", status = RunStatus.COMPLETED, activeSlot = null,
+                    startedAt = at, lastCheckpointAt = at, endedAt = at, endReason = RunEndReason.MODEL_COMPLETED,
+                    // Includes missing parents, itself and cycles.
+                    parentRunId = if (random.nextInt(4) == 0) null else "r${random.nextInt(size + 1)}",
+                )
+            }
+            assertEquals(reference(runs), NativeRunArchivePolicy.orderByParent(runs))
+        }
+    }
 }

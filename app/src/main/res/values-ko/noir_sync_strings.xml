@@ -79,7 +79,7 @@
     <string name="hw_test_no_model">먼저 GGUF 모델을 가져오세요</string>
     <string name="hw_test_result">초당 %1$s 토큰, 첫 단어까지 %2$s초</string>
     <string name="hw_test_failed">이 모델을 실행하지 못했습니다</string>
-    <string name="hw_test_not_tpu">TPU와 호환되지 않음</string>
+    <string name="hw_test_not_tpu">%1$s와 호환되지 않음</string>
     <string name="hw_test_wrong">답이 틀렸습니다. NOIR는 이 프로세서를 사용하지 않습니다.</string>
     <string name="hw_wrong">속도 테스트에서 %1$s의 답이 틀려 모델을 CPU에서 실행합니다.</string>
     <string name="hw_powervr">알려진 문제: 이 GPU는 Q2_K~Q6_K 파일에서 틀린 답을 내므로 NOIR가 CPU에서 실행합니다. Q4_0 파일은 작동할 것입니다.</string>
@@ -98,4 +98,28 @@
     <string name="noir_source_code">소스 코드</string>
     <string name="noir_server">NOIR 서버</string>
     <string name="noir_license_notice">Android용 NOIR는 Newo Ether의 Agora %1$s를 수정한 버전입니다. K80.DEV가 2026년 12월부터 수정하고 있습니다. GNU 일반 공중 사용 허가서 버전 3을 따르는 자유 소프트웨어입니다. 같은 라이선스로 공유하고 수정할 수 있습니다. 어떠한 보증도 없습니다.</string>
+    <string name="npu_setup">설정</string>
+    <string name="npu_installed">라이브러리 설치됨</string>
+    <string name="npu_needed">Qualcomm 라이브러리가 필요합니다</string>
+    <string name="npu_other">NOIR가 이 라이브러리를 인식하지 못합니다. NPU에서 모델이 실패하면 Qualcomm의 %1$s 버전을 가져오세요.</string>
+    <string name="npu_failed">라이브러리를 변경할 수 없습니다. 여유 공간을 확인하고 다시 시도하세요.</string>
+    <string name="npu_bad">NOIR에서 사용할 수 없는 파일입니다. 라이브러리가 들어 있지 않습니다.</string>
+    <string name="npu_info">사용 중인 칩용으로 만든 모델은 NPU에서 실행할 수 있습니다. 이를 위해서는 Qualcomm 소유이며 NOIR에 포함되지 않은 라이브러리가 필요합니다. Qualcomm에서 다운로드한 다음 여기에서 파일을 가져오세요.\n\nQualcomm의 라이선스는 앱 개발자를 위해 작성되었으며 개인 사용이 포함되는지는 불분명합니다. 직접 읽고 결정하세요.</string>
+    <string name="npu_license">라이선스 읽기</string>
+    <string name="npu_accept">Qualcomm의 약관을 읽었으며 동의합니다</string>
+    <string name="npu_download">다운로드(84MB)</string>
+    <string name="npu_import">파일 가져오기</string>
+    <string name="npu_unknown_title">알 수 없는 파일</string>
+    <string name="npu_unknown">Qualcomm이 게시한 %1$s 버전이 아닙니다. 다른 버전이거나 다른 곳에서 만든 파일일 수 있습니다.\n\n이 파일은 NOIR 안에서 실행되며 채팅과 키를 읽을 수 있습니다. 출처를 신뢰하는 경우에만 계속하세요.</string>
+    <string name="npu_import_anyway">그래도 가져오기</string>
+    <string name="import_models">로컬 모델</string>
+    <string name="import_models_total">%2$s에서 %1$s. 먼저 모델을 다운로드한 다음 가져오기를 계속합니다.</string>
+    <string name="import_models_have">이 휴대전화에 이미 있음: %1$s</string>
+    <string name="import_models_own">직접 추가한 파일이므로 다시 추가해 주세요: %1$s</string>
+    <string name="import_models_none">이 휴대전화에서 사용할 수 없음: %1$s</string>
+    <string name="import_models_metered">모바일 데이터처럼 요금이 발생할 수 있는 연결입니다.</string>
+    <string name="import_models_space">저장 공간 부족: %1$s 필요, %2$s 사용 가능.</string>
+    <string name="import_models_progress">%1$s 다운로드 중(%2$d/%3$d)</string>
+    <string name="import_models_skip">모델 없이 계속</string>
+    <string name="import_models_failed">다운로드하지 못함: %1$s</string>
 </resources>

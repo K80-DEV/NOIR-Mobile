@@ -79,7 +79,7 @@
     <string name="hw_test_no_model">請先匯入 GGUF 模型</string>
     <string name="hw_test_result">每秒 %1$s 個 token，%2$s 秒後出現第一個字</string>
     <string name="hw_test_failed">無法執行此模型</string>
-    <string name="hw_test_not_tpu">與 TPU 不相容</string>
+    <string name="hw_test_not_tpu">與 %1$s 不相容</string>
     <string name="hw_test_wrong">答案錯誤。NOIR 不使用此處理器。</string>
     <string name="hw_wrong">%1$s 在速度測試中給出錯誤答案，因此模型在 CPU 上執行。</string>
     <string name="hw_powervr">已知問題：此 GPU 執行 Q2_K 至 Q6_K 檔案時答案錯誤，因此 NOIR 用 CPU 執行這些檔案。Q4_0 檔案應可正常使用。</string>
@@ -98,4 +98,28 @@
     <string name="noir_source_code">原始碼</string>
     <string name="noir_server">NOIR 伺服器</string>
     <string name="noir_license_notice">Android 版 NOIR 是 Newo Ether 所開發 Agora %1$s 的修改版。K80.DEV 自 2026 年 12 月起對其進行修改。它是採用 GNU 通用公共授權條款第 3 版的自由軟體。你可以在相同授權下分享和修改它。它不提供任何擔保。</string>
+    <string name="npu_setup">設定</string>
+    <string name="npu_installed">已安裝程式庫</string>
+    <string name="npu_needed">需要 Qualcomm 的程式庫</string>
+    <string name="npu_other">NOIR 無法辨識此程式庫。如果模型在 NPU 上執行失敗，請匯入 Qualcomm 的 %1$s 版本。</string>
+    <string name="npu_failed">無法變更程式庫。請檢查可用儲存空間後再試一次。</string>
+    <string name="npu_bad">NOIR 無法使用此檔案。其中不包含所需的程式庫。</string>
+    <string name="npu_info">專為您的晶片建置的模型可以在 NPU 上執行。這需要一個屬於 Qualcomm、不包含在 NOIR 中的程式庫。請從 Qualcomm 下載，然後在此匯入檔案。\n\nQualcomm 的授權是為應用程式開發者撰寫的，是否涵蓋個人使用尚不明確。請閱讀後自行決定。</string>
+    <string name="npu_license">閱讀授權</string>
+    <string name="npu_accept">我已閱讀並接受 Qualcomm 的條款</string>
+    <string name="npu_download">下載（84 MB）</string>
+    <string name="npu_import">匯入檔案</string>
+    <string name="npu_unknown_title">未知檔案</string>
+    <string name="npu_unknown">這不是 Qualcomm 發布的 %1$s 版本。它可能是其他版本，或來自其他來源。\n\n它將在 NOIR 內部執行，可能會讀取您的聊天和金鑰。僅在您信任其來源時繼續。</string>
+    <string name="npu_import_anyway">仍要匯入</string>
+    <string name="import_models">本機模型</string>
+    <string name="import_models_total">從 %2$s 下載 %1$s。先下載模型，然後繼續匯入。</string>
+    <string name="import_models_have">此手機上已有：%1$s</string>
+    <string name="import_models_own">來自您自己的檔案，請自行新增：%1$s</string>
+    <string name="import_models_none">不適用於此手機：%1$s</string>
+    <string name="import_models_metered">此連線可能產生費用，例如行動數據。</string>
+    <string name="import_models_space">儲存空間不足：需要 %1$s，可用 %2$s。</string>
+    <string name="import_models_progress">正在下載 %1$s（%2$d/%3$d）</string>
+    <string name="import_models_skip">不下載模型並繼續</string>
+    <string name="import_models_failed">無法下載：%1$s</string>
 </resources>

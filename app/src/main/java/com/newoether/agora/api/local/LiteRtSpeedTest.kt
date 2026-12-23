@@ -44,6 +44,7 @@ internal suspend fun measureLiteRtSpeed(context: Context, path: String, processo
     try {
         LocalModelRuntime.runLiteRt(path, 1024, 0, order.map { it.name }, { openEngine(context, path, 1024, 0, order) }) { engine ->
             if (engine.usesGpu) HardwareAcceleration.begin(LocalProcessor.OPENCL)
+            if (processor == LiteRtProcessor.TPU) HardwareAcceleration.beginNpu(path)
             try {
                 engine.conversation(ConversationConfig(
                     // Always the likeliest word. The TPU does not accept a choice.
@@ -76,6 +77,7 @@ internal suspend fun measureLiteRtSpeed(context: Context, path: String, processo
                 }
             } finally {
                 if (engine.usesGpu) HardwareAcceleration.end()
+                if (processor == LiteRtProcessor.TPU) HardwareAcceleration.endNpu()
             }
         }
     } catch (cancelled: CancellationException) {

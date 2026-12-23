@@ -79,7 +79,7 @@
     <string name="hw_test_no_model">استورد نموذج GGUF أولًا</string>
     <string name="hw_test_result">%1$s رمزًا في الثانية، أول كلمة بعد %2$s ث</string>
     <string name="hw_test_failed">تعذّر تشغيل هذا النموذج</string>
-    <string name="hw_test_not_tpu">غير متوافق مع TPU</string>
+    <string name="hw_test_not_tpu">غير متوافق مع %1$s</string>
     <string name="hw_test_wrong">إجابة خاطئة. لا يستخدم NOIR هذا المعالج.</string>
     <string name="hw_wrong">أعطى %1$s إجابات خاطئة في اختبار السرعة، لذا تعمل النماذج على CPU.</string>
     <string name="hw_powervr">مشكلة معروفة: يعطي هذا المعالج الرسومي إجابات خاطئة مع ملفات Q2_K إلى Q6_K، لذا يشغّلها NOIR على CPU. من المفترض أن تعمل ملفات Q4_0.</string>
@@ -103,4 +103,28 @@
     <string name="noir_source_code">الشيفرة المصدرية</string>
     <string name="noir_server">خادم NOIR</string>
     <string name="noir_license_notice">‏NOIR لنظام Android نسخة معدّلة من Agora %1$s من Newo Ether. تجري K80.DEV تعديلات عليها منذ ديسمبر 2026. وهي برنامج حر بموجب رخصة GNU العمومية العامة، الإصدار 3. يمكنك مشاركتها وتعديلها بموجب الرخصة نفسها. وهي تأتي بلا أي ضمان.</string>
+    <string name="npu_setup">إعداد</string>
+    <string name="npu_installed">المكتبة مثبتة</string>
+    <string name="npu_needed">يحتاج إلى مكتبة من Qualcomm</string>
+    <string name="npu_other">لا يتعرف NOIR على هذه المكتبة. إذا فشلت النماذج على NPU، فاستورد الإصدار %1$s من Qualcomm.</string>
+    <string name="npu_failed">تعذر تغيير المكتبة. تحقق من المساحة المتاحة وحاول مرة أخرى.</string>
+    <string name="npu_bad">لا يمكن لـ NOIR استخدام هذا الملف. فهو لا يحتوي على المكتبة.</string>
+    <string name="npu_info">يمكن للنماذج المصنوعة لشريحتك أن تعمل على وحدة NPU فيها. يتطلب ذلك مكتبة تملكها Qualcomm وليست جزءًا من NOIR. نزّلها من Qualcomm ثم استورد الملف هنا.\n\nكتبت Qualcomm ترخيصها لمطوري التطبيقات، وليس واضحًا ما إذا كان يشمل الاستخدام الشخصي. يرجى قراءته واتخاذ قرارك بنفسك.</string>
+    <string name="npu_license">قراءة الترخيص</string>
+    <string name="npu_accept">قرأت شروط Qualcomm وأوافق عليها</string>
+    <string name="npu_download">تنزيل (84 م.ب)</string>
+    <string name="npu_import">استيراد ملف</string>
+    <string name="npu_unknown_title">ملف غير معروف</string>
+    <string name="npu_unknown">هذا ليس الإصدار %1$s الذي نشرته Qualcomm. قد يكون إصدارًا آخر أو من مصدر آخر.\n\nسيعمل داخل NOIR وقد يتمكن من قراءة محادثاتك ومفاتيحك. تابع فقط إذا كنت تثق بمصدره.</string>
+    <string name="npu_import_anyway">الاستيراد على أي حال</string>
+    <string name="import_models">النماذج المحلية</string>
+    <string name="import_models_total">%1$s من %2$s. تُنزَّل النماذج أولًا ثم يستمر الاستيراد.</string>
+    <string name="import_models_have">موجودة على هذا الهاتف: %1$s</string>
+    <string name="import_models_own">أضفها بنفسك، فقد جاءت من ملفاتك: %1$s</string>
+    <string name="import_models_none">غير متاحة لهذا الهاتف: %1$s</string>
+    <string name="import_models_metered">قد يكلّفك هذا الاتصال مالًا، مثل بيانات الهاتف.</string>
+    <string name="import_models_space">لا توجد مساحة كافية: المطلوب %1$s والمتاح %2$s.</string>
+    <string name="import_models_progress">جارٍ تنزيل %1$s (%2$d من %3$d)</string>
+    <string name="import_models_skip">المتابعة بدون النماذج</string>
+    <string name="import_models_failed">تعذر التنزيل: %1$s</string>
 </resources>

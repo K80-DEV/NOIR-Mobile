@@ -1,0 +1,22 @@
+NOIR reaches the NPU of MediaTek and Snapdragon chips with Google's LiteRT 2.5.0,
+under the Apache License 2.0. A copy is in noir-tensor-accelerator-license.txt.
+The notices of the software inside these files are in licenses/litert-npu-mediatek-NOTICE.txt
+and licenses/litert-npu-qualcomm-NOTICE.txt.
+
+Both files are byte-identical to the ones in Google's Maven artifacts. Only their names
+are different, so that LiteRT never loads the one for another chip:
+
+libnoir_litert_mediatek.so
+is jni/arm64-v8a/libLiteRtDispatch_MediaTek.so in
+com.google.ai.edge.litert:litert-npu-runtime-mediatek:2.5.0
+SHA-256: 1486d8ce5d170115d4e333586b97ac16e692d1fcf887b43b63119374bebdf3ab
+
+libnoir_litert_qualcomm.so
+is jni/arm64-v8a/libLiteRtDispatch_Qualcomm.so in
+com.google.ai.edge.litert:litert-npu-runtime-qualcomm:2.5.0
+SHA-256: fd9bf0a5f08ead80557e8a51f29381abdec750e3db49f18985354a0b5cde126e
+
+Qualcomm's own QNN library is not included. It has its own license. On Snapdragon phones
+the user can download it from Qualcomm and import it.
+
+Project sources and notices: https://github.com/google-ai-edge/LiteRT

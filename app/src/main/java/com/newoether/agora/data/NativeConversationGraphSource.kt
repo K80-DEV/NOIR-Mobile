@@ -37,10 +37,14 @@ internal class NativeConversationGraphSource private constructor(
 ) : Closeable {
     private val handedOut = mutableListOf<InputStream>()
 
-    fun open(): InputStream {
+    /** Messages are most of the data, and no reader needs them together with the rest. */
+    enum class Part { MESSAGES, HEADERS }
+
+    /** [part] skips what its reader does not need, where the backup allows that. */
+    fun open(part: Part? = null): InputStream {
         val stream = legacyEntry?.let {
             checkNotNull(archive.stream(it))
-        } ?: checkNotNull(spool).open()
+        } ?: checkNotNull(spool).open(GRAPH_FIELDS.filter { part == null || (it == "messages") == (part == Part.MESSAGES) })
         synchronized(handedOut) { handedOut += stream }
         return stream
     }
@@ -101,10 +105,10 @@ internal class NativeConversationGraphSource private constructor(
      */
     private class Spool(private val directory: File) {
         fun part(field: String): File = File(directory, "$field.json")
-        fun open(): InputStream {
+        fun open(fields: List<String>): InputStream {
             val pieces = mutableListOf<InputStream>()
             try {
-                GRAPH_FIELDS.forEachIndexed { index, field ->
+                fields.forEachIndexed { index, field ->
                     val separator = if (index == 0) "{" else ","
                     pieces += ByteArrayInputStream("$separator\"$field\":".encodeToByteArray())
                     pieces += part(field).inputStream()

@@ -41,6 +41,11 @@ internal class ModelInstallJobs(private val scope: CoroutineScope) {
         }
     }
 
+    suspend fun join(id: String) {
+        val slot = slot(id)
+        synchronized(slot) { slot.download }?.join()
+    }
+
     fun cancel(id: String) {
         val slot = slot(id)
         synchronized(slot) { slot.download?.cancel() }

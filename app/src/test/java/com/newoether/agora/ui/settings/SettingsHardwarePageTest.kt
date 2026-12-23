@@ -2,6 +2,7 @@ package com.newoether.agora.ui.settings
 
 import android.app.Application
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -17,6 +18,7 @@ import com.newoether.agora.api.LocalSpeed
 import com.newoether.agora.api.PhoneHardware
 import com.newoether.agora.api.ProcessorSupport
 import com.newoether.agora.api.local.LiteRtProcessor
+import com.newoether.agora.api.local.QualcommLibrary
 import com.newoether.agora.data.LocalChatModelConfig
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -149,8 +151,53 @@ class SettingsHardwarePageTest {
     }
 
     @Test
+    fun `another phone calls it NPU`() {
+        show(moto.copy(liteRtNpu = "MT6991"), models = listOf(model("Qwen", "qwen.litertlm"))) {
+            LocalSpeed(it, if (it == LiteRtProcessor.TPU) null else 9.0, 0.3, "One, two, three")
+        }
+        compose.onNodeWithText("MT6991", substring = true).assertExists()
+        compose.onAllNodesWithText("Compare speed").onLast().performClick()
+        compose.waitForIdle()
+        assertEquals(LiteRtProcessor.TPU, liteRtMeasured.first().processor)
+        compose.onNodeWithText("Incompatible with NPU").assertExists()
+    }
+
+    @Test
     fun `without litertlm models there is no second test`() {
         show()
         compose.onNodeWithText("litertlm", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the download needs the terms and the import does not`() {
+        var imports = 0
+        compose.setContent {
+            MaterialTheme { SnapdragonNpuGroup(QualcommLibrary.State.NONE, false, null, { imports++ }, {}) }
+        }
+        compose.onNodeWithText("Remove").assertDoesNotExist()
+        compose.onNodeWithText("Set up").performClick()
+        compose.onNodeWithText("unclear whether it covers personal use", substring = true).assertExists()
+        compose.onNodeWithText("Download (84 MB)").assertIsNotEnabled()
+        compose.onNodeWithText("accept Qualcomm", substring = true).performClick()
+        compose.onNodeWithText("Download (84 MB)").assertIsEnabled()
+        compose.onNodeWithText("Import file").performClick()
+        assertEquals(1, imports)
+    }
+
+    @Test
+    fun `an unknown library stays usable, with a warning`() {
+        var imported = false
+        var removed = false
+        compose.setContent {
+            MaterialTheme {
+                SnapdragonNpuGroup(QualcommLibrary.State.OTHER, false, null, {}, { removed = true })
+                UnknownNpuFile({}, { imported = true })
+            }
+        }
+        compose.onNodeWithText("does not recognize this library", substring = true).assertExists()
+        compose.onNodeWithText("could read your chats and keys", substring = true).assertExists()
+        compose.onNodeWithText("Import anyway").performClick()
+        compose.onNodeWithText("Remove").performClick()
+        assertEquals(true to true, imported to removed)
     }
 }

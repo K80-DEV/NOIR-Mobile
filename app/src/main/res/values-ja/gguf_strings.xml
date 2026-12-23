@@ -14,6 +14,8 @@
     <string name="gguf_pixel_offline">リストを更新できませんでした。開き直すと再試行します。</string>
     <string name="gguf_pixel_other">ほかの Pixel 向け</string>
     <string name="gguf_pixel_other_desc">お使いの %s では動作しない場合があります</string>
-    <string name="gguf_pixel_tool_desc">お使いのチップ向けのファイルは TPU、それ以外は CPU で動作します</string>
+    <string name="gguf_pixel_tool_desc">お使いのチップ向けのファイルは %s、それ以外は CPU で動作します</string>
+    <string name="gguf_phone">お使いのスマートフォン向けモデル</string>
+    <string name="gguf_phone_cpu">CPU で動作します</string>
     <string name="gguf_pixel_selected">選択中</string>
 </resources>

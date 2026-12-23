@@ -662,7 +662,8 @@ class ConversationRepository(
     }.commitSemanticEmbedding(entity, expectedFingerprint, updatedAt)
 
     suspend fun findExistingMessageIds(ids: List<String>): List<String> =
-        chatDao.findExistingMessageIds(ids)
+        // Android 11 and older allow 999 values in one query.
+        ids.chunked(900).flatMap { chatDao.findExistingMessageIds(it) }
 
     suspend fun getEmbeddingSearchPage(
         modelId: String,

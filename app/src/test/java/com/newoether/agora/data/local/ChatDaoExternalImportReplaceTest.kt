@@ -30,8 +30,8 @@ class ChatDaoExternalImportReplaceTest {
         } coAnswers { callOriginal() }
         coEvery { dao.deleteAllConversations() } just Runs
         coEvery { dao.upsertConversation(selected) } just Runs
-        coEvery { dao.insertRun(run) } just Runs
-        coEvery { dao.upsertMessage(message) } just Runs
+        coEvery { dao.insertRuns(listOf(run)) } just Runs
+        coEvery { dao.upsertMessages(listOf(message)) } just Runs
 
         dao.replaceImportedConversationGraph(
             conversations = listOf(selected),
@@ -42,8 +42,8 @@ class ChatDaoExternalImportReplaceTest {
         coVerifyOrder {
             dao.deleteAllConversations()
             dao.upsertConversation(selected)
-            dao.insertRun(run)
-            dao.upsertMessage(message)
+            dao.insertRuns(listOf(run))
+            dao.upsertMessages(listOf(message))
         }
         coVerify(exactly = 0) { dao.upsertConversation(omitted) }
     }
@@ -118,7 +118,7 @@ class ChatDaoExternalImportReplaceTest {
         } coAnswers { callOriginal() }
         coEvery { dao.deleteAllConversations() } just Runs
         coEvery { dao.upsertConversation(selected) } just Runs
-        coEvery { dao.insertRun(run) } throws IllegalStateException("write failed")
+        coEvery { dao.insertRuns(listOf(run)) } throws IllegalStateException("write failed")
 
         expectFailure {
             dao.replaceImportedConversationGraph(
@@ -128,7 +128,7 @@ class ChatDaoExternalImportReplaceTest {
             )
         }
 
-        coVerify(exactly = 0) { dao.upsertMessage(any()) }
+        coVerify(exactly = 0) { dao.upsertMessages(any()) }
         val daoSource = mainSource("data/local/ChatDao.kt").readText().replace("\r\n", "\n")
         assertTrue(
             "Room must own rollback for the entire external Replace operation",

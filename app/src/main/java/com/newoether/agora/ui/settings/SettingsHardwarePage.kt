@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -47,8 +48,10 @@ import com.newoether.agora.api.local.liteRtOrder
 import com.newoether.agora.api.local.liteRtProcessors
 import com.newoether.agora.api.local.liteRtTestProcessors
 import com.newoether.agora.api.local.measureLiteRtSpeed
+import com.newoether.agora.api.local.npuReady
 import com.newoether.agora.api.local.pixelTpuAvailable
 import com.newoether.agora.api.local.reportLiteRtSpeeds
+import com.newoether.agora.api.local.wantsQualcommLibrary
 import com.newoether.agora.api.measureLocalSpeed
 import com.newoether.agora.data.LocalChatModelConfig
 import com.newoether.agora.data.isPixelTpuModelPath
@@ -63,7 +66,8 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun SettingsHardwarePage(viewModel: ChatViewModel, onBack: () -> Unit) {
-    val hardware by produceState<PhoneHardware?>(null) {
+    var npuLibraryChanges by remember { mutableIntStateOf(0) }
+    val hardware by produceState<PhoneHardware?>(null, npuLibraryChanges) {
         value = withContext(Dispatchers.IO) {
             HardwareAcceleration.processor()
             HardwareAcceleration.phone
@@ -101,6 +105,7 @@ fun SettingsHardwarePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 measureLiteRt = { model, processor ->
                     withContext(Dispatchers.IO) { measureLiteRtSpeed(context, model.localFilePath, processor) }
                 },
+                npuLibrary = { if (wantsQualcommLibrary()) SnapdragonNpu { npuLibraryChanges++ } },
             )
         }
         if (showDocFab) Spacer(Modifier.height(80.dp))
@@ -117,6 +122,7 @@ internal fun HardwareSettings(
     measure: suspend (LocalChatModelConfig, LocalProcessor) -> LocalSpeed<LocalProcessor>,
     onLiteRtMeasured: (LocalChatModelConfig, List<LocalSpeed<LiteRtProcessor>>) -> Unit,
     measureLiteRt: suspend (LocalChatModelConfig, LiteRtProcessor) -> LocalSpeed<LiteRtProcessor>,
+    npuLibrary: @Composable () -> Unit = {},
 ) {
     val (liteRtModels, ggufModels) = models.partition { it.localFilePath.isPixelTpuModelPath() }
     SettingsGroupColumn {
@@ -132,9 +138,13 @@ internal fun HardwareSettings(
                 if (phone.hexagonVersion != null) add {
                     InfoItem("NPU", "Hexagon v${phone.hexagonVersion}\n" + supportText(phone.npu))
                 }
+                if (phone.liteRtNpu != null) add {
+                    InfoItem("NPU (.litertlm)", "${phone.liteRtNpu}\n" + stringResource(R.string.hw_tpu))
+                }
                 if (phone.pixelTpu) add { InfoItem("Pixel TPU", stringResource(R.string.hw_tpu)) }
             },
         )
+        npuLibrary()
         SettingsGroup(
             title = stringResource(R.string.hw_run_on),
             items = buildList {
@@ -195,9 +205,9 @@ internal fun HardwareSettings(
         if (liteRtModels.isNotEmpty()) SpeedTest(
             title = stringResource(R.string.hw_test) + " (.litertlm)",
             models = liteRtModels,
-            processors = liteRtTestProcessors(phone.pixelTpu, state.unsafe),
+            processors = liteRtTestProcessors(phone.pixelTpu || phone.liteRtNpu != null, state.unsafe),
             cpu = LiteRtProcessor.CPU,
-            label = LiteRtProcessor::name,
+            label = { it.label(phone.pixelTpu) },
             exclusive = LiteRtProcessor.TPU,
             onMeasured = onLiteRtMeasured,
             measure = measureLiteRt,
@@ -270,7 +280,7 @@ private fun <P> SpeedTest(
                 add {
                     val isWrong = result.processor in wrong
                     val text = if (result.processor == exclusive && result.tokensPerSecond == null) {
-                        stringResource(R.string.hw_test_not_tpu)
+                        stringResource(R.string.hw_test_not_tpu, label(result.processor))
                     } else resultText(result, isWrong)
                     InfoItem(label(result.processor), text, isWrong)
                 }
@@ -343,6 +353,7 @@ private fun InfoItem(title: String, text: String, warning: Boolean = false) {
 /** Shows on a local model what it runs on. */
 @Composable
 internal fun ProcessorBadge(model: LocalChatModelConfig) {
+    val context = LocalContext.current
     val state by HardwareAcceleration.state.collectAsState()
     val used by liteRtProcessors.collectAsState()
     val path = model.localFilePath
@@ -356,8 +367,9 @@ internal fun ProcessorBadge(model: LocalChatModelConfig) {
     ) {
         Text(
             if (path.isPixelTpuModelPath()) {
-                val order = liteRtOrder(pixelTpuAvailable(), state)
-                (used[path] ?: HardwareAcceleration.rememberedLiteRt(path))?.takeIf { it in order }?.name ?: order.first().name
+                val order = liteRtOrder(npuReady(context, path), state)
+                ((used[path] ?: HardwareAcceleration.rememberedLiteRt(path))?.takeIf { it in order } ?: order.first())
+                    .label(pixelTpuAvailable())
             }
             else processor.label,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

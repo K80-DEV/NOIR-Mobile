@@ -79,7 +79,7 @@
     <string name="hw_test_no_model">Importez d’abord un modèle GGUF</string>
     <string name="hw_test_result">%1$s tokens par seconde, premier mot après %2$s s</string>
     <string name="hw_test_failed">Impossible d’exécuter ce modèle</string>
-    <string name="hw_test_not_tpu">Incompatible avec le TPU</string>
+    <string name="hw_test_not_tpu">Incompatible avec le %1$s</string>
     <string name="hw_test_wrong">Mauvaise réponse. NOIR n’utilise pas ce processeur.</string>
     <string name="hw_wrong">%1$s a donné de mauvaises réponses au test de vitesse. Les modèles tournent sur le CPU.</string>
     <string name="hw_powervr">Problème connu : ce GPU répond mal avec les fichiers Q2_K à Q6_K, donc NOIR les exécute sur le CPU. Les fichiers Q4_0 devraient fonctionner.</string>
@@ -100,4 +100,28 @@
     <string name="noir_source_code">Code source</string>
     <string name="noir_server">Serveur NOIR</string>
     <string name="noir_license_notice">NOIR pour Android est une version modifiée d’Agora %1$s de Newo Ether. K80.DEV la modifie depuis décembre 2026. C’est un logiciel libre sous licence publique générale GNU, version 3. Vous pouvez le partager et le modifier sous la même licence. Il est fourni sans aucune garantie.</string>
+    <string name="npu_setup">Configurer</string>
+    <string name="npu_installed">Bibliothèque installée</string>
+    <string name="npu_needed">Nécessite une bibliothèque de Qualcomm</string>
+    <string name="npu_other">NOIR ne reconnaît pas cette bibliothèque. Si des modèles échouent sur le NPU, importez la version %1$s de Qualcomm.</string>
+    <string name="npu_failed">Impossible de modifier la bibliothèque. Vérifiez l’espace libre et réessayez.</string>
+    <string name="npu_bad">NOIR ne peut pas utiliser ce fichier. Il ne contient pas la bibliothèque.</string>
+    <string name="npu_info">Les modèles conçus pour votre puce peuvent s’exécuter sur son NPU. Il faut pour cela une bibliothèque qui appartient à Qualcomm et ne fait pas partie de NOIR. Téléchargez-la chez Qualcomm, puis importez le fichier ici.\n\nQualcomm a écrit sa licence pour les développeurs d’applications. On ne sait pas si elle couvre l’usage personnel. Lisez-la et décidez par vous-même.</string>
+    <string name="npu_license">Lire la licence</string>
+    <string name="npu_accept">J’ai lu et j’accepte les conditions de Qualcomm</string>
+    <string name="npu_download">Télécharger (84 Mo)</string>
+    <string name="npu_import">Importer le fichier</string>
+    <string name="npu_unknown_title">Fichier inconnu</string>
+    <string name="npu_unknown">Ce n’est pas la version %1$s publiée par Qualcomm. Il peut s’agir d’une autre version ou d’une autre source.\n\nIl s’exécutera dans NOIR et pourrait lire vos discussions et vos clés. Continuez seulement si vous faites confiance à sa provenance.</string>
+    <string name="npu_import_anyway">Importer quand même</string>
+    <string name="import_models">Modèles locaux</string>
+    <string name="import_models_total">%1$s depuis %2$s. Les modèles sont téléchargés d’abord, puis l’importation continue.</string>
+    <string name="import_models_have">Déjà sur ce téléphone : %1$s</string>
+    <string name="import_models_own">À ajouter vous-même, ils venaient de vos propres fichiers : %1$s</string>
+    <string name="import_models_none">Non disponibles pour ce téléphone : %1$s</string>
+    <string name="import_models_metered">Cette connexion peut être payante, comme les données mobiles.</string>
+    <string name="import_models_space">Espace insuffisant : %1$s nécessaires, %2$s libres.</string>
+    <string name="import_models_progress">Téléchargement de %1$s (%2$d sur %3$d)</string>
+    <string name="import_models_skip">Continuer sans les modèles</string>
+    <string name="import_models_failed">Échec du téléchargement : %1$s</string>
 </resources>

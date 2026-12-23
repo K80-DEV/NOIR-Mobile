@@ -767,6 +767,7 @@ class DataExporter(
                 zip.putArchiveEntry(ZipArchiveEntry(NativeBackupFormat.SETTINGS_ENTRY))
                 Json.encodeToStream(settings, zip)
                 zip.closeArchiveEntry()
+                writeLocalModels(zip, context, settingsManager)
                 step()
             }
 

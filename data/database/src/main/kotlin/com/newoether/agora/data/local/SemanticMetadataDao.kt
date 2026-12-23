@@ -54,6 +54,33 @@ interface SemanticMetadataDao {
     @Upsert
     suspend fun putSemanticSource(source: SemanticSourceEntity)
 
+    @Insert
+    suspend fun insertSemanticSources(sources: List<SemanticSourceEntity>)
+
+    @Query("DELETE FROM embeddings WHERE messageId IN (:messageIds)")
+    suspend fun deleteSourceEmbeddingRows(messageIds: List<String>)
+
+    @Query("UPDATE semantic_index_ledger SET state = CASE WHEN state = 'NEEDS_RECONCILE' THEN state ELSE 'PENDING' END, sourceRevision = sourceRevision + :count, updatedAt = :at WHERE state != 'DELETED'")
+    suspend fun markSemanticModelsPending(at: Long, count: Int)
+
+    @Query("UPDATE semantic_conversations SET sourceRevision = sourceRevision + :count, eligibleCount = eligibleCount + :count WHERE conversationId = :conversationId")
+    suspend fun addSemanticConversationSources(conversationId: String, count: Int)
+
+    /** [maintainSemanticSource] for messages that did not exist before. */
+    suspend fun addSemanticSources(sources: List<SemanticSourceEntity>) {
+        if (sources.isEmpty()) return
+        // A vector without its message cannot belong to the new text.
+        deleteSourceEmbeddingRows(sources.map { it.messageId })
+        insertSemanticSources(sources)
+        sources.groupBy { it.conversationId }.forEach { (conversationId, added) ->
+            ensureSemanticConversation(conversationId)
+            val eligible = added.count { it.eligible }
+            if (eligible > 0) addSemanticConversationSources(conversationId, eligible)
+        }
+        val eligible = sources.count { it.eligible }
+        if (eligible > 0) markSemanticModelsPending(System.currentTimeMillis(), eligible)
+    }
+
     @Query("DELETE FROM semantic_sources WHERE messageId = :messageId")
     suspend fun removeSemanticSourceRow(messageId: String)
 
