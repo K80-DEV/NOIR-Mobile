@@ -22,7 +22,7 @@ import com.newoether.agora.R
 import com.newoether.agora.ui.components.clearFocusOnTap
 
 private const val LICENSE_ASSET = "licenses/LICENSE-GPL-3.0.txt"
-private const val LICENSE_URL = "https://github.com/newo-ether/Agora/blob/master/LICENSE"
+private const val LICENSE_URL = "$NOIR_SOURCE/LICENSE"
 
 /**
  * Shows the license text that ships inside the APK, so a recipient can read it without
@@ -54,7 +54,8 @@ internal fun LicenseDialog(onDismiss: () -> Unit) {
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(
-                    text = stringResource(R.string.about_license_history),
+                    text = stringResource(R.string.noir_license_notice, AGORA_BASE_VERSION) + "\n\n" +
+                        "Agora: " + stringResource(R.string.about_license_history),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )

@@ -4,7 +4,7 @@
 
 ## 업데이트 { #updates }
 
-NOIR는 직접 확인하거나 자동 확인을 켰을 때만 업데이트를 찾습니다. NOIR의 기반인 원본 Agora 프로젝트의 릴리스 정보를 하루에 최대 한 번 가져오며, 아무것도 설치하지 않습니다.
+NOIR는 직접 확인하거나 자동 확인을 켰을 때만 업데이트를 찾습니다. 하루에 최대 한 번 [NOIR Mobile 릴리스](https://github.com/K80-DEV/NOIR-Mobile/releases)를 확인하며, 아무것도 설치하지 않습니다.
 
 ## 피드백 { #feedback }
 

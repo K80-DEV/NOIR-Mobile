@@ -4,10 +4,10 @@
 
 ## Thema & Farbe { #theme-color }
 
-- **Neon** ist das Standard-Farbschema, wie auf der NOIR-Website. Die NOIR-Designs legen selbst fest, ob sie hell oder dunkel sind. Wähle ein anderes Schema für Design-Modus, AMOLED oder Systemfarben.
+- **Neon** ist das Standard-Farbschema, wie auf der NOIR-Website. Die NOIR-Designs legen selbst fest, ob sie hell oder dunkel sind. Wähle ein anderes Schema für den Design-Modus.
 - **Design-Modus** Folgt dem Gerät oder erzwingt Hell- oder Dunkelmodus.
-- **AMOLED** Verwendet einen rein weißen Hintergrund in hellen Themen und reines Schwarz in dunklen Themen. Karten und Dialoge behalten ihre Farbschichten bei, während dekorative Hintergrundflecken und -verläufe verborgen sind. Es ist standardmäßig ausgeschaltet, gilt sofort und ist in den Einstellungen-Backups enthalten.
-- **Dynamische Farbe** ist auf Android 12 und neuer verfügbar. Während es aktiviert ist, verwendet NOIR die Systempalette und deaktiviert die manuellen Farbschema- und Schema-Selektoren.
+- **AMOLED** Verwendet einen rein weißen Hintergrund in hellen Themen und reines Schwarz in dunklen Themen. Karten und Dialoge behalten ihre Farbschichten bei, während dekorative Hintergrundflecken und -verläufe verborgen sind. Es ist standardmäßig ausgeschaltet, gilt sofort und ist in den Einstellungen-Backups enthalten. Das Design **OLED** nutzt es immer.
+- **Dynamische Farbe** ist auf Android 12 und neuer verfügbar. Während es aktiviert ist, verwendet NOIR die Systempalette und deaktiviert die manuellen Farbschema- und Schema-Selektoren. Bei einem NOIR-Design kommen nur die Akzentfarben vom System. Hintergründe und Text bleiben die des Designs.
 - **Farbschema** Wählt eine NOIR-Palette aus und **Schemastil** passt die Anwendung dieser Palette an.
 
 ## Bewegung & Feedback { #motion-feedback }

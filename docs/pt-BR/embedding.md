@@ -15,6 +15,8 @@ Atualmente, as predefinições disponíveis incluem:
 
 As incorporações remotas usam as credenciais e o URL base configurados para o provedor selecionado. O texto enviado para incorporação deixa, portanto, o dispositivo para esse provedor. As incorporações locais permanecem no dispositivo.
 
+Em um Pixel, **Modelos para o seu Pixel** também aparece aqui e nas configurações de voz, com modelos `.litertlm` para busca, fala para texto e leitura em voz alta. Eles rodam na TPU se houver um arquivo para o seu chip; caso contrário, na CPU.
+
 ## RAG Controles { #rag-controls }
 
 - Faixa de contexto: 4 a 32 etapas de conversação, em etapas de 4

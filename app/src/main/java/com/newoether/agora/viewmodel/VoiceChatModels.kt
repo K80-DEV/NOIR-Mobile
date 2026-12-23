@@ -108,6 +108,34 @@ internal suspend fun persistLiveVisionFrame(appContext: Context, jpegBytes: Byte
         }.getOrNull()
     }
 
+/** Saves a picture that was just taken and describes it as an attachment that is ready to send. */
+internal suspend fun prepareFrameAttachment(appContext: Context, jpegBytes: ByteArray): SelectedAttachment? {
+    val saved = persistLiveVisionFrame(appContext, jpegBytes) ?: return null
+    return runCatching { frameAttachment(appContext, saved) }
+        .onFailure { runCatching { saved.delete() } }
+        .getOrNull()
+}
+
+private fun frameAttachment(appContext: Context, saved: File): SelectedAttachment {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(saved.absolutePath, bounds)
+    return SelectedAttachment(
+        uri = FileProvider.getUriForFile(
+            appContext,
+            "${appContext.packageName}.fileprovider",
+            saved,
+        ).toString(),
+        type = "image",
+        storage = AttachmentStorage.APP_PRIVATE,
+        fileName = saved.name,
+        mimeType = "image/jpeg",
+        fileSize = saved.length(),
+        localPath = saved.absolutePath,
+        pixelWidth = bounds.outWidth.takeIf { it > 0 },
+        pixelHeight = bounds.outHeight.takeIf { it > 0 },
+    )
+}
+
 /**
  * Prepared content for one voice turn: the composer draft's existing attachment IDs (they ride
  * through the normal draft pipeline) plus the latest live camera/screen frame, built ready-to-send
@@ -143,25 +171,7 @@ internal suspend fun prepareVoiceTurnAttachments(
                 val saved = persistLiveVisionFrame(appContext, frameJpeg)
                 frameFile = saved
                 if (saved != null) {
-                    frame = runCatching {
-                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                        BitmapFactory.decodeFile(saved.absolutePath, bounds)
-                        SelectedAttachment(
-                            uri = FileProvider.getUriForFile(
-                                appContext,
-                                "${appContext.packageName}.fileprovider",
-                                saved,
-                            ).toString(),
-                            type = "image",
-                            storage = AttachmentStorage.APP_PRIVATE,
-                            fileName = saved.name,
-                            mimeType = "image/jpeg",
-                            fileSize = saved.length(),
-                            localPath = saved.absolutePath,
-                            pixelWidth = bounds.outWidth.takeIf { it > 0 },
-                            pixelHeight = bounds.outHeight.takeIf { it > 0 },
-                        )
-                    }.onFailure {
+                    frame = runCatching { frameAttachment(appContext, saved) }.onFailure {
                         runCatching { saved.delete() }
                         frameFile = null
                     }.getOrNull()

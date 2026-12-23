@@ -37,6 +37,18 @@ private val noirPalettes = mapOf(
 internal val ColorSchemePreset.noirDarkMode: Boolean?
     get() = noirPalettes[this]?.dark
 
+/** The OLED theme is always pure black. The others are with the AMOLED switch. */
+internal fun ColorSchemePreset.isAmoled(enabled: Boolean) = enabled || this == ColorSchemePreset.NOIR_OLED
+
+/** The theme keeps its backgrounds and text. The accents come from the [wallpaper]. */
+internal fun ColorScheme.withWallpaperAccents(wallpaper: ColorScheme) = copy(
+    primary = wallpaper.primary, onPrimary = wallpaper.onPrimary, inversePrimary = wallpaper.inversePrimary,
+    primaryContainer = wallpaper.primaryContainer, onPrimaryContainer = wallpaper.onPrimaryContainer,
+    secondary = wallpaper.secondary, onSecondary = wallpaper.onSecondary,
+    tertiary = wallpaper.tertiary, onTertiary = wallpaper.onTertiary,
+    surfaceTint = wallpaper.primary,
+)
+
 internal fun ColorSchemePreset.noirColorScheme(): ColorScheme? {
     val palette = noirPalettes[this] ?: return null
     val base = if (palette.dark) darkColorScheme() else lightColorScheme()

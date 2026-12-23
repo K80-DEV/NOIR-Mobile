@@ -172,7 +172,7 @@ internal fun LocalChatModelEditor(
                 projectorPath = files.projectorPath,
                 modelId = draft.modelId.ifBlank { model.modelId },
                 alias = draft.alias.ifBlank { model.title },
-            ))
+            ).fitting(model))
         },
         title = stringResource(
             if (initial == null) R.string.add_local_chat_model else R.string.embedding_edit_model,

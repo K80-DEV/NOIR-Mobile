@@ -15,6 +15,8 @@ Các cài đặt trước hiện có bao gồm:
 
 Nhúng từ xa sử dụng thông tin đăng nhập và URL cơ sở được định cấu hình cho nhà cung cấp đã chọn. Do đó, văn bản được gửi để nhúng sẽ rời khỏi thiết bị cho nhà cung cấp đó. Các nhúng cục bộ vẫn còn trên thiết bị.
 
+Trên Pixel, **Mô hình cho Pixel của bạn** cũng xuất hiện ở đây và trong cài đặt giọng nói, với các mô hình `.litertlm` cho tìm kiếm, chuyển giọng nói thành văn bản và đọc to. Chúng chạy trên TPU nếu có tệp cho chip của bạn, nếu không thì trên CPU.
+
 ## RAG Điều khiển { #rag-controls }
 
 - Phạm vi ngữ cảnh: 4–32 bước hội thoại, trong các bước 4

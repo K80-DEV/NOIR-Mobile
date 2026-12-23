@@ -87,5 +87,7 @@ internal fun ColorScheme.withAmoledBackground(isDark: Boolean, enabled: Boolean)
         surface = base,
         surfaceDim = if (isDark) base else surfaceDim,
         surfaceBright = if (isDark) surfaceBright else base,
+        // NOIR's themes use their background here too.
+        surfaceContainerLowest = if (surfaceContainerLowest == background) base else surfaceContainerLowest,
     )
 }

@@ -4,7 +4,7 @@
 
 ## 更新檢查 { #updates }
 
-NOIR 只在你手動檢查或開啟自動檢查時尋找更新。檢查最多每天一次，取得 NOIR 所依據的原 Agora 專案的發布資訊，不會安裝任何內容。
+NOIR 只在你手動檢查或開啟自動檢查時尋找更新。檢查每天最多一次，查看 [NOIR Mobile 的發布](https://github.com/K80-DEV/NOIR-Mobile/releases)，不會安裝任何內容。
 
 ## 回饋 { #feedback }
 

@@ -4,7 +4,7 @@
 
 ## Updates { #updates }
 
-NOIR sucht nur nach Updates, wenn Sie es anfordern oder die automatische Prüfung einschalten. Dabei werden höchstens einmal täglich Versionsdaten des ursprünglichen Agora-Projekts abgerufen, auf dem NOIR basiert. Es wird nichts installiert.
+NOIR sucht nur nach Updates, wenn Sie es anfordern oder die automatische Prüfung einschalten. Dabei werden höchstens einmal täglich die [Veröffentlichungen von NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) abgefragt. Es wird nichts installiert.
 
 ## Feedback { #feedback }
 

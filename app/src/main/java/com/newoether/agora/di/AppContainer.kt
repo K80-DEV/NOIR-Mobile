@@ -308,6 +308,8 @@ class AppContainer(
             release.reason, release.epoch, release.heldMs, release.mode) },
         now = android.os.SystemClock::elapsedRealtime,
     ) }
+    /** Set while a chat controls other apps. */
+    internal val phoneControlHeld get() = phoneLease.held
     internal val phoneUse by lazy {
         com.newoether.agora.phone.PhoneUseRuntime(appContext, settingsRepository, phoneLease,
             askUserController, conversationStateRegistry, conversationRepository, appScope,
@@ -456,6 +458,16 @@ class AppContainer(
         AutoBackupManager(appContext, settingsManager, memoryManager, skillManager)
     }
 
+    internal val assistantPreferences by lazy {
+        com.newoether.agora.assistant.AssistantPreferences(appContext.dataStore, appScope)
+    }
+    /** Created when the assistant panel is first used. Main thread only. */
+    internal val assistantChat: com.newoether.agora.assistant.AssistantChat by lazy {
+        com.newoether.agora.assistant.ViewModelAssistantChat(
+            appContext, this, kotlinx.coroutines.MainScope(),
+        )
+    }
+
     // Process-scoped chat runtime shared by every client (phone UI now, WebUI later).
     val chatRuntime: ChatRuntime by lazy {
         ChatRuntime(
@@ -474,6 +486,10 @@ class AppContainer(
                 val subagent = subagentToolProvider
                 val mcp = mcpToolProvider
                 val askUser = askUserController
+                val deviceActions = com.newoether.agora.assistant.DeviceToolProvider(
+                    appContext, com.newoether.agora.assistant.DeviceActions(appContext),
+                    enabled = { com.newoether.agora.assistant.AssistantOption.ACTIONS in assistantPreferences.settings.value },
+                )
                 return@run {
                     listOfNotNull(
                         phone,
@@ -481,6 +497,7 @@ class AppContainer(
                         subagent,
                         mcp,
                         com.newoether.agora.tool.AskUserToolProvider(askUser),
+                        deviceActions,
                     )
                 }
             },

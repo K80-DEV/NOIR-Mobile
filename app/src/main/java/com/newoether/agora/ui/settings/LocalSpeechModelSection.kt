@@ -38,7 +38,9 @@ import com.newoether.agora.speech.LocalSpeechModelStatus
 import com.newoether.agora.speech.LocalSpeechModelStore
 import com.newoether.agora.speech.LocalSpeechModels
 import com.newoether.agora.data.ModelDownloadSource
+import com.newoether.agora.data.ModelUse
 import com.newoether.agora.speech.formatSize
+import com.newoether.agora.speech.toSpeechModel
 import com.newoether.agora.ui.motion.MotionAwareLinearProgressIndicator
 import kotlinx.coroutines.launch
 
@@ -88,6 +90,14 @@ internal fun LocalSpeechModelGroup(
                 )
             },
         ),
+    )
+
+    PixelSpeechModels(
+        use = ModelUse.LISTEN,
+        selected = model.liteRt,
+        source = source,
+        keep = { store.directory(it.toSpeechModel()).isDirectory },
+        onSelect = { onModelChange(store.remember(it)) },
     )
 
     if (confirmDelete) {

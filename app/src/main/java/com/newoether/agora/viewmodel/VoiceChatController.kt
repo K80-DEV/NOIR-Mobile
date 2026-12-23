@@ -353,6 +353,24 @@ class VoiceChatController internal constructor(
 
     fun stop() = stopInternal(emitStopReason = null)
 
+    /** Picture for a spoken turn that does not come from the live camera (the assistant's screenshot). */
+    internal var turnImage: ((transcript: String) -> ByteArray?)? = null
+
+    /** Sends typed text as a turn of the open call, so the answer is read out. False without one. */
+    internal fun submitText(text: String): Boolean {
+        if (!_uiState.value.isActive || _uiState.value.isMuted) return false
+        scope.launch { submitVoiceTurn(sessionSeq.get(), text) }
+        return true
+    }
+
+    /** Stops reading the reply aloud; the call stays open. */
+    internal fun stopReading() {
+        if (!_uiState.value.isActive) return
+        silenceAssistant()
+        _uiState.update { it.copy(phase = VoiceChatPhase.LISTENING, turnDetail = null) }
+        speechGate.settle()
+    }
+
     fun release() {
         stopInternal(emitStopReason = null)
         visionSyncJob?.cancel()
@@ -547,7 +565,7 @@ class VoiceChatController internal constructor(
         if (sessionSeq.get() != mySession) return
 
         val ownerId = currentConversationId.value ?: NEW_CHAT_WORKSPACE_ID
-        val frameJpeg = liveVision.captureLatestFrameJpeg()
+        val frameJpeg = turnImage?.invoke(transcript) ?: liveVision.captureLatestFrameJpeg()
         val prepared = prepareVoiceTurnAttachments(
             appContext = appContext,
             composer = composer,

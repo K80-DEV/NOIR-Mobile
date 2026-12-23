@@ -7,4 +7,13 @@
     <string name="gguf_integrity">檔案驗證失敗，請重新下載。</string>
     <string name="gguf_failed">下載中斷，請檢查網路後重試。</string>
     <string name="gguf_resume">繼續下載</string>
+    <string name="gguf_from">從 %s 下載，而非 Hugging Face</string>
+    <string name="gguf_pixel">適用於您 Pixel 的模型</string>
+    <string name="gguf_pixel_desc">Gemma 4 可使用工具和查看圖片，Qwen3 可使用工具，Gemma 3 僅限文字</string>
+    <string name="gguf_pixel_loading">正在 Hugging Face 上尋找更多模型…</string>
+    <string name="gguf_pixel_offline">無法更新清單。重新開啟即可重試。</string>
+    <string name="gguf_pixel_other">為其他 Pixel 建置</string>
+    <string name="gguf_pixel_other_desc">在你的 %s 上可能無法執行</string>
+    <string name="gguf_pixel_tool_desc">為你的晶片製作的檔案在 TPU 上執行，其他檔案在 CPU 上執行</string>
+    <string name="gguf_pixel_selected">已選擇</string>
 </resources>

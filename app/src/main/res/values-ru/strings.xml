@@ -81,7 +81,6 @@
     <string name="about_info">Сведения</string>
     <string name="about_links">Ссылки</string>
     <string name="about_developer">Разработчик</string>
-    <string name="about_developer_name">Newo Ether · Независимый разработчик</string>
     <string name="about_website">Веб-сайт</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">Поддержать</string>
@@ -104,7 +103,7 @@
     <string name="about_update_available">Доступно обновление: v%1$s</string>
     <string name="about_up_to_date">У вас последняя версия (v%1$s)</string>
     <string name="about_checking">Проверка...</string>
-    <string name="about_available_body">На GitHub доступна новая версия Agora.</string>
+    <string name="about_available_body">На GitHub доступна новая версия NOIR.</string>
     <string name="about_view_release">Посмотреть выпуск</string>
     <string name="about_later">Позже</string>
     <string name="rating_title">Оценить Agora</string>

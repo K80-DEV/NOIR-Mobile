@@ -66,6 +66,17 @@ internal data class NewChatWorkspaceSnapshot(
     }
 }
 
+private val SESSION_LOCAL_NEW_CHAT = NewChatWorkspaceSnapshot(
+    persisted = null, modelId = null, systemPromptId = null, conversationSettings = null, sessionLocal = true,
+)
+
+/** Drafts of a client without an editor of its own, which must not touch what the user is writing. */
+internal class NoComposerDrafts : ComposerDraftPersistence {
+    override suspend fun loadDraft(ownerId: String) = ConversationWorkspaceDraft(text = "", attachmentsJson = null)
+    override suspend fun updateDraft(ownerId: String, text: String, attachmentsJson: String?) = Unit
+    override suspend fun clearAcceptedDraft(ownerId: String) = Unit
+}
+
 internal interface ComposerDraftPersistence {
     suspend fun loadDraft(ownerId: String): ConversationWorkspaceDraft
 
@@ -296,6 +307,10 @@ internal class ConversationWorkspaceStore(
         }
         return NewChatWorkspaceSnapshot.pending(current, completion)
     }
+
+    /** [sessionLocal] starts from the defaults and leaves the app's own New Chat page alone. */
+    fun captureNewChat(sessionLocal: Boolean): NewChatWorkspaceSnapshot =
+        if (sessionLocal) SESSION_LOCAL_NEW_CHAT else captureNewChatSnapshot()
 
     suspend fun awaitNewChatWrites(): NewChatWorkspaceSnapshot =
         NewChatWorkspaceSnapshot.fromPersisted(readNewChatPersist())

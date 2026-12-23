@@ -63,7 +63,7 @@ class SpeechOutputController internal constructor(
 
     /** On-device TTS model files; downloads outlive the settings page because they run on [scope]. */
     internal val localModels = LocalTtsModelStore(appContext, scope)
-    internal val localEngine = LocalTtsEngine(localModels, scope)
+    internal val localEngine = LocalTtsEngine(appContext, localModels, scope)
     /** Filler-audio cache shared by the live call and the Voice Call settings page. */
     internal val fillerAudio = LatencyFillerAudio(appContext, localEngine, scope)
     internal val systemEngine = SystemTtsEngine(appContext)

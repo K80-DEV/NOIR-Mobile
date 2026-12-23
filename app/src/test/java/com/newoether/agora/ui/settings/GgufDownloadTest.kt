@@ -2,7 +2,11 @@ package com.newoether.agora.ui.settings
 
 import com.newoether.agora.data.ModelDownloadSource
 import com.newoether.agora.data.embeddingInput
+import com.newoether.agora.data.fits
+import com.newoether.agora.data.pixelGeneration
+import com.newoether.agora.data.pixelModels
 import com.newoether.agora.data.recommendedGgufs
+import com.newoether.agora.data.recommendedPixelModels
 import java.io.File
 import java.security.MessageDigest
 import kotlinx.coroutines.runBlocking
@@ -144,6 +148,50 @@ class GgufDownloadTest {
             val base = "https://${source.host}/${pair.repo}/resolve/${pair.revision}/"
             assertEquals(listOf(base + pair.file, base + pair.projector!!.file), requests)
         }
+    }
+
+    @Test fun pixelsGetTheFileBuiltForTheirChip() {
+        fun files(chip: String) = pixelModels(chip).filter { it.fits(pixelGeneration(chip)) }.map { it.modelId to it.tensor }
+        for (chip in listOf("G3", "G4")) assertEquals(
+            listOf("gemma-4-e2b-it-pixel" to null, "qwen3-0.6b-pixel" to null, "gemma-3-1b-it-tpu" to chip),
+            files("Tensor $chip"),
+        )
+        for (chip in listOf("G5", "G6")) assertEquals(
+            listOf("gemma-4-e2b-it-pixel" to chip, "qwen3-0.6b-pixel" to null, "gemma-3-1b-it-tpu" to chip),
+            files("Tensor $chip"),
+        )
+        // Older or unknown chips never get a file for another chip's TPU.
+        for (chip in listOf("Tensor", "Tensor G2", "Tensor G30", "GS201", "unknown")) {
+            assertTrue(files(chip).isNotEmpty() && files(chip).all { it.second == null })
+        }
+        val all = recommendedPixelModels + recommendedGgufs
+        assertEquals(all.size, all.distinctBy { it.sha256 }.size)
+        for (item in recommendedPixelModels) {
+            assertTrue(item.file.endsWith(".litertlm") && item.tensor.orEmpty() in item.file)
+            assertTrue(item.sha256.matches(Regex("[a-f0-9]{64}")) && item.revision.matches(Regex("[a-f0-9]{40}")))
+            val draft = LocalChatModelDraft(modelId = item.modelId, modelPath = item.file).fitting(item)
+            assertNull(draft.validate { false })
+            assertEquals((item.context ?: 8192).toString(), draft.nCtx)
+        }
+    }
+
+    @Test fun liteRtDownloadKeepsItsFormat() = runBlocking {
+        val content = "LITERTLM-example".toByteArray()
+        fun item(data: ByteArray) = recommendedPixelModels.first().copy(
+            size = data.size.toLong(),
+            sha256 = MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) },
+        )
+        val dir = temp.newFolder()
+        val imports = LocalChatModelImports()
+        val good = item(content)
+        File(dir, good.sha256 + ".part").writeBytes(content)
+        val download = GgufDownload(dir, good)
+        download.fetch { }
+        assertTrue(requireNotNull(download.claim(dir, imports)).name.endsWith(".litertlm"))
+        val wrong = item(bytes)
+        File(dir, wrong.sha256 + ".part").writeBytes(bytes)
+        assertTrue(runCatching { GgufDownload(dir, wrong).fetch { } }.exceptionOrNull() is GgufIntegrityException)
+        imports.close()
     }
 
     @Test fun corruptPartNeverBecomesAModel() = runBlocking {

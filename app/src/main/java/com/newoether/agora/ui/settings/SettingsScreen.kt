@@ -271,6 +271,7 @@ internal val baseSettingsGroups = listOf(
         SettingsCategory("transcription", R.string.settings_transcription, R.string.settings_transcription_desc, Icons.Rounded.ImageSearch),
         SettingsCategory("imagegen", R.string.settings_image_gen, R.string.settings_image_gen_desc, Icons.Rounded.AddPhotoAlternate),
         SettingsCategory("voice", R.string.settings_voice, R.string.settings_voice_desc, VoiceWaveformIcon),
+        SettingsCategory("assistant", R.string.assistant_title, R.string.assistant_desc, Icons.Rounded.Assistant),
     )),
     SettingsGroupData(titleRes = R.string.settings_group_tools, items = listOf(
         SettingsCategory("websearch", R.string.settings_web_search, R.string.settings_web_search_desc, Icons.Rounded.Language),

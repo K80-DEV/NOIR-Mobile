@@ -10,6 +10,12 @@ NOIR 可匯入 GGUF 模型，透過 llama.cpp 在裝置端推理。
 
 聊天模型有 Qwen3.5（0.8B、2B、4B）、Gemma 4（E2B IT、E4B IT）和 MiniCPM5（1B、2B）。記憶體有限時可以先試 Qwen3.5 0.8B 或 MiniCPM5 1B。Qwen3.5 和 Gemma 4 預設只下載文字模型。需要圖片輸入時，在下載前勾選 **mmproj**，即可同時下載配套的視覺投影檔案。大小和進度會按兩個檔案合計顯示。
 
+在 Pixel 上，**適用於您 Pixel 的模型** 會展開 `.litertlm` 模型清單，並選用適合您晶片的檔案。Tensor G3 至 G6 有專為 TPU 製作的模型。標有 **GPU / CPU** 的模型使用 CPU，除非您開啟硬體加速。Gemma 4 可以使用工具、查看圖片，並在回答前思考。Qwen3 可以使用工具和思考。Gemma 3 僅限文字。
+
+開啟時，NOIR 還會向 Hugging Face 取得 LiteRT Community 目前的聊天模型清單，只包含無需登入且手機記憶體放得下的模型。NOIR 測試過的模型排在前面。其他模型未經測試，功能取決於模型本身。沒有網路時顯示上次的清單。
+
+**為其他 Pixel 建置** 列出為其他 Tensor 晶片建置的檔案，在你的手機上可能無法執行。
+
 ## 設定與使用 { #configure-and-use }
 
 模型所需記憶體、上下文能力和速度取決於 GGUF 與裝置。大模型或大上下文可能很慢，或在記憶體不足時失敗。
@@ -18,7 +24,7 @@ NOIR 可匯入 GGUF 模型，透過 llama.cpp 在裝置端推理。
 
 在您另行選擇之前，本機 GGUF 模型在 CPU 上執行。**設定 → 硬體加速** 會顯示 NOIR 在這支手機上還能使用哪些處理器：
 
-- **GPU**：配備 Adreno 7xx 或 8xx 的 Snapdragon 手機可用 OpenCL，任何支援 Vulkan 1.2 的手機（如 Pixel、三星或聯發科機型）可用 Vulkan。兩者皆為實驗性功能。
+- **GPU**：配備 Adreno 7xx 或 8xx 的 Snapdragon 手機可用 OpenCL，任何支援 Vulkan 1.2 的手機（如 Pixel、三星或聯發科機型）可用 Vulkan。兩者皆為實驗性功能。在 PowerVR GPU（Pixel 10）上，Vulkan 執行 `Q2_K` 至 `Q6_K` 檔案時答案錯誤，因此 NOIR 用 CPU 執行這些檔案。
 - **NPU**：配備 Hexagon v73 或更新版本的 Snapdragon 晶片。實驗性功能，僅包含在使用 Qualcomm Hexagon SDK 製作的版本中。
 - **Pixel TPU**：由專為其製作的 `.litertlm` 模型自動使用。其他 `.litertlm` 模型使用 GPU 或 CPU。
 

@@ -1,6 +1,8 @@
 package com.newoether.agora.speech
 
+import android.content.Context
 import androidx.annotation.Keep
+import com.google.mediapipe.tasks.audio.texttospeech.TextToSpeech
 import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
@@ -24,14 +26,17 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Runs sherpa-onnx offline text-to-speech on-device. Keeps one [OfflineTts] resident between
+ * Runs sherpa-onnx offline text-to-speech and models in LiteRT format on-device. Keeps one voice model resident between
  * utterances and releases it after [IDLE_RELEASE_MS] to reclaim memory.
  */
 internal class LocalTtsEngine(
+    context: Context,
     private val store: LocalTtsModelStore,
     private val scope: CoroutineScope,
 ) {
+    private val appContext = context.applicationContext
     private val mutex = Mutex()
+    private var liteRtVoice: TextToSpeech? = null
     private var tts: OfflineTts? = null
     private var loadedModelId: String? = null
     private var releaseJob: Job? = null
@@ -62,26 +67,33 @@ internal class LocalTtsEngine(
         mutex.withLock {
             releaseJob?.cancel()
             try {
+                val started = AtomicBoolean(false)
+                val ctx = currentCoroutineContext()
+                val speed = config.speed.coerceIn(0.5f, 2.0f)
+                fun play(samples: FloatArray, sampleRate: Int): Boolean {
+                    if (aborted.get() || !ctx.isActive) return false
+                    if (samples.isNotEmpty()) {
+                        if (started.compareAndSet(false, true)) onFirstAudio()
+                        player.writeFloatPcm(samples, sampleRate)
+                    }
+                    return !aborted.get() && ctx.isActive
+                }
+                if (model.kind == LocalTtsModelKind.LITERT) {
+                    val voice = obtainVoice(model, speed)
+                    val voiceId = model.voices.firstOrNull { it.id == config.voice }?.id ?: model.defaultVoiceId
+                    for (chunk in chunks) {
+                        ctx.ensureActive()
+                        if (aborted.get()) break
+                        voice.say(chunk, voiceId, ::play)
+                    }
+                    return@withLock
+                }
                 val engine = obtain(model)
                 val sampleRate = engine.sampleRate().takeIf { it > 0 } ?: 24_000
                 val maxSpeakers = engine.numSpeakers().coerceAtLeast(1)
                 val sid = (config.voice.toIntOrNull() ?: model.defaultVoiceId.toIntOrNull() ?: 0)
                     .coerceIn(0, maxSpeakers - 1)
-                val speed = config.speed.coerceIn(0.5f, 2.0f)
-                val started = AtomicBoolean(false)
-                val ctx = currentCoroutineContext()
-
-                val callback = SherpaTtsCallback { samples ->
-                    if (aborted.get() || !ctx.isActive) {
-                        0
-                    } else {
-                        if (samples.isNotEmpty()) {
-                            if (started.compareAndSet(false, true)) onFirstAudio()
-                            player.writeFloatPcm(samples, sampleRate)
-                        }
-                        if (aborted.get() || !ctx.isActive) 0 else 1
-                    }
-                }
+                val callback = SherpaTtsCallback { samples -> if (play(samples, sampleRate)) 1 else 0 }
 
                 for (chunk in chunks) {
                     ctx.ensureActive()
@@ -102,12 +114,28 @@ internal class LocalTtsEngine(
                         LocalTtsModelKind.MATCHA -> {
                             engine.generateWithCallback(chunk, sid, speed, callback)
                         }
+                        LocalTtsModelKind.LITERT -> error("Not a sherpa-onnx model")
                     }
                 }
             } finally {
                 scheduleRelease()
             }
         }
+    }
+
+    private fun obtainVoice(model: LocalTtsModel, speed: Float): TextToSpeech {
+        val key = "${model.id}@$speed"
+        liteRtVoice?.let { if (loadedModelId == key) return it }
+        unload()
+        val file = File(store.directory(model), model.files.single().path)
+        val created = try {
+            openVoice(appContext, file.path, speed)
+        } catch (e: IllegalStateException) {
+            throw TtsException("Cannot load ${model.displayName}")
+        }
+        liteRtVoice = created
+        loadedModelId = key
+        return created
     }
 
     private fun obtain(model: LocalTtsModel): OfflineTts {
@@ -174,6 +202,7 @@ internal class LocalTtsEngine(
                 ruleFsts = zhFsts,
                 maxNumSentences = 1,
             )
+            LocalTtsModelKind.LITERT -> error("Not a sherpa-onnx model")
         }
     }
 
@@ -187,6 +216,8 @@ internal class LocalTtsEngine(
     private fun unload() {
         tts?.release()
         tts = null
+        liteRtVoice?.close()
+        liteRtVoice = null
         loadedModelId = null
     }
 

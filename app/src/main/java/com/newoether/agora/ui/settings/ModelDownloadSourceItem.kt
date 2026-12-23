@@ -14,7 +14,8 @@ internal fun ModelDownloadSourceItem(
 ) {
     SpeechDropdownItem(
         title = stringResource(R.string.speech_download_source),
-        description = stringResource(R.string.speech_download_source_desc),
+        description = stringResource(R.string.speech_download_source_desc) +
+            if (source == ModelDownloadSource.HUGGING_FACE) "" else "\n" + stringResource(R.string.gguf_from, source.host),
         icon = Icons.Rounded.Public,
         selectedLabel = source.label,
         options = ModelDownloadSource.entries.map { it.id to it.label },

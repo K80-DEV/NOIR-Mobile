@@ -1,6 +1,8 @@
 package com.newoether.agora.speech
 
 import com.newoether.agora.data.ModelDownloadSource
+import com.newoether.agora.data.ModelUse
+import com.newoether.agora.data.RecommendedGguf
 
 import android.content.Context
 import android.os.StatFs
@@ -38,16 +40,28 @@ internal class LocalTtsModelStore(context: Context, private val scope: Coroutine
         .callTimeout(0, TimeUnit.SECONDS)
         .build()
 
+    private val downloaded = downloadedLiteRt(root, ModelUse.SPEAK).also(LocalTtsModels::know)
     private val _status = MutableStateFlow(
-        LocalTtsModels.all.associate { it.id to initialStatus(it) },
+        (LocalTtsModels.all + downloaded.mapNotNull { LocalTtsModels.byId(it.speechId()) }).associate { it.id to initialStatus(it) },
     )
     val status: StateFlow<Map<String, LocalSpeechModelStatus>> = _status.asStateFlow()
 
     init {
         scope.launch(Dispatchers.IO) {
-            val known = LocalTtsModels.all.mapTo(HashSet()) { it.id }
+            val known = (LocalTtsModels.all.map { it.id } + downloaded.map { it.speechId() }).toSet()
             root.listFiles()?.filter { it.isDirectory && it.name !in known }?.forEach { it.deleteRecursively() }
         }
+    }
+
+    /** A chosen model stays known after a restart, also before its download. */
+    fun remember(listed: RecommendedGguf): LocalTtsModel {
+        val model = listed.toTtsModel()
+        LocalTtsModels.know(listOf(listed))
+        if (model.id !in _status.value) set(model, initialStatus(model))
+        scope.launch(Dispatchers.IO) {
+            if (directory(model).mkdirs()) describeLiteRt(directory(model), listed)
+        }
+        return model
     }
 
     fun directory(model: LocalTtsModel): File = File(root, model.id)
@@ -107,6 +121,7 @@ internal class LocalTtsModelStore(context: Context, private val scope: Coroutine
         }
         val needed = (model.totalBytes - present).coerceAtLeast(0L)
         dir.mkdirs()
+        model.liteRt?.let { describeLiteRt(dir, it) }
         if (StatFs(dir.path).availableBytes < needed + FREE_SPACE_MARGIN) {
             throw IOException("Not enough storage: ${formatSize(needed)} required")
         }

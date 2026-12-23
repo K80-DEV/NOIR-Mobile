@@ -1,19 +1,16 @@
 package com.newoether.agora.api.local
 
 import android.app.Application
-import android.content.Context
 import com.newoether.agora.api.ChatTemplateMessage
 import com.newoether.agora.api.util.ImageWireTestRunner
 import com.newoether.agora.api.util.projectAssistantImagesToLatestUserMessage
 import com.newoether.agora.api.util.projectToolResultImagesToUserMessage
-import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.AttachmentItem
 import com.newoether.agora.model.AttachmentMeta
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.ImageArtifact
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.Participant
-import io.mockk.mockk
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -170,14 +167,8 @@ class LocalProviderImageRequestTest {
         images = listOf(reference), imageArtifacts = mapOf(reference to artifact),
     )
 
-    private fun build(messages: List<ChatMessage>, paths: MutableList<String>): List<ChatTemplateMessage> {
-        val provider = LocalProvider(mockk<Context>(), mockk<SettingsRepository>())
-        val method = LocalProvider::class.java.getDeclaredMethod(
-            "buildTemplateMessages", List::class.java, String::class.java, MutableList::class.java,
-        ).apply { isAccessible = true }
-        @Suppress("UNCHECKED_CAST")
-        return method.invoke(provider, messages, null, paths) as List<ChatTemplateMessage>
-    }
+    private fun build(messages: List<ChatMessage>, paths: MutableList<String>): List<ChatTemplateMessage> =
+        buildTemplateMessages(messages, null, paths)
 
     private fun withImage(format: String, suffix: String, test: (File, ImageArtifact) -> Unit) {
         val image = File.createTempFile("agora-local-image-", suffix)

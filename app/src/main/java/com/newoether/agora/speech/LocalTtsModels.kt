@@ -1,9 +1,10 @@
 package com.newoether.agora.speech
 
 import com.newoether.agora.data.ModelDownloadSource
+import com.newoether.agora.data.RecommendedGguf
 
-/** Which sherpa-onnx offline TTS family a preset loads; decides the OfflineTtsConfig shape. */
-internal enum class LocalTtsModelKind { KOKORO, SUPERTONIC, MATCHA }
+/** LITERT files run in MediaPipe. For the others: which sherpa-onnx offline TTS family a preset loads; decides the OfflineTtsConfig shape. */
+internal enum class LocalTtsModelKind { KOKORO, SUPERTONIC, MATCHA, LITERT }
 
 /**
  * One file of an on-device TTS model, pinned by size and SHA-256 so every source yields identical
@@ -35,6 +36,8 @@ internal data class LocalTtsModel(
     val defaultVoiceId: String,
     /** Language hints accepted by this model; empty means language is inferred automatically. */
     val languages: List<String> = emptyList(),
+    /** Set for a model from the list for Pixel phones. */
+    val liteRt: RecommendedGguf? = null,
 ) {
     val totalBytes: Long get() = files.sumOf { it.size }
 }
@@ -49,6 +52,14 @@ internal object LocalTtsModels {
     const val KOKORO_ID = "kokoro-v1_1-zh-int8"
     const val SUPERTONIC_3_ID = "supertonic-3-int8"
     const val MATCHA_ZH_EN_ID = "matcha-icefall-zh-en"
+
+    /** Models for Pixel phones that this phone knows. Filled when the app starts and when that list is opened. */
+    @Volatile
+    private var listed: Map<String, LocalTtsModel> = emptyMap()
+
+    fun know(models: List<RecommendedGguf>) = synchronized(this) {
+        listed = listed + models.map { it.toTtsModel() }.associateBy { it.id }
+    }
 
     val all: List<LocalTtsModel> = listOf(
         LocalTtsModel(
@@ -135,5 +146,5 @@ internal object LocalTtsModels {
         ),
     )
 
-    fun byId(id: String): LocalTtsModel? = all.firstOrNull { it.id == id }
+    fun byId(id: String): LocalTtsModel? = all.firstOrNull { it.id == id } ?: listed[id]
 }

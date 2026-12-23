@@ -73,20 +73,31 @@
     <string name="hw_refused">%1$s não conseguiu carregar o último modelo, então a CPU o executou.</string>
     <string name="hw_test">Teste de velocidade</string>
     <string name="hw_test_start">Comparar velocidade</string>
+    <string name="hw_test_model">Modelo para testar</string>
     <string name="hw_testing">Testando %1$s…</string>
     <string name="hw_test_desc">%1$s conta até dez em cada processador. Verifique se as respostas fazem sentido.</string>
     <string name="hw_test_no_model">Importe primeiro um modelo GGUF</string>
     <string name="hw_test_result">%1$s tokens por segundo, primeira palavra após %2$s s</string>
     <string name="hw_test_failed">Não foi possível executar este modelo</string>
+    <string name="hw_test_not_tpu">Incompatível com a TPU</string>
+    <string name="hw_test_wrong">Resposta errada. O NOIR não usa este processador.</string>
+    <string name="hw_wrong">%1$s deu respostas erradas no teste de velocidade, então os modelos usam a CPU.</string>
+    <string name="hw_powervr">Problema conhecido: esta GPU dá respostas erradas com arquivos Q2_K a Q6_K, então o NOIR os executa na CPU. Arquivos Q4_0 devem funcionar.</string>
     <string name="noir_tensor_model_import_desc">Escolha um arquivo GGUF ou um modelo de conversa .litertlm. A TPU do Pixel precisa de um modelo .litertlm criado para o chip dela.</string>
     <string name="noir_model_import_error">Não foi possível importar o modelo</string>
     <string name="noir_tensor_model_import_error">Escolha um arquivo GGUF ou .litertlm válido. Projetores de visão precisam de GGUF.</string>
-    <string name="noir_theme_controls">Este tema NOIR define as cores e o modo claro ou escuro.</string>
+    <string name="noir_theme_controls">Este tema NOIR é sempre claro ou sempre escuro.</string>
     <string name="noir_upstream_links">Projeto Agora original</string>
-    <string name="noir_upstream_updates">Versões do Agora original</string>
     <plurals name="noir_sync_updated">
         <item quantity="one">%d item sincronizado.</item>
         <item quantity="many">%d itens sincronizados.</item>
         <item quantity="other">%d itens sincronizados.</item>
     </plurals>
+    <string name="noir_links">Projeto NOIR</string>
+    <string name="noir_updates">Atualizações do NOIR</string>
+    <string name="noir_based_on">Baseado em</string>
+    <string name="noir_based_on_desc">Agora %1$s, de Newo Ether</string>
+    <string name="noir_source_code">Código-fonte</string>
+    <string name="noir_server">Servidor NOIR</string>
+    <string name="noir_license_notice">O NOIR para Android é uma versão modificada do Agora %1$s, de Newo Ether. A K80.DEV o modifica desde dezembro de 2026. É software livre sob a Licença Pública Geral GNU, versão 3. Você pode compartilhá-lo e modificá-lo sob a mesma licença. Ele não tem nenhuma garantia.</string>
 </resources>

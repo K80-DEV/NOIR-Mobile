@@ -45,6 +45,7 @@ import com.newoether.agora.model.ThinkingSegmentDisplayModes
 import com.newoether.agora.ui.theme.ColorSchemePreset
 import com.newoether.agora.ui.theme.SchemeStyle
 import com.newoether.agora.ui.theme.colorSchemeForPreset
+import com.newoether.agora.ui.theme.isAmoled
 import com.newoether.agora.ui.theme.noirDarkMode
 import com.newoether.agora.util.readFontName
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -59,7 +60,7 @@ import com.newoether.agora.ui.components.AgoraDropdownMenuItem
 @Composable
 fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val themeMode by viewModel.settings.themeMode.collectAsState()
-    val amoledEnabled by viewModel.settings.amoledEnabled.collectAsState()
+    val amoledSetting by viewModel.settings.amoledEnabled.collectAsState()
     val colorSchemeName by viewModel.settings.colorScheme.collectAsState()
     val schemeStyleName by viewModel.settings.schemeStyle.collectAsState()
     val dynamicColor by viewModel.settings.dynamicColor.collectAsState()
@@ -133,6 +134,8 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
 
     val isDynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val currentPreset = try { ColorSchemePreset.valueOf(colorSchemeName) } catch (_: Exception) { ColorSchemePreset.NOIR_NEON }
+    val alwaysAmoled = currentPreset.isAmoled(false)
+    val amoledEnabled = alwaysAmoled || amoledSetting
     val currentStyle = try { SchemeStyle.valueOf(schemeStyleName) } catch (_: Exception) { SchemeStyle.TONAL_SPOT }
     val systemDark = isSystemInDarkTheme()
     val isDark = currentPreset.noirDarkMode ?: when (themeMode) {
@@ -227,7 +230,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                             },
                             trailingContent = { Switch(checked = amoledEnabled, onCheckedChange = null) },
                             modifier = Modifier.toggleable(
-                                value = amoledEnabled, enabled = currentPreset.noirDarkMode == null,
+                                value = amoledEnabled, enabled = !alwaysAmoled,
                                 role = Role.Switch,
                                 onValueChange = viewModel.settings::setAmoledEnabled,
                             ),
@@ -246,15 +249,11 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                         modifier = Modifier.size(24.dp),
                                     )
                                 },
-                                trailingContent = {
-                                    Switch(
-                                        checked = dynamicColor, enabled = currentPreset.noirDarkMode == null,
-                                        onCheckedChange = { viewModel.settings.setDynamicColor(it) },
-                                    )
-                                },
-                                modifier = Modifier.clickable(enabled = currentPreset.noirDarkMode == null) {
-                                    viewModel.settings.setDynamicColor(!dynamicColor)
-                                },
+                                trailingContent = { Switch(checked = dynamicColor, onCheckedChange = null) },
+                                modifier = Modifier.toggleable(
+                                    value = dynamicColor, role = Role.Switch,
+                                    onValueChange = viewModel.settings::setDynamicColor,
+                                ),
                             )
                         }
                     }

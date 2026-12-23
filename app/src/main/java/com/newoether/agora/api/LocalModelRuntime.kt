@@ -4,6 +4,7 @@ import com.newoether.agora.data.DEFAULT_LOCAL_MODEL_IDLE_RETENTION_MINUTES
 import com.newoether.agora.data.normalizeLocalModelIdleRetentionMinutes
 import com.newoether.agora.util.DebugLog
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -27,6 +28,17 @@ internal sealed interface LocalModelIdentity {
     data class Embedding(
         override val canonicalPath: String,
     ) : LocalModelIdentity
+
+    /** [processors] is what may be used, best first. */
+    data class LiteRt(
+        override val canonicalPath: String,
+        val window: Int,
+        val images: Int,
+        val processors: List<String>,
+    ) : LocalModelIdentity {
+        /** A model that is ready for images also answers without them. */
+        fun serves(wanted: LiteRt) = images >= wanted.images && copy(images = wanted.images) == wanted
+    }
 }
 
 /** Fair process-wide admission gate for every embedded llama.cpp operation. */
@@ -90,6 +102,11 @@ internal object LocalModelRuntime {
 
         data class Embedding(
             override val identity: LocalModelIdentity.Embedding,
+        ) : Resident
+
+        data class LiteRt(
+            override val identity: LocalModelIdentity.LiteRt,
+            val engine: AutoCloseable,
         ) : Resident
     }
 
@@ -184,9 +201,32 @@ internal object LocalModelRuntime {
         }
     }
 
-    suspend fun runPixelTpuChat(block: suspend () -> Unit) = tasks.run {
-        unloadResident()
-        block()
+    /** The model stays loaded, unless [block] fails: then it may be in a bad state. */
+    suspend fun <E : AutoCloseable> runLiteRt(
+        modelPath: String,
+        window: Int,
+        images: Int,
+        processors: List<String>,
+        open: () -> E,
+        block: suspend (E) -> Unit,
+    ) = tasks.run {
+        val identity = LocalModelIdentity.LiteRt(canonicalize(modelPath), window, images, processors)
+        val current = resident
+        @Suppress("UNCHECKED_CAST")
+        val engine = if (current is Resident.LiteRt && current.identity.serves(identity)) {
+            current.engine as E
+        } else {
+            unloadResident()
+            open().also { resident = Resident.LiteRt(identity, it) }
+        }
+        try {
+            block(engine)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
+            unloadResident()
+            throw error
+        }
     }
 
     suspend fun <T> runEmbedding(
@@ -278,6 +318,10 @@ internal object LocalModelRuntime {
             is Resident.Embedding -> {
                 LlamaEngine.unloadResident()
                 "Embedding"
+            }
+            is Resident.LiteRt -> {
+                current.engine.close()
+                "LiteRT"
             }
         }
         resident = null

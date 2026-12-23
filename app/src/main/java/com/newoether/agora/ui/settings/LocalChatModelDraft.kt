@@ -1,6 +1,7 @@
 package com.newoether.agora.ui.settings
 
 import com.newoether.agora.data.LocalChatModelConfig
+import com.newoether.agora.data.RecommendedGguf
 
 internal data class LocalChatModelDraft(
     val modelId: String = "",
@@ -14,6 +15,10 @@ internal data class LocalChatModelDraft(
     val topP: String = "0.95",
     val maxTokens: String = "4096",
 ) {
+    /** A downloaded model with a fixed context size brings it along, with room left for the chat. */
+    fun fitting(model: RecommendedGguf): LocalChatModelDraft =
+        model.context?.let { copy(nCtx = it.toString(), maxTokens = (it / 4).toString()) } ?: this
+
     fun validate(isIdTaken: (String) -> Boolean): LocalChatModelDraftError? {
         val id = modelId.trim()
         return when {

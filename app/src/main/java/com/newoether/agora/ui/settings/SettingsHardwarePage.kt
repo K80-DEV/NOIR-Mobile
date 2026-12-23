@@ -1,12 +1,16 @@
 package com.newoether.agora.ui.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeveloperBoard
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CircularProgressIndicator
@@ -24,8 +28,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
@@ -34,12 +40,20 @@ import com.newoether.agora.api.LocalProcessor
 import com.newoether.agora.api.LocalSpeed
 import com.newoether.agora.api.PhoneHardware
 import com.newoether.agora.api.ProcessorSupport
+import com.newoether.agora.api.isPowerVr
+import com.newoether.agora.api.wrongProcessors
+import com.newoether.agora.api.local.LiteRtProcessor
 import com.newoether.agora.api.local.liteRtOrder
 import com.newoether.agora.api.local.liteRtProcessors
+import com.newoether.agora.api.local.liteRtTestProcessors
+import com.newoether.agora.api.local.measureLiteRtSpeed
 import com.newoether.agora.api.local.pixelTpuAvailable
+import com.newoether.agora.api.local.reportLiteRtSpeeds
 import com.newoether.agora.api.measureLocalSpeed
 import com.newoether.agora.data.LocalChatModelConfig
 import com.newoether.agora.data.isPixelTpuModelPath
+import com.newoether.agora.ui.components.AgoraDropdownMenu
+import com.newoether.agora.ui.components.AgoraDropdownMenuItem
 import com.newoether.agora.viewmodel.ChatViewModel
 import java.io.File
 import java.util.Locale
@@ -59,13 +73,11 @@ fun SettingsHardwarePage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val models by viewModel.settings.localChatModels.collectAsState()
     val threads by viewModel.settings.localInferenceThreads.collectAsState()
     val kvCacheType by viewModel.settings.localKvCacheType.collectAsState()
-    // The smallest model gives an answer soonest.
-    val testModel by produceState<LocalChatModelConfig?>(null, models) {
-        value = withContext(Dispatchers.IO) {
-            models.filterNot { it.localFilePath.isPixelTpuModelPath() }
-                .minByOrNull { File(it.localFilePath).length() }
-        }
+    // The smallest model gives an answer soonest, so it comes first.
+    val testModels by produceState(emptyList<LocalChatModelConfig>(), models) {
+        value = withContext(Dispatchers.IO) { models.sortedBy { File(it.localFilePath).length() } }
     }
+    val context = LocalContext.current.applicationContext
     val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
 
     CollapsingSettingsScaffold(
@@ -77,12 +89,17 @@ fun SettingsHardwarePage(viewModel: ChatViewModel, onBack: () -> Unit) {
             HardwareSettings(
                 phone = phone,
                 state = state,
-                testModelName = testModel?.alias,
+                models = testModels,
                 onChoose = HardwareAcceleration::choose,
                 onMeasured = HardwareAcceleration::reportSpeeds,
-                measure = { processor ->
-                    val path = testModel?.localFilePath.orEmpty()
-                    withContext(Dispatchers.IO) { measureLocalSpeed(path, threads, kvCacheType, processor) }
+                measure = { model, processor ->
+                    withContext(Dispatchers.IO) {
+                        measureLocalSpeed(model.localFilePath, threads, kvCacheType, processor)
+                    }
+                },
+                onLiteRtMeasured = { model, results -> reportLiteRtSpeeds(model.localFilePath, results) },
+                measureLiteRt = { model, processor ->
+                    withContext(Dispatchers.IO) { measureLiteRtSpeed(context, model.localFilePath, processor) }
                 },
             )
         }
@@ -94,11 +111,14 @@ fun SettingsHardwarePage(viewModel: ChatViewModel, onBack: () -> Unit) {
 internal fun HardwareSettings(
     phone: PhoneHardware,
     state: HardwareAcceleration.State,
-    testModelName: String?,
+    models: List<LocalChatModelConfig>,
     onChoose: (LocalProcessor?) -> Unit,
-    onMeasured: (List<LocalSpeed>) -> Unit,
-    measure: suspend (LocalProcessor) -> LocalSpeed,
+    onMeasured: (List<LocalSpeed<LocalProcessor>>) -> Unit,
+    measure: suspend (LocalChatModelConfig, LocalProcessor) -> LocalSpeed<LocalProcessor>,
+    onLiteRtMeasured: (LocalChatModelConfig, List<LocalSpeed<LiteRtProcessor>>) -> Unit,
+    measureLiteRt: suspend (LocalChatModelConfig, LiteRtProcessor) -> LocalSpeed<LiteRtProcessor>,
 ) {
+    val (liteRtModels, ggufModels) = models.partition { it.localFilePath.isPixelTpuModelPath() }
     SettingsGroupColumn {
         SettingsGroup(
             title = stringResource(R.string.hw_phone),
@@ -119,6 +139,8 @@ internal fun HardwareSettings(
             title = stringResource(R.string.hw_run_on),
             items = buildList {
                 val notice = state.crashed?.let { stringResource(R.string.hw_crashed, it.label) }
+                    ?: state.wrong.firstOrNull()?.takeIf { state.processor == LocalProcessor.CPU }
+                        ?.let { stringResource(R.string.hw_wrong, it.label) }
                     ?: state.refused?.let { stringResource(R.string.hw_refused, it.label) }
                 if (notice != null) add {
                     SettingsItem(
@@ -137,6 +159,9 @@ internal fun HardwareSettings(
                                 Text(when (processor) {
                                     null -> stringResource(R.string.hw_auto_desc)
                                     LocalProcessor.CPU -> stringResource(R.string.hw_cpu_desc)
+                                    LocalProcessor.VULKAN -> stringResource(
+                                        if (isPowerVr(phone.gpuName)) R.string.hw_powervr else R.string.hw_experimental,
+                                    )
                                     else -> stringResource(R.string.hw_experimental)
                                 })
                             },
@@ -158,52 +183,80 @@ internal fun HardwareSettings(
             },
         )
         SpeedTest(
+            title = stringResource(R.string.hw_test),
+            models = ggufModels,
             processors = phone.processors - state.unsafe,
-            modelName = testModelName,
+            cpu = LocalProcessor.CPU,
+            label = LocalProcessor::label,
             needed = state.automatic && !state.tested,
-            onMeasured = onMeasured,
+            onMeasured = { _, results -> onMeasured(results) },
             measure = measure,
+        )
+        if (liteRtModels.isNotEmpty()) SpeedTest(
+            title = stringResource(R.string.hw_test) + " (.litertlm)",
+            models = liteRtModels,
+            processors = liteRtTestProcessors(phone.pixelTpu, state.unsafe),
+            cpu = LiteRtProcessor.CPU,
+            label = LiteRtProcessor::name,
+            exclusive = LiteRtProcessor.TPU,
+            onMeasured = onLiteRtMeasured,
+            measure = measureLiteRt,
         )
     }
 }
 
+/** A model built for the [exclusive] processor runs nowhere else, and any other model does not run there. */
 @Composable
-private fun SpeedTest(
-    processors: List<LocalProcessor>,
-    modelName: String?,
-    needed: Boolean,
-    onMeasured: (List<LocalSpeed>) -> Unit,
-    measure: suspend (LocalProcessor) -> LocalSpeed,
+private fun <P> SpeedTest(
+    title: String,
+    models: List<LocalChatModelConfig>,
+    processors: List<P>,
+    cpu: P,
+    label: (P) -> String,
+    needed: Boolean = false,
+    exclusive: P? = null,
+    onMeasured: (LocalChatModelConfig, List<LocalSpeed<P>>) -> Unit,
+    measure: suspend (LocalChatModelConfig, P) -> LocalSpeed<P>,
 ) {
     val scope = rememberCoroutineScope()
-    var running by remember { mutableStateOf<LocalProcessor?>(null) }
-    var results by remember(modelName) { mutableStateOf(emptyList<LocalSpeed>()) }
-    suspend fun run() {
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    val model = models.find { it.id == chosen } ?: models.firstOrNull()
+    var running by remember { mutableStateOf<P?>(null) }
+    var results by remember(model?.id) { mutableStateOf(emptyList<LocalSpeed<P>>()) }
+    suspend fun run(model: LocalChatModelConfig) {
         if (running != null) return
         results = emptyList()
         try {
-            processors.forEach { running = it; results += measure(it) }
-            onMeasured(results)
+            for (processor in processors) {
+                running = processor
+                val result = measure(model, processor)
+                results += result
+                if (processor == exclusive && result.tokensPerSecond != null) break
+            }
+            onMeasured(model, results)
         } finally {
             running = null
         }
     }
     // Automatic cannot decide without a test. Choosing something else stops it.
-    LaunchedEffect(needed, modelName) { if (needed && modelName != null) run() }
+    LaunchedEffect(needed, model?.id) { if (needed && model != null) run(model) }
     SettingsGroup(
-        title = stringResource(R.string.hw_test),
+        title = title,
         items = buildList {
+            if (model != null) add {
+                TestModelPicker(models, model, enabled = running == null) { chosen = it.id }
+            }
             add {
                 SettingsItem(
-                    modifier = Modifier.clickable(enabled = modelName != null && running == null) {
-                        scope.launch { run() }
+                    modifier = Modifier.clickable(enabled = model != null && running == null) {
+                        model?.let { scope.launch { run(it) } }
                     },
                     headlineContent = {
-                        Text(running?.let { stringResource(R.string.hw_testing, it.label) }
+                        Text(running?.let { stringResource(R.string.hw_testing, label(it)) }
                             ?: stringResource(R.string.hw_test_start))
                     },
                     supportingContent = {
-                        Text(modelName?.let { stringResource(R.string.hw_test_desc, it) }
+                        Text(model?.let { stringResource(R.string.hw_test_desc, it.alias) }
                             ?: stringResource(R.string.hw_test_no_model))
                     },
                     leadingContent = {
@@ -212,19 +265,59 @@ private fun SpeedTest(
                     },
                 )
             }
+            val wrong = wrongProcessors(results, cpu)
             results.forEach { result ->
-                add { InfoItem(result.processor.label, resultText(result)) }
+                add {
+                    val isWrong = result.processor in wrong
+                    val text = if (result.processor == exclusive && result.tokensPerSecond == null) {
+                        stringResource(R.string.hw_test_not_tpu)
+                    } else resultText(result, isWrong)
+                    InfoItem(label(result.processor), text, isWrong)
+                }
             }
         },
     )
 }
 
 @Composable
-private fun resultText(result: LocalSpeed): String {
+private fun TestModelPicker(
+    models: List<LocalChatModelConfig>,
+    selected: LocalChatModelConfig,
+    enabled: Boolean,
+    onSelect: (LocalChatModelConfig) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        SettingsItem(
+            modifier = Modifier.clickable(enabled = enabled) { expanded = true },
+            headlineContent = { Text(stringResource(R.string.hw_test_model)) },
+            supportingContent = { Text(selected.alias) },
+            leadingContent = { Icon(Icons.Rounded.Memory, null, tint = MaterialTheme.colorScheme.primary) },
+            trailingContent = { Icon(Icons.Rounded.ArrowDropDown, null) },
+        )
+        AgoraDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            models.forEach { model ->
+                AgoraDropdownMenuItem(
+                    text = { Text(model.alias) },
+                    onClick = { expanded = false; onSelect(model) },
+                    leadingIcon = {
+                        if (model.id == selected.id) {
+                            Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun resultText(result: LocalSpeed<*>, wrong: Boolean): String {
     val speed = result.tokensPerSecond ?: return stringResource(R.string.hw_test_failed)
+    if (wrong) return stringResource(R.string.hw_test_wrong) + "\n" + result.reply.take(60)
     fun number(value: Double) = String.format(Locale.getDefault(), "%.1f", value)
     return stringResource(R.string.hw_test_result, number(speed), number(result.firstTokenSeconds)) +
-        "\n" + result.reply.take(120)
+        "\n" + result.reply.take(200)
 }
 
 @Composable
@@ -236,12 +329,13 @@ private fun supportText(support: ProcessorSupport): String = stringResource(when
 })
 
 @Composable
-private fun InfoItem(title: String, text: String) {
+private fun InfoItem(title: String, text: String, warning: Boolean = false) {
     SettingsItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(text) },
         leadingContent = {
-            Icon(Icons.Rounded.DeveloperBoard, null, tint = MaterialTheme.colorScheme.primary)
+            if (warning) Icon(Icons.Rounded.Warning, null, tint = MaterialTheme.colorScheme.error)
+            else Icon(Icons.Rounded.DeveloperBoard, null, tint = MaterialTheme.colorScheme.primary)
         },
     )
 }
@@ -251,16 +345,21 @@ private fun InfoItem(title: String, text: String) {
 internal fun ProcessorBadge(model: LocalChatModelConfig) {
     val state by HardwareAcceleration.state.collectAsState()
     val used by liteRtProcessors.collectAsState()
-    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { HardwareAcceleration.processor() } }
     val path = model.localFilePath
+    val processor by produceState(state.processor, state, path) {
+        value = withContext(Dispatchers.IO) { HardwareAcceleration.processor(path) }
+    }
     Surface(
         shape = RoundedCornerShape(5.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Text(
-            if (path.isPixelTpuModelPath()) (used[path] ?: liteRtOrder(pixelTpuAvailable(), state).first()).name
-            else state.processor.label,
+            if (path.isPixelTpuModelPath()) {
+                val order = liteRtOrder(pixelTpuAvailable(), state)
+                (used[path] ?: HardwareAcceleration.rememberedLiteRt(path))?.takeIf { it in order }?.name ?: order.first().name
+            }
+            else processor.label,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelSmall,
         )

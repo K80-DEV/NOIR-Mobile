@@ -103,10 +103,10 @@ class HardwareAccelerationTest {
         val cpu = LocalSpeed(LocalProcessor.CPU, 8.0, 1.0, "One, two, three")
         val vulkan = LocalSpeed(LocalProcessor.VULKAN, 20.0, 1.0, "one two three four")
         val nonsense = LocalSpeed(LocalProcessor.OPENCL, 90.0, 1.0, "@@@@")
-        assertEquals(LocalProcessor.VULKAN, idealProcessor(listOf(cpu, vulkan, nonsense)))
-        assertEquals(LocalProcessor.CPU, idealProcessor(listOf(cpu, vulkan.copy(tokensPerSecond = 9.0))))
-        assertEquals(LocalProcessor.CPU, idealProcessor(listOf(cpu, nonsense)))
-        assertEquals(LocalProcessor.CPU, idealProcessor(listOf(LocalSpeed(LocalProcessor.CPU, null))))
+        assertEquals(LocalProcessor.VULKAN, idealProcessor(listOf(cpu, vulkan, nonsense), LocalProcessor.CPU))
+        assertEquals(LocalProcessor.CPU, idealProcessor(listOf(cpu, vulkan.copy(tokensPerSecond = 9.0)), LocalProcessor.CPU))
+        assertEquals(LocalProcessor.CPU, idealProcessor(listOf(cpu, nonsense), LocalProcessor.CPU))
+        assertEquals(LocalProcessor.CPU, idealProcessor(listOf(LocalSpeed(LocalProcessor.CPU, null)), LocalProcessor.CPU))
 
         HardwareAcceleration.initialize(context)
         HardwareAcceleration.reportSpeeds(listOf(cpu, vulkan))
@@ -114,6 +114,49 @@ class HardwareAccelerationTest {
         HardwareAcceleration.choose(LocalProcessor.CPU)
         HardwareAcceleration.reportSpeeds(listOf(cpu, vulkan))
         assertEquals(LocalProcessor.CPU, state.processor)
+    }
+
+    @Test
+    fun `a processor that writes nonsense is given up even if the user chose it`() {
+        val cpu = LocalSpeed(LocalProcessor.CPU, 16.5, 0.5, "1. One\n2. Two\n3. Three")
+        val nonsense = LocalSpeed(LocalProcessor.VULKAN, 8.6, 1.1, "numericismsicallyicallyallyuously")
+        assertEquals(setOf(LocalProcessor.VULKAN), wrongProcessors(listOf(cpu, nonsense), LocalProcessor.CPU))
+        assertEquals("then the model is to blame", emptySet<LocalProcessor>(),
+            wrongProcessors(listOf(cpu.copy(reply = "?"), nonsense), LocalProcessor.CPU))
+
+        HardwareAcceleration.initialize(context)
+        HardwareAcceleration.choose(LocalProcessor.VULKAN)
+        HardwareAcceleration.reportSpeeds(listOf(cpu, nonsense))
+        assertEquals(LocalProcessor.CPU, state.processor)
+        HardwareAcceleration.initialize(context)
+        assertEquals(LocalProcessor.CPU, state.processor)
+        assertEquals(setOf(LocalProcessor.VULKAN), state.wrong)
+        HardwareAcceleration.choose(LocalProcessor.VULKAN)
+        assertEquals(HardwareAcceleration.State(LocalProcessor.VULKAN, tested = true), state)
+    }
+
+    @Test
+    fun `an empty thought is not part of the answer`() {
+        assertEquals("One", withoutThoughts("<think>\n\n</think>\n\nOne"))
+        assertEquals("", withoutThoughts("<think>still thinking"))
+        assertEquals("One <b>", withoutThoughts("One <b>"))
+    }
+
+    @Test
+    fun `knows the files that PowerVR calculates wrongly`() {
+        fun gguf(name: String, type: Int?) = File(context.cacheDir, name).apply {
+            val key = if (type == null) byteArrayOf() else "general.file_type".toByteArray() +
+                byteArrayOf(4, 0, 0, 0, type.toByte(), 0, 0, 0)
+            writeBytes("GGUF1234".toByteArray() + key)
+        }
+        for (type in (10..18) + 21) assertTrue(isKQuant(gguf("a.gguf", type)))
+        // F16, Q4_0, Q8_0. The number in the file counts, not the name.
+        for (type in listOf(1, 2, 7)) assertFalse(isKQuant(gguf("b-Q4_K_M.gguf", type)))
+        assertTrue(isKQuant(gguf("Qwen3.5-0.8B-Q4_K_M.gguf", null)))
+        assertFalse(isKQuant(gguf("Qwen3.5-0.8B-Q4_0.gguf", null)))
+        assertFalse(isKQuant(File("missing.gguf")))
+        assertTrue(isPowerVr("PowerVR D-Series DXT-48-1536 MC1"))
+        assertFalse(isPowerVr("Mali-G715") || isPowerVr(null))
     }
 
     @Test

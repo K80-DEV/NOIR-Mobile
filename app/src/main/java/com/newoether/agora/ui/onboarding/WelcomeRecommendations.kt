@@ -46,7 +46,7 @@ internal fun WelcomeRecommendations(viewModel: ChatViewModel, importing: Boolean
             while (manager.isLocalModelIdTaken(id)) id = "${model.modelId}-${suffix++}"
             val draft = LocalChatModelDraft(
                 modelId = id, alias = model.title, modelPath = files.path, projectorPath = files.projectorPath,
-            )
+            ).fitting(model)
             manager.addLocalChatModel(draft.toConfig(null))
             imports.transfer(files.path, files.projectorPath)
             browsing = false

@@ -41,6 +41,9 @@ The configured proxy applies to NOIR's shared HTTP-client traffic, not direct SS
 - **Internet**: provider, search, MCP, update, rating, and remote HTTP connections.
 - **Notifications / foreground service**: ongoing generation, automation, and user-visible completion behavior.
 - **Files and media**: only when you select/import attachments, models, backups, fonts, or shared sandbox storage.
+- **Microphone**: voice input and voice chat, and the phone assistant while its panel listens.
+- **Contacts**: optional. The phone assistant looks up a name you ask for and passes the result to the model you use.
+- **Assistant role**: optional. When you open the assistant, Android gives NOIR a picture of the screen. It is kept in memory and only sent to the model you use if you ask about the screen.
 - **Exact alarms**: optional automation scheduling where supported and explicitly enabled.
 
 ## Children, changes, and contact

@@ -72,6 +72,7 @@ plugins:
             Memory & Cache: 记忆与缓存
             Skills: 技能
             Local Models: 本地模型
+            Phone Assistant: 手机助手
             PDF Import: PDF 导入
             Data Portability: 数据迁移
             Network Proxy: 网络代理
@@ -112,6 +113,7 @@ plugins:
             Memory & Cache: 記憶與快取
             Skills: 技能
             Local Models: 本機模型
+            Phone Assistant: 手機助理
             PDF Import: 匯入 PDF
             Data Portability: 匯入與匯出
             Network Proxy: 網路代理
@@ -152,6 +154,7 @@ plugins:
             Memory & Cache: Memoria y caché
             Skills: Habilidades
             Local Models: Modelos locales
+            Phone Assistant: Asistente del teléfono
             PDF Import: Importar PDF
             Data Portability: Importar y exportar
             Network Proxy: Proxy de red
@@ -192,6 +195,7 @@ plugins:
             Memory & Cache: Mémoire et cache
             Skills: Compétences
             Local Models: Modèles locaux
+            Phone Assistant: Assistant du téléphone
             PDF Import: Importation de PDF
             Data Portability: Importation et exportation
             Network Proxy: Proxy réseau
@@ -232,6 +236,7 @@ plugins:
             Memory & Cache: Gedächtnis und Cache
             Skills: Skills
             Local Models: Lokale Modelle
+            Phone Assistant: Handy-Assistent
             PDF Import: PDF-Import
             Data Portability: Import und Export
             Network Proxy: Netzwerkproxy
@@ -272,6 +277,7 @@ plugins:
             Memory & Cache: Память и кеш
             Skills: Навыки
             Local Models: Локальные модели
+            Phone Assistant: Ассистент телефона
             PDF Import: Импорт PDF
             Data Portability: Импорт и экспорт
             Network Proxy: Сетевой прокси
@@ -312,6 +318,7 @@ plugins:
             Memory & Cache: Memória e cache
             Skills: Habilidades
             Local Models: Modelos locais
+            Phone Assistant: Assistente do celular
             PDF Import: Importar PDF
             Data Portability: Importar e exportar
             Network Proxy: Proxy de rede
@@ -352,6 +359,7 @@ plugins:
             Memory & Cache: メモリとキャッシュ
             Skills: スキル
             Local Models: ローカルモデル
+            Phone Assistant: スマホのアシスタント
             PDF Import: PDF のインポート
             Data Portability: インポートとエクスポート
             Network Proxy: ネットワークプロキシ
@@ -392,6 +400,7 @@ plugins:
             Memory & Cache: 메모리 및 캐시
             Skills: 스킬
             Local Models: 로컬 모델
+            Phone Assistant: 휴대폰 어시스턴트
             PDF Import: PDF 가져오기
             Data Portability: 가져오기 및 내보내기
             Network Proxy: 네트워크 프록시
@@ -432,6 +441,7 @@ plugins:
             Memory & Cache: Bộ nhớ và bộ nhớ đệm
             Skills: Kỹ năng
             Local Models: Mô hình cục bộ
+            Phone Assistant: Trợ lý điện thoại
             PDF Import: Nhập PDF
             Data Portability: Nhập và xuất
             Network Proxy: Proxy mạng
@@ -472,6 +482,7 @@ plugins:
             Memory & Cache: الذاكرة والتخزين المؤقت
             Skills: المهارات
             Local Models: النماذج المحلية
+            Phone Assistant: مساعد الهاتف
             PDF Import: استيراد ملفات PDF
             Data Portability: الاستيراد والتصدير
             Network Proxy: وكيل الشبكة
@@ -541,6 +552,7 @@ nav:
       - Memory & Cache: memory.md
       - Skills: skills.md
   - Local Models: local-model.md
+  - Phone Assistant: assistant.md
   - PDF Import: pdf-import.md
   - Data Portability: import-export.md
   - Network Proxy: proxy.md

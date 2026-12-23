@@ -67,9 +67,9 @@ object UpdateChecker {
      * Compare two semver strings (e.g. "1.0.10" vs "1.0.9").
      * Returns positive if [a] > [b], negative if [a] < [b], 0 if equal.
      */
-    private fun compareVersions(a: String, b: String): Int {
-        val partsA = a.split(".").map { it.toIntOrNull() ?: 0 }
-        val partsB = b.split(".").map { it.toIntOrNull() ?: 0 }
+    internal fun compareVersions(a: String, b: String): Int {
+        val partsA = versionParts(a)
+        val partsB = versionParts(b)
         val maxLen = maxOf(partsA.size, partsB.size)
         for (i in 0 until maxLen) {
             val va = partsA.getOrElse(i) { 0 }
@@ -78,4 +78,9 @@ object UpdateChecker {
         }
         return 0
     }
+
+    /** Also reads "2.5.0-alpha" and "NOIR-2.5.0". */
+    private fun versionParts(version: String): List<Int> =
+        version.dropWhile { !it.isDigit() }.split(".")
+            .map { part -> part.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
 }

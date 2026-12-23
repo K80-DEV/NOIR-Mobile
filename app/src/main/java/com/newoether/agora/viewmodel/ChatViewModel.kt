@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-class ChatViewModel(
+class ChatViewModel internal constructor(
     application: Application,
     // [chatDao] and [settingsManager] are retained ONLY to pass to ImportExportManager,
     // which threads them into DataExporter/DataImporter (bulk data-layer utilities that
@@ -70,6 +70,7 @@ class ChatViewModel(
     private val mcpRegistry: com.newoether.agora.mcp.McpRegistry,
     // Process-scoped chat runtime shared by every client (see [ChatRuntime]).
     private val chatRuntime: ChatRuntime,
+    private val ownDrafts: ComposerDraftPersistence? = null, // Set for the assistant panel: New Chat stays the app's.
 ) : AndroidViewModel(application) {
 
     val settings: SettingsRepository = settingsRepository
@@ -99,12 +100,12 @@ class ChatViewModel(
     )
     private val attachmentProcessor = AttachmentImportProcessor(application)
     private val composerDrafts = ComposerDraftController(
-        persistence = conversationWorkspaces,
+        persistence = ownDrafts ?: conversationWorkspaces,
         conversations = conversationRepository,
         hydrateAttachment = attachmentProcessor::hydrateDraftAttachment,
     )
     internal val conversationComposer = ConversationComposerController(
-        peerDraft = conversationWorkspaces.peerDraft,
+        peerDraft = conversationWorkspaces.peerDraft.takeIf { ownDrafts == null },
         scope = viewModelScope,
         drafts = composerDrafts,
         processor = attachmentProcessor,
@@ -249,12 +250,13 @@ class ChatViewModel(
 
     fun refreshMcpServersOnPageEntry() = mcpRegistry.refreshOnPageEntry()
 
+    private val voiceCallPrompt: (String) -> String? = { voiceChat.extraSystemPromptFor(it) }
     override fun onCleared() {
         super.onCleared()
         // The runtime is process-scoped while this ViewModel is not; detaching the phone client
         // releases every reference the runtime holds to this ViewModel graph.
         chatRuntime.clients.detach(phoneClient)
-        chatRuntime.requestBuilder.extraSystemPromptProvider = null
+        chatRuntime.requestBuilder.extraSystemPromptProviders -= voiceCallPrompt
         dataControl.destroy()
         voiceChat.release()
         speechOutput.releaseAll()
@@ -266,7 +268,7 @@ class ChatViewModel(
     fun getProviderInstanceOrNull(name: String): LlmProvider? = providerRegistry.getInstanceOrNull(name)
 
     internal val scrollRequests = ScrollRequestCoordinator()
-    private val selectionController: ConversationSelectionController by lazy {
+    internal val selectionController: ConversationSelectionController by lazy {
         ConversationSelectionController(
             scope = viewModelScope,
             conversations = convRepo,
@@ -366,9 +368,8 @@ class ChatViewModel(
         override val openConversationId: String? get() = currentConversationId.value
         override val renderStore: ConversationRenderStore get() = conversationUi.renderStore
         override fun isConversationVisible(conversationId: String): Boolean =
-            AppForegroundTracker.isInForeground &&
-                AppForegroundTracker.isChatPresented &&
-                currentConversationId.value == conversationId
+            currentConversationId.value == conversationId &&
+                AppForegroundTracker.isConversationSeen(conversationId)
         override val branchTransitions: BranchReplacementTransitionCoordinator
             get() = regenerationTransitions
         override suspend fun awaitProjectedPath(conversationId: String, messageId: String) {
@@ -611,7 +612,7 @@ class ChatViewModel(
                     isNewChatMode = isNewChatMode.value,
                     newChatEntryId = newChatEntryId.value,
                     modelId = currentActiveModel.value,
-                    captureNewChatWorkspace = conversationWorkspaces::captureNewChatSnapshot,
+                    captureNewChatWorkspace = { conversationWorkspaces.captureNewChat(sessionLocal = ownDrafts != null) },
                 )
             },
             prepare = { target, composer ->
@@ -664,9 +665,7 @@ class ChatViewModel(
 
     init {
         chatRuntime.clients.attach(phoneClient)
-        chatRuntime.requestBuilder.extraSystemPromptProvider = { conversationId ->
-            voiceChat.extraSystemPromptFor(conversationId)
-        }
+        chatRuntime.requestBuilder.extraSystemPromptProviders += voiceCallPrompt
         startInitJobs()
         unreadGenerationAcknowledger.start()
         conversationUi.start()

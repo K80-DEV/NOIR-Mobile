@@ -73,17 +73,21 @@
     <string name="hw_refused">تعذّر على %1$s تحميل النموذج الأخير، فشغّله CPU.</string>
     <string name="hw_test">اختبار السرعة</string>
     <string name="hw_test_start">مقارنة السرعة</string>
+    <string name="hw_test_model">نموذج الاختبار</string>
     <string name="hw_testing">جارٍ اختبار %1$s…</string>
     <string name="hw_test_desc">يعدّ %1$s إلى عشرة على كل معالج. تأكد من أن الإجابات منطقية.</string>
     <string name="hw_test_no_model">استورد نموذج GGUF أولًا</string>
     <string name="hw_test_result">%1$s رمزًا في الثانية، أول كلمة بعد %2$s ث</string>
     <string name="hw_test_failed">تعذّر تشغيل هذا النموذج</string>
+    <string name="hw_test_not_tpu">غير متوافق مع TPU</string>
+    <string name="hw_test_wrong">إجابة خاطئة. لا يستخدم NOIR هذا المعالج.</string>
+    <string name="hw_wrong">أعطى %1$s إجابات خاطئة في اختبار السرعة، لذا تعمل النماذج على CPU.</string>
+    <string name="hw_powervr">مشكلة معروفة: يعطي هذا المعالج الرسومي إجابات خاطئة مع ملفات Q2_K إلى Q6_K، لذا يشغّلها NOIR على CPU. من المفترض أن تعمل ملفات Q4_0.</string>
     <string name="noir_tensor_model_import_desc">اختر ملف GGUF أو نموذج محادثة ‎.litertlm. تحتاج وحدة TPU في Pixel إلى نموذج ‎.litertlm مصمم لشريحتها.</string>
     <string name="noir_model_import_error">تعذّر استيراد النموذج</string>
     <string name="noir_tensor_model_import_error">اختر ملف GGUF أو ‎.litertlm صالحًا. تتطلب نماذج إسقاط الرؤية ملف GGUF.</string>
-    <string name="noir_theme_controls">يحدد مظهر NOIR هذا الألوان والوضع الفاتح أو الداكن.</string>
+    <string name="noir_theme_controls">مظهر NOIR هذا فاتح دائمًا أو داكن دائمًا.</string>
     <string name="noir_upstream_links">مشروع Agora الأصلي</string>
-    <string name="noir_upstream_updates">إصدارات Agora الأصلية</string>
     <plurals name="noir_sync_updated">
         <item quantity="zero">تمت مزامنة %d عنصر.</item>
         <item quantity="one">تمت مزامنة عنصر واحد (%d).</item>
@@ -92,4 +96,11 @@
         <item quantity="many">تمت مزامنة %d عنصر.</item>
         <item quantity="other">تمت مزامنة %d عنصر.</item>
     </plurals>
+    <string name="noir_links">مشروع NOIR</string>
+    <string name="noir_updates">تحديثات NOIR</string>
+    <string name="noir_based_on">مبني على</string>
+    <string name="noir_based_on_desc">Agora %1$s من Newo Ether</string>
+    <string name="noir_source_code">الشيفرة المصدرية</string>
+    <string name="noir_server">خادم NOIR</string>
+    <string name="noir_license_notice">‏NOIR لنظام Android نسخة معدّلة من Agora %1$s من Newo Ether. تجري K80.DEV تعديلات عليها منذ ديسمبر 2026. وهي برنامج حر بموجب رخصة GNU العمومية العامة، الإصدار 3. يمكنك مشاركتها وتعديلها بموجب الرخصة نفسها. وهي تأتي بلا أي ضمان.</string>
 </resources>

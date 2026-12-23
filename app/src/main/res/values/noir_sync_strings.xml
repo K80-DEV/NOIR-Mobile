@@ -75,11 +75,16 @@
     <string name="hw_refused">The %1$s could not load the last model, so the CPU ran it.</string>
     <string name="hw_test">Speed test</string>
     <string name="hw_test_start">Compare speed</string>
+    <string name="hw_test_model">Model to test</string>
     <string name="hw_testing">Testing the %1$s…</string>
     <string name="hw_test_desc">%1$s counts to ten on each processor. Check that the answers make sense.</string>
     <string name="hw_test_no_model">Import a GGUF model first</string>
     <string name="hw_test_result">%1$s tokens per second, first word after %2$s s</string>
     <string name="hw_test_failed">Could not run this model</string>
+    <string name="hw_test_not_tpu">Incompatible with TPU</string>
+    <string name="hw_test_wrong">Wrong answer. NOIR does not use this processor.</string>
+    <string name="hw_wrong">The %1$s gave wrong answers in the speed test, so models run on the CPU.</string>
+    <string name="hw_powervr">Known problem: this GPU gives wrong answers with Q2_K to Q6_K files, so NOIR runs those on the CPU. Q4_0 files should work.</string>
     <string name="noir_tensor_model_import_desc">Choose a GGUF file or a .litertlm chat model. The Pixel TPU needs a .litertlm model built for its chip.</string>
     <string name="noir_model_import_error">Could not import model</string>
     <string name="noir_tensor_model_import_error">Choose a valid GGUF or .litertlm file. Vision projectors need GGUF.</string>
@@ -97,7 +102,13 @@
     <string name="noir_theme_dendra" translatable="false">Dragon’s Den</string>
     <string name="noir_theme_paper" translatable="false">Paper</string>
     <string name="noir_theme_moon" translatable="false">Moonlit</string>
-    <string name="noir_theme_controls">This NOIR theme sets the colors and light or dark mode.</string>
+    <string name="noir_theme_controls">This NOIR theme is always light or always dark.</string>
     <string name="noir_upstream_links">Upstream Agora project</string>
-    <string name="noir_upstream_updates">Upstream Agora releases</string>
+    <string name="noir_links">NOIR project</string>
+    <string name="noir_updates">NOIR updates</string>
+    <string name="noir_based_on">Based on</string>
+    <string name="noir_based_on_desc">Agora %1$s by Newo Ether</string>
+    <string name="noir_source_code">Source code</string>
+    <string name="noir_server">NOIR server</string>
+    <string name="noir_license_notice">NOIR for Android is a modified version of Agora %1$s by Newo Ether. K80.DEV has been changing it since December 2026. It is free software under the GNU General Public License, version 3. You may share and change it under the same license. It comes with no warranty.</string>
 </resources>

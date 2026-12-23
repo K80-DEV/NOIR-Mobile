@@ -34,10 +34,12 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.speech.LocalSpeechModelStatus
 import com.newoether.agora.data.ModelDownloadSource
+import com.newoether.agora.data.ModelUse
 import com.newoether.agora.speech.LocalTtsModel
 import com.newoether.agora.speech.LocalTtsModelStore
 import com.newoether.agora.speech.LocalTtsModels
 import com.newoether.agora.speech.formatSize
+import com.newoether.agora.speech.toTtsModel
 import com.newoether.agora.ui.icons.LocalModelIcon
 import com.newoether.agora.ui.motion.MotionAwareLinearProgressIndicator
 import kotlinx.coroutines.launch
@@ -88,6 +90,14 @@ internal fun LocalTtsModelGroup(
                 )
             },
         ),
+    )
+
+    PixelSpeechModels(
+        use = ModelUse.SPEAK,
+        selected = model.liteRt,
+        source = source,
+        keep = { store.directory(it.toTtsModel()).isDirectory },
+        onSelect = { onModelChange(store.remember(it)) },
     )
 
     if (confirmDelete) {

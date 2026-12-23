@@ -31,6 +31,11 @@ import kotlinx.serialization.json.Json
 import com.newoether.agora.viewmodel.GenerationCancelHandle
 import kotlin.coroutines.coroutineContext
 
+internal val TEMPLATE_JSON = Json {
+    encodeDefaults = true
+    explicitNulls = false
+}
+
 private const val CONTEXT_EXCEEDED_PREFIX = "LOCAL_CONTEXT_EXCEEDED:"
 
 internal fun localGenerationFailure(
@@ -60,10 +65,6 @@ class LocalProvider(
 
     companion object {
         private const val TAG = "LocalProvider"
-        private val TEMPLATE_JSON = Json {
-            encodeDefaults = true
-            explicitNulls = false
-        }
     }
 
     override val name: String = Constants.PROVIDER_LOCAL
@@ -82,7 +83,9 @@ class LocalProvider(
         }
 
         if (modelConfig.localFilePath.isPixelTpuModelPath()) {
-            emitAll(liteRtResponse(context, modelConfig, messages, config))
+            emitAll(liteRtResponse(context, modelConfig, messages, config) {
+                settings.markLocalToolIncapableTemplate(config.modelId)
+            })
             return@flow
         }
 
@@ -93,7 +96,7 @@ class LocalProvider(
             nCtx = modelConfig.nCtx,
             nThreads = settings.localInferenceThreads.first(),
             kvCacheType = settings.localKvCacheType.first(),
-            processor = HardwareAcceleration.processor(),
+            processor = HardwareAcceleration.processor(modelConfig.localFilePath),
         ) { engine ->
 
         // Build template messages, collecting images per-message with <__media__> markers
@@ -359,116 +362,116 @@ class LocalProvider(
         return "Generation failed: $message"
     }
 
-    private fun buildTemplateMessages(
-        messages: List<ChatMessage>,
-        systemPrompt: String?,
-        imagePathsOut: MutableList<String>? = null
-    ): List<ChatTemplateMessage> {
-        val result = mutableListOf<ChatTemplateMessage>()
-
-        if (!systemPrompt.isNullOrBlank()) {
-            result.add(ChatTemplateMessage(role = "system", content = systemPrompt))
-        }
-
-        for (msg in messages) {
-            if (msg.participant == Participant.ERROR) continue
-
-            // Tool call messages are one assistant turn, including parallel calls.
-            if (msg.id.startsWith(Constants.TOOL_MSG_PREFIX)) {
-                val toolSegs = msg.segments?.filter { it.type == "tool" }
-                val toolCalls = if (!toolSegs.isNullOrEmpty()) {
-                    toolSegs.map { seg ->
-                        val name = seg.toolName.orEmpty()
-                        val arguments = seg.toolArgs ?: "{}"
-                        ChatTemplateToolCall(
-                            id = seg.toolCallId?.takeIf(String::isNotBlank)
-                                ?: buildToolCallId(name, arguments),
-                            name = name,
-                            arguments = arguments,
-                        )
-                    }
-                } else {
-                    msg.toolCall?.let { toolCall ->
-                        listOf(
-                            ChatTemplateToolCall(
-                                id = toolCall.toolCallId?.takeIf(String::isNotBlank)
-                                    ?: buildToolCallId(toolCall.toolName, toolCall.arguments),
-                                name = toolCall.toolName,
-                                arguments = toolCall.arguments,
-                            )
-                        )
-                    }.orEmpty()
-                }
-                if (toolCalls.isNotEmpty()) {
-                    result.add(
-                        ChatTemplateMessage(
-                            role = "assistant",
-                            content = "",
-                            toolCalls = toolCalls.toTypedArray(),
-                        )
-                    )
-                }
-                continue
-            }
-
-            // Tool result messages preserve the call identity expected by native templates.
-            if (msg.id.startsWith(Constants.RESULT_MSG_PREFIX)) {
-                val toolSegs = msg.segments?.filter { it.type == "tool" }
-                if (!toolSegs.isNullOrEmpty()) {
-                    for (seg in toolSegs) {
-                        val name = seg.toolName.orEmpty()
-                        val arguments = seg.toolArgs ?: "{}"
-                        result.add(
-                            ChatTemplateMessage(
-                                role = "tool",
-                                content = seg.toolResult.orEmpty(),
-                                toolName = name,
-                                toolCallId = seg.toolCallId?.takeIf(String::isNotBlank)
-                                    ?: buildToolCallId(name, arguments),
-                            )
-                        )
-                    }
-                } else {
-                    msg.toolCall?.let { toolCall ->
-                        result.add(
-                            ChatTemplateMessage(
-                                role = "tool",
-                                content = toolCall.result,
-                                toolName = toolCall.toolName,
-                                toolCallId = toolCall.toolCallId?.takeIf(String::isNotBlank)
-                                    ?: buildToolCallId(toolCall.toolName, toolCall.arguments),
-                            )
-                        )
-                    }
-                }
-                continue
-            }
-
-            // Normal messages
-            val role = when (msg.participant) {
-                Participant.USER -> "user"
-                Participant.MODEL -> "assistant"
-                Participant.ERROR -> "user"
-            }
-
-            val images = if (role == "user" && imagePathsOut != null) {
-                msg.imageArtifactsForSend().mapNotNull { readableImageArtifactFile(it)?.absolutePath }
-            } else emptyList()
-            val content = if (images.isNotEmpty() && imagePathsOut != null) {
-                imagePathsOut.addAll(images)
-                images.joinToString("\n") { "<__media__>" } + "\n" + msg.text
-            } else {
-                msg.text
-            }
-
-            result.add(ChatTemplateMessage(role = role, content = content))
-        }
-
-        return result
-    }
-
     override suspend fun fetchModels(apiKey: String, baseUrl: String?): List<String> {
         return settings.localChatModels.first().map { it.modelId }
     }
 
+}
+
+internal fun buildTemplateMessages(
+    messages: List<ChatMessage>,
+    systemPrompt: String?,
+    imagePathsOut: MutableList<String>? = null
+): List<ChatTemplateMessage> {
+    val result = mutableListOf<ChatTemplateMessage>()
+
+    if (!systemPrompt.isNullOrBlank()) {
+        result.add(ChatTemplateMessage(role = "system", content = systemPrompt))
+    }
+
+    for (msg in messages) {
+        if (msg.participant == Participant.ERROR) continue
+
+        // Tool call messages are one assistant turn, including parallel calls.
+        if (msg.id.startsWith(Constants.TOOL_MSG_PREFIX)) {
+            val toolSegs = msg.segments?.filter { it.type == "tool" }
+            val toolCalls = if (!toolSegs.isNullOrEmpty()) {
+                toolSegs.map { seg ->
+                    val name = seg.toolName.orEmpty()
+                    val arguments = seg.toolArgs ?: "{}"
+                    ChatTemplateToolCall(
+                        id = seg.toolCallId?.takeIf(String::isNotBlank)
+                            ?: buildToolCallId(name, arguments),
+                        name = name,
+                        arguments = arguments,
+                    )
+                }
+            } else {
+                msg.toolCall?.let { toolCall ->
+                    listOf(
+                        ChatTemplateToolCall(
+                            id = toolCall.toolCallId?.takeIf(String::isNotBlank)
+                                ?: buildToolCallId(toolCall.toolName, toolCall.arguments),
+                            name = toolCall.toolName,
+                            arguments = toolCall.arguments,
+                        )
+                    )
+                }.orEmpty()
+            }
+            if (toolCalls.isNotEmpty()) {
+                result.add(
+                    ChatTemplateMessage(
+                        role = "assistant",
+                        content = "",
+                        toolCalls = toolCalls.toTypedArray(),
+                    )
+                )
+            }
+            continue
+        }
+
+        // Tool result messages preserve the call identity expected by native templates.
+        if (msg.id.startsWith(Constants.RESULT_MSG_PREFIX)) {
+            val toolSegs = msg.segments?.filter { it.type == "tool" }
+            if (!toolSegs.isNullOrEmpty()) {
+                for (seg in toolSegs) {
+                    val name = seg.toolName.orEmpty()
+                    val arguments = seg.toolArgs ?: "{}"
+                    result.add(
+                        ChatTemplateMessage(
+                            role = "tool",
+                            content = seg.toolResult.orEmpty(),
+                            toolName = name,
+                            toolCallId = seg.toolCallId?.takeIf(String::isNotBlank)
+                                ?: buildToolCallId(name, arguments),
+                        )
+                    )
+                }
+            } else {
+                msg.toolCall?.let { toolCall ->
+                    result.add(
+                        ChatTemplateMessage(
+                            role = "tool",
+                            content = toolCall.result,
+                            toolName = toolCall.toolName,
+                            toolCallId = toolCall.toolCallId?.takeIf(String::isNotBlank)
+                                ?: buildToolCallId(toolCall.toolName, toolCall.arguments),
+                        )
+                    )
+                }
+            }
+            continue
+        }
+
+        // Normal messages
+        val role = when (msg.participant) {
+            Participant.USER -> "user"
+            Participant.MODEL -> "assistant"
+            Participant.ERROR -> "user"
+        }
+
+        val images = if (role == "user" && imagePathsOut != null) {
+            msg.imageArtifactsForSend().mapNotNull { readableImageArtifactFile(it)?.absolutePath }
+        } else emptyList()
+        val content = if (images.isNotEmpty() && imagePathsOut != null) {
+            imagePathsOut.addAll(images)
+            images.joinToString("\n") { "<__media__>" } + "\n" + msg.text
+        } else {
+            msg.text
+        }
+
+        result.add(ChatTemplateMessage(role = role, content = content))
+    }
+
+    return result
 }
