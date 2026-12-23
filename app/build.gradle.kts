@@ -24,7 +24,7 @@ android {
         it.jvmArgs("--add-opens=java.base/java.net=ALL-UNNAMED")
         // Reuse each worker for a bounded batch instead of restarting it for every class.
         it.forkEvery = 16
-        it.maxParallelForks = 6
+        it.maxParallelForks = 5
         it.maxHeapSize = "1g"
     }
     compileSdk {
