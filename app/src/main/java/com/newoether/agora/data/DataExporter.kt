@@ -708,35 +708,7 @@ class DataExporter(
 
             // Memories
             if (ExportCategory.MEMORIES in categories) {
-                val activeMemory = memoryManager.getActiveMemory()
-                if (activeMemory.isNotEmpty()) {
-                    zip.putArchiveEntry(ZipArchiveEntry("memories/active_memory.md"))
-                    zip.write(activeMemory.toByteArray())
-                    zip.closeArchiveEntry()
-                }
-                for (file in memoryManager.listFiles()) {
-                    val content = memoryManager.readFile(file.name)
-                    zip.putArchiveEntry(ZipArchiveEntry("memories/memory_db/${file.name}"))
-                    zip.write(content.toByteArray())
-                    zip.closeArchiveEntry()
-                }
-                val metaJson = memoryManager.getMetaJson()
-                if (metaJson != "{}") {
-                    zip.putArchiveEntry(ZipArchiveEntry("memories/memory_db/memory_meta.json"))
-                    zip.write(metaJson.toByteArray())
-                    zip.closeArchiveEntry()
-                }
-                for (file in skillManager.listFiles()) {
-                    zip.putArchiveEntry(ZipArchiveEntry("memories/skill_db/${file.name}"))
-                    zip.write(skillManager.readFile(file.name).toByteArray())
-                    zip.closeArchiveEntry()
-                }
-                val skillMetaJson = skillManager.getMetaJson()
-                if (skillMetaJson != "{}") {
-                    zip.putArchiveEntry(ZipArchiveEntry("memories/skill_db/skill_meta.json"))
-                    zip.write(skillMetaJson.toByteArray())
-                    zip.closeArchiveEntry()
-                }
+                writeMemories(zip, memoryManager, skillManager)
                 step()
             }
 

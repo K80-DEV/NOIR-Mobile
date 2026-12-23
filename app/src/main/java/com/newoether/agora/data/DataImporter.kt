@@ -128,6 +128,7 @@ class DataImporter(
         chatDao = chatDao,
         importJson = importJson,
         mediaRestorer = conversationMediaRestorer,
+        databaseCacheKib = { ImportDatabaseCache.kibFor(context) },
     )
 
     private suspend fun reconcileImportedEmbeddingModels(
@@ -203,15 +204,6 @@ class DataImporter(
         val errors: List<String> = emptyList()
     )
 
-    private data class PromptImportResult(
-        val importedCount: Int = 0,
-        val idMap: Map<String, String> = emptyMap(),
-        val availableIds: Set<String> = emptySet(),
-    ) {
-        fun resolve(id: String?): String? =
-            id?.let { original -> idMap[original] ?: original.takeIf(availableIds::contains) }
-    }
-
     /**
      * Reads what the import dialog shows without decompressing conversation content. A v5 archive
      * answers from its conversation index and task list; an older archive has only one
@@ -278,62 +270,6 @@ class DataImporter(
         )
     }
 
-    /** The prompt list to save and the id resolution it implies; nothing is written here. */
-    private class PromptPlan(val prompts: List<SystemPromptEntry>, val result: PromptImportResult)
-    private suspend fun planSystemPrompts(
-        archive: NativeBackupArchive,
-        strategy: ImportStrategy,
-    ): PromptPlan {
-        val bytes = archive[NativeBackupFormat.SYSTEM_PROMPTS_ENTRY]
-            ?: error("${NativeBackupFormat.SYSTEM_PROMPTS_ENTRY} is missing")
-        val imported = importJson.decodeFromString<List<SystemPromptEntry>>(bytes.decodeToString())
-            .let { migrateSystemPromptsOnStartup(it, java.util.Locale.getDefault()) }.map { it.withNoirNames() }
-        if (strategy == ImportStrategy.REPLACE) {
-            return PromptPlan(
-                prompts = imported,
-                result = PromptImportResult(
-                    importedCount = imported.size,
-                    idMap = imported.associate { it.id to it.id },
-                    availableIds = imported.mapTo(mutableSetOf()) { it.id },
-                ),
-            )
-        }
-
-        val merged = settingsManager.systemPrompts.first().toMutableList()
-        val usedTitles = merged.mapTo(mutableSetOf()) { it.title }
-        val idMap = mutableMapOf<String, String>()
-        for (prompt in imported) {
-            val sameId = merged.firstOrNull { it.id == prompt.id }
-            if (sameId == prompt) {
-                idMap[prompt.id] = sameId.id
-                continue
-            }
-
-            val targetId = if (sameId == null) prompt.id else UUID.randomUUID().toString()
-            var targetTitle = prompt.title
-            if (targetTitle in usedTitles) {
-                val base = "${prompt.title} (imported)"
-                targetTitle = base
-                var suffix = 2
-                while (targetTitle in usedTitles) {
-                    targetTitle = "$base $suffix"
-                    suffix++
-                }
-            }
-            val restored = prompt.copy(id = targetId, title = targetTitle)
-            merged += restored
-            usedTitles += targetTitle
-            idMap[prompt.id] = targetId
-        }
-        return PromptPlan(
-            prompts = merged,
-            result = PromptImportResult(
-                importedCount = imported.size,
-                idMap = idMap,
-                availableIds = merged.mapTo(mutableSetOf()) { it.id },
-            ),
-        )
-    }
     /** Conversation inputs copied and verified ahead of the first write. */
     private class StagedConversationGraph(
         val graphSource: NativeConversationGraphSource,
@@ -367,16 +303,15 @@ class DataImporter(
         var graphSource: NativeConversationGraphSource? = null
         try {
             // Media is copied while the chats are unpacked. Both stop when one fails or the user cancels.
+            val steps = StageProgress(archive, unchanged) { onProgress(STAGE_MEDIA_RESTORED * it) }
             coroutineScope {
                 val stage = coroutineContext.job
                 archive.checkpoint = { stage.ensureActive() }
                 launch {
-                    media = conversationMediaRestorer.restoreConversationMedia(archive, unchanged.media) { fraction ->
-                        onProgress(STAGE_MEDIA_RESTORED * fraction)
-                    }
+                    media = conversationMediaRestorer.restoreConversationMedia(archive, unchanged.media, steps::media)
                 }
                 launch {
-                    graphSource = NativeConversationGraphSource.open(archive, version, context.cacheDir, unchanged.chats)
+                    graphSource = NativeConversationGraphSource.open(archive, version, context.cacheDir, unchanged.chats, steps::chat)
                 }
             }
             val import = currentCoroutineContext().job
@@ -527,11 +462,13 @@ class DataImporter(
 
                 val imported = ImportedChats(File(context.noBackupFilesDir, "imported_chats.json"))
                 val tracked = manifest.incrementalBaseline == NativeBackupFormat.INCREMENTAL_BASELINE_REVISION
-                val unchanged = if (convDecision == ImportStrategy.MERGE && manifest.version >= 5) {
-                    imported.unchanged(opened, tracked, chatDao.getAllConversationsList().associate { it.id to it.dataChangedAt })
-                } else {
-                    ImportedChats.Unchanged()
-                }
+                val library = ImportedLibrary(File(context.noBackupFilesDir, "imported_library.json"))
+                val merging = convDecision == ImportStrategy.MERGE && manifest.version >= 5
+                val changedHere = if (merging) {
+                    chatDao.getAllConversationsList().associate { it.id to it.dataChangedAt }
+                } else emptyMap()
+                val unchanged = if (merging) imported.unchanged(opened, tracked, changedHere) else ImportedChats.Unchanged()
+                val newer = if (merging) imported.newer(opened, tracked, changedHere) else emptyMap()
 
                 opened.preflightImportResources(
                     conversationsSelected = convDecision != null &&
@@ -550,7 +487,18 @@ class DataImporter(
                 // conversation graph has been staged.
                 val promptPlan = if (promptsSelected) {
                     try {
-                        planSystemPrompts(opened, promptsDecision)
+                        val bytes = checkNotNull(opened[NativeBackupFormat.SYSTEM_PROMPTS_ENTRY]) {
+                            "${NativeBackupFormat.SYSTEM_PROMPTS_ENTRY} is missing"
+                        }
+                        planSystemPrompts(
+                            imported = migrateSystemPromptsOnStartup(
+                                importJson.decodeFromString<List<SystemPromptEntry>>(bytes.decodeToString()),
+                                java.util.Locale.getDefault(),
+                            ).map { it.withNoirNames() },
+                            current = settingsManager.systemPrompts.first(),
+                            replace = promptsDecision == ImportStrategy.REPLACE,
+                            known = library.read(),
+                        )
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         throw cancelled
                     } catch (error: Exception) {
@@ -596,6 +544,7 @@ class DataImporter(
                     try {
                         retireLibraryGrants(context, 1..1)
                         settingsManager.saveSystemPrompts(promptPlan.prompts)
+                        library.add(promptPlan.known)
                         systemPromptsImported = promptPlan.result.importedCount
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         staged?.discard()
@@ -624,6 +573,7 @@ class DataImporter(
                             restoredMedia = staged.media,
                             archiveVersion = manifest.version,
                             semanticSnapshot = semanticSnapshot,
+                            newer = newer,
                             onImported = { changedAt ->
                                 if (manifest.version >= 5) runCatching { imported.remember(opened, tracked, changedAt) }
                                     .onFailure { DebugLog.w("DataImporter", "Could not remember the imported chats", it) }
@@ -655,27 +605,8 @@ class DataImporter(
                 }
                 if (memDecision != null && memDecision != ImportStrategy.SKIP) {
                     try {
-                        // Every entry is read before REPLACE deletes anything, so an unreadable
-                        // archive leaves the existing memories and skills in place.
-                        val memEntries = opened.names()
-                            .filter { it.startsWith("memories/") }
-                            .mapNotNull { path -> opened.bytes(path)?.let { path to it.decodeToString() } }
-                        retireLibraryGrants(context, 2..4)
-                        if (memDecision == ImportStrategy.REPLACE) {
-                            memoryManager.listFiles().forEach { memoryManager.deleteFile(it.name) }
-                            skillManager.listFiles().forEach { skillManager.deleteFile(it.name) }
-                            if (memoryManager.getActiveMemory().isNotEmpty()) {
-                                memoryManager.updateActiveMemory("", "replace")
-                            }
-                        }
-                        val existingNames = memoryManager.listFiles().map { it.name }.toSet()
-                        val existingSkillNames = skillManager.listFiles().map { it.name }.toSet()
-                        for ((path, text) in memEntries) {
-                            if (restoreMemoryFile(
-                                    path, text, memoryManager, skillManager, memDecision == ImportStrategy.REPLACE,
-                                    existingNames, existingSkillNames,
-                                )) memoriesImported++
-                        }
+                        memoriesImported = MemoryBackupRestore(memoryManager, skillManager, library)
+                            .restore(opened, memDecision == ImportStrategy.REPLACE) { retireLibraryGrants(context, 2..4) }
                     } catch (error: Exception) {
                         errors += "Memories: ${error.localizedMessage ?: "Unknown error"}"
                     }

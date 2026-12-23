@@ -24,6 +24,14 @@ An import continues when you leave the app. A notification shows the progress an
 
 With **Merge**, NOIR skips chats that have changed neither in the backup nor on this phone since you last imported them. So you can export again after a few new messages, and the second import takes only a moment. NOIR reads a chat again if you changed or deleted it here, or if the backup does not reliably tell when it changed. **Replace** always reads everything.
 
+**Merge** also brings what you already have up to date. When something differs, the version that was changed last stays:
+
+- **Chats:** the title, settings and edited messages come from the newer version. New messages from both are kept.
+- **Memories and skills:** the newer version replaces the older one, including the active memory. Backups from older versions do not say when a memory was changed. From those, NOIR updates only memories that you did not change here since the last import.
+- **System prompts:** a prompt that changed only in the backup is updated. If it changed on both sides, NOIR keeps both and marks the imported one.
+
+A merge never deletes anything. Something you deleted on only one side is still there afterwards. **Settings** in the backup replace the ones here.
+
 ## Local Models
 
 A backup with settings also remembers your local models: names, settings and which one is in use. The model files are not in it, because they are large.

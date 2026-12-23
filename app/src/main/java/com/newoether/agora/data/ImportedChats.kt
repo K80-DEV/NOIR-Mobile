@@ -34,6 +34,22 @@ internal class ImportedChats(private val file: File) {
         )
     }
 
+    /**
+     * For chats that are in the backup and here: true if the backup has the newer version, false if this phone does.
+     * A chat is missing in the result if that is unknown.
+     */
+    fun newer(archive: NativeBackupArchive, tracked: Boolean, changedAt: Map<String, Long>): Map<String, Boolean> {
+        if (!tracked) return emptyMap()
+        val known = read()
+        return index(archive).mapNotNull { item ->
+            val here = changedAt[item.id]?.takeIf { it > 0L } ?: return@mapNotNull null
+            val there = item.dataChangedAt.takeIf { it > 0L } ?: return@mapNotNull null
+            // Untouched here since an import, so the time that the chat had in that backup is what counts.
+            val before = known[item.id]?.takeIf { it.changedAt == here }?.source?.substringBefore(' ')?.toLongOrNull()
+            if (there == before) null else item.id to (there > (before ?: here))
+        }.toMap()
+    }
+
     /** [changedAt] is the time of change that each chat has here right after the import. */
     fun remember(archive: NativeBackupArchive, tracked: Boolean, changedAt: Map<String, Long>) {
         val known = read().toMutableMap()
