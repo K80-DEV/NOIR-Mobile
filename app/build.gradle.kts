@@ -329,7 +329,12 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
     implementation(libs.okhttp)
     // Push messages through a provider that the user picks. Apache License 2.0.
-    implementation(libs.unifiedpush)
+    implementation(libs.unifiedpush) {
+        // The connector's Tink drags desktop protobuf-java onto the classpath;
+        // Android wants the javalite MediaPipe already brings. One protobuf on
+        // the classpath or the duplicate-class check fails the release build.
+        exclude(group = "com.google.protobuf", module = "protobuf-java")
+    }
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0") {
         // Match the Tensor dispatch shim with the full LiteRT runtime from the patch.
         exclude(group = "com.google.ai.edge.litert", module = "litert-ynnpack")
