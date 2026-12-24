@@ -88,9 +88,7 @@ internal fun TaskDetailPage(
     val name = editorSession.name
     val prompt = editorSession.prompt
     val cronExpr = editorSession.cronExpr
-    val runAt = editorSession.runAt
     val scheduleEditorMode = editorSession.scheduleEditorMode
-    val enabled = editorSession.enabled
     val isNew = editorSession.isNew
     var showSystemPromptPicker by remember { mutableStateOf(false) }
     var showPromptDialog by remember { mutableStateOf(false) }
@@ -144,8 +142,6 @@ internal fun TaskDetailPage(
     val cronValid = isScheduleDraftValid(scheduleEditorMode, cronExpr)
     val isComplete = name.isNotBlank() && prompt.isNotBlank() && cronValid
 
-    fun current() = checkNotNull(editorSession.current(task))
-
     // Save calls onBack directly; only back navigation goes through the unsaved-changes guard.
     val guardedBack = rememberUnsavedChangesBack(
         hasUnsavedChanges = editorSession.hasUnsavedChanges,
@@ -187,12 +183,12 @@ internal fun TaskDetailPage(
             if (editorSession.hasUnsavedChanges || isNew) AnimatedActionFab(
                 label = stringResource(R.string.task_save),
                 icon = Icons.Rounded.Save,
-                onClick = { saver.save(current(), onSaved = onBack) },
+                onClick = { editorSession.current(task)?.let { saver.save(it, onSaved = onBack) } },
                 enabled = isComplete,
             ) else AnimatedActionFab(
                 label = stringResource(if (isRunning) R.string.task_running else R.string.task_run_now),
                 icon = Icons.Rounded.PlayArrow,
-                onClick = { saver.run(current(), preservePersistedEnabled = false) },
+                onClick = { editorSession.current(task)?.let { saver.run(it, preservePersistedEnabled = false) } },
                 enabled = isComplete && !isRunning,
                 loading = isRunning,
             )
@@ -227,25 +223,7 @@ internal fun TaskDetailPage(
         }
 
         item {
-            ScheduleGroup(
-                cronExpr = cronExpr,
-                runAt = runAt,
-                onScheduleChange = editorSession::updateSchedule,
-                editorMode = scheduleEditorMode,
-                onEditorModeChange = editorSession::updateScheduleEditorMode,
-                enabled = enabled,
-                onEnabledChange = editorSession::updateEnabled,
-                zone = current().zone,
-            )
-            val zone = current().zone
-            if (zone.rawOffset != java.util.TimeZone.getDefault().rawOffset || zone.dstSavings != java.util.TimeZone.getDefault().dstSavings) {
-                Text(
-                    stringResource(R.string.task_server_zone, zone.id),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
+            TaskScheduleSection(task, editorSession)
             Spacer(Modifier.height(24.dp))
         }
 
@@ -380,3 +358,31 @@ internal fun formatDateTime(millis: Long): String =
     java.text.DateFormat.getDateTimeInstance(
         java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT
     ).format(java.util.Date(millis))
+
+/**
+ * The session is already cleared while this page still slides out after Back or Save, so it must
+ * do without the session's task.
+ */
+@Composable
+internal fun TaskScheduleSection(task: TaskEntity, editorSession: TaskEditorSessionViewModel) {
+    val zone = (editorSession.current(task) ?: task).zone
+    ScheduleGroup(
+        cronExpr = editorSession.cronExpr,
+        runAt = editorSession.runAt,
+        onScheduleChange = editorSession::updateSchedule,
+        editorMode = editorSession.scheduleEditorMode,
+        onEditorModeChange = editorSession::updateScheduleEditorMode,
+        enabled = editorSession.enabled,
+        onEnabledChange = editorSession::updateEnabled,
+        zone = zone,
+    )
+    val here = java.util.TimeZone.getDefault()
+    if (zone.rawOffset != here.rawOffset || zone.dstSavings != here.dstSavings) {
+        Text(
+            stringResource(R.string.task_server_zone, zone.id),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+    }
+}
