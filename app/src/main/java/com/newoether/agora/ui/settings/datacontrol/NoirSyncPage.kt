@@ -267,7 +267,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 options = null
                 work {
                     if (chat.accountData) {
-                        changed = noir.sync.syncLibrary(connection, account, keep)
+                        changed = noir.sync.syncAccount(connection, account, keep)
                         noir.settleItems()
                         return@work
                     }
@@ -336,7 +336,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 }, {
                     NoirAction(Icons.Rounded.ManageAccounts, R.string.noir_sync_library, null, ready) {
                         work {
-                            changed = noir.sync.syncLibrary(connection, account)
+                            changed = noir.sync.syncAccount(connection, account)
                             noir.settleItems()
                         }
                     }
@@ -349,6 +349,12 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     NoirNote(if (it == 0) stringResource(R.string.noir_sync_current)
                     else pluralStringResource(R.plurals.noir_sync_updated, it, it))
                 }
+                NoirSecretsOptions(noir.sync.secrets, !busy,
+                    onPassword = { typed -> work {
+                        noir.sync.secrets.turnOn(connection, account, typed)
+                        changed = noir.sync.syncSecrets(connection, account)
+                    } },
+                    onOff = { work { noir.sync.secrets.turnOff(connection) } })
                 NoirConnectionOptions(noir, signedIn?.saved == true) { on -> work { noir.setAllowAll(on) } }
             }
         }

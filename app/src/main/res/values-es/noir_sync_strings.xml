@@ -197,4 +197,13 @@
     <string name="links_ask_desc">Cuando un chat ha leído una página web, un archivo o el resultado de una herramienta, el asistente pregunta antes de abrir una dirección que ha compuesto él mismo. Así tus datos no salen dentro de un enlace.</string>
     <string name="links_always">Se abre sin preguntar</string>
     <string name="links_remove">Volver a preguntar por %1$s</string>
+    <string name="noir_keys_title">Claves de API y conexiones</string>
+    <string name="noir_keys_sync">Sincronizar claves de API y conexiones</string>
+    <string name="noir_keys_sync_info">Claves de proveedores y búsqueda, GitHub, Home Assistant, Nextcloud y OPNsense. Google y Microsoft requieren iniciar sesión en cada dispositivo. Si borras una clave, solo se borra en un lado.</string>
+    <string name="noir_keys_again">Introducir la contraseña de nuevo</string>
+    <string name="noir_keys_again_info">La sincronización de claves terminó con el último inicio de sesión.</string>
+    <string name="noir_keys_ask">Introduce la contraseña de tu cuenta de NOIR. Después, este teléfono podrá leer y cambiar las claves guardadas en ella. El sitio web sigue sin mostrarlas.</string>
+    <string name="noir_keys_start">Activar</string>
+    <string name="noir_keys_locked">La bóveda de tu servidor NOIR está bloqueada. No se sincronizó: %1$s</string>
+    <string name="noir_keys_refused">NOIR no aceptó %1$s: %2$s</string>
 </resources>

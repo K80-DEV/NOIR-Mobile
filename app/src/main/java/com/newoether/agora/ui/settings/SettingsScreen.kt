@@ -279,6 +279,7 @@ internal val baseSettingsGroups = listOf(
         SettingsCategory("websearch", R.string.settings_web_search, R.string.settings_web_search_desc, Icons.Rounded.Language),
         SettingsCategory("search", R.string.search_title, R.string.search_desc, Icons.Rounded.Search),
         SettingsCategory("shell", R.string.shell_title, R.string.shell_desc, Icons.Rounded.Terminal),
+        SettingsCategory("connections", R.string.settings_connectors, R.string.settings_connectors_desc, Icons.Rounded.Hub),
         SettingsCategory(
             "mcp",
             R.string.mcp_title,

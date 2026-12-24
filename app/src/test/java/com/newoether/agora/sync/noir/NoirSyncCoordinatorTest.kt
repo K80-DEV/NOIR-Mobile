@@ -63,7 +63,7 @@ class NoirSyncCoordinatorTest {
         }
         val transfers = mockk<ConversationSettingsTransferCoordinator>(relaxed = true)
         val repository = ConversationRepository(database.chatDao(), database, scheduleMaintenance = {})
-        sync = NoirSyncCoordinator(context, repository, settings, mockk(), mockk(), transfers)
+        sync = NoirSyncCoordinator(context, repository, settings, mockk(), mockk(), transfers, mockk())
     }
 
     @After fun tearDown() {

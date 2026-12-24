@@ -196,4 +196,13 @@
     <string name="links_ask_desc">Hat ein Chat eine Webseite, eine Datei oder ein Tool-Ergebnis gelesen, fragt der Assistent, bevor er eine selbst zusammengesetzte Adresse öffnet. So verlassen deine Daten das Gerät nicht versteckt in einem Link.</string>
     <string name="links_always">Wird ohne Nachfrage geöffnet</string>
     <string name="links_remove">Bei %1$s wieder fragen</string>
+    <string name="noir_keys_title">API-Schlüssel und Verbindungen</string>
+    <string name="noir_keys_sync">API-Schlüssel und Verbindungen synchronisieren</string>
+    <string name="noir_keys_sync_info">Schlüssel für Anbieter und Suche, GitHub, Home Assistant, Nextcloud und OPNsense. Bei Google und Microsoft musst du dich auf jedem Gerät anmelden. Ein gelöschter Schlüssel bleibt auf der anderen Seite erhalten.</string>
+    <string name="noir_keys_again">Passwort erneut eingeben</string>
+    <string name="noir_keys_again_info">Die Synchronisierung der Schlüssel endete mit der letzten Anmeldung.</string>
+    <string name="noir_keys_ask">Gib das Passwort deines NOIR-Kontos ein. Danach kann dieses Telefon die dort gespeicherten Schlüssel lesen und ändern. Die Website zeigt sie weiterhin nicht an.</string>
+    <string name="noir_keys_start">Einschalten</string>
+    <string name="noir_keys_locked">Der Tresor auf deinem NOIR-Server ist gesperrt. Nicht synchronisiert: %1$s</string>
+    <string name="noir_keys_refused">NOIR hat %1$s nicht angenommen: %2$s</string>
 </resources>

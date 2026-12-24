@@ -36,11 +36,15 @@ class NoirConnectionTest {
     private val visible = MutableStateFlow(true)
     private val api = mockk<NoirSyncApi>(relaxed = true)
     private val sync = mockk<NoirSyncCoordinator>(relaxed = true)
+    private val keys = MutableStateFlow(NoirSecretsState())
+    private val secrets = mockk<NoirSecrets>(relaxed = true)
     private var agent = ""
     private val command = NoirApproval("a1", "run_shell", "owner", "command: ls", 1, 290)
 
     @Before fun setUp() {
         context.getSharedPreferences("noir_session", Context.MODE_PRIVATE).edit().clear().commit()
+        every { sync.secrets } returns secrets
+        every { secrets.state } returns keys
         mockkObject(NoirSyncApi.Companion)
         every { NoirSyncApi.connect(any(), any()) } returns api
         every { api.address } returns "https://noir.test"
@@ -77,6 +81,18 @@ class NoirConnectionTest {
         assertTrue(noir.approvals.value.isEmpty())
         coEvery { api.decide(any(), any()) } throws NoirHttpException(409, "")
         assertEquals(NoirAnswer.GONE, noir.answer("a1", approve = true))
+    }
+
+    @Test fun keySyncGoesOnWithThePasswordOfANewSignIn() = test {
+        connection().signIn()
+        coVerify(exactly = 0) { secrets.turnOn(any(), any(), any()) }
+        keys.value = NoirSecretsState(on = true, needsPassword = true)
+        coEvery { secrets.turnOn(any(), any(), any()) } throws NoirHttpException(404, "")
+        val noir = connection()
+        noir.signIn()
+        coVerify(exactly = 1) { secrets.turnOn(api, "account", "pw") }
+        // A server without key sync must not stop the sign-in.
+        assertNotNull(noir.account.value)
     }
 
     @Test fun nothingIsAskedInTheBackgroundUnlessTheUserTurnedItOn() = test {

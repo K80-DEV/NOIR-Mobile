@@ -373,6 +373,10 @@ internal fun SettingsDestination(
         "todo" -> SettingsTodoPage(viewModel, onBack)
         "subagents" -> SettingsSubagentPage(viewModel, onBack)
         "mcp" -> SettingsMcpPage(viewModel, onBack)
+        "connections" -> {
+            val app = LocalContext.current.applicationContext as com.newoether.agora.AgoraApplication
+            SettingsConnectorsPage(app.requireContainer().connectors, onBack)
+        }
         "automation" -> SettingsAutomationPage(viewModel, onBack)
         "proxy" -> SettingsProxyPage(viewModel, onBack)
         "webui" -> SettingsWebUiPage(viewModel, onBack)

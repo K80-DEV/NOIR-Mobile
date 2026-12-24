@@ -19,6 +19,7 @@ Only features you use create their corresponding traffic:
 - chat, title, transcription, image, and embedding requests go to their selected model/provider
 - web queries go to the selected search provider
 - MCP calls go to enabled MCP servers
+- [connections](connections.md) go to the services you connected, and only when the assistant uses their tools
 - Conch or SSH operations go to configured devices
 - Remote sends requests, answers and selected uploads to the configured Filo computer and receives history and requested images
 - OpenAI and ChatGPT Account receive the conversation ID as a prompt cache key. Custom OpenAI endpoints receive it when caching is enabled
@@ -30,6 +31,8 @@ Crash reports are never uploaded automatically and do not contain conversation t
 ## Backups and secrets
 
 A `.agora` export is a ZIP archive. If you explicitly include API keys/secrets, those values are unencrypted inside the archive. Keep that file private and delete copies you no longer need.
+
+The tokens of your [connections](connections.md) are never in an export or backup. API keys and connections go to your own NOIR server only if you turn on [key sync](noir-sync.md#sync-keys).
 
 ## Proxy and transport
 
