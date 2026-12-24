@@ -170,6 +170,9 @@ class AgoraForegroundService : Service() {
         // the most recently started conversation that is still generating.
         private val ownerConversations = LinkedHashMap<String, String>()
 
+        /** True while an answer is being written somewhere in the app. */
+        val isWorking: Boolean get() = ownerLeases.size() > 0
+
         /** Acquires this generation's lease; returns false for a duplicate owner/start failure. */
         fun acquire(context: Context, owner: String, conversationId: String? = null): Boolean {
             if (owner.isBlank()) return false

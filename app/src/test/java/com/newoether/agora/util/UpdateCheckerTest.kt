@@ -35,4 +35,28 @@ class UpdateCheckerTest {
         assertNull(UpdateChecker.parse(list, "0.2.0-alpha"))
         assertNull(UpdateChecker.parse("[]", "0.1.0"))
     }
+
+    @Test
+    fun aReleaseTellsItsFileItsDateAndWhetherItIsASecurityUpdate() {
+        val sum = "A".repeat(64)
+        fun asset(name: String, state: String = "uploaded", url: String = "https://github.com/x/$name", digest: String = "\"sha256:$sum\"") =
+            """{"name":"$name","state":"$state","size":7,"digest":$digest,"browser_download_url":"$url"}"""
+        fun release(tag: String, more: String, assets: String = "") =
+            """{"tag_name":"v$tag","html_url":"https://example.com","published_at":"2026-12-24T10:00:00Z",$more,"assets":[$assets]}"""
+        val found = UpdateChecker.parseAll(
+            listOf(
+                release("0.8.1", """"name":"NOIR 0.8.1 [Security]"""", asset("noir-debug.apk") + "," + asset("notes.txt") + "," + asset("noir.apk")),
+                release("0.8.3", """"body":"Fixes"""", asset("noir.apk", state = "open") + "," + asset("noir.apk", url = "https://evil.example/noir.apk")),
+                release("0.8.2", """"body":"[security] Fix"""", asset("noir.apk", digest = "null")),
+                release("0.7", """"body":"old""""),
+            ).joinToString(",", "[", "]"),
+            "0.8",
+        )
+        assertEquals(listOf("0.8.3", "0.8.2", "0.8.1"), found.map { it.version })
+        assertEquals(listOf(false, true, true), found.map { it.security })
+        assertNull(found[0].apk)
+        assertEquals(UpdateApk("https://github.com/x/noir.apk", 7, null), found[1].apk)
+        assertEquals(UpdateApk("https://github.com/x/noir.apk", 7, sum.lowercase()), found[2].apk)
+        assertEquals(1_798_106_400_000L, found[2].publishedAt)
+    }
 }

@@ -209,6 +209,11 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 }
             })
 
+            if (com.newoether.agora.SELF_UPDATE_SUPPORTED) {
+                val app = context.applicationContext as com.newoether.agora.AgoraApplication
+                SettingsUpdateSection(app.requireContainer().updatePreferences, app.requireContainer().appUpdater)
+            }
+
             // -- Documentation --
             val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
             SettingsGroup(title = stringResource(R.string.documentation), items = listOf({

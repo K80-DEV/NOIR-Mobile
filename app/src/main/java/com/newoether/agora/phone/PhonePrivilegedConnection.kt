@@ -22,12 +22,14 @@ internal class PhonePrivilegedConnection(
     private val context: Context,
     private val disconnected: (Long) -> Unit = {},
 ) {
+    /** Each name has a process of its own, so closing one leaves the others alone. Set before first use. */
+    var name = "phone"
     private val bindingLock = Any()
     @Volatile var leaseEpoch: Long? = null
     private var pending: CompletableDeferred<IPhoneUserService>? = null
     private var connection: ServiceConnection? = null
     private val args get() = Shizuku.UserServiceArgs(ComponentName(context, PhoneUserService::class.java))
-        .daemon(false).processNameSuffix("phone").tag("agora-phone").version(6)
+        .daemon(false).processNameSuffix(name).tag("agora-$name").version(7)
 
     fun ready(): Boolean = runCatching {
         Shizuku.pingBinder() && !Shizuku.isPreV11() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
@@ -68,16 +70,30 @@ internal class PhonePrivilegedConnection(
             throw PhoneFailure("device_timeout", "Shizuku service binding timed out")
         }
     }
-    suspend fun command(mode: String, command: String): ByteArray = withContext(Dispatchers.IO) {
+    suspend fun command(mode: String, command: String, seconds: Long = 30): ByteArray = withContext(Dispatchers.IO) {
         if (mode == "root") {
             val marker = "agora-root-${java.util.UUID.randomUUID()}"
-            phoneProcess(listOf("su", "-c", "printf '%s\\n' ${phoneShellQuote(marker)} >&2; $command"), marker)
+            phoneProcess(listOf("su", "-c", "printf '%s\\n' ${phoneShellQuote(marker)} >&2; $command"), marker, seconds)
         } else try {
             readPhonePipe(service().command(command))
         } catch (error: android.os.DeadObjectException) {
             throw PhoneFailure("permission_lost:shizuku_binder_dead", error.message ?: "Binder died")
         } catch (error: SecurityException) {
             throw PhoneFailure("permission_lost:shizuku_security_exception", error.message ?: "Permission denied")
+        }
+    }
+    /** The file goes through a pipe, because the shell may not open files of an app. */
+    suspend fun install(apk: java.io.File): String = withContext(Dispatchers.IO) {
+        val service = service()
+        val pipe = ParcelFileDescriptor.createPipe()
+        Thread {
+            // A refusal closes the other end early. The service then says why.
+            runCatching { ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]).use { output -> apk.inputStream().use { it.copyTo(output, 64 * 1024) } } }
+        }.apply { isDaemon = true; start() }
+        try {
+            pipe[0].use { service.install(it, apk.length()) }
+        } catch (error: android.os.RemoteException) {
+            throw PhoneFailure("permission_lost:shizuku_binder_dead", error.message ?: "Binder died")
         }
     }
     /** ACTION_SET_TEXT on the phone's focused field; false when no field takes it, so callers fall back. */

@@ -43,6 +43,8 @@ internal interface AutoBackupTarget {
 }
 
 internal const val NOIR_BACKUP_PREFIX = "NOIR_backup_"
+/** Made before an update. Kept by number, so the rules for the regular backups leave them alone. */
+internal const val UPDATE_BACKUP_PREFIX = "NOIR_before_update_"
 private const val LEGACY_BACKUP_PREFIX = "Agora_backup_"
 private const val BACKUP_SUFFIX = ".agora"
 private const val TEMPORARY_SUFFIX = ".agora.tmp"
@@ -50,8 +52,12 @@ private const val TEMPORARY_SUFFIX = ".agora.tmp"
 private val backupTimestamp = DateTimeFormatter.ofPattern("uuuu-MM-dd_HH-mm-ss", Locale.ROOT)
     .withResolverStyle(ResolverStyle.STRICT)
 
-private fun generatedName(name: String, suffix: String): Boolean {
-    val prefix = listOf(NOIR_BACKUP_PREFIX, LEGACY_BACKUP_PREFIX).firstOrNull(name::startsWith) ?: return false
+private fun generatedName(
+    name: String,
+    suffix: String,
+    prefixes: List<String> = listOf(NOIR_BACKUP_PREFIX, LEGACY_BACKUP_PREFIX),
+): Boolean {
+    val prefix = prefixes.firstOrNull(name::startsWith) ?: return false
     if (name.length != prefix.length + 19 + suffix.length || !name.endsWith(suffix)) return false
     val stamp = name.substring(prefix.length, name.length - suffix.length)
     return runCatching { LocalDateTime.parse(stamp, backupTimestamp).year > 0 }.getOrDefault(false)
@@ -63,8 +69,17 @@ internal fun isCompleteBackupName(name: String): Boolean =
 internal fun isTemporaryBackupName(name: String): Boolean =
     generatedName(name, TEMPORARY_SUFFIX)
 
+internal fun isUpdateBackupName(name: String, suffix: String = BACKUP_SUFFIX): Boolean =
+    generatedName(name, suffix, listOf(UPDATE_BACKUP_PREFIX))
+
 internal fun isBackupArtifactName(name: String): Boolean =
-    isCompleteBackupName(name) || isTemporaryBackupName(name)
+    isCompleteBackupName(name) || isTemporaryBackupName(name) ||
+        isUpdateBackupName(name) || isUpdateBackupName(name, TEMPORARY_SUFFIX)
+
+/** What to delete so that the last [keep] backups made before updates stay. */
+internal fun surplusUpdateBackups(entries: List<BackupEntry>, keep: Int): List<BackupEntry> =
+    entries.filter { isUpdateBackupName(it.name) }.sortedByDescending { it.name }.drop(keep.coerceAtLeast(1)) +
+        entries.filter { isUpdateBackupName(it.name, TEMPORARY_SUFFIX) }
 
 internal fun newestCompleteBackup(entries: List<BackupEntry>): BackupEntry? =
     entries.filter { isCompleteBackupName(it.name) }.maxByOrNull { it.name.substringAfter("_backup_") }

@@ -6,7 +6,24 @@ Open **Settings → About** to see the installed version, build information, pro
 
 ## Updates
 
-NOIR checks for updates only when you ask it to, or when you turn on automatic checks. The check looks at the [releases of NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) at most once a day. It installs nothing.
+NOIR looks at the [releases of NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) when you ask it to. While security updates or automatic updates are on, it also looks every few hours on Wi-Fi.
+
+**How updates are installed** has four ways:
+
+- **Android installer**: Android asks you to confirm. From Android 12 on it often skips the question once NOIR has updated itself.
+- **Shizuku**: installs without a question while Shizuku is running.
+- **Root**: the same on a rooted phone.
+- **Browser**: opens the release on GitHub, and you install it yourself.
+
+Before it installs anything, NOIR checks that the file is a newer NOIR signed with the same key. NOIR closes during an update and shows a notification when the new version is ready.
+
+**Install updates automatically** is off at first. When it is on, NOIR makes a backup, and installs it while you are not using the app and nothing is running. If the backup fails, it does not update. It always takes the newest version that has been out for the time you set.
+
+**Security updates** are on from the start, even while automatic updates are off. NOIR installs the latest security update as soon as it finds it, and no newer normal version along with it. Android may still ask you to confirm. With **Browser** selected, NOIR only reminds you once a day. If Shizuku is not running, the Android installer takes over.
+
+Turning security updates off takes two minutes on purpose. NOIR can hold your chats, your keys and access to your phone and server, and once a fix is public, everyone can see what it repairs.
+
+The backups made before updates are next to the automatic backups and contain the same parts. Their names begin with `NOIR_before_update_`. NOIR keeps as many as you choose.
 
 ## Feedback
 

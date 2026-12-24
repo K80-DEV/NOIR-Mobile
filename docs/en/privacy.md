@@ -23,7 +23,7 @@ Only features you use create their corresponding traffic:
 - Conch or SSH operations go to configured devices
 - Remote sends requests, answers and selected uploads to the configured Filo computer and receives history and requested images
 - OpenAI and ChatGPT Account receive the conversation ID as a prompt cache key. Custom OpenAI endpoints receive it when caching is enabled
-- update checks retrieve release metadata at app startup, at most once per day
+- update checks retrieve release metadata at app startup, at most once per day. While security updates (on from the start) or automatic updates are on, NOIR also checks every few hours on Wi-Fi and downloads new versions from GitHub
 - After a crash, NOIR keeps one report on the phone and asks about it at the next start. If you agree, your email app opens with a draft addressed to `Kat@K80.DEV`. Nothing leaves the phone until you send that email, which also shows your email address. The report contains the stack trace, app and Android versions, device manufacturer and model, time and limited diagnostic tags. It contains no conversation text or credentials.
 
 Crash reports are never uploaded automatically and do not contain conversation text, credentials, or device identifiers. NOIR has no general analytics/telemetry path.
