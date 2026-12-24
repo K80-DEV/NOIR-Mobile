@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +41,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -65,6 +67,8 @@ internal fun DrawerSearchBar(
     val focusManager = LocalFocusManager.current
     val allowMotion = LocalAgoraMotionPolicy.current.allowSpatialTransitions
     val searchHint = stringResource(R.string.search_hint)
+    val context = LocalContext.current
+    val version = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty().substringBefore('-') }
     val collapseSearch = {
         onQueryChange("")
         focusManager.clearFocus()
@@ -91,8 +95,14 @@ internal fun DrawerSearchBar(
             modifier = Modifier.align(Alignment.CenterStart).width((maxWidth - 64.dp).coerceAtLeast(0.dp)),
             enter = fadeIn(tween(if (allowMotion) 180 else 0)),
             exit = fadeOut(tween(if (allowMotion) 180 else 0))) {
-            Text(stringResource(R.string.app_name), style = ChatType.conversationsTitle,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column {
+                Text(stringResource(R.string.app_name), style = ChatType.conversationsTitle,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // The series and build name of NOIR, as on the server.
+                Text("v$version // BASALT // GHOSTLIGHT",
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         Surface(modifier = Modifier.align(Alignment.CenterEnd).width(searchWidth).height(56.dp)
             .testTag("DrawerHeaderSearch"), shape = CircleShape,
