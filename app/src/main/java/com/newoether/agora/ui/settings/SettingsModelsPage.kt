@@ -222,6 +222,8 @@ fun SettingsModelsPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 }
             }
 
+            item(key = "chat_backups") { ChatBackupsGroup(viewModel, Modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp)) }
+
             // ── Manually added models ──
             item(key = "section_manual_title") {
                 SectionLabel(

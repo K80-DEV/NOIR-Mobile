@@ -641,6 +641,7 @@ internal class RequestBuilderFixture(
     compactPreserveSystemPrompt: Boolean = false,
     accessActiveMemory: Boolean = true,
     phoneReady: suspend (String) -> Boolean = { false },
+    chatBackups: com.newoether.agora.data.ChatBackupStore? = null,
 ) {
     companion object {
         const val COMPACT_PROMPT = "compact prompt"
@@ -793,6 +794,7 @@ internal class RequestBuilderFixture(
             ragManager = ragManager,
             appContext = appContext,
             phoneReady = phoneReady,
+            chatBackups = chatBackups,
         )
     }
 }

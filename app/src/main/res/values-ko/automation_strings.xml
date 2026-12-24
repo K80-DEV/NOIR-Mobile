@@ -118,4 +118,11 @@
     <string name="task_words_yearly">매년 %1$s %2$s</string>
     <string name="task_words_once">한 번 %1$s %2$s</string>
     <string name="task_any_moment">곧</string>
+    <string name="chat_backups">채팅용 예비 모델</string>
+    <string name="chat_backups_desc">선택한 모델이 5번 재시도 후에도 실패하면 이 목록의 다음 모델이 답합니다. 모두 답하지 않으면 선택한 모델을 한 번 더 시도합니다.</string>
+    <string name="chat_backups_again">선택한 모델 다시 시도</string>
+    <string name="chat_backups_after">도구 호출 %1$d회 또는 %2$d분 후</string>
+    <string name="chat_backups_cloud">클라우드 모델이 로컬 모델을 대신하도록 허용</string>
+    <string name="chat_backups_cloud_desc">로컬 모델이 실패하면 채팅이 해당 제공업체로 전송됩니다.</string>
+    <string name="generation_switching_model">%1$s(으)로 전환 중</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.newoether.agora.data.repository
 
+import com.newoether.agora.data.local.ChatDao
 import com.newoether.agora.data.local.ChatEntity
 import com.newoether.agora.data.local.MessageStreamCheckpoint
 import com.newoether.agora.data.local.MessageEntity
@@ -70,3 +71,12 @@ internal fun ChatMessage.toStreamCheckpoint(): MessageStreamCheckpoint {
         }),
     )
 }
+
+/** The stored rows of [messages]. A backup model that took over is noted as the one that answered. */
+internal suspend fun ChatDao.withAnsweringModel(messages: List<ChatMessage>): List<MessageEntity> =
+    messages.mapNotNull { message ->
+        val stored = getMessage(message.id) ?: return@mapNotNull null
+        val model = message.modelName
+        if (model == null || model == stored.modelName) stored
+        else stored.copy(modelName = model).also { updateMessageModel(message.id, model) }
+    }

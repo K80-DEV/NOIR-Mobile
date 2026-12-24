@@ -118,4 +118,11 @@
     <string name="task_words_yearly">每年 %1$s %2$s</string>
     <string name="task_words_once">僅一次 %1$s %2$s</string>
     <string name="task_any_moment">即將</string>
+    <string name="chat_backups">聊天的備用模型</string>
+    <string name="chat_backups_desc">所選模型重試 5 次後仍然失敗時，由此清單中的下一個模型回答。如果都沒有回答，會再試一次所選模型。</string>
+    <string name="chat_backups_again">重新嘗試所選模型</string>
+    <string name="chat_backups_after">%1$d 次工具呼叫或 %2$d 分鐘後</string>
+    <string name="chat_backups_cloud">允許雲端模型取代本機模型</string>
+    <string name="chat_backups_cloud_desc">本機模型失敗時，聊天內容會傳送給該供應商。</string>
+    <string name="generation_switching_model">正在切換至 %1$s</string>
 </resources>

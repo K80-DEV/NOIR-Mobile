@@ -118,4 +118,11 @@
     <string name="task_words_yearly">Jedes Jahr am %1$s um %2$s</string>
     <string name="task_words_once">Einmal am %1$s um %2$s</string>
     <string name="task_any_moment">jeden Moment</string>
+    <string name="chat_backups">Ersatzmodelle für Chats</string>
+    <string name="chat_backups_desc">Wenn das gewählte Modell auch nach 5 Wiederholungen scheitert, antwortet das nächste Modell dieser Liste. Antwortet keines, ist noch einmal das gewählte Modell an der Reihe.</string>
+    <string name="chat_backups_again">Gewähltes Modell wieder versuchen</string>
+    <string name="chat_backups_after">Nach %1$d Werkzeugaufrufen oder %2$d Minuten</string>
+    <string name="chat_backups_cloud">Cloud-Modelle dürfen lokale ersetzen</string>
+    <string name="chat_backups_cloud_desc">Fällt ein lokales Modell aus, geht dein Chat dann an diesen Anbieter.</string>
+    <string name="generation_switching_model">Wechsel zu %1$s</string>
 </resources>

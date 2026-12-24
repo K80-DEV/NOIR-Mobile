@@ -113,6 +113,7 @@ class ChatRuntime(
         providerRegistry = providerRegistry,
         ragManager = ragManager,
         appContext = appContext,
+        chatBackups = settings.settingsManager.chatBackups,
     )
 
     private val subagentMessageQueue = SubagentMessageQueue(

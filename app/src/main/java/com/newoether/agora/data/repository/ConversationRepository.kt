@@ -469,7 +469,7 @@ class ConversationRepository(
                 conversationId = stored.conversationId,
                 checkpoint = message.toStreamCheckpoint(),
                 at = System.currentTimeMillis(),
-            ).also { if (it) claimMessageDirectories(listOfNotNull(chatDao.getMessage(message.id))) }
+            ).also { if (it) claimMessageDirectories(chatDao.withAnsweringModel(listOf(message))) }
         }
 
     var onSubagentTerminal: ((String) -> Unit)? = null
@@ -495,7 +495,7 @@ class ConversationRepository(
                 markConversationUnread = markConversationUnread,
             )
             if (committed) {
-                claimMessageDirectories(listOfNotNull(chatDao.getMessage(message.id)))
+                claimMessageDirectories(chatDao.withAnsweringModel(listOf(message)))
                 persistSubagentTerminal(conversationId, at, message.id)
             }
             committed
@@ -529,7 +529,7 @@ class ConversationRepository(
                 at = at,
             )
             if (committed) {
-                claimMessageDirectories(messages.mapNotNull { chatDao.getMessage(it.id) })
+                claimMessageDirectories(chatDao.withAnsweringModel(messages))
                 persistSubagentTerminal(conversationId, at, messages.lastOrNull()?.id)
             }
             committed

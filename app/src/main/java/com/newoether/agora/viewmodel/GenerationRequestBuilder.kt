@@ -8,6 +8,7 @@ import com.newoether.agora.api.ProviderRequestResolver
 import com.newoether.agora.api.util.prepareMessages
 import com.newoether.agora.api.util.tokens.ContextCostModels
 import com.newoether.agora.api.util.tokens.CostModelContextEstimator
+import com.newoether.agora.data.ChatBackupStore
 import com.newoether.agora.data.ConversationSettings
 import com.newoether.agora.data.MemoryManager
 import com.newoether.agora.data.SkillManager
@@ -30,6 +31,7 @@ import com.newoether.agora.model.OpenAiServiceTiers
 import com.newoether.agora.model.apiModelName
 import com.newoether.agora.util.Constants
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -47,6 +49,7 @@ class GenerationRequestBuilder(
     private val ragManager: RagManager,
     private val appContext: Context,
     private val phoneReady: suspend (String) -> Boolean = { false },
+    private val chatBackups: ChatBackupStore? = null,
 ) {
     /** Optional runtime-only system prompt addendum (e.g. live Voice Chat guidance & cutNote). */
     internal val extraSystemPromptProviders =
@@ -342,10 +345,19 @@ class GenerationRequestBuilder(
                 ),
             )
         }
+        val backups = chatBackups?.capture(selectedModelId, providerRegistry, settings, prompt = {
+            ordinaryConfig.promptTemplate ?: if (!baseConfig.lowContextModeEnabled) null
+            else capturePromptTemplate(conversationId, conversation, capturePromptSettings())
+        }, resolver = { prompt, id, screenshots -> createRequestResolver(conversationId, prompt, id, screenshots) }) { provider, id, key ->
+            buildGenerationPair(
+                provider, id, key, null, null, null, effectiveSettings, conversationId,
+                applyLowContextMode = true, includeSkillCatalog = false, automationCaller = automationCaller,
+            )
+        }
         val titleGenerationEnabled = settings.titleGenerationEnabled.value
         val (compactGenerationConfig, compactGenerationContext) = if (compactPreserveSystemPrompt) {
             // Identical to an ordinary turn: system prompt, templates, tools, sampling, history.
-            ordinaryConfig to context
+            ordinaryConfig.copy(backups = backups) to context
         } else {
             buildGenerationPair(
                 providerName = compactProviderName,
@@ -380,7 +392,7 @@ class GenerationRequestBuilder(
             ),
             provider = providerInstances[compactProviderName],
             configured = providerRegistry.isConfigured(compactProviderName, compactKey),
-            generationConfig = compactGenerationConfig,
+            generationConfig = compactGenerationConfig.copy(backups = backups),
             providerInstances = providerInstances,
             generationContext = compactGenerationContext.copy(
                 planAfterCompact = context.planAfterCompact,
@@ -393,7 +405,7 @@ class GenerationRequestBuilder(
             conversationId = conversationId,
             runId = runId,
             selectedModelId = selectedModelId,
-            config = ordinaryConfig,
+            config = ordinaryConfig.copy(backups = backups),
             context = context.copy(
                 plan = conversation?.planSnapshot(),
                 automationCaller = automationCaller,

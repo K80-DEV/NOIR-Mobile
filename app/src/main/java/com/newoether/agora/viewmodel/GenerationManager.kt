@@ -177,6 +177,7 @@ class GenerationManager(
         var parentId: String? = null
         var modelRunSequence = -1L
         var toolPath = emptyList<ChatMessage>()
+        var chatModels: ChatModels? = null
         val transcriptionManager = TranscriptionManager(providerInstances, conversations, context)
         val transcriptionExecution =
             GenerationTranscriptionStage(transcriptionManager).newExecution()
@@ -213,7 +214,7 @@ class GenerationManager(
         }
 
         try {
-            val provider = requireRegisteredProvider(providerInstances, config.providerName)
+            requireRegisteredProvider(providerInstances, config.providerName)
             onLoadingChange(true)
             // Slot ownership (generating flag / active set) is claimed synchronously by the
             // controller before this coroutine runs — GenerationManager no longer touches it.
@@ -280,6 +281,13 @@ class GenerationManager(
                 "messages=${currentPath.size} tools=${rawProviderConfig.tools.orEmpty().size}",
             )
             val providerConfig = PromptCacheWatch.watch(rawProviderConfig, conversationId, config.providerName)
+            val models = chatModels(
+                requireRegisteredProvider(providerInstances, config.providerName),
+                ChatModelsRequest(
+                    modelName, config, ctx, conversationId, providerConfig, providerInstances, app::isOnline,
+                ),
+                apiPathBuilder,
+            ).also { chatModels = it }
             // The API-only invocation is part of the raw path so tool continuations (refused
             // rounds of a Preserve-Context Compact) keep it before their tool rows.
             val dispatchPath = config.initialUserPrompt?.takeIf(String::isNotBlank)
@@ -305,7 +313,7 @@ class GenerationManager(
                 tokenUsage = output.totalTokenUsage,
                 status = output.currentStatus, participant = Participant.MODEL,
                 timestamp = startTime, thoughtTimeMs = output.thoughtTiming.totalDurationMs,
-                modelName = modelName, toolCall = toolCallData,
+                modelName = models.current.id, toolCall = toolCallData,
                 images = output.generatedImages.toList(),
                 segments = buildLiveSegments(
                     output.toolOverlay.snapshot(),
@@ -342,6 +350,7 @@ class GenerationManager(
                 val batchEffect = toolRoundEffects.requireBatchEffect()
                 val calls = completedToolCalls.values.toList()
                 completedToolCalls.clear()
+                models.countToolCalls(calls.size)
                 output.currentStatus = MessageStatus.TOOL_CALLING
                 val outcome = toolBatchEffects.execute(
                     request = AuthorizedToolBatchRequest(
@@ -397,6 +406,7 @@ class GenerationManager(
             ): ProviderPassOutcome {
                 val providerAnswerStart = output.totalText.length
                 output.beginProviderRequest()
+                models.startRequest()
                 var providerResponded = false
                 val providerRequestIndex = providerRequestOrdinal++
                 val providerRequestTrace = if (providerRequestIndex == 0) {
@@ -418,7 +428,7 @@ class GenerationManager(
                     return providerPassEffects.execute(
                         request = ProviderPassExecutionRequest(
                             proposedIdentity = proposedIdentity,
-                            provider = provider,
+                            provider = models,
                             messages = messages,
                             config = providerConfig,
                             requestTrace = providerRequestTrace,
@@ -431,10 +441,11 @@ class GenerationManager(
                             onFirstEvent = onFirstEvent,
                             onEvent = { event ->
                                 providerResponded = true
+                                output.toolOverlay.providerName = models.current.service
                                 output.handleStreamEvent(
                                     event = event,
                                     providerAnswerStart = providerAnswerStart,
-                                    provider = provider,
+                                    provider = models,
                                     context = context,
                                     completedToolCalls = completedToolCalls,
                                     uiUpdateGate = uiUpdateGate,
@@ -457,8 +468,8 @@ class GenerationManager(
                     // A request the provider never answered is not counted as usage.
                     if (providerResponded) {
                         com.newoether.agora.data.UsageRecorder.record(
-                            provider = config.providerName,
-                            model = modelName,
+                            provider = models.current.service,
+                            model = models.current.id,
                             usage = requestUsage,
                             conversationId = conversationId,
                         )
@@ -497,21 +508,8 @@ class GenerationManager(
                 }
             }
 
-            val apiPath = if (providerConfig.requestResolver != null) {
-                dispatchPath
-            } else {
-                projectGenerationInputMessages(
-                    messages = dispatchPath,
-                    includeImages = providerConfig.includeImages, includeVideo = providerConfig.includeVideo,
-                    userPrepend = config.userPrepend,
-                    userPostpend = config.userPostpend,
-                    assistantPrepend = config.assistantPrepend,
-                    assistantPostpend = config.assistantPostpend,
-                    phoneMaxScreenshots = config.phoneMaxScreenshots,
-                )
-            }
             requestTrace?.mark("provider_dispatch")
-            acceptProviderPass(collectProviderRequest(apiPath) {
+            acceptProviderPass(collectProviderRequest(dispatchPath) {
                 requestTrace?.mark("first_semantic_event")
             })
             output.thoughtTiming.finishCurrent()
@@ -544,8 +542,8 @@ class GenerationManager(
                     previousMessageId = prevLastId,
                     conversationId = conversationId,
                     runId = runId,
-                    modelName = modelName,
-                    providerName = provider.name,
+                    modelName = models.current.id,
+                    providerName = models.name,
                     calls = tcds,
                     completedSegments = txedSegments,
                 )
@@ -616,20 +614,7 @@ class GenerationManager(
 
                 uiUpdateGate.reset()
 
-                val apiToolPath = if (providerConfig.requestResolver != null) {
-                    toolPath
-                } else {
-                    projectGenerationInputMessages(
-                        messages = toolPath,
-                        includeImages = providerConfig.includeImages, includeVideo = providerConfig.includeVideo,
-                        userPrepend = config.userPrepend,
-                        userPostpend = config.userPostpend,
-                        assistantPrepend = config.assistantPrepend,
-                        assistantPostpend = config.assistantPostpend,
-                        phoneMaxScreenshots = config.phoneMaxScreenshots,
-                    )
-                }
-                acceptProviderPass(collectProviderRequest(apiToolPath))
+                acceptProviderPass(collectProviderRequest(toolPath))
                 output.thoughtTiming.finishCurrent()
                 output.currentStatus = statusAfterThoughtPhaseFinished(output.currentStatus)
                 if (output.currentStatus != MessageStatus.ERROR) executeAcceptedToolBatch()
@@ -709,7 +694,7 @@ class GenerationManager(
                             status = output.currentStatus,
                             timestamp = startTime,
                             thoughtTimeMs = output.thoughtTiming.totalDurationMs,
-                            modelName = modelName,
+                            modelName = chatModels?.current?.id ?: modelName,
                             flushedSegments = output.toolOverlay.snapshot(),
                             answerBuffer = output.currentAnswerBuf.toString(),
                             thoughtBuffer = output.currentThoughtBuf.toString(),

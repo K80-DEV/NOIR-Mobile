@@ -64,6 +64,31 @@ internal class GenerationApiPathBuilder(
 
     suspend fun build(request: GenerationApiPathRequest): GenerationApiPath =
         withContext(Dispatchers.Default) {
+            val currentPath = request.loadedMessages?.let { loaded ->
+                projectLoadedSnapshot(
+                    parentId = request.parentId,
+                    loadedMessages = loaded,
+                    includeStoredTranscriptions =
+                        request.context.imageTranscriptionEnabled,
+                )
+            } ?: contextLoader.load(
+                DurableSelectedContextRequest(
+                    conversationId = request.conversationId,
+                    anchorMessageId = request.parentId,
+                    includeStoredTranscriptions =
+                        request.context.imageTranscriptionEnabled,
+                ),
+            ).messages
+
+            GenerationApiPath(
+                messages = request.context.withCompactPlan(currentPath),
+                providerConfig = providerConfig(request),
+            )
+        }
+
+    /** The request without its messages. */
+    suspend fun providerConfig(request: GenerationApiPathRequest): ProviderConfig =
+        withContext(Dispatchers.Default) {
             val config = request.config
             val definitions = if (config.lowContextModeEnabled) {
                 toolDefinitions.minimalDefinitions(request.context)
@@ -92,65 +117,46 @@ internal class GenerationApiPathBuilder(
             } else {
                 config.maxContextWindow
             }
-            val currentPath = request.loadedMessages?.let { loaded ->
-                projectLoadedSnapshot(
-                    parentId = request.parentId,
-                    loadedMessages = loaded,
-                    includeStoredTranscriptions =
-                        request.context.imageTranscriptionEnabled,
-                )
-            } ?: contextLoader.load(
-                DurableSelectedContextRequest(
-                    conversationId = request.conversationId,
-                    anchorMessageId = request.parentId,
-                    includeStoredTranscriptions =
-                        request.context.imageTranscriptionEnabled,
-                ),
-            ).messages
-
-            GenerationApiPath(
-                messages = request.context.withCompactPlan(currentPath),
-                providerConfig = ProviderConfig(
-                    apiKey = config.apiKey,
-                    modelId = config.modelId,
-                    // Successful stored descriptions have already removed their own image range.
-                    // Undescribed images remain part of dispatch and context accounting.
-                    includeImages = true,
-                    includeVideo = request.context.acceptsVideo,
-                    includeAssistantReasoning = includeAssistantReasoning,
-                    replayReasoningInHistory = config.replayReasoningInHistory,
-                    systemPrompt = config.effectiveSystemPrompt,
-                    maxContextWindow = providerTokenBudget,
-                    codeExecutionEnabled = config.codeExecutionEnabled,
-                    googleSearchEnabled = config.googleSearchEnabled,
-                    thinkingEnabled = config.thinkingEnabled,
-                    thinkingLevel = config.thinkingLevel,
-                    thinkingBudgetEnabled = config.thinkingBudgetEnabled,
-                    thinkingBudgetTokens = config.thinkingBudgetTokens,
-                    openAiServiceTier = config.openAiServiceTier,
-                    responsesApiEnabled = config.responsesApiEnabled,
-                    anthropicCacheEnabled = config.anthropicCacheEnabled,
-                    anthropicCacheTtl = config.anthropicCacheTtl,
-                    openAiWebSearchEnabled = config.openAiWebSearchEnabled,
-                    baseUrl = config.baseUrl,
-                    tools = definitions,
-                    userPrepend = config.userPrepend,
-                    userPostpend = config.userPostpend,
-                    temperature = config.temperature,
-                    maxTokens = config.maxTokens,
-                    topP = config.topP,
-                    frequencyPenalty = config.frequencyPenalty,
-                    presencePenalty = config.presencePenalty,
-                    promptCacheKey = request.conversationId.takeIf {
-                        config.promptCacheKeyEnabled
-                    },
-                    sessionId = request.conversationId.takeIf {
-                        config.providerName == Constants.PROVIDER_OPENCODE_GO ||
-                            config.providerName == Constants.PROVIDER_OPENCODE_ACCOUNT ||
-                            config.providerName == Constants.PROVIDER_CHATGPT
-                    },
-                    requestResolver = config.requestResolver,
-                ),
+            ProviderConfig(
+                apiKey = config.apiKey,
+                modelId = config.modelId,
+                // Successful stored descriptions have already removed their own image range.
+                // Undescribed images remain part of dispatch and context accounting.
+                includeImages = true,
+                includeVideo = request.context.acceptsVideo,
+                includeAssistantReasoning = includeAssistantReasoning,
+                replayReasoningInHistory = config.replayReasoningInHistory,
+                systemPrompt = config.effectiveSystemPrompt,
+                maxContextWindow = providerTokenBudget,
+                codeExecutionEnabled = config.codeExecutionEnabled,
+                googleSearchEnabled = config.googleSearchEnabled,
+                thinkingEnabled = config.thinkingEnabled,
+                thinkingLevel = config.thinkingLevel,
+                thinkingBudgetEnabled = config.thinkingBudgetEnabled,
+                thinkingBudgetTokens = config.thinkingBudgetTokens,
+                openAiServiceTier = config.openAiServiceTier,
+                responsesApiEnabled = config.responsesApiEnabled,
+                anthropicCacheEnabled = config.anthropicCacheEnabled,
+                anthropicCacheTtl = config.anthropicCacheTtl,
+                openAiWebSearchEnabled = config.openAiWebSearchEnabled,
+                baseUrl = config.baseUrl,
+                tools = definitions,
+                userPrepend = config.userPrepend,
+                userPostpend = config.userPostpend,
+                temperature = config.temperature,
+                maxTokens = config.maxTokens,
+                topP = config.topP,
+                frequencyPenalty = config.frequencyPenalty,
+                presencePenalty = config.presencePenalty,
+                promptCacheKey = request.conversationId.takeIf {
+                    config.promptCacheKeyEnabled
+                },
+                sessionId = request.conversationId.takeIf {
+                    config.providerName == Constants.PROVIDER_OPENCODE_GO ||
+                        config.providerName == Constants.PROVIDER_OPENCODE_ACCOUNT ||
+                        config.providerName == Constants.PROVIDER_CHATGPT
+                },
+                requestResolver = config.requestResolver,
             )
         }
 

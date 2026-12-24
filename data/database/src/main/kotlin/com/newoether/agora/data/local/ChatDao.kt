@@ -98,6 +98,9 @@ interface ChatDao :
     )
     suspend fun stopStuckMessagesForConversation(conversationId: String): Int
 
+    @Query("UPDATE messages SET modelName = :modelName WHERE id = :id")
+    suspend fun updateMessageModel(id: String, modelName: String): Int
+
     @Query("UPDATE conversations SET modelId = :modelId, dataChangedAt = MAX(dataChangedAt + 1, :at) WHERE id = :conversationId")
     suspend fun updateConversationModel(conversationId: String, modelId: String?, at: Long): Int
     @Query("UPDATE conversations SET systemPromptId = :promptId, dataChangedAt = MAX(dataChangedAt + 1, :at) WHERE id = :conversationId")

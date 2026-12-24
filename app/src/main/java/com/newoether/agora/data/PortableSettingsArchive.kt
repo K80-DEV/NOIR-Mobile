@@ -145,6 +145,7 @@ internal object PortableSettingsArchive {
         putEncoded("shellDevices", sm.shellDevices.first().map(ShellDeviceConfig::withoutSecrets))
         put("automationToolsEnabled", JsonPrimitive(sm.automationToolsEnabled.first()))
         putEncoded("taskBackupModels", sm.taskBackups.models.first())
+        putEncoded("chatBackups", sm.chatBackups.settings.first())
         put("exactExecutionEnabled", JsonPrimitive(sm.exactExecutionEnabled.first()))
         put("automationWakeLockEnabled", JsonPrimitive(sm.automationWakeLockEnabled.first()))
         putEncoded("customProviders", sm.customProviders.first())
@@ -506,6 +507,11 @@ internal object PortableSettingsArchive {
         obj.boolean("automationToolsEnabled")?.let { sm.saveAutomationToolsEnabled(it) }
         obj["taskBackupModels"]?.let { decodeModelList(it.toString()).mapNotNull(::remapModel) }?.let { imported ->
             if (replace || sm.taskBackups.models.first().isEmpty()) sm.taskBackups.save(imported)
+        }
+        obj.decode<ChatBackupSettings>("chatBackups")?.let { imported ->
+            if (replace || sm.chatBackups.settings.first().models.isEmpty()) {
+                sm.chatBackups.save(imported.copy(models = imported.models.mapNotNull(::remapModel)))
+            }
         }
         obj.boolean("exactExecutionEnabled")?.let { sm.saveExactExecutionEnabled(it) }
         obj.boolean("automationWakeLockEnabled")?.let {
