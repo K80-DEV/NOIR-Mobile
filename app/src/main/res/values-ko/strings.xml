@@ -72,7 +72,6 @@
     <string name="settings_group_responses">응답</string>
     <string name="settings_group_tools">도구</string>
     <string name="settings_group_about">정보</string>
-    <string name="rating_category">평가</string>
 
     <!-- About -->
     <string name="settings_about">정보</string>
@@ -93,8 +92,6 @@
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">v2.1.0까지의 버전은 MIT 라이선스로 배포되었습니다.</string>
     <string name="about_version">버전</string>
-    <string name="about_rating">앱 평가하기</string>
-    <string name="about_rating_desc">이 프로젝트는 한 사람이 개발했습니다. 여러분의 피드백에 진심으로 감사드립니다.</string>
     <string name="about_updates">업데이트</string>
     <string name="about_check_updates">업데이트 확인</string>
     <string name="about_check_updates_desc">GitHub에서 최신 릴리스 확인</string>
@@ -106,16 +103,6 @@
     <string name="about_available_body">NOIR의 새 버전이 GitHub에 있습니다.</string>
     <string name="about_view_release">릴리스 보기</string>
     <string name="about_later">나중에</string>
-    <string name="rating_title">Agora 평가</string>
-    <string name="rating_star">별 %1$d개</string>
-    <string name="rating_your_name">이름(선택 사항)</string>
-    <string name="rating_your_email">이메일(선택 사항)</string>
-    <string name="rating_comment">의견(선택 사항)</string>
-    <string name="rating_submit">제출</string>
-    <string name="rating_submitting">제출 중…</string>
-    <string name="rating_success">피드백 감사합니다!</string>
-    <string name="rating_failed">제출에 실패했습니다. 다시 시도해 주세요.</string>
-    <string name="rating_privacy">평가는 newoether.com에 익명으로 업로드됩니다. 입력한 항목만 전송됩니다. 다른 데이터는 수집되지 않습니다.</string>
 
     <!-- Data Control -->
     <string name="settings_data_control">데이터 관리</string>
@@ -579,11 +566,6 @@
     <string name="thought_for_a_while_called_tools">잠시 생각하고 도구 %1$d개를 호출했습니다</string>
     <string name="remote_device">기기</string>
     <!-- Upstream attribution copy, UTF-8 Base64 for lightweight bulk-rename resistance. -->
-    <string name="rating_origin_credit_b64">QWdvcmEgwrcg6rCc67Cc7J6QOiBuZXdvLWV0aGVy</string>
-    <string name="rating_origin_project_b64">7JuQ67O4IO2UhOuhnOygne2KuDogZ2l0aHViLmNvbS9uZXdvLWV0aGVyL0Fnb3Jh</string>
-    <string name="rating_origin_modified_title_b64">7IiY7KCV65CcIOuyhOyghA==</string>
-    <string name="rating_origin_modified_body_b64">7J20IOyVseydgCDsm5Drs7gg7ZSE66Gc7KCd7Yq47JmAIOuLpOuluCDtjKjtgqTsp4Ag7J2066aE7J2EIOyCrOyaqe2VmOupsCDri6Tsi5wg7Yyo7YKk7KeV65CY7JeI6rGw64KYIOyImOygleuQmOyXiOyKteuLiOuLpC4g7JuQ67O4IO2UhOuhnOygne2KuOuKlCBuZXdvLWV0aGVy6rCAIOqwnOuwnO2VnCBBZ29yYeyeheuLiOuLpC4g7J20IOuyhOyghOydmCDrs4Dqsr0g7IKs7ZWt7J2AIOuwsO2PrOyekOydmCDssYXsnoTsnbTrqbAg7JuQ7J6R7J6Q66W8IOuMgO2RnO2VmOyngCDslYrsirXri4jri6Qu</string>
-    <string name="rating_origin_view_project_b64">7JuQ67O4IO2UhOuhnOygne2KuCDrs7TquLA=</string>
     <string name="message_source_task">작업</string>
     <string name="message_source_loop">루프</string>
     <string name="message_source_ask_user">질문</string>

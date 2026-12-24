@@ -72,7 +72,6 @@
     <string name="settings_group_responses">応答</string>
     <string name="settings_group_tools">ツール</string>
     <string name="settings_group_about">アプリについて</string>
-    <string name="rating_category">評価</string>
 
     <!-- About -->
     <string name="settings_about">アプリについて</string>
@@ -93,8 +92,6 @@
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">v2.1.0 までのバージョンは MIT ライセンスで公開されていました。</string>
     <string name="about_version">バージョン</string>
-    <string name="about_rating">アプリを評価</string>
-    <string name="about_rating_desc">このプロジェクトは一人で開発しています。フィードバックを心より感謝します。</string>
     <string name="about_updates">アップデート</string>
     <string name="about_check_updates">アップデートを確認</string>
     <string name="about_check_updates_desc">GitHub で最新リリースを確認</string>
@@ -106,16 +103,6 @@
     <string name="about_available_body">NOIR の新しいバージョンが GitHub で利用可能です。</string>
     <string name="about_view_release">リリースを表示</string>
     <string name="about_later">後で</string>
-    <string name="rating_title">Agora を評価</string>
-    <string name="rating_star">%1$d 個の星</string>
-    <string name="rating_your_name">お名前（任意）</string>
-    <string name="rating_your_email">メールアドレス（任意）</string>
-    <string name="rating_comment">コメント（任意）</string>
-    <string name="rating_submit">送信</string>
-    <string name="rating_submitting">送信中…</string>
-    <string name="rating_success">フィードバックありがとうございます!</string>
-    <string name="rating_failed">送信に失敗しました。もう一度お試しください。</string>
-    <string name="rating_privacy">評価は匿名で newoether.com にアップロードされます。入力した項目のみが送信されます。それ以外のデータは収集されません。</string>
 
     <!-- Data Control -->
     <string name="settings_data_control">データ管理</string>
@@ -579,11 +566,6 @@
     <string name="thought_for_a_while_called_tools">しばらく思考し、%1$d 個のツールを呼び出しました</string>
     <string name="remote_device">デバイス</string>
     <!-- Upstream attribution copy, UTF-8 Base64 for lightweight bulk-rename resistance. -->
-    <string name="rating_origin_credit_b64">QWdvcmEgwrcg6ZaL55m66ICF77yabmV3by1ldGhlcg==</string>
-    <string name="rating_origin_project_b64">5YWD44Gu44OX44Ot44K444Kn44Kv44OI77yaZ2l0aHViLmNvbS9uZXdvLWV0aGVyL0Fnb3Jh</string>
-    <string name="rating_origin_modified_title_b64">5aSJ5pu044GV44KM44Gf44OQ44O844K444On44Oz</string>
-    <string name="rating_origin_modified_body_b64">44GT44Gu44Ki44OX44Oq44Gv5YWD44Gu44OX44Ot44K444Kn44Kv44OI44Go44Gv55Ww44Gq44KL44OR44OD44Kx44O844K45ZCN44KS5L2/55So44GX44Gm44GK44KK44CB5YaN44OR44OD44Kx44O844K45YyW44G+44Gf44Gv5aSJ5pu044GV44KM44Gm44GE44G+44GZ44CC5YWD44Gu44OX44Ot44K444Kn44Kv44OI44GvIG5ld28tZXRoZXIg44GM6ZaL55m644GX44GfIEFnb3JhIOOBp+OBmeOAguOBk+OBruODkOODvOOCuOODp+ODs+OBruWkieabtOOBr+mFjeW4g+iAheOBruiyrOS7u+OBp+OBguOCiuOAgeWFg+OBruS9nOiAheOCkuS7o+ihqOOBmeOCi+OCguOBruOBp+OBr+OBguOCiuOBvuOBm+OCk+OAgg==</string>
-    <string name="rating_origin_view_project_b64">5YWD44Gu44OX44Ot44K444Kn44Kv44OI44KS6KaL44KL</string>
     <string name="message_source_task">タスク</string>
     <string name="message_source_loop">ループ</string>
     <string name="message_source_ask_user">質問</string>

@@ -2,7 +2,7 @@
 
 ## Yêu cầu trò chuyện có đi qua máy chủ trung gian của NOIR không? { #does-agora-operate-a-chat-relay }
 
-KHÔNG. Các cuộc hội thoại được lưu trữ cục bộ và các yêu cầu trò chuyện đi từ thiết bị đến nhà cung cấp hoặc điểm cuối mà bạn định cấu hình. NOIR thực hiện các yêu cầu mạng tùy chọn / trực tiếp khác — ví dụ: kiểm tra cập nhật, xếp hạng hoặc báo cáo sự cố được gửi rõ ràng, tìm kiếm trên web, MCP, nhúng, dịch vụ hình ảnh và shell từ xa. Xem [Quyền riêng tư và bảo mật](privacy.md).
+KHÔNG. Các cuộc hội thoại được lưu trữ cục bộ và các yêu cầu trò chuyện đi từ thiết bị đến nhà cung cấp hoặc điểm cuối mà bạn định cấu hình. NOIR thực hiện các yêu cầu mạng tùy chọn / trực tiếp khác — ví dụ: kiểm tra cập nhật, báo cáo sự cố được gửi rõ ràng, tìm kiếm trên web, MCP, nhúng, dịch vụ hình ảnh và shell từ xa. Xem [Quyền riêng tư và bảo mật](privacy.md).
 
 ## Các khóa API được lưu trữ ở đâu? { #where-are-api-keys-stored }
 

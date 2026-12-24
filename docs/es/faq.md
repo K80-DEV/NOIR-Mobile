@@ -2,7 +2,7 @@
 
 ## ¿Pasan las solicitudes de chat por un servidor de NOIR? { #does-agora-operate-a-chat-relay }
 
-No. Las conversaciones se almacenan localmente y las solicitudes de chat van desde el dispositivo al proveedor o punto final que configure. NOIR realiza otras solicitudes de red opcionales/directas, por ejemplo, actualizaciones de comprobaciones, calificaciones enviadas explícitamente o informes de fallas, búsqueda web, MCP, incrustaciones, servicios de imágenes y shell remoto. Consulte [Privacidad y seguridad](privacy.md).
+No. Las conversaciones se almacenan localmente y las solicitudes de chat van desde el dispositivo al proveedor o punto final que configure. NOIR realiza otras solicitudes de red opcionales/directas, por ejemplo, actualizaciones de comprobaciones, informes de fallas enviados explícitamente, búsqueda web, MCP, incrustaciones, servicios de imágenes y shell remoto. Consulte [Privacidad y seguridad](privacy.md).
 
 ## ¿Dónde se almacenan las claves API? { #where-are-api-keys-stored }
 

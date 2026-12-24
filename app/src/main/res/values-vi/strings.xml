@@ -72,7 +72,6 @@
     <string name="settings_group_responses">Phản hồi</string>
     <string name="settings_group_tools">Công cụ</string>
     <string name="settings_group_about">Giới thiệu</string>
-    <string name="rating_category">Đánh giá</string>
 
     <!-- About -->
     <string name="settings_about">Giới thiệu</string>
@@ -93,8 +92,6 @@
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">Các phiên bản đến v2.1.0 được phát hành theo giấy phép MIT.</string>
     <string name="about_version">Phiên bản</string>
-    <string name="about_rating">Đánh giá ứng dụng</string>
-    <string name="about_rating_desc">Dự án này được phát triển bởi một người. Tôi rất trân trọng phản hồi của bạn.</string>
     <string name="about_updates">Cập nhật</string>
     <string name="about_check_updates">Kiểm tra cập nhật</string>
     <string name="about_check_updates_desc">Kiểm tra bản phát hành mới nhất trên GitHub</string>
@@ -106,16 +103,6 @@
     <string name="about_available_body">Đã có phiên bản mới của NOIR trên GitHub.</string>
     <string name="about_view_release">Xem bản phát hành</string>
     <string name="about_later">Để sau</string>
-    <string name="rating_title">Đánh giá Agora</string>
-    <string name="rating_star">%1$d sao</string>
-    <string name="rating_your_name">Tên của bạn (tùy chọn)</string>
-    <string name="rating_your_email">Email của bạn (tùy chọn)</string>
-    <string name="rating_comment">Bình luận (tùy chọn)</string>
-    <string name="rating_submit">Gửi</string>
-    <string name="rating_submitting">Đang gửi…</string>
-    <string name="rating_success">Cảm ơn phản hồi của bạn!</string>
-    <string name="rating_failed">Gửi thất bại. Vui lòng thử lại.</string>
-    <string name="rating_privacy">Đánh giá của bạn sẽ được tải lên ẩn danh tới newoether.com. Chỉ các trường bạn điền được gửi đi. Không thu thập dữ liệu khác.</string>
 
     <!-- Data Control -->
     <string name="settings_data_control">Kiểm soát dữ liệu</string>
@@ -582,11 +569,6 @@
     <string name="thought_for_a_while_called_tools">Đã suy nghĩ một lúc, đã gọi %1$d công cụ</string>
     <string name="remote_device">Thiết bị</string>
     <!-- Upstream attribution copy, UTF-8 Base64 for lightweight bulk-rename resistance. -->
-    <string name="rating_origin_credit_b64">QWdvcmEgwrcgxJDGsOG7o2MgcGjDoXQgdHJp4buDbiBi4bufaSBuZXdvLWV0aGVy</string>
-    <string name="rating_origin_project_b64">ROG7sSDDoW4gZ+G7kWM6IGdpdGh1Yi5jb20vbmV3by1ldGhlci9BZ29yYQ==</string>
-    <string name="rating_origin_modified_title_b64">UGhpw6puIGLhuqNuIMSRw6Mgc+G7rWEgxJHhu5Vp</string>
-    <string name="rating_origin_modified_body_b64">4buobmcgZOG7pW5nIG7DoHkgZMO5bmcgdMOqbiBnw7NpIGtow6FjIHbhu5tpIGThu7Egw6FuIGfhu5FjIHbDoCDEkcOjIMSRxrDhu6NjIMSRw7NuZyBnw7NpIGzhuqFpIGhv4bq3YyBz4butYSDEkeG7lWkuIEThu7Egw6FuIGfhu5FjIGzDoCBBZ29yYSwgZG8gbmV3by1ldGhlciBwaMOhdCB0cmnhu4NuLiBOaMOgIHBow6JuIHBo4buRaSBwaGnDqm4gYuG6o24gbsOgeSBjaOG7i3UgdHLDoWNoIG5oaeG7h20gduG7gSBjw6FjIHRoYXkgxJHhu5VpOyBjw6FjIHRoYXkgxJHhu5VpIMSRw7Mga2jDtG5nIMSR4bqhaSBkaeG7h24gY2hvIHTDoWMgZ2nhuqMgZ+G7kWMu</string>
-    <string name="rating_origin_view_project_b64">WGVtIGThu7Egw6FuIGfhu5Fj</string>
     <string name="message_source_task">Tác vụ</string>
     <string name="message_source_loop">Vòng lặp</string>
     <string name="message_source_ask_user">Hỏi người dùng</string>

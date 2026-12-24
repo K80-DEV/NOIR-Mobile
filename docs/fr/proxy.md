@@ -4,7 +4,7 @@ Ouvrez **Paramètres → Proxy réseau** pour acheminer le trafic HTTP partagé 
 
 ## Portée { #scope }
 
-Le proxy peut affecter les demandes de fournisseurs, la synchronisation de modèles, la recherche sur le Web, le MCP sur HTTP, les vérifications de mise à jour et les rapports de notation/crash soumis explicitement lorsque ces chemins utilisent le client partagé. Il n'est pas proxy transparent :
+Le proxy peut affecter les demandes de fournisseurs, la synchronisation de modèles, la recherche sur le Web, le MCP sur HTTP, les vérifications de mise à jour et les rapports de plantage soumis explicitement lorsque ces chemins utilisent le client partagé. Il n'est pas proxy transparent :
 
 - Connexions directes SSH
 - Inférence locale de lama.cpp

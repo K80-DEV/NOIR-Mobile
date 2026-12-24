@@ -4,7 +4,7 @@ Mở **Cài đặt → Proxy mạng** Để định tuyến lưu lượng HTTP-C
 
 ## Phạm vi { #scope }
 
-Proxy có thể ảnh hưởng đến các yêu cầu của nhà cung cấp, đồng bộ hóa mô hình, tìm kiếm trên web, MCP qua HTTP, cập nhật kiểm tra và báo cáo xếp hạng / sự cố được gửi rõ ràng khi các đường dẫn đó sử dụng máy khách được chia sẻ. Nó không minh bạch proxy:
+Proxy có thể ảnh hưởng đến các yêu cầu của nhà cung cấp, đồng bộ hóa mô hình, tìm kiếm trên web, MCP qua HTTP, cập nhật kiểm tra và báo cáo sự cố được gửi rõ ràng khi các đường dẫn đó sử dụng máy khách được chia sẻ. Nó không minh bạch proxy:
 
 - Kết nối SSH trực tiếp
 - Suy luận llama.cpp địa phương

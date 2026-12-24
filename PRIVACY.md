@@ -23,7 +23,6 @@ Data leaves the device only through features you use:
 - Remote sends session requests, answers and selected uploads to the configured Filo computer. History and requested images travel back to the device;
 - OpenAI and ChatGPT Account receive the conversation ID as a prompt cache key. Custom OpenAI-compatible endpoints receive it when their cache switch is on;
 - release information of the original Agora project is checked only when you ask or turn on automatic checks, at most once per day;
-- the rating form belongs to the original Agora project; it sends only the rating, name, email and comment that you enter to `https://newoether.com/api/rating`;
 - after a crash, NOIR keeps one report on the phone and asks about it at the next start. If you agree, your email app opens with a draft addressed to `Kat@K80.DEV`. Nothing leaves the phone until you send that email, which also shows your email address. The report contains the stack trace, app and Android versions, device manufacturer and model, time and limited diagnostic tags. It contains no conversation text or credentials.
 
 Crash reports are never submitted automatically. NOIR does not include a general analytics path. Third-party endpoints have their own privacy and retention policies.
@@ -38,7 +37,7 @@ The configured proxy applies to NOIR's shared HTTP-client traffic, not direct SS
 
 ## Permissions
 
-- **Internet**: provider, search, MCP, update, rating, and remote HTTP connections.
+- **Internet**: provider, search, MCP, update, and remote HTTP connections.
 - **Notifications / foreground service**: ongoing generation, automation, and user-visible completion behavior.
 - **Files and media**: only when you select/import attachments, models, backups, fonts, or shared sandbox storage.
 - **Microphone**: voice input and voice chat, and the phone assistant while its panel listens.

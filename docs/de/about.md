@@ -8,8 +8,6 @@ NOIR sucht nur nach Updates, wenn Sie es anfordern oder die automatische Prüfun
 
 ## Feedback { #feedback }
 
-Das Bewertungsformular gehört zum ursprünglichen Agora-Projekt. Es sendet nur Bewertung, Name, E-Mail und Kommentar, die Sie eingeben, an `https://newoether.com/api/rating`.
-
 Nach einem Absturz behält NOIR einen Bericht auf dem Telefon und fragt beim nächsten Start danach. Wenn Sie zustimmen, öffnet Ihre E-Mail-App einen Entwurf an `Kat@K80.DEV`. Nichts verlässt das Telefon, bis Sie diese E-Mail senden. Darin steht auch Ihre E-Mail-Adresse. Der Bericht enthält Stacktrace, App- und Android-Version, Gerätehersteller und -modell, Zeitpunkt und begrenzte Diagnose-Tags, aber keine Gesprächstexte oder Zugangsdaten.
 
 Datenhandhabung und Netzwerkziele siehe [Datenschutz und Sicherheit](privacy.md).

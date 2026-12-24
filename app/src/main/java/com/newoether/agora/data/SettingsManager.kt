@@ -260,8 +260,6 @@ class SettingsManager(internal val context: Context) {
     val customFontName: Flow<String> = context.dataStore.data.map { it[CUSTOM_FONT_NAME] ?: "" }
     val firstLaunchTime: Flow<Long?> = context.dataStore.data.map { it[FIRST_LAUNCH_TIME] }
     val onboardingCompleted: Flow<Boolean> = context.dataStore.data.map { it[ONBOARDING_COMPLETED] ?: false }
-    val ratingPromptSubmitted: Flow<Boolean> = context.dataStore.data.map { it[RATING_PROMPT_SUBMITTED] ?: false }
-    val ratingPromptDismissed: Flow<Boolean> = context.dataStore.data.map { it[RATING_PROMPT_DISMISSED] ?: false }
     val totalMessagesSent: Flow<Int> = context.dataStore.data.map { it[TOTAL_MESSAGES_SENT] ?: 0 }
 
     // ── Auto Backup ───────────────────────────────────────────
@@ -754,12 +752,6 @@ class SettingsManager(internal val context: Context) {
     suspend fun saveOnboardingCompleted(completed: Boolean) {
         context.dataStore.edit { it[ONBOARDING_COMPLETED] = completed }
     }
-    suspend fun saveRatingPromptSubmitted(submitted: Boolean) {
-        context.dataStore.edit { it[RATING_PROMPT_SUBMITTED] = submitted }
-    }
-    suspend fun saveRatingPromptDismissed(dismissed: Boolean) {
-        context.dataStore.edit { it[RATING_PROMPT_DISMISSED] = dismissed }
-    }
     suspend fun incrementMessagesSent() {
         context.dataStore.edit { it[TOTAL_MESSAGES_SENT] = (it[TOTAL_MESSAGES_SENT] ?: 0) + 1 }
     }
@@ -777,7 +769,7 @@ class SettingsManager(internal val context: Context) {
 
     /**
      * Clears only settings that are portable across devices. Secrets, conversation-scoped
-     * overrides, local model files, sandbox state, onboarding/rating metadata, and auto-backup
+     * overrides, local model files, sandbox state, onboarding metadata, and auto-backup
      * configuration are deliberately outside this reset boundary.
      *
      * Composite portable records (remote embedding models, shell devices, MCP servers, and the

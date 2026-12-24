@@ -72,7 +72,6 @@
     <string name="settings_group_responses">Antworten</string>
     <string name="settings_group_tools">Werkzeuge</string>
     <string name="settings_group_about">Über</string>
-    <string name="rating_category">Bewerten</string>
 
     <!-- About -->
     <string name="settings_about">Über</string>
@@ -93,8 +92,6 @@
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">Versionen bis v2.1.0 wurden unter der MIT-Lizenz veröffentlicht.</string>
     <string name="about_version">Version</string>
-    <string name="about_rating">App bewerten</string>
-    <string name="about_rating_desc">Dieses Projekt wurde von einer einzelnen Person entwickelt. Ich schätze dein Feedback sehr.</string>
     <string name="about_updates">Updates</string>
     <string name="about_check_updates">Nach Updates suchen</string>
     <string name="about_check_updates_desc">GitHub auf die neueste Version prüfen</string>
@@ -106,16 +103,6 @@
     <string name="about_available_body">Eine neue Version von NOIR ist auf GitHub verfügbar.</string>
     <string name="about_view_release">Release ansehen</string>
     <string name="about_later">Später</string>
-    <string name="rating_title">Agora bewerten</string>
-    <string name="rating_star">%1$d Stern(e)</string>
-    <string name="rating_your_name">Dein Name (optional)</string>
-    <string name="rating_your_email">Deine E-Mail (optional)</string>
-    <string name="rating_comment">Kommentar (optional)</string>
-    <string name="rating_submit">Absenden</string>
-    <string name="rating_submitting">Wird gesendet…</string>
-    <string name="rating_success">Danke für dein Feedback!</string>
-    <string name="rating_failed">Senden fehlgeschlagen. Bitte versuche es erneut.</string>
-    <string name="rating_privacy">Deine Bewertung wird anonym an newoether.com hochgeladen. Es werden nur die von dir ausgefüllten Felder übertragen. Es werden keine weiteren Daten erfasst.</string>
 
     <!-- Data Control -->
     <string name="settings_data_control">Datenkontrolle</string>
@@ -579,11 +566,6 @@
     <string name="thought_for_a_while_called_tools">Eine Weile nachgedacht, %1$d Werkzeuge aufgerufen</string>
     <string name="remote_device">Gerät</string>
     <!-- Upstream attribution copy, UTF-8 Base64 for lightweight bulk-rename resistance. -->
-    <string name="rating_origin_credit_b64">QWdvcmEgwrcgRW50d2lja2VsdCB2b24gbmV3by1ldGhlcg==</string>
-    <string name="rating_origin_project_b64">T3JpZ2luYWxwcm9qZWt0OiBnaXRodWIuY29tL25ld28tZXRoZXIvQWdvcmE=</string>
-    <string name="rating_origin_modified_title_b64">R2XDpG5kZXJ0ZSBWZXJzaW9u</string>
-    <string name="rating_origin_modified_body_b64">RGllc2UgQXBwIHZlcndlbmRldCBlaW5lbiBhbmRlcmVuIFBha2V0bmFtZW4gYWxzIGRhcyBPcmlnaW5hbHByb2pla3QgdW5kIHd1cmRlIG5ldSBnZXBhY2t0IG9kZXIgZ2XDpG5kZXJ0LiBEYXMgT3JpZ2luYWxwcm9qZWt0IGlzdCBBZ29yYSwgZW50d2lja2VsdCB2b24gbmV3by1ldGhlci4gRsO8ciBkaWUgw4RuZGVydW5nZW4gZGllc2VyIFZlcnNpb24gaXN0IGRlcmVuIEhlcmF1c2dlYmVyIHZlcmFudHdvcnRsaWNoOyBzaWUgcmVwcsOkc2VudGllcmVuIG5pY2h0IGRlbiB1cnNwcsO8bmdsaWNoZW4gQXV0b3Iu</string>
-    <string name="rating_origin_view_project_b64">T3JpZ2luYWxwcm9qZWt0IGFuc2VoZW4=</string>
     <string name="message_source_task">Aufgabe</string>
     <string name="message_source_loop">Schleife</string>
     <string name="message_source_ask_user">Rückfrage</string>

@@ -4,7 +4,7 @@ Abra **Ajustes → Proxy de red** para enrutar el tráfico de clientes HTTP comp
 
 ## Alcance { #scope }
 
-El proxy puede afectar las solicitudes de los proveedores, la sincronización de modelos, la búsqueda web, MCP a través de HTTP, actualizaciones de comprobaciones y los informes de clasificación/crash enviados explícitamente cuando esas rutas usan el cliente compartido. No es un proxy transparente:
+El proxy puede afectar las solicitudes de los proveedores, la sincronización de modelos, la búsqueda web, MCP a través de HTTP, actualizaciones de comprobaciones y los informes de fallas enviados explícitamente cuando esas rutas usan el cliente compartido. No es un proxy transparente:
 
 - Conexiones SSH directas
 - Inferencia local de llama.cpp

@@ -19,7 +19,6 @@ Somente recursos que você usa criam o tráfego correspondente:
 - Remote envia solicitações, respostas e uploads selecionados para o computador Filo configurado e recebe o histórico e as imagens solicitadas
 - A conta OpenAI e ChatGPT recebem o ID de conversa como uma chave de cache de prompt. Os terminais personalizados do OpenAI o recebem quando o cache está habilitado
 - As verificações de atualização recuperam os metadados da versão na inicialização do aplicativo, no máximo uma vez por dia
-- O formulário de avaliação pertence ao projeto Agora original. Ele envia apenas a nota, o nome, o e-mail e o comentário que você digitar para `https://newoether.com/api/rating`.
 - Após uma falha, o NOIR guarda um relatório no telefone e pergunta sobre ele na próxima vez que for aberto. Se você aceitar, seu app de e-mail abre um rascunho endereçado a `Kat@K80.DEV`. Nada sai do telefone até você enviar esse e-mail, que também mostra seu endereço. O relatório contém o rastreamento de pilha, as versões do app e do Android, o fabricante e o modelo do dispositivo, o horário e marcadores de diagnóstico limitados. Não contém texto de conversas nem credenciais.
 
 Os relatórios de falhas nunca são carregados automaticamente e não contêm texto de conversa, credenciais ou identificadores de dispositivo. O NOIR não possui um caminho geral de análise/telemetria.

@@ -19,7 +19,6 @@ Chỉ các tính năng bạn sử dụng tạo lưu lượng truy cập tương 
 - Từ xa gửi yêu cầu, câu trả lời và tải lên đã chọn đến máy tính Filo đã định cấu hình và nhận lịch sử và hình ảnh được yêu cầu
 - Tài khoản OpenAI và ChatGPT nhận ID cuộc trò chuyện dưới dạng khóa bộ nhớ cache nhắc. Điểm cuối OpenAI tùy chỉnh nhận được nó khi bộ đệm được bật
 - Cập nhật kiểm tra truy xuất siêu dữ liệu phát hành khi khởi động ứng dụng, nhiều nhất một lần mỗi ngày
-- Biểu mẫu đánh giá thuộc dự án Agora gốc. Biểu mẫu chỉ gửi điểm đánh giá, tên, email và nhận xét bạn nhập đến `https://newoether.com/api/rating`.
 - Sau sự cố, NOIR giữ một báo cáo trên điện thoại và hỏi bạn ở lần khởi động tiếp theo. Nếu bạn đồng ý, ứng dụng email mở bản nháp gửi đến `Kat@K80.DEV`. Không có gì rời khỏi điện thoại cho đến khi bạn gửi email đó, và email cũng hiển thị địa chỉ của bạn. Báo cáo gồm dấu vết ngăn xếp, phiên bản ứng dụng và Android, hãng và mẫu thiết bị, thời gian và một số thẻ chẩn đoán. Báo cáo không có nội dung trò chuyện hay thông tin đăng nhập.
 
 Báo cáo sự cố không bao giờ được tải lên tự động và không chứa văn bản hội thoại, thông tin đăng nhập hoặc số nhận dạng thiết bị. NOIR không có đường dẫn phân tích / đo từ xa chung.

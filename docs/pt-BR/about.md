@@ -8,8 +8,6 @@ O NOIR só procura atualizações quando você pede ou quando ativa a verificaç
 
 ## Feedback { #feedback }
 
-O formulário de avaliação pertence ao projeto Agora original. Ele envia apenas a nota, o nome, o e-mail e o comentário que você digitar para `https://newoether.com/api/rating`.
-
 Após uma falha, o NOIR guarda um relatório no telefone e pergunta sobre ele na próxima vez que for aberto. Se você aceitar, seu app de e-mail abre um rascunho endereçado a `Kat@K80.DEV`. Nada sai do telefone até você enviar esse e-mail, que também mostra seu endereço. O relatório contém o rastreamento de pilha, as versões do app e do Android, o fabricante e o modelo do dispositivo, o horário e marcadores de diagnóstico limitados. Não contém texto de conversas nem credenciais.
 
 Para obter dados e destinos de rede, consulte [Privacidade e segurança](privacy.md).

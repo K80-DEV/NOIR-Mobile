@@ -337,7 +337,7 @@ Settings `REPLACE` import unless a separate selected category owns it:
   travel only with their conversation; a null override continues to inherit the destination device's
   current Local Provider default.
 - Sandbox enabled/shared-storage state, sandbox files, and pending/runtime Sandbox attachment state.
-- Developer Options, first-launch/onboarding/rating state, message counters, and other installation
+- Developer Options, first-launch/onboarding state, message counters, and other installation
   lifecycle metadata.
 - Automatic-backup enabled state, schedule, destination, retention, last-run timestamp, and derived
   model-fetch/cache fingerprints.

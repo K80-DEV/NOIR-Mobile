@@ -2,7 +2,7 @@
 
 ## Leitet NOIR Chat-Anfragen über einen eigenen Server weiter? { #does-agora-operate-a-chat-relay }
 
-Nein Konversationen werden lokal gespeichert und Chat-Anfragen gehen vom Gerät zum von Ihnen konfigurierten Anbieter oder Endpunkt. NOIR führt weitere optionale Netzwerkzugriffe aus, etwa für Updateprüfungen, ausdrücklich übermittelte Bewertungen oder Absturzberichte, die Websuche, MCP, Embeddings, Bilddienste und die Remote-Shell. Siehe [Datenschutz und Sicherheit](privacy.md).
+Nein Konversationen werden lokal gespeichert und Chat-Anfragen gehen vom Gerät zum von Ihnen konfigurierten Anbieter oder Endpunkt. NOIR führt weitere optionale Netzwerkzugriffe aus, etwa für Updateprüfungen, ausdrücklich übermittelte Absturzberichte, die Websuche, MCP, Embeddings, Bilddienste und die Remote-Shell. Siehe [Datenschutz und Sicherheit](privacy.md).
 
 ## Wo werden API-Schlüssel gespeichert? { #where-are-api-keys-stored }
 

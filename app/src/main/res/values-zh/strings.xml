@@ -74,7 +74,6 @@
     <string name="settings_group_responses">回复</string>
     <string name="settings_group_tools">工具</string>
     <string name="settings_group_about">关于</string>
-    <string name="rating_category">评分</string>
 
     <!-- About -->
     <string name="settings_about">关于</string>
@@ -95,8 +94,6 @@
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">v2.1.0 及更早版本以 MIT 许可证发布。</string>
     <string name="about_version">版本</string>
-    <string name="about_rating">评价应用</string>
-    <string name="about_rating_desc">这个项目由一个人独立开发。真诚地感谢您的反馈。</string>
     <string name="about_updates">更新</string>
     <string name="about_check_updates">检查更新</string>
     <string name="about_check_updates_desc">检查 GitHub 上的最新版本</string>
@@ -108,16 +105,6 @@
     <string name="about_available_body">NOIR 的新版本已在 GitHub 上发布。</string>
     <string name="about_view_release">查看版本</string>
     <string name="about_later">稍后</string>
-    <string name="rating_title">评价 Agora</string>
-    <string name="rating_star">%1$d 星</string>
-    <string name="rating_your_name">您的姓名（可选）</string>
-    <string name="rating_your_email">您的邮箱（可选）</string>
-    <string name="rating_comment">评论（可选）</string>
-    <string name="rating_submit">提交</string>
-    <string name="rating_submitting">提交中…</string>
-    <string name="rating_success">感谢您的反馈！</string>
-    <string name="rating_failed">提交失败，请重试。</string>
-    <string name="rating_privacy">您的评分将以匿名方式上传至 newoether.com。仅上传您填写的字段，不会收集其他数据。</string>
 
     <!-- Data Control -->
     <string name="settings_data_control">数据控制</string>
@@ -502,11 +489,6 @@
     <string name="thought_for_a_while_called_tools">思考了一会儿，调用 %1$d 个工具</string>
     <string name="remote_device">设备</string>
     <!-- Upstream attribution copy, UTF-8 Base64 for lightweight bulk-rename resistance. -->
-    <string name="rating_origin_credit_b64">QWdvcmEgwrcg55SxIG5ld28tZXRoZXIg5byA5Y+R</string>
-    <string name="rating_origin_project_b64">5Y6f6aG555uu77yaZ2l0aHViLmNvbS9uZXdvLWV0aGVyL0Fnb3Jh</string>
-    <string name="rating_origin_modified_title_b64">5b2T5YmN5Li65L+u5pS554mI5pys</string>
-    <string name="rating_origin_modified_body_b64">5q2k5bqU55So55qE5YyF5ZCN5LiO5Y6f6aG555uu5LiN5ZCM77yM6KGo5piO5a6D57uP6L+H6YeN5paw5omT5YyF5oiW5L+u5pS544CC5Y6f6aG555uu5Li6IEFnb3Jh77yM55SxIG5ld28tZXRoZXIg5byA5Y+R44CC5b2T5YmN54mI5pys55qE5pS55Yqo55Sx5YW25Y+R5biD6ICF6LSf6LSj77yM5LiN5Luj6KGo5Y6f5L2c6ICF44CC</string>
-    <string name="rating_origin_view_project_b64">5p+l55yL5Y6f6aG555uu</string>
     <string name="message_source_task">任务</string>
     <string name="message_source_loop">循环</string>
     <string name="message_source_ask_user">询问</string>

@@ -82,7 +82,6 @@
     <string name="settings_group_responses">Responses</string>
     <string name="settings_group_tools">Tools</string>
     <string name="settings_group_about">About</string>
-    <string name="rating_category">Rate</string>
 
     <!-- About -->
     <string name="settings_about">About</string>
@@ -103,8 +102,6 @@
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">Versions up to v2.1.0 were released under the MIT License.</string>
     <string name="about_version">Version</string>
-    <string name="about_rating">Rate the App</string>
-    <string name="about_rating_desc">This project was developed by a single person. I truly appreciate your feedback.</string>
     <string name="about_updates">Updates</string>
     <string name="about_check_updates">Check for Updates</string>
     <string name="about_check_updates_desc">Check GitHub for the latest release</string>
@@ -116,16 +113,6 @@
     <string name="about_available_body">A new version of NOIR is available on GitHub.</string>
     <string name="about_view_release">View Release</string>
     <string name="about_later">Later</string>
-    <string name="rating_title">Rate Agora</string>
-    <string name="rating_star">%1$d star(s)</string>
-    <string name="rating_your_name">Your Name (optional)</string>
-    <string name="rating_your_email">Your Email (optional)</string>
-    <string name="rating_comment">Comment (optional)</string>
-    <string name="rating_submit">Submit</string>
-    <string name="rating_submitting">Submitting…</string>
-    <string name="rating_success">Thanks for your feedback!</string>
-    <string name="rating_failed">Failed to submit. Please try again.</string>
-    <string name="rating_privacy">Your rating will be uploaded anonymously to newoether.com. Only the fields you fill in are transmitted. No other data is collected.</string>
 
     <!-- Data Control -->
     <string name="settings_data_control">Data Control</string>
@@ -532,11 +519,6 @@
     <string name="thought_for_a_while_called_tools">Thought for a while, called %1$d tools</string>
     <string name="remote_device">Device</string>
     <!-- Upstream attribution copy, UTF-8 Base64 for lightweight bulk-rename resistance. -->
-    <string name="rating_origin_credit_b64">QWdvcmEgwrcgRGV2ZWxvcGVkIGJ5IG5ld28tZXRoZXI=</string>
-    <string name="rating_origin_project_b64">T3JpZ2luYWwgcHJvamVjdDogZ2l0aHViLmNvbS9uZXdvLWV0aGVyL0Fnb3Jh</string>
-    <string name="rating_origin_modified_title_b64">TW9kaWZpZWQgVmVyc2lvbg==</string>
-    <string name="rating_origin_modified_body_b64">VGhpcyBhcHAgdXNlcyBhIGRpZmZlcmVudCBwYWNrYWdlIG5hbWUgZnJvbSB0aGUgb3JpZ2luYWwgcHJvamVjdCBhbmQgaGFzIGJlZW4gcmVwYWNrYWdlZCBvciBtb2RpZmllZC4gVGhlIG9yaWdpbmFsIHByb2plY3QgaXMgQWdvcmEsIGRldmVsb3BlZCBieSBuZXdvLWV0aGVyLiBDaGFuZ2VzIGluIHRoaXMgdmVyc2lvbiBhcmUgdGhlIHJlc3BvbnNpYmlsaXR5IG9mIGl0cyBkaXN0cmlidXRvciBhbmQgZG8gbm90IHJlcHJlc2VudCB0aGUgb3JpZ2luYWwgYXV0aG9yLg==</string>
-    <string name="rating_origin_view_project_b64">VmlldyBPcmlnaW5hbCBQcm9qZWN0</string>
     <string name="message_source_task">Task</string>
     <string name="message_source_loop">Loop</string>
     <string name="message_source_ask_user">Ask User</string>
