@@ -19,7 +19,6 @@ Seules les fonctionnalités que vous utilisez créent leur trafic correspondant�
 - Remote envoie des demandes, des réponses et des téléchargements sélectionnés sur l'ordinateur Filo configuré et reçoit l'historique et les images demandées
 - OpenAI et le compte ChatGPT reçoivent l'ID de conversation sous la forme d'une clé de cache d'invite. Les points de terminaison OpenAI personnalisés le reçoivent lorsque la mise en cache est activée
 - Vérifications de mise à jour Récupérer les métadonnées de publication au démarrage de l'application, au plus une fois par jour
-- Le formulaire d’évaluation appartient au projet Agora d’origine. Il n’envoie que la note, le nom, l’e-mail et le commentaire que vous saisissez à `https://newoether.com/api/rating`.
 - Après un plantage, NOIR conserve un rapport sur le téléphone et vous interroge au prochain démarrage. Si vous acceptez, votre appli de messagerie ouvre un brouillon adressé à `Kat@K80.DEV`. Rien ne quitte le téléphone avant l’envoi de cet e-mail, qui affiche aussi votre adresse. Le rapport contient la trace de pile, les versions de l’appli et d’Android, le fabricant et le modèle de l’appareil, l’heure et des balises de diagnostic limitées. Il ne contient ni texte de conversation ni identifiants.
 
 Les rapports de plantage ne sont jamais téléchargés automatiquement et ne contiennent pas de texte de conversation, d'informations d'identification ou d'identifiants de périphérique. NOIR n'a pas de trajectoire d'analyse/télémétrie générale.

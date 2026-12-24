@@ -72,7 +72,6 @@
     <string name="settings_group_responses">الردود</string>
     <string name="settings_group_tools">الأدوات</string>
     <string name="settings_group_about">حول</string>
-    <string name="rating_category">تقييم</string>
 
     <!-- About -->
     <string name="settings_about">حول</string>
@@ -93,8 +92,6 @@
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">الإصدارات حتى v2.1.0 صدرت بموجب رخصة MIT.</string>
     <string name="about_version">الإصدار</string>
-    <string name="about_rating">قيّم التطبيق</string>
-    <string name="about_rating_desc">طُوِّر هذا المشروع بواسطة شخص واحد. أقدّر ملاحظاتك حقًا.</string>
     <string name="about_updates">التحديثات</string>
     <string name="about_check_updates">التحقق من التحديثات</string>
     <string name="about_check_updates_desc">تحقق من أحدث إصدار على GitHub</string>
@@ -106,16 +103,6 @@
     <string name="about_available_body">يتوفر إصدار جديد من NOIR على GitHub.</string>
     <string name="about_view_release">عرض الإصدار</string>
     <string name="about_later">لاحقًا</string>
-    <string name="rating_title">قيّم Agora</string>
-    <string name="rating_star">%1$d نجمة</string>
-    <string name="rating_your_name">اسمك (اختياري)</string>
-    <string name="rating_your_email">بريدك الإلكتروني (اختياري)</string>
-    <string name="rating_comment">تعليق (اختياري)</string>
-    <string name="rating_submit">إرسال</string>
-    <string name="rating_submitting">جارٍ الإرسال…</string>
-    <string name="rating_success">شكرًا على ملاحظاتك!</string>
-    <string name="rating_failed">فشل الإرسال. يرجى المحاولة مرة أخرى.</string>
-    <string name="rating_privacy">سيتم رفع تقييمك بشكل مجهول إلى newoether.com. تُرسَل الحقول التي تملؤها فقط. لا يتم جمع أي بيانات أخرى.</string>
 
     <!-- Data Control -->
     <string name="settings_data_control">التحكم في البيانات</string>
@@ -579,11 +566,6 @@
     <string name="thought_for_a_while_called_tools">فكّر لبعض الوقت، واستدعى %1$d أداة</string>
     <string name="remote_device">جهاز</string>
     <!-- Upstream attribution copy, UTF-8 Base64 for lightweight bulk-rename resistance. -->
-    <string name="rating_origin_credit_b64">QWdvcmEgwrcg2YXZhiDYqti32YjZitixIG5ld28tZXRoZXI=</string>
-    <string name="rating_origin_project_b64">2KfZhNmF2LTYsdmI2Lkg2KfZhNij2LXZhNmKOiBnaXRodWIuY29tL25ld28tZXRoZXIvQWdvcmE=</string>
-    <string name="rating_origin_modified_title_b64">2YbYs9iu2Kkg2YXYudiv2ZHZhNip</string>
-    <string name="rating_origin_modified_body_b64">2YrYs9iq2K7Yr9mFINmH2LDYpyDYp9mE2KrYt9io2YrZgiDYp9iz2YUg2K3YstmF2Kkg2YXYrtiq2YTZgdmL2Kcg2LnZhiDYp9mE2YXYtNix2YjYuSDYp9mE2KPYtdmE2YrYjCDZiNmC2K8g2KPZj9i52YrYryDYqtit2LLZitmF2Ycg2KPZiCDYqti52K/ZitmE2YcuINin2YTZhdi02LHZiNi5INin2YTYo9i12YTZiiDZh9mIIEFnb3Jh2Iwg2YXZhiDYqti32YjZitixIG5ld28tZXRoZXIuINmK2KrYrdmF2YQg2YXZiNiy2ZHYuSDZh9iw2Ycg2KfZhNmG2LPYrtipINmF2LPYpNmI2YTZitipINin2YTYqti52K/ZitmE2KfYqtiMINmI2YfZiiDZhNinINiq2YXYq9mEINin2YTZhdik2YTZgSDYp9mE2KPYtdmE2You</string>
-    <string name="rating_origin_view_project_b64">2LnYsdi2INin2YTZhdi02LHZiNi5INin2YTYo9i12YTZig==</string>
     <string name="message_source_task">مهمة</string>
     <string name="message_source_loop">حلقة</string>
     <string name="message_source_ask_user">سؤال</string>

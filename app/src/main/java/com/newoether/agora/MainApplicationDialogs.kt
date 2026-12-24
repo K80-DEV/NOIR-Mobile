@@ -26,14 +26,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import com.newoether.agora.data.SettingsManager
-import com.newoether.agora.ui.settings.RatingForm
-import com.newoether.agora.ui.settings.ratingUsesDifferentPackage
 import com.newoether.agora.ui.noir.NoirApprovalDialogs
 import com.newoether.agora.util.CrashReporter
-import com.newoether.agora.util.SubmissionMessage
-import com.newoether.agora.ui.components.SubmissionMessageDialog
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
@@ -49,11 +44,7 @@ internal fun MainApplicationDialogs(
     NoirApprovalDialogs(viewModel.noir) { snackbarHostState.showSnackbar(it) }
 
     var snackbarVersion by snackbarVersionState
-    val ratingScope = rememberCoroutineScope()
-    var submissionMessage by remember { mutableStateOf<SubmissionMessage?>(null) }
-    submissionMessage?.let { message ->
-        SubmissionMessageDialog(message) { submissionMessage = null }
-    }
+    val scope = rememberCoroutineScope()
 
     // Update dialog
     val updateDialogData by viewModel.updateDialogData.collectAsState()
@@ -143,7 +134,7 @@ internal fun MainApplicationDialogs(
     }
     fun dismissPendingCrash() {
         pendingCrash = null
-        ratingScope.launch(Dispatchers.IO) { CrashReporter.clear(crashContext) }
+        scope.launch(Dispatchers.IO) { CrashReporter.clear(crashContext) }
     }
     pendingCrash?.let { (report, payload) ->
         var expanded by remember(report) { mutableStateOf(false) }
@@ -244,7 +235,7 @@ internal fun MainApplicationDialogs(
                     dismissPendingCrash()
                     if (runCatching { crashContext.startActivity(CrashReporter.email(payload)) }.isFailure) {
                         crashClipboard.setText(AnnotatedString(payload))
-                        ratingScope.launch {
+                        scope.launch {
                             try {
                                 snackbarHostState.showSnackbar(crashNoEmailMsg)
                             } finally {
@@ -262,57 +253,7 @@ internal fun MainApplicationDialogs(
         )
     }
 
-    // Rating prompt — read from flow directly to avoid collectAsState initial-value race
-    var showRatingPrompt by remember { mutableStateOf(false) }
-
-    val ratingPackage = LocalContext.current.packageName
     LaunchedEffect(Unit) {
-        val now = System.currentTimeMillis()
-        val firstLaunch = settingsManager.firstLaunchTime.first()
-        if (firstLaunch == null) {
-            settingsManager.saveFirstLaunchTime(now)
-        }
-
-        val submitted = settingsManager.ratingPromptSubmitted.first()
-        val dismissed = settingsManager.ratingPromptDismissed.first()
-        val msgCount = settingsManager.totalMessagesSent.first()
-        // The form rates the original project, so a modified build only offers it in About.
-        if (!ratingUsesDifferentPackage(ratingPackage) && !submitted && !dismissed && firstLaunch != null && msgCount >= 3) {
-            val daysElapsed = (now - firstLaunch) / (1000 * 60 * 60 * 24)
-            if (daysElapsed >= 7) {
-                showRatingPrompt = true
-            }
-        }
-    }
-
-    if (showRatingPrompt) {
-        Dialog(
-            onDismissRequest = {
-                showRatingPrompt = false
-                ratingScope.launch {
-                    settingsManager.saveRatingPromptDismissed(true)
-                }
-            }
-        ) {
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
-            ) {
-                Box(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    RatingForm(
-                        onSubmitted = { message ->
-                            submissionMessage = message
-                            showRatingPrompt = false
-                            ratingScope.launch {
-                                settingsManager.saveRatingPromptSubmitted(true)
-                            }
-                        }
-                    )
-                }
-            }
-        }
+        if (settingsManager.firstLaunchTime.first() == null) settingsManager.saveFirstLaunchTime(System.currentTimeMillis())
     }
 }

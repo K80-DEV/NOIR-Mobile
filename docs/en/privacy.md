@@ -23,7 +23,6 @@ Only features you use create their corresponding traffic:
 - Remote sends requests, answers and selected uploads to the configured Filo computer and receives history and requested images
 - OpenAI and ChatGPT Account receive the conversation ID as a prompt cache key. Custom OpenAI endpoints receive it when caching is enabled
 - update checks retrieve release metadata at app startup, at most once per day
-- The rating form belongs to the original Agora project. It sends only the rating, name, email and comment that you enter to `https://newoether.com/api/rating`.
 - After a crash, NOIR keeps one report on the phone and asks about it at the next start. If you agree, your email app opens with a draft addressed to `Kat@K80.DEV`. Nothing leaves the phone until you send that email, which also shows your email address. The report contains the stack trace, app and Android versions, device manufacturer and model, time and limited diagnostic tags. It contains no conversation text or credentials.
 
 Crash reports are never uploaded automatically and do not contain conversation text, credentials, or device identifiers. NOIR has no general analytics/telemetry path.

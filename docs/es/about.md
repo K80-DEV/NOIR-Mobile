@@ -8,8 +8,6 @@ NOIR solo busca actualizaciones cuando lo pides o si activas la comprobación au
 
 ## Comentarios { #feedback }
 
-El formulario de valoración pertenece al proyecto Agora original. Solo envía la valoración, el nombre, el correo y el comentario que escribas a `https://newoether.com/api/rating`.
-
 Tras un fallo, NOIR guarda un informe en el teléfono y te pregunta en el siguiente inicio. Si aceptas, tu app de correo abre un borrador dirigido a `Kat@K80.DEV`. Nada sale del teléfono hasta que envíes ese correo, que también muestra tu dirección. El informe contiene la traza de pila, las versiones de la app y de Android, el fabricante y modelo del dispositivo, la hora y etiquetas de diagnóstico limitadas. No contiene texto de conversaciones ni credenciales.
 
 Para el manejo de datos y los destinos de red, consulte [Privacidad y seguridad](privacy.md).

@@ -19,7 +19,6 @@ Solo las características que utiliza crean su tráfico correspondiente:
 - Remote envía solicitudes, respuestas y cargas seleccionadas a la computadora Filo configurada y recibe el historial y las imágenes solicitadas
 - La cuenta de OpenAI y ChatGPT reciben el ID de conversación como una clave de caché de aviso. Los puntos de enlace de OpenAI personalizados lo reciben cuando se habilita el almacenamiento en caché
 - Actualizar verificaciones Recuperar metadatos de lanzamiento al inicio de la aplicación, como máximo una vez al día
-- El formulario de valoración pertenece al proyecto Agora original. Solo envía la valoración, el nombre, el correo y el comentario que escribas a `https://newoether.com/api/rating`.
 - Tras un fallo, NOIR guarda un informe en el teléfono y te pregunta en el siguiente inicio. Si aceptas, tu app de correo abre un borrador dirigido a `Kat@K80.DEV`. Nada sale del teléfono hasta que envíes ese correo, que también muestra tu dirección. El informe contiene la traza de pila, las versiones de la app y de Android, el fabricante y modelo del dispositivo, la hora y etiquetas de diagnóstico limitadas. No contiene texto de conversaciones ni credenciales.
 
 Los informes de bloqueo nunca se cargan automáticamente y no contienen texto de conversación, credenciales ni identificadores de dispositivo. NOIR no tiene una ruta general de análisis/telemetría.

@@ -8,8 +8,6 @@ NOIR ne recherche des mises à jour que si vous le demandez ou si vous activez l
 
 ## Commentaires { #feedback }
 
-Le formulaire d’évaluation appartient au projet Agora d’origine. Il n’envoie que la note, le nom, l’e-mail et le commentaire que vous saisissez à `https://newoether.com/api/rating`.
-
 Après un plantage, NOIR conserve un rapport sur le téléphone et vous interroge au prochain démarrage. Si vous acceptez, votre appli de messagerie ouvre un brouillon adressé à `Kat@K80.DEV`. Rien ne quitte le téléphone avant l’envoi de cet e-mail, qui affiche aussi votre adresse. Le rapport contient la trace de pile, les versions de l’appli et d’Android, le fabricant et le modèle de l’appareil, l’heure et des balises de diagnostic limitées. Il ne contient ni texte de conversation ni identifiants.
 
 Pour la gestion des données et les destinations du réseau, reportez-vous à [Confidentialité et sécurité](privacy.md).

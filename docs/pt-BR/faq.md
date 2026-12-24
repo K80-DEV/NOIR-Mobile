@@ -2,7 +2,7 @@
 
 ## As solicitações de conversa passam por um servidor do NOIR? { #does-agora-operate-a-chat-relay }
 
-Não. As conversas são armazenadas localmente e as solicitações de bate-papo vão do dispositivo para o provedor ou do terminal que você configura. O NOIR faz outras solicitações de rede opcionais/diretas, por exemplo, verificações de atualização, avaliações ou relatórios de falhas explicitamente enviados, pesquisa na web, MCP, incorporações, serviços de imagem e shell remoto. Veja [Privacidade e segurança](privacy.md).
+Não. As conversas são armazenadas localmente e as solicitações de bate-papo vão do dispositivo para o provedor ou do terminal que você configura. O NOIR faz outras solicitações de rede opcionais/diretas, por exemplo, verificações de atualização, relatórios de falhas explicitamente enviados, pesquisa na web, MCP, incorporações, serviços de imagem e shell remoto. Veja [Privacidade e segurança](privacy.md).
 
 ## Onde as chaves da API são armazenadas? { #where-are-api-keys-stored }
 

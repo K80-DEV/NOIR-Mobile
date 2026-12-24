@@ -4,7 +4,7 @@ Abrir **Configurações → Proxy de rede** para rotear o tráfego de cliente HT
 
 ## Âmbito { #scope }
 
-O proxy pode afetar as solicitações do provedor, sincronização do modelo, pesquisa na web, MCP por HTTP, verificações de atualização e relatórios explicitamente enviados de classificação/crash quando esses caminhos usam o cliente compartilhado. Ele não faz proxy de forma transparente:
+O proxy pode afetar as solicitações do provedor, sincronização do modelo, pesquisa na web, MCP por HTTP, verificações de atualização e relatórios explicitamente enviados de falhas quando esses caminhos usam o cliente compartilhado. Ele não faz proxy de forma transparente:
 
 - Conexões SSH diretas
 - Inferência local de lhama.cpp

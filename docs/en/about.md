@@ -8,8 +8,6 @@ NOIR checks for updates only when you ask it to, or when you turn on automatic c
 
 ## Feedback
 
-The rating form belongs to the original Agora project. It sends only the rating, name, email and comment that you enter to `https://newoether.com/api/rating`.
-
 After a crash, NOIR keeps one report on the phone and asks about it at the next start. If you agree, your email app opens with a draft addressed to `Kat@K80.DEV`. Nothing leaves the phone until you send that email, which also shows your email address. The report contains the stack trace, app and Android versions, device manufacturer and model, time and limited diagnostic tags. It contains no conversation text or credentials.
 
 For data handling and network destinations, see [Privacy & Security](privacy.md).

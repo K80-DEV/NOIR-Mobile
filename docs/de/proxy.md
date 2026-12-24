@@ -4,7 +4,7 @@
 
 ## Umfang { #scope }
 
-Der Proxy kann sich auf Anbieteranforderungen, Modellsynchronisierung, Websuche, MCP über HTTP, Aktualisierungsprüfungen und explizit übermittelte Bewertungs- / Absturzberichte auswirken, wenn diese Pfade den freigegebenen Client verwenden. Es ist nicht transparent proxy:
+Der Proxy kann sich auf Anbieteranforderungen, Modellsynchronisierung, Websuche, MCP über HTTP, Aktualisierungsprüfungen und explizit übermittelte Absturzberichte auswirken, wenn diese Pfade den freigegebenen Client verwenden. Es ist nicht transparent proxy:
 
 - Direkte SSH-Verbindungen
 - Lokale Lama.cpp-Inferenz

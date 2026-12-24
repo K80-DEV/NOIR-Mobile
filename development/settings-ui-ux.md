@@ -404,9 +404,6 @@ in the existing editor. Source links retain the established external-link icon a
   TextButton padding at the current font scale, with 76 dp minimum width and 48 dp minimum height.
   The Crossfade and every child occupy those same bounds and center their contents. Neither the
   incoming button nor removal of the outgoing child may change the slot or move the progress ring.
-- Rating Submit retains its full-width 52 dp button. Idle, submitting, and submitted content fills
-  one centered slot and crossfades over 250 ms without changing its geometry. Its failure notice uses
-  surfaceContainerHigh with full onSurfaceVariant gray text, not error-colored content or fill.
 - Rows remain clickable as a whole and expose one clear semantic action.
 - MCP Custom Headers fades and animates each row's height above a persistent Add Header action.
   Remove a deleted header from the draft immediately, including during the exit animation.
@@ -812,48 +809,9 @@ ones. Saving a recommended embedding leaves selection and indexing to the user.
 - Run the resource contract tests after importing or replacing any complex
   provider or integration icon.
 
-## Rating upstream attribution
+## Upstream attribution
 
-- The shared RatingForm always identifies Agora and newo-ether and offers an explicit link to
-  https://github.com/newo-ether/Agora. Both About and the scheduled rating dialog use this owner.
-- Compare the actual runtime package against the independently Base64-encoded upstream package
-  com.newoether.agora. Do not derive the expected identity from BuildConfig or the current app ID.
-- A mismatch displays a neutral, bold Modified Version heading and localized explanation above
-  the rating controls: repackaged/modified app, original project and author, distributor ownership
-  of the changes. This is not an accusation of infringement or a claim of official certification.
-- Matching packages still show credit and the project link, with no authenticity claim.
-- The upstream package/link and new copy use UTF-8 Base64. All 12 locales retain localized copy.
-  This is transparent, lightweight attribution for bulk-renamed builds, not encryption or tamper
-  prevention. Legitimate forks are welcome and may change the implementation under the license.
-- Use existing Material typography, neutral surfaceContainerHigh and onSurfaceVariant for the
-  modified notice, and an explicit external-link action. No snackbar, extra modal or startup work.
-- The rating dialog scrolls within its available height so the notice and Submit remain reachable
-  on short screens, with the keyboard or at larger font scales.
-- Rating fields, endpoint and prompt trigger remain unchanged. Optional post-submission feedback follows the contract below.
-- Verify actual form rendering for matching and different packages, localized decoding in every
-  locale, explicit link destination and scroll reachability. Device visual acceptance stays owner-tested.
-
-## Submission response messages
-
-- Rating and opt-in crash submissions consume the same optional response message protocol:
-  id, title, body and optional buttonText. Rating retains the app package field and supplies
-  version metadata. Crash capture and submission include the actual runtime packageName;
-  submission adds it to older pending reports too.
-- HTTP success owns acceptance. Missing, empty, malformed, oversized or unreadable optional
-  response content cannot convert an accepted submission into a failed one. Failed HTTP requests
-  never display response messages. Crash reports are still sent only after explicit opt-in and
-  cleared only after success or explicit dismissal.
-- SubmissionMessageDialog owns the shared plain-text Material presentation with a scrollable
-  body and one dismiss button; Back and outside dismissal remain available. No HTML, automatic
-  links, actions, polling or background message fetch is introduced.
-- SubmissionMessageReceipts atomically records displayed IDs in the existing Settings DataStore as local, non-portable metadata, shared across
-  both submission channels. Repeated IDs are suppressed. No-message responses preserve existing
-  success feedback; a crash message replaces its success snackbar.
-- Scheduled RatingForm hands the optional message to its existing dialog host before removing
-  the form; About retains its own presentation. Rating completion is recorded immediately after
-  acceptance, without waiting for the response dialog to close.
-- Both Python receivers use exact package matching from optional external configuration, default
-  disabled. No configured message content is shipped in the client.
-- Verification covers successful responses with/without messages, invalid optional payloads,
-  rejection, duplicate IDs, runtime package metadata, plain-text dialog dismissal, and preservation
-  of existing submission cleanup. Real-device visual acceptance remains owner-tested.
+- NOIR has no rating form: ratings went to the author of Agora, not to the distributor of NOIR.
+- About always names Agora, its version and newo-ether under "Based on", with a link to
+  https://github.com/newo-ether/Agora, the license, and a group with the links of the original project.
+- Crash reports are an email draft to the distributor. Nothing is sent without the user.

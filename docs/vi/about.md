@@ -8,8 +8,6 @@ NOIR chỉ kiểm tra bản cập nhật khi bạn yêu cầu hoặc khi bạn b
 
 ## Thông tin phản hồi { #feedback }
 
-Biểu mẫu đánh giá thuộc dự án Agora gốc. Biểu mẫu chỉ gửi điểm đánh giá, tên, email và nhận xét bạn nhập đến `https://newoether.com/api/rating`.
-
 Sau sự cố, NOIR giữ một báo cáo trên điện thoại và hỏi bạn ở lần khởi động tiếp theo. Nếu bạn đồng ý, ứng dụng email mở bản nháp gửi đến `Kat@K80.DEV`. Không có gì rời khỏi điện thoại cho đến khi bạn gửi email đó, và email cũng hiển thị địa chỉ của bạn. Báo cáo gồm dấu vết ngăn xếp, phiên bản ứng dụng và Android, hãng và mẫu thiết bị, thời gian và một số thẻ chẩn đoán. Báo cáo không có nội dung trò chuyện hay thông tin đăng nhập.
 
 Để xử lý dữ liệu và các điểm đến mạng, xem [Quyền riêng tư và bảo mật](privacy.md).
