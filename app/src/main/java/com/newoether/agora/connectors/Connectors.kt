@@ -10,6 +10,7 @@ import com.newoether.agora.sync.noir.NoirCertificate
 import com.newoether.agora.sync.noir.NoirSyncApi
 import com.newoether.agora.util.DebugLog
 import java.io.IOException
+import java.time.ZoneId
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
@@ -52,7 +53,11 @@ internal class Connectors(
     private val store: Store = FileStore(context.applicationContext),
     private val certificateOf: suspend (String) -> NoirCertificate = { NoirSyncApi.certificateOf(it) },
     private val now: () -> Long = SystemClock::elapsedRealtime,
-    checks: (Connectors) -> ConnectorTools = { ConnectorTools(it, http) },
+    private val android: Context = context.applicationContext,
+    val catalogue: ConnectorCatalogue = ConnectorCatalogue { name ->
+        android.assets.open("connectors/$name").use { it.readBytes().decodeToString() }
+    },
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) {
     interface Store {
         fun read(): String?
@@ -66,80 +71,134 @@ internal class Connectors(
         override fun write(text: String) = file.write(text)
     }
 
-    private val appContext = context.applicationContext
     private val json = Json { ignoreUnknownKeys = true }
     private val _entries = MutableStateFlow(load())
-    val entries: StateFlow<Map<Connector, ConnectorEntry>> = _entries.asStateFlow()
-    private val _status = MutableStateFlow<Map<Connector, ConnectorStatus>>(emptyMap())
-    val status: StateFlow<Map<Connector, ConnectorStatus>> = _status.asStateFlow()
-    val tools = checks(this)
+    val entries: StateFlow<Map<String, ConnectorEntry>> = _entries.asStateFlow()
+    private val _status = MutableStateFlow<Map<String, ConnectorStatus>>(emptyMap())
+    val status: StateFlow<Map<String, ConnectorStatus>> = _status.asStateFlow()
 
-    private val jobs = ConcurrentHashMap<Connector, Job>()
-    private val access = ConcurrentHashMap<Connector, Access>()
-    private val renewing = Connector.entries.associateWith { Mutex() }
+    private val jobs = ConcurrentHashMap<String, Job>()
+    private val access = ConcurrentHashMap<String, Access>()
+    private val renewing = ConcurrentHashMap<String, Mutex>()
+    private val sessions = ConcurrentHashMap<String, Pair<ConnectorEntry, ConnectorSession>>()
 
     private class Access(val token: String, val refresh: String, val until: Long)
 
     /** Only connections that the user left switched on. */
-    fun active(connector: Connector): ConnectorEntry? = _entries.value[connector]?.takeIf { it.enabled }
+    fun active(id: String): ConnectorEntry? = _entries.value[id]?.takeIf { it.enabled }
+
+    /** A name for another connection of [service], or null if there cannot be one. */
+    fun freeId(service: String): String? {
+        val taken = _entries.value.keys
+        if (service !in taken) return service
+        if (catalogue.services[service]?.oauth != null) return null
+        return (2..9).map { "${service}_$it" }.firstOrNull { it !in taken }
+    }
+
+    fun title(id: String): String {
+        val entry = _entries.value[id]
+        val title = catalogue.services[entry?.service ?: id.substringBefore('_')]?.title ?: id
+        return entry?.label?.takeIf { it.isNotBlank() }?.let { "$title ($it)" } ?: title
+    }
+
+    fun service(entry: ConnectorEntry): ConnectorService = catalogue.service(entry.service)
 
     /**
-     * Tries [draft] and saves it if it works. An empty secret means the saved one. With an address
-     * whose certificate Android does not trust, it asks first: nothing secret is sent before that.
+     * Tries [draft] and saves it if it works, or without that if the user wants it [anyway]. An empty
+     * secret means the saved one, but only for the same address. With an address whose certificate
+     * Android does not trust, it asks first: nothing secret is sent before that.
      */
-    fun connect(connector: Connector, draft: ConnectorEntry, accepted: NoirCertificate? = null) = start(connector) {
-        val old = _entries.value[connector]
+    fun connect(id: String, draft: ConnectorEntry, accepted: NoirCertificate? = null, anyway: Boolean = false) = start(id) {
+        val old = _entries.value[id]
+        val service = draft.service.ifEmpty { old?.service ?: id }
+        val about = catalogue.services[service] ?: throw ConnectorException(Kind.OTHER, "NOIR does not know this service.")
         var entry = draft.copy(
-            address = draft.address.trim(), user = draft.user.trim(),
-            secret = draft.secret.trim().ifEmpty { old?.secret.orEmpty() },
-            refresh = "", certificate = "", account = "", enabled = true,
+            service = service, address = draft.address.trim(), user = draft.user.trim(), secret = draft.secret.trim(), label = draft.label.trim(),
+            refresh = "", certificate = "", account = "", enabled = old?.enabled ?: true, permissions = old?.permissions ?: draft.permissions,
         )
-        if (connector.needsAddress) {
-            val url = ConnectorHttp.address(entry.address)
-            entry = entry.copy(address = url.toString())
-            if (url.isHttps) {
+        if (about.address != null) {
+            entry = entry.copy(address = if (about.mail) MailServers.of(entry.address).toString() else ConnectorHttp.address(entry.address).toString().trimEnd('/'))
+            val same = old != null && old.address.trimEnd('/') == entry.address
+            if (about.mail || entry.address.startsWith("https://")) {
                 val seen = try {
-                    certificateOf(entry.address)
+                    if (about.mail) MailLine.certificate(MailServers.of(entry.address)) else certificateOf(entry.address)
                 } catch (failure: IOException) {
-                    throw ConnectorException(Kind.UNREACHABLE, failure.javaClass.simpleName)
+                    if (!anyway) throw failure as? ConnectorException ?: ConnectorException(Kind.UNREACHABLE, failure.javaClass.simpleName)
+                    null
                 }
-                val encoded = Base64.getEncoder().encodeToString(seen.encoded)
-                if (!seen.trusted) {
-                    val known = accepted?.encoded?.contentEquals(seen.encoded) == true ||
-                        old?.address == entry.address && old.certificate == encoded
+                val encoded = seen?.let { Base64.getEncoder().encodeToString(it.encoded) }.orEmpty()
+                if (seen == null) entry = entry.copy(certificate = old?.certificate.orEmpty().takeIf { same }.orEmpty())
+                else if (!seen.trusted) {
+                    val known = accepted?.encoded?.contentEquals(seen.encoded) == true || same && old?.certificate == encoded
                     if (!known) {
-                        _status.update { it + (connector to ConnectorStatus(certificate = seen)) }
+                        _status.update { it + (id to ConnectorStatus(certificate = seen)) }
                         return@start
                     }
                     entry = entry.copy(certificate = encoded)
                 }
             }
+            if (entry.secret.isEmpty() && !old?.secret.isNullOrEmpty() && !same) {
+                // Whoever holds the phone for a moment must not be able to send the saved key elsewhere.
+                throw ConnectorException(Kind.ADDRESS, "Enter ${about.secret} again, because the address changed.")
+            }
         }
-        val first = when (connector) {
-            Connector.GOOGLE -> signIn.google(entry, appContext.getString(R.string.connector_browser_done), appContext.getString(R.string.connector_browser_back))
-            Connector.MICROSOFT -> signIn.microsoft(entry) { code ->
-                _status.update { it + (connector to ConnectorStatus(busy = true, code = code)) }
+        if (entry.secret.isEmpty()) entry = entry.copy(secret = old?.secret.orEmpty())
+        val first = when (about.oauth) {
+            "google" -> signIn.google(entry, android.getString(R.string.connector_browser_done), android.getString(R.string.connector_browser_back))
+            "microsoft" -> signIn.microsoft(entry) { code ->
+                _status.update { it + (id to ConnectorStatus(busy = true, code = code)) }
             }
             else -> null
         }
         if (first != null) entry = entry.copy(refresh = first.refresh.orEmpty())
-        val account = tools.check(connector, entry, first?.access)
-        withContext(NonCancellable) {
-            change(connector) { entry.copy(account = account) }
-            if (first != null) remember(connector, entry.refresh, first) else access.remove(connector)
+        val account = try {
+            runner(entry, first?.access ?: entry.secret, ConnectorSession()).check()
+        } catch (refused: ConnectorException) {
+            // After a sign-in the user may have allowed the calendar but not the mail. Then there is no name to show.
+            if (!anyway && (first == null || refused.kind != Kind.REFUSED)) throw refused
+            ""
         }
-        _status.update { it - connector }
+        withContext(NonCancellable) {
+            change(id) { entry.copy(account = account) }
+            if (first != null) remember(id, entry.refresh, first) else access.remove(id)
+        }
+        _status.update { it - id }
+    }
+
+    /** Runs one allowed action and returns the answer for the model. */
+    suspend fun run(id: String, call: ConnectorCall, fields: String?): String {
+        val entry = active(id) ?: throw ConnectorException(Kind.REFUSED, "Error: ${title(id)} is not connected.")
+        val signsIn = catalogue.services[entry.service]?.oauth != null
+        // A changed key or address needs a new login.
+        val made = entry.copy(permissions = ConnectorPermissions(), refresh = "", label = "", account = "")
+        val session = sessions.compute(id) { _, known -> known?.takeIf { it.first == made } ?: (made to ConnectorSession()) }!!.second
+        return try {
+            runner(entry, if (signsIn) token(id) else entry.secret, session).run(call, fields)
+        } catch (refused: ConnectorException) {
+            if (signsIn && refused.kind == Kind.REFUSED) access.remove(id)
+            throw refused
+        }
+    }
+
+    private fun runner(entry: ConnectorEntry, secret: String, session: ConnectorSession): ConnectorRunner {
+        val service = service(entry)
+        return ConnectorRunner(service, entry.address, if (service.data["oauth"] == null) entry.user else "", secret,
+            ConnectorConnection(service, entry, secret, http, zone()), session, zone())
+    }
+
+    fun permit(id: String, permissions: ConnectorPermissions) {
+        scope.launch(Dispatchers.IO) { change(id) { it?.copy(permissions = permissions) } }
     }
 
     /** Forgets the connection, and tells Google that the access is over. */
-    fun disconnect(connector: Connector) {
-        cancel(connector)
-        val old = _entries.value[connector] ?: return
-        access.remove(connector)
+    fun disconnect(id: String) {
+        cancel(id)
+        val old = _entries.value[id] ?: return
+        access.remove(id)
         scope.launch(Dispatchers.IO) {
-            change(connector) { null }
+            change(id) { null }
             try {
-                signIn.revoke(connector, old)
+                signIn.revoke(old)
             } catch (failure: ConnectorException) {
                 DebugLog.w(TAG, "The access could not be ended at the service: ${failure.message}")
             }
@@ -150,54 +209,55 @@ internal class Connectors(
      * Saves a connection that came from the user's NOIR server, which has already used it. If Android does
      * not trust its certificate, the tools say so until the user connects it once on the settings page.
      */
-    fun receive(connector: Connector, entry: ConnectorEntry) {
-        if (connector.needsAddress) ConnectorHttp.address(entry.address)
-        access.remove(connector)
-        change(connector) { old ->
+    fun receive(id: String, entry: ConnectorEntry) {
+        val about = catalogue.services.getValue(entry.service)
+        if (about.address != null && !about.mail) ConnectorHttp.address(entry.address)
+        access.remove(id)
+        change(id) { old ->
             entry.copy(
                 enabled = old?.enabled ?: true,
                 certificate = old?.certificate.orEmpty().takeIf { old?.address?.trimEnd('/') == entry.address.trimEnd('/') }.orEmpty(),
                 account = old?.account.orEmpty().takeIf { old?.secret == entry.secret }.orEmpty(),
+                // What may be done here is decided here.
+                permissions = old?.permissions ?: ConnectorPermissions(),
             )
         }
     }
 
-    fun setEnabled(connector: Connector, on: Boolean) {
-        scope.launch(Dispatchers.IO) { change(connector) { it?.copy(enabled = on) } }
+    fun setEnabled(id: String, on: Boolean) {
+        scope.launch(Dispatchers.IO) { change(id) { it?.copy(enabled = on) } }
     }
 
     /** Stops a sign-in that is waiting for the browser, or puts a question aside. */
-    fun cancel(connector: Connector) {
-        jobs.remove(connector)?.cancel()
-        _status.update { it - connector }
+    fun cancel(id: String) {
+        jobs.remove(id)?.cancel()
+        _status.update { it - id }
     }
 
     /** A current token for Google or Microsoft. */
-    suspend fun token(connector: Connector): String = renewing.getValue(connector).withLock {
-        val entry = _entries.value[connector] ?: throw ConnectorException(Kind.REFUSED, "Error: ${connector.title} is not connected.")
-        access[connector]?.takeIf { it.refresh == entry.refresh && it.until > now() }?.let { return@withLock it.token }
+    suspend fun token(id: String): String = renewing.getOrPut(id) { Mutex() }.withLock {
+        val entry = _entries.value[id] ?: throw ConnectorException(Kind.REFUSED, "Error: ${title(id)} is not connected.")
+        access[id]?.takeIf { it.refresh == entry.refresh && it.until > now() }?.let { return@withLock it.token }
         // A new token may replace the old one for good, so it must be saved even if the chat stops.
         withContext(NonCancellable) {
-            val fresh = signIn.refresh(connector, entry)
+            val fresh = signIn.refresh(entry)
             val refresh = fresh.refresh ?: entry.refresh
-            if (refresh != entry.refresh) change(connector) { if (it?.refresh == entry.refresh) it.copy(refresh = refresh) else it }
-            remember(connector, refresh, fresh)
+            if (refresh != entry.refresh) change(id) { if (it?.refresh == entry.refresh) it.copy(refresh = refresh) else it }
+            remember(id, refresh, fresh)
             fresh.access
         }
     }
 
-    fun forgetToken(connector: Connector) { access.remove(connector) }
-
-    private fun remember(connector: Connector, refresh: String, tokens: ConnectorTokens) {
-        access[connector] = Access(tokens.access, refresh, now() + (tokens.lifetime - 60).coerceAtLeast(0) * 1000)
+    private fun remember(id: String, refresh: String, tokens: ConnectorTokens) {
+        access[id] = Access(tokens.access, refresh, now() + (tokens.lifetime - 60).coerceAtLeast(0) * 1000)
     }
 
-    private fun start(connector: Connector, work: suspend () -> Unit) {
-        jobs.remove(connector)?.cancel()
-        _status.update { it + (connector to ConnectorStatus(busy = true)) }
-        jobs[connector] = scope.launch(Dispatchers.IO) {
+    private fun start(id: String, work: suspend () -> Unit) {
+        jobs.remove(id)?.cancel()
+        _status.update { it + (id to ConnectorStatus(busy = true)) }
+        jobs[id] = scope.launch(Dispatchers.IO) {
             fun failed(kind: Kind, detail: String) =
-                _status.update { it + (connector to ConnectorStatus(failure = kind, detail = detail)) }
+                _status.update { it + (id to ConnectorStatus(failure = kind, detail = detail)) }
             try {
                 work()
             } catch (_: TimeoutCancellationException) {
@@ -207,27 +267,34 @@ internal class Connectors(
             } catch (known: ConnectorException) {
                 failed(known.kind, known.message.orEmpty().removePrefix("Error: "))
             } catch (failure: Exception) {
-                DebugLog.w(TAG, "${connector.title} could not be connected: ${failure.javaClass.simpleName}")
+                DebugLog.w(TAG, "${title(id)} could not be connected: ${failure.javaClass.simpleName}")
                 failed(Kind.OTHER, failure.message ?: failure.javaClass.simpleName)
             }
         }
     }
 
     @Synchronized
-    private fun change(connector: Connector, edit: (ConnectorEntry?) -> ConnectorEntry?) {
-        val next = edit(_entries.value[connector])
-        val all = if (next == null) _entries.value - connector else _entries.value + (connector to next)
-        store.write(json.encodeToString(all.mapKeys { it.key.name }))
+    private fun change(id: String, edit: (ConnectorEntry?) -> ConnectorEntry?) {
+        val next = edit(_entries.value[id])
+        val all = if (next == null) _entries.value - id else _entries.value + (id to next)
+        store.write(json.encodeToString(all))
         _entries.value = all
     }
 
-    private fun load(): Map<Connector, ConnectorEntry> {
+    private fun load(): Map<String, ConnectorEntry> {
         val saved = store.read() ?: return emptyMap()
         val entries = runCatching { json.decodeFromString<Map<String, ConnectorEntry>>(saved) }.getOrDefault(emptyMap())
-        return entries.mapNotNull { (name, entry) -> Connector.entries.find { it.name == name }?.to(entry) }.toMap()
+        return entries.entries.associate { (name, entry) ->
+            val id = OLD_NAMES[name] ?: name
+            id to if (entry.service.isEmpty()) entry.copy(service = id) else entry
+        }
     }
 
     private companion object {
         const val TAG = "Connectors"
+
+        /** How versions up to 0.6.1 called them. */
+        val OLD_NAMES = mapOf("GITHUB" to "github", "GOOGLE" to "google", "MICROSOFT" to "microsoft",
+            "HOME_ASSISTANT" to "homeassistant", "NEXTCLOUD" to "nextcloud", "OPNSENSE" to "opnsense")
     }
 }

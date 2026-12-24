@@ -45,6 +45,7 @@ class NoirSecretsTest {
             if (!replace) unused += phone.getValue(name)
             phone[name] = value
         }
+        override fun title(name: String) = mapOf("connect:github" to "GitHub", "connect:opnsense" to "OPNsense")[name] ?: NoirSecrets.title(name)
     }, object : Connectors.Store {
         override fun read() = file
         override fun write(text: String) { file = text }
@@ -152,7 +153,7 @@ class NoirSecretsTest {
 
     @Test fun nothingSecretIsInTheTextOfTheObjects() {
         val all = listOf(NoirSecretsReply("r", mapOf("model:openai" to "sk-x")), NoirSecretsPatch("r", mapOf("model:openai" to "sk-x")),
-            NoirSecretConnection("https://a", "sk-x", "sk-x"))
+            NoirSecretConnection("https://a", secret = "sk-x", user = "sk-x"))
         assertFalse("sk-x" in all.toString())
     }
 

@@ -517,7 +517,7 @@ class AppContainer(
                         mcp,
                         com.newoether.agora.tool.AskUserToolProvider(askUser),
                         deviceActions,
-                        com.newoether.agora.connectors.ConnectorToolProvider(connectors),
+                        com.newoether.agora.connectors.ConnectorToolProvider(connectors, askUser, { id, arguments -> appContext.getString(id, *arguments) }),
                     )
                 }
             },

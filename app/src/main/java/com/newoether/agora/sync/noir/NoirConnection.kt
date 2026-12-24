@@ -242,7 +242,7 @@ internal class NoirConnection(
         restored.await()
         val account = _account.value ?: return NoirAnswer.FAILED
         return try {
-            account.api.decide(id, approve, always)
+            account.api.decide(id, approve, always, lasting = _approvals.value.any { it.id == id && it.lasting })
             _approvals.update { all -> all.filterNot { it.id == id } }
             NoirAnswer.SENT
         } catch (cancelled: CancellationException) {

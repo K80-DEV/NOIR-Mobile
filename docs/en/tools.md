@@ -11,7 +11,7 @@ Depending on settings, build, and provider support, tools include:
 - active and saved memory
 - past-conversation search
 - MCP servers
-- your [connections](connections.md): GitHub, Google, Microsoft 365, Home Assistant, Nextcloud and OPNsense
+- your [connections](connections.md), such as GitHub, Google, Microsoft 365, mail, Home Assistant, Nextcloud and OPNsense
 - Tasks and Loops automation
 - remote Conch/SSH commands, durable job management, file operations, and `file_view_image`
 - the local Linux sandbox (Alpine, Debian, or Ubuntu)

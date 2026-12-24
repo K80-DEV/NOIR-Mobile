@@ -287,9 +287,12 @@ internal class GenerationToolExecutor private constructor(
             )
         }
 
+        val asksFirst = providers.firstOrNull { it.handles(toolName) } is com.newoether.agora.connectors.ConnectorToolProvider
         val executionTimeoutMs = toolExecutionTimeoutMs(
             toolName = toolName,
-            defaultTimeoutMs = call.context.toolTimeoutMs,
+            // The user may first have to allow the action.
+            defaultTimeoutMs = call.context.toolTimeoutMs +
+                if (asksFirst) com.newoether.agora.connectors.ConnectorToolProvider.QUESTION_MS else 0,
         )
         val result = try {
             val provider = providers.firstOrNull { it.handles(toolName) }

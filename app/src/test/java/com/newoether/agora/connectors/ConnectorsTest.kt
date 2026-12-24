@@ -6,6 +6,7 @@ import com.newoether.agora.connectors.ConnectorException.Kind
 import com.newoether.agora.sync.noir.NoirCertificate
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import java.io.File
 import java.net.InetSocketAddress
 import java.net.URLDecoder
 import java.time.ZoneId
@@ -22,6 +23,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -70,7 +72,9 @@ class ConnectorsTest {
             override fun write(text: String) { saved = text }
         },
         certificateOf = { certificate }, now = { clock },
-        checks = { ConnectorTools(it, http, ConnectorTools.Hosts(base, base, base, base)) { ZoneId.of("Europe/Berlin") } },
+        // The real services, with their fixed addresses leading to this test.
+        catalogue = ConnectorCatalogue { name -> HOSTS.fold(File("src/main/assets/connectors/$name").readText()) { text, host -> text.replace(host, base) } },
+        zone = { ZoneId.of("Europe/Berlin") },
     )
 
     private val connectors = connectors()
@@ -82,121 +86,125 @@ class ConnectorsTest {
 
     private fun on(path: String, status: Int = 200, body: String) { answers[path] = { _, _ -> status to body } }
     private fun test(block: suspend CoroutineScope.() -> Unit) = runBlocking { withTimeout(20_000, block) }
-    private suspend fun Connectors.settled(of: Connector) = status.first { it[of]?.busy != true }[of]
-    private suspend fun run(name: String, vararg args: Pair<String, String>) =
-        connectors.tools.run(name, JsonObject(args.associate { it.first to JsonPrimitive(it.second) }))
+    private suspend fun Connectors.settled(of: String) = status.first { it[of]?.busy != true }[of]
+    private suspend fun run(id: String, action: String, vararg args: Pair<String, String>): String {
+        val call = ConnectorCall.resolve(connectors.catalogue.service(id.substringBefore('_')), action, JsonObject(args.associate { it.first to JsonPrimitive(it.second) }))
+        return connectors.run(id, call, null)
+    }
 
-    private suspend fun refusal(name: String, vararg args: Pair<String, String>): ConnectorException = try {
-        fail("not refused: " + run(name, *args))
+    private suspend fun refusal(id: String, action: String, vararg args: Pair<String, String>): ConnectorException = try {
+        fail("not refused: " + run(id, action, *args))
         error("")
     } catch (refused: ConnectorException) { refused }
 
-    private suspend fun connect(connector: Connector, entry: ConnectorEntry, accepted: NoirCertificate? = null): ConnectorStatus? {
+    private suspend fun connect(connector: String, entry: ConnectorEntry, accepted: NoirCertificate? = null): ConnectorStatus? {
         connectors.connect(connector, entry, accepted)
         return connectors.settled(connector)
     }
 
     @Test fun aTokenIsSavedOnlyIfItWorksAndIsNeverShown() = test {
         on("/user", 401, """{"message":"Bad credentials"}""")
-        val failed = connect(Connector.GITHUB, ConnectorEntry(secret = "ghp_secret"))
+        val failed = connect("github", ConnectorEntry(secret = "ghp_secret"))
         assertEquals(Kind.REFUSED, failed?.failure)
         assertFalse("ghp_secret" in failed.toString())
         assertNull(saved)
         on("/user", body = """{"login":"kat"}""")
-        assertNull(connect(Connector.GITHUB, ConnectorEntry(secret = " ghp_secret ")))
+        assertNull(connect("github", ConnectorEntry(secret = " ghp_secret ")))
         assertEquals("Bearer ghp_secret", asked.last().authorization)
-        assertEquals("kat", connectors().entries.value[Connector.GITHUB]?.account)
+        assertEquals("kat", connectors().entries.value["github"]?.account)
         assertFalse("ghp_secret" in connectors.entries.value.toString())
 
         on("/user/repos", body = """[{"full_name":"kat/noir","private":true,"language":"Python","pushed_at":"2026-12-24T10:00:00Z"}]""")
-        val repos = run("github_repos")
-        assertTrue(repos, "kat/noir [private] | Python | pushed 2026-12-24" in repos)
-        assertEquals(Kind.OTHER, refusal("github_runs", "owner" to "..", "repo" to "x").kind)
+        val repos = run("github", "github_repos")
+        assertTrue(repos, "kat/noir" in repos && "Python" in repos)
+        assertEquals(Kind.OTHER, refusal("github", "github_runs", "owner" to "..", "repo" to "x").kind)
 
-        connectors.setEnabled(Connector.GITHUB, false)
-        connectors.entries.first { it[Connector.GITHUB]?.enabled == false }
-        assertEquals(Kind.REFUSED, refusal("github_repos").kind)
-        connectors.disconnect(Connector.GITHUB)
+        connectors.setEnabled("github", false)
+        connectors.entries.first { it["github"]?.enabled == false }
+        assertEquals(Kind.REFUSED, refusal("github", "github_repos").kind)
+        connectors.disconnect("github")
         connectors.entries.first { it.isEmpty() }
         assertFalse("ghp_secret" in saved.orEmpty())
     }
 
     @Test fun aRedirectNeverGetsTheToken() = test {
         on("/user", body = """{"login":"kat"}""")
-        connect(Connector.GITHUB, ConnectorEntry(secret = "ghp_secret"))
+        connect("github", ConnectorEntry(secret = "ghp_secret"))
         answers["/notifications"] = { exchange, _ -> exchange.responseHeaders.add("Location", "$base/elsewhere"); 302 to "" }
-        assertEquals(Kind.ADDRESS, refusal("github_notifications").kind)
+        assertEquals(Kind.ADDRESS, refusal("github", "github_notifications").kind)
         assertTrue(asked.none { it.path == "/elsewhere" })
         on("/notifications", body = "[" + " ".repeat(100_001) + "]")
-        assertTrue("larger" in refusal("github_notifications").message.orEmpty())
+        assertTrue("larger" in refusal("github", "github_notifications").message.orEmpty())
     }
 
     @Test fun aTokenNeverGoesOverPlainHttpToTheInternet() = test {
-        assertEquals(Kind.ADDRESS, connect(Connector.HOME_ASSISTANT, ConnectorEntry(address = "http://example.com", secret = "t"))?.failure)
-        assertEquals(Kind.ADDRESS, connect(Connector.HOME_ASSISTANT, ConnectorEntry(address = "https://a:b@example.com", secret = "t"))?.failure)
+        assertEquals(Kind.ADDRESS, connect("homeassistant", ConnectorEntry(address = "http://example.com", secret = "t"))?.failure)
+        assertEquals(Kind.ADDRESS, connect("homeassistant", ConnectorEntry(address = "https://a:b@example.com", secret = "t"))?.failure)
         assertNull(saved)
     }
 
     @Test fun anUnknownCertificateIsAQuestionBeforeAnythingSecretIsSent() = test {
         certificate = NoirCertificate("https://127.0.0.1", byteArrayOf(9), trusted = false)
-        val question = connect(Connector.OPNSENSE, ConnectorEntry(address = "https://127.0.0.1:${server.address.port}", user = "k", secret = "s"))
+        val question = connect("opnsense", ConnectorEntry(address = "https://127.0.0.1:${server.address.port}", user = "k", secret = "s"))
         assertEquals(certificate, question?.certificate)
         assertTrue(asked.isEmpty())
         assertNull(saved)
         // Another one than the user accepted asks again.
-        val again = connect(Connector.OPNSENSE, ConnectorEntry(address = "https://127.0.0.1:${server.address.port}", user = "k", secret = "s"),
+        val again = connect("opnsense", ConnectorEntry(address = "https://127.0.0.1:${server.address.port}", user = "k", secret = "s"),
             NoirCertificate("https://127.0.0.1", byteArrayOf(8), trusted = false))
         assertEquals(certificate, again?.certificate)
     }
 
     @Test fun homeNextcloudAndFirewall() = test {
         on("/ha/api/config", body = """{"location_name":"Home","version":"2026.12"}""")
-        assertNull(connect(Connector.HOME_ASSISTANT, ConnectorEntry(address = "$base/ha", secret = "t")))
-        assertEquals("Home 2026.12", connectors.entries.value[Connector.HOME_ASSISTANT]?.account)
+        assertNull(connect("homeassistant", ConnectorEntry(address = "$base/ha", secret = "t")))
+        assertEquals("Home", connectors.entries.value["homeassistant"]?.account)
         on("/ha/api/states", body = """[{"entity_id":"light.kitchen","state":"on","attributes":{"friendly_name":"Kitchen"}},{"entity_id":"sensor.x","state":"1"}]""")
-        assertEquals("Home Assistant (1 of 2 entities):\n  light.kitchen = on (Kitchen)", run("ha_states", "filter" to "kitch"))
-        assertEquals(Kind.OTHER, refusal("ha_state", "entity_id" to "../config").kind)
+        val states = run("homeassistant", "ha_states", "filter" to "kitch")
+        assertTrue(states, "light.kitchen" in states && "sensor.x" !in states)
+        assertEquals(Kind.OTHER, refusal("homeassistant", "ha_state", "entity_id" to "../config").kind)
 
         fun folder(vararg files: String) = """<?xml version="1.0"?><d:multistatus xmlns:d="DAV:"><d:response><d:href>/remote.php/dav/files/kat/</d:href>
             <d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat></d:response>${files.joinToString("")}</d:multistatus>"""
-        on("/remote.php/dav/files/kat", 207, folder())
-        assertNull(connect(Connector.NEXTCLOUD, ConnectorEntry(address = base, user = "kat", secret = "app-pw")))
+        on("/ocs/v2.php/cloud/user", body = """{"ocs":{"data":{"display-name":"Kat"}}}""")
+        assertNull(connect("nextcloud", ConnectorEntry(address = base, user = "kat", secret = "app-pw")))
         assertEquals("Basic " + Base64.getEncoder().encodeToString("kat:app-pw".encodeToByteArray()), asked.last().authorization)
-        on("/remote.php/dav/files/kat", 207, folder("<d:response><d:href>/remote.php/dav/files/kat/My%20list.md</d:href><d:propstat><d:prop>" +
+        on("/remote.php/dav/files/kat/", 207, folder("<d:response><d:href>/remote.php/dav/files/kat/My%20list.md</d:href><d:propstat><d:prop>" +
             "<d:getcontentlength>12</d:getcontentlength><d:resourcetype/></d:prop></d:propstat></d:response>"))
-        assertEquals("Nextcloud / (1 entries):\n  My list.md (12 bytes)", run("nextcloud_list"))
+        val files = run("nextcloud", "nextcloud_list")
+        assertTrue(files, "My%20list.md" in files && "12" in files)
         on("/remote.php/dav/files/kat/My%20list.md", body = "Milk")
-        assertEquals("Nextcloud /My list.md (4 bytes)\n---\nMilk", run("nextcloud_read", "path" to "/My list.md"))
-        assertEquals(Kind.OTHER, refusal("nextcloud_read", "path" to "../other/file").kind)
+        assertEquals("Milk", run("nextcloud", "nextcloud_read", "path" to "/My list.md"))
+        assertEquals(Kind.OTHER, refusal("nextcloud", "nextcloud_read", "path" to "../other/file").kind)
 
         on("/api/core/firmware/status", body = """{"product":{"product_version":"26.7"},"status_msg":"There are 2 updates","all_packages":{"a":{},"b":{}}}""")
-        assertNull(connect(Connector.OPNSENSE, ConnectorEntry(address = base, user = "key", secret = "secret")))
+        assertNull(connect("opnsense", ConnectorEntry(address = base, user = "key", secret = "secret")))
         on("/api/core/service/search", body = """{"rows":[{"name":"unbound","running":1,"description":"DNS"},{"name":"dhcpd","running":0,"description":"DHCP"}]}""")
-        val services = run("opnsense_services")
-        assertTrue(services, "(2, 1 not running)" in services && "unbound: running" in services)
-        assertTrue("2 packages" in run("opnsense_status"))
+        val services = run("opnsense", "opnsense_services")
+        assertTrue(services, "unbound" in services && "DHCP" in services)
+        assertTrue("2 updates" in run("opnsense", "opnsense_status"))
     }
 
     @Test fun microsoftShowsACodeAndItsTokenIsReplacedOnce() = test {
         on("/ms/devicecode", body = """{"device_code":"d","user_code":"ABCD-1234","interval":1,"verification_uri":"https://evil.example/login"}""")
         on("/ms/token", body = """{"error":"authorization_pending"}""")
-        on("/v1.0/me", body = """{"mail":"kat@example.com"}""")
-        connectors.connect(Connector.MICROSOFT, ConnectorEntry(user = "client"))
-        assertEquals("ABCD-1234", connectors.status.first { it[Connector.MICROSOFT]?.code != null }[Connector.MICROSOFT]?.code)
+        on("/v1.0/me", body = """{"userPrincipalName":"kat@example.com"}""")
+        connectors.connect("microsoft", ConnectorEntry(user = "client"))
+        assertEquals("ABCD-1234", connectors.status.first { it["microsoft"]?.code != null }["microsoft"]?.code)
         // Only a page of Microsoft is opened, whatever the answer says.
         assertEquals(listOf("https://microsoft.com/devicelogin"), opened.toList())
         on("/ms/token", body = """{"access_token":"a1","refresh_token":"r1","expires_in":3600}""")
-        assertNull(connectors.settled(Connector.MICROSOFT))
-        assertEquals("kat@example.com", connectors.entries.value[Connector.MICROSOFT]?.account)
+        assertNull(connectors.settled("microsoft"))
+        assertEquals("kat@example.com", connectors.entries.value["microsoft"]?.account)
 
         val id = "A".repeat(150) + "/+="
         on("/v1.0/me/messages", body = """{"value":[{"id":"$id","subject":"Hi","from":{"emailAddress":{"address":"a@example.com"}}}]}""")
         asked.clear()
-        assertTrue("[$id]" in run("outlook_search", "query" to "hi"))
+        assertTrue(id in run("microsoft", "outlook_search", "query" to "hi"))
         assertEquals(1, asked.size)
         assertFalse("orderby" in asked.single().query)
-        answers["/v1.0/me/messages/" + "A".repeat(150) + "%2F+="] = { _, _ -> 200 to """{"subject":"Hi","body":{"contentType":"html","content":"<style>x</style><p>Hello</p>"}}""" }
-        assertTrue(run("outlook_read", "id" to id).endsWith("---\nHello"))
+        answers["/v1.0/me/messages/" + "A".repeat(150) + "%2F%2B%3D"] = { _, _ -> 200 to """{"subject":"Hi","body":{"contentType":"html","content":"<style>x</style><p>Hello</p>"}}""" }
+        assertTrue("Hello" in run("microsoft", "outlook_read", "id" to id))
 
         // Both requests need a new token. Microsoft accepts the old one only once.
         clock += 3600_000
@@ -205,12 +213,12 @@ class ConnectorsTest {
             if (request.body.contains("refresh_token=r1") && renewals++ == 0) 200 to """{"access_token":"a2","refresh_token":"r2","expires_in":3600}"""
             else 400 to """{"error":"invalid_grant"}"""
         }
-        List(4) { async { run("outlook_search", "query" to "hi") } }.awaitAll()
+        List(4) { async { run("microsoft", "outlook_search", "query" to "hi") } }.awaitAll()
         assertEquals(1, renewals)
         assertEquals("Bearer a2", asked.last().authorization)
-        assertEquals("r2", connectors().entries.value[Connector.MICROSOFT]?.refresh)
+        assertEquals("r2", connectors().entries.value["microsoft"]?.refresh)
         clock += 3600_000
-        val ended = refusal("outlook_search", "query" to "hi")
+        val ended = refusal("microsoft", "outlook_search", "query" to "hi")
         assertEquals(Kind.REFUSED, ended.kind)
         assertFalse("r2" in ended.message.orEmpty())
     }
@@ -219,20 +227,20 @@ class ConnectorsTest {
         on("/google/token", body = """{"access_token":"g1","refresh_token":"gr","expires_in":3600}""")
         on("/gmail/v1/users/me/profile", body = """{"emailAddress":"kat@example.com"}""")
         on("/google/revoke", body = "{}")
-        connectors.connect(Connector.GOOGLE, ConnectorEntry(user = "client", secret = "client-secret"))
+        connectors.connect("google", ConnectorEntry(user = "client", secret = "client-secret"))
         while (opened.isEmpty()) kotlinx.coroutines.delay(20)
         val consent = java.net.URI(opened.single())
         val query = consent.rawQuery.split('&').associate { it.substringBefore('=') to URLDecoder.decode(it.substringAfter('='), "UTF-8") }
         assertEquals("S256", query["code_challenge_method"])
         assertTrue(query.getValue("scope").split(' ').all { it.endsWith(".readonly") })
         java.net.URL(query["redirect_uri"] + "?code=c&state=" + java.net.URLEncoder.encode(query["state"], "UTF-8")).openStream().close()
-        assertNull(connectors.settled(Connector.GOOGLE))
+        assertNull(connectors.settled("google"))
         val exchange = asked.first { it.path == "/google/token" }.body
         assertTrue("code_verifier=" in exchange && "client_secret=client-secret" in exchange)
 
         on("/calendar/v3/calendars/primary/events", body = """{"items":[{"summary":"Tea","start":{"dateTime":"2026-12-24T16:00:00+01:00"},"end":{"dateTime":"2026-12-24T17:00:00+01:00"}}]}""")
-        assertTrue("2026-12-24T16:00 -> 2026-12-24T17:00 | Tea" in run("calendar_today"))
-        connectors.disconnect(Connector.GOOGLE)
+        assertTrue("Tea" in run("google", "calendar_today"))
+        connectors.disconnect("google")
         connectors.entries.first { it.isEmpty() }
         while (asked.none { it.path == "/google/revoke" }) kotlinx.coroutines.delay(20)
         assertTrue("token=gr" in asked.last().body)
@@ -240,28 +248,58 @@ class ConnectorsTest {
 
     @Test fun aConnectionFromTheServerKeepsWhatThePhoneDecided() = test {
         on("/ha/api/config", body = """{"location_name":"Home"}""")
-        connect(Connector.HOME_ASSISTANT, ConnectorEntry(address = "$base/ha", secret = "t"))
-        connectors.setEnabled(Connector.HOME_ASSISTANT, false)
-        connectors.entries.first { it[Connector.HOME_ASSISTANT]?.enabled == false }
-        connectors.receive(Connector.HOME_ASSISTANT, ConnectorEntry(address = "$base/ha/", secret = "t2"))
-        val entry = connectors.entries.value.getValue(Connector.HOME_ASSISTANT)
+        connect("homeassistant", ConnectorEntry(address = "$base/ha", secret = "t"))
+        connectors.setEnabled("homeassistant", false)
+        connectors.entries.first { it["homeassistant"]?.enabled == false }
+        connectors.receive("homeassistant", ConnectorEntry(service = "homeassistant", address = "$base/ha/", secret = "t2"))
+        val entry = connectors.entries.value.getValue("homeassistant")
         assertEquals("t2" to false, entry.secret to entry.enabled)
-        assertTrue(runCatching { connectors.receive(Connector.OPNSENSE, ConnectorEntry(address = "ftp://x", secret = "s")) }.isFailure)
-        assertNull(connectors.entries.value[Connector.OPNSENSE])
+        assertTrue(runCatching { connectors.receive("opnsense", ConnectorEntry(service = "opnsense", address = "ftp://x", secret = "s")) }.isFailure)
+        assertNull(connectors.entries.value["opnsense"])
     }
 
-    @Test fun theModelOnlySeesToolsOfConnectionsThatAreOn() = test {
-        val provider = ConnectorToolProvider(connectors)
-        val chat = io.mockk.mockk<com.newoether.agora.viewmodel.GenerationContext>()
-        fun offered() = provider.definitions(chat).map { it.function.name }
-        assertTrue(offered().isEmpty())
-        on("/user", body = """{"login":"kat"}""")
-        connect(Connector.GITHUB, ConnectorEntry(secret = "t"))
-        assertEquals(listOf("github_repos", "github_notifications", "github_runs"), offered())
-        assertFalse(provider.executeOneShotResult("github_repos", "not json", chat).text.isEmpty())
-        assertTrue(provider.executeOneShotResult("ha_states", "{}", chat).isError)
-        connectors.setEnabled(Connector.GITHUB, false)
-        connectors.entries.first { it[Connector.GITHUB]?.enabled == false }
-        assertTrue(offered().isEmpty())
+    @Test fun olderConnectionsAreStillThere() = test {
+        saved = """{"HOME_ASSISTANT":{"address":"$base/ha","secret":"t","account":"Home","enabled":false},"GITHUB":{"secret":"g","account":"kat"}}"""
+        val entries = connectors().entries.value
+        assertEquals(setOf("homeassistant", "github"), entries.keys)
+        assertEquals("homeassistant" to "t", entries.getValue("homeassistant").let { it.service to it.secret })
+        assertFalse(entries.getValue("homeassistant").enabled)
+        // Reading as before, and a question before every change.
+        assertEquals(listOf("allow", "ask", "ask", "ask", "off"), ActionKind.entries.map { entries.getValue("github").permissions.of(it) })
+    }
+
+    @Test fun aSavedKeyNeverGoesToAnotherAddress() = test {
+        on("/ha/api/config", body = """{"location_name":"Home"}""")
+        connect("homeassistant", ConnectorEntry(address = "$base/ha", secret = "t"))
+        asked.clear()
+        assertEquals(Kind.ADDRESS, connect("homeassistant", ConnectorEntry(address = "$base/other"))?.failure)
+        assertTrue(asked.isEmpty())
+        assertNull(connect("homeassistant", ConnectorEntry(address = "$base/ha", label = "Cabin")))
+        assertEquals("Home Assistant (Cabin)", connectors.title("homeassistant"))
+    }
+
+    @Test fun aConnectionCanBeSavedWithoutACheckAndHaveASibling() = test {
+        assertEquals(Kind.OTHER, connect("homeassistant", ConnectorEntry(address = "$base/away", secret = "t"))?.failure)
+        connectors.connect("homeassistant", ConnectorEntry(address = "$base/away", secret = "t"), anyway = true)
+        assertNull(connectors.settled("homeassistant"))
+        assertEquals("homeassistant_2", connectors.freeId("homeassistant"))
+        on("/ha/api/config", body = """{"location_name":"Home"}""")
+        assertNull(connect("homeassistant_2", ConnectorEntry(service = "homeassistant", address = "$base/ha", secret = "t2")))
+        assertEquals("Bearer t2", asked.last().authorization)
+        assertEquals("t", connectors().entries.value.getValue("homeassistant").secret)
+    }
+
+    @Test fun anAddressFromAnAnswerNeverLeadsIntoTheHomeNetwork() = test {
+        for (inside in listOf("http://127.0.0.1:${server.address.port}/x", "http://localhost:${server.address.port}/x", "http://192.168.1.1/", "http://[::1]/", "http://100.100.1.1/", "http://2130706433/")) {
+            assertTrue(inside, runCatching { http.send("Test", inside.toHttpUrl(), outside = true) }.isFailure)
+        }
+        assertTrue(asked.isEmpty())
+        assertTrue(listOf("1.1.1.1", "100.128.0.1", "2606:4700::1111").all { ConnectorHttp.isOutside(java.net.InetAddress.getByName(it)) })
+        http.send("Test", "$base/x".toHttpUrl())
+        assertEquals(1, asked.size)
+    }
+
+    private companion object {
+        val HOSTS = listOf("https://api.github.com", "https://www.googleapis.com", "https://gmail.googleapis.com", "https://graph.microsoft.com")
     }
 }

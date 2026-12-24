@@ -1,85 +1,137 @@
 package com.newoether.agora.connectors
 
+import com.newoether.agora.R
 import com.newoether.agora.api.ToolDefinition
-import com.newoether.agora.api.ToolFunction
-import com.newoether.agora.api.ToolParameters
-import com.newoether.agora.api.ToolProperty
 import com.newoether.agora.tool.ToolExecutionResult
 import com.newoether.agora.tool.ToolPresentationMetadata
 import com.newoether.agora.tool.ToolProvider
+import com.newoether.agora.viewmodel.AskUserController
 import com.newoether.agora.viewmodel.GenerationContext
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.json.JsonObject
 
-/** Offers the tools of the services that the user connected, and nothing for the others. */
-internal class ConnectorToolProvider(private val connectors: Connectors) : ToolProvider {
-    override fun handles(name: String) = name in OWNER
+/**
+ * One tool for each connected service, and nothing for the others. What the user wants to decide
+ * themselves becomes a question in the chat, as on the NOIR server.
+ */
+internal class ConnectorToolProvider(
+    private val connectors: Connectors,
+    private val askUser: AskUserController,
+    private val text: (Int, Array<out Any>) -> String,
+    private val now: () -> Long = android.os.SystemClock::elapsedRealtime,
+) : ToolProvider {
+    private data class Grant(val chat: String, val connection: String, val entry: ConnectorEntry, val what: String)
+
+    private val granted = ConcurrentHashMap<Grant, Long>()
+
+    /** After one refusal, the rest of the same run is not asked again. */
+    @Volatile private var refusedRun: String? = null
+
+    override fun handles(name: String) = name in connectors.entries.value
 
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> =
-        TOOLS.filterKeys { connectors.active(it) != null }.values.flatten()
+        connectors.entries.value.filterValues { it.enabled && it.service in connectors.catalogue.services }.map { (id, entry) ->
+            val label = entry.label.ifBlank { if (id == entry.service) "" else entry.address }
+            connectorTool(connectors.service(entry), id, entry.permissions, label)
+        }
 
     override fun presentationMetadata(name: String, arguments: String?): ToolPresentationMetadata? =
-        OWNER[name]?.let { ToolPresentationMetadata(it.title) }
+        if (handles(name)) ToolPresentationMetadata(connectors.title(name)) else null
 
     override suspend fun execute(name: String, arguments: String, ctx: GenerationContext): String =
         executeOneShotResult(name, arguments, ctx).text
 
     override suspend fun executeOneShotResult(name: String, arguments: String, ctx: GenerationContext): ToolExecutionResult = try {
-        val input = Json.parseToJsonElement(arguments.ifBlank { "{}" }) as? JsonObject ?: JsonObject(emptyMap())
-        ToolExecutionResult(connectors.tools.run(name, input))
+        val input = parsed(arguments.ifBlank { "{}" }) as? JsonObject ?: throw wrong("the arguments are not valid JSON.")
+        ToolExecutionResult(act(name, input, ctx))
     } catch (known: ConnectorException) {
         ToolExecutionResult(known.message.orEmpty(), isError = true)
-    } catch (_: SerializationException) {
-        ToolExecutionResult("Error: the arguments are not valid JSON.", isError = true)
+    }
+
+    private suspend fun act(id: String, input: JsonObject, ctx: GenerationContext): String {
+        val entry = connectors.active(id) ?: throw wrong("${connectors.title(id)} is not connected any more.")
+        val service = connectors.service(entry)
+        val action = input["action"]?.plain?.trim().orEmpty()
+        val args = connectorArguments(input["args"])
+        val long = input["text"].text
+        if (action == "find") return service.find(args["words"]?.plain ?: args.values.firstOrNull()?.plain ?: long.orEmpty())
+        val call = ConnectorCall.resolve(service, action, args, long)
+        when (entry.permissions.allowed(call.kind, call.area)) {
+            ConnectorPermissions.ALLOW -> Unit
+            ConnectorPermissions.ASK -> ask(id, entry, call, ctx)
+            else -> throw ConnectorException(ConnectorException.Kind.OTHER, call.refusal())
+        }
+        // The answer may have taken minutes. What the user changed in the meantime counts.
+        val current = connectors.active(id)
+        if (current == null || current.identity() != entry.identity() ||
+            current.permissions.allowed(call.kind, call.area) == ConnectorPermissions.OFF
+        ) throw wrong("the connection was changed. Nothing was done.")
+        return connectors.run(id, call, input["fields"].text)
+    }
+
+    /** Whatever makes it the same account at the same place. */
+    private fun ConnectorEntry.identity() = ConnectorEntry(service = service, address = address, user = user)
+
+    /** Returns if the user allows [call], and throws otherwise. */
+    private suspend fun ask(id: String, entry: ConnectorEntry, call: ConnectorCall, ctx: GenerationContext) {
+        val chat = ctx.conversationId ?: throw wrong("not done. The user has to allow this, and here they cannot be asked.")
+        val lasting = call.kind <= ActionKind.SEND
+        val grant = Grant(chat, id, entry.identity(), if (call.isRequest) "${call.method} ${call.path}" else call.action)
+        if (lasting && (granted[grant] ?: Long.MIN_VALUE) > now()) return
+        val run = ctx.toolEffectIdentity?.runId
+        if (run != null && run == refusedRun) throw wrong("not done. The user did not approve an earlier request in this turn. Do not retry.")
+        val once = text(R.string.connector_allow_once, emptyArray())
+        val minutes = text(R.string.connector_allow_minutes, arrayOf(MINUTES))
+        val question = visible(text(R.string.connector_question, arrayOf(connectors.title(id), text(call.kind.label, emptyArray()), call.preview())))
+        if (question.length > MOST_TEXT) throw wrong("not done. This is too long for the user to review. Split it into smaller steps.")
+        val request = askUser.open(
+            conversationId = chat,
+            question = question,
+            options = listOfNotNull(once, minutes.takeIf { lasting }, text(R.string.connector_allow_no, emptyArray())),
+            allowMultiple = false,
+            blocking = true,
+            runId = run,
+        )
+        val answer = try {
+            askUser.awaitAnswers(listOf(request), QUESTION_MS).first()
+        } finally {
+            askUser.abandon(request.id)
+        }
+        // Only the two buttons allow it. Typed text goes to the model, but does not allow anything.
+        when (answer.choices.singleOrNull()) {
+            once -> return
+            minutes -> if (lasting) {
+                granted.values.removeIf { it < now() }
+                granted[grant] = now() + MINUTES * 60_000L
+                return
+            }
+        }
+        refusedRun = run
+        val typed = answer.text?.takeIf { it.isNotBlank() }?.let { " They wrote: $it" }.orEmpty()
+        throw wrong("not done. " + (if (answer.answered) "The user did not allow this." else "The user did not answer.") + typed +
+            " Do not retry and do not try another way to do the same thing.")
     }
 
     internal companion object {
-        private fun tool(name: String, description: String, vararg fields: Pair<String, String>, optional: Set<String> = emptySet()) = ToolDefinition(
-            function = ToolFunction(
-                name = name,
-                description = description,
-                parameters = ToolParameters(
-                    properties = fields.associate { (key, text) -> key to ToolProperty(if (key == "max") "integer" else "string", text) },
-                    required = fields.map { it.first } - optional,
-                ),
-            ),
-        )
+        const val QUESTION_MS = 300_000L
+        const val MINUTES = 15
+        private const val MOST_TEXT = 100_000
 
-        private val max = setOf("max")
+        val ActionKind.label get() = when (this) {
+            ActionKind.READ -> R.string.connector_kind_read
+            ActionKind.CHANGE -> R.string.connector_kind_change
+            ActionKind.SEND -> R.string.connector_kind_send
+            ActionKind.DELETE -> R.string.connector_kind_delete
+            ActionKind.SECRETS -> R.string.connector_kind_secrets
+        }
 
-        val TOOLS: Map<Connector, List<ToolDefinition>> = mapOf(
-            Connector.GITHUB to listOf(
-                tool("github_repos", "List the user's GitHub repositories, most recently updated first.", "max" to "1 to 50, default 30", optional = max),
-                tool("github_notifications", "List the user's unread GitHub notifications.", "max" to "1 to 50, default 30", optional = max),
-                tool("github_runs", "List the latest GitHub Actions runs of a repository and how they ended.", "owner" to "Owner of the repository", "repo" to "Name of the repository"),
-            ),
-            Connector.GOOGLE to listOf(
-                tool("gmail_search", "Search the user's Gmail. Returns ids for gmail_read.", "query" to "Gmail search, such as from:anna subject:invoice newer_than:7d", "max" to "1 to 20, default 5", optional = max),
-                tool("gmail_read", "Read one Gmail message.", "id" to "Id from gmail_search"),
-                tool("calendar_today", "List today's events in the user's Google Calendar."),
-                tool("drive_list", "List files in the user's Google Drive, most recently changed first.", "query" to "Optional part of the name", optional = setOf("query")),
-            ),
-            Connector.MICROSOFT to listOf(
-                tool("outlook_search", "Search the user's Outlook mail. Returns ids for outlook_read.", "query" to "Search, such as from:anna subject:invoice", "max" to "1 to 20, default 5", optional = max),
-                tool("outlook_read", "Read one Outlook message.", "id" to "The complete id from outlook_search"),
-                tool("ms_calendar_today", "List today's events in the user's Outlook calendar."),
-                tool("onedrive_list", "List the main folder of the user's OneDrive.", "query" to "Optional part of the name", optional = setOf("query")),
-            ),
-            Connector.HOME_ASSISTANT to listOf(
-                tool("ha_states", "List devices and sensors in the user's Home Assistant with their state.", "filter" to "Optional part of the id or name, such as light. or kitchen", optional = setOf("filter")),
-                tool("ha_state", "One Home Assistant entity with all its details.", "entity_id" to "Such as light.kitchen, from ha_states"),
-            ),
-            Connector.NEXTCLOUD to listOf(
-                tool("nextcloud_list", "List a folder in the user's Nextcloud.", "path" to "Folder. Leave it out for the main folder.", optional = setOf("path")),
-                tool("nextcloud_read", "Read a text file from the user's Nextcloud.", "path" to "Path of the file, such as Notes/todo.md"),
-            ),
-            Connector.OPNSENSE to listOf(
-                tool("opnsense_status", "Version of the user's OPNsense firewall and whether updates are waiting."),
-                tool("opnsense_services", "List the services on the user's OPNsense firewall and whether they run."),
-            ),
-        )
-
-        private val OWNER: Map<String, Connector> = TOOLS.flatMap { (connector, tools) -> tools.map { it.function.name to connector } }.toMap()
+        /** Shows characters that could hide or reorder what the user reads. */
+        fun visible(text: String): String = buildString {
+            for (c in text) {
+                val type = Character.getType(c).toByte()
+                val hides = type == Character.CONTROL || type == Character.FORMAT || type == Character.LINE_SEPARATOR || type == Character.PARAGRAPH_SEPARATOR
+                if (hides && c !in "\n\t") append("\\u%04x".format(c.code)) else append(c)
+            }
+        }
     }
 }

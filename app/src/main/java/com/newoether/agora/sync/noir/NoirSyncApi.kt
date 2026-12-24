@@ -94,7 +94,12 @@ internal data class NoirApproval(
     val left: Int = (300 - age).coerceAtLeast(0),
     /** For an address that the assistant wants to open: who gets the request. */
     val site: String? = null,
+    /** For a connected service: it can also be allowed for some minutes. */
+    val lasting: Boolean = false,
+    /** The name of that service. */
+    val service: String? = null,
 ) {
+    val isConnector get() = tool == "connector"
     val isLink get() = tool == "web_fetch"
 }
 
@@ -173,8 +178,8 @@ internal class NoirSyncApi private constructor(
         json.decodeFromString<NoirApprovals>(call(approvalPath, "known" to known.joinToString(","),
             client = waitingClient, wait = waitSeconds))
 
-    suspend fun decide(id: String, approve: Boolean, always: Boolean = false) {
-        call(approvalPath, body = json.encodeToString(NoirDecision(id, if (always) "approve_site" else if (approve) "approve" else "deny")),
+    suspend fun decide(id: String, approve: Boolean, always: Boolean = false, lasting: Boolean = false) {
+        call(approvalPath, body = json.encodeToString(NoirDecision(id, if (always && lasting) "approve_minutes" else if (always) "approve_site" else if (approve) "approve" else "deny")),
             client = waitingClient)
     }
 
