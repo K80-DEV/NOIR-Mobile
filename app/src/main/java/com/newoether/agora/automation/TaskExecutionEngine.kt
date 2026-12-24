@@ -350,6 +350,8 @@ class TaskExecutionEngine(
                 providerRegistry = providerRegistry,
                 ragManager = ragManager,
                 appContext = appContext,
+                // A task has its own backup models.
+                chatBackups = settings.settingsManager.chatBackups.takeIf { requestKind != "task" },
             )
             val captured = builder.captureAdmissionSnapshot(
                 conversationId = conversationId,

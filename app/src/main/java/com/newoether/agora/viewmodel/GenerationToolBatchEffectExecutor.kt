@@ -19,7 +19,8 @@ private const val TOOL_PROGRESS_UI_UPDATE_INTERVAL_MS = 50L
 
 internal class GenerationToolOverlay(
     private val presentation: GenerationToolPresentationSource,
-    private val providerName: String,
+    /** The service that issues the current signatures. A backup model can change it during a Run. */
+    var providerName: String,
 ) {
     private val segments = mutableListOf(MessageSegment(type = "answer"))
     private val citations = mutableListOf<CitationRecord>()

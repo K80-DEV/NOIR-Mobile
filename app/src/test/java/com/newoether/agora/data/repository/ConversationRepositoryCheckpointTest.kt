@@ -42,6 +42,8 @@ class ConversationRepositoryCheckpointTest {
         }
         coEvery { dao.updateMessageCheckpoint(capture(captured)) } returns 1
         coEvery { dao.touchConversationData("conversation", any()) } returns 1
+        // The model that answers can change while a backup takes over.
+        coEvery { dao.updateMessageModel("model-message", any()) } returns 1
         val repository = ConversationRepository(dao, database = null)
         val answer = "partial answer"
         val citation = requireNotNull(

@@ -6,6 +6,22 @@ Open **Settings → Models** to choose the default model and control which confi
 
 Choose the global default used when a conversation has no model override. Only enabled models appear in this selector and in the chat model picker.
 
+## Backup Models for Chats { #backups }
+
+Choose models that take over when the selected model fails. NOIR tries them in the order of the list:
+
+1. The selected model gets its usual 5 retries. A failure that waiting cannot repair, such as an empty balance or a wrong key, moves on at once.
+2. The backup models follow, each with its own retries. A half-written answer is replaced. Tools that have already run do not run again.
+3. If no backup answers, the selected model gets one more turn, unless its failure was one that waiting cannot repair. Then the chat shows the error.
+
+A backup model that answered keeps answering in this chat. **Try the selected model again** sets after how many tool calls or minutes NOIR goes back, whichever comes first. That first try has no retries, so a service that is still down does not keep you waiting. Closing the app also ends the wait.
+
+The name below an answer is the model that finished it. Without a connection, NOIR skips the backup models that are not on this phone.
+
+A chat with a local model only goes to a cloud model when you turn on **Let cloud models replace local ones**. A model on your home network or VPN counts as local.
+
+Backup models use the system prompt, tools and settings of the chat. Choose one that can see images if you send images. An answer that was cut off, or refused for its content, does not go to a backup model. [Tasks](automation.md) have their own list.
+
 ## Custom Models
 
 Add a model manually when provider discovery does not return the required identifier. Each entry stores a provider, the provider's raw model ID, and an optional display alias. The editor keeps provider and raw ID separate; where no explicit alias is stored, NOIR can show an inferred friendly alias.

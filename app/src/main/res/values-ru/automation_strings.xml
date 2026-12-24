@@ -118,4 +118,11 @@
     <string name="task_words_yearly">Каждый год, %1$s в %2$s</string>
     <string name="task_words_once">Один раз, %1$s в %2$s</string>
     <string name="task_any_moment">с минуты на минуту</string>
+    <string name="chat_backups">Резервные модели для чатов</string>
+    <string name="chat_backups_desc">Если выбранная модель не ответила и после 5 повторов, отвечает следующая из списка. Если не ответит ни одна, выбранная модель получит ещё одну попытку.</string>
+    <string name="chat_backups_again">Снова пробовать выбранную модель</string>
+    <string name="chat_backups_after">Через %1$d вызовов инструментов или %2$d мин</string>
+    <string name="chat_backups_cloud">Разрешить облачным моделям заменять локальные</string>
+    <string name="chat_backups_cloud_desc">При сбое локальной модели чат будет отправлен этому провайдеру.</string>
+    <string name="generation_switching_model">Переключение на %1$s</string>
 </resources>

@@ -52,6 +52,7 @@ internal fun <T : Any> BackupModelsDialog(
     picker: @Composable (onPick: (T) -> Unit, onDismiss: () -> Unit) -> Unit,
     onSave: (List<T>?) -> Unit,
     onDismiss: () -> Unit,
+    description: String = stringResource(R.string.task_backups_desc),
 ) {
     var models by remember { mutableStateOf(initial) }
     var picking by remember { mutableStateOf(false) }
@@ -63,7 +64,7 @@ internal fun <T : Any> BackupModelsDialog(
         text = {
             LazyColumn(Modifier.fillMaxWidth()) {
                 item {
-                    Text(stringResource(R.string.task_backups_desc), style = MaterialTheme.typography.bodyMedium)
+                    Text(description, style = MaterialTheme.typography.bodyMedium)
                     if (ownable) Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.task_backups_own), Modifier.weight(1f))
                         Switch(checked = shown != null, onCheckedChange = { models = if (it) emptyList() else null })

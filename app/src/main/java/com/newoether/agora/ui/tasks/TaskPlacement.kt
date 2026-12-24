@@ -153,7 +153,7 @@ private val WAITS = listOf(5, 10, 15, 30, 60)
 private enum class PlacementDialog { PHONE_MODEL, PHONE_BACKUPS, SERVER_MODEL, SERVER_BACKUPS }
 
 @Composable
-private fun PhoneModelPicker(
+internal fun PhoneModelPicker(
     viewModel: ChatViewModel, selected: String?, withDefault: Boolean, onPick: (String?) -> Unit, onDismiss: () -> Unit,
 ) {
     val enabled by viewModel.settings.enabledModels.collectAsState()

@@ -17,8 +17,10 @@ internal fun decodeModelList(saved: String?): List<String> =
 internal fun encodeModelList(models: List<String>): String = Json.encodeToString(models.distinct())
 
 /** Renames the listed models, or drops those for which [change] returns null. */
-internal fun MutablePreferences.changeTaskBackups(change: (String) -> String?) {
-    this[TASK_BACKUP_MODELS]?.let { this[TASK_BACKUP_MODELS] = encodeModelList(decodeModelList(it).mapNotNull(change)) }
+internal fun MutablePreferences.changeBackupModels(change: (String) -> String?) {
+    listOf(TASK_BACKUP_MODELS, CHAT_BACKUP_MODELS).forEach { key ->
+        this[key]?.let { this[key] = encodeModelList(decodeModelList(it).mapNotNull(change)) }
+    }
 }
 
 /** The backup models for every task that has no list of its own. */

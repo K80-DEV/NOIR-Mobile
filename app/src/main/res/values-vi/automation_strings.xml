@@ -118,4 +118,11 @@
     <string name="task_words_yearly">Hằng năm vào %1$s lúc %2$s</string>
     <string name="task_words_once">Một lần vào %1$s lúc %2$s</string>
     <string name="task_any_moment">ngay bây giờ</string>
+    <string name="chat_backups">Mô hình dự phòng cho trò chuyện</string>
+    <string name="chat_backups_desc">Khi mô hình đã chọn vẫn lỗi sau 5 lần thử lại, mô hình tiếp theo trong danh sách sẽ trả lời. Nếu không mô hình nào trả lời, mô hình đã chọn được thử thêm một lần.</string>
+    <string name="chat_backups_again">Thử lại mô hình đã chọn</string>
+    <string name="chat_backups_after">Sau %1$d lần gọi công cụ hoặc %2$d phút</string>
+    <string name="chat_backups_cloud">Cho phép mô hình đám mây thay mô hình cục bộ</string>
+    <string name="chat_backups_cloud_desc">Khi mô hình cục bộ lỗi, cuộc trò chuyện sẽ được gửi tới nhà cung cấp đó.</string>
+    <string name="generation_switching_model">Đang chuyển sang %1$s</string>
 </resources>

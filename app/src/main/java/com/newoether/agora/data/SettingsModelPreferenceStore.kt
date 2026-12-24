@@ -402,7 +402,7 @@ internal class SettingsModelPreferenceStore(
             replaceNullableReference(IMAGE_GEN_MODEL)
             replaceNullableReference(CONTEXT_COMPACT_MODEL)
             replaceNullableReference(SUBAGENT_RECOMMENDED_MODEL)
-            prefs.changeTaskBackups { if (it == oldModelId) newModelId else it }
+            prefs.changeBackupModels { if (it == oldModelId) newModelId else it }
         }
     }
 
@@ -784,7 +784,7 @@ internal fun MutablePreferences.renameProviderModelReferences(
     ).forEach { key ->
         this[key]?.let { modelId -> this[key] = remap(modelId) }
     }
-    changeTaskBackups(remap)
+    changeBackupModels(remap)
     runCatching { json.decodeFromString<Map<String, String>>(this[MODEL_ALIASES_JSON] ?: "{}") }
         .getOrNull()?.let { aliases ->
             this[MODEL_ALIASES_JSON] = json.encodeToString(remapModelPreferenceKeys(aliases, migration))

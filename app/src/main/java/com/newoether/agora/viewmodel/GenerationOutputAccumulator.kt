@@ -246,7 +246,8 @@ internal class GenerationOutputAccumulator(
                     generationErrorMessage = previousError
                     generationErrorCode = previousCode
                 }
-                retryText = context.getString(R.string.generation_retry_attempt, event.attempt, event.maxAttempts)
+                retryText = event.switchingTo?.let { context.getString(R.string.generation_switching_model, it) }
+                    ?: context.getString(R.string.generation_retry_attempt, event.attempt, event.maxAttempts)
                 publishRetrySnapshot()
             }
             is StreamEvent.Error -> {

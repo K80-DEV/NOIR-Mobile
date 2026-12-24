@@ -118,4 +118,11 @@
     <string name="task_words_yearly">كل سنة في %1$s في %2$s</string>
     <string name="task_words_once">مرة واحدة في %1$s في %2$s</string>
     <string name="task_any_moment">في أي لحظة</string>
+    <string name="chat_backups">نماذج احتياطية للمحادثات</string>
+    <string name="chat_backups_desc">إذا استمر فشل النموذج المختار بعد 5 محاولات، يجيب النموذج التالي في هذه القائمة. وإذا لم يجب أي منها، يحصل النموذج المختار على محاولة أخرى.</string>
+    <string name="chat_backups_again">إعادة تجربة النموذج المختار</string>
+    <string name="chat_backups_after">بعد %1$d من استدعاءات الأدوات أو %2$d من الدقائق</string>
+    <string name="chat_backups_cloud">السماح للنماذج السحابية بأن تحل محل المحلية</string>
+    <string name="chat_backups_cloud_desc">عند فشل نموذج محلي تُرسل محادثتك إلى ذلك المزوّد.</string>
+    <string name="generation_switching_model">جارٍ التبديل إلى %1$s</string>
 </resources>

@@ -118,4 +118,11 @@
     <string name="task_words_yearly">Cada año el %1$s a las %2$s</string>
     <string name="task_words_once">Una vez el %1$s a las %2$s</string>
     <string name="task_any_moment">en cualquier momento</string>
+    <string name="chat_backups">Modelos de reserva para chats</string>
+    <string name="chat_backups_desc">Si el modelo elegido sigue fallando tras sus 5 reintentos, responde el siguiente de esta lista. Si ninguno responde, el modelo elegido lo intenta una vez más.</string>
+    <string name="chat_backups_again">Volver a probar el modelo elegido</string>
+    <string name="chat_backups_after">Tras %1$d llamadas a herramientas o %2$d minutos</string>
+    <string name="chat_backups_cloud">Permitir que modelos en la nube sustituyan a los locales</string>
+    <string name="chat_backups_cloud_desc">Si falla un modelo local, tu chat se envía a ese proveedor.</string>
+    <string name="generation_switching_model">Cambiando a %1$s</string>
 </resources>

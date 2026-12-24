@@ -27,10 +27,13 @@ class TaskModels(
     suspend fun needsConsent(main: String?, listed: List<String>): Boolean =
         !backups.cloudAllowed.first() && isLocal(main ?: settings.selectedModel.value) && listed.any { !isLocal(it) }
 
-    private fun isLocal(model: String): Boolean {
-        val provider = providers.providerForModel(model)
-        return provider == Constants.PROVIDER_LOCAL || isLocalAddress(providers.getEffectiveBaseUrl(provider))
-    }
+    private fun isLocal(model: String): Boolean = providers.isLocalModel(model)
+}
+
+/** True when the model runs on this phone, in the home network or in a VPN. */
+internal fun ProviderRegistry.isLocalModel(model: String): Boolean {
+    val provider = providerForModel(model)
+    return provider == Constants.PROVIDER_LOCAL || isLocalAddress(getEffectiveBaseUrl(provider))
 }
 
 /** True for this device, a home network or a VPN. Names count as local only when they cannot be on the internet. */

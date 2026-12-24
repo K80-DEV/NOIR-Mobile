@@ -136,4 +136,11 @@
     <string name="task_words_yearly">Every year on %1$s at %2$s</string>
     <string name="task_words_once">Once on %1$s at %2$s</string>
     <string name="task_any_moment">any moment</string>
+    <string name="chat_backups">Backup models for chats</string>
+    <string name="chat_backups_desc">When the selected model still fails after its 5 retries, the next model on this list answers. Without an answer from any of them, the selected model gets one more turn.</string>
+    <string name="chat_backups_again">Try the selected model again</string>
+    <string name="chat_backups_after">After %1$d tool calls or %2$d minutes</string>
+    <string name="chat_backups_cloud">Let cloud models replace local ones</string>
+    <string name="chat_backups_cloud_desc">Your chat is then sent to that provider when a local model fails.</string>
+    <string name="generation_switching_model">Switching to %1$s</string>
 </resources>
