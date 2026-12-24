@@ -432,7 +432,7 @@ provider, and signatures must never be replayed into another provider protocol.
 
 ## 7. Persistence
 
-The [Room schema](app/schemas/com.newoether.agora.data.local.ChatDatabase/50.json)
+The [Room schema](app/schemas/com.newoether.agora.data.local.ChatDatabase/60.json)
 at version 50 covers chat and automation, settings transfer, semantic indexing,
 attachment ownership, maintenance work and usage accounting.
 
