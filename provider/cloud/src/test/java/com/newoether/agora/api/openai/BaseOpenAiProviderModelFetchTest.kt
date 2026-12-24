@@ -25,11 +25,14 @@ class BaseOpenAiProviderModelFetchTest {
         }
         val requests = Collections.synchronizedList(mutableListOf<RecordedRequest>())
         val serverFailure = AtomicReference<Throwable?>(null)
-        val responseBody =
-            """{"object":"list","data":[{"id":"model-b"},{"id":"model-a"}]}"""
+        // The second one is what Together AI sends.
+        val responses = listOf(
+            """{"object":"list","data":[{"id":"model-b"},{"id":"model-a"}]}""",
+            """[{"id":"model-b","type":"chat"},{"id":"model-a"}]""",
+        )
         val worker = thread(name = "model-fetch-test-server", isDaemon = true) {
             try {
-                repeat(2) {
+                responses.forEach { responseBody ->
                     server.accept().use { socket ->
                         val reader = socket.getInputStream().bufferedReader()
                         val requestLine = reader.readLine()

@@ -35,6 +35,8 @@ val BUILT_IN_REMOTE_PROVIDERS: List<String> = listOf(
     Constants.PROVIDER_OPENCODE_GO,
     Constants.PROVIDER_CHUTES,
     Constants.PROVIDER_FEATHERLESS,
+    Constants.PROVIDER_MISTRAL,
+    Constants.PROVIDER_TOGETHER,
 )
 
 /**

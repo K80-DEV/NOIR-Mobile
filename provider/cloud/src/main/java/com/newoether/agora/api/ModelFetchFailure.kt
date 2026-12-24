@@ -108,6 +108,9 @@ internal fun openAiEndpointCandidates(
 internal fun openAiAuthHeaders(apiKey: String): Map<String, String> =
     if (apiKey.isBlank()) emptyMap() else mapOf("Authorization" to "Bearer $apiKey")
 
+/** Together AI sends the list without the object around it. */
+internal fun openAiModelList(text: String): String = if (text.trimStart().startsWith("[")) "{\"data\":$text}" else text
+
 internal fun nextOpenAiModelPageUrl(endpointUrl: String, cursor: String): String =
     endpointUrl.toHttpUrl()
         .newBuilder()

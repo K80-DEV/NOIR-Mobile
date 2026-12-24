@@ -13,6 +13,8 @@ object ModelConstants {
     const val PROVIDER_OPENCODE_GO = "OpenCode Go"
     const val PROVIDER_CHUTES = "Chutes"
     const val PROVIDER_FEATHERLESS = "Featherless"
+    const val PROVIDER_MISTRAL = "Mistral"
+    const val PROVIDER_TOGETHER = "Together AI"
     const val PROVIDER_OPENAI = "OpenAI"
     const val PROVIDER_GOOGLE = "Google"
     const val PROVIDER_ANTHROPIC = "Anthropic"
