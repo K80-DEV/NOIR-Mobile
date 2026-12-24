@@ -1,6 +1,8 @@
 # About
 
-Open **Settings → About** to see the installed version, build information, project links, licenses, update status, and the optional feedback form.
+**Status: Beta.** Security-audited across nine documented rounds with regression tests; review continues in places. Still, do not expose the server to the public internet yet — run it on your LAN or behind a tunnel you control. Multi-factor authentication is integrated and lands in a future release.
+
+Open **Settings → About** to see the installed version, build information, project links and licenses, and the update status.
 
 ## Updates
 
