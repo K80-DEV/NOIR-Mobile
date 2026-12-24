@@ -160,9 +160,9 @@ The APK goes under `app/build/outputs/apk/fdroid/release/`. Without a release ke
 
 Contributions are welcome through issues and pull requests. By submitting a pull request you agree that your contribution is licensed under the license in effect when it is merged.
 
-**Current license: [GNU General Public License v3.0](LICENSE).** This applies to Agora v2.2.0 and later.
+**NOIR Android: Copyright (c) 2026 K80-DEV. Licensed under the [GNU General Public License v3.0](LICENSE).**
 
-**Historical releases:** v2.1.0 and earlier remain available under their [original MIT License](https://github.com/newo-ether/Agora/blob/9fc92fc3518c880158111ae1e9534ed8ffd09c6d/LICENSE). These licenses apply to different versions; the current project is not offered under a choice of MIT or GPL.
+**Upstream license history (Agora, not NOIR):** Agora v2.2.0 and later are released under the GNU General Public License v3.0, and v2.1.0 and earlier remain available under their [original MIT License](https://github.com/newo-ether/Agora/blob/9fc92fc3518c880158111ae1e9534ed8ffd09c6d/LICENSE). That is a version-based history of the upstream project; NOIR's own license is the GPL-3.0 stated above, and the current project is not offered under a choice of MIT or GPL.
 
 For GPL releases, redistributors must keep the copyright and license notices, state that they changed the files, and make the complete corresponding source available under the same license. The Agora name, logo, and screenshots are not covered by the code license, and modified builds must not imply that they are official or endorsed.
 

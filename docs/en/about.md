@@ -14,10 +14,8 @@ For data handling and network destinations, see [Privacy & Security](privacy.md)
 
 ## License
 
-NOIR is a modified version of [Agora](https://github.com/newo-ether/Agora) by Newo Ether. It is not an official Agora release. NOIR is released under the GNU General Public License v3.0, like the original:
+NOIR Android: Copyright (c) 2026 K80-DEV, released under the [GNU General Public License v3.0](../../LICENSE) — the repository's LICENSE file and change notice are authoritative.
 
-Agora v2.2.0 and later are released under the [GNU General Public License v3.0](https://github.com/newo-ether/Agora/blob/master/LICENSE).
+NOIR is a modified version of [Agora](https://github.com/newo-ether/Agora) by Newo Ether and is not an official Agora release. Upstream license history (Agora, not NOIR): v2.2.0 and later are released under the [GNU General Public License v3.0](https://github.com/newo-ether/Agora/blob/master/LICENSE), and versions up to v2.1.0 remain available under their [original MIT License](https://github.com/newo-ether/Agora/blob/9fc92fc3518c880158111ae1e9534ed8ffd09c6d/LICENSE). That is a version-based history of the upstream project; NOIR's own license is the GPL-3.0 stated above.
 
-Versions up to v2.1.0 remain available under their [original MIT License](https://github.com/newo-ether/Agora/blob/9fc92fc3518c880158111ae1e9534ed8ffd09c6d/LICENSE). This is a version-based license history, not a choice of MIT or GPL for the current project.
-
-The complete source of NOIR Android is its own repository, which contains the licence and the change notice. Redistributors must keep the copyright and license notices, state that they changed the files, and make the corresponding source available under the same license.
+Redistributors must keep the copyright and license notices, state that they changed the files, and make the corresponding source available under the same license.
