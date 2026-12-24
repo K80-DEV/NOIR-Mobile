@@ -24,6 +24,9 @@ import com.newoether.agora.tool.ToolExecutionResult
 import com.newoether.agora.tool.ToolImageStore
 import com.newoether.agora.tool.ToolPresentationMetadata
 import com.newoether.agora.tool.ToolProvider
+import com.newoether.agora.tool.AskUserToolProvider
+import com.newoether.agora.tool.LinkGuard
+import com.newoether.agora.tool.LinkSites
 import com.newoether.agora.tool.WebSearchToolProvider
 import com.newoether.agora.util.Constants
 import kotlinx.coroutines.CancellationException
@@ -115,7 +118,12 @@ internal class GenerationToolExecutor private constructor(
                     com.newoether.agora.tool.GoalToolProvider(conversations),
                     MemoryToolProvider(memoryManager),
                     SkillToolProvider(skillManager),
-                    WebSearchToolProvider(),
+                    WebSearchToolProvider(
+                        // Every surface that can show a question brings the tool that asks one.
+                        additionalProviders.filterIsInstance<AskUserToolProvider>().firstOrNull()?.let {
+                            LinkGuard(conversations, it.askUser, LinkSites.of(app)) { id, arguments -> app.getString(id, *arguments) }
+                        },
+                    ),
                     RagToolProvider(conversations, generatingConversationIds),
                     imageGenProvider,
                     shellProvider,
@@ -353,6 +361,8 @@ internal fun toolExecutionTimeoutMs(
     "image_generate" -> Constants.IMAGE_GENERATION_TIMEOUT_MS
     // Ask User owns one configured deadline for its whole question set.
     "ask_user" -> Long.MAX_VALUE
+    // The user may first have to allow the address.
+    "web_fetch" -> defaultTimeoutMs + LinkGuard.LINK_QUESTION_MS
     else -> defaultTimeoutMs
 }
 

@@ -184,4 +184,15 @@
     <string name="kai_import_nothing">Mọi thứ trong tệp này đã có sẵn.</string>
     <string name="kai_import_memory_done">Ký ức nằm trong %1$s.</string>
     <string name="kai_import_prompt_done">Lời nhắc hệ thống “Kai” có trong danh sách của bạn. Hãy chọn để sử dụng.</string>
+    <string name="noir_link_title">Mở địa chỉ này?</string>
+    <string name="noir_link_from">NOIR tự ghép địa chỉ này. Hãy kiểm tra để chắc chắn không có gì riêng tư trong đó, vì trang web có thể đọc toàn bộ.</string>
+    <string name="link_question">Mở địa chỉ này?\n\n%1$s\n\nTrợ lý tự ghép địa chỉ này. Hãy kiểm tra để chắc chắn không có gì riêng tư trong đó, vì %2$s có thể đọc toàn bộ.</string>
+    <string name="link_open_once">Mở một lần</string>
+    <string name="link_open_always">Luôn mở %1$s</string>
+    <string name="link_no">Không</string>
+    <string name="links_title">Liên kết</string>
+    <string name="links_ask">Hỏi trước khi mở địa chỉ lạ</string>
+    <string name="links_ask_desc">Sau khi cuộc trò chuyện đã đọc một trang web, tệp hoặc kết quả công cụ, trợ lý sẽ hỏi trước khi mở địa chỉ do chính nó ghép. Nhờ vậy dữ liệu của bạn không bị gửi đi trong liên kết.</string>
+    <string name="links_always">Mở mà không hỏi</string>
+    <string name="links_remove">Hỏi lại về %1$s</string>
 </resources>

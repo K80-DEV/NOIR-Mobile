@@ -184,4 +184,15 @@
     <string name="kai_import_nothing">このファイルの内容はすべてインポート済みです。</string>
     <string name="kai_import_memory_done">メモリは %1$s にあります。</string>
     <string name="kai_import_prompt_done">システムプロンプト「Kai」を一覧に追加しました。使用するには選択してください。</string>
+    <string name="noir_link_title">このアドレスを開きますか？</string>
+    <string name="noir_link_from">このアドレスは NOIR が自分で組み立てたものです。サイト側は全体を読めるため、個人的な情報が含まれていないか確認してください。</string>
+    <string name="link_question">このアドレスを開きますか？\n\n%1$s\n\nアシスタントが自分で組み立てたものです。%2$s は全体を読めるため、個人的な情報が含まれていないか確認してください。</string>
+    <string name="link_open_once">今回だけ開く</string>
+    <string name="link_open_always">%1$s を常に開く</string>
+    <string name="link_no">いいえ</string>
+    <string name="links_title">リンク</string>
+    <string name="links_ask">未知のアドレスを開く前に確認</string>
+    <string name="links_ask_desc">チャットが Web ページ、ファイル、ツールの結果を読んだ後は、アシスタントが自分で組み立てたアドレスを開く前に確認します。リンクに紛れてデータが外部へ出るのを防ぎます。</string>
+    <string name="links_always">確認せずに開きます</string>
+    <string name="links_remove">%1$s を再び確認する</string>
 </resources>

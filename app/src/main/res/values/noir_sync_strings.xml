@@ -197,4 +197,15 @@
     <string name="kai_import_nothing">Everything from this file was already here.</string>
     <string name="kai_import_memory_done">The memories are in %1$s.</string>
     <string name="kai_import_prompt_done">The system prompt “Kai” is in your list. Choose it to use it.</string>
+    <string name="noir_link_title">Open this address?</string>
+    <string name="noir_link_from">NOIR put this address together itself. Check that nothing private is in it, because the site can read all of it.</string>
+    <string name="link_question">Open this address?\n\n%1$s\n\nThe assistant put it together itself. Check that nothing private is in it, because %2$s can read all of it.</string>
+    <string name="link_open_once">Open once</string>
+    <string name="link_open_always">Always open %1$s</string>
+    <string name="link_no">No</string>
+    <string name="links_title">Links</string>
+    <string name="links_ask">Ask before opening unknown addresses</string>
+    <string name="links_ask_desc">After a chat has read a web page, a file or the result of a tool, the assistant asks before it opens an address that it put together itself. This keeps your data from leaving inside a link.</string>
+    <string name="links_always">Opens without asking</string>
+    <string name="links_remove">Ask about %1$s again</string>
 </resources>

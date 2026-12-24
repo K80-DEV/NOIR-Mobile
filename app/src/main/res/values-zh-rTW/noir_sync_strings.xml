@@ -184,4 +184,15 @@
     <string name="kai_import_nothing">此檔案中的所有內容都已存在。</string>
     <string name="kai_import_memory_done">記憶儲存在 %1$s 中。</string>
     <string name="kai_import_prompt_done">系統提示詞「Kai」已在清單中。選取後即可使用。</string>
+    <string name="noir_link_title">開啟此網址？</string>
+    <string name="noir_link_from">此網址由 NOIR 自行組成。請確認其中沒有私人內容，因為網站可以讀取全部內容。</string>
+    <string name="link_question">開啟此網址？\n\n%1$s\n\n此網址由助理自行組成。請確認其中沒有私人內容，因為 %2$s 可以讀取全部內容。</string>
+    <string name="link_open_once">僅開啟一次</string>
+    <string name="link_open_always">一律開啟 %1$s</string>
+    <string name="link_no">不開啟</string>
+    <string name="links_title">連結</string>
+    <string name="links_ask">開啟未知網址前詢問</string>
+    <string name="links_ask_desc">聊天讀取過網頁、檔案或工具結果後，助理在開啟自行組成的網址前會先詢問，避免您的資料藏在連結中外洩。</string>
+    <string name="links_always">不詢問直接開啟</string>
+    <string name="links_remove">重新詢問 %1$s</string>
 </resources>

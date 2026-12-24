@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,8 +51,8 @@ internal fun NoirApprovalDialogs(noir: NoirConnection, notify: suspend (String) 
         NoirApprovalDialog(
             request = request,
             onLater = { noir.postpone(request.id) },
-            onAnswer = { approve ->
-                noir.answer(request.id, approve).also { if (it == NoirAnswer.GONE) scope.launch { notify(gone) } }
+            onAnswer = { approve, always ->
+                noir.answer(request.id, approve, always).also { if (it == NoirAnswer.GONE) scope.launch { notify(gone) } }
             },
         )
     }
@@ -61,7 +62,7 @@ internal fun NoirApprovalDialogs(noir: NoirConnection, notify: suspend (String) 
 internal fun NoirApprovalDialog(
     request: NoirApproval,
     onLater: () -> Unit,
-    onAnswer: suspend (Boolean) -> NoirAnswer,
+    onAnswer: suspend (approve: Boolean, always: Boolean) -> NoirAnswer,
 ) {
     val scope = rememberCoroutineScope()
     var sending by remember { mutableStateOf(false) }
@@ -72,11 +73,11 @@ internal fun NoirApprovalDialog(
         delay(READY_MS)
         ready = true
     }
-    fun send(approve: Boolean) {
+    fun send(approve: Boolean, always: Boolean = false) {
         sending = true
         failed = false
         scope.launch {
-            failed = onAnswer(approve) == NoirAnswer.FAILED
+            failed = onAnswer(approve, always) == NoirAnswer.FAILED
             sending = false
         }
     }
@@ -84,13 +85,14 @@ internal fun NoirApprovalDialog(
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = { if (!sending) onLater() },
-        title = { Text(stringResource(R.string.noir_command_title)) },
+        title = { Text(stringResource(if (request.isLink) R.string.noir_link_title else R.string.noir_command_title)) },
         text = {
             // Another app that draws over this window must not be able to steer the tap.
             val view = LocalView.current
             SideEffect { view.rootView.filterTouchesWhenObscured = true }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.noir_command_from, request.tool, request.user),
+                Text(if (request.isLink) stringResource(R.string.noir_link_from)
+                    else stringResource(R.string.noir_command_from, request.tool, request.user),
                     style = MaterialTheme.typography.bodyMedium)
                 Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
                     val parts = remember(request.preview) { request.preview.lines().flatMap { it.chunked(1000).ifEmpty { listOf("") } } }
@@ -101,13 +103,18 @@ internal fun NoirApprovalDialog(
                         }
                     }
                 }
+                request.site?.let { site ->
+                    OutlinedButton(enabled = !sending && ready, onClick = { send(approve = true, always = true) }) {
+                        Text(stringResource(R.string.link_open_always, site))
+                    }
+                }
                 if (failed) Text(stringResource(R.string.noir_command_failed), color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(enabled = !sending && ready, onClick = { send(false) }) { Text(stringResource(R.string.noir_command_deny)) }
-                Button(enabled = !sending && ready && request.preview.isNotEmpty(), onClick = { send(true) }) { Text(stringResource(R.string.noir_command_approve)) }
+                Button(enabled = !sending && ready && request.preview.isNotEmpty(), onClick = { send(true) }) { Text(stringResource(if (request.isLink) R.string.link_open_once else R.string.noir_command_approve)) }
             }
         },
         dismissButton = {

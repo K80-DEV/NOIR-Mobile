@@ -31,8 +31,8 @@ class NoirApprovalDialogTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             AgoraTheme {
-                NoirApprovalDialog(NoirApproval("a", "run_shell", "owner", "command: uptime"), { later++ }) {
-                    answers += it
+                NoirApprovalDialog(NoirApproval("a", "run_shell", "owner", "command: uptime"), { later++ }) { approve, _ ->
+                    answers += approve
                     NoirAnswer.FAILED
                 }
             }
@@ -50,5 +50,25 @@ class NoirApprovalDialogTest {
         compose.onNodeWithText("Later").performClick()
         compose.mainClock.advanceTimeBy(100)
         assertEquals(1, later)
+    }
+
+    @Test fun anAddressCanBeAllowedForItsSite() {
+        val answers = mutableListOf<Pair<Boolean, Boolean>>()
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            AgoraTheme {
+                NoirApprovalDialog(NoirApproval("a", "web_fetch", "owner", "https://shop.example/?q=1", site = "shop.example"), {}) { approve, always ->
+                    answers += approve to always
+                    NoirAnswer.SENT
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(1_500)
+        compose.onNodeWithText("Open this address?").assertIsDisplayed()
+        compose.onNodeWithText("Always open shop.example").performClick()
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText("Open once").performClick()
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(listOf(true to true, true to false), answers)
     }
 }

@@ -189,4 +189,15 @@
     <string name="kai_import_nothing">كل ما في هذا الملف موجود هنا بالفعل.</string>
     <string name="kai_import_memory_done">الذكريات موجودة في %1$s.</string>
     <string name="kai_import_prompt_done">موجّه النظام «Kai» موجود في قائمتك. اختره لاستخدامه.</string>
+    <string name="noir_link_title">هل تريد فتح هذا العنوان؟</string>
+    <string name="noir_link_from">ركّب NOIR هذا العنوان بنفسه. تأكد من خلوه من أي شيء خاص، لأن الموقع يستطيع قراءته كاملاً.</string>
+    <string name="link_question">هل تريد فتح هذا العنوان؟\n\n%1$s\n\nركّبه المساعد بنفسه. تأكد من خلوه من أي شيء خاص، لأن %2$s يستطيع قراءته كاملاً.</string>
+    <string name="link_open_once">فتح مرة واحدة</string>
+    <string name="link_open_always">فتح %1$s دائمًا</string>
+    <string name="link_no">لا</string>
+    <string name="links_title">الروابط</string>
+    <string name="links_ask">السؤال قبل فتح العناوين غير المعروفة</string>
+    <string name="links_ask_desc">بعد أن تقرأ المحادثة صفحة ويب أو ملفًا أو نتيجة أداة، يسأل المساعد قبل فتح عنوان ركّبه بنفسه. هذا يمنع خروج بياناتك داخل رابط.</string>
+    <string name="links_always">يُفتح دون سؤال</string>
+    <string name="links_remove">السؤال عن %1$s مجددًا</string>
 </resources>
