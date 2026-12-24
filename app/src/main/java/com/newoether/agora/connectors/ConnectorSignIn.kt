@@ -15,7 +15,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 internal class ConnectorTokens(val access: String, val refresh: String?, val lifetime: Long)
 
 /**
- * Browser sign-in at Google and Microsoft with the user's own app registration, for reading only.
+ * Browser sign-in at Google and Microsoft with the user's own app registration, for reading only unless they chose more.
  * Google sends the browser back to a port on this phone, which its "Desktop app" clients allow.
  * Microsoft shows a page where the user enters a code.
  */
@@ -41,7 +41,7 @@ internal class ConnectorSignIn(
                     .addQueryParameter("client_id", entry.user)
                     .addQueryParameter("redirect_uri", back)
                     .addQueryParameter("response_type", "code")
-                    .addQueryParameter("scope", GOOGLE_SCOPES)
+                    .addQueryParameter("scope", googleScopes(entry.scope))
                     // Without these two, Google gives no lasting access.
                     .addQueryParameter("access_type", "offline")
                     .addQueryParameter("prompt", "consent")
@@ -69,7 +69,7 @@ internal class ConnectorSignIn(
     suspend fun microsoft(entry: ConnectorEntry, showCode: (String) -> Unit): ConnectorTokens {
         val start = post(
             MICROSOFT, microsoft + "devicecode",
-            FormBody.Builder().add("client_id", entry.user).add("scope", MICROSOFT_SCOPES),
+            FormBody.Builder().add("client_id", entry.user).add("scope", microsoftScopes(entry.scope)),
         )
         val device = start["device_code"].text
         val code = start["user_code"].text
@@ -104,19 +104,19 @@ internal class ConnectorSignIn(
         }
     }
 
-    suspend fun refresh(connector: Connector, entry: ConnectorEntry): ConnectorTokens {
+    suspend fun refresh(entry: ConnectorEntry): ConnectorTokens {
         val form = FormBody.Builder().add("grant_type", "refresh_token").add("refresh_token", entry.refresh)
-        return if (connector == Connector.GOOGLE) {
+        return if (entry.service == "google") {
             tokens("Google", post("Google", google.token, form.client(entry)), needsRefresh = false)
         } else {
-            form.add("client_id", entry.user).add("scope", MICROSOFT_SCOPES)
+            form.add("client_id", entry.user).add("scope", microsoftScopes(entry.scope))
             tokens(MICROSOFT, post(MICROSOFT, microsoft + "token", form), needsRefresh = false)
         }
     }
 
     /** Ends the access at Google. Microsoft offers this only on its website. */
-    suspend fun revoke(connector: Connector, entry: ConnectorEntry) {
-        if (connector != Connector.GOOGLE || entry.refresh.isEmpty()) return
+    suspend fun revoke(entry: ConnectorEntry) {
+        if (entry.service != "google" || entry.refresh.isEmpty()) return
         http.send("Google", google.revoke.toHttpUrl(), method = "POST", body = FormBody.Builder().add("token", entry.refresh).build())
     }
 
@@ -147,8 +147,19 @@ internal class ConnectorSignIn(
         const val CALLBACK = "/callback"
         const val SIGN_IN_MS = 10 * 60_000L
         const val MICROSOFT = "Microsoft"
-        const val MICROSOFT_SCOPES = "User.Read offline_access Mail.Read Calendars.Read Files.Read.All"
-        const val GOOGLE_SCOPES = "https://www.googleapis.com/auth/gmail.readonly " +
-            "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/drive.readonly"
+        const val GOOGLE_API = "https://www.googleapis.com/auth/"
+
+        fun googleScopes(scope: String) =
+            (if (scope == "read") listOf("gmail.readonly", "calendar.readonly", "drive.readonly")
+            else listOf("gmail.modify", "gmail.settings.basic", "calendar", "drive", "documents", "spreadsheets", "presentations", "tasks", "contacts"))
+                .joinToString(" ") { GOOGLE_API + it }
+
+        /** Teams is only for work and school accounts; a private account cannot sign in with its rights. */
+        fun microsoftScopes(scope: String) = when (scope) {
+            "read" -> "User.Read offline_access Mail.Read Calendars.Read Files.Read.All"
+            else -> "User.Read offline_access Mail.ReadWrite Mail.Send MailboxSettings.ReadWrite Calendars.ReadWrite " +
+                "Files.ReadWrite.All Tasks.ReadWrite Contacts.ReadWrite Notes.ReadWrite" +
+                if (scope == "work") " Chat.ReadWrite Team.ReadBasic.All Channel.ReadBasic.All ChannelMessage.Send" else ""
+        }
     }
 }

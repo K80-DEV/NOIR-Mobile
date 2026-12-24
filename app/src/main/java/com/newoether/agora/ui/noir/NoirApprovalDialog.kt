@@ -85,14 +85,14 @@ internal fun NoirApprovalDialog(
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = { if (!sending) onLater() },
-        title = { Text(stringResource(if (request.isLink) R.string.noir_link_title else R.string.noir_command_title)) },
+        title = { Text(stringResource(if (request.isLink) R.string.noir_link_title else if (request.isConnector) R.string.connector_ask_title else R.string.noir_command_title)) },
         text = {
             // Another app that draws over this window must not be able to steer the tap.
             val view = LocalView.current
             SideEffect { view.rootView.filterTouchesWhenObscured = true }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(if (request.isLink) stringResource(R.string.noir_link_from)
-                    else stringResource(R.string.noir_command_from, request.tool, request.user),
+                    else stringResource(R.string.noir_command_from, request.service ?: request.tool, request.user),
                     style = MaterialTheme.typography.bodyMedium)
                 Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
                     val parts = remember(request.preview) { request.preview.lines().flatMap { it.chunked(1000).ifEmpty { listOf("") } } }
@@ -107,6 +107,10 @@ internal fun NoirApprovalDialog(
                     OutlinedButton(enabled = !sending && ready, onClick = { send(approve = true, always = true) }) {
                         Text(stringResource(R.string.link_open_always, site))
                     }
+                }
+                if (request.lasting) OutlinedButton(enabled = !sending && ready && request.preview.isNotEmpty(), onClick = { send(approve = true, always = true) }) {
+                    // NOIR allows it for this long.
+                    Text(stringResource(R.string.connector_allow_minutes, 15))
                 }
                 if (failed) Text(stringResource(R.string.noir_command_failed), color = MaterialTheme.colorScheme.error)
             }

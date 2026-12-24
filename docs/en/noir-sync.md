@@ -37,7 +37,7 @@ This is off by default. Turn on **Sync API keys and connections** and enter the 
 
 - provider keys: OpenAI, Anthropic, Google Gemini, Open Router, Groq, Mistral, Together AI, Chutes and Featherless
 - search keys: Brave, Serper and Tavily
-- connections: GitHub, Home Assistant, Nextcloud and OPNsense
+- [connections](connections.md), except Google and Microsoft, where every device signs in itself, and services whose address is the device itself, such as `localhost`. What the assistant may do stays a choice of each device
 
 A change on one side reaches the other with the next sync. If the keys are different at the start, NOIR Sync asks which one to keep. A key of the phone that is replaced this way stays in the provider's list, but is not used. Deleting a key only deletes it on one side, so delete it on both to get rid of it.
 

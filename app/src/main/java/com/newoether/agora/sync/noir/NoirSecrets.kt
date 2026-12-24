@@ -1,6 +1,5 @@
 package com.newoether.agora.sync.noir
 
-import com.newoether.agora.connectors.Connector
 import com.newoether.agora.connectors.ConnectorEntry
 import com.newoether.agora.connectors.Connectors
 import com.newoether.agora.data.ApiKeyEntry
@@ -39,6 +38,7 @@ internal data class NoirSecretsResult(val refused: Map<String, String> = emptyMa
 @Serializable
 internal data class NoirSecretConnection(
     @SerialName("address") val address: String,
+    @SerialName("label") val label: String? = null,
     @SerialName("secret") val secret: String,
     @SerialName("user") val user: String,
 ) {
@@ -59,6 +59,12 @@ internal interface NoirSecretsPhone {
 
     /** Saves [value]. A key that the phone had goes only if [replace] is set; otherwise it stays as an unused one. */
     suspend fun write(name: String, value: String, replace: Boolean)
+
+    /** What the user calls it, or null if this phone cannot use it. */
+    fun title(name: String): String?
+
+    /** False for a connection to the device itself. On another device, that address leads to something else. */
+    fun travels(name: String, value: String): Boolean = true
 }
 
 /**
@@ -111,9 +117,10 @@ internal class NoirSecrets(
         val download = mutableMapOf<String, Boolean>()
         val upload = mutableMapOf<String, String>()
         val conflicts = mutableListOf<String>()
-        for (name in (local.keys + remote.entries.keys).filter { it in names }) {
+        for (name in (local.keys + remote.entries.keys).filter { phone.title(it) != null }) {
             val here = local[name]
             val there = remote.entries[name]
+            if (listOfNotNull(here, there).any { !phone.travels(name, it) }) continue
             val before = saved.hashes[name]
             when {
                 name in remote.locked -> Unit
@@ -158,6 +165,8 @@ internal class NoirSecrets(
         return download.size + upload.size - reasons.size
     }
 
+    private fun title(name: String): String = phone.title(name) ?: name
+
     private fun save(next: Saved) {
         if (next == saved) return
         store.write(Json.encodeToString(next))
@@ -176,15 +185,17 @@ internal class NoirSecrets(
             "chutes" to Constants.PROVIDER_CHUTES,
         )
         val search = mapOf("brave" to "Brave", "serper" to "Serper", "tavily" to "Tavily")
-        val connectors = mapOf(
-            "github" to Connector.GITHUB, "homeassistant" to Connector.HOME_ASSISTANT,
-            "nextcloud" to Connector.NEXTCLOUD, "opnsense" to Connector.OPNSENSE,
-        )
-        private val names = models.keys.map { "model:$it" } + search.keys.map { "search:$it" } + connectors.keys.map { "connect:$it" }
 
-        fun title(name: String): String {
-            val item = name.substringAfter(':')
-            return models[item] ?: search[item] ?: connectors[item]?.title ?: item
+        private val CONNECTION = Regex("connect:([a-z0-9]+)(_[2-9])?")
+
+        /** The service of a connection such as `connect:github_2`, or null if [name] is none. */
+        fun service(name: String): String? = CONNECTION.matchEntire(name)?.groupValues?.get(1)
+
+        /** The name of an API key, or null if [name] is something else. */
+        fun title(name: String): String? = when (name.substringBefore(':')) {
+            "model" -> models[name.substringAfter(':')]
+            "search" -> search[name.substringAfter(':')]
+            else -> null
         }
     }
 }
@@ -202,10 +213,23 @@ internal class NoirSecretsSettings(
         }
         val search = settings.webSearchApiKeys.first()
         for (id in NoirSecrets.search.keys) search[id]?.trim()?.takeIf { it.isNotEmpty() }?.let { put("search:$id", it) }
-        val connected = connectors().entries.value
-        for ((id, connector) in NoirSecrets.connectors) connected[connector]?.let { entry ->
-            put("connect:$id", Json.encodeToString(NoirSecretConnection(entry.address.trimEnd('/'), entry.secret, entry.user)))
+        for ((id, entry) in connectors().entries.value) if (title("connect:$id") != null) {
+            put("connect:$id", Json.encodeToString(NoirSecretConnection(
+                address = entry.address.trimEnd('/'), label = entry.label.ifEmpty { null }, secret = entry.secret, user = entry.user)))
         }
+    }
+
+    /** Google and Microsoft give every device its own access, so those stay where they are. */
+    override fun title(name: String): String? {
+        val service = NoirSecrets.service(name) ?: return NoirSecrets.title(name)
+        if (connectors().catalogue.services[service].let { it == null || it.oauth != null }) return null
+        return connectors().title(name.substringAfter(':'))
+    }
+
+    override fun travels(name: String, value: String): Boolean {
+        if (!name.startsWith("connect:")) return true
+        val address = try { Json.decodeFromString<NoirSecretConnection>(value).address } catch (_: IllegalArgumentException) { return false }
+        return address.lowercase().split(',').none { LOOPBACK.containsMatchIn(it.trim()) }
     }
 
     override suspend fun write(name: String, value: String, replace: Boolean) {
@@ -223,12 +247,16 @@ internal class NoirSecretsSettings(
             "search" -> settings.saveWebSearchApiKey(id, value)
             "connect" -> {
                 val fields = Json.decodeFromString<NoirSecretConnection>(value)
-                connectors().receive(NoirSecrets.connectors.getValue(id),
-                    ConnectorEntry(address = fields.address, user = fields.user, secret = fields.secret))
+                connectors().receive(id, ConnectorEntry(service = NoirSecrets.service(name)!!,
+                    address = fields.address, user = fields.user, secret = fields.secret, label = fields.label.orEmpty()))
             }
         }
     }
 
     private fun current(keys: List<ApiKeyEntry>, active: Map<String, String>, provider: String): ApiKeyEntry? =
         keys.filter { it.provider == provider }.let { own -> own.find { it.id == active[provider] } ?: own.firstOrNull() }
+
+    private companion object {
+        val LOOPBACK = Regex("""^([a-z]+://)?(localhost|[a-z0-9.-]+\.localhost|127\.[0-9.]+|0\.0\.0\.0|\[?::1\]?|\[::\]|\[::ffff:[^\]]*\])\.?(:\d+)?(/|$)""")
+    }
 }

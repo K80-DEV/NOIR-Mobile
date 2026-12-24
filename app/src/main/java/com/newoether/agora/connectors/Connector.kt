@@ -3,23 +3,15 @@ package com.newoether.agora.connectors
 import java.io.IOException
 import kotlinx.serialization.Serializable
 
-/** The services the assistant can read from, the same as on the NOIR server. None of the tools change anything. */
-internal enum class Connector(val title: String, val needsAddress: Boolean = false, val signsIn: Boolean = false) {
-    GITHUB("GitHub"),
-    GOOGLE("Google", signsIn = true),
-    MICROSOFT("Microsoft 365", signsIn = true),
-    HOME_ASSISTANT("Home Assistant", needsAddress = true),
-    NEXTCLOUD("Nextcloud", needsAddress = true),
-    OPNSENSE("OPNsense", needsAddress = true),
-}
-
 /**
- * What the user entered for one service. [user] is the account name for Nextcloud, the API key for
- * OPNsense and the client ID for Google and Microsoft. [secret] is the token, app password, API
- * secret or client secret. [certificate] is set if the user confirmed a certificate by hand.
+ * What the user entered for one service. [user] is the account name, API key or client ID and
+ * [secret] the token or password; the catalogue says which. [certificate] is set if the user
+ * confirmed a certificate by hand.
  */
 @Serializable
 internal data class ConnectorEntry(
+    /** The id in the catalogue. Empty in entries of older versions, where the key says it. */
+    val service: String = "",
     val address: String = "",
     val user: String = "",
     val secret: String = "",
@@ -27,9 +19,14 @@ internal data class ConnectorEntry(
     val certificate: String = "",
     /** Whom or what NOIR found there, for the settings page. */
     val account: String = "",
+    /** The user's own name for it, if there are several of one kind. */
+    val label: String = "",
     val enabled: Boolean = true,
+    val permissions: ConnectorPermissions = ConnectorPermissions(),
+    /** What Google or Microsoft were asked for: "read", "full" or "work". */
+    val scope: String = "read",
 ) {
-    override fun toString() = "ConnectorEntry(address=$address, account=$account, enabled=$enabled)"
+    override fun toString() = "ConnectorEntry(service=$service, address=$address, account=$account, enabled=$enabled)"
 }
 
 /** [message] is for the model and in English. The settings page words [kind] itself. */
