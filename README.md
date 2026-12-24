@@ -1,81 +1,44 @@
 <div align="center">
   <img src="app/src/main/assets/noir-emblem.svg" alt="NOIR" width="112" />
-
 # NOIR Android
+Android client for [NOIR](https://github.com/K80-DEV/noir) — your own self-hosted AI home.
+The app runs locally, and pairs with your own NOIR server for sync, tasks and approvals.
 
-Android client for [NOIR](https://github.com/K80-DEV/noir), based on [Agora](https://github.com/newo-ether/Agora) by Newo Ether. The app runs locally and supports optional two-way NOIR conversation sync.
+**Status: Beta.** Security-audited across nine documented rounds with regression
+tests; review continues in places. Still, do not expose the server to the public
+internet yet — run it on your LAN or behind a tunnel you control. Multi-factor
+authentication is integrated and lands in a future release.
 
-[GPLv3 license](LICENSE) · [Manual](docs/en/index.md)
-
+[GPLv3 license](LICENSE) · [Manual](docs/en/index.md) · [NOIR server](https://github.com/K80-DEV/noir)
 </div>
 
-## Features
+## What this is
 
-NOIR is an open-source AI client for Android. Chat history lives on your device. Bring your own provider, connect to a server or run a GGUF model on the phone.
+NOIR for Android is an open-source AI client (GPL-3.0) modified from
+[Agora](https://github.com/newo-ether/Agora) by Newo Ether. Chat history lives on
+your device by default. Bring your own provider, connect to your own NOIR server,
+or run a GGUF model on the phone itself. Everything network-facing is optional and
+off until you turn it on.
 
-| From your phone | What you can do |
+## What makes it NOIR
+
+These are the features this fork added on top of Agora. All of them need your own
+[NOIR](https://github.com/K80-DEV/noir) server; none of them is required for the
+app to work standalone.
+
+| With your own NOIR server | What you can do |
 | --- | --- |
-| **[Cross-device sync](#cross-device-sync)** | Continue a chat from your own NOIR server on your phone, with its branches, attachments and history. Switch models and keep going. |
-| **[Multi-device shell access](#multi-device-shell-access)** | Ask one agent to check a render on your workstation, copy a preview to your file server and show it in chat. |
-| **[Phone Use](#phone-use)** | Let the agent operate Android apps. With Shizuku it can work on a separate screen while you use yours. Not available in the Google Play build. |
-| **[Remote Codex and Claude Code sessions](#remote-codex-and-claude-code-sessions)** | Step away from your computer, follow a coding session on your phone and send instructions back to the native client. |
+| **Two-way sync** | Chats with branches, attachments and full history move between the server website and the phone; switch models mid-chat and keep going. If both sides changed the same thing, the app asks which version to keep. |
+| **Tasks on either side** | Save a prompt to run on the phone, on the server, or server-then-phone — manually, once, or on a schedule. |
+| **Command approvals** | The server asks before it runs something on your machine; you approve or deny from the phone, in chat or on the approvals screen. |
+| **Push messages** | Optional UnifiedPush delivery, so tasks and approvals can reach the phone while it is closed. |
+| **Usage and cache transparency** | Per-model, per-day token and cache accounting in **Settings → Usage**. The model's own limits still apply. |
 
-Each feature has its own setup. **Pairing a PC does not grant shell access or control of a coding session.**
+[Setup guide](docs/en/noir-sync.md)
 
-<img src="assets/feature_graphic.png" alt="NOIR for Android" width="100%" />
+## On-device AI
 
-[Get started](#getting-started) · [Conversations](#conversations-and-context) · [Agent tools](#agent-tools) · [Voice and media](#voice-and-media) · [Privacy](#data-and-privacy) · [Build](#build-from-source)
-
-## Cross-device sync
-
-Connect the app to your own [NOIR](https://github.com/K80-DEV/noir) server under **[Settings → NOIR Sync](docs/en/noir-sync.md)**. Chats with their attachments and history, memories and system prompts then move between the website and the phone, and you can answer the server's command requests from the app. If both sides changed the same thing, the app asks which version to keep.
-
-## Multi-device shell access
-
-Open **[Settings → Shell](docs/en/shell.md)**. Give each target a distinct name and review its confirmation policy. A model with tool support can choose a different machine for each step of the same request.
-
-> Check the latest render log on `Workstation`. If frame 120 finished, make a JPEG preview there, copy it to `File Server` and show it here. Leave the original untouched.
-
-For this example, add both machines as [Conch](https://github.com/newo-ether/conch) hosts. The agent can read the log, run the workstation's image tools and transfer the JPEG directly through the file tools. You don't need Agora Desktop on either host.
-
-| Target | What the agent can do |
-| --- | --- |
-| **Conch** | Run commands, monitor jobs, search and edit files, inspect images and transfer files across hosts. |
-| **SSH** | Run commands and work with remote files using a password or private key. Verify and pin the host key. Durable jobs and `file_transfer` require a different target. |
-| **[Local Sandbox](docs/en/sandbox.md)** | Run Linux tools on the phone in a PRoot environment. Choose Alpine, Debian or Ubuntu. Each distribution keeps its own packages and files. |
-
-**Long jobs.** With Local Sandbox or Conch, a foreground wait can expire while the command keeps running. Use the job ID to check output, wait longer or stop the job without running it twice.
-
-**File transfers.** `file_transfer` copies one file of up to **1 GiB** between Local Sandbox and Conch, between Conch hosts or within one target. It keeps the source and verifies SHA-256 before publishing the destination. The model receives a receipt without the file bytes. Viewing the image is a separate tool call.
-
-## Phone Use
-
-**Phone Use needs the F-Droid build of the app.** The Google Play build excludes it.
-
-Open **Settings → Tools → Phone Use**. Choose Accessibility, Shizuku or Root Access, grant the required permissions and set an app allowlist or blocklist. The agent can launch an allowed app, inspect the UI tree or a screenshot, tap, swipe and type. You can limit how many recent screenshots the model receives and stop control from the phone.
-
-With Shizuku, **Background Screen** runs apps on a separate virtual display. For example, ask the agent to check a delivery status in a shopping app while you keep reading on the main screen. Tap the floating preview to watch it full screen.
-
-## Remote Codex and Claude Code sessions
-
-Open a coding session on your computer, then follow it from **Remote** on Android. The native client keeps the session and runs the work. You can use this without installing Agora Desktop or syncing a NOIR chat.
-
-1. Install [Filo](https://github.com/newo-ether/filo) on the Windows x64 computer running your coding tools. Choose the Windows account and the sources to connect.
-2. In **Remote → Add Device**, enter the reachable service URL and the access token from the installer. Keep the token private.
-3. Choose a source and open a session. Follow updates, review reported plans or answer pending questions where supported.
-
-| Source | Available controls |
-| --- | --- |
-| **Codex Desktop** | Browse existing work, create a task when available and steer a running turn where the native client allows it. |
-| **Codex CLI** | Open an existing session. A readable transcript may be read-only if another process owns the session. |
-| **Claude Code** | Connect to an open session registered with the Filo integration. Send a prompt when idle or add a note for a later step while it runs. |
-| **Claude Desktop** | Connect to an existing session on the **Code** surface. Chat and Cowork are excluded. |
-
-Controls vary by session. History can be partial, especially for Claude sessions that were already open when the integration connected. The Remote screen only offers actions available through the selected source.
-
-## Getting started
-
-[Build the app](#build-from-source) for **Android 8.0 or later on ARM64** and install the APK. NOIR is not in an app store. Choose how you want to run your first model.
+Choose how you want to run your first model.
 
 | Model source | Setup |
 | --- | --- |
@@ -83,13 +46,13 @@ Controls vary by session. History can be partial, especially for Claude sessions
 | Your own server | Connect to Ollama or add a custom endpoint using the OpenAI, Anthropic or Google protocol. Use an address the phone can reach. On Android, `localhost` points to the phone. |
 | On this phone | Choose **Recommended Models** during setup or import a GGUF under **Settings → Providers → Local**. For vision, add the matching `mmproj` if the model supports it. No cloud key is required for local inference. |
 
-Pick a model in the chat bar and send a message. You can also share content from another app or select text and choose **Ask NOIR**.
-
 **Built-in connections** include OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen (DashScope), Groq, OpenRouter, OpenCode Go, Chutes, Featherless and Ollama. Account sign-in is available for ChatGPT, DeepSeek and OpenCode. You can keep multiple keys, assign model aliases and adjust generation or reasoning settings where supported.
 
-**On-device inference** uses llama.cpp. Check download size, license and source before downloading. Pause or resume model downloads, tune inference threads and KV cache precision, and set an idle unload time. Low Context Mode reduces tool overhead to Shell and Web Search, subject to their individual switches.
+**On-device inference** uses llama.cpp with optional hardware acceleration. Check download size, license and source before downloading. Pause or resume model downloads, tune inference threads and KV cache precision, and set an idle unload time. Low Context Mode reduces tool overhead to Shell and Web Search, subject to their individual switches.
 
-[Setup guide](docs/en/getting-started.md) · [Providers](docs/en/provider.md) · [Local models](docs/en/local-model.md)
+Pick a model in the chat bar and send a message. You can also share content from another app or select text and choose **Ask NOIR**.
+
+[Getting started](docs/en/getting-started.md) · [Providers](docs/en/provider.md) · [Local models](docs/en/local-model.md)
 
 ## Conversations and context
 
@@ -112,6 +75,27 @@ Choose which tool groups a conversation can use. The model can call tools over s
 | **[Web search](docs/en/web-search.md)** | Search with DuckDuckGo, Brave, Kagi, Serper, Tavily, Exa or SearXNG. Fetch page text and follow source citations in replies. |
 | **[Model Context Protocol](docs/en/mcp.md)** | Connect Streamable HTTP or legacy SSE servers with custom headers. Control access per server and tool. The model can discover tools as needed. |
 | **[Tasks and Loops](docs/en/automation.md)** | Save a prompt to run manually, once or on a recurring schedule, including cron. Use a Loop to revisit the same conversation at an interval with a cycle limit. Android power settings can delay background runs. |
+
+## Optional desktop companions
+
+Two feature families were inherited from the Agora desktop ecosystem. Both are
+optional, both work without a NOIR server, and neither is required for anything
+above.
+
+- **Shell and file access.** Open **Settings → Shell**. Targets include Conch hosts,
+  SSH hosts (password or key, with host-key pinning) and the phone's own PRoot
+  sandbox ([Local Sandbox](docs/en/sandbox.md): Alpine, Debian or Ubuntu). Foreground
+  waits can expire while a command keeps running — use the job ID to read output,
+  wait longer or stop it. `file_transfer` copies one file of up to **1 GiB** between
+  targets and verifies SHA-256 before publishing the destination; the model receives
+  a receipt without the file bytes.
+- **Phone Use and remote coding sessions.** **Phone Use** (F-Droid build only;
+  Accessibility, Shizuku or Root) lets the agent operate allowed Android apps,
+  including a separate Shizuku virtual display. **Remote** follows Codex and Claude
+  Code sessions from a Windows PC running [Filo](https://github.com/newo-ether/filo):
+  add the device URL and token, choose a source, follow and steer where the native
+  client allows it. Pairing a PC does not grant shell access or control of a
+  coding session; each target grants what it grants.
 
 ## Voice and media
 
@@ -152,8 +136,6 @@ bash gradlew assembleFdroidRelease
 
 The APK goes under `app/build/outputs/apk/fdroid/release/`. Without a release keystore in `local.properties`, Gradle signs the build with the debug key.
 
-[Architecture](ARCHITECTURE.md) · [Development contracts](development/README.md) · [Manual sources](docs/en/) · [Documentation maintenance](development/documentation-maintenance.md)
-
 ## Contributing and license
 
 **NOIR Android is a modified version of [Agora](https://github.com/newo-ether/Agora) by Newo Ether, changed by K80-DEV since 2026.** It is not an official Agora release and is not endorsed by its author. The commit history lists the changes and their dates.
@@ -167,3 +149,14 @@ Contributions are welcome through issues and pull requests. By submitting a pull
 For GPL releases, redistributors must keep the copyright and license notices, state that they changed the files, and make the complete corresponding source available under the same license. The Agora name, logo, and screenshots are not covered by the code license, and modified builds must not imply that they are official or endorsed.
 
 Bundled third-party payloads keep their own licenses. Push messages use the UnifiedPush connector and Google Tink, both under the Apache License 2.0. The Termux bootstrap and toolchain that NOIR provisions (see `build-proot.sh` and `thirdparty/`) include GPLv3 components, and their corresponding source is available from the upstream projects they come from.
+
+## Acknowledgements
+
+NOIR for Android stands on [Agora](https://github.com/newo-ether/Agora) by
+**Newo Ether** — thank you for the foundation, the architecture and the license
+that lets this fork say thank you in public. The NOIR name, the sync daemon,
+tasks, approvals, push messages and the packaging around them are K80-DEV's work
+since 2026. Thank you to everyone who installs beta builds and reports what
+breaks — the list of names grows when its owners say so.
+
+[Architecture](ARCHITECTURE.md) · [Development contracts](development/README.md) · [Manual sources](docs/en/) · [Documentation maintenance](development/documentation-maintenance.md)
