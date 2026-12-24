@@ -38,9 +38,9 @@ class PhoneGenerationAdmissionTest {
         assertTrue(frozen.automationCaller)
         assertTrue(frozen.phoneAllowAutomation)
         assertEquals("shizuku", frozen.phoneMode)
-        assertEquals(11, phoneDefinitions(frozen).size)
+        assertEquals(13, phoneDefinitions(frozen).size)
         configuration.value = PhoneUseSettings()
-        assertEquals(11, phoneDefinitions(frozen).size)
+        assertEquals(13, phoneDefinitions(frozen).size)
         coEvery { fixture.settings.awaitInitialLoad() } returns Unit
         assertTrue(phoneDefinitions(fixture.builder.captureAdmissionSnapshot("conversation", "next", fixture.modelId).context).isEmpty())
     }
@@ -56,13 +56,13 @@ class PhoneGenerationAdmissionTest {
         configuration.value = PhoneUseSettings(enabled = true)
         val interactive = fixture.builder.captureAdmissionSnapshot("conversation", "interactive", fixture.modelId)
         val task = fixture.builder.captureAdmissionSnapshot("conversation", "task", fixture.modelId, automationCaller = true)
-        assertEquals(11, phoneDefinitions(interactive.context).size)
+        assertEquals(13, phoneDefinitions(interactive.context).size)
         assertEquals(1, probes)
         assertFalse(interactive.automaticCompact.generationContext.phoneEnabled)
         assertTrue(phoneDefinitions(task.context).isEmpty())
         configuration.value = configuration.value.copy(allowAutomation = true)
         val optedIn = fixture.builder.captureAdmissionSnapshot("conversation", "loop", fixture.modelId, automationCaller = true)
-        assertEquals(11, phoneDefinitions(optedIn.context).size)
+        assertEquals(13, phoneDefinitions(optedIn.context).size)
         assertEquals(2, probes)
     }
 }
