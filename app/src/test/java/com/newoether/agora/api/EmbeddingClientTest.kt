@@ -52,6 +52,28 @@ class EmbeddingClientTest {
     }
 
     @Test
+    fun aServerThatRefusesListsGetsOneTextAtATime() = runBlocking {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/embeddings") { exchange ->
+            val body = exchange.requestBody.bufferedReader().use { it.readText() }
+            val value = if ("first" in body) 1 else 2
+            val bytes = """{"data":[{"index":0,"embedding":[$value,0]}]}""".toByteArray()
+            if ("[" in body) exchange.sendResponseHeaders(422, -1) else {
+                exchange.sendResponseHeaders(200, bytes.size.toLong())
+                exchange.responseBody.use { it.write(bytes) }
+            }
+            exchange.close()
+        }
+        server.start()
+        try {
+            val result = EmbeddingClient.computeEmbeddings(listOf("first", "second"), "", baseUrl = "http://127.0.0.1:${server.address.port}")
+            assertEquals(listOf(1f, 2f), result.map { it!![0] })
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test
     fun compatibleOrderedResponseCanOmitAllIndices() = runBlocking {
         withServer("""{"data":[{"embedding":[1,0]},{"embedding":[0,1]}]}""") { url, _, _ ->
             val result = EmbeddingClient.computeEmbeddings(listOf("a", "b"), "", baseUrl = url)

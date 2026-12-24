@@ -50,12 +50,13 @@ object AskUserNotifier {
                 AppForegroundTracker.foreground,
                 AppForegroundTracker.chatPresented,
                 AppForegroundTracker.presentedConversation,
-            ) { requests, foreground, chatPresented, presented ->
+                AppForegroundTracker.assistantConversations,
+            ) { requests, foreground, chatPresented, presented, assistant ->
                 // A question of another conversation is not on screen even while the chat is.
                 requests.firstOrNull { request ->
                     !AppForegroundTracker.isShownInChat(
                         request.conversationId, foreground, chatPresented, presented,
-                    )
+                    ) && (assistant == null || assistant != request.conversationId)
                 }
             }.distinctUntilChanged().collect { request ->
                 if (request == null) {

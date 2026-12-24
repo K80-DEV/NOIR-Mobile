@@ -29,6 +29,7 @@ class PhoneToolProviderTest {
     private var statusUpdate: suspend (String?) -> Unit = {}
     private var releaseControl: suspend (Long) -> Boolean = { true }
     private var operationStarts = 0
+    private var approvalOpen = false
     private var operationEnds = 0
     private var foreground: suspend () -> String = { "allowed" }
     private val keys = mutableListOf<String>()
@@ -76,6 +77,7 @@ class PhoneToolProviderTest {
             }
         },
         showControl = { platformEffects++ }, action = { _, _, _, _, _, _ -> platformEffects++ },
+        approvalOpen = { approvalOpen },
         status = { platformEffects++; statusUpdate(it) },
         releaseControl = { releaseControl(it) },
         operating = { work ->
@@ -115,11 +117,40 @@ class PhoneToolProviderTest {
         assertNull(lease.held.value)
     }
     @Test fun everyNonClaimToolWithoutLeaseHasNoEffectEvenWithMalformedArguments() = runTest {
-        (PHONE_TOOL_NAMES - "phone_claim").forEach { name ->
+        // The easy tools claim by themselves, but not for arguments that cannot work.
+        for (name in PHONE_EASY_TOOLS) assertTrue(provider.executeOneShotResult(name, "malformed", context).isError)
+        assertError("bad_arguments", provider.executeOneShotResult("phone_do", "{\"steps\":[]}", context))
+        (PHONE_TOOL_NAMES - "phone_claim" - PHONE_EASY_TOOLS).forEach { name ->
             assertError("not_claimed", provider.executeOneShotResult(name, "malformed", context))
         }
         assertEquals(0, platformEffects)
         assertEquals(0, probes)
+    }
+
+    @Test fun theEasyToolsClaimByThemselvesAndReportTheScreen() = runTest {
+        val bounds = mockk<Rect>(relaxed = true)
+        nodes = listOf(PhoneNode(0, bounds, "Hello", "TextView", true, false, false, false))
+        val looked = provider.executeOneShotResult("phone_look", "{}", context)
+        assertFalse(looked.text, looked.isError)
+        assertTrue(looked.text, "#1 text Hello" in looked.text)
+        assertEquals(identity.owner(), lease.held.value?.owner)
+        val failed = provider.executeOneShotResult("phone_do",
+            """{"steps":[{"action":"back"},{"action":"tap","target":"Moon"},{"action":"home"}]}""", context)
+        assertError("not_found", failed)
+        assertTrue(failed.text, "\"done\":1" in failed.text && "#1 text Hello" in failed.text)
+        assertEquals(listOf("back"), keys)
+        assertTrue(taps.isEmpty())
+    }
+
+    @Test fun nothingTouchesTheScreenWhileTheUserIsAskedForApproval() = runTest {
+        assertFalse(claim().isError)
+        approvalOpen = true
+        for ((name, args) in listOf("phone_key" to """{"key":"back"}""", "phone_do" to """{"steps":[{"action":"back"}]}""")) {
+            assertError("approval_open", provider.executeOneShotResult(name, args, context))
+        }
+        assertTrue(keys.isEmpty())
+        approvalOpen = false
+        assertFalse(provider.executeOneShotResult("phone_key", """{"key":"back"}""", context).isError)
     }
 
     @Test fun occupiedAndRevokedCallsNeverProbeOrTouchDevice() = runTest {
@@ -593,10 +624,10 @@ class PhoneToolProviderTest {
     }
 
     @Test fun definitionsRespectFrozenReadinessAndAutomationLineage() {
-        assertEquals(11, provider.definitions(context).size)
+        assertEquals(13, provider.definitions(context).size)
         assertTrue(provider.definitions(context.copy(phoneReady = false)).isEmpty())
         assertTrue(provider.definitions(context.copy(automationCaller = true)).isEmpty())
-        assertEquals(11, provider.definitions(context.copy(automationCaller = true, phoneAllowAutomation = true)).size)
+        assertEquals(13, provider.definitions(context.copy(automationCaller = true, phoneAllowAutomation = true)).size)
         assertTrue(provider.definitions(context.copy(phoneEnabled = false)).isEmpty())
     }
 }

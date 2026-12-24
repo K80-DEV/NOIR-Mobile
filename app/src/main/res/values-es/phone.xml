@@ -107,4 +107,7 @@
     <string name="phone_claim_request_untitled">Una conversación solicita el control de este teléfono.</string>
     <string name="phone_claim_always">Permitir durante esta sesión de la app</string>
     <string name="phone_claim_denied">Control rechazado por el usuario</string>
+    <string name="phone_do">Pasos en una app</string>
+    <string name="phone_running_do">Usando una app…</string>
+    <string name="phone_done_do">App usada</string>
 </resources>

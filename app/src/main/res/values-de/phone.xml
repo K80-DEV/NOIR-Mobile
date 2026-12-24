@@ -107,4 +107,7 @@
     <string name="phone_claim_request_untitled">Eine Unterhaltung fordert die Steuerung dieses Geräts an.</string>
     <string name="phone_claim_always">Für diese App-Sitzung erlauben</string>
     <string name="phone_claim_denied">Steuerung vom Nutzer abgelehnt</string>
+    <string name="phone_do">Schritte in einer App</string>
+    <string name="phone_running_do">Bediene eine App…</string>
+    <string name="phone_done_do">App bedient</string>
 </resources>

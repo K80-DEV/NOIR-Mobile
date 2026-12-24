@@ -1,6 +1,5 @@
 package com.newoether.agora.assistant
 
-import android.Manifest
 import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
@@ -48,29 +47,29 @@ class DeviceActionsTest {
         assertNull(started())
     }
 
-    @Test
-    fun callsAndMessagesAreOnlyPrepared() {
-        run("call", "number" to "+1 555 0100")
-        assertEquals(Intent.ACTION_DIAL, started()?.action)
-        run("message", "to" to "+1 555 0100", "text" to "Hi & bye")
-        val sms = checkNotNull(started())
-        assertEquals(Intent.ACTION_SENDTO, sms.action)
-        assertEquals("smsto", sms.data?.scheme)
-        assertEquals("Hi & bye", sms.getStringExtra("sms_body"))
-        run("message", "to" to "+1 555 0100", "text" to "Hi & bye", "via" to "whatsapp")
-        assertEquals("https://wa.me/15550100?text=Hi%20%26%20bye", started()?.dataString)
-        run("message", "to" to "a@example.com", "text" to "Hi", "via" to "email")
-        assertEquals("mailto", started()?.data?.scheme)
-        assertEquals(4, opened)
+    private fun intentFor(name: String, vararg input: Pair<String, Any>): Intent {
+        run(name, *input)
+        return checkNotNull(started())
     }
 
     @Test
-    fun namesNeedTheContactsPermission() {
-        assertTrue(run("call", "number" to "Mom").contains("may not read contacts"))
-        assertTrue(run("find_contact", "name" to "Mom").contains("may not read contacts"))
-        shadowOf(app).grantPermissions(Manifest.permission.READ_CONTACTS)
-        assertTrue(run("call", "number" to "Mom").startsWith("Error"))
-        assertNull(started())
+    fun navigationStartsAndPlacesOnlyShow() {
+        val drive = intentFor("navigate", "destination" to "Main St 1", "mode" to "walking")
+        assertEquals("google.navigation:q=Main%20St%201&mode=w", drive.dataString)
+        assertEquals("com.google.android.apps.maps", drive.`package`)
+        assertTrue(checkNotNull(intentFor("navigate", "destination" to "Work", "mode" to "transit").dataString).contains("travelmode=transit"))
+        assertEquals("geo:0,0?q=Cafe", intentFor("navigate", "destination" to "Cafe", "show" to "place").dataString)
+        assertTrue(run("navigate", "destination" to "Cafe", "app" to "Nothing").startsWith("Error"))
+    }
+
+    @Test
+    fun alarmsCanBeTurnedOff() {
+        val intent = intentFor("dismiss_alarm", "which" to "19:05")
+        assertEquals(AlarmClock.ACTION_DISMISS_ALARM, intent.action)
+        assertEquals(7, intent.getIntExtra(AlarmClock.EXTRA_HOUR, -1))
+        assertTrue(intent.getBooleanExtra(AlarmClock.EXTRA_IS_PM, false))
+        assertEquals(12, intentFor("dismiss_alarm", "which" to "0:10").getIntExtra(AlarmClock.EXTRA_HOUR, -1))
+        assertEquals(AlarmClock.ALARM_SEARCH_MODE_NEXT, intentFor("dismiss_alarm").getStringExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE))
     }
 
     @Test
@@ -125,10 +124,15 @@ class DeviceActionsTest {
     fun toolsAreOnlyOfferedToTheChosenAssistant() = runBlocking {
         var chosen = true
         var enabled = true
-        val provider = DeviceToolProvider(app, actions, { chosen }, { enabled })
+        var canReply = false
+        val replies = mockk<DeviceReplies> { every { ready } answers { canReply } }
+        val messages = mockk<DeviceMessages> { every { this@mockk.replies } returns replies }
+        val provider = DeviceToolProvider(app, actions, messages, { chosen }, { enabled })
         val chat = mockk<GenerationContext>(relaxed = true) { every { automationCaller } returns false }
         val task = mockk<GenerationContext>(relaxed = true) { every { automationCaller } returns true }
-        assertEquals(12, provider.definitions(chat).size)
+        assertEquals(14, provider.definitions(chat).size)
+        canReply = true
+        assertEquals(16, provider.definitions(chat).size)
         assertTrue(provider.definitions(chat).all { provider.handles(it.function.name) })
         assertTrue(provider.definitions(task).isEmpty())
         val timer = """{"seconds":60}"""

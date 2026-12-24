@@ -31,9 +31,12 @@ private data class BatchEmbeddingRequest(val input: List<String>, val model: Str
 /** The provider wants fewer requests for a while. */
 class EmbeddingProviderBusy(code: Int) : java.io.IOException("Embedding provider is busy (HTTP $code)")
 
+private class BatchRefused : java.io.IOException()
+
 object EmbeddingClient {
     private val json = Json { ignoreUnknownKeys = true }
     private val BUSY = setOf(429, 503, 529)
+    private val REFUSED = setOf(400, 422)
 
     suspend fun computeEmbedding(
         text: String,
@@ -52,9 +55,12 @@ object EmbeddingClient {
         baseUrl: String = "https://api.openai.com/v1",
     ): List<FloatArray?> {
         if (texts.isEmpty()) return emptyList()
-        return requestEmbeddings(
-            json.encodeToString(BatchEmbeddingRequest(texts, model)), texts.size, apiKey, baseUrl, tellBusy = true,
-        )
+        return try {
+            requestEmbeddings(json.encodeToString(BatchEmbeddingRequest(texts, model)), texts.size, apiKey, baseUrl, inBatches = true)
+        } catch (_: BatchRefused) {
+            // Some servers only take one text at a time.
+            texts.map { requestEmbeddings(json.encodeToString(EmbeddingRequest(it, model)), 1, apiKey, baseUrl, inBatches = true).single() }
+        }
     }
 
     private suspend fun requestEmbeddings(
@@ -62,7 +68,7 @@ object EmbeddingClient {
         expectedCount: Int,
         apiKey: String,
         baseUrl: String,
-        tellBusy: Boolean = false,
+        inBatches: Boolean = false,
     ): List<FloatArray?> = withContext(Dispatchers.IO) {
         try {
             val response = coroutineScope {
@@ -96,13 +102,16 @@ object EmbeddingClient {
                 }
             }
             currentCoroutineContext().ensureActive()
-            if (tellBusy && response.code in BUSY) throw EmbeddingProviderBusy(response.code)
+            if (inBatches && response.code in BUSY) throw EmbeddingProviderBusy(response.code)
+            if (inBatches && expectedCount > 1 && response.code in REFUSED) throw BatchRefused()
             if (!response.isSuccessful) {
                 DebugLog.e("EmbeddingClient", "Embedding request failed: HTTP ${response.code}")
                 List(expectedCount) { null }
             } else parseEmbeddings(response.body, expectedCount)
         } catch (busy: EmbeddingProviderBusy) {
             throw busy
+        } catch (refused: BatchRefused) {
+            throw refused
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

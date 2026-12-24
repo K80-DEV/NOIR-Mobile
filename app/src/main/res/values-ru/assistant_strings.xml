@@ -22,7 +22,6 @@
     <string name="assistant_screen">Смотреть на экран по просьбе</string>
     <string name="assistant_screen_desc">Отправляет снимок экрана, когда вы говорите, например, \"что на экране\". Кнопка на панели работает всегда.</string>
     <string name="assistant_actions">Действия на телефоне</string>
-    <string name="assistant_actions_desc">Будильники, таймеры, запуск приложений, звонки, сообщения, маршруты, календарь, музыка, громкость и фонарик. Звонки, сообщения и события только готовятся; подтверждаете вы. Работает и в обычных чатах, пока NOIR — ваш ассистент.</string>
     <string name="assistant_keep">Продолжать последний разговор</string>
     <string name="assistant_keep_desc">Если вы вернётесь в течение 10 минут. Иначе каждый раз начинается новый чат.</string>
     <string name="assistant_background">Слушать при закрытой панели</string>
@@ -49,4 +48,26 @@
     <string name="assistant_no_voice">Чтобы говорить, настройте распознавание речи и голос в настройках голоса. Здесь можно печатать.</string>
     <string name="assistant_not_sent">Не удалось отправить.</string>
     <string name="assistant_tool">Действие на телефоне</string>
+    <string name="assistant_always">Всегда разрешать</string>
+    <string name="assistant_do_not">Нет</string>
+    <string name="assistant_ask_call">Позвонить %1$s?</string>
+    <string name="assistant_ask_send">Отправить это %1$s?\n\n%2$s</string>
+    <string name="assistant_call">Позвонить</string>
+    <string name="assistant_send">Отправить</string>
+    <string name="assistant_ask">Спрашивать перед звонками и сообщениями</string>
+    <string name="assistant_ask_desc">Каждый раз показывает, кому и что. Если выключено, NOIR спрашивает, только когда просьба могла прийти с веб-страницы или из другого сервиса, а не от вас.</string>
+    <string name="assistant_control">Управлять приложениями без вопросов</string>
+    <string name="assistant_control_desc">Ассистент может сразу нажимать и печатать в других приложениях. Если выключено, он спрашивает один раз на задачу. Остановить его можно в любой момент.</string>
+    <string name="assistant_calls">Звонки (необязательно)</string>
+    <string name="assistant_calls_desc">Чтобы звонить сразу. Иначе откроется набор с уже введённым номером.</string>
+    <string name="assistant_sms">SMS (необязательно)</string>
+    <string name="assistant_sms_desc">Чтобы отправлять SMS сразу. Оператор может брать за них плату. Иначе откроется приложение сообщений с готовым текстом.</string>
+    <string name="assistant_calendar">Календарь (необязательно)</string>
+    <string name="assistant_calendar_desc">Чтобы сохранять события и рассказывать, что предстоит. Прочитанное отправляется модели, с которой вы общаетесь.</string>
+    <string name="assistant_phone_use_desc">Нажимает «Отправить» в других мессенджерах и делает то, для чего нет прямого действия.</string>
+    <string name="assistant_restricted">Если Android называет разрешение ограниченной настройкой, откройте сведения о приложении NOIR в Android, нажмите на три точки и выберите «Разрешить ограниченные настройки».</string>
+    <string name="assistant_actions_desc">Звонки, сообщения, навигация, будильники, таймеры, приложения, календарь, музыка, громкость, яркость и фонарик — напрямую. Работает и в обычных чатах, пока NOIR — ваш ассистент.</string>
+    <string name="assistant_replies">Ответы на сообщения</string>
+    <string name="assistant_replies_desc">Читает новые сообщения и отвечает через их собственную кнопку «Ответить», не открывая приложение. Android даёт доступ ко всем уведомлениям; NOIR смотрит только выбранные вами приложения и только по вашей просьбе.</string>
+    <string name="assistant_replies_apps">Приложения для чтения и ответов</string>
 </resources>

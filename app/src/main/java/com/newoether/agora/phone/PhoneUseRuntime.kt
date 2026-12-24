@@ -149,6 +149,9 @@ internal class PhoneUseRuntime(
                 throw error
             }
         },
+        // The background screen is not behind the panel.
+        clearWay = { if (virtual == null) com.newoether.agora.assistant.AssistantPanelSession.awaitAway() },
+        approvalOpen = { confirmation.pendingShellCommand.value != null || askUser.requests.value.any { it.confirm } },
         approve = { identity, title ->
             val res = context.appLanguageResources(settings.appLanguage.value)
             val summary = if (title.isBlank()) res.getString(R.string.phone_claim_request_untitled)
@@ -198,6 +201,14 @@ internal class PhoneUseRuntime(
             }
         },
     )
+
+    /** Sends what NOIR filled in elsewhere, without taking control, so it needs all that Phone Use needs. */
+    val sender = PhoneAppSender({ if (lease.held.value == null) privileged.close() }) { packageName ->
+        val config = settings.phoneUse.value
+        val usable = config.enabled && lease.held.value == null && phoneAppAllowed(packageName, context.packageName, config.accessMode, config.packages, null) && !permissions.locked() &&
+            (config.mode != "root" || permissions.claimRoot()) && permissions.entryFailure(config.mode, claiming = false) == null
+        if (usable) AndroidPhoneDevice(context, config.mode, privileged) else null
+    }
 
     init {
         scope.launch(Dispatchers.Main.immediate) {

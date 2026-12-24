@@ -15,6 +15,7 @@
 -keep class com.newoether.agora.phone.PhoneUserService { public <init>(); public <init>(android.content.Context); *; }
 -keep class com.newoether.agora.phone.PhoneRootPaste { public static void main(java.lang.String[]); }
 -keep class com.newoether.agora.phone.PhoneRootSetText { public static void main(java.lang.String[]); }
+-keep class com.newoether.agora.phone.PhoneRootView { public static void main(java.lang.String[]); }
 -keep class com.newoether.agora.phone.IPhoneUserService** { *; }
 # Room
 -keep class * extends androidx.room.RoomDatabase

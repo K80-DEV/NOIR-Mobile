@@ -22,7 +22,6 @@
     <string name="assistant_screen">依要求查看螢幕</string>
     <string name="assistant_screen_desc">當您說「螢幕上有什麼」之類的話時傳送螢幕截圖。面板中的按鈕始終可用。</string>
     <string name="assistant_actions">手機操作</string>
-    <string name="assistant_actions_desc">鬧鐘、計時器、開啟應用程式、電話、訊息、導航、行事曆、音樂、音量和手電筒。電話、訊息和活動只會預先填好,由您確認。NOIR 是手機助理時,一般對話中也可用。</string>
     <string name="assistant_keep">繼續上次對話</string>
     <string name="assistant_keep_desc">在 10 分鐘內返回時繼續,否則每次開始新對話。</string>
     <string name="assistant_background">面板關閉後繼續聆聽</string>
@@ -49,4 +48,26 @@
     <string name="assistant_no_voice">要使用語音,請在語音設定中設定語音辨識和朗讀聲音。您可以在此輸入文字。</string>
     <string name="assistant_not_sent">無法傳送。</string>
     <string name="assistant_tool">手機操作</string>
+    <string name="assistant_always">一律允許</string>
+    <string name="assistant_do_not">不要</string>
+    <string name="assistant_ask_call">要打電話給 %1$s 嗎?</string>
+    <string name="assistant_ask_send">要把以下內容傳送給 %1$s 嗎?\n\n%2$s</string>
+    <string name="assistant_call">撥打</string>
+    <string name="assistant_send">傳送</string>
+    <string name="assistant_ask">打電話和傳訊息前先詢問</string>
+    <string name="assistant_ask_desc">每次都顯示對象和內容。關閉時,只有當要求可能來自網頁或其他服務而不是您本人時,NOIR 才會詢問。</string>
+    <string name="assistant_control">操控應用程式時不詢問</string>
+    <string name="assistant_control_desc">助理可以立即在其他應用程式中點按和輸入。關閉時,每項工作詢問一次。您可以隨時停止。</string>
+    <string name="assistant_calls">電話(選用)</string>
+    <string name="assistant_calls_desc">用於直接撥打。不允許時,會開啟已填好號碼的撥號畫面。</string>
+    <string name="assistant_sms">簡訊(選用)</string>
+    <string name="assistant_sms_desc">用於直接傳送簡訊,電信業者可能收費。不允許時,會開啟已填好內容的簡訊應用程式。</string>
+    <string name="assistant_calendar">行事曆(選用)</string>
+    <string name="assistant_calendar_desc">用於儲存活動並告訴您接下來的安排。讀取的內容會傳送給您正在對話的模型。</string>
+    <string name="assistant_phone_use_desc">在其他通訊應用程式中點按傳送,並完成沒有直接操作的事情。</string>
+    <string name="assistant_restricted">如果 Android 表示某項權限是受限制的設定,請在 Android 中開啟 NOIR 的應用程式資訊,輕觸三個點,然後選擇「允許受限制的設定」。</string>
+    <string name="assistant_actions_desc">直接完成電話、訊息、導航、鬧鐘、計時器、應用程式、行事曆、音樂、音量、亮度和手電筒操作。NOIR 是手機助理時,一般對話中也可用。</string>
+    <string name="assistant_replies">回覆訊息</string>
+    <string name="assistant_replies_desc">讀取新訊息,並用通知內建的回覆按鈕作答,不必開啟應用程式。Android 會授予所有通知的存取權;NOIR 只查看您選擇的應用程式,且僅在您要求時查看。</string>
+    <string name="assistant_replies_apps">可讀取和回覆的應用程式</string>
 </resources>

@@ -4,6 +4,8 @@ import com.newoether.agora.R
 
 /** Shared lifecycle copy for native and WebUI tool cards; overlay action labels stay concise. */
 internal fun phoneSummaryLabel(name: String, completed: Boolean): Int = when (name) {
+    "phone_look" -> if (completed) R.string.phone_done_ui_tree else R.string.phone_running_ui_tree
+    "phone_do" -> if (completed) R.string.phone_done_do else R.string.phone_running_do
     "phone_claim" -> if (completed) R.string.phone_done_claim else R.string.phone_running_claim
     "phone_release" -> if (completed) R.string.phone_done_release else R.string.phone_running_release
     "phone_screenshot" -> if (completed) R.string.phone_done_screenshot else R.string.phone_running_screenshot

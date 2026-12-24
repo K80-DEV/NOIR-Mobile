@@ -27,6 +27,10 @@ internal class VirtualPhoneDevice(
         screen.ensureOpen()
         return privileged.displayNodes()
     }
+    override suspend fun view(): PhoneView {
+        screen.ensureOpen()
+        return privileged.displayView()
+    }
     override suspend fun tap(x: Int, y: Int, durationMs: Long) {
         val id = screen.ensureOpen()
         if (durationMs <= 100) command("input -d $id tap $x $y")
@@ -49,6 +53,7 @@ internal class VirtualPhoneDevice(
             // The background display has no launcher; Home clears it to an empty screen.
             "home" -> screen.reset()
             "recents" -> throw PhoneFailure("key_unsupported_in_background", "Use phone_app_launch to switch apps.")
+            "notifications", "quick_settings" -> throw PhoneFailure("key_unsupported_in_background", "The background screen has none.")
             else -> throw PhoneFailure("invalid_key")
         }
     }

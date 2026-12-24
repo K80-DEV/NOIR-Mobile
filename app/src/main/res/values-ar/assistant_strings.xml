@@ -22,7 +22,6 @@
     <string name="assistant_screen">النظر إلى الشاشة عند الطلب</string>
     <string name="assistant_screen_desc">يرسل صورة للشاشة عندما تقول مثلًا \"ما الذي على الشاشة\". يعمل الزر في اللوحة في كلتا الحالتين.</string>
     <string name="assistant_actions">إجراءات الهاتف</string>
-    <string name="assistant_actions_desc">المنبهات والمؤقتات وفتح التطبيقات والمكالمات والرسائل والاتجاهات والتقويم والموسيقى ومستوى الصوت والمصباح. تُجهَّز المكالمات والرسائل والأحداث فقط وأنت تؤكدها. يعمل أيضًا في المحادثات العادية ما دام NOIR مساعدك.</string>
     <string name="assistant_keep">متابعة المحادثة الأخيرة</string>
     <string name="assistant_keep_desc">إذا عدت خلال 10 دقائق. وإلا تبدأ محادثة جديدة كل مرة.</string>
     <string name="assistant_background">مواصلة الاستماع مع إغلاق اللوحة</string>
@@ -49,4 +48,26 @@
     <string name="assistant_no_voice">للتحدث، أعدّ تحويل الكلام إلى نص وصوتًا في إعدادات الصوت. يمكنك الكتابة هنا.</string>
     <string name="assistant_not_sent">تعذّر الإرسال.</string>
     <string name="assistant_tool">إجراء هاتف</string>
+    <string name="assistant_always">السماح دائمًا</string>
+    <string name="assistant_do_not">لا</string>
+    <string name="assistant_ask_call">هل تريد الاتصال بـ %1$s؟</string>
+    <string name="assistant_ask_send">هل تريد إرسال هذا إلى %1$s؟\n\n%2$s</string>
+    <string name="assistant_call">اتصال</string>
+    <string name="assistant_send">إرسال</string>
+    <string name="assistant_ask">السؤال قبل المكالمات والرسائل</string>
+    <string name="assistant_ask_desc">يعرض في كل مرة إلى مَن وماذا. عند إيقافه، يسأل NOIR فقط إذا كان الطلب قد يكون من صفحة ويب أو خدمة أخرى وليس منك.</string>
+    <string name="assistant_control">التحكم في التطبيقات دون سؤال</string>
+    <string name="assistant_control_desc">يتيح للمساعد النقر والكتابة في التطبيقات الأخرى فورًا. عند إيقافه، يسأل مرة واحدة لكل مهمة. يمكنك إيقافه في أي وقت.</string>
+    <string name="assistant_calls">المكالمات (اختياري)</string>
+    <string name="assistant_calls_desc">للاتصال مباشرة. بدونه يُفتح تطبيق الهاتف والرقم مكتوب.</string>
+    <string name="assistant_sms">الرسائل النصية (اختياري)</string>
+    <string name="assistant_sms_desc">لإرسال رسائل SMS مباشرة. قد يفرض مشغّل الشبكة رسومًا عليها. بدونه يُفتح تطبيق الرسائل والنص مكتوب.</string>
+    <string name="assistant_calendar">التقويم (اختياري)</string>
+    <string name="assistant_calendar_desc">لحفظ الأحداث وإخبارك بما هو قادم. ما يقرؤه يُرسل إلى النموذج الذي تتحدث معه.</string>
+    <string name="assistant_phone_use_desc">يضغط على إرسال في تطبيقات المراسلة الأخرى، ويقوم بما لا يوجد له إجراء مباشر.</string>
+    <string name="assistant_restricted">إذا قال Android إن أحد الأذونات إعداد مقيَّد، فافتح معلومات تطبيق NOIR في Android، وانقر على النقاط الثلاث، ثم اختر السماح بالإعدادات المقيَّدة.</string>
+    <string name="assistant_actions_desc">المكالمات والرسائل والملاحة والمنبهات والمؤقتات والتطبيقات والتقويم والموسيقى ومستوى الصوت والسطوع والمصباح، مباشرةً. يعمل أيضًا في المحادثات العادية ما دام NOIR مساعدك.</string>
+    <string name="assistant_replies">الرد على الرسائل</string>
+    <string name="assistant_replies_desc">يقرأ الرسائل الجديدة ويرد عليها بزر الرد الخاص بها دون فتح التطبيق. يمنح Android الوصول إلى كل الإشعارات؛ ولا ينظر NOIR إلا إلى التطبيقات التي تختارها، وفقط عندما تطلب ذلك.</string>
+    <string name="assistant_replies_apps">تطبيقات للقراءة والرد</string>
 </resources>

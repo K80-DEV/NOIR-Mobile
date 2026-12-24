@@ -45,14 +45,15 @@ object ShellConfirmationNotifier {
                 AppForegroundTracker.foreground,
                 AppForegroundTracker.chatPresented,
                 AppForegroundTracker.presentedConversation,
-            ) { pending, foreground, chatPresented, presented ->
+                AppForegroundTracker.assistantConversations,
+            ) { pending, foreground, chatPresented, presented, assistant ->
                 // The interaction bar that answers a prompt lives in the chat screen, so being in
                 // the foreground on any other screen is as invisible as being backgrounded.
                 // A command of another conversation is not on screen even while the chat is.
                 pending?.takeIf {
                     !AppForegroundTracker.isShownInChat(
                         it.conversationId, foreground, chatPresented, presented,
-                    )
+                    ) && (assistant == null || assistant != it.conversationId)
                 }
             }.collect { pending ->
                 if (pending == null) {

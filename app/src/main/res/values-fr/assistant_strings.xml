@@ -22,7 +22,6 @@
     <string name="assistant_screen">Regarder l\'écran sur demande</string>
     <string name="assistant_screen_desc">Envoie une image de l\'écran quand vous dites par exemple \"qu\'y a-t-il sur mon écran\". Le bouton du panneau fonctionne toujours.</string>
     <string name="assistant_actions">Actions du téléphone</string>
-    <string name="assistant_actions_desc">Alarmes, minuteurs, ouverture d\'applications, appels, messages, itinéraires, agenda, musique, volume et lampe. Les appels, messages et événements sont seulement préparés ; vous les confirmez. Fonctionne aussi dans les discussions normales tant que NOIR est votre assistant.</string>
     <string name="assistant_keep">Reprendre la dernière conversation</string>
     <string name="assistant_keep_desc">Si vous revenez dans les 10 minutes. Sinon, chaque ouverture démarre une nouvelle discussion.</string>
     <string name="assistant_background">Continuer d\'écouter panneau fermé</string>
@@ -49,4 +48,26 @@
     <string name="assistant_no_voice">Pour parler, configurez la reconnaissance vocale et une voix dans les réglages vocaux. Vous pouvez écrire ici.</string>
     <string name="assistant_not_sent">Envoi impossible.</string>
     <string name="assistant_tool">Action du téléphone</string>
+    <string name="assistant_always">Toujours autoriser</string>
+    <string name="assistant_do_not">Non</string>
+    <string name="assistant_ask_call">Appeler %1$s ?</string>
+    <string name="assistant_ask_send">Envoyer ceci à %1$s ?\n\n%2$s</string>
+    <string name="assistant_call">Appeler</string>
+    <string name="assistant_send">Envoyer</string>
+    <string name="assistant_ask">Demander avant les appels et messages</string>
+    <string name="assistant_ask_desc">Montre chaque fois à qui et quoi. Si désactivé, NOIR ne demande que lorsque la demande pourrait venir d\'une page web ou d\'un autre service et non de vous.</string>
+    <string name="assistant_control">Contrôler les applications sans demander</string>
+    <string name="assistant_control_desc">L\'assistant peut toucher et saisir tout de suite dans d\'autres applications. Si désactivé, il demande une fois par tâche. Vous pouvez l\'arrêter à tout moment.</string>
+    <string name="assistant_calls">Appels (facultatif)</string>
+    <string name="assistant_calls_desc">Pour appeler directement. Sinon, le téléphone s\'ouvre avec le numéro prérempli.</string>
+    <string name="assistant_sms">SMS (facultatif)</string>
+    <string name="assistant_sms_desc">Pour envoyer des SMS directement. Votre opérateur peut les facturer. Sinon, votre application de messages s\'ouvre avec le texte prérempli.</string>
+    <string name="assistant_calendar">Agenda (facultatif)</string>
+    <string name="assistant_calendar_desc">Pour enregistrer des événements et vous dire ce qui est prévu. Ce qu\'il lit est envoyé au modèle avec lequel vous discutez.</string>
+    <string name="assistant_phone_use_desc">Appuie sur Envoyer dans d\'autres messageries et fait ce qui n\'a pas d\'action directe.</string>
+    <string name="assistant_restricted">Si Android indique qu\'une autorisation est un paramètre restreint, ouvrez les infos de l\'application NOIR dans Android, touchez les trois points et choisissez Autoriser les paramètres restreints.</string>
+    <string name="assistant_actions_desc">Appels, messages, navigation, alarmes, minuteurs, applications, agenda, musique, volume, luminosité et lampe, directement. Fonctionne aussi dans les discussions normales tant que NOIR est votre assistant.</string>
+    <string name="assistant_replies">Répondre aux messages</string>
+    <string name="assistant_replies_desc">Lit les nouveaux messages et y répond avec leur propre bouton Répondre, sans ouvrir l\'application. Android donne accès à toutes les notifications ; NOIR ne regarde que les applications que vous choisissez, et seulement à votre demande.</string>
+    <string name="assistant_replies_apps">Applications à lire et auxquelles répondre</string>
 </resources>

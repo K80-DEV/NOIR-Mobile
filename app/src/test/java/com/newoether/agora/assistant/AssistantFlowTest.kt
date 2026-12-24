@@ -28,6 +28,7 @@ class AssistantFlowTest {
         override var canTalk = true
         override var controlsPhone = false
         override var lastUsedAt: Long? = null
+        override var question: AssistantQuestion? = null
         var exchange = AssistantExchange()
         var accepts = true
         fun phase(phase: VoiceChatPhase) { voice = VoiceChatUiState(phase) }
@@ -40,6 +41,11 @@ class AssistantFlowTest {
         override fun toggleMute() { calls += "mute" }
         override suspend fun send(text: String): Boolean { calls += "send $text"; return accepts }
         override fun stop() { calls += "stop" }
+        override fun answer(question: AssistantQuestion, answer: AssistantAnswer) {
+            calls += "answer ${answer.choices} ${answer.text}"
+            this.question = null
+        }
+        override fun speak(text: String) { calls += "speak $text" }
         override fun takeNotice(): String? = null
     }
 
@@ -117,6 +123,57 @@ class AssistantFlowTest {
         assertNull(flow.conversationId)
         assertNull(host.presented)
         assertFalse(flow.hidden())
+    }
+
+    private val question = AssistantQuestion(1, AssistantQuestion.Kind.CONFIRM, "Send?", listOf("Send", "Don't"))
+
+    @Test
+    fun aQuestionBringsThePanelBackOnceAndIsReadOut() {
+        open()
+        steps(600)
+        chat.working = true
+        chat.controlsPhone = true
+        steps(300)
+        assertFalse(flow.visible)
+        chat.question = question
+        steps(1_000)
+        assertEquals(1, host.comesBack)
+        flow.shown(locked = false, microphoneAllowed = true, comingBack = true)
+        steps(500)
+        assertTrue(flow.visible)
+        assertEquals(question, host.state.question)
+        assertEquals(1, chat.calls.count { it == "speak Send?" })
+        flow.answer(question, listOf(0))
+        assertEquals("answer [0] null", chat.calls.last())
+        steps(300)
+        assertNull(host.state.question.takeIf { flow.visible })
+        assertFalse(flow.visible)
+    }
+
+    @Test
+    fun aPanelTheUserClosedStaysClosed() {
+        open()
+        steps(600)
+        chat.working = true
+        flow.hidden()
+        chat.question = question
+        steps(1_000)
+        assertEquals(0, host.comesBack)
+    }
+
+    @Test
+    fun typingAnswersAQuestionButNotAPhoneRequest() {
+        open()
+        steps(600)
+        chat.question = question
+        runBlocking { flow.send("yes please") }
+        assertEquals("answer [0] null", chat.calls.last())
+        chat.question = question
+        runBlocking { flow.send("say hi first") }
+        assertEquals("answer [] say hi first", chat.calls.last())
+        chat.question = question.copy(kind = AssistantQuestion.Kind.PHONE)
+        runBlocking { flow.send("something else") }
+        assertEquals("send something else", chat.calls.last())
     }
 
     @Test

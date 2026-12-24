@@ -367,7 +367,7 @@ internal fun SettingsDestination(
             val app = LocalContext.current.applicationContext as com.newoether.agora.AgoraApplication
             SettingsAssistantPage(app.requireContainer().assistantPreferences, viewModel.settings, onBack)
         }
-        "phoneuse" -> SettingsPhoneUsePage(viewModel, onBack)
+        "phoneuse" -> SettingsPhoneUsePage(viewModel.settings, onBack)
         "shell" -> SettingsShellPage(viewModel, onBack)
         "interaction" -> SettingsInteractionPage(viewModel, onBack)
         "todo" -> SettingsTodoPage(viewModel, onBack)

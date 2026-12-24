@@ -27,7 +27,7 @@ internal class PhonePrivilegedConnection(
     private var pending: CompletableDeferred<IPhoneUserService>? = null
     private var connection: ServiceConnection? = null
     private val args get() = Shizuku.UserServiceArgs(ComponentName(context, PhoneUserService::class.java))
-        .daemon(false).processNameSuffix("phone").tag("agora-phone").version(5)
+        .daemon(false).processNameSuffix("phone").tag("agora-phone").version(6)
 
     fun ready(): Boolean = runCatching {
         Shizuku.pingBinder() && !Shizuku.isPreV11() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
@@ -100,6 +100,22 @@ internal class PhonePrivilegedConnection(
             throw PhoneFailure("permission_lost:shizuku_security_exception", error.message ?: "Permission denied")
         } catch (error: RuntimeException) { false }
     }
+    /** The phone's own screen, or null where only the slow dump can read it. */
+    suspend fun phoneView(mode: String): PhoneView? = withContext(Dispatchers.IO) {
+        try {
+            val json = if (mode == "root") command(mode, "CLASSPATH=${phoneShellQuote(context.applicationInfo.sourceDir)} " +
+                "app_process /system/bin com.newoether.agora.phone.PhoneRootView").toString(Charsets.UTF_8).trim()
+            else service().phoneView()
+            decodePhoneView(json)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: android.os.DeadObjectException) {
+            throw PhoneFailure("permission_lost:shizuku_binder_dead", error.message ?: "Binder died")
+        } catch (error: PhoneFailure) {
+            if (error.code.startsWith("permission_lost")) throw error
+            null
+        } catch (_: Exception) { null }
+    }
     suspend fun paste(mode: String, text: String) = withContext(Dispatchers.IO) {
         if (mode == "root") {
             val encoded = android.util.Base64.encodeToString(text.toByteArray(), android.util.Base64.NO_WRAP)
@@ -137,6 +153,7 @@ internal class PhonePrivilegedConnection(
     }
     suspend fun displayForeground(): String? = displayCall { it.displayForeground() }.ifEmpty { null }
     suspend fun displayNodes(): List<PhoneNode> = decodePhoneNodes(displayCall { it.displayNodes() })
+    suspend fun displayView(): PhoneView = displayCall { it.displayView() }.let(::decodePhoneView)
     /** ACTION_SET_TEXT on the background display's focused field; false when no field takes it. */
     suspend fun displaySetText(text: String): Boolean = withContext(Dispatchers.IO) {
         try { service().displaySetText(text) }

@@ -52,7 +52,10 @@ internal fun phoneOverlayWindowAlpha(maximum: Float): Float =
     (1f - kotlin.math.sqrt(1f - maximum.coerceIn(0f, 1f)) - 0.0001f).coerceAtLeast(0f)
 internal fun phoneShellQuote(text: String): String = "'" + text.replace("'", "'\\''") + "'"
 
+/** The tools that take control themselves, name things by their words, and report the screen as text. */
+internal val PHONE_EASY_TOOLS = setOf("phone_look", "phone_do")
+
 internal val PHONE_TOOL_NAMES = listOf(
-    "phone_claim", "phone_release", "phone_screenshot", "phone_ui_tree", "phone_tap",
+    "phone_look", "phone_do", "phone_claim", "phone_release", "phone_screenshot", "phone_ui_tree", "phone_tap",
     "phone_long_press", "phone_swipe", "phone_type", "phone_key", "phone_app_launch", "phone_app_list",
 )

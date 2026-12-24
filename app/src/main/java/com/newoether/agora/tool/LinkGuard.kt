@@ -108,6 +108,7 @@ internal class LinkGuard(
             allowMultiple = false,
             blocking = true,
             runId = run,
+            confirm = true,
         )
         val answer = try {
             askUser.awaitAnswers(listOf(request), LINK_QUESTION_MS).first()
@@ -129,19 +130,7 @@ internal class LinkGuard(
             "Addresses from the user or from search results open without a question.")
     }
 
-    /** The chat, after the chats that started it as a subagent. */
-    private suspend fun chain(conversationId: String): List<Pair<List<MessageEntity>, Boolean>> {
-        val ids = ArrayDeque<String>()
-        var next: String? = conversationId
-        while (next != null && next !in ids) {
-            ids.addFirst(next)
-            next = conversations.getConversation(next)?.parentConversationId
-        }
-        return ids.mapIndexed { index, id ->
-            conversations.getRunsForConversationSnapshot(id).map { it.id }.chunked(500)
-                .flatMap { conversations.getMessagesForRuns(it) }.sortedBy { it.timestamp } to (index > 0)
-        }
-    }
+    private suspend fun chain(conversationId: String) = linkChain(conversations, conversationId)
 
     companion object {
         const val LINK_QUESTION_MS = 300_000L
@@ -157,6 +146,8 @@ internal class LinkGuard(
 internal class LinkHistory(var outside: Boolean = false) {
     val links = mutableSetOf<String>()
     val sites = mutableSetOf<String>()
+    /** Everything the user typed or said. */
+    val typed = StringBuilder()
     private val own = StringBuilder()
     private val ownLinks = mutableSetOf<String>()
 
@@ -181,6 +172,7 @@ internal class LinkHistory(var outside: Boolean = false) {
     }
 
     private fun typed(text: String) {
+        typed.append(text).append('\n')
         LINK.findAll(text).forEach { links += plainLink(it.value); linkHost(it.value)?.let(sites::add) }
         NAMED_SITE.findAll(text).forEach { linkHost("https://" + it.value)?.let(sites::add) }
     }
@@ -190,7 +182,7 @@ internal class LinkHistory(var outside: Boolean = false) {
         // Arguments may spell an address with escapes.
         val arguments = segment.toolArgs.orEmpty()
         wrote(runCatching { Json.parseToJsonElement(arguments).toString() }.getOrNull() ?: arguments)
-        if (OWN_TOOLS.any(name::startsWith)) return
+        if (OWN_TOOLS.any(name::startsWith) && name !in FROM_OTHERS) return
         outside = true
         if (name != "web_search" && name != "web_fetch") return
         // A result that repeats what the model wrote does not vouch for it.
@@ -199,9 +191,25 @@ internal class LinkHistory(var outside: Boolean = false) {
     }
 
     private companion object {
-        val OWN_TOOLS = listOf("todo_", "goal_", "memory_", "active_memory_", "skill_", "ask_user")
+        /** Anyone can send an invitation to a calendar, or a message. */
+        val FROM_OTHERS = setOf("device_agenda", "device_new_messages", "device_reply")
+        val OWN_TOOLS = listOf("todo_", "goal_", "memory_", "active_memory_", "skill_", "ask_user", "device_")
         val LINK = Regex("""https?://[^\s<>"'`|\\^{}]+""", RegexOption.IGNORE_CASE)
         val NAMED_SITE = Regex("""(?<![\w@.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9](?![\w@-])""", RegexOption.IGNORE_CASE)
+    }
+}
+
+/** The chat, after the chats that started it as a subagent. */
+internal suspend fun linkChain(conversations: ConversationRepository, conversationId: String): List<Pair<List<MessageEntity>, Boolean>> {
+    val ids = ArrayDeque<String>()
+    var next: String? = conversationId
+    while (next != null && next !in ids) {
+        ids.addFirst(next)
+        next = conversations.getConversation(next)?.parentConversationId
+    }
+    return ids.mapIndexed { index, id ->
+        conversations.getRunsForConversationSnapshot(id).map { it.id }.chunked(500)
+            .flatMap { conversations.getMessagesForRuns(it) }.sortedBy { it.timestamp } to (index > 0)
     }
 }
 

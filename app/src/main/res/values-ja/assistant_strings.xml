@@ -22,7 +22,6 @@
     <string name="assistant_screen">頼まれたら画面を見る</string>
     <string name="assistant_screen_desc">「画面に何がある?」などと言うと画面の画像を送ります。パネルのボタンはいつでも使えます。</string>
     <string name="assistant_actions">スマホの操作</string>
-    <string name="assistant_actions_desc">アラーム、タイマー、アプリの起動、電話、メッセージ、道案内、カレンダー、音楽、音量、ライト。電話、メッセージ、予定は準備だけで、確定するのはあなたです。NOIR がアシスタントの間は通常のチャットでも使えます。</string>
     <string name="assistant_keep">前回の会話を続ける</string>
     <string name="assistant_keep_desc">10 分以内に戻った場合です。それ以外は毎回新しいチャットになります。</string>
     <string name="assistant_background">パネルを閉じても聞き続ける</string>
@@ -49,4 +48,26 @@
     <string name="assistant_no_voice">話すには、音声設定で音声認識と声を設定してください。ここでは入力もできます。</string>
     <string name="assistant_not_sent">送信できませんでした。</string>
     <string name="assistant_tool">スマホの操作</string>
+    <string name="assistant_always">常に許可</string>
+    <string name="assistant_do_not">しない</string>
+    <string name="assistant_ask_call">%1$s に電話しますか?</string>
+    <string name="assistant_ask_send">%1$s に送信しますか?\n\n%2$s</string>
+    <string name="assistant_call">電話する</string>
+    <string name="assistant_send">送信</string>
+    <string name="assistant_ask">電話とメッセージの前に確認</string>
+    <string name="assistant_ask_desc">毎回、相手と内容を表示します。オフの場合は、依頼があなたではなくウェブページや他のサービスから来た可能性があるときだけ確認します。</string>
+    <string name="assistant_control">確認なしでアプリを操作</string>
+    <string name="assistant_control_desc">アシスタントが他のアプリですぐにタップや入力をできます。オフの場合は、作業ごとに一度確認します。いつでも停止できます。</string>
+    <string name="assistant_calls">電話(任意)</string>
+    <string name="assistant_calls_desc">すぐに電話をかけるためです。許可しない場合は、番号を入れた電話アプリが開きます。</string>
+    <string name="assistant_sms">SMS(任意)</string>
+    <string name="assistant_sms_desc">SMS をすぐに送るためです。通信事業者の料金がかかることがあります。許可しない場合は、本文を入れたメッセージアプリが開きます。</string>
+    <string name="assistant_calendar">カレンダー(任意)</string>
+    <string name="assistant_calendar_desc">予定を保存し、今後の予定を伝えるためです。読み取った内容はチャット中のモデルに送られます。</string>
+    <string name="assistant_phone_use_desc">他のメッセージアプリで送信ボタンを押し、直接の操作がないことも行います。</string>
+    <string name="assistant_restricted">Android に「制限付き設定」と表示された場合は、Android の NOIR のアプリ情報を開き、右上の三点メニューから「制限付き設定を許可」を選んでください。</string>
+    <string name="assistant_actions_desc">電話、メッセージ、ナビ、アラーム、タイマー、アプリ、カレンダー、音楽、音量、明るさ、ライトを直接操作します。NOIR がアシスタントの間は通常のチャットでも使えます。</string>
+    <string name="assistant_replies">メッセージに返信</string>
+    <string name="assistant_replies_desc">新しいメッセージを読み、アプリを開かずに通知の返信ボタンで返信します。Android はすべての通知へのアクセスを許可しますが、NOIR が見るのは選択したアプリだけで、頼まれたときだけです。</string>
+    <string name="assistant_replies_apps">読んで返信するアプリ</string>
 </resources>

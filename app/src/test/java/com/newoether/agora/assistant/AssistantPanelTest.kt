@@ -18,12 +18,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.ui.settings.SettingsAssistantPage
+import com.newoether.agora.phone.PhoneUseSettings
 import com.newoether.agora.speech.VoiceSpectrumAnalyzer
 import io.mockk.every
 import io.mockk.mockk
@@ -34,6 +36,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -63,6 +66,7 @@ class AssistantPanelTest {
         override fun onTyping(text: String) = Unit
         override fun onSend(text: String) { calls += "send $text" }
         override fun onStop() { calls += "stop" }
+        override fun onAnswer(question: AssistantQuestion, choices: List<Int>) { calls += "answer $choices" }
         override fun onScreen() { calls += "screen" }
         override fun onNewChat() { calls += "new" }
         override fun onOpenApp() { calls += "app" }
@@ -107,6 +111,22 @@ class AssistantPanelTest {
     }
 
     @Test
+    fun aQuestionIsAnsweredInThePanel() {
+        val ask = AssistantQuestion(1, AssistantQuestion.Kind.CONFIRM, "Call Anna?", listOf("Call", "Don't"))
+        state = AssistantPanelState(AssistantStatus.THINKING, canStop = true, question = ask)
+        show()
+        compose.onNodeWithText("Call Anna?").assertIsDisplayed()
+        compose.onNodeWithText("Don't").performClick()
+        compose.runOnIdle {
+            state = state.copy(question = AssistantQuestion(2, AssistantQuestion.Kind.OPEN, "Which?", listOf("A", "B", "C"), several = true))
+        }
+        compose.onNodeWithText("C").performClick()
+        compose.onNodeWithText("A").performClick()
+        compose.onNodeWithText("Send").performClick()
+        compose.runOnIdle { assertEquals(listOf("answer [1]", "answer [0, 2]"), calls) }
+    }
+
+    @Test
     fun aLockedPhoneShowsNoChat() {
         state = AssistantPanelState(AssistantStatus.LOCKED, exchange = AssistantExchange("private", "secret"))
         show()
@@ -128,12 +148,14 @@ class AssistantPanelTest {
                 every { modelAliases } returns MutableStateFlow(emptyMap())
                 every { showDocumentationFab } returns MutableStateFlow(false)
                 every { customProviders } returns MutableStateFlow(emptyList())
+                every { phoneUse } returns MutableStateFlow(PhoneUseSettings())
             }
+            assertFalse(AssistantOption.ASK in first)
             compose.setContent { MaterialTheme { SettingsAssistantPage(preferences, settings) {} } }
             compose.onNodeWithText("Digital assistant").assertExists()
             compose.onNodeWithText("Same as the app", substring = true).assertExists()
-            compose.onNodeWithText("Use on the lock screen").performClick()
-            assertTrue(AssistantOption.LOCKED in preferences.settings.first { AssistantOption.LOCKED in it })
+            compose.onNodeWithText("Use on the lock screen").performScrollTo().performClick()
+            assertTrue(AssistantOption.LOCKED in withTimeout(10_000) { preferences.settings.first { AssistantOption.LOCKED in it } })
             preferences.setModel("OpenAI:gone")
             compose.waitUntil(5_000) {
                 runCatching { compose.onNodeWithText("No longer available", substring = true).assertExists() }.isSuccess

@@ -22,5 +22,9 @@ interface IPhoneUserService {
     boolean phoneSetText(String text) = 8;
     /** Pastes text into the background display's focused field, restoring the previous clipboard. */
     String displayPaste(String text) = 9;
+    /** What is in front on the background display, as JSON. */
+    String displayView() = 10;
+    /** What is in front on the phone's own screen, as JSON. */
+    String phoneView() = 11;
     void destroy() = 16777114;
 }

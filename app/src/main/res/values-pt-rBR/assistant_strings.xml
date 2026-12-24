@@ -22,7 +22,6 @@
     <string name="assistant_screen">Olhar a tela quando pedido</string>
     <string name="assistant_screen_desc">Envia uma imagem da tela quando você diz algo como \"o que há na minha tela\". O botão do painel funciona sempre.</string>
     <string name="assistant_actions">Ações do celular</string>
-    <string name="assistant_actions_desc">Alarmes, timers, abrir apps, chamadas, mensagens, rotas, agenda, música, volume e lanterna. Chamadas, mensagens e eventos são só preparados; você confirma. Também funciona em conversas normais enquanto o NOIR for seu assistente.</string>
     <string name="assistant_keep">Continuar a última conversa</string>
     <string name="assistant_keep_desc">Se você voltar em até 10 minutos. Caso contrário, começa uma nova conversa.</string>
     <string name="assistant_background">Continuar ouvindo com o painel fechado</string>
@@ -49,4 +48,26 @@
     <string name="assistant_no_voice">Para falar, configure a fala para texto e uma voz nas configurações de voz. Aqui você pode digitar.</string>
     <string name="assistant_not_sent">Não foi possível enviar.</string>
     <string name="assistant_tool">Ação do celular</string>
+    <string name="assistant_always">Sempre permitir</string>
+    <string name="assistant_do_not">Não</string>
+    <string name="assistant_ask_call">Ligar para %1$s?</string>
+    <string name="assistant_ask_send">Enviar isto para %1$s?\n\n%2$s</string>
+    <string name="assistant_call">Ligar</string>
+    <string name="assistant_send">Enviar</string>
+    <string name="assistant_ask">Perguntar antes de chamadas e mensagens</string>
+    <string name="assistant_ask_desc">Mostra sempre para quem e o quê. Se desativado, o NOIR só pergunta quando o pedido pode ter vindo de uma página da web ou de outro serviço, e não de você.</string>
+    <string name="assistant_control">Controlar apps sem perguntar</string>
+    <string name="assistant_control_desc">O assistente pode tocar e digitar em outros apps na hora. Se desativado, ele pergunta uma vez por tarefa. Você pode pará-lo quando quiser.</string>
+    <string name="assistant_calls">Chamadas (opcional)</string>
+    <string name="assistant_calls_desc">Para ligar direto. Sem isso, o telefone abre com o número preenchido.</string>
+    <string name="assistant_sms">Mensagens de texto (opcional)</string>
+    <string name="assistant_sms_desc">Para enviar SMS direto. Sua operadora pode cobrar por eles. Sem isso, seu app de mensagens abre com o texto preenchido.</string>
+    <string name="assistant_calendar">Agenda (opcional)</string>
+    <string name="assistant_calendar_desc">Para salvar eventos e dizer o que vem aí. O que ele lê vai para o modelo com quem você conversa.</string>
+    <string name="assistant_phone_use_desc">Toca em Enviar em outros mensageiros e faz o que não tem ação direta.</string>
+    <string name="assistant_restricted">Se o Android disser que uma permissão é uma configuração restrita, abra as informações do app NOIR no Android, toque nos três pontos e escolha Permitir configurações restritas.</string>
+    <string name="assistant_actions_desc">Chamadas, mensagens, navegação, alarmes, timers, apps, agenda, música, volume, brilho e lanterna, direto. Também funciona em conversas normais enquanto o NOIR for seu assistente.</string>
+    <string name="assistant_replies">Responder mensagens</string>
+    <string name="assistant_replies_desc">Lê as mensagens novas e responde com o próprio botão Responder, sem abrir o app. O Android dá acesso a todas as notificações; o NOIR só olha os apps que você escolher, e só quando você pedir.</string>
+    <string name="assistant_replies_apps">Apps para ler e responder</string>
 </resources>

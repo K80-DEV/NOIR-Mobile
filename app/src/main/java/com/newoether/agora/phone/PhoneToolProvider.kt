@@ -33,12 +33,18 @@ internal class PhoneToolProvider(
     /** Asks the user to approve a new claim; a refusal and an unanswered card stay distinct. */
     private val approve: suspend (RunEffectIdentity, String) -> ConfirmationOutcome =
         { _, _ -> ConfirmationOutcome.ALLOWED },
+    /** Waits until NOIR's own assistant panel no longer covers the app. */
+    private val clearWay: suspend () -> Unit = {},
+    /** An approval is open. Only the user may tap that, so nothing here touches the screen meanwhile. */
+    private val approvalOpen: () -> Boolean = { false },
 ) : ToolProvider {
     private var executionMode = "accessibility"
     private val executing = AtomicBoolean(false)
     private var screen: Pair<Long, PhoneScreenSpace>? = null
     private var treePackage: String? = null
     private var tree: Triple<Long, Triple<Int, Int, Int>, List<PhoneNode>>? = null
+    /** What [PHONE_EASY_TOOLS] listed last, by lease. */
+    private var shown: Pair<Long, List<PhoneElement>>? = null
     override fun definitions(ctx: GenerationContext) = phoneDefinitions(ctx)
     override fun handles(name: String) = name in PHONE_TOOL_NAMES
     override suspend fun execute(name: String, arguments: String, ctx: GenerationContext): String =
@@ -46,7 +52,21 @@ internal class PhoneToolProvider(
     override suspend fun executeOneShotResult(name: String, arguments: String, ctx: GenerationContext): ToolExecutionResult {
         val identity = ctx.toolEffectIdentity ?: return failure("stale_identity")
         // Refusals precede parsing, readiness probes, app resolution and every other device effect.
-        val decision = if (name == "phone_claim") lease.claimRefusal(identity) else lease.authorize(identity)
+        var decision = if (name == "phone_claim") lease.claimRefusal(identity) else lease.authorize(identity)
+        if (name in PHONE_EASY_TOOLS && (decision as? PhoneControlLease.Decision.Refused)?.code in setOf("not_claimed", "lease_expired")) {
+            // A mistake in the steps should not cost the user a question.
+            try {
+                val args = Json.parseToJsonElement(arguments.ifBlank { "{}" }) as? JsonObject ?: throw PhoneFailure("bad_arguments")
+                if (name == "phone_do") PhoneStep.read(args["steps"])
+            } catch (error: PhoneFailure) {
+                return failure(error.code, error.message)
+            } catch (error: IllegalArgumentException) {
+                return failure("bad_arguments", error.message)
+            }
+            val claimed = executeOneShotResult("phone_claim", "{}", ctx)
+            if (claimed.isError) return claimed
+            decision = lease.authorize(identity)
+        }
         if (decision is PhoneControlLease.Decision.Refused) return refused(decision)
         if (!accepts(identity)) return failure("stale_identity")
         if (definitions(ctx).none { it.function.name == name }) return failure("not_admitted")
@@ -121,12 +141,15 @@ internal class PhoneToolProvider(
                 val work: suspend () -> ToolExecutionResult = {
                     // Status pacing and visibility may suspend; revalidate before any device effect.
                     fence(authorized)
+                    clearWay()
+                    fence(authorized)
                     val backend = device(ctx.phoneMode)
                     checkApp(backend, authorized, withinOperation = name in ACTIONS)
                     val body = buildJsonObject {
                         put("status", "ok")
                         when (name) {
                             "phone_screenshot" -> Unit
+                            in PHONE_EASY_TOOLS -> navigate(name, args, authorized, backend).forEach { (key, value) -> put(key, value) }
                             "phone_ui_tree" -> {
                                 val dimensions = backend.dimensions()
                                 val nodes = backend.nodes()
@@ -182,11 +205,11 @@ internal class PhoneToolProvider(
                         }
                     }
                     fence(authorized)
-                    val wantsScreenshot = name == "phone_screenshot" || (name in ACTIONS && args["screenshot"]?.jsonPrimitive?.booleanOrNull == true)
+                    val wantsScreenshot = name == "phone_screenshot" || ((name in ACTIONS || name in PHONE_EASY_TOOLS) && args["screenshot"]?.jsonPrimitive?.booleanOrNull == true)
                     val result = if (wantsScreenshot) {
                         if (name in ACTIONS) delay(180)
                         checkApp(backend, authorized, withinOperation = name in ACTIONS)
-                        val bitmap = try {
+                        val picture = try {
                             captured {
                                 // Leave capture-only hiding before any privacy fallback injects input.
                                 checkApp(backend, authorized, withinOperation = name in ACTIONS, navigate = false)
@@ -198,6 +221,10 @@ internal class PhoneToolProvider(
                             }
                             throw error
                         }
+                        val bitmap = shown?.second?.takeIf { name in PHONE_EASY_TOOLS }?.let { listed ->
+                            val (width, height) = backend.dimensions()
+                            markPhoneElements(picture, listed, width, height).also { if (it !== picture) picture.recycle() }
+                        } ?: picture
                         try {
                             fence(authorized)
                             checkApp(backend, authorized, withinOperation = name in ACTIONS)
@@ -225,15 +252,53 @@ internal class PhoneToolProvider(
                     permit?.let { lease.releaseEpoch(it.epoch, code) }
                 }
                 val fenced = permit?.let { lease.validate(it) }
-                failure(fenced ?: code ?: "phone_failed", error.message)
+                failure(fenced ?: code ?: "phone_failed", error.message, (error as? PhoneStepFailure)?.extra.orEmpty())
             } finally {
                 try { status(null) } finally { executing.set(false) }
             }
         }
     }
+    private suspend fun navigate(
+        name: String,
+        args: JsonObject,
+        permit: PhoneControlLease.Permit,
+        backend: PhoneDevice,
+    ): Map<String, JsonElement> {
+        val navigator = PhoneNavigator(backend, { fence(permit) }, { checkApp(backend, permit, withinOperation = name in ACTIONS) }, ::allowed,
+            { kind, at, duration -> action(kind, at.left, at.top, at.right, at.bottom, duration) }, shown?.takeIf { it.first == permit.epoch }?.second.orEmpty())
+        suspend fun look(settled: Boolean, find: String? = null) = navigator.look(settled).let {
+            shown = permit.epoch to it.elements
+            it.text(find)
+        }
+        if (name == "phone_look") {
+            return mapOf("screen" to JsonPrimitive(look(settled = false, args["find"]?.jsonPrimitive?.contentOrNull)))
+        }
+        val steps = PhoneStep.read(args["steps"])
+        val notes = mutableListOf<String>()
+        steps.forEachIndexed { index, step ->
+            try {
+                navigator.run(step)?.let(notes::add)
+            } catch (failed: PhoneFailure) {
+                if (failed.code == "app_blocked") checkApp(backend, permit, withinOperation = true)
+                fence(permit)
+                val after = try { look(settled = true) } catch (unreadable: PhoneFailure) { null }
+                throw PhoneStepFailure(failed, "Step ${index + 1} (${step.action} ${step.target}): ${failed.message}", buildMap {
+                    put("done", JsonPrimitive(index))
+                    if (after != null) put("screen", JsonPrimitive(after))
+                })
+            }
+        }
+        val after = look(settled = true)
+        return buildMap {
+            put("done", JsonPrimitive(steps.size))
+            if (notes.isNotEmpty()) put("notes", JsonPrimitive(notes.joinToString(" ")))
+            put("screen", JsonPrimitive(after))
+        }
+    }
     private fun fence(permit: PhoneControlLease.Permit) {
         lease.validate(permit)?.let { throw PhoneFailure(it) }
         if (!accepts(permit.identity)) throw PhoneFailure("stale_identity")
+        if (approvalOpen()) throw PhoneFailure("approval_open", "NOIR is asking the user something. Try again once they answered.")
         phoneSettingsFailure(settings(), executionMode)?.let { reason ->
             lease.releaseEpoch(permit.epoch, reason)
             throw PhoneFailure(reason)
@@ -280,11 +345,12 @@ internal class PhoneToolProvider(
     }
     private fun refused(value: PhoneControlLease.Decision.Refused) = failure(value.code,
         value.title?.let { "$it (${value.remainingMs} ms remaining)" })
-    private fun failure(code: String, detail: String? = null) = ToolExecutionResult(buildJsonObject {
+    private fun failure(code: String, detail: String? = null, extra: Map<String, JsonElement> = emptyMap()) = ToolExecutionResult(buildJsonObject {
         put("error", code)
         put("message", code.replace('_', ' ') + detail?.takeIf { it != code && it.isNotBlank() }
             ?.let { ": ${it.take(1500)}" }.orEmpty())
         detail?.let { put("detail", it.take(1500)) }
+        extra.forEach { (key, value) -> put(key, value) }
         lease.lastUnexpectedRelease()?.let { put("last_release", releaseJson(it)) }
     }.toString(), isError = true)
     private fun success(value: JsonObject) = diagnostics(ToolExecutionResult(value.toString()))
@@ -299,5 +365,5 @@ internal class PhoneToolProvider(
     }
     private fun JsonObject.string(key: String) = this[key]?.jsonPrimitive?.content ?: throw PhoneFailure("bad_arguments", "$key is required")
     private fun JsonObject.long(key: String, default: Long) = this[key]?.jsonPrimitive?.longOrNull ?: default
-    companion object { private val ACTIONS = setOf("phone_tap", "phone_long_press", "phone_swipe", "phone_type", "phone_key", "phone_app_launch") }
+    companion object { private val ACTIONS = setOf("phone_do", "phone_tap", "phone_long_press", "phone_swipe", "phone_type", "phone_key", "phone_app_launch") }
 }

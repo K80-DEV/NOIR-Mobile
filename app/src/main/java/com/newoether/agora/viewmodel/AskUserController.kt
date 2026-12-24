@@ -45,6 +45,8 @@ class AskUserController {
          */
         val setId: Long? = null,
         val runId: String? = null,
+        /** A yes or no question of NOIR itself: the first option allows it once and the last one is no. */
+        val confirm: Boolean = false,
     )
 
     /**
@@ -107,6 +109,7 @@ class AskUserController {
         blocking: Boolean,
         setId: Long? = null,
         runId: String? = null,
+        confirm: Boolean = false,
     ): Request = synchronized(waiters) {
         val request = Request(
             id = nextRequestId.getAndIncrement(),
@@ -117,6 +120,7 @@ class AskUserController {
             blocking = blocking,
             setId = setId,
             runId = runId,
+            confirm = confirm,
         )
         // Only a blocking request has a caller to resume.
         if (blocking) waiters[request.id] = CompletableDeferred()

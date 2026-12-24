@@ -21,6 +21,7 @@ internal data class AssistantPanelState(
     val screenAttached: Boolean = false,
     val exchange: AssistantExchange = AssistantExchange(),
     val microphoneMissing: Boolean = false,
+    val question: AssistantQuestion? = null,
 )
 
 /**
@@ -48,6 +49,7 @@ internal class AssistantFlow(
         fun presented(conversationId: String?)
     }
 
+    @Volatile
     var visible = false
         private set
     var blocked = false
@@ -61,6 +63,11 @@ internal class AssistantFlow(
     private var wantsNewChat = false
     private var leaving = false
     private var handedOver = false
+
+    /** The panel closed to make room, not because the user closed it, so a question may open it again. */
+    private var stoodAside = false
+    private var asked: AssistantQuestion? = null
+    private var readOut: AssistantQuestion? = null
     private var since = 0L
     private var quietSince = 0L
     private var leftAt = 0L
@@ -71,6 +78,7 @@ internal class AssistantFlow(
         visible = true
         leaving = false
         handedOver = false
+        stoodAside = false
         blocked = false
         this.locked = locked
         this.microphoneAllowed = microphoneAllowed
@@ -93,6 +101,7 @@ internal class AssistantFlow(
         if (blocked || !admitted) return false
         val chat = chat() ?: return false
         chat.lastUsedAt = now()
+        stoodAside = handedOver
         if (handedOver) {
             handedOver = false
             return true
@@ -141,7 +150,17 @@ internal class AssistantFlow(
         chat.useModel(settings.model)
 
         val controlsPhone = chat.controlsPhone
-        if (visible && controlsPhone && chat.working) {
+        val question = chat.question
+        if (!visible && stoodAside && question != null) {
+            // Once per question. If Android refuses, the notification asks instead.
+            if (asked != question) {
+                asked = question
+                host.comeBack()
+            }
+            leftAt = now
+            return true
+        }
+        if (visible && controlsPhone && chat.working && question == null) {
             handedOver = true
             host.hide()
             return true
@@ -210,6 +229,11 @@ internal class AssistantFlow(
         val working = chat.working
         val exchange = chat.exchange()
         val open = voice.isSessionOpen && !voice.isMuted
+        val question = chat.question
+        if (question != null && question != readOut) {
+            readOut = question
+            chat.speak(question.spoken)
+        }
         chat.takeNotice()?.let(host::notice)
         val tool = exchange.tool?.takeIf { working }
         show(
@@ -223,6 +247,7 @@ internal class AssistantFlow(
                 screenAvailable = chat.screen.available,
                 screenAttached = chat.screen.attached,
                 exchange = exchange,
+                question = question,
             ),
         )
     }
@@ -294,7 +319,16 @@ internal class AssistantFlow(
         val chat = usable() ?: return
         typing = false
         quietSince = now()
+        val question = chat.question
+        if (question != null && (question.kind == AssistantQuestion.Kind.OPEN || question.kind == AssistantQuestion.Kind.CONFIRM)) {
+            chat.answer(question, spokenAnswer(question, text) ?: AssistantAnswer(text = text))
+            return
+        }
         if (!chat.send(text)) host.hint(AssistantHint.NOT_SENT)
+    }
+
+    fun answer(question: AssistantQuestion, choices: List<Int>) {
+        usable()?.answer(question, AssistantAnswer(choices))
     }
 
     fun stop() {

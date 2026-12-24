@@ -33,6 +33,19 @@ app to work standalone.
 | **Command approvals** | The server asks before it runs something on your machine; you approve or deny from the phone, in chat or on the approvals screen. |
 | **Push messages** | Optional UnifiedPush delivery, so tasks and approvals can reach the phone while it is closed. |
 | **Usage and cache transparency** | Per-model, per-day token and cache accounting in **Settings → Usage**. The model's own limits still apply. |
+| **Conch** | Run commands, monitor jobs, search and edit files, inspect images and transfer files across hosts. |
+| **SSH** | Run commands and work with remote files using a password or private key. Verify and pin the host key. Durable jobs and `file_transfer` require a different target. |
+| **[Local Sandbox](docs/en/sandbox.md)** | Run Linux tools on the phone in a PRoot environment. Choose Alpine, Debian or Ubuntu. Each distribution keeps its own packages and files. |
+
+**Long jobs.** With Local Sandbox or Conch, a foreground wait can expire while the command keeps running. Use the job ID to check output, wait longer or stop the job without running it twice.
+
+**File transfers.** `file_transfer` copies one file of up to **1 GiB** between Local Sandbox and Conch, between Conch hosts or within one target. It keeps the source and verifies SHA-256 before publishing the destination. The model receives a receipt without the file bytes. Viewing the image is a separate tool call.
+
+## Phone Use
+
+**Phone Use needs the F-Droid build of the app.** The Google Play build excludes it.
+
+Open **Settings → Tools → Phone Use**. Choose Accessibility, Shizuku or Root Access, grant the required permissions and set an app allowlist or blocklist. The agent reads the screen as a short list, does several steps in one go, such as opening an app, picking a contact and sending a text, and can also use screenshots and exact positions. You can limit how many recent screenshots the model receives and stop control from the phone.
 
 [Setup guide](docs/en/noir-sync.md)
 
@@ -101,7 +114,7 @@ above.
 
 **Voice Chat** combines speech recognition and read-aloud. Interrupt a spoken reply to take the next turn, or use dictation and playback separately. Choose Android speech services, remote APIs or downloaded ONNX models for offline speech. With live vision enabled, a camera or screen frame can accompany your spoken turn.
 
-**[Phone assistant](docs/en/assistant.md)** opens NOIR over any app with the assistant button or gesture. It can look at the screen when you ask, set alarms and timers, open apps, and prepare calls and messages.
+**[Phone assistant](docs/en/assistant.md)** opens NOIR over any app with the assistant button or gesture. It calls and messages people, starts navigation, sets alarms, timers and calendar events, opens apps, and can look at the screen when you ask.
 
 **Attachments** let you send images, select [PDF pages](docs/en/pdf-import.md) or send a video, whole with its sound or as snapshots. Use [image transcription](docs/en/transcription.md) to provide text descriptions to a model without vision. Configure [image generation and editing](docs/en/image-generation.md) separately with a compatible OpenAI or Gemini endpoint.
 

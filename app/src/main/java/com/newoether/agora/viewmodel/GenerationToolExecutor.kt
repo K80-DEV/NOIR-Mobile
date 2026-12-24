@@ -366,6 +366,8 @@ internal fun toolExecutionTimeoutMs(
     "ask_user" -> Long.MAX_VALUE
     // The user may first have to allow the address.
     "web_fetch" -> defaultTimeoutMs + LinkGuard.LINK_QUESTION_MS
+    "phone_claim", "phone_look", "device_call", "device_message", "device_reply" -> defaultTimeoutMs + Constants.SHELL_CONFIRM_TIMEOUT_MS
+    "phone_do" -> maxOf(defaultTimeoutMs, com.newoether.agora.phone.PhoneNavigator.LIMIT_MS) + Constants.SHELL_CONFIRM_TIMEOUT_MS
     else -> defaultTimeoutMs
 }
 

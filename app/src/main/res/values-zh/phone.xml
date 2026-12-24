@@ -107,4 +107,7 @@
     <string name="phone_claim_request_untitled">有对话申请控制本机。</string>
     <string name="phone_claim_always">本次运行期间始终允许</string>
     <string name="phone_claim_denied">用户拒绝了控制请求</string>
+    <string name="phone_do">应用内操作</string>
+    <string name="phone_running_do">正在操作应用…</string>
+    <string name="phone_done_do">已操作应用</string>
 </resources>
