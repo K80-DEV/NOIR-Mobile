@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.AttachmentModes
+import com.newoether.agora.data.VideoDefault
 import com.newoether.agora.ui.components.AgoraDropdownMenu
 import com.newoether.agora.ui.components.AgoraDropdownMenuItem
 
@@ -21,13 +22,18 @@ internal fun embedLabel(type: String) = when (type) {
     else -> R.string.delivery_text
 }
 
-/** For a video, the default can only be "ask": Full video or Snapshots is chosen per clip. */
-private fun defaultEmbedLabel(type: String) = if (type == "video") R.string.video_ask_each_time else embedLabel(type)
+private fun VideoDefault.label() = when (this) {
+    VideoDefault.ASK -> R.string.video_ask_each_time
+    VideoDefault.FULL -> R.string.video_always_full
+    VideoDefault.SNAPSHOTS -> R.string.video_always_snapshots
+}
+
+private class DeliveryChoice(val link: Boolean, val video: VideoDefault?, val label: Int)
 
 @Composable
 internal fun AttachmentDefaultsGroup(
     modes: AttachmentModes, enabled: Boolean, available: Boolean,
-    onSelect: (String, Boolean) -> Unit,
+    onSelect: (String, Boolean, VideoDefault?) -> Unit,
 ) {
     val rows = listOf(
         Triple("image", stringResource(R.string.photos), Icons.Rounded.Image),
@@ -39,39 +45,44 @@ internal fun AttachmentDefaultsGroup(
         items = rows.map { (type, title, icon) ->
             @Composable {
                 var expanded by remember(available) { mutableStateOf(false) }
-                val link = modes.link(type)
+                val inline = if (type == "video") VideoDefault.entries.map { DeliveryChoice(false, it, it.label()) }
+                    else listOf(DeliveryChoice(false, null, embedLabel(type)))
+                val choices = if (available) listOf(DeliveryChoice(true, null, R.string.delivery_link)) + inline else inline
+                val link = enabled && modes.link(type)
+                val current = inline.first { it.video == null || it.video == modes.videoDefault }.label
+                val canChoose = choices.size > 1
                 SettingsItem(
                     headlineContent = { Text(title) },
                     leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
                     trailingContent = {
                         Box {
                             val label = when {
-                                !enabled || !link -> defaultEmbedLabel(type)
+                                !link -> current
                                 !available -> R.string.delivery_pending
                                 else -> R.string.delivery_link
                             }
                             Text(stringResource(label), style = MaterialTheme.typography.labelLarge,
-                                color = if (available) MaterialTheme.colorScheme.primary
+                                color = if (canChoose) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.widthIn(max = 150.dp))
-                            if (available) AgoraDropdownMenu(
+                            if (canChoose) AgoraDropdownMenu(
                                 expanded = expanded, onDismissRequest = { expanded = false },
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 16.dp,
                             ) {
-                                listOf(true, false).forEach { option ->
+                                choices.forEach { option ->
                                     AgoraDropdownMenuItem(
-                                        text = { Text(stringResource(if (option) R.string.delivery_link else defaultEmbedLabel(type))) },
+                                        text = { Text(stringResource(option.label)) },
                                         leadingIcon = {
-                                            if (link == option) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
+                                            if (link == option.link && (link || option.label == current)) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
                                         },
-                                        onClick = { expanded = false; onSelect(type, option) },
+                                        onClick = { expanded = false; onSelect(type, option.link, option.video) },
                                     )
                                 }
                             }
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
-                        .then(if (available) Modifier.clickable { expanded = true } else Modifier)
+                        .then(if (canChoose) Modifier.clickable { expanded = true } else Modifier)
                         .heightIn(min = 64.dp),
                 )
             }

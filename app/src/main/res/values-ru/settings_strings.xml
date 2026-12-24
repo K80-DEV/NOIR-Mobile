@@ -615,6 +615,8 @@
     <string name="video_send_title">Отправить видео</string>
     <string name="video_snapshots_hint">Только кадры, без звука.</string>
     <string name="video_ask_each_time">Спрашивать каждый раз</string>
+    <string name="video_always_full">Всегда видео целиком</string>
+    <string name="video_always_snapshots">Всегда снимки</string>
     <string name="video_send_snapshots_instead">Отправить снимки</string>
     <string name="featherless_browse">Обзор моделей Featherless</string>
     <string name="featherless_found">Моделей: %1$s</string>

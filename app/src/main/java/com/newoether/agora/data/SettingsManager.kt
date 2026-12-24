@@ -419,7 +419,7 @@ class SettingsManager(internal val context: Context) {
     }
     suspend fun saveModelSearchMethod(method: String) { context.dataStore.edit { it[MODEL_SEARCH_METHOD] = method } }
     suspend fun saveFullVideo(model: String, full: Boolean) = attachmentStore.saveFullVideo(model, full)
-    suspend fun saveAttachmentMode(type: String, link: Boolean) = attachmentStore.save(type, link)
+    suspend fun saveAttachmentMode(type: String, link: Boolean, video: VideoDefault? = null) = attachmentStore.save(type, link, video)
     suspend fun saveManualSearchMethod(method: String) { context.dataStore.edit { it[MANUAL_SEARCH_METHOD] = method } }
     suspend fun saveEmbeddingModels(models: List<EmbeddingModelConfig>) {
         context.dataStore.edit { it[EMBEDDING_MODELS_JSON] = json.encodeToString(models) }

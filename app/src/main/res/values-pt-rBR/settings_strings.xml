@@ -615,6 +615,8 @@
     <string name="video_send_title">Enviar vídeo</string>
     <string name="video_snapshots_hint">Só imagens, sem som.</string>
     <string name="video_ask_each_time">Perguntar sempre</string>
+    <string name="video_always_full">Sempre o vídeo completo</string>
+    <string name="video_always_snapshots">Sempre capturas</string>
     <string name="video_send_snapshots_instead">Enviar capturas no lugar</string>
     <string name="featherless_browse">Explorar modelos da Featherless</string>
     <string name="featherless_found">%1$s modelos</string>

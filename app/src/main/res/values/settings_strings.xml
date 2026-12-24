@@ -632,6 +632,8 @@
     <string name="video_send_title">Send video</string>
     <string name="video_snapshots_hint">Pictures only, no sound.</string>
     <string name="video_ask_each_time">Ask each time</string>
+    <string name="video_always_full">Always full video</string>
+    <string name="video_always_snapshots">Always snapshots</string>
     <string name="video_send_snapshots_instead">Send snapshots instead</string>
     <string name="featherless_browse">Browse Featherless models</string>
     <string name="featherless_found">%1$s models</string>

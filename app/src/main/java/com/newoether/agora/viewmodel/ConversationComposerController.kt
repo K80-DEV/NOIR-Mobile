@@ -541,7 +541,7 @@ internal class ConversationComposerController(
                             replacement = staged.attachment.copy(
                                 draftOriginal = staged.attachment.localPath,
                                 originalMimeType = source.mimeType,
-                            ),
+                            ).let { attachmentPolicy()?.presetVideo(it) ?: it },
                             obsoleteTransient = source,
                             createdPaths = staged.createdPaths,
                             outputOwner = outputOwner,
