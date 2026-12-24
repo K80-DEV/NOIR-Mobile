@@ -12,10 +12,13 @@ import kotlinx.coroutines.sync.withLock
  */
 class AutomationExecutionGate {
     private val mutex = Mutex()
-    private var maintenance = false
-    private var activeExecutions = 0
+    @Volatile private var maintenance = false
+    @Volatile private var activeExecutions = 0
     private var idle = completedSignal()
     private var maintenanceReleased = completedSignal()
+
+    /** A task or an import is running at this moment. */
+    val busy: Boolean get() = maintenance || activeExecutions > 0
 
     suspend fun <T> withExecution(block: suspend () -> T): T {
         while (true) {

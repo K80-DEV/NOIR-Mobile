@@ -3,6 +3,7 @@ package com.newoether.agora.di
 import android.app.Application
 import android.content.Context
 import com.newoether.agora.PHONE_USE_SUPPORTED
+import com.newoether.agora.SELF_UPDATE_SUPPORTED
 import com.newoether.agora.data.MemoryManager
 import com.newoether.agora.data.SkillManager
 import com.newoether.agora.data.SettingsManager
@@ -170,6 +171,7 @@ class AppContainer(
         automationScheduler.start()
         processServicesStarted = true
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) { noirPush }
+        if (SELF_UPDATE_SUPPORTED) appUpdater.watch { com.newoether.agora.update.UpdateWorker.schedule(appContext, it) }
         appScope.launch { settingsManager.shownAgentName.collect { com.newoether.agora.data.AgentName.current = it } }
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (peerSync.state.value.enabled) peerSync.resume()
@@ -473,6 +475,20 @@ class AppContainer(
 
     val autoBackupManager: AutoBackupManager by lazy {
         AutoBackupManager(appContext, settingsManager, memoryManager, skillManager)
+    }
+
+    internal val updatePreferences by lazy { com.newoether.agora.update.UpdatePreferences(appContext.dataStore, appScope) }
+    internal val appUpdater by lazy {
+        com.newoether.agora.update.AppUpdater(
+            appContext, updatePreferences, appScope,
+            backup = { autoBackupManager.backupBeforeUpdate(it) },
+            busy = {
+                com.newoether.agora.service.AgoraForegroundService.isWorking || automationExecutionGate.busy ||
+                    com.newoether.agora.service.ImportSession.get(appContext).running.value != null ||
+                    com.newoether.agora.service.AppForegroundTracker.assistantConversation != null ||
+                    com.newoether.agora.speech.VoiceCallService.isCallActive || phoneControlHeld.value != null
+            },
+        )
     }
 
     internal val connectors by lazy { com.newoether.agora.connectors.Connectors(appContext, appScope) }

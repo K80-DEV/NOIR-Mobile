@@ -71,6 +71,25 @@ class AutoBackupManager(
         BackupResult.SUCCESS
     }
 
+    /** A backup of its own before an update, whatever the schedule says. False if it is not complete. */
+    suspend fun backupBeforeUpdate(keep: Int): Boolean = backupMutex.withLock {
+        val config = try {
+            settingsManager.backupPreferenceStore.snapshot()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            DebugLog.e("AutoBackup", "Backup settings unavailable", error)
+            return false
+        }
+        val backup = performBackup(config, UPDATE_BACKUP_PREFIX) ?: return false
+        if (backup.export.sandboxBusy) return false
+        withContext(Dispatchers.IO) {
+            runCatching { surplusUpdateBackups(backup.target.entries(), keep).forEach(backup.target::delete) }
+                .onFailure { DebugLog.e("AutoBackup", "Failed to clean up update backups", it) }
+        }
+        true
+    }
+
     // Worker preflight only. Read failures propagate so WorkManager can retry.
     suspend fun isBackupDue(): Boolean =
         settingsManager.backupPreferenceStore.snapshot().due(System.currentTimeMillis())
@@ -86,13 +105,13 @@ class AutoBackupManager(
         val target: AutoBackupTarget,
     )
 
-    private suspend fun performBackup(config: BackupSettingsSnapshot): BackupOutcome? =
+    private suspend fun performBackup(config: BackupSettingsSnapshot, prefix: String = NOIR_BACKUP_PREFIX): BackupOutcome? =
         withContext(Dispatchers.IO) {
             try {
                 val target = resolveBackupTarget(config.directory.trim()) ?: return@withContext null
                 val baseline = target.baseline()
                 try {
-                    exportBackup(target, baseline, config.categories)
+                    exportBackup(target, baseline, config.categories, prefix)
                 } finally {
                     target.releaseBaseline(baseline)
                 }
@@ -109,6 +128,7 @@ class AutoBackupManager(
         target: AutoBackupTarget,
         baseline: File?,
         selection: String,
+        prefix: String,
     ): BackupOutcome? {
         val categoryKeys = selection
             .split(",").map { it.trim() }.filter { it.isNotBlank() }.toSet()
@@ -130,7 +150,7 @@ class AutoBackupManager(
             skillManager,
         )
         val sdf = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
-        val filename = "$NOIR_BACKUP_PREFIX${sdf.format(Date())}.agora"
+        val filename = "$prefix${sdf.format(Date())}.agora"
 
         var result: DataExporter.ExportResult? = null
         suspend fun writeWith(baselineFile: File?): Boolean = target.write(filename) { uri ->

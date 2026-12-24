@@ -311,6 +311,14 @@
             android:name=".service.AskUserReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".update.UpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Re-arms task alarms after reboot / app update. -->
         <receiver
             android:name=".service.BootReceiver"

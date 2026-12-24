@@ -51,13 +51,26 @@ class PhoneUserService(context: Context?) : IPhoneUserService.Stub() {
         if (error.message == PhoneVirtualDisplayHost.ERROR_DISPLAY_MISSING) throw error
         "${error.javaClass.simpleName}: ${error.message}"
     } catch (error: Exception) { "${error.javaClass.simpleName}: ${error.message}" }
+    override fun install(apk: ParcelFileDescriptor, size: Long): String = try {
+        val process = ProcessBuilder("pm", "install", "-r", "-S", size.toString()).redirectErrorStream(true).start()
+        try {
+            // Reading at the same time: an early refusal must not leave both sides waiting.
+            val said = java.util.concurrent.FutureTask { process.inputStream.bufferedReader().readText() }
+            Thread(said).apply { isDaemon = true; start() }
+            runCatching {
+                ParcelFileDescriptor.AutoCloseInputStream(apk).use { input -> process.outputStream.use { input.copyTo(it, 64 * 1024) } }
+            }
+            process.waitFor(300, TimeUnit.SECONDS)
+            said.get(5, TimeUnit.SECONDS).trim().take(500)
+        } finally { process.destroyForcibly() }
+    } catch (error: Exception) { "${error.javaClass.simpleName}: ${error.message}" }
     override fun destroy() {
         displays.close()
         kotlin.system.exitProcess(0)
     }
 }
 
-internal fun phoneProcess(arguments: List<String>, rootEntryMarker: String? = null): ByteArray {
+internal fun phoneProcess(arguments: List<String>, rootEntryMarker: String? = null, seconds: Long = 30): ByteArray {
     val process = try { ProcessBuilder(arguments).redirectError(ProcessBuilder.Redirect.PIPE).start() }
     catch (error: java.io.IOException) {
         val errno = (error.cause as? android.system.ErrnoException)?.errno
@@ -84,7 +97,7 @@ internal fun phoneProcess(arguments: List<String>, rootEntryMarker: String? = nu
     val stdout = drain(process.inputStream, output)
     val stderr = drain(process.errorStream, error)
     try {
-        if (!process.waitFor(30, TimeUnit.SECONDS)) throw PhoneFailure("device_timeout")
+        if (!process.waitFor(seconds, TimeUnit.SECONDS)) throw PhoneFailure("device_timeout")
         stdout.join(2000); stderr.join(2000)
         if (stdout.isAlive || stderr.isAlive) throw PhoneFailure("device_output_incomplete")
         if (overflow.get()) throw PhoneFailure("device_output_too_large")

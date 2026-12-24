@@ -92,6 +92,18 @@ class AutoBackupTargetTest {
     }
 
     @Test
+    fun `backups made before updates are counted on their own`() {
+        fun entry(name: String) = BackupEntry(name, 1, Uri.EMPTY, null)
+        val updates = (1..5).map { "NOIR_before_update_2026-12-0${it}_10-00-00.agora" }
+        val regular = "NOIR_backup_2026-12-24_10-00-00.agora"
+        val half = "NOIR_before_update_2026-12-09_10-00-00.agora.tmp"
+        val entries = (updates + regular + half + "NOIR_before_update_mine.agora").map(::entry)
+        assertEquals(setOf(updates[0], updates[1], half), surplusUpdateBackups(entries, 3).map { it.name }.toSet())
+        assertEquals(regular, newestCompleteBackup(entries)?.name)
+        assertTrue(updates.all { isBackupArtifactName(it) && !isCompleteBackupName(it) })
+    }
+
+    @Test
     fun `saf target lists backup documents inside the picked tree`() {
         val provider = Robolectric.setupContentProvider(FakeDocumentsProvider::class.java, AUTHORITY)
         provider.documents += FakeDocumentsProvider.Document(

@@ -26,5 +26,7 @@ interface IPhoneUserService {
     String displayView() = 10;
     /** What is in front on the phone's own screen, as JSON. */
     String phoneView() = 11;
+    /** Installs the APK that comes through the pipe; returns what the package manager said. */
+    String install(in ParcelFileDescriptor apk, long size) = 12;
     void destroy() = 16777114;
 }
