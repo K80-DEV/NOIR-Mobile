@@ -184,4 +184,15 @@
     <string name="kai_import_nothing">이 파일의 모든 내용이 이미 있습니다.</string>
     <string name="kai_import_memory_done">메모리는 %1$s에 있습니다.</string>
     <string name="kai_import_prompt_done">시스템 프롬프트 ‘Kai’가 목록에 있습니다. 사용하려면 선택하세요.</string>
+    <string name="noir_link_title">이 주소를 열까요?</string>
+    <string name="noir_link_from">NOIR가 직접 만든 주소입니다. 사이트에서 주소 전체를 읽을 수 있으므로 개인 정보가 없는지 확인하세요.</string>
+    <string name="link_question">이 주소를 열까요?\n\n%1$s\n\n어시스턴트가 직접 만든 주소입니다. %2$s에서 주소 전체를 읽을 수 있으므로 개인 정보가 없는지 확인하세요.</string>
+    <string name="link_open_once">이번만 열기</string>
+    <string name="link_open_always">%1$s 항상 열기</string>
+    <string name="link_no">아니요</string>
+    <string name="links_title">링크</string>
+    <string name="links_ask">알 수 없는 주소를 열기 전에 묻기</string>
+    <string name="links_ask_desc">채팅에서 웹페이지, 파일 또는 도구 결과를 읽은 뒤에는 어시스턴트가 직접 만든 주소를 열기 전에 묻습니다. 링크에 담겨 데이터가 유출되는 것을 막습니다.</string>
+    <string name="links_always">묻지 않고 엽니다</string>
+    <string name="links_remove">%1$s 다시 묻기</string>
 </resources>

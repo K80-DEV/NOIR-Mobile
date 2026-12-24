@@ -185,4 +185,15 @@
     <string name="kai_import_nothing">Alles aus dieser Datei war schon vorhanden.</string>
     <string name="kai_import_memory_done">Die Erinnerungen stehen in %1$s.</string>
     <string name="kai_import_prompt_done">Der System-Prompt „Kai“ steht in deiner Liste. Wähle ihn aus, um ihn zu verwenden.</string>
+    <string name="noir_link_title">Diese Adresse öffnen?</string>
+    <string name="noir_link_from">NOIR hat diese Adresse selbst zusammengesetzt. Prüfe, dass nichts Privates darin steht, denn die Website kann alles davon lesen.</string>
+    <string name="link_question">Diese Adresse öffnen?\n\n%1$s\n\nDer Assistent hat sie selbst zusammengesetzt. Prüfe, dass nichts Privates darin steht, denn %2$s kann alles davon lesen.</string>
+    <string name="link_open_once">Einmal öffnen</string>
+    <string name="link_open_always">%1$s immer öffnen</string>
+    <string name="link_no">Nein</string>
+    <string name="links_title">Links</string>
+    <string name="links_ask">Vor unbekannten Adressen fragen</string>
+    <string name="links_ask_desc">Hat ein Chat eine Webseite, eine Datei oder ein Tool-Ergebnis gelesen, fragt der Assistent, bevor er eine selbst zusammengesetzte Adresse öffnet. So verlassen deine Daten das Gerät nicht versteckt in einem Link.</string>
+    <string name="links_always">Wird ohne Nachfrage geöffnet</string>
+    <string name="links_remove">Bei %1$s wieder fragen</string>
 </resources>

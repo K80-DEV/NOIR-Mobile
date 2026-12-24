@@ -225,11 +225,11 @@ internal class NoirConnection(
     fun showPostponed() { _postponed.value = emptySet() }
 
     /** Sends the decision about the command that the user saw. NOIR accepts one answer per request. */
-    suspend fun answer(id: String, approve: Boolean): NoirAnswer {
+    suspend fun answer(id: String, approve: Boolean, always: Boolean = false): NoirAnswer {
         restored.await()
         val account = _account.value ?: return NoirAnswer.FAILED
         return try {
-            account.api.decide(id, approve)
+            account.api.decide(id, approve, always)
             _approvals.update { all -> all.filterNot { it.id == id } }
             NoirAnswer.SENT
         } catch (cancelled: CancellationException) {

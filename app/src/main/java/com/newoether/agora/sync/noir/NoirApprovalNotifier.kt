@@ -69,11 +69,13 @@ internal object NoirApprovalNotifier {
             // The lock screen shows that something waits, but not what it is.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(locked)
+            .setContentTitle(context.getString(if (request.isLink) R.string.noir_link_title else R.string.noir_command_title))
             .setTimeoutAfter(request.left * 1000L)
         if (!failed) {
             // Before Android 12 a locked phone would send the answer without asking for the unlock.
             if (whole && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                builder.addAction(action(context, request.id, ACTION_APPROVE, R.string.noir_command_approve))
+                builder.addAction(action(context, request.id, ACTION_APPROVE,
+                    if (request.isLink) R.string.link_open_once else R.string.noir_command_approve))
             }
             builder.addAction(action(context, request.id, ACTION_DENY, R.string.noir_command_deny))
         }

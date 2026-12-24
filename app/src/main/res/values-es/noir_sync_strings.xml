@@ -186,4 +186,15 @@
     <string name="kai_import_nothing">Todo lo de este archivo ya estaba aquí.</string>
     <string name="kai_import_memory_done">Los recuerdos están en %1$s.</string>
     <string name="kai_import_prompt_done">El prompt del sistema «Kai» está en tu lista. Selecciónalo para usarlo.</string>
+    <string name="noir_link_title">¿Abrir esta dirección?</string>
+    <string name="noir_link_from">NOIR ha compuesto esta dirección. Comprueba que no contenga nada privado, porque el sitio puede leerla entera.</string>
+    <string name="link_question">¿Abrir esta dirección?\n\n%1$s\n\nLa ha compuesto el asistente. Comprueba que no contenga nada privado, porque %2$s puede leerla entera.</string>
+    <string name="link_open_once">Abrir una vez</string>
+    <string name="link_open_always">Abrir siempre %1$s</string>
+    <string name="link_no">No</string>
+    <string name="links_title">Enlaces</string>
+    <string name="links_ask">Preguntar antes de abrir direcciones desconocidas</string>
+    <string name="links_ask_desc">Cuando un chat ha leído una página web, un archivo o el resultado de una herramienta, el asistente pregunta antes de abrir una dirección que ha compuesto él mismo. Así tus datos no salen dentro de un enlace.</string>
+    <string name="links_always">Se abre sin preguntar</string>
+    <string name="links_remove">Volver a preguntar por %1$s</string>
 </resources>

@@ -604,6 +604,35 @@ object HttpClient {
         .takeIf(TextResponse::isSuccessful)
         ?.body
 
+    /** A page sent the request on to a site that the caller does not allow. Names only the site. */
+    class RedirectRefused(host: String) : java.io.IOException(
+        "The page sends visitors on to another site, $host, and the user has not allowed that one. Ask the user if it is needed.")
+
+    /** Like [fetchModels], but asks [mayFollow] about every redirect target. */
+    fun fetchPage(
+        url: String,
+        headers: Map<String, String>,
+        callTimeoutMillis: Long?,
+        mayFollow: (String) -> Boolean,
+    ): String? {
+        val direct = client.newBuilder().followRedirects(false).followSslRedirects(false).build()
+        var next = url
+        repeat(MAX_PAGE_REDIRECTS) {
+            guardCleartextCredentials(next, headers)
+            val request = Request.Builder().url(next).get().apply { headers.forEach { (k, v) -> addHeader(k, v) } }.build()
+            var body: String? = null
+            val target = direct.executeWithNetworkRetry(request, callTimeoutMillis = callTimeoutMillis) { response ->
+                if (response.isSuccessful) body = response.body.string()
+                if (response.isRedirect) response.header("Location")?.let(request.url::resolve) else null
+            } ?: return body
+            next = target.toString()
+            if (!mayFollow(next)) throw RedirectRefused(target.host)
+        }
+        return null
+    }
+
+    private const val MAX_PAGE_REDIRECTS = 10
+
     fun fetchModelsResponse(
         url: String,
         headers: Map<String, String> = emptyMap(),

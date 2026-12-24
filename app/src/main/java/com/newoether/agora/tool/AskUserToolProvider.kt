@@ -35,7 +35,7 @@ import kotlinx.serialization.json.putJsonArray
  *
  * Options are optional: a question without them is answered by typing.
  */
-class AskUserToolProvider(private val askUser: AskUserController) : ToolProvider {
+class AskUserToolProvider(internal val askUser: AskUserController) : ToolProvider {
 
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> {
         if (!ctx.askUserEnabled) return emptyList()

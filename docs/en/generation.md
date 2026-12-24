@@ -36,6 +36,14 @@ when processing starts. Remote-session images preserve their original received b
 
 Context budgeting and Compact are configured separately under [Context](context.md). Automatic titles use [Title Generation](title-generation.md), and image-specific defaults use [Image Generation](image-generation.md).
 
+## Links that the assistant opens
+
+A web page or file can try to make the assistant open an address that has your data in it. After a chat has read
+something from outside, the assistant therefore asks before it opens an address that it put together itself.
+Addresses from you or from a search open as usual, and so do sites that you name in the chat. Choose **Always open**
+to stop the question for one site. The switch and the list of these sites are in **Settings → Interaction → Links**.
+The question covers the Web Fetch tool, not MCP tools or shell commands.
+
 ## Attachments
 
 Choose separate defaults for photos, videos, PDFs and other files in **Generation → Attachments**.

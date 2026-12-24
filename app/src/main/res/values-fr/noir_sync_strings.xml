@@ -186,4 +186,15 @@
     <string name="kai_import_nothing">Tout le contenu de ce fichier était déjà présent.</string>
     <string name="kai_import_memory_done">Les souvenirs se trouvent dans %1$s.</string>
     <string name="kai_import_prompt_done">Le prompt système « Kai » est dans votre liste. Sélectionnez-le pour l’utiliser.</string>
+    <string name="noir_link_title">Ouvrir cette adresse ?</string>
+    <string name="noir_link_from">NOIR a composé cette adresse lui-même. Vérifiez qu’elle ne contient rien de privé, car le site peut la lire en entier.</string>
+    <string name="link_question">Ouvrir cette adresse ?\n\n%1$s\n\nL’assistant l’a composée lui-même. Vérifiez qu’elle ne contient rien de privé, car %2$s peut la lire en entier.</string>
+    <string name="link_open_once">Ouvrir une fois</string>
+    <string name="link_open_always">Toujours ouvrir %1$s</string>
+    <string name="link_no">Non</string>
+    <string name="links_title">Liens</string>
+    <string name="links_ask">Demander avant d’ouvrir une adresse inconnue</string>
+    <string name="links_ask_desc">Quand une discussion a lu une page web, un fichier ou le résultat d’un outil, l’assistant demande avant d’ouvrir une adresse qu’il a composée lui-même. Vos données ne partent ainsi pas dans un lien.</string>
+    <string name="links_always">S’ouvre sans demander</string>
+    <string name="links_remove">Demander à nouveau pour %1$s</string>
 </resources>

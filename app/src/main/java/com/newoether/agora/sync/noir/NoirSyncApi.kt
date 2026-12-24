@@ -89,7 +89,11 @@ internal data class NoirApproval(
     val age: Int = 0,
     /** Seconds until the request expires. Servers before the app could approve do not send it. */
     val left: Int = (300 - age).coerceAtLeast(0),
-)
+    /** For an address that the assistant wants to open: who gets the request. */
+    val site: String? = null,
+) {
+    val isLink get() = tool == "web_fetch"
+}
 
 @Serializable
 internal data class NoirApprovals(
@@ -166,8 +170,8 @@ internal class NoirSyncApi private constructor(
         json.decodeFromString<NoirApprovals>(call(approvalPath, "known" to known.joinToString(","),
             client = waitingClient, wait = waitSeconds))
 
-    suspend fun decide(id: String, approve: Boolean) {
-        call(approvalPath, body = json.encodeToString(NoirDecision(id, if (approve) "approve" else "deny")),
+    suspend fun decide(id: String, approve: Boolean, always: Boolean = false) {
+        call(approvalPath, body = json.encodeToString(NoirDecision(id, if (always) "approve_site" else if (approve) "approve" else "deny")),
             client = waitingClient)
     }
 

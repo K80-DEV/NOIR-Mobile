@@ -445,7 +445,9 @@ internal fun webSearchProviderDisplayName(provider: String): String = when (prov
 /** The configured Max Results value is the per-call ceiling the model cannot exceed. */
 internal fun webSearchResultLimit(configured: Int): Int = configured.coerceIn(1, 10)
 
-class WebSearchToolProvider : ToolProvider {
+class WebSearchToolProvider internal constructor(private val guard: LinkGuard?) : ToolProvider {
+    constructor() : this(null)
+
     private val webClient = HttpClient.client.newBuilder()
         .callTimeout(Constants.NETWORK_TOOL_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         .readTimeout(Constants.NETWORK_TOOL_TIMEOUT_MS, TimeUnit.MILLISECONDS)
@@ -647,11 +649,22 @@ class WebSearchToolProvider : ToolProvider {
             (args["maxChars"] as? JsonPrimitive)?.content?.toIntOrNull()
         } catch (_: Exception) { null } ?: 8000).coerceIn(1, 100_000)
 
+        val verdict = guard?.check(url, ctx) ?: LinkGuard.Verdict.Open()
+        if (verdict is LinkGuard.Verdict.Refused) return buildJsonObject {
+            put("type", "web_fetch")
+            put("url", url)
+            put("error", "not_allowed")
+            put("message", verdict.reason)
+        }.toString()
+        val mayFollow = (verdict as LinkGuard.Verdict.Open).mayFollow
+
         return try {
-            val html = HttpClient.fetchModels(url, mapOf(
+            val headers = mapOf(
                 "User-Agent" to Constants.WEB_FETCH_USER_AGENT,
                 "Accept" to "text/html,application/xhtml+xml,*/*"
-            ), callTimeoutMillis = Constants.NETWORK_TOOL_TIMEOUT_MS)
+            )
+            val html = (if (mayFollow == null) HttpClient.fetchModels(url, headers, callTimeoutMillis = Constants.NETWORK_TOOL_TIMEOUT_MS)
+                else HttpClient.fetchPage(url, headers, Constants.NETWORK_TOOL_TIMEOUT_MS, mayFollow))
                 ?: return buildJsonObject { put("type", "web_fetch"); put("url", url); put("error", "no_response") }.toString()
             val fullText = htmlToReadableText(html)
             val text = fullText.take(maxChars)

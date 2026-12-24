@@ -3,7 +3,10 @@ package com.newoether.agora.ui.settings
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -11,8 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.newoether.agora.R
+import com.newoether.agora.tool.LinkSites
 import com.newoether.agora.viewmodel.ChatViewModel
 
 /**
@@ -29,6 +34,41 @@ fun SettingsInteractionPage(viewModel: ChatViewModel, onBack: () -> Unit) {
         onEnabledChange = viewModel.settings::setAskUserEnabled,
         onTimeoutChange = viewModel.settings::setAskUserTimeoutMinutes,
         onBack = onBack,
+        links = { LinkSitesGroup(LinkSites.of(LocalContext.current)) },
+    )
+}
+
+/** When `web_fetch` asks, and the sites for which the user chose "always". */
+@Composable
+internal fun LinkSitesGroup(links: LinkSites) {
+    val ask by links.ask.collectAsState()
+    val sites by links.sites.collectAsState()
+    SettingsGroup(
+        title = stringResource(R.string.links_title),
+        items = buildList {
+            add {
+                SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.links_ask)) },
+                    supportingContent = { Text(stringResource(R.string.links_ask_desc)) },
+                    leadingContent = { Icon(Icons.Rounded.Link, null, tint = MaterialTheme.colorScheme.primary) },
+                    trailingContent = { Switch(checked = ask, onCheckedChange = links::setAsk) },
+                    modifier = Modifier.clickable { links.setAsk(!ask) },
+                )
+            }
+            if (ask) sites.sorted().forEach { site ->
+                add {
+                    SettingsItem(
+                        headlineContent = { Text(site) },
+                        supportingContent = { Text(stringResource(R.string.links_always)) },
+                        trailingContent = {
+                            IconButton(onClick = { links.remove(site) }) {
+                                Icon(Icons.Rounded.Close, stringResource(R.string.links_remove, site))
+                            }
+                        },
+                    )
+                }
+            }
+        },
     )
 }
 
@@ -39,6 +79,7 @@ internal fun SettingsInteractionContent(
     onEnabledChange: (Boolean) -> Unit,
     onTimeoutChange: (Int) -> Unit,
     onBack: () -> Unit,
+    links: @Composable () -> Unit = {},
 ) {
     val scrollState = rememberSettingsScrollState()
     CollapsingSettingsScaffold(
@@ -82,6 +123,7 @@ internal fun SettingsInteractionContent(
                     }
                 },
             )
+            links()
         }
     }
 }

@@ -249,6 +249,7 @@ class GenerationToolExecutorTest {
         assertEquals(600_000L, toolExecutionTimeoutMs("generate_image", 25L))
         assertEquals(Long.MAX_VALUE, toolExecutionTimeoutMs("ask_user", 25L))
         assertEquals(25L, toolExecutionTimeoutMs("blocking_tool", 25L))
+        assertEquals(300_025L, toolExecutionTimeoutMs("web_fetch", 25L))
     }
 
     @Test
