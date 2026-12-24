@@ -130,6 +130,10 @@ class AppContainer(
         com.newoether.agora.sync.noir.NoirConnection(
             sync = com.newoether.agora.sync.noir.NoirSyncCoordinator(
                 appContext, conversationRepository, settingsManager, memoryManager, skillManager, conversationSettingsTransfers,
+                com.newoether.agora.sync.noir.NoirSecrets(
+                    com.newoether.agora.sync.noir.NoirSecretsSettings(settingsManager) { connectors },
+                    com.newoether.agora.connectors.Connectors.FileStore(appContext, "noir-keys"),
+                ),
             ),
             store = com.newoether.agora.sync.noir.NoirSessionStore(appContext),
             localIds = { conversationRepository.getAllConversations().first().map { it.id } },
@@ -471,6 +475,8 @@ class AppContainer(
         AutoBackupManager(appContext, settingsManager, memoryManager, skillManager)
     }
 
+    internal val connectors by lazy { com.newoether.agora.connectors.Connectors(appContext, appScope) }
+
     internal val assistantPreferences by lazy {
         com.newoether.agora.assistant.AssistantPreferences(appContext.dataStore, appScope)
     }
@@ -511,6 +517,7 @@ class AppContainer(
                         mcp,
                         com.newoether.agora.tool.AskUserToolProvider(askUser),
                         deviceActions,
+                        com.newoether.agora.connectors.ConnectorToolProvider(connectors),
                     )
                 }
             },

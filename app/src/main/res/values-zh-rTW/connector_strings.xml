@@ -1,0 +1,37 @@
+<resources>
+    <string name="settings_connectors">連線</string>
+    <string name="settings_connectors_desc">GitHub、Google、Microsoft 365、Home Assistant 等</string>
+    <string name="connector_intro">助理可以讀取您在此連線的服務，但不會變更其中的任何內容。憑證在這支手機上加密，不會包含在備份或匯出中。</string>
+    <string name="connector_off">未連線</string>
+    <string name="connector_paused">已關閉</string>
+    <string name="connector_use">允許助理使用</string>
+    <string name="connector_address">位址</string>
+    <string name="connector_token">存取權杖</string>
+    <string name="connector_app_password">應用程式密碼</string>
+    <string name="connector_user">使用者名稱</string>
+    <string name="connector_key">API 金鑰</string>
+    <string name="connector_secret">API 密鑰</string>
+    <string name="connector_client_id">用戶端 ID</string>
+    <string name="connector_client_secret">用戶端密鑰</string>
+    <string name="connector_secret_kept">已儲存。留空則保持不變。</string>
+    <string name="connector_connect">連線</string>
+    <string name="connector_check">儲存並檢查</string>
+    <string name="connector_disconnect">中斷連線</string>
+    <string name="connector_code">在 Microsoft 頁面上輸入此代碼：%1$s</string>
+    <string name="connector_waiting">正在等待回應…</string>
+    <string name="connector_certificate">Android 無法驗證此伺服器的憑證。僅當此指紋與伺服器上的指紋相符時才繼續：</string>
+    <string name="connector_trust">信任此憑證</string>
+    <string name="connector_failed_address">請檢查位址。在您自己的網路之外，位址必須以 https:// 開頭。</string>
+    <string name="connector_failed_refused">服務拒絕了登入。請檢查輸入的內容及其權限。</string>
+    <string name="connector_failed_unreachable">無法連線到服務。請檢查位址以及網路或 VPN。</string>
+    <string name="connector_failed_other">操作未成功。</string>
+    <string name="connector_browser_done">已連線</string>
+    <string name="connector_browser_back">您可以關閉此頁面並返回 NOIR。</string>
+    <string name="connector_tools">助理可以使用的項目</string>
+    <string name="connector_help_github">在 github.com 開啟 Settings、Developer settings 並建立權杖。唯讀的 fine-grained 權杖最安全，但 GitHub 不允許它讀取通知。</string>
+    <string name="connector_help_google">Google 需要您自己註冊的應用程式。在 console.cloud.google.com 啟用 Gmail、Calendar 和 Drive API，並建立類型為「電腦版應用程式」的 OAuth 用戶端。請發布該應用程式，否則登入會在 7 天後失效。</string>
+    <string name="connector_help_microsoft">在 entra.microsoft.com 為所有帳戶類型註冊應用程式，並允許公用用戶端流程。然後在此輸入其用戶端 ID。</string>
+    <string name="connector_help_ha">在 Home Assistant 中開啟個人資料的「安全性」，建立長期存取權杖。</string>
+    <string name="connector_help_nextcloud">在 Nextcloud 中開啟「設定」的「安全性」，建立應用程式密碼。</string>
+    <string name="connector_help_opnsense">在 OPNsense 中建立只能檢視韌體和服務的獨立使用者，並為其建立 API 金鑰。</string>
+</resources>

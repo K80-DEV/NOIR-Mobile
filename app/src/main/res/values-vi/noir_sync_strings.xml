@@ -195,4 +195,13 @@
     <string name="links_ask_desc">Sau khi cuộc trò chuyện đã đọc một trang web, tệp hoặc kết quả công cụ, trợ lý sẽ hỏi trước khi mở địa chỉ do chính nó ghép. Nhờ vậy dữ liệu của bạn không bị gửi đi trong liên kết.</string>
     <string name="links_always">Mở mà không hỏi</string>
     <string name="links_remove">Hỏi lại về %1$s</string>
+    <string name="noir_keys_title">Khóa API và kết nối</string>
+    <string name="noir_keys_sync">Đồng bộ khóa API và kết nối</string>
+    <string name="noir_keys_sync_info">Khóa nhà cung cấp và tìm kiếm, GitHub, Home Assistant, Nextcloud và OPNsense. Google và Microsoft cần đăng nhập trên từng thiết bị. Khóa đã xóa vẫn còn ở phía bên kia.</string>
+    <string name="noir_keys_again">Nhập lại mật khẩu</string>
+    <string name="noir_keys_again_info">Việc đồng bộ khóa đã dừng cùng lần đăng nhập trước.</string>
+    <string name="noir_keys_ask">Nhập mật khẩu tài khoản NOIR của bạn. Sau đó, điện thoại này có thể đọc và thay đổi các khóa đã lưu. Trang web vẫn không hiển thị chúng.</string>
+    <string name="noir_keys_start">Bật</string>
+    <string name="noir_keys_locked">Kho khóa trên máy chủ NOIR đang bị khóa. Chưa đồng bộ: %1$s</string>
+    <string name="noir_keys_refused">NOIR không chấp nhận %1$s: %2$s</string>
 </resources>

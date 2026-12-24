@@ -71,6 +71,9 @@ internal data class NoirPage(
 private data class NoirCredentials(val username: String, val password: String)
 
 @Serializable
+private data class NoirSecretsPassword(val password: String)
+
+@Serializable
 private data class NoirAppend(val base: String?, val title: String, val append: List<NoirMessage>)
 
 @Serializable
@@ -292,6 +295,25 @@ internal class NoirSyncApi private constructor(
         call("$syncPath/library", body = json.encodeToString(patch))
     }
 
+    suspend fun secrets(): NoirSecretsReply = json.decodeFromString(call("$syncPath/secrets"))
+
+    suspend fun patchSecrets(patch: NoirSecretsPatch): NoirSecretsResult =
+        json.decodeFromString(call("$syncPath/secrets", body = json.encodeToString(patch)))
+
+    /** Only this sign-in may read the keys from now on. */
+    suspend fun allowSecrets(password: String) {
+        try {
+            call("$syncPath/secrets/allow", body = json.encodeToString(NoirSecretsPassword(password)))
+        } catch (failure: NoirHttpException) {
+            if (failure.status != 404) throw failure
+            throw NoirHttpException(404, "Update your NOIR server to sync API keys.")
+        }
+    }
+
+    suspend fun stopSecrets() {
+        call("$syncPath/secrets/stop", body = "{}")
+    }
+
     suspend fun archiveState(id: String): NoirArchiveRevision? = withContext(Dispatchers.IO) {
         val target = url("$syncPath/archive", "id" to id).newBuilder()
             .addQueryParameter("peek", "1").build()
@@ -455,8 +477,13 @@ internal class NoirSyncApi private constructor(
             val url = checkedAddress(address)
             val normalized = withSlash(url)
             if (serverCertificate == null) return NoirSyncApi(normalized, defaults)
+            return NoirSyncApi(normalized, pinned(defaults, normalized.host, serverCertificate))
+        }
+
+        /** A copy of [client] that accepts only [encoded], a certificate that the user confirmed. */
+        fun pinned(client: OkHttpClient, host: String, encoded: ByteArray): OkHttpClient {
             val certificate = CertificateFactory.getInstance("X.509")
-                .generateCertificate(serverCertificate.inputStream()) as X509Certificate
+                .generateCertificate(encoded.inputStream()) as X509Certificate
             certificate.checkValidity()
 
             val roots = KeyStore.getInstance(KeyStore.getDefaultType()).apply {
@@ -469,14 +496,13 @@ internal class NoirSyncApi private constructor(
             val trust = factory.trustManagers.filterIsInstance<X509TrustManager>().single()
             val tls = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), null) }
             val pin = CertificatePinner.Builder()
-                .add(normalized.host, CertificatePinner.pin(certificate))
+                .add(host, CertificatePinner.pin(certificate))
                 .build()
-            val client = defaults.newBuilder().sslSocketFactory(tls.socketFactory, trust)
+            return client.newBuilder().sslSocketFactory(tls.socketFactory, trust)
                 .certificatePinner(pin)
                 // Only this one certificate is accepted, so it does not matter which name or IP address it was made for.
                 .hostnameVerifier { _, session -> session.peerCertificates.firstOrNull() == certificate }
                 .build()
-            return NoirSyncApi(normalized, client)
         }
     }
 }

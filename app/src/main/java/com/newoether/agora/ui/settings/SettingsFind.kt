@@ -39,6 +39,7 @@ internal val settingsOnPage: Map<String, List<Int>> = mapOf(
     "search" to listOf(R.string.memory_access_past, R.string.auto_cache, R.string.embedding_title, R.string.search_match_label, R.string.rag_threshold_label),
     "shell" to listOf(R.string.shell_confirm_setting, R.string.sandbox_title, R.string.shell_devices),
     "mcp" to listOf(R.string.mcp_servers),
+    "connections" to listOf(R.string.connector_help_github, R.string.connector_help_nextcloud, R.string.connector_help_opnsense),
     "phoneuse" to listOf(R.string.phone_app_access, R.string.phone_permissions),
     "automation" to listOf(R.string.automation_ai_tools, R.string.automation_exact_execution, R.string.automation_wake_lock, R.string.automation_battery_optimization),
     "subagents" to listOf(R.string.subagents_limits_title),

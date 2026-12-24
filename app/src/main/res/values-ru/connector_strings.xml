@@ -1,0 +1,37 @@
+<resources>
+    <string name="settings_connectors">Подключения</string>
+    <string name="settings_connectors_desc">GitHub, Google, Microsoft 365, Home Assistant и другие</string>
+    <string name="connector_intro">Ассистент может читать данные подключённых здесь сервисов, но ничего там не меняет. Данные для входа зашифрованы на этом телефоне и не попадают в резервные копии и экспорт.</string>
+    <string name="connector_off">Не подключено</string>
+    <string name="connector_paused">Выключено</string>
+    <string name="connector_use">Разрешить ассистенту использовать</string>
+    <string name="connector_address">Адрес</string>
+    <string name="connector_token">Токен доступа</string>
+    <string name="connector_app_password">Пароль приложения</string>
+    <string name="connector_user">Имя пользователя</string>
+    <string name="connector_key">Ключ API</string>
+    <string name="connector_secret">Секрет API</string>
+    <string name="connector_client_id">ID клиента</string>
+    <string name="connector_client_secret">Секрет клиента</string>
+    <string name="connector_secret_kept">Сохранено. Оставьте пустым, чтобы не менять.</string>
+    <string name="connector_connect">Подключить</string>
+    <string name="connector_check">Сохранить и проверить</string>
+    <string name="connector_disconnect">Отключить</string>
+    <string name="connector_code">Введите этот код на странице Microsoft: %1$s</string>
+    <string name="connector_waiting">Ожидание ответа…</string>
+    <string name="connector_certificate">Android не может проверить сертификат этого сервера. Продолжайте, только если отпечаток совпадает с отпечатком на вашем сервере:</string>
+    <string name="connector_trust">Доверять этому сертификату</string>
+    <string name="connector_failed_address">Проверьте адрес. Вне вашей сети он должен начинаться с https://.</string>
+    <string name="connector_failed_refused">Сервис отклонил вход. Проверьте введённые данные и права.</string>
+    <string name="connector_failed_unreachable">Не удалось связаться с сервисом. Проверьте адрес и сеть или VPN.</string>
+    <string name="connector_failed_other">Не получилось.</string>
+    <string name="connector_browser_done">Подключено</string>
+    <string name="connector_browser_back">Можно закрыть эту страницу и вернуться в NOIR.</string>
+    <string name="connector_tools">Что доступно ассистенту</string>
+    <string name="connector_help_github">На github.com откройте Settings, Developer settings и создайте токен. Безопаснее всего fine-grained токен только для чтения, но GitHub не даёт ему читать уведомления.</string>
+    <string name="connector_help_google">Для Google нужна собственная регистрация приложения. На console.cloud.google.com включите API Gmail, Calendar и Drive и создайте клиент OAuth типа «Приложение для ПК». Опубликуйте приложение, иначе вход закончится через 7 дней.</string>
+    <string name="connector_help_microsoft">Зарегистрируйте на entra.microsoft.com приложение для всех типов учётных записей и разрешите общедоступные клиентские потоки. Затем введите здесь его ID клиента.</string>
+    <string name="connector_help_ha">В Home Assistant откройте профиль, «Безопасность» и создайте долгосрочный токен доступа.</string>
+    <string name="connector_help_nextcloud">В Nextcloud откройте «Настройки», «Безопасность» и создайте пароль приложения.</string>
+    <string name="connector_help_opnsense">В OPNsense создайте отдельного пользователя, которому видны только прошивка и службы, и ключ API для него.</string>
+</resources>

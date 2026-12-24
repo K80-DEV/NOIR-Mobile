@@ -1,0 +1,37 @@
+<resources>
+    <string name="settings_connectors">الاتصالات</string>
+    <string name="settings_connectors_desc">GitHub وGoogle وMicrosoft 365 وHome Assistant وغيرها</string>
+    <string name="connector_intro">يمكن للمساعد القراءة من الخدمات التي تربطها هنا، لكنه لا يغيّر شيئًا فيها. تُشفَّر بيانات الدخول على هذا الهاتف ولا تُضمَّن في النسخ الاحتياطية أو التصدير.</string>
+    <string name="connector_off">غير متصل</string>
+    <string name="connector_paused">متوقف</string>
+    <string name="connector_use">السماح للمساعد باستخدامه</string>
+    <string name="connector_address">العنوان</string>
+    <string name="connector_token">رمز الوصول</string>
+    <string name="connector_app_password">كلمة مرور التطبيق</string>
+    <string name="connector_user">اسم المستخدم</string>
+    <string name="connector_key">مفتاح API</string>
+    <string name="connector_secret">سر API</string>
+    <string name="connector_client_id">معرّف العميل</string>
+    <string name="connector_client_secret">سر العميل</string>
+    <string name="connector_secret_kept">محفوظ. اتركه فارغًا للإبقاء عليه.</string>
+    <string name="connector_connect">اتصال</string>
+    <string name="connector_check">حفظ وتحقق</string>
+    <string name="connector_disconnect">قطع الاتصال</string>
+    <string name="connector_code">أدخل هذا الرمز في صفحة Microsoft: ‏%1$s</string>
+    <string name="connector_waiting">في انتظار الرد…</string>
+    <string name="connector_certificate">يستخدم هذا الخادم شهادة لا يستطيع Android التحقق منها. تابع فقط إذا كانت هذه البصمة مطابقة لبصمة خادمك:</string>
+    <string name="connector_trust">الوثوق بهذه الشهادة</string>
+    <string name="connector_failed_address">تحقق من العنوان. خارج شبكتك يجب أن يبدأ بـ https://.</string>
+    <string name="connector_failed_refused">رفضت الخدمة تسجيل الدخول. تحقق مما أدخلته ومن الصلاحيات.</string>
+    <string name="connector_failed_unreachable">تعذّر الوصول إلى الخدمة. تحقق من العنوان ومن الشبكة أو VPN.</string>
+    <string name="connector_failed_other">لم ينجح ذلك.</string>
+    <string name="connector_browser_done">تم الاتصال</string>
+    <string name="connector_browser_back">يمكنك إغلاق هذه الصفحة والعودة إلى NOIR.</string>
+    <string name="connector_tools">ما يمكن للمساعد استخدامه</string>
+    <string name="connector_help_github">في github.com افتح Settings ثم Developer settings وأنشئ رمزًا. رمز fine-grained للقراءة فقط هو الأكثر أمانًا، لكن GitHub لا يسمح له بقراءة الإشعارات.</string>
+    <string name="connector_help_google">يحتاج Google إلى تطبيق تسجّله بنفسك. في console.cloud.google.com فعّل واجهات Gmail وCalendar وDrive وأنشئ عميل OAuth من نوع «تطبيق سطح المكتب». انشر التطبيق وإلا انتهى تسجيل الدخول بعد 7 أيام.</string>
+    <string name="connector_help_microsoft">سجّل تطبيقًا في entra.microsoft.com لجميع أنواع الحسابات واسمح بتدفقات العميل العام. ثم أدخل معرّف العميل هنا.</string>
+    <string name="connector_help_ha">في Home Assistant افتح ملفك الشخصي ثم الأمان وأنشئ رمز وصول طويل الأمد.</string>
+    <string name="connector_help_nextcloud">في Nextcloud افتح الإعدادات ثم الأمان وأنشئ كلمة مرور للتطبيق.</string>
+    <string name="connector_help_opnsense">في OPNsense أنشئ مستخدمًا منفصلًا لا يرى إلا البرنامج الثابت والخدمات، وأنشئ له مفتاح API.</string>
+</resources>

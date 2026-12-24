@@ -1,0 +1,37 @@
+<resources>
+    <string name="settings_connectors">Kết nối</string>
+    <string name="settings_connectors_desc">GitHub, Google, Microsoft 365, Home Assistant và nhiều dịch vụ khác</string>
+    <string name="connector_intro">Trợ lý có thể đọc từ các dịch vụ bạn kết nối ở đây nhưng không thay đổi gì ở đó. Thông tin đăng nhập được mã hóa trên điện thoại này và không có trong bản sao lưu hay tệp xuất.</string>
+    <string name="connector_off">Chưa kết nối</string>
+    <string name="connector_paused">Đã tắt</string>
+    <string name="connector_use">Cho phép trợ lý sử dụng</string>
+    <string name="connector_address">Địa chỉ</string>
+    <string name="connector_token">Mã truy cập</string>
+    <string name="connector_app_password">Mật khẩu ứng dụng</string>
+    <string name="connector_user">Tên người dùng</string>
+    <string name="connector_key">Khóa API</string>
+    <string name="connector_secret">Mã bí mật API</string>
+    <string name="connector_client_id">ID ứng dụng khách</string>
+    <string name="connector_client_secret">Mã bí mật ứng dụng khách</string>
+    <string name="connector_secret_kept">Đã lưu. Để trống để giữ nguyên.</string>
+    <string name="connector_connect">Kết nối</string>
+    <string name="connector_check">Lưu và kiểm tra</string>
+    <string name="connector_disconnect">Ngắt kết nối</string>
+    <string name="connector_code">Nhập mã này trên trang của Microsoft: %1$s</string>
+    <string name="connector_waiting">Đang chờ phản hồi…</string>
+    <string name="connector_certificate">Android không thể kiểm tra chứng chỉ của máy chủ này. Chỉ tiếp tục nếu dấu vân tay này khớp với dấu vân tay trên máy chủ của bạn:</string>
+    <string name="connector_trust">Tin cậy chứng chỉ này</string>
+    <string name="connector_failed_address">Kiểm tra địa chỉ. Ngoài mạng của bạn, địa chỉ phải bắt đầu bằng https://.</string>
+    <string name="connector_failed_refused">Dịch vụ từ chối đăng nhập. Kiểm tra thông tin đã nhập và quyền.</string>
+    <string name="connector_failed_unreachable">Không thể kết nối tới dịch vụ. Kiểm tra địa chỉ và mạng hoặc VPN.</string>
+    <string name="connector_failed_other">Không thành công.</string>
+    <string name="connector_browser_done">Đã kết nối</string>
+    <string name="connector_browser_back">Bạn có thể đóng trang này và quay lại NOIR.</string>
+    <string name="connector_tools">Những gì trợ lý có thể dùng</string>
+    <string name="connector_help_github">Trên github.com, mở Settings, Developer settings và tạo mã truy cập. Mã fine-grained chỉ đọc là an toàn nhất, nhưng GitHub không cho mã này đọc thông báo.</string>
+    <string name="connector_help_google">Google cần đăng ký ứng dụng của riêng bạn. Trong console.cloud.google.com, bật API Gmail, Calendar và Drive rồi tạo ứng dụng khách OAuth loại “Ứng dụng dành cho máy tính”. Hãy xuất bản ứng dụng, nếu không phiên đăng nhập sẽ kết thúc sau 7 ngày.</string>
+    <string name="connector_help_microsoft">Đăng ký ứng dụng trên entra.microsoft.com cho mọi loại tài khoản và cho phép luồng ứng dụng khách công khai. Sau đó nhập ID ứng dụng khách vào đây.</string>
+    <string name="connector_help_ha">Trong Home Assistant, mở hồ sơ, Bảo mật và tạo mã truy cập dài hạn.</string>
+    <string name="connector_help_nextcloud">Trong Nextcloud, mở Cài đặt, Bảo mật và tạo mật khẩu ứng dụng.</string>
+    <string name="connector_help_opnsense">Trong OPNsense, tạo một người dùng riêng chỉ xem được firmware và dịch vụ, rồi tạo khóa API cho người dùng đó.</string>
+</resources>

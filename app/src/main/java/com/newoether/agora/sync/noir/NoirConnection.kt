@@ -111,6 +111,7 @@ internal class NoirConnection(
                 store.session?.let { saved ->
                     val api = NoirSyncApi.connect(saved.server.address, saved.server.certificateBytes())
                     api.sessionToken = saved.token
+                    sync.secrets.show(saved.account)
                     _account.value = NoirAccount(api, saved.account, saved.server.username, saved = true)
                 }
             } catch (failure: Exception) {
@@ -157,9 +158,20 @@ internal class NoirConnection(
         if (!saved) setBackground(false)
         _expired.value = false
         _mayApprove.value = true
+        sync.secrets.show(page.account)
+        if (sync.secrets.state.value.on) allowSecretsAgain(api, page.account, password)
         _account.value = NoirAccount(api, page.account, username, saved)
         noteAgent(page)
         return page
+    }
+
+    /** The user has just typed the password, so key sync does not have to ask for it a second time. */
+    private suspend fun allowSecretsAgain(api: NoirSyncApi, account: String, password: String) = try {
+        sync.secrets.turnOn(api, account, password)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        DebugLog.w(TAG, "Key sync could not go on after the sign-in", failure)
     }
 
     /** Notifications use the name of the agent on the server unless the user chose another one. */
@@ -190,6 +202,7 @@ internal class NoirConnection(
     private fun forget(account: NoirAccount): Boolean {
         if (!_account.compareAndSet(account, null)) return false
         store.forgetSession()
+        sync.secrets.show(null)
         _approvals.value = emptyList()
         _postponed.value = emptySet()
         _allowAll.value = null

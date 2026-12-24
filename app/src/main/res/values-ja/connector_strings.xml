@@ -1,0 +1,37 @@
+<resources>
+    <string name="settings_connectors">接続</string>
+    <string name="settings_connectors_desc">GitHub、Google、Microsoft 365、Home Assistant など</string>
+    <string name="connector_intro">アシスタントは、ここで接続したサービスの内容を読み取れますが、変更はできません。認証情報はこのスマートフォンで暗号化され、バックアップやエクスポートには含まれません。</string>
+    <string name="connector_off">未接続</string>
+    <string name="connector_paused">オフ</string>
+    <string name="connector_use">アシスタントに使用を許可</string>
+    <string name="connector_address">アドレス</string>
+    <string name="connector_token">アクセストークン</string>
+    <string name="connector_app_password">アプリパスワード</string>
+    <string name="connector_user">ユーザー名</string>
+    <string name="connector_key">API キー</string>
+    <string name="connector_secret">API シークレット</string>
+    <string name="connector_client_id">クライアント ID</string>
+    <string name="connector_client_secret">クライアント シークレット</string>
+    <string name="connector_secret_kept">保存済み。そのまま使う場合は空欄にしてください。</string>
+    <string name="connector_connect">接続</string>
+    <string name="connector_check">保存して確認</string>
+    <string name="connector_disconnect">接続を解除</string>
+    <string name="connector_code">Microsoft のページでこのコードを入力してください: %1$s</string>
+    <string name="connector_waiting">応答を待っています…</string>
+    <string name="connector_certificate">このサーバーの証明書は Android では確認できません。次のフィンガープリントがサーバーのものと一致する場合のみ続けてください:</string>
+    <string name="connector_trust">この証明書を信頼する</string>
+    <string name="connector_failed_address">アドレスを確認してください。自分のネットワークの外では https:// で始まる必要があります。</string>
+    <string name="connector_failed_refused">サービスがサインインを拒否しました。入力内容と権限を確認してください。</string>
+    <string name="connector_failed_unreachable">サービスに接続できませんでした。アドレスとネットワークまたは VPN を確認してください。</string>
+    <string name="connector_failed_other">うまくいきませんでした。</string>
+    <string name="connector_browser_done">接続しました</string>
+    <string name="connector_browser_back">このページを閉じて NOIR に戻ってください。</string>
+    <string name="connector_tools">アシスタントが使えるもの</string>
+    <string name="connector_help_github">github.com の Settings → Developer settings でトークンを作成します。読み取り専用の fine-grained トークンが最も安全ですが、GitHub では通知を読み取れません。</string>
+    <string name="connector_help_google">Google には自分のアプリ登録が必要です。console.cloud.google.com で Gmail、Calendar、Drive の API を有効にし、種類が「デスクトップ アプリ」の OAuth クライアントを作成します。アプリを公開しないと、サインインは 7 日で切れます。</string>
+    <string name="connector_help_microsoft">entra.microsoft.com ですべてのアカウントの種類に対応するアプリを登録し、パブリック クライアント フローを許可します。その後、クライアント ID をここに入力してください。</string>
+    <string name="connector_help_ha">Home Assistant でプロフィールの「セキュリティ」を開き、長期間有効なアクセストークンを作成します。</string>
+    <string name="connector_help_nextcloud">Nextcloud で「設定」の「セキュリティ」を開き、アプリパスワードを作成します。</string>
+    <string name="connector_help_opnsense">OPNsense で、ファームウェアとサービスだけを表示できる専用ユーザーを作成し、その API キーを作成します。</string>
+</resources>

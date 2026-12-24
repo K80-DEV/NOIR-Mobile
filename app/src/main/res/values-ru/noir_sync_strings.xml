@@ -198,4 +198,13 @@
     <string name="links_ask_desc">Если в чате была прочитана веб-страница, файл или результат инструмента, ассистент спросит, прежде чем открыть составленный им самим адрес. Так ваши данные не уйдут внутри ссылки.</string>
     <string name="links_always">Открывается без вопроса</string>
     <string name="links_remove">Снова спрашивать о %1$s</string>
+    <string name="noir_keys_title">Ключи API и подключения</string>
+    <string name="noir_keys_sync">Синхронизировать ключи API и подключения</string>
+    <string name="noir_keys_sync_info">Ключи провайдеров и поиска, GitHub, Home Assistant, Nextcloud и OPNsense. В Google и Microsoft нужно входить на каждом устройстве. Удалённый ключ остаётся на другой стороне.</string>
+    <string name="noir_keys_again">Ввести пароль ещё раз</string>
+    <string name="noir_keys_again_info">Синхронизация ключей прекратилась вместе с прошлым входом.</string>
+    <string name="noir_keys_ask">Введите пароль учётной записи NOIR. После этого телефон сможет читать и менять сохранённые в ней ключи. Сайт по-прежнему их не показывает.</string>
+    <string name="noir_keys_start">Включить</string>
+    <string name="noir_keys_locked">Хранилище на сервере NOIR заблокировано. Не синхронизировано: %1$s</string>
+    <string name="noir_keys_refused">NOIR не принял %1$s: %2$s</string>
 </resources>

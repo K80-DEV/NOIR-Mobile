@@ -540,6 +540,7 @@ nav:
   - System Prompts: system-prompts.md
   - Agentic Tools:
       - Overview: tools.md
+      - Connections: connections.md
       - MCP: mcp.md
       - Automation: automation.md
       - Web Search: web-search.md

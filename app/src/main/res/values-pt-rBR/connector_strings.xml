@@ -1,0 +1,37 @@
+<resources>
+    <string name="settings_connectors">Conexões</string>
+    <string name="settings_connectors_desc">GitHub, Google, Microsoft 365, Home Assistant e mais</string>
+    <string name="connector_intro">O assistente pode ler dos serviços que você conectar aqui, mas não muda nada neles. As credenciais são criptografadas neste celular e não ficam em backups nem exportações.</string>
+    <string name="connector_off">Não conectado</string>
+    <string name="connector_paused">Desativado</string>
+    <string name="connector_use">Permitir que o assistente use</string>
+    <string name="connector_address">Endereço</string>
+    <string name="connector_token">Token de acesso</string>
+    <string name="connector_app_password">Senha de app</string>
+    <string name="connector_user">Nome de usuário</string>
+    <string name="connector_key">Chave de API</string>
+    <string name="connector_secret">Segredo da API</string>
+    <string name="connector_client_id">ID do cliente</string>
+    <string name="connector_client_secret">Chave secreta do cliente</string>
+    <string name="connector_secret_kept">Salvo. Deixe vazio para manter.</string>
+    <string name="connector_connect">Conectar</string>
+    <string name="connector_check">Salvar e verificar</string>
+    <string name="connector_disconnect">Desconectar</string>
+    <string name="connector_code">Digite este código na página da Microsoft: %1$s</string>
+    <string name="connector_waiting">Aguardando a resposta…</string>
+    <string name="connector_certificate">Este servidor usa um certificado que o Android não consegue verificar. Continue somente se esta impressão digital for igual à do seu servidor:</string>
+    <string name="connector_trust">Confiar neste certificado</string>
+    <string name="connector_failed_address">Verifique o endereço. Fora da sua rede, ele deve começar com https://.</string>
+    <string name="connector_failed_refused">O serviço recusou o acesso. Verifique o que você digitou e as permissões.</string>
+    <string name="connector_failed_unreachable">Não foi possível acessar o serviço. Verifique o endereço e sua rede ou VPN.</string>
+    <string name="connector_failed_other">Não funcionou.</string>
+    <string name="connector_browser_done">Conectado</string>
+    <string name="connector_browser_back">Você pode fechar esta página e voltar ao NOIR.</string>
+    <string name="connector_tools">O que o assistente pode usar</string>
+    <string name="connector_help_github">Em github.com, abra Settings, Developer settings e crie um token. Um token “fine-grained” somente leitura é o mais seguro, mas o GitHub não permite que ele leia notificações.</string>
+    <string name="connector_help_google">O Google precisa do seu próprio registro de app. Em console.cloud.google.com, ative as APIs do Gmail, Calendar e Drive e crie um cliente OAuth do tipo “App para computador”. Publique o app, ou o acesso termina após 7 dias.</string>
+    <string name="connector_help_microsoft">Registre um app em entra.microsoft.com para todos os tipos de conta e permita fluxos de cliente público. Depois digite aqui o ID do cliente.</string>
+    <string name="connector_help_ha">No Home Assistant, abra seu perfil, Segurança e crie um token de acesso de longa duração.</string>
+    <string name="connector_help_nextcloud">No Nextcloud, abra Configurações, Segurança e crie uma senha de app.</string>
+    <string name="connector_help_opnsense">No OPNsense, crie um usuário separado que só possa ver o firmware e os serviços e crie uma chave de API para ele.</string>
+</resources>

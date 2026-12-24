@@ -195,4 +195,13 @@
     <string name="links_ask_desc">聊天读取过网页、文件或工具结果后，助手在打开自行拼成的地址前会先询问，防止您的数据藏在链接中外泄。</string>
     <string name="links_always">无需询问即可打开</string>
     <string name="links_remove">重新询问 %1$s</string>
+    <string name="noir_keys_title">API 密钥和连接</string>
+    <string name="noir_keys_sync">同步 API 密钥和连接</string>
+    <string name="noir_keys_sync_info">提供商和搜索密钥、GitHub、Home Assistant、Nextcloud 和 OPNsense。Google 和 Microsoft 需要在每台设备上登录。删除密钥只会删除一侧的密钥。</string>
+    <string name="noir_keys_again">重新输入密码</string>
+    <string name="noir_keys_again_info">密钥同步已随上次登录结束而停止。</string>
+    <string name="noir_keys_ask">请输入你的 NOIR 账户密码。之后，这部手机可以读取和更改其中保存的密钥。网站仍不会显示它们。</string>
+    <string name="noir_keys_start">开启</string>
+    <string name="noir_keys_locked">NOIR 服务器上的保管库已锁定，未能同步：%1$s</string>
+    <string name="noir_keys_refused">NOIR 未接受 %1$s：%2$s</string>
 </resources>

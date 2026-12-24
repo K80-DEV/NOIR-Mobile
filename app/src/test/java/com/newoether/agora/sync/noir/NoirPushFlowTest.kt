@@ -52,12 +52,15 @@ class NoirPushFlowTest {
 
     private fun store() = NoirSessionStore(context, seal = { "sealed:$it" }, open = { it.removePrefix("sealed:") })
     private val noir by lazy {
-        NoirConnection(mockk(relaxed = true), store(), { emptyList() }, scope, visible, {}, retryFirst = 20)
+        NoirConnection(sync, store(), { emptyList() }, scope, visible, {}, retryFirst = 20)
     }
     private val push by lazy { NoirPush(noir, store(), phone, scope) }
 
+    private val sync = mockk<NoirSyncCoordinator>(relaxed = true)
+
     @Before fun setUp() {
         context.getSharedPreferences("noir_session", Context.MODE_PRIVATE).edit().clear().commit()
+        every { sync.secrets.state } returns MutableStateFlow(NoirSecretsState())
         mockkObject(NoirSyncApi.Companion)
         every { NoirSyncApi.connect(any(), any()) } returns api
         every { api.address } returns "https://noir.test"

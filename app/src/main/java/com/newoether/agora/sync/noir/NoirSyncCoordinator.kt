@@ -55,6 +55,7 @@ internal class NoirSyncCoordinator(
     memory: MemoryManager,
     skills: SkillManager,
     transfers: ConversationSettingsTransferCoordinator,
+    val secrets: NoirSecrets,
 ) {
     private val clocks = repository.chatDao
     private val saves = MutableStateFlow(0)
@@ -102,7 +103,14 @@ internal class NoirSyncCoordinator(
     }
 
     /** [keep] replaces one version of the account data that changed on both sides with the other. */
-    suspend fun syncLibrary(api: NoirSyncApi, account: String, keep: NoirKeep? = null): Int = withContext(Dispatchers.IO) {
+    suspend fun syncAccount(api: NoirSyncApi, account: String, keep: NoirKeep? = null): Int =
+        syncLibrary(api, account, keep) + syncSecrets(api, account, keep)
+
+    suspend fun syncSecrets(api: NoirSyncApi, account: String, keep: NoirKeep? = null): Int = withContext(Dispatchers.IO) {
+        lock.withLock { secrets.sync(api, account, keep) }
+    }
+
+    private suspend fun syncLibrary(api: NoirSyncApi, account: String, keep: NoirKeep? = null): Int = withContext(Dispatchers.IO) {
         lock.withLock {
             val key = "library:" + key(account)
             val baseline = metadata.getString(key, null)?.let { Json.decodeFromString<Map<String, String>>(it) }.orEmpty()
@@ -154,7 +162,10 @@ internal class NoirSyncCoordinator(
         }.mapTo(mutableSetOf()) { it.localId }
         for (id in localIds - current) updated += attempt { syncLocal(api, account, id) }
         for (id in revisions.keys - covered) updated += attempt { syncRemote(api, account, id) }
-        if (withLibrary) updated += attempt { syncLibrary(api, account) }
+        if (withLibrary) {
+            updated += attempt { syncLibrary(api, account) }
+            updated += attempt { syncSecrets(api, account) }
+        }
         if (failures.isNotEmpty()) {
             throw NoirReviewException(
                 review, "$updated items synced. ${failures.size} operations need review. ${failures.first()}", items,

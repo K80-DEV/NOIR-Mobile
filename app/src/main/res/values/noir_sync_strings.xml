@@ -208,4 +208,13 @@
     <string name="links_ask_desc">After a chat has read a web page, a file or the result of a tool, the assistant asks before it opens an address that it put together itself. This keeps your data from leaving inside a link.</string>
     <string name="links_always">Opens without asking</string>
     <string name="links_remove">Ask about %1$s again</string>
+    <string name="noir_keys_title">API keys and connections</string>
+    <string name="noir_keys_sync">Sync API keys and connections</string>
+    <string name="noir_keys_sync_info">Provider and search keys, GitHub, Home Assistant, Nextcloud and OPNsense. Google and Microsoft need a sign-in on each device. Deleting a key only deletes it on one side.</string>
+    <string name="noir_keys_again">Enter password again</string>
+    <string name="noir_keys_again_info">Key sync stopped with the last sign-in.</string>
+    <string name="noir_keys_ask">Enter the password of your NOIR account. After that, this phone can read and change the keys saved in it. The website still does not show them.</string>
+    <string name="noir_keys_start">Turn on</string>
+    <string name="noir_keys_locked">The vault on your NOIR server is locked, so these could not sync: %1$s</string>
+    <string name="noir_keys_refused">NOIR did not accept %1$s: %2$s</string>
 </resources>

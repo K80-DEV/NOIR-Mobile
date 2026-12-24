@@ -1,0 +1,37 @@
+<resources>
+    <string name="settings_connectors">连接</string>
+    <string name="settings_connectors_desc">GitHub、Google、Microsoft 365、Home Assistant 等</string>
+    <string name="connector_intro">助手可以读取您在此连接的服务，但不会更改其中的任何内容。凭据在本手机上加密，不会包含在备份或导出中。</string>
+    <string name="connector_off">未连接</string>
+    <string name="connector_paused">已关闭</string>
+    <string name="connector_use">允许助手使用</string>
+    <string name="connector_address">地址</string>
+    <string name="connector_token">访问令牌</string>
+    <string name="connector_app_password">应用密码</string>
+    <string name="connector_user">用户名</string>
+    <string name="connector_key">API 密钥</string>
+    <string name="connector_secret">API 机密</string>
+    <string name="connector_client_id">客户端 ID</string>
+    <string name="connector_client_secret">客户端密钥</string>
+    <string name="connector_secret_kept">已保存。留空则保持不变。</string>
+    <string name="connector_connect">连接</string>
+    <string name="connector_check">保存并检查</string>
+    <string name="connector_disconnect">断开连接</string>
+    <string name="connector_code">在 Microsoft 页面上输入此代码：%1$s</string>
+    <string name="connector_waiting">正在等待回应…</string>
+    <string name="connector_certificate">Android 无法验证此服务器的证书。仅当此指纹与服务器上的指纹一致时才继续：</string>
+    <string name="connector_trust">信任此证书</string>
+    <string name="connector_failed_address">请检查地址。在您自己的网络之外，地址必须以 https:// 开头。</string>
+    <string name="connector_failed_refused">服务拒绝了登录。请检查输入的内容及其权限。</string>
+    <string name="connector_failed_unreachable">无法连接到服务。请检查地址以及网络或 VPN。</string>
+    <string name="connector_failed_other">操作未成功。</string>
+    <string name="connector_browser_done">已连接</string>
+    <string name="connector_browser_back">您可以关闭此页面并返回 NOIR。</string>
+    <string name="connector_tools">助手可以使用的内容</string>
+    <string name="connector_help_github">在 github.com 打开 Settings、Developer settings 并创建令牌。只读的 fine-grained 令牌最安全，但 GitHub 不允许它读取通知。</string>
+    <string name="connector_help_google">Google 需要您自己注册的应用。在 console.cloud.google.com 启用 Gmail、Calendar 和 Drive API，并创建类型为“桌面应用”的 OAuth 客户端。请发布该应用，否则登录会在 7 天后失效。</string>
+    <string name="connector_help_microsoft">在 entra.microsoft.com 为所有帐户类型注册应用，并允许公共客户端流。然后在此输入其客户端 ID。</string>
+    <string name="connector_help_ha">在 Home Assistant 中打开个人资料的“安全”，创建长期访问令牌。</string>
+    <string name="connector_help_nextcloud">在 Nextcloud 中打开“设置”的“安全”，创建应用密码。</string>
+    <string name="connector_help_opnsense">在 OPNsense 中创建一个只能查看固件和服务的单独用户，并为其创建 API 密钥。</string>
+</resources>

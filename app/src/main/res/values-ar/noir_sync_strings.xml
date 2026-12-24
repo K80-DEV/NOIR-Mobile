@@ -200,4 +200,13 @@
     <string name="links_ask_desc">بعد أن تقرأ المحادثة صفحة ويب أو ملفًا أو نتيجة أداة، يسأل المساعد قبل فتح عنوان ركّبه بنفسه. هذا يمنع خروج بياناتك داخل رابط.</string>
     <string name="links_always">يُفتح دون سؤال</string>
     <string name="links_remove">السؤال عن %1$s مجددًا</string>
+    <string name="noir_keys_title">مفاتيح API والاتصالات</string>
+    <string name="noir_keys_sync">مزامنة مفاتيح API والاتصالات</string>
+    <string name="noir_keys_sync_info">مفاتيح المزوّدين والبحث وGitHub وHome Assistant وNextcloud وOPNsense. يتطلب Google وMicrosoft تسجيل الدخول على كل جهاز. حذف مفتاح يحذفه في جهة واحدة فقط.</string>
+    <string name="noir_keys_again">إدخال كلمة المرور مجددًا</string>
+    <string name="noir_keys_again_info">توقفت مزامنة المفاتيح مع انتهاء تسجيل الدخول السابق.</string>
+    <string name="noir_keys_ask">أدخل كلمة مرور حساب NOIR. بعد ذلك يمكن لهذا الهاتف قراءة المفاتيح المحفوظة فيه وتغييرها. ولا يزال الموقع لا يعرضها.</string>
+    <string name="noir_keys_start">تشغيل</string>
+    <string name="noir_keys_locked">الخزنة على خادم NOIR مقفلة. لم تتم مزامنة: %1$s</string>
+    <string name="noir_keys_refused">لم يقبل NOIR ‏%1$s: %2$s</string>
 </resources>

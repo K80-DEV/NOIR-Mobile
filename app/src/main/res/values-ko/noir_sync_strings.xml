@@ -195,4 +195,13 @@
     <string name="links_ask_desc">채팅에서 웹페이지, 파일 또는 도구 결과를 읽은 뒤에는 어시스턴트가 직접 만든 주소를 열기 전에 묻습니다. 링크에 담겨 데이터가 유출되는 것을 막습니다.</string>
     <string name="links_always">묻지 않고 엽니다</string>
     <string name="links_remove">%1$s 다시 묻기</string>
+    <string name="noir_keys_title">API 키 및 연결</string>
+    <string name="noir_keys_sync">API 키 및 연결 동기화</string>
+    <string name="noir_keys_sync_info">제공업체 및 검색 키, GitHub, Home Assistant, Nextcloud, OPNsense. Google과 Microsoft는 기기마다 로그인해야 합니다. 키를 삭제해도 다른 쪽에는 남아 있습니다.</string>
+    <string name="noir_keys_again">비밀번호 다시 입력</string>
+    <string name="noir_keys_again_info">지난 로그인이 끝나면서 키 동기화가 중지되었습니다.</string>
+    <string name="noir_keys_ask">NOIR 계정의 비밀번호를 입력하세요. 이후 이 휴대전화가 저장된 키를 읽고 변경할 수 있습니다. 웹사이트에는 계속 표시되지 않습니다.</string>
+    <string name="noir_keys_start">켜기</string>
+    <string name="noir_keys_locked">NOIR 서버의 보관함이 잠겨 있습니다. 동기화되지 않음: %1$s</string>
+    <string name="noir_keys_refused">NOIR에서 %1$s 항목을 허용하지 않았습니다: %2$s</string>
 </resources>

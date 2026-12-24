@@ -31,6 +31,22 @@ While you are signed in, an icon in the chat list shows the state of each chat s
 
 Turn on **Sync automatically** to do this while the app is open and once more when you leave it.
 
+## Sync API keys and connections { #sync-keys }
+
+This is off by default. Turn on **Sync API keys and connections** and enter the password of your NOIR account. Then these are the same on the phone and in your account on the server:
+
+- provider keys: OpenAI, Anthropic, Google Gemini, Open Router, Groq, Mistral, Together AI, Chutes and Featherless
+- search keys: Brave, Serper and Tavily
+- connections: GitHub, Home Assistant, Nextcloud and OPNsense
+
+A change on one side reaches the other with the next sync. If the keys are different at the start, NOIR Sync asks which one to keep. A key of the phone that is replaced this way stays in the provider's list, but is not used. Deleting a key only deletes it on one side, so delete it on both to get rid of it.
+
+Not included: Google and Microsoft, which need a sign-in on each device, the account sign-ins of ChatGPT, DeepSeek and OpenCode, custom providers, Ollama, MCP servers, SSH devices and the server's key for images and speech.
+
+The website never shows a saved key. The app can read them only in the sign-in for which you entered the password, so someone who takes over a browser session cannot. The connection must be HTTPS. If you use a proxy such as Caddy, it can read the keys on their way, as it can read everything else. **Sign out** or turning the switch off ends the access. The keys then stay where they are.
+
+If you lose the phone, choose **Log out all devices** on the website and replace the keys at their providers.
+
 ## Approve commands { #approve-commands }
 
 When NOIR wants to run a command after reading something from outside, such as a web page or a file, it asks first. The question appears in the app and on the website. Answer it in either place within five minutes. The server's owner can approve every command. An administrator can approve commands from their own chats.

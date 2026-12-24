@@ -195,4 +195,13 @@
     <string name="links_ask_desc">チャットが Web ページ、ファイル、ツールの結果を読んだ後は、アシスタントが自分で組み立てたアドレスを開く前に確認します。リンクに紛れてデータが外部へ出るのを防ぎます。</string>
     <string name="links_always">確認せずに開きます</string>
     <string name="links_remove">%1$s を再び確認する</string>
+    <string name="noir_keys_title">API キーと接続</string>
+    <string name="noir_keys_sync">API キーと接続を同期</string>
+    <string name="noir_keys_sync_info">プロバイダーと検索のキー、GitHub、Home Assistant、Nextcloud、OPNsense。Google と Microsoft は端末ごとにサインインが必要です。キーを削除しても、もう一方には残ります。</string>
+    <string name="noir_keys_again">パスワードを再入力</string>
+    <string name="noir_keys_again_info">前回のサインインが終わったため、キーの同期が止まりました。</string>
+    <string name="noir_keys_ask">NOIR アカウントのパスワードを入力してください。以後、このスマートフォンは保存されたキーを読み取り、変更できます。ウェブサイトには引き続き表示されません。</string>
+    <string name="noir_keys_start">オンにする</string>
+    <string name="noir_keys_locked">NOIR サーバーの保管庫がロックされています。同期できなかったもの: %1$s</string>
+    <string name="noir_keys_refused">NOIR は %1$s を受け付けませんでした: %2$s</string>
 </resources>

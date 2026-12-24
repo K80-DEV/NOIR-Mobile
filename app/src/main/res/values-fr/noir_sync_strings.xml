@@ -197,4 +197,13 @@
     <string name="links_ask_desc">Quand une discussion a lu une page web, un fichier ou le résultat d’un outil, l’assistant demande avant d’ouvrir une adresse qu’il a composée lui-même. Vos données ne partent ainsi pas dans un lien.</string>
     <string name="links_always">S’ouvre sans demander</string>
     <string name="links_remove">Demander à nouveau pour %1$s</string>
+    <string name="noir_keys_title">Clés API et connexions</string>
+    <string name="noir_keys_sync">Synchroniser les clés API et les connexions</string>
+    <string name="noir_keys_sync_info">Clés des fournisseurs et de recherche, GitHub, Home Assistant, Nextcloud et OPNsense. Google et Microsoft demandent une connexion sur chaque appareil. Une clé supprimée ne l’est que d’un côté.</string>
+    <string name="noir_keys_again">Saisir à nouveau le mot de passe</string>
+    <string name="noir_keys_again_info">La synchronisation des clés s’est arrêtée avec la dernière connexion.</string>
+    <string name="noir_keys_ask">Saisissez le mot de passe de votre compte NOIR. Ce téléphone pourra alors lire et modifier les clés qui y sont enregistrées. Le site web ne les affiche toujours pas.</string>
+    <string name="noir_keys_start">Activer</string>
+    <string name="noir_keys_locked">Le coffre de votre serveur NOIR est verrouillé. Non synchronisé : %1$s</string>
+    <string name="noir_keys_refused">NOIR n’a pas accepté %1$s : %2$s</string>
 </resources>
