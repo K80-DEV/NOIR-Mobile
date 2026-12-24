@@ -90,6 +90,7 @@ internal class ConnectorToolProvider(
             options = listOfNotNull(once, minutes.takeIf { lasting }, text(R.string.connector_allow_no, emptyArray())),
             allowMultiple = false,
             blocking = true,
+            confirm = true,
             runId = run,
         )
         val answer = try {

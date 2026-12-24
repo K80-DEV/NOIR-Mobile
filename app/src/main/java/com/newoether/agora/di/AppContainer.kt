@@ -505,8 +505,24 @@ class AppContainer(
                 val subagent = subagentToolProvider
                 val mcp = mcpToolProvider
                 val askUser = askUserController
+                val question = com.newoether.agora.assistant.DeviceQuestion(
+                    conversationRepository, askUser,
+                    everyTime = { com.newoether.agora.assistant.AssistantOption.ASK in assistantPreferences.settings.value },
+                ) { id, arguments ->
+                    appContext.appLanguageResources(settingsRepository.appLanguage.value).getString(id, *arguments)
+                }
+                val contacts = com.newoether.agora.assistant.DeviceContacts(appContext)
                 val deviceActions = com.newoether.agora.assistant.DeviceToolProvider(
                     appContext, com.newoether.agora.assistant.DeviceActions(appContext),
+                    com.newoether.agora.assistant.DeviceMessages(
+                        appContext, contacts,
+                        if (PHONE_USE_SUPPORTED) phoneUse.sender else
+                            com.newoether.agora.assistant.AppSender { _, _, _ -> com.newoether.agora.assistant.AppSender.Result.UNAVAILABLE },
+                        question, com.newoether.agora.assistant.DeviceMail(connectors),
+                        com.newoether.agora.assistant.DeviceReplies(
+                            appContext, contacts, question, apps = { assistantPreferences.settings.value.replyApps },
+                        ),
+                    ),
                     enabled = { com.newoether.agora.assistant.AssistantOption.ACTIONS in assistantPreferences.settings.value },
                 )
                 return@run {

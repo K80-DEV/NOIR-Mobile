@@ -1,12 +1,14 @@
 package com.newoether.agora.assistant
 
 import android.content.Context
+import com.newoether.agora.R
 import com.newoether.agora.api.util.isToolProtocolMessage
 import com.newoether.agora.di.AppContainer
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.Participant
 import com.newoether.agora.model.isContextCompact
 import com.newoether.agora.speech.VoiceCallService
+import com.newoether.agora.util.appLanguageResources
 import com.newoether.agora.viewmodel.ChatViewModel
 import com.newoether.agora.viewmodel.NEW_CHAT_WORKSPACE_ID
 import com.newoether.agora.viewmodel.VoiceChatPhase
@@ -34,6 +36,9 @@ internal interface AssistantChat {
     val canTalk: Boolean
     val controlsPhone: Boolean
 
+    /** What this chat waits for the user to say or tap. */
+    val question: AssistantQuestion?
+
     /** When the panel was last in use, or null in a fresh process. */
     var lastUsedAt: Long?
 
@@ -46,6 +51,10 @@ internal interface AssistantChat {
     fun toggleMute()
     suspend fun send(text: String): Boolean
     fun stop()
+    fun answer(question: AssistantQuestion, answer: AssistantAnswer)
+
+    /** Reads [text] out if a voice conversation is open. */
+    fun speak(text: String)
 
     /** A message the app would show at the bottom of the screen, once. */
     fun takeNotice(): String?
@@ -65,6 +74,13 @@ internal class ViewModelAssistantChat(
 
     init {
         viewModel.voiceChat.turnImage = ::pictureFor
+        viewModel.voiceChat.questionOpen = { question != null }
+        viewModel.voiceChat.answerQuestion = { said ->
+            val open = question
+            val answer = open?.let { spokenAnswer(it, said) }
+            if (open != null && answer != null) answer(open, answer)
+            answer != null
+        }
         scope.launch { viewModel.snackbarMessage.collect { notice = it.message } }
     }
 
@@ -73,6 +89,28 @@ internal class ViewModelAssistantChat(
     override val voice: VoiceChatUiState get() = viewModel.voiceChat.uiState.value
     override val canTalk: Boolean get() = viewModel.voiceChat.isAvailable.value
     override val controlsPhone: Boolean get() = container.phoneControlHeld.value != null
+
+    override val question: AssistantQuestion?
+        get() = openQuestion(
+            conversationId, container.shellConfirmationController.pendingShellCommand.value, container.askUserController.requests.value,
+            context.appLanguageResources(container.settingsRepository.appLanguage.value).let {
+                listOf(it.getString(R.string.assistant_allow), it.getString(R.string.assistant_always), it.getString(R.string.assistant_do_not))
+            },
+        )
+
+    override fun answer(question: AssistantQuestion, answer: AssistantAnswer) {
+        when (question.kind) {
+            AssistantQuestion.Kind.PHONE, AssistantQuestion.Kind.COMMAND -> {
+                val choice = answer.choices.singleOrNull() ?: return
+                val yes = choice < question.options.lastIndex
+                if (yes && choice == 1) scope.launch { container.settingsRepository.phoneUseStore.setConfirmClaim(false) }
+                container.shellConfirmationController.resolve(question.id, yes)
+            }
+            else -> container.askUserController.submit(question.id, answer.choices.mapNotNull(question.options::getOrNull), answer.text)
+        }
+    }
+
+    override fun speak(text: String) = viewModel.voiceChat.speakAside(text)
 
     override fun exchange(): AssistantExchange = lastExchange(viewModel.messages.value)
 

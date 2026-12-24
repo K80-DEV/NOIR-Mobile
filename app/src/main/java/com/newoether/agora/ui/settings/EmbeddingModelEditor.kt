@@ -91,6 +91,11 @@ internal fun embeddingProviderPresets(): List<EmbeddingProviderPreset> = listOf(
         listOf("openai/text-embedding-3-small", "openai/text-embedding-3-large"),
     ),
     EmbeddingProviderPreset(
+        Constants.PROVIDER_CHUTES,
+        ProviderDefaults.embeddingBaseUrl(Constants.PROVIDER_CHUTES),
+        listOf("Qwen/Qwen3-Embedding-8B-TEE"),
+    ),
+    EmbeddingProviderPreset(
         Constants.PROVIDER_OLLAMA,
         ProviderDefaults.embeddingBaseUrl(Constants.PROVIDER_OLLAMA),
         emptyList(),

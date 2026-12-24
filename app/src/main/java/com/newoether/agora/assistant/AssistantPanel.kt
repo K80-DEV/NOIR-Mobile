@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -45,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -70,6 +74,7 @@ internal interface AssistantPanelActions {
     fun onTyping(text: String)
     fun onSend(text: String)
     fun onStop()
+    fun onAnswer(question: AssistantQuestion, choices: List<Int>)
     fun onScreen()
     fun onNewChat()
     fun onOpenApp()
@@ -115,6 +120,7 @@ internal fun AssistantPanel(
                 Header(state, name, actions)
                 if (state.status != AssistantStatus.LOCKED) {
                     Exchange(state, Modifier.heightIn(max = answerHeight), actions::onLink)
+                    state.question?.let { Question(it, Modifier.heightIn(max = answerHeight), actions::onAnswer) }
                     if (state.microphoneMissing) {
                         FilledTonalButton(onClick = actions::onSetup) {
                             Text(stringResource(R.string.assistant_allow_microphone))
@@ -195,6 +201,44 @@ private fun Exchange(state: AssistantPanelState, modifier: Modifier, onLink: (St
             style = MaterialTheme.typography.bodyLarge,
             color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Question(question: AssistantQuestion, modifier: Modifier, onAnswer: (AssistantQuestion, List<Int>) -> Unit) {
+    val picked = remember(question) { mutableStateListOf<Int>() }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                question.text,
+                modifier.verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                question.options.forEachIndexed { index, option ->
+                    when {
+                        question.several -> FilterChip(
+                            selected = index in picked,
+                            onClick = { if (!picked.remove(index)) picked += index },
+                            label = { Text(option) },
+                        )
+                        index == 0 && question.kind != AssistantQuestion.Kind.OPEN ->
+                            Button(onClick = { onAnswer(question, listOf(index)) }) { Text(option) }
+                        else -> FilledTonalButton(onClick = { onAnswer(question, listOf(index)) }) { Text(option) }
+                    }
+                }
+                if (question.several) {
+                    Button(onClick = { onAnswer(question, picked.sorted()) }, enabled = picked.isNotEmpty()) {
+                        Text(stringResource(R.string.send))
+                    }
+                }
+            }
+        }
     }
 }
 

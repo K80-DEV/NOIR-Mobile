@@ -29,6 +29,8 @@ object ProviderDefaults {
         "open router", "openrouter" -> "https://openrouter.ai/api/v1"
         "voyage ai", "voyage" -> "https://api.voyageai.com/v1"
         "siliconflow" -> "https://api.siliconflow.cn/v1"
+        // Not the address of its chat models: https://chutes.ai/docs/models/chutes-qwen-qwen3-embedding-8b-tee
+        "chutes" -> "https://chutes-qwen-qwen3-embedding-8b-tee.chutes.ai/v1"
         "ollama" -> "http://localhost:11434/v1"
         else -> OPENAI_BASE_URL
     }

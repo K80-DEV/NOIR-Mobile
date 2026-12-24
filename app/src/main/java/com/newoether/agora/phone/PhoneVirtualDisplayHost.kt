@@ -68,6 +68,13 @@ internal class PhoneVirtualDisplayHost(private val context: Context?) {
 
     fun foreground(): String = tree.foreground(displayId()).orEmpty()
     fun nodes(): String = tree.nodes(displayId())
+    /** What is in front on the background display, or null while it is empty. */
+    fun view(): String = tree.view(displayId())
+    /** The same for the phone's own screen, for a moment and without a display of its own. */
+    fun phoneView(): String = synchronized(lock) {
+        try { tree.view(android.view.Display.DEFAULT_DISPLAY) }
+        finally { if (display == null) runCatching { tree.close() } }
+    }
     fun setText(text: String): Boolean {
         val id = displayId()
         return runCatching { tree.setText(id, text) }.getOrDefault(false)

@@ -26,6 +26,11 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Assistant: looks up a name the user asks to call or message. Optional. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Assistant, all optional: calls, and events in the calendar. SMS is only in the fdroid flavor. -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- Assistant: sets alarms and timers in the clock app. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- Optional user-granted access; exact automation remains off by default. -->
@@ -138,6 +143,19 @@
             android:exported="true"
             android:label="@string/assistant_title"
             android:theme="@style/Theme.Agora" />
+        <!-- Optional: reads and answers message notifications. Runs only after the user allowed it in Android. -->
+        <service
+            android:name=".assistant.NoirNotificationService"
+            android:exported="true"
+            android:label="@string/noir_app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="ongoing" />
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <!-- Only Android itself may bind to these two. -->
         <service
             android:name=".assistant.NoirAssistantService"

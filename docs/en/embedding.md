@@ -10,6 +10,7 @@ Available presets currently include:
 - Mistral: `mistral-embed`
 - Voyage AI: `voyage-3-large`, `voyage-3-lite`, `voyage-code-3`
 - SiliconFlow: `BAAI/bge-m3`, `BAAI/bge-large-en-v1.5`
+- Chutes: `Qwen/Qwen3-Embedding-8B-TEE`. Chutes uses another address for embeddings than for chats; NOIR fills it in.
 - OpenRouter: OpenAI embedding model routes
 - Ollama, a local embedding model, or a custom endpoint
 

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,9 @@ internal enum class AssistantOption(val key: String, val default: Boolean) {
     /** Alarms, apps, calls and the other `device_` tools. */
     ACTIONS("actions", true),
 
+    /** Ask before every call and message. */
+    ASK("ask", false),
+
     /** Go on with the last chat when the user comes back soon. */
     KEEP("keep", true),
 
@@ -37,6 +41,8 @@ internal data class AssistantSettings(
     val options: Set<AssistantOption> = AssistantOption.entries.filterTo(mutableSetOf()) { it.default },
     /** Model for the assistant only, or null for the one the app uses. */
     val model: String? = null,
+    /** Apps whose message notifications the assistant may read and answer. */
+    val replyApps: Set<String> = emptySet(),
     /** False until the stored switches were read. */
     val loaded: Boolean = false,
 ) {
@@ -51,6 +57,7 @@ internal class AssistantPreferences(
         AssistantSettings(
             options = AssistantOption.entries.filterTo(mutableSetOf()) { saved[key(it)] ?: it.default },
             model = saved[MODEL]?.ifBlank { null },
+            replyApps = saved[REPLY_APPS].orEmpty(),
             loaded = true,
         )
     }.stateIn(scope, SharingStarted.Eagerly, STARTING)
@@ -65,10 +72,15 @@ internal class AssistantPreferences(
         }
     }
 
+    fun setReplyApp(name: String, on: Boolean) {
+        scope.launch { store.edit { it[REPLY_APPS] = it[REPLY_APPS].orEmpty().let { apps -> if (on) apps + name else apps - name } } }
+    }
+
     private fun key(option: AssistantOption) = booleanPreferencesKey("assistant_${option.key}")
 
     private companion object {
         val MODEL = stringPreferencesKey("assistant_model")
+        val REPLY_APPS = stringSetPreferencesKey("assistant_reply_apps")
 
         /** Until the stored switches are read, nothing listens, looks or acts. */
         val STARTING = AssistantSettings(options = emptySet())

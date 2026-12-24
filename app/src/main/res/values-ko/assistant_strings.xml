@@ -22,7 +22,6 @@
     <string name="assistant_screen">요청하면 화면 보기</string>
     <string name="assistant_screen_desc">\"화면에 뭐가 있어?\"처럼 말하면 화면 사진을 보냅니다. 패널의 버튼은 언제나 작동합니다.</string>
     <string name="assistant_actions">휴대폰 작업</string>
-    <string name="assistant_actions_desc">알람, 타이머, 앱 열기, 전화, 메시지, 길 안내, 캘린더, 음악, 볼륨, 손전등. 전화, 메시지, 일정은 준비만 하며 직접 확인합니다. NOIR가 어시스턴트인 동안 일반 채팅에서도 작동합니다.</string>
     <string name="assistant_keep">마지막 대화 이어가기</string>
     <string name="assistant_keep_desc">10분 안에 돌아오면 이어집니다. 아니면 매번 새 채팅이 시작됩니다.</string>
     <string name="assistant_background">패널을 닫아도 계속 듣기</string>
@@ -49,4 +48,26 @@
     <string name="assistant_no_voice">말하려면 음성 설정에서 음성 인식과 목소리를 설정하세요. 여기에 입력할 수도 있습니다.</string>
     <string name="assistant_not_sent">보내지 못했습니다.</string>
     <string name="assistant_tool">휴대폰 작업</string>
+    <string name="assistant_always">항상 허용</string>
+    <string name="assistant_do_not">안 함</string>
+    <string name="assistant_ask_call">%1$s에게 전화할까요?</string>
+    <string name="assistant_ask_send">%1$s에게 보낼까요?\n\n%2$s</string>
+    <string name="assistant_call">전화</string>
+    <string name="assistant_send">보내기</string>
+    <string name="assistant_ask">전화와 메시지 전에 묻기</string>
+    <string name="assistant_ask_desc">매번 누구에게 무엇을 보내는지 보여 줍니다. 끄면 요청이 사용자가 아니라 웹페이지나 다른 서비스에서 왔을 수 있을 때만 묻습니다.</string>
+    <string name="assistant_control">묻지 않고 앱 조작</string>
+    <string name="assistant_control_desc">어시스턴트가 다른 앱에서 바로 누르고 입력할 수 있습니다. 끄면 작업마다 한 번 묻습니다. 언제든지 멈출 수 있습니다.</string>
+    <string name="assistant_calls">전화(선택)</string>
+    <string name="assistant_calls_desc">바로 전화를 걸기 위해서입니다. 허용하지 않으면 번호가 입력된 전화 앱이 열립니다.</string>
+    <string name="assistant_sms">문자 메시지(선택)</string>
+    <string name="assistant_sms_desc">SMS를 바로 보내기 위해서입니다. 통신사 요금이 부과될 수 있습니다. 허용하지 않으면 내용이 입력된 메시지 앱이 열립니다.</string>
+    <string name="assistant_calendar">캘린더(선택)</string>
+    <string name="assistant_calendar_desc">일정을 저장하고 다가올 일정을 알려 주기 위해서입니다. 읽은 내용은 대화 중인 모델로 전송됩니다.</string>
+    <string name="assistant_phone_use_desc">다른 메신저에서 보내기를 누르고, 직접 동작이 없는 일을 처리합니다.</string>
+    <string name="assistant_restricted">Android가 권한을 제한된 설정이라고 표시하면 Android에서 NOIR의 앱 정보를 열고 점 세 개를 누른 뒤 제한된 설정 허용을 선택하세요.</string>
+    <string name="assistant_actions_desc">전화, 메시지, 내비게이션, 알람, 타이머, 앱, 캘린더, 음악, 볼륨, 밝기, 손전등을 바로 실행합니다. NOIR가 어시스턴트인 동안 일반 채팅에서도 작동합니다.</string>
+    <string name="assistant_replies">메시지에 답장</string>
+    <string name="assistant_replies_desc">앱을 열지 않고 새 메시지를 읽고 알림의 답장 버튼으로 답합니다. Android는 모든 알림에 대한 접근을 허용하지만, NOIR는 선택한 앱만, 요청할 때만 봅니다.</string>
+    <string name="assistant_replies_apps">읽고 답장할 앱</string>
 </resources>

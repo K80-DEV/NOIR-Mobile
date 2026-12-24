@@ -201,6 +201,7 @@ internal class AssistantPanelSession(context: Context) :
     }
 
     override fun onStop() = flow.stop()
+    override fun onAnswer(question: AssistantQuestion, choices: List<Int>) = flow.answer(question, choices)
     override fun onScreen() = flow.toggleScreen()
     override fun onNewChat() = flow.newChat()
 
@@ -227,9 +228,22 @@ internal class AssistantPanelSession(context: Context) :
         private const val TICK_MS = 70L
         private const val HIDDEN_TICK_MS = 250L
         private const val HINT_MS = 9_000L
+        private const val AWAY_TRIES = 40
+        private const val AWAY_FADE_MS = 250L
 
         @Volatile
         private var current: AssistantPanelSession? = null
+
+        /** Waits until the panel has left the screen, before the chat looks at the app underneath. */
+        suspend fun awaitAway() {
+            if (current?.flow?.visible != true) return
+            for (attempt in 0 until AWAY_TRIES) {
+                delay(TICK_MS)
+                if (current?.flow?.visible != true) break
+            }
+            // The window is still fading for a moment.
+            delay(AWAY_FADE_MS)
+        }
 
         /** Called from any thread after an app was opened for the user. */
         fun makeRoom() {

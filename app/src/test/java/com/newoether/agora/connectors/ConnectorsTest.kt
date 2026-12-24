@@ -192,6 +192,7 @@ class ConnectorsTest {
         connectors.connect("microsoft", ConnectorEntry(user = "client"))
         assertEquals("ABCD-1234", connectors.status.first { it["microsoft"]?.code != null }["microsoft"]?.code)
         // Only a page of Microsoft is opened, whatever the answer says.
+        while (opened.isEmpty()) kotlinx.coroutines.delay(20)
         assertEquals(listOf("https://microsoft.com/devicelogin"), opened.toList())
         on("/ms/token", body = """{"access_token":"a1","refresh_token":"r1","expires_in":3600}""")
         assertNull(connectors.settled("microsoft"))

@@ -18,6 +18,8 @@ Depending on settings, build, and provider support, tools include:
 
 ## Phone Use
 
+The model reads the screen as a short list of what is on it, and does several steps in one call, such as opening an app, tapping a contact, typing and sending. It names things by their words. NOIR finds them, waits until the screen is ready, scrolls if needed, and stops at the first step that does not work. The older tools for single taps and exact positions are still there for games, maps and drawings.
+
 In Settings → Tools → Phone Use, **Max Screenshots** defaults to 1. The slider offers 1 to 16 images, with **Unlimited** to the right of 16. A numeric limit sends only the most recent images from built-in phone tools; Unlimited removes that count limit. Changes apply to new generations. Neither option deletes screenshots from the conversation or affects user attachments, generated images, or images from other tools.
 
 ## Ask User

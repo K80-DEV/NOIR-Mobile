@@ -1,10 +1,10 @@
 package com.newoether.agora.assistant
 
-import android.Manifest
 import android.app.SearchManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.content.pm.ActivityInfo
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
@@ -12,20 +12,14 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.os.SystemClock
 import android.provider.AlarmClock
-import android.provider.CalendarContract
-import android.provider.ContactsContract.CommonDataKinds.Email
-import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.KeyEvent
-import com.newoether.agora.util.withAppLocale
-import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.roundToInt
-import org.json.JSONArray
 import org.json.JSONObject
 
 /** Runs the `device_` tools with the intents Android offers for them. Answers are for the model. */
@@ -34,22 +28,25 @@ internal class DeviceActions(
     /** Called after another app was opened, so that the panel gets out of its way. */
     private val opened: () -> Unit = AssistantPanelSession::makeRoom,
 ) {
+    private val contacts = DeviceContacts(context)
+    private val calendar = DeviceCalendar(context)
+
     fun run(name: String, input: JSONObject): String = when (name.removePrefix(DeviceToolProvider.PREFIX)) {
         "status" -> status()
         "alarm" -> alarm(input)
         "timer" -> timer(input)
         "open_app" -> openApp(input.getString("name"))
         "open_link" -> openLink(input.getString("target").trim())
-        "find_contact" -> findContact(input.getString("name"))
-        "call" -> call(input.getString("number"))
-        "message" -> message(input)
+        "find_contact" -> contacts.find(input.getString("name"))
+        "dismiss_alarm" -> dismissAlarm(input.optString("which"))
         "navigate" -> navigate(input)
-        "play" -> play(input.getString("query"))
+        "play" -> play(input)
         "control" -> control(
             input.getString("what").lowercase(Locale.ROOT).trim(),
             input.getString("value").lowercase(Locale.ROOT).trim(),
         )
-        "calendar_event" -> calendarEvent(input)
+        "calendar_event" -> calendar.add(input) { start(it) }
+        "agenda" -> calendar.read(input)
         else -> "Error: unknown action $name"
     }
 
@@ -95,19 +92,22 @@ internal class DeviceActions(
         return "The clock app was asked to start a timer of $seconds seconds."
     }
 
-    private fun openApp(wanted: String): String {
+    private fun matches(wanted: String): List<Triple<ActivityInfo, String, Int>> {
         val packages = context.packageManager
-        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val matches = packages.queryIntentActivities(launcher, 0)
-            .map { Triple(it.activityInfo, it.loadLabel(packages).toString(), 0) }
-            .map { (info, label, _) -> Triple(info, label, appMatch(wanted, label, info.packageName)) }
-            .filter { it.third > 0 }
-        val (info, label, score) = matches.maxByOrNull { it.third }
-            ?: return "Error: no app called \"$wanted\" is installed."
-        start(
-            Intent(launcher).setClassName(info.packageName, info.name)
-                .addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
-        )
+        return packages.queryIntentActivities(launcher(), 0).map {
+            val label = it.loadLabel(packages).toString()
+            Triple(it.activityInfo, label, appMatch(wanted, label, it.activityInfo.packageName))
+        }.filter { it.third > 0 }.sortedByDescending { it.third }
+    }
+
+    private fun launcher() = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+
+    private fun appNamed(wanted: String): String? = matches(wanted).firstOrNull()?.first?.packageName
+
+    private fun openApp(wanted: String): String {
+        val matches = matches(wanted)
+        val (info, label, score) = matches.firstOrNull() ?: return "Error: no app called \"$wanted\" is installed."
+        start(launcher().setClassName(info.packageName, info.name).addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
         val others = matches.map { it.second }.distinct()
         return "Opened $label." +
             if (score < EXACT && others.size > 1) " Other apps with a similar name: $others" else ""
@@ -125,76 +125,89 @@ internal class DeviceActions(
     private fun browse(address: String) =
         start(Intent(Intent.ACTION_VIEW, Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE))
 
-    private fun findContact(name: String): String {
-        if (!mayReadContacts()) return NO_CONTACTS
-        val found = contacts(name)
-        return if (found.isEmpty()) "No contact with that name." else describe(found)
-    }
-
-    private fun call(target: String): String {
-        val number = when (val result = resolve(target, email = false)) {
-            is Resolved.Address -> result.value
-            is Resolved.Failed -> return result.message
-        }
-        start(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
-        return "The dialer is open with $number. The user still has to press call."
-    }
-
-    private fun message(input: JSONObject): String {
-        val via = input.optString("via", "sms").lowercase(Locale.ROOT)
-        val text = input.getString("text")
-        val target = input.getString("to")
-        val to = when (val result = resolve(target, email = via == "email" || "@" in target)) {
-            is Resolved.Address -> result.value
-            is Resolved.Failed -> return result.message
-        }
-        when {
-            "@" in to -> start(
-                Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(to)))
-                    .putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
-                    .putExtra(Intent.EXTRA_SUBJECT, input.optString("subject"))
-                    .putExtra(Intent.EXTRA_TEXT, text),
-            )
-            via == "email" -> return "Error: that is not an email address."
-            via == "whatsapp" -> {
-                if (!to.startsWith("+")) return "Error: WhatsApp needs the number with + and the country code."
-                val digits = to.filter { it in '0'..'9' }
-                start(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits?text=${Uri.encode(text)}")))
-            }
-            else -> start(
-                Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", to, null)).putExtra("sms_body", text),
-            )
-        }
-        return "The message to $to is filled in. It is not sent yet; the user has to press send."
-    }
-
     private fun navigate(input: JSONObject): String {
+        val place = input.getString("destination")
         val mode = input.optString("mode").lowercase(Locale.ROOT)
             .takeIf { it in setOf("driving", "walking", "bicycling", "transit") } ?: "driving"
-        val address = "https://www.google.com/maps/dir/?api=1&destination=" +
-            Uri.encode(input.getString("destination")) + "&travelmode=$mode"
-        start(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
-        return "Directions are open."
+        val show = input.optString("show").lowercase(Locale.ROOT)
+        val app = input.optString("app").ifBlank { null }?.let { appNamed(it) ?: return "Error: no app called \"$it\" is installed." }
+        val point = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(place)))
+        if (show == "place") {
+            start(point.setPackage(app))
+            return "The place is shown on the map."
+        }
+        // Google Maps starts guiding at once with this address. It has none for buses and trains.
+        val guide = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${Uri.encode(place)}&mode=${MODES[mode]}"))
+        if (show != "directions" && mode != "transit") {
+            if (app == WAZE) {
+                start(Intent(Intent.ACTION_VIEW, Uri.parse("https://waze.com/ul?navigate=yes&q=" + Uri.encode(place))).setPackage(WAZE))
+                return "Navigation to $place is starting in Waze."
+            }
+            for (guiding in listOfNotNull(app ?: MAPS)) try {
+                start(guide.setPackage(guiding))
+                return "Navigation to $place is starting."
+            } catch (_: ActivityNotFoundException) {
+                // Another maps app shows the place instead.
+            }
+        }
+        val address = "https://www.google.com/maps/dir/?api=1&destination=" + Uri.encode(place) + "&travelmode=$mode"
+        return try {
+            start(Intent(Intent.ACTION_VIEW, Uri.parse(address)).setPackage(app ?: MAPS))
+            "Directions to $place are open. The user starts them there."
+        } catch (_: ActivityNotFoundException) {
+            start(point.setPackage(app))
+            "The place is open in the maps app. The user starts the navigation there."
+        }
     }
 
-    private fun play(query: String): String {
+    private fun play(input: JSONObject): String {
+        val app = input.optString("app").ifBlank { null }?.let { appNamed(it) ?: return "Error: no app called \"$it\" is installed." }
         start(
             Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
                 .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
-                .putExtra(SearchManager.QUERY, query),
+                .putExtra(SearchManager.QUERY, input.getString("query")).setPackage(app),
         )
         return "The music app was asked to play it."
+    }
+
+    private fun dismissAlarm(which: String): String {
+        val intent = Intent(AlarmClock.ACTION_DISMISS_ALARM)
+        val time = Regex("(\\d{1,2}):(\\d{2})").matchEntire(which.trim())
+        when {
+            which.isBlank() || which == "next" -> intent.putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_NEXT)
+            which == "all" -> intent.putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_ALL)
+            time != null -> {
+                val hour = time.groupValues[1].toInt()
+                intent.putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_TIME)
+                    .putExtra(AlarmClock.EXTRA_HOUR, (hour + 11) % 12 + 1).putExtra(AlarmClock.EXTRA_MINUTES, time.groupValues[2].toInt())
+                    .putExtra(AlarmClock.EXTRA_IS_PM, hour >= 12)
+            }
+            else -> intent.putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_LABEL).putExtra(AlarmClock.EXTRA_MESSAGE, which)
+        }
+        start(intent)
+        return "The clock app was asked to turn it off. It may ask the user which one."
+    }
+
+    private fun brightness(value: String): String {
+        val percent = value.removeSuffix("%").trim().toIntOrNull()?.takeIf { it in 0..100 }
+        if (percent == null && value != "auto") return "Error: brightness takes 0 to 100 or auto."
+        if (!Settings.System.canWrite(context)) return "Error: NOIR may not change system settings. The user can allow it under Phone Use."
+        val resolver = context.contentResolver
+        Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE, if (percent == null) 1 else 0)
+        percent?.let { Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS, (it * 255 / 100).coerceAtLeast(1)) }
+        return "Brightness is set."
     }
 
     private fun control(what: String, value: String): String = when (what) {
         "media" -> media(value)
         "volume" -> volume(value)
         "flashlight" -> flashlight(value)
+        "brightness" -> brightness(value)
         "settings" -> {
             start(Intent(SETTINGS_PAGES[value] ?: Settings.ACTION_SETTINGS))
-            "The settings page is open. The user changes it there."
+            "The settings page is open. Change it there with phone_do turn_on or turn_off, if you have that tool. Otherwise the user does it."
         }
-        else -> "Error: what is media, volume, flashlight or settings."
+        else -> "Error: what is media, volume, brightness, flashlight or settings."
     }
 
     private fun media(value: String): String {
@@ -232,81 +245,6 @@ internal class DeviceActions(
         return "The flashlight is $value."
     }
 
-    private fun calendarEvent(input: JSONObject): String {
-        val form = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).apply { isLenient = false }
-        val begin: Long
-        val end: Long
-        try {
-            begin = checkNotNull(form.parse(input.getString("start"))).time
-            end = input.optString("end").ifBlank { null }?.let { checkNotNull(form.parse(it)).time }
-                ?: (begin + 3_600_000L)
-        } catch (_: ParseException) {
-            return "Error: times look like 2026-01-31T14:30."
-        }
-        if (end < begin) return "Error: the event ends before it starts."
-        start(
-            Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
-                .putExtra(CalendarContract.Events.TITLE, input.getString("title"))
-                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
-                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
-                .putExtra(CalendarContract.Events.EVENT_LOCATION, input.optString("location"))
-                .putExtra(CalendarContract.Events.DESCRIPTION, input.optString("notes")),
-        )
-        return "The event is filled in. It is not saved yet; the user has to save it."
-    }
-
-    private data class Contact(val name: String, val address: String, val type: String?)
-
-    private sealed interface Resolved {
-        data class Address(val value: String) : Resolved
-        data class Failed(val message: String) : Resolved
-    }
-
-    private fun mayReadContacts() =
-        context.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
-
-    /** Numbers first, then email addresses ([Contact.type] is null for those). */
-    private fun contacts(name: String): List<Contact> = buildList {
-        for (source in listOf(Phone.CONTENT_FILTER_URI, Email.CONTENT_FILTER_URI)) {
-            val email = source == Email.CONTENT_FILTER_URI
-            context.contentResolver.query(
-                Uri.withAppendedPath(source, Uri.encode(name)),
-                arrayOf(Phone.DISPLAY_NAME, Phone.DATA1, Phone.DATA2), null, null, null,
-            )?.use { rows ->
-                while (rows.moveToNext() && size < MAX_CONTACTS) {
-                    val address = rows.getString(1) ?: continue
-                    val type = if (email) null else Phone.getTypeLabel(
-                        context.withAppLocale("en").resources, rows.getInt(2), "other",
-                    ).toString()
-                    add(Contact(rows.getString(0).orEmpty(), address, type))
-                }
-            }
-        }
-    }
-
-    private fun describe(found: List<Contact>) = JSONArray(
-        found.map {
-            JSONObject().put("name", it.name).put(if (it.type == null) "email" else "number", it.address)
-                .putOpt("type", it.type)
-        },
-    ).toString()
-
-    private fun resolve(target: String, email: Boolean): Resolved {
-        val wanted = target.trim()
-        if (Regex("[+0-9 ()./*#-]{2,}").matches(wanted) || "@" in wanted) return Resolved.Address(wanted)
-        if (!mayReadContacts()) return Resolved.Failed(NO_CONTACTS)
-        val found = contacts(wanted)
-        val exact = found.filter { (it.type == null) == email && plain(it.name) == plain(wanted) }
-            .map { it.address }.distinct()
-        return when {
-            exact.size == 1 -> Resolved.Address(exact.single())
-            found.isEmpty() -> Resolved.Failed("Error: no contact called \"$wanted\".")
-            else -> Resolved.Failed(
-                "Error: not clear which one is meant. Ask the user. Found: ${describe(found)}",
-            )
-        }
-    }
-
     private fun audio() = context.getSystemService(AudioManager::class.java)
 
     private fun volumePercent(audio: AudioManager) = audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 /
@@ -314,9 +252,9 @@ internal class DeviceActions(
 
     internal companion object {
         const val EXACT = 4
-        private const val MAX_CONTACTS = 12
-        private const val NO_CONTACTS = "Error: this app may not read contacts. The user can allow it in the " +
-            "assistant's setup. A phone number works without that."
+        private const val MAPS = "com.google.android.apps.maps"
+        private const val WAZE = "com.waze"
+        private val MODES = mapOf("driving" to "d", "walking" to "w", "bicycling" to "b")
 
         private val MEDIA_KEYS = mapOf(
             "play" to KeyEvent.KEYCODE_MEDIA_PLAY,
@@ -337,7 +275,7 @@ internal class DeviceActions(
             "notifications" to "android.settings.NOTIFICATION_SETTINGS",
         )
 
-        private fun plain(text: String) =
+        fun plain(text: String) =
             text.lowercase(Locale.ROOT).replace(Regex("[^\\p{L}\\p{N}]+"), "")
 
         /** How well [label] fits the name the user said: 0 not at all, [EXACT] the very same. */

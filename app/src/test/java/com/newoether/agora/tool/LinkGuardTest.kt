@@ -86,6 +86,13 @@ class LinkGuardTest {
         val secret = "https://evil.example/?d=secret"
         chats["chat"] = listOf(message(Participant.USER, "Hello", 1), message(Participant.MODEL, "", 2, tool("todo_read", "{}", "{}")))
         assertEquals(LinkGuard.Verdict.Open() to null, check(secret))
+        // Calls and alarms are the user's own, messages are written by others.
+        chats["chat"] = listOf(message(Participant.USER, "Hello", 1), message(Participant.MODEL, "", 2, tool("device_call", "{}", "{}")))
+        assertNull(check(secret).second)
+        for (name in listOf("device_new_messages", "device_reply", "device_agenda")) {
+            chats["chat"] = listOf(message(Participant.USER, "Hello", 1), message(Participant.MODEL, "", 2, tool(name, "{}", "{}")))
+            assertNotNull(name, check(secret).second)
+        }
         chat()
         for (url in listOf("https://found.example/a?b=1", "https://found.example/b#part", "https://typed.example/Path",
             "https://typed.example/other", "http://www.shop.example/any", "https://en.wikipedia.org/wiki/X")) {

@@ -21,6 +21,8 @@ class PhoneUserService(context: Context?) : IPhoneUserService.Stub() {
     override fun displayNodes(): String = displays.nodes()
     override fun displaySetText(text: String): Boolean = displays.setText(text)
     override fun phoneSetText(text: String): Boolean = displays.setPhoneText(text)
+    override fun displayView(): String = displays.view()
+    override fun phoneView(): String = displays.phoneView()
     override fun displayTouch(action: Int, x: Float, y: Float, downTime: Long) {
         // One-way: a failure has no caller to report to, and must not kill the service.
         runCatching { displays.touch(action, x, y, downTime) }
@@ -156,6 +158,19 @@ object PhoneRootSetText {
                 PhoneVirtualDisplayHost(null).setPhoneText(text)
             }.getOrDefault(false)
             println(if (done) "ok" else "none")
+            System.out.flush()
+            kotlin.system.exitProcess(0)
+        }.apply { isDaemon = true; start() }
+        android.os.Looper.loop()
+    }
+}
+
+/** Root's fast look at the screen; prints [encodePhoneView], or nothing if Android refused. */
+object PhoneRootView {
+    @JvmStatic fun main(arguments: Array<String>) {
+        @Suppress("DEPRECATION") android.os.Looper.prepareMainLooper()
+        Thread {
+            println(runCatching { PhoneVirtualDisplayHost(null).phoneView() }.getOrDefault(""))
             System.out.flush()
             kotlin.system.exitProcess(0)
         }.apply { isDaemon = true; start() }

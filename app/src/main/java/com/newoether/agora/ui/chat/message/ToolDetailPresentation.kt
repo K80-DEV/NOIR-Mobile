@@ -111,7 +111,7 @@ internal fun Resources.toolDetailPresentation(segment: MessageSegment): ToolDeta
  * unanswered approval card never reads as a refusal by the user.
  */
 internal fun Resources.phoneClaimFailureSummary(presentation: ToolPresentation): String? {
-    if (presentation.kind != ToolKind.PHONE || presentation.toolName != "phone_claim") return null
+    if (presentation.kind != ToolKind.PHONE || presentation.toolName !in setOf("phone_claim", "phone_look", "phone_do")) return null
     val error = ((presentation.result as? JsonObject)?.get("error") as? JsonPrimitive)?.contentOrNull
     return when (error) {
         "claim_denied" -> getString(R.string.phone_claim_denied)

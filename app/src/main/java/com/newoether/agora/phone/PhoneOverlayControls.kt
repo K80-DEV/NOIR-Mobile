@@ -370,6 +370,8 @@ private fun phoneTouchBounds(key: String, bounds: (String, Rect?) -> Unit): Modi
 }
 
 internal fun phoneActionLabel(name: String?): Int? = when (name) {
+    "phone_look" -> R.string.phone_ui_tree
+    "phone_do" -> R.string.phone_do
     "phone_claim" -> R.string.phone_claim
     "phone_release" -> R.string.phone_release
     "phone_screenshot" -> R.string.phone_screenshot

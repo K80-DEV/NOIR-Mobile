@@ -71,6 +71,12 @@ class PhoneAccessibilityService : AccessibilityService() {
         return collectPhoneNodes(listOf(root))
     }
 
+    /** The windows in front; without a window list, only the active one. */
+    internal fun view(): PhoneView {
+        val open = windows.orEmpty()
+        return if (open.isEmpty()) PhoneView(snapshot()) else readPhoneView(open)
+    }
+
     internal fun setText(text: String) {
         val root = rootInActiveWindow ?: throw PhoneFailure("no_focused_field")
         try {
@@ -124,6 +130,8 @@ class PhoneAccessibilityService : AccessibilityService() {
             "back" -> GLOBAL_ACTION_BACK
             "home" -> GLOBAL_ACTION_HOME
             "recents" -> GLOBAL_ACTION_RECENTS
+            "notifications" -> GLOBAL_ACTION_NOTIFICATIONS
+            "quick_settings" -> GLOBAL_ACTION_QUICK_SETTINGS
             else -> throw PhoneFailure("invalid_key")
         }
         if (!performGlobalAction(action)) throw PhoneFailure("key_failed")

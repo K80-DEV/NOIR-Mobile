@@ -22,7 +22,6 @@
     <string name="assistant_screen">Xem màn hình khi được yêu cầu</string>
     <string name="assistant_screen_desc">Gửi ảnh màn hình khi bạn nói những câu như \"có gì trên màn hình\". Nút trong bảng luôn hoạt động.</string>
     <string name="assistant_actions">Thao tác điện thoại</string>
-    <string name="assistant_actions_desc">Báo thức, hẹn giờ, mở ứng dụng, cuộc gọi, tin nhắn, chỉ đường, lịch, nhạc, âm lượng và đèn pin. Cuộc gọi, tin nhắn và sự kiện chỉ được chuẩn bị sẵn; bạn là người xác nhận. Cũng dùng được trong trò chuyện thường khi NOIR là trợ lý.</string>
     <string name="assistant_keep">Tiếp tục cuộc trò chuyện trước</string>
     <string name="assistant_keep_desc">Nếu bạn quay lại trong 10 phút. Nếu không, mỗi lần sẽ bắt đầu trò chuyện mới.</string>
     <string name="assistant_background">Tiếp tục nghe khi đóng bảng</string>
@@ -49,4 +48,26 @@
     <string name="assistant_no_voice">Để nói, hãy thiết lập chuyển giọng nói thành văn bản và giọng đọc trong cài đặt Giọng nói. Bạn có thể nhập ở đây.</string>
     <string name="assistant_not_sent">Không gửi được.</string>
     <string name="assistant_tool">Thao tác điện thoại</string>
+    <string name="assistant_always">Luôn cho phép</string>
+    <string name="assistant_do_not">Không</string>
+    <string name="assistant_ask_call">Gọi %1$s?</string>
+    <string name="assistant_ask_send">Gửi nội dung này cho %1$s?\n\n%2$s</string>
+    <string name="assistant_call">Gọi</string>
+    <string name="assistant_send">Gửi</string>
+    <string name="assistant_ask">Hỏi trước khi gọi và nhắn tin</string>
+    <string name="assistant_ask_desc">Mỗi lần đều cho xem gửi ai và gửi gì. Nếu tắt, NOIR chỉ hỏi khi yêu cầu có thể đến từ một trang web hoặc dịch vụ khác chứ không phải từ bạn.</string>
+    <string name="assistant_control">Điều khiển ứng dụng không cần hỏi</string>
+    <string name="assistant_control_desc">Trợ lý có thể chạm và nhập trong ứng dụng khác ngay. Nếu tắt, trợ lý hỏi một lần cho mỗi việc. Bạn có thể dừng bất cứ lúc nào.</string>
+    <string name="assistant_calls">Cuộc gọi (tùy chọn)</string>
+    <string name="assistant_calls_desc">Để gọi ngay. Nếu không, trình quay số mở ra với số đã điền.</string>
+    <string name="assistant_sms">Tin nhắn SMS (tùy chọn)</string>
+    <string name="assistant_sms_desc">Để gửi SMS ngay. Nhà mạng có thể tính phí. Nếu không, ứng dụng nhắn tin mở ra với nội dung đã điền.</string>
+    <string name="assistant_calendar">Lịch (tùy chọn)</string>
+    <string name="assistant_calendar_desc">Để lưu sự kiện và cho bạn biết sắp có gì. Nội dung đọc được sẽ gửi đến mô hình bạn đang trò chuyện.</string>
+    <string name="assistant_phone_use_desc">Nhấn Gửi trong ứng dụng nhắn tin khác và làm những việc chưa có thao tác trực tiếp.</string>
+    <string name="assistant_restricted">Nếu Android báo một quyền là chế độ cài đặt bị hạn chế, hãy mở thông tin ứng dụng NOIR trong Android, chạm vào ba dấu chấm và chọn Cho phép chế độ cài đặt bị hạn chế.</string>
+    <string name="assistant_actions_desc">Cuộc gọi, tin nhắn, dẫn đường, báo thức, hẹn giờ, ứng dụng, lịch, nhạc, âm lượng, độ sáng và đèn pin, làm trực tiếp. Cũng dùng được trong trò chuyện thường khi NOIR là trợ lý.</string>
+    <string name="assistant_replies">Trả lời tin nhắn</string>
+    <string name="assistant_replies_desc">Đọc tin nhắn mới và trả lời bằng chính nút Trả lời của chúng mà không cần mở ứng dụng. Android cấp quyền xem mọi thông báo; NOIR chỉ xem các ứng dụng bạn chọn và chỉ khi bạn yêu cầu.</string>
+    <string name="assistant_replies_apps">Ứng dụng để đọc và trả lời</string>
 </resources>

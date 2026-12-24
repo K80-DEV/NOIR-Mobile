@@ -107,4 +107,7 @@
     <string name="phone_claim_request_untitled">会話が端末の制御をリクエストしています。</string>
     <string name="phone_claim_always">このアプリセッション中は常に許可</string>
     <string name="phone_claim_denied">ユーザーが制御要求を拒否しました</string>
+    <string name="phone_do">アプリ内の操作</string>
+    <string name="phone_running_do">アプリを操作中…</string>
+    <string name="phone_done_do">アプリを操作しました</string>
 </resources>

@@ -63,22 +63,35 @@ internal class AndroidPhoneDevice(
         }
         throw PhoneFailure("ui_tree_unavailable", dump.take(500))
     }
+    override suspend fun view(): PhoneView {
+        if (mode == "accessibility") return accessibility().view()
+        // The dump command is slow and gives up on moving screens, so it is only the way out.
+        return privileged.phoneView(mode) ?: PhoneView(nodes())
+    }
     private fun parseNodes(xml: String): List<PhoneNode> {
         val parser = Xml.newPullParser().apply { setInput(xml.reader()) }
         val nodes = ArrayList<PhoneNode>()
+        val around = ArrayList<Int>()
         while (parser.eventType != XmlPullParser.END_DOCUMENT && nodes.size < 1000) {
+            if (parser.eventType == XmlPullParser.END_TAG && parser.name == "node") around.removeLastOrNull()
             if (parser.eventType == XmlPullParser.START_TAG && parser.name == "node") {
                 fun attribute(name: String) = parser.getAttributeValue(null, name).orEmpty()
                 fun flag(name: String) = attribute(name) == "true"
                 val bounds = Regex("\\[(\\d+),(\\d+)]\\[(\\d+),(\\d+)]").matchEntire(attribute("bounds"))
+                val parent = around.lastOrNull() ?: -1
+                val before = nodes.size
                 val text = attribute("text").ifBlank { attribute("content-desc") }
                 if (bounds != null && (text.isNotBlank() || flag("clickable") || flag("focusable") || flag("scrollable"))) {
                     val values = bounds.groupValues.drop(1).map(String::toInt)
                     val password = flag("password")
                     nodes += PhoneNode(nodes.size, Rect(values[0], values[1], values[2], values[3]),
                         if (password) "" else text.take(500), attribute("class").substringAfterLast('.'),
-                        flag("enabled"), flag("selected") || flag("checked"), attribute("class").endsWith("EditText"), password)
+                        flag("enabled"), flag("selected") || flag("checked"), attribute("class").endsWith("EditText"), password,
+                        parent, flag("clickable"), flag("long-clickable"), flag("checkable"), flag("checked"), flag("focused"),
+                        if (flag("scrollable")) "?" else "", attribute("resource-id").substringAfterLast('/'),
+                        attribute("content-desc").take(500).takeIf { it != text }.orEmpty(), attribute("hint").take(200))
                 }
+                around += if (nodes.size > before) before else parent
             }
             parser.next()
         }
@@ -102,11 +115,17 @@ internal class AndroidPhoneDevice(
         else command("input text ${phoneShellQuote(text.replace(" ", "%s"))}")
     }
     override suspend fun key(key: String) {
+        val panel = mapOf("notifications" to "expand-notifications", "quick_settings" to "expand-settings")[key]
+        if (panel != null && mode != "accessibility") {
+            command("cmd statusbar $panel")
+            return
+        }
         val code = when (key) {
             "back" -> 4
             "home" -> 3
             "recents" -> 187
             "enter" -> 66
+            "notifications", "quick_settings" -> 0
             else -> throw PhoneFailure("invalid_key")
         }
         if (mode == "accessibility") accessibility().globalKey(key) else command("input keyevent $code")

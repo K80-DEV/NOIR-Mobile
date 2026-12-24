@@ -96,7 +96,9 @@ Naming follows the built-in rule: domain prefix first, detail after (`phone_*`).
 
 | Tool | Purpose |
 |---|---|
-| `phone_claim` | Acquire the global control lease. Required before every other `phone_*` tool. |
+| `phone_look` | Screen as short numbered text lines; optional `find` filter and a screenshot with the same numbers. Claims by itself. |
+| `phone_do` | 1..15 steps in one call (open, tap, long_press, type, scroll, swipe, turn_on, turn_off, wait, keys). Targets are visible words or `#number` of the last look. Claims by itself and returns the final screen. |
+| `phone_claim` | Acquire the global control lease. Required before every other `phone_*` tool except the two above. |
 | `phone_release` | Release the lease held by the caller. |
 | `phone_screenshot` | Capture the screen; returns the image plus its coordinate size. |
 | `phone_ui_tree` | Compressed interactive node list with stable per-snapshot indices, bounds, text, role, state. |
@@ -143,7 +145,16 @@ Rules:
 - Enter: Shizuku/Root and background displays inject `KEYCODE_ENTER` (66). Accessibility performs
   `ACTION_IME_ENTER` on the focused input on Android 11/API 30+; older versions return
   `enter_requires_api_30` instead of modifying the field's text.
-- Any `phone_*` call other than `phone_claim` without a lease held by the caller fails with
+- `phone_look` and `phone_do` run the normal claim, with its approval, when the caller holds no lease.
+  Their arguments are checked first. `phone_do` waits for the screen to settle around each step,
+  never chooses between equally good targets (`several_match`), re-finds a numbered target by role,
+  label, id and place, and stops at the first failure with `done`, the reason and the present screen.
+- While an approval of NOIR itself is open, every device effect fails with `approval_open`, so a
+  model can never tap its own approval.
+- `PhoneAppSender` presses Send after the assistant's `device_message` opened a chat. It holds no
+  lease, so it only runs while none is held, and needs the same settings, permissions and app access.
+  It acts only when the field holds exactly the given text and one Send button is found.
+- Any other `phone_*` call than `phone_claim` without a lease held by the caller fails with
   `not_claimed` and performs no side effect.
 - For each Provider request, the shared immutable message projection retains at most the configured
   number of images returned by built-in Phone Control tools, counted from the newest message,

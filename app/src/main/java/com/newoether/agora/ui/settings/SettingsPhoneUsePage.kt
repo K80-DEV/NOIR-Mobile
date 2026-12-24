@@ -46,16 +46,15 @@ import com.newoether.agora.phone.PHONE_MAX_SCREENSHOTS_UNLIMITED
 import com.newoether.agora.phone.normalizePhoneMaxScreenshots
 import com.newoether.agora.ui.common.PersistedSliderFeedbackGate
 import com.newoether.agora.ui.components.optionClickable
-import com.newoether.agora.viewmodel.ChatViewModel
+import com.newoether.agora.data.repository.SettingsRepository
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsPhoneUsePage(viewModel: ChatViewModel, onBack: () -> Unit) {
+internal fun SettingsPhoneUsePage(settings: SettingsRepository, onBack: () -> Unit) {
     val context = LocalContext.current
-    val settings = viewModel.settings
     val config by settings.phoneUse.collectAsState()
     val scope = rememberCoroutineScope()
     var runtime by remember { mutableStateOf<PhoneUseRuntime?>(null) }

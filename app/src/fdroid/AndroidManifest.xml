@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Assistant, optional: sends the text messages the user dictates. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+
     <!-- Phone Use only ships in this flavor: the Play build is not allowed the accessibility,
          overlay, screen-timeout and package-inspection surface it needs. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />

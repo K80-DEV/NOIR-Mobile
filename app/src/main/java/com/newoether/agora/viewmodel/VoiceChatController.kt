@@ -356,6 +356,22 @@ class VoiceChatController internal constructor(
     /** Picture for a spoken turn that does not come from the live camera (the assistant's screenshot). */
     internal var turnImage: ((transcript: String) -> ByteArray?)? = null
 
+    /** Takes what the user said as the answer to an open question. False if it was something else. */
+    internal var answerQuestion: ((transcript: String) -> Boolean)? = null
+
+    /** Whether such a question is open, so that the microphone listens although the model is working. */
+    internal var questionOpen: () -> Boolean = { false }
+
+    /** Reads [text] out between the parts of a reply. */
+    internal fun speakAside(text: String) {
+        if (!_uiState.value.isActive || text.isBlank()) return
+        latencyFiller.dropPending()
+        if (!replyPipelineArmed) armReplyPipeline()
+        ttsPipeline.enqueueChunk(text)
+        ttsPipeline.finishInput()
+        replyPipelineArmed = false
+    }
+
     /** Sends typed text as a turn of the open call, so the answer is read out. False without one. */
     internal fun submitText(text: String): Boolean {
         if (!_uiState.value.isActive || _uiState.value.isMuted) return false
@@ -501,6 +517,11 @@ class VoiceChatController internal constructor(
         DebugLog.voiceStage("utterance speech=${speechDurationMs}ms chars=${transcript.length} duringAi=$wasDuringAi")
         if (transcript.isBlank()) {
             bargeIn.resumeFromHold("no speech")
+            restorePhaseAfterNoSend(mySession)
+            return
+        }
+        if (answerQuestion?.invoke(transcript) == true) {
+            bargeIn.resumeFromHold("answer")
             restorePhaseAfterNoSend(mySession)
             return
         }
@@ -747,8 +768,9 @@ class VoiceChatController internal constructor(
             isMuted = { _uiState.value.isMuted },
             isBusy = {
                 val phase = _uiState.value.phase
-                phase == VoiceChatPhase.AI_SPEAKING || phase == VoiceChatPhase.THINKING ||
+                val busy = phase == VoiceChatPhase.AI_SPEAKING || phase == VoiceChatPhase.THINKING ||
                     ttsPipeline.isSpeaking || isLoading.value
+                if (questionOpen()) ttsPipeline.isSpeaking else busy
             },
             onStart = {
                 speechGate.markActive()
@@ -762,7 +784,8 @@ class VoiceChatController internal constructor(
                 _uiState.update { it.copy(spectrumBars = synthesizeVoiceBarsFromLevel(level)) }
             },
             onSubmit = { transcript ->
-                submitVoiceTurn(mySession, transcript)
+                if (answerQuestion?.invoke(transcript) == true) restorePhaseAfterNoSend(mySession)
+                else submitVoiceTurn(mySession, transcript)
                 speechGate.settle()
             },
             onSession = { systemSttSession = it },
