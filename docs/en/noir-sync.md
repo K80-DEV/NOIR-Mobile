@@ -11,8 +11,8 @@ If your server has a certificate from a public authority, such as Let's Encrypt,
 
 If the server made its own certificate, the app warns you and shows a code before it sends your password. On a device that already trusts the website, open **Settings → Connections → NOIR app** and compare the two codes. Continue only if they match. From then on the app accepts only this certificate and asks again when it changes. You can also choose the certificate file yourself.
 
-NOIR can serve HTTPS itself. Behind a proxy such as Caddy on the same machine, the owner first allows it on the website
-under Settings, Connection & TLS. The proxy can then read what is synced.
+NOIR can serve HTTPS itself. Behind a proxy such as Caddy on the same machine, first turn it on for your account on the website
+under **Settings → Connections → NOIR app**. The owner can also do that for everyone. The proxy can then read what is synced.
 
 With **Stay signed in on this phone**, the session is saved encrypted with a key that cannot leave the phone. Your password is not saved. **Sign out** ends the session on the server as well. If you lose the phone, open the website and choose **Log out all devices**.
 
