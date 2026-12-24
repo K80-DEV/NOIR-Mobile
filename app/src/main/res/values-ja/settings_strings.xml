@@ -615,6 +615,8 @@
     <string name="video_send_title">動画を送信</string>
     <string name="video_snapshots_hint">画像のみ、音声なし。</string>
     <string name="video_ask_each_time">毎回確認</string>
+    <string name="video_always_full">常に動画全体</string>
+    <string name="video_always_snapshots">常にスナップショット</string>
     <string name="video_send_snapshots_instead">代わりにスナップショットを送信</string>
     <string name="featherless_browse">Featherless のモデルを探す</string>
     <string name="featherless_found">%1$s 個のモデル</string>

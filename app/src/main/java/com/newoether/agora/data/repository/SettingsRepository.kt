@@ -620,7 +620,7 @@ class SettingsRepository(
     fun setLastUpdateCheckTime(time: Long) = scope.launch { settingsManager.saveLastUpdateCheckTime(time) }
     fun setModelSearchMethod(method: String) = scope.launch { settingsManager.saveModelSearchMethod(method) }
     fun setFullVideo(model: String, full: Boolean) { scope.launch { settingsManager.saveFullVideo(model, full) } }
-    fun setAttachmentMode(type: String, link: Boolean) = scope.launch { settingsManager.saveAttachmentMode(type, link) }
+    fun setAttachmentMode(type: String, link: Boolean, video: com.newoether.agora.data.VideoDefault? = null) = scope.launch { settingsManager.saveAttachmentMode(type, link, video) }
     fun setManualSearchMethod(method: String) = scope.launch { settingsManager.saveManualSearchMethod(method) }
 
     /**

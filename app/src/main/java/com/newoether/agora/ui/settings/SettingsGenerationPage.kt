@@ -253,7 +253,7 @@ fun SettingsGenerationPage(viewModel: ChatViewModel, onBack: () -> Unit) {
 
                 AttachmentDefaultsGroup(
                     modes, sandboxEnabled, sandboxEnabled && available,
-                ) { type, link -> viewModel.settings.setAttachmentMode(type, link) }
+                ) { type, link, video -> viewModel.settings.setAttachmentMode(type, link, video) }
 
                 SettingsImageQualityGroup(
                     quality = imageQuality,

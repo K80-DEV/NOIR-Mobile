@@ -7,6 +7,9 @@ import com.newoether.agora.util.Constants
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+/** What happens to a new video. ASK opens the choice for each clip. */
+enum class VideoDefault { ASK, FULL, SNAPSHOTS }
+
 /** The former global preference remains the fallback for each type until that row is changed. */
 data class AttachmentModes(
     val image: Boolean = false,
@@ -15,6 +18,7 @@ data class AttachmentModes(
     val file: Boolean = true,
     /** Models whose last video was sent as Full video. Only preselects the choice. */
     val fullVideoModels: Set<String> = emptySet(),
+    val videoDefault: VideoDefault = VideoDefault.ASK,
 ) {
     fun link(type: String): Boolean = when (type) {
         "image" -> image
@@ -34,6 +38,8 @@ internal class SettingsAttachmentStore(private val dataStore: DataStore<Preferen
         private val FULL_VIDEO_MODELS =
             androidx.datastore.preferences.core.stringSetPreferencesKey("full_video_models")
 
+        private val VIDEO_DEFAULT = androidx.datastore.preferences.core.stringPreferencesKey("video_default")
+
         private fun key(type: String) =
             androidx.datastore.preferences.core.booleanPreferencesKey("attachment_link_$type")
     }
@@ -46,6 +52,7 @@ internal class SettingsAttachmentStore(private val dataStore: DataStore<Preferen
             pdf = pref[key("pdf")] ?: legacy ?: true,
             file = pref[key("file")] ?: legacy ?: true,
             fullVideoModels = pref[FULL_VIDEO_MODELS].orEmpty(),
+            videoDefault = VideoDefault.entries.firstOrNull { it.name == pref[VIDEO_DEFAULT] } ?: VideoDefault.ASK,
         )
     }
 
@@ -53,8 +60,11 @@ internal class SettingsAttachmentStore(private val dataStore: DataStore<Preferen
         dataStore.edit { it[FULL_VIDEO_MODELS] = it[FULL_VIDEO_MODELS].orEmpty().let { set -> if (full) set + model else set - model } }
     }
 
-    suspend fun save(type: String, link: Boolean) {
+    suspend fun save(type: String, link: Boolean, video: VideoDefault? = null) {
         require(type in setOf("image", "video", "pdf", "file"))
-        dataStore.edit { it[key(type)] = link }
+        dataStore.edit {
+            it[key(type)] = link
+            if (video != null) it[VIDEO_DEFAULT] = video.name
+        }
     }
 }

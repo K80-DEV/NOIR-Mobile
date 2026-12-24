@@ -7,6 +7,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.data.AttachmentModes
+import com.newoether.agora.data.VideoDefault
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -24,9 +25,9 @@ class AttachmentDefaultsGroupTest {
         var modes by mutableStateOf(AttachmentModes())
         compose.setContent {
             MaterialTheme {
-                AttachmentDefaultsGroup(modes, enabled, enabled) { type, link ->
+                AttachmentDefaultsGroup(modes, enabled, enabled) { type, link, video ->
                     assertEquals("video", type)
-                    modes = modes.copy(video = link)
+                    modes = modes.copy(video = link, videoDefault = video ?: modes.videoDefault)
                 }
             }
         }
@@ -47,5 +48,13 @@ class AttachmentDefaultsGroupTest {
         compose.runOnIdle { enabled = true }
         compose.onAllNodesWithText("Sandbox Link").assertCountEquals(2)
         compose.onNodeWithText("Ask each time").assertIsDisplayed()
+        // Without the sandbox, a video still has its three choices.
+        compose.runOnIdle { enabled = false }
+        compose.onNodeWithText("Videos").performClick()
+        compose.onAllNodesWithText("Sandbox Link").assertCountEquals(0)
+        compose.onNodeWithText("Always snapshots").assertIsDisplayed()
+        compose.onNodeWithText("Always full video").performClick()
+        compose.runOnIdle { assertEquals(AttachmentModes(video = false, videoDefault = VideoDefault.FULL), modes) }
+        compose.onNodeWithText("Always full video").assertIsDisplayed()
     }
 }

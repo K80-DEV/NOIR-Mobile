@@ -615,6 +615,8 @@
     <string name="video_send_title">Gửi video</string>
     <string name="video_snapshots_hint">Chỉ có ảnh, không có âm thanh.</string>
     <string name="video_ask_each_time">Hỏi mỗi lần</string>
+    <string name="video_always_full">Luôn gửi toàn bộ video</string>
+    <string name="video_always_snapshots">Luôn gửi ảnh chụp</string>
     <string name="video_send_snapshots_instead">Gửi ảnh chụp thay thế</string>
     <string name="featherless_browse">Duyệt mô hình Featherless</string>
     <string name="featherless_found">%1$s mô hình</string>

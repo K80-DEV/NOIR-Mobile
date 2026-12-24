@@ -10,6 +10,7 @@ import com.newoether.agora.api.ollama.OllamaProvider
 import com.newoether.agora.api.openai.CustomOpenAiProvider
 import com.newoether.agora.api.util.ContextTokenEstimator
 import com.newoether.agora.data.AttachmentModes
+import com.newoether.agora.data.VideoDefault
 import com.newoether.agora.data.local.MessageEntity
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.model.AttachmentImportState
@@ -185,6 +186,19 @@ internal class VideoInputTest : ComposerControllerTestFixture() {
             assertEquals("video/quicktime", snapshots.mimeType)
             assertNull(MessagePayloadBuilder().buildComposerPayload(listOf(snapshots)).attachmentMeta!!.items.single().fullVideoMs)
             assertEquals(1, compact.size)
+            // With a fixed choice in Settings nobody is asked; a model on the phone gets snapshots.
+            for ((supported, choice) in listOf(true to VideoDefault.FULL, false to VideoDefault.FULL, true to VideoDefault.SNAPSHOTS)) {
+                policy = policy.copy(modes = AttachmentModes(video = false, videoDefault = choice), video = supported)
+                assertTrue(controller.remove("owner", "movie"))
+                assertTrue(controller.importAttachment("owner", SelectedAttachment(
+                    localId = "movie", type = "video", uri = clip.path, fileName = "clip.mov", mimeType = "video/quicktime",
+                )))
+                controller.awaitProcessing("owner")
+                val preset = persistence.attachment("owner")
+                assertEquals(AttachmentImportState.READY, preset.importState)
+                assertEquals(5, preset.frameCount)
+                assertEquals(supported && choice == VideoDefault.FULL, preset.fullVideo)
+            }
         } finally {
             controller.release("owner")
         }

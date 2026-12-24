@@ -620,6 +620,8 @@
     <string name="video_send_title">傳送影片</string>
     <string name="video_snapshots_hint">僅圖片，沒有聲音。</string>
     <string name="video_ask_each_time">每次詢問</string>
+    <string name="video_always_full">一律傳送完整影片</string>
+    <string name="video_always_snapshots">一律傳送快照</string>
     <string name="video_send_snapshots_instead">改為傳送快照</string>
     <string name="featherless_browse">瀏覽 Featherless 模型</string>
     <string name="featherless_found">%1$s 個模型</string>

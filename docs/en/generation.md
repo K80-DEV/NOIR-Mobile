@@ -41,7 +41,8 @@ Context budgeting and Compact are configured separately under [Context](context.
 Choose separate defaults for photos, videos, PDFs and other files in **Generation → Attachments**.
 Long-press a draft thumbnail to change how that item is sent. In WebUI you can also right-click
 or press Shift+F10. Tap or left-click to preview.
-A video asks each time: [Full video or Snapshots](conversations.md#attachments). An embedded PDF sends the selected pages as images.
+A video asks each time: [Full video or Snapshots](conversations.md#attachments). To skip the question, choose
+**Always full video** or **Always snapshots**. A model that runs on the phone gets snapshots either way. An embedded PDF sends the selected pages as images.
 A sandbox link sends the path and file information. Tools can read the entire original, including
 unselected pages and audio. If sandbox access changes, resolve any flagged attachments before sending.
 Turning off the sandbox preserves your preferences and limits new attachments to supported inline content.

@@ -615,6 +615,8 @@
     <string name="video_send_title">동영상 보내기</string>
     <string name="video_snapshots_hint">사진만, 소리 없음.</string>
     <string name="video_ask_each_time">매번 묻기</string>
+    <string name="video_always_full">항상 전체 동영상</string>
+    <string name="video_always_snapshots">항상 스냅샷</string>
     <string name="video_send_snapshots_instead">대신 스냅샷 보내기</string>
     <string name="featherless_browse">Featherless 모델 찾아보기</string>
     <string name="featherless_found">모델 %1$s개</string>

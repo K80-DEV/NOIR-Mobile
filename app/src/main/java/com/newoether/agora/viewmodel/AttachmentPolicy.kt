@@ -1,12 +1,14 @@
 package com.newoether.agora.viewmodel
 
 import com.newoether.agora.data.AttachmentModes
+import com.newoether.agora.data.VideoDefault
 import com.newoether.agora.data.readsImages
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.AttachmentImportState
 import com.newoether.agora.model.AttachmentStorage
 import com.newoether.agora.model.ModelId
 import com.newoether.agora.model.SelectedAttachment
+import com.newoether.agora.ui.chat.VideoSliceDefaults
 import com.newoether.agora.util.Constants
 import com.newoether.agora.util.FileValidator
 import kotlinx.coroutines.flow.*
@@ -32,6 +34,16 @@ internal data class AttachmentPolicy(
         val link = (enabled && modes.link(item.type)) ||
             (!enabled && item.storage.isLocalSandbox) || !item.canEmbed()
         return item.copy(storage = if (link) AttachmentStorage.LOCAL_SANDBOX_PENDING else AttachmentStorage.APP_PRIVATE)
+    }
+
+    /** A new video gets the choice from Settings, so nobody is asked. A model on the phone only takes snapshots. */
+    fun presetVideo(item: SelectedAttachment): SelectedAttachment {
+        if (item.type != "video" || item.storage.isLocalSandbox || item.frameCount != null ||
+            modes.videoDefault == VideoDefault.ASK) return item
+        val duration = item.videoDurationMs ?: 0L
+        val frames = VideoSliceDefaults.defaultFrameCount(duration)
+        return item.copy(frameCount = frames, sliceIntervalMs = duration / frames,
+            fullVideo = video && modes.videoDefault == VideoDefault.FULL)
     }
 
     fun conflict(item: SelectedAttachment): Boolean = when {
