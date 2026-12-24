@@ -709,7 +709,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                 val responseText = HttpClient.fetchModelsResponse(pageUrl, headers)
                     .requireModelFetchBody()
                 decodeModelFetchResponse {
-                    json.decodeFromString<OpenAiModelListResponse>(responseText)
+                    json.decodeFromString<OpenAiModelListResponse>(openAiModelList(responseText))
                 }
             } catch (error: CancellationException) {
                 throw error
