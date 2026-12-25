@@ -268,29 +268,32 @@ class ChatDrawerContentTest {
     }
 
     @Test
-    fun tasksAndRemoteUse46DpAndKeepJoinedGeometry() {
+    fun tasksRemoteAndGroupChatsUse46DpAndKeepJoinedGeometry() {
         val root = generateSequence(File(requireNotNull(System.getProperty("user.dir"))).absoluteFile) {
             it.parentFile
         }.first { File(it, "app/src/main/java").isDirectory }
-        // The three buttons now own their own file so they can live inside the scrolling list.
+        // The four buttons now own their own file so they can live inside the scrolling list.
         val primary = File(root,
             "app/src/main/java/com/newoether/agora/ui/chat/DrawerPrimaryActions.kt").readText()
-        assertEquals(2, Regex("""\.height\(46\.dp\)""").findAll(primary).count())
+        assertEquals(3, Regex("""\.height\(46\.dp\)""").findAll(primary).count())
         assertFalse(primary.contains("height(52.dp)"))
         assertTrue(primary.contains("Spacer(modifier = Modifier.height(2.dp))"))
         assertTrue(Regex("""topStart = 24\.dp,\s+topEnd = 24\.dp,\s+bottomStart = 5\.dp,\s+bottomEnd = 5\.dp,""")
             .containsMatchIn(primary))
         assertTrue(Regex("""topStart = 5\.dp,\s+topEnd = 5\.dp,\s+bottomStart = 24\.dp,\s+bottomEnd = 24\.dp,""")
             .containsMatchIn(primary))
+        assertTrue(Regex("""topStart = 5\.dp,\s+topEnd = 5\.dp,\s+bottomStart = 5\.dp,\s+bottomEnd = 5\.dp,""")
+            .containsMatchIn(primary))
         assertTrue(primary.indexOf("onClick = onTasks") < primary.indexOf("onClick = onRemote"))
+        assertTrue(primary.indexOf("onClick = onRemote") < primary.indexOf("onClick = onGroups"))
 
-        // The drawer still owns focus clearing and closing for both of them.
+        // The drawer still owns focus clearing and closing for all of them.
         val drawer = File(root,
             "app/src/main/java/com/newoether/agora/ui/chat/ChatDrawerContent.kt").readText()
         val actions = drawer.substringAfter("key = \"drawer:actions\"")
             .substringBefore("items(")
-        assertEquals(2, Regex("""focusManager\.clearFocus\(\)""").findAll(actions).count())
-        assertEquals(2, Regex("""scope\.launch \{ onRequestClose\(\) \}""").findAll(actions).count())
+        assertEquals(3, Regex("""focusManager\.clearFocus\(\)""").findAll(actions).count())
+        assertEquals(3, Regex("""scope\.launch \{ onRequestClose\(\) \}""").findAll(actions).count())
         assertTrue(actions.indexOf("onOpenTasks()") < actions.indexOf("onOpenRemote()"))
     }
     @Test

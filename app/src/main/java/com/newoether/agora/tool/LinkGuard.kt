@@ -60,12 +60,17 @@ internal class LinkSites(context: Context) {
  * What remains: text can still make the model choose between given links, which gives away very
  * little per link. Tools of MCP servers and shell commands are not covered.
  */
+/** Decides whether the model may open an address. */
+internal fun interface LinkCheck {
+    suspend fun check(address: String, ctx: GenerationContext): LinkGuard.Verdict
+}
+
 internal class LinkGuard(
     private val conversations: ConversationRepository,
     private val askUser: AskUserController,
     private val sites: LinkSites,
     private val text: (Int, Array<out Any>) -> String,
-) {
+) : LinkCheck {
     sealed interface Verdict {
         /** [mayFollow] is null if a redirect may lead anywhere. */
         data class Open(val mayFollow: ((String) -> Boolean)? = null) : Verdict
@@ -75,7 +80,7 @@ internal class LinkGuard(
     /** After one refusal, the rest of the same run is not asked again. */
     @Volatile private var refusedRun: String? = null
 
-    suspend fun check(address: String, ctx: GenerationContext): Verdict {
+    override suspend fun check(address: String, ctx: GenerationContext): Verdict {
         val conversationId = ctx.conversationId ?: return Verdict.Open()
         if (!sites.ask.value) return Verdict.Open()
         val url = address.toHttpUrlOrNull() ?: return Verdict.Open()  // The request itself reports it.
@@ -134,7 +139,7 @@ internal class LinkGuard(
 
     companion object {
         const val LINK_QUESTION_MS = 300_000L
-        private val REFERENCE_SITES = setOf(
+        val REFERENCE_SITES = setOf(
             "arxiv.org", "crates.io", "developer.android.com", "developer.mozilla.org", "docs.python.org", "docs.rs",
             "github.com", "man7.org", "npmjs.com", "pkg.go.dev", "pypi.org", "raw.githubusercontent.com",
             "stackoverflow.com", "wikipedia.org",

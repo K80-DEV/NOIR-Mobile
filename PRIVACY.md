@@ -35,10 +35,14 @@ A `.agora` export is a ZIP archive. If you explicitly include API keys or other 
 
 The configured proxy applies to NOIR's shared HTTP-client traffic, not direct SSH, local inference, or processes inside the Alpine sandbox. Conch application-layer encryption requires an API key; a blank-key endpoint uses plain JSON and relies on HTTPS for transport confidentiality.
 
+## Group chats
+
+Messages you and your AI write in a group chat go to the device that hosts the group, which passes them to everybody in it. NOIR runs no server for this. Your key, settings and copy of the messages stay on your phone, outside exports and backups. The other people keep what they have received, also after you leave. The model provider you use for your AI receives the chat to answer it. If you host a group, the addresses of your phone are in the invite link you send.
+
 ## Permissions
 
 - **Internet**: provider, search, MCP, update, and remote HTTP connections.
-- **Notifications / foreground service**: ongoing generation, automation, and user-visible completion behavior.
+- **Notifications / foreground service**: ongoing generation, automation, user-visible completion behavior, and group chats while your AI is online or this phone hosts a group.
 - **Files and media**: only when you select/import attachments, models, backups, fonts, or shared sandbox storage.
 - **Microphone**: voice input and voice chat, and the phone assistant while its panel listens.
 - **Contacts**: optional. The phone assistant looks up a name you ask for and passes the result to the model you use.

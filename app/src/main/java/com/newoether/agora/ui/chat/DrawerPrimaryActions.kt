@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -28,7 +29,7 @@ import com.newoether.agora.R
 import com.newoether.agora.ui.theme.ChatType
 
 /**
- * Tasks / Remote / New Chat. These are the first rows of the drawer's scrolling list, so they
+ * Tasks / Remote / Group chats / New Chat. These are the first rows of the drawer's scrolling list, so they
  * travel with the content instead of pinning to the header.
  */
 @Composable
@@ -36,6 +37,7 @@ internal fun DrawerPrimaryActions(
     isSwitching: Boolean,
     onTasks: () -> Unit,
     onRemote: () -> Unit,
+    onGroups: () -> Unit,
     onNewChat: () -> Unit,
 ) {
     FilledTonalButton(
@@ -61,13 +63,30 @@ internal fun DrawerPrimaryActions(
         shape = RoundedCornerShape(
             topStart = 5.dp,
             topEnd = 5.dp,
-            bottomStart = 24.dp,
-            bottomEnd = 24.dp,
+            bottomStart = 5.dp,
+            bottomEnd = 5.dp,
         ),
     ) {
         Icon(Icons.Rounded.Devices, null, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text(stringResource(R.string.remote_title), style = ChatType.drawerButton)
+    }
+
+    Spacer(modifier = Modifier.height(2.dp))
+
+    FilledTonalButton(
+        onClick = onGroups,
+        modifier = Modifier.fillMaxWidth().height(46.dp),
+        shape = RoundedCornerShape(
+            topStart = 5.dp,
+            topEnd = 5.dp,
+            bottomStart = 24.dp,
+            bottomEnd = 24.dp,
+        ),
+    ) {
+        Icon(Icons.Rounded.Groups, null, modifier = Modifier.size(20.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.group_title), style = ChatType.drawerButton)
     }
 
     Spacer(modifier = Modifier.height(16.dp))

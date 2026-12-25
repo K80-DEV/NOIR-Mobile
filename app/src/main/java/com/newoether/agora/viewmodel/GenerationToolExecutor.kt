@@ -132,8 +132,11 @@ internal class GenerationToolExecutor private constructor(
             )
         }
 
-        internal fun forTest(providers: List<ToolProvider>): GenerationToolExecutor =
+        /** For a surface that has only some of the tools, such as a group chat. */
+        internal fun of(providers: List<ToolProvider>): GenerationToolExecutor =
             GenerationToolExecutor(providers, imageGenProvider = null)
+
+        internal fun forTest(providers: List<ToolProvider>): GenerationToolExecutor = of(providers)
     }
 
     override fun definitions(context: GenerationContext): List<ToolDefinition> =

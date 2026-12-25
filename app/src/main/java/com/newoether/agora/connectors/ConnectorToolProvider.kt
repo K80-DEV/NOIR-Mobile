@@ -19,6 +19,8 @@ internal class ConnectorToolProvider(
     private val askUser: AskUserController,
     private val text: (Int, Array<out Any>) -> String,
     private val now: () -> Long = android.os.SystemClock::elapsedRealtime,
+    /** False if the user has already been asked elsewhere, with [preview]. What is off stays off. */
+    private val asksItself: Boolean = true,
 ) : ToolProvider {
     private data class Grant(val chat: String, val connection: String, val entry: ConnectorEntry, val what: String)
 
@@ -48,6 +50,14 @@ internal class ConnectorToolProvider(
         ToolExecutionResult(known.message.orEmpty(), isError = true)
     }
 
+    /** What a call would do, for the user. Null if it does nothing outside. */
+    fun preview(id: String, arguments: String): String? = runCatching {
+        val input = parsed(arguments.ifBlank { "{}" }) as JsonObject
+        val action = input["action"]?.plain?.trim().orEmpty()
+        if (action == "find") null
+        else ConnectorCall.resolve(connectors.service(connectors.active(id)!!), action, connectorArguments(input["args"]), input["text"].text).preview()
+    }.getOrElse { arguments }
+
     private suspend fun act(id: String, input: JsonObject, ctx: GenerationContext): String {
         val entry = connectors.active(id) ?: throw wrong("${connectors.title(id)} is not connected any more.")
         val service = connectors.service(entry)
@@ -58,7 +68,7 @@ internal class ConnectorToolProvider(
         val call = ConnectorCall.resolve(service, action, args, long)
         when (entry.permissions.allowed(call.kind, call.area)) {
             ConnectorPermissions.ALLOW -> Unit
-            ConnectorPermissions.ASK -> ask(id, entry, call, ctx)
+            ConnectorPermissions.ASK -> if (asksItself) ask(id, entry, call, ctx)
             else -> throw ConnectorException(ConnectorException.Kind.OTHER, call.refusal())
         }
         // The answer may have taken minutes. What the user changed in the meantime counts.

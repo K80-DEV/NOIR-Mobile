@@ -279,6 +279,34 @@
                 android:value="Local web server that lets the user control this app from their own browser on the same network" />
         </service>
 
+        <!-- Group chats. Exported because invite links open it. It never joins without a tap. -->
+        <activity
+            android:name=".group.GroupActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:windowSoftInputMode="adjustResize"
+            android:label="@string/group_title"
+            android:theme="@style/Theme.Agora">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="noir" android:host="group" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".group.GroupService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user's own AI online in a group chat, or the group open that this phone hosts, until the user ends it" />
+        </service>
+        <receiver
+            android:name=".group.GroupAnswerReceiver"
+            android:exported="false" />
+
         <!-- Waits for command requests of the user's NOIR server; runs until the user turns it off. -->
         <service
             android:name=".sync.noir.NoirApprovalService"
