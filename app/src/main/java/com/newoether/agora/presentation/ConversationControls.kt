@@ -36,7 +36,8 @@ internal fun conversationSettingsOwnerId(
     currentConversationId: String?,
 ): String? = currentConversationId.takeUnless { isNewChatMode }
 
-internal val advancedMaxTokensPresets = intArrayOf(256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072)
+internal val advancedMaxTokensPresets = intArrayOf(256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072,
+    262144, 524288, 1048576)
 
 /** Applies only the editor's six fields to the current settings, not its opening tool snapshot. */
 internal fun ConversationSettings.withGenerationParameters(draft: ConversationSettings) = copy(

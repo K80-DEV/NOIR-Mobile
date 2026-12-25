@@ -169,9 +169,11 @@ class AppContainer(
         providerRegistry.ensureStarted()
         taskManager.start()
         automationScheduler.start()
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { loopManager.repairLong() }
         processServicesStarted = true
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) { noirPush }
         if (SELF_UPDATE_SUPPORTED) appUpdater.watch { com.newoether.agora.update.UpdateWorker.schedule(appContext, it) }
+        appScope.launch { settingsManager.keepGoing.enabled.collect { com.newoether.agora.viewmodel.KeepGoing.isOn = it } }
         appScope.launch { settingsManager.shownAgentName.collect { com.newoether.agora.data.AgentName.current = it } }
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (peerSync.state.value.enabled) peerSync.resume()
@@ -380,10 +382,11 @@ class AppContainer(
             mcpToolProvider = mcpToolProvider,
             askUser = askUserController,
             generationRegistry = conversationStateRegistry,
-            pauseConversationLoop = { conversationId -> loopManager.stopLoop(conversationId) },
+            pauseConversationLoop = { conversationId -> loopManager.pauseLoop(conversationId) },
             additionalTools = {
                 listOfNotNull(
                     automationToolProvider,
+                    longTaskTool,
                     subagentToolProvider,
                     if (PHONE_USE_SUPPORTED) phoneUse.provider else null,
                 )
@@ -446,8 +449,18 @@ class AppContainer(
         )
     }
 
+    internal val longTasks: com.newoether.agora.automation.LongTasks by lazy {
+        com.newoether.agora.automation.LongTasks(java.io.File(appContext.filesDir, "long-tasks.json")) { task, done ->
+            com.newoether.agora.service.LongTaskNotifier.post(appContext, task, done)
+        }.also { com.newoether.agora.automation.LongTasks.shared = it }
+    }
+    private val longTaskTool by lazy {
+        com.newoether.agora.tool.LongTaskToolProvider(longTasks, loopManager) { settingsManager.automationToolsEnabled.first() }
+    }
+
     val loopManager: LoopManager by lazy {
         LoopManager(
+            longTasks = longTasks,
             taskRepository = taskRepository,
             conversationRepository = conversationRepository,
             engine = taskExecutionEngine,
@@ -486,8 +499,10 @@ class AppContainer(
                 com.newoether.agora.service.AgoraForegroundService.isWorking || automationExecutionGate.busy ||
                     com.newoether.agora.service.ImportSession.get(appContext).running.value != null ||
                     com.newoether.agora.service.AppForegroundTracker.assistantConversation != null ||
-                    com.newoether.agora.speech.VoiceCallService.isCallActive || phoneControlHeld.value != null
+                    com.newoether.agora.speech.VoiceCallService.isCallActive || phoneControlHeld.value != null ||
+                    com.newoether.agora.service.WorkInProgress.any || longTasks.holdsUpdates || groupWiring.answering
             },
+            waiting = { longTasks.updateWaitsSince = System.currentTimeMillis() },
         )
     }
 
@@ -549,6 +564,7 @@ class AppContainer(
                     listOfNotNull(
                         phone,
                         automation,
+                        longTaskTool,
                         subagent,
                         mcp,
                         com.newoether.agora.tool.AskUserToolProvider(askUser),

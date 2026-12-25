@@ -4,7 +4,9 @@ import android.content.Context
 import com.newoether.agora.data.local.LoopEntity
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.data.repository.TaskRepository
+import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.service.LoopWorker
+import com.newoether.agora.util.Constants
 import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +35,7 @@ class LoopManager(
     private val clock: () -> Long = System::currentTimeMillis,
     executionCoordinator: ConversationExecutionCoordinator? = null,
     private val executionGate: AutomationExecutionGate = AutomationExecutionGate(),
+    internal val longTasks: LongTasks? = null,
 ) {
     /** Production convenience constructor; the primary constructor stays fully JVM-testable. */
     constructor(
@@ -57,6 +60,8 @@ class LoopManager(
         data class Invalid(val reason: String) : StartResult
         data object ConversationMissing : StartResult
     }
+
+    enum class LongStart { STARTED, RUNS_ALREADY, TOO_MANY, NO_GOAL, NO_CHAT }
 
     sealed interface StopResult {
         data object Stopped : StopResult
@@ -136,6 +141,103 @@ class LoopManager(
         }
     }
 
+    /** Starts work that goes on until the AI says that it is finished. */
+    internal suspend fun startLong(conversationId: String, goal: String, steps: Int, hours: Int, notes: String = ""): LongStart {
+        val tasks = checkNotNull(longTasks)
+        if (goal.isBlank() || goal.length > LongTasks.GOAL_CHARS) return LongStart.NO_GOAL
+        return beginLong(conversationId, tasks) { row ->
+            tasks.open(conversationId, goal, notes, steps, hours)
+            0 to steps.also { check(row?.active != true) }
+        }
+    }
+
+    /** Goes on with a long task that waits. It gets the same number of steps and hours again. */
+    internal suspend fun continueLong(conversationId: String): LongStart {
+        val tasks = checkNotNull(longTasks)
+        if (tasks.of(conversationId) == null) return LongStart.NO_GOAL
+        return beginLong(conversationId, tasks) { row ->
+            val task = checkNotNull(tasks.reopen(conversationId))
+            val done = row?.cycleCount ?: 0
+            // The row counts all steps. After very many of them it starts at one again.
+            if (done + task.steps <= LoopPolicy.STORED_MAX_CYCLES) done to done + task.steps else 0 to task.steps
+        }
+    }
+
+    /** If the app ended at a bad moment, or a chat was replaced, a task can lack its timer. Then it waits for the user. */
+    internal suspend fun repairLong() = stateMutex.withLock { repairLongHeld() }
+
+    private suspend fun repairLongHeld() {
+        val tasks = longTasks ?: return
+        tasks.tasks.value.values.filter { it.waits == null }.forEach { task ->
+            val id = task.conversationId
+            when {
+                taskRepository.getLoop(id).first()?.active == true -> Unit
+                conversationRepository.getConversation(id) == null -> tasks.drop(id)
+                else -> tasks.pause(id, LongTaskWait.MODEL, "", tell = false)
+            }
+        }
+    }
+
+    /** [open] returns the steps that are done and the last step. */
+    private suspend fun beginLong(conversationId: String, tasks: LongTasks, open: suspend (LoopEntity?) -> Pair<Int, Int>): LongStart {
+        if (conversationRepository.getConversation(conversationId) == null) return LongStart.NO_CHAT
+        return stateMutex.withLock {
+            val row = taskRepository.getLoop(conversationId).first()
+            if (row?.active == true) return@withLock LongStart.RUNS_ALREADY
+            repairLongHeld()
+            if (tasks.tasks.value.values.count { it.waits == null && it.conversationId != conversationId } >= LongTasks.AT_ONCE) {
+                return@withLock LongStart.TOO_MANY
+            }
+            val (done, last) = open(row)
+            taskRepository.upsertLoop(
+                LoopEntity(
+                    conversationId = conversationId,
+                    intervalMs = LongTasks.RESERVE_MS,
+                    prompt = tasks.of(conversationId)?.goal,
+                    nextFireAt = clock(),
+                    cycleCount = done,
+                    maxCycles = last,
+                    active = true,
+                    revision = row?.revision?.let(LoopPolicy::nextRevision) ?: 0L,
+                ),
+            )
+            LongStart.STARTED
+        }
+    }
+
+    /** What the AI reports. Between two steps "done" and "blocked" count at once, otherwise when the step ends. */
+    internal suspend fun noteLong(conversationId: String, status: String, text: String, waitMinutes: Double?): Boolean {
+        val tasks = longTasks ?: return false
+        if (!tasks.note(conversationId, status, text, waitMinutes)) return false
+        if (status != LongTasks.WORKING && conversationId !in _runningConversationIds.value) {
+            tasks.after(conversationId, 0, 1, LongStep(answered = true))
+            stopTimer(conversationId)
+        }
+        return true
+    }
+
+    /** Stops a Loop, or lets a long task wait for the user, because the chat cannot go on. */
+    suspend fun pauseLoop(conversationId: String) {
+        val tasks = longTasks?.takeIf { it.working(conversationId) != null } ?: return stopLoop(conversationId).let { }
+        tasks.pause(conversationId, LongTaskWait.MODEL, "")
+        stopTimer(conversationId)
+    }
+
+    private suspend fun describe(result: TaskExecutionEngine.Result): LongStep = when (result) {
+        is TaskExecutionEngine.Result.Success -> {
+            val run = conversationRepository.getMessage(result.modelMessageId)?.runId
+            val used = run != null && conversationRepository.getMessagesForRuns(listOf(run))
+                .any { it.id.startsWith(Constants.TOOL_MSG_PREFIX) }
+            LongStep(answered = true, usedTools = used)
+        }
+        is TaskExecutionEngine.Result.Failure -> LongStep(
+            answered = false,
+            stopped = result.modelMessageId?.let { conversationRepository.getMessage(it)?.status } == MessageStatus.STOPPED,
+            error = result.reason,
+        )
+        is TaskExecutionEngine.Result.Busy -> LongStep(answered = false, error = result.reason)
+    }
+
     /**
      * Stops the timer, and only the timer.
      *
@@ -153,7 +255,12 @@ class LoopManager(
      * generation. When a cycle is in flight the revision bump alone is sufficient, and the running
      * worker is left to finish; the durable state already says inactive, so it schedules nothing.
      */
-    suspend fun stopLoop(conversationId: String): StopResult = stateMutex.withLock {
+    suspend fun stopLoop(conversationId: String): StopResult {
+        longTasks?.drop(conversationId)
+        return stopTimer(conversationId)
+    }
+
+    private suspend fun stopTimer(conversationId: String): StopResult = stateMutex.withLock {
         val existing = taskRepository.getLoop(conversationId).first()
             ?: return@withLock StopResult.NotFound
         // A generation belonging to this conversation is mid-flight. Cancelling tagged work would
@@ -210,7 +317,7 @@ class LoopManager(
 
             val maxCycles = loop.maxCycles ?: LoopPolicy.DEFAULT_MAX_CYCLES
             if (
-                LoopPolicy.validate(loop.intervalMs, maxCycles) != null ||
+                LoopPolicy.validateStored(loop.intervalMs, maxCycles) != null ||
                 loop.cycleCount >= maxCycles
             ) {
                 val inactive = loop.copy(
@@ -220,6 +327,7 @@ class LoopManager(
                     revision = LoopPolicy.nextRevision(loop.revision),
                 )
                 taskRepository.upsertLoop(inactive)
+                longTasks?.takeIf { it.working(conversationId) != null }?.pause(conversationId, LongTaskWait.STEPS, "")
                 return@withLock inactive
             }
             if (loop.maxCycles == null) {
@@ -244,6 +352,7 @@ class LoopManager(
         val conversation = conversationRepository.getConversation(conversationId)
         if (conversation == null) {
             stateMutex.withLock { taskRepository.deleteLoop(conversationId) }
+            longTasks?.drop(conversationId)
             return ExecutionResult.NotFound
         }
 
@@ -261,7 +370,8 @@ class LoopManager(
             }
             val maxCycles = latest.maxCycles ?: LoopPolicy.DEFAULT_MAX_CYCLES
             val nextCount = latest.cycleCount + 1
-            val remainsActive = nextCount < maxCycles
+            // A long task decides by itself after its last step.
+            val remainsActive = nextCount < maxCycles || longTasks?.working(conversationId) != null
             latest.copy(
                 maxCycles = maxCycles,
                 cycleCount = nextCount,
@@ -277,10 +387,13 @@ class LoopManager(
         )
 
         _runningConversationIds.update { it + conversationId }
+        val steps = longTasks?.takeIf { it.working(conversationId) != null }
+        val lastStep = claimed.maxCycles ?: LoopPolicy.DEFAULT_MAX_CYCLES
         val generationResult = try {
             engine.runOnceWithAutomationGuardsHeld(
                 conversationId = conversationId,
-                userText = LoopPolicy.promptForExecution(claimed.prompt),
+                userText = steps?.working(conversationId)?.let { steps.begin(it, claimed.cycleCount, lastStep) }
+                    ?: LoopPolicy.promptForExecution(claimed.prompt),
                 modelId = conversation.modelId,
                 systemPromptOverride = null,
                 foregroundServiceManagedExternally = true,
@@ -294,8 +407,10 @@ class LoopManager(
         } catch (e: CancellationException) {
             throw e
         } finally {
+            steps?.end(conversationId)
             _runningConversationIds.update { it - conversationId }
         }
+        val step = steps?.let { describe(generationResult) }
 
         val updated = stateMutex.withLock {
             val latest = taskRepository.getLoop(conversationId).first()
@@ -306,7 +421,16 @@ class LoopManager(
                 return@withLock null
             }
 
-            val next = if (latest.active) {
+            val next = if (steps != null && step != null && latest.active) {
+                if (generationResult is TaskExecutionEngine.Result.Busy) {
+                    // The user talks with the AI. The step was not taken.
+                    latest.copy(cycleCount = latest.cycleCount - 1, nextFireAt = clock() + LongTasks.BUSY_MS)
+                } else {
+                    val at = steps.after(conversationId, latest.cycleCount, lastStep, step)
+                    if (at != null) latest.copy(nextFireAt = at)
+                    else latest.copy(active = false, nextFireAt = 0L, revision = LoopPolicy.nextRevision(latest.revision))
+                }
+            } else if (latest.active) {
                 latest.copy(nextFireAt = LoopPolicy.nextFireAt(clock(), latest.intervalMs))
             } else {
                 latest
@@ -332,7 +456,7 @@ class LoopManager(
                 ?: return@withLock false
             if (!latest.active) return@withLock false
             val maxCycles = latest.maxCycles ?: LoopPolicy.DEFAULT_MAX_CYCLES
-            if (LoopPolicy.validate(latest.intervalMs, maxCycles) != null) {
+            if (LoopPolicy.validateStored(latest.intervalMs, maxCycles) != null) {
                 taskRepository.upsertLoop(
                     latest.copy(
                         active = false,

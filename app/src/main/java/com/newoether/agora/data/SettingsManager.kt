@@ -24,6 +24,7 @@ class SettingsManager(internal val context: Context) {
     internal val modelPreferenceStore = SettingsModelPreferenceStore(context.dataStore, json)
     val taskBackups = TaskBackupStore(context.dataStore)
     val chatBackups = ChatBackupStore(context.dataStore)
+    val keepGoing = KeepGoingStore(context.dataStore)
     internal val backupPreferenceStore = SettingsBackupPreferenceStore(context.dataStore)
     internal val systemPromptStore = SettingsSystemPromptStore(context.dataStore, json)
     internal val shellDeviceStore = SettingsShellDeviceStore(context.dataStore, json)

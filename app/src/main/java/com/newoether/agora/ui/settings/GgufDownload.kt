@@ -38,7 +38,7 @@ internal class GgufDownload(
         includeProjector: Boolean,
         source: ModelDownloadSource = ModelDownloadSource.DEFAULT,
         progress: (Long) -> Unit,
-    ) {
+    ) = com.newoether.agora.service.WorkInProgress.during {
         val extra = projector?.takeIf { includeProjector }
         if (extra != null) withContext(Dispatchers.IO) {
             directory.mkdirs()

@@ -226,7 +226,7 @@ class ProotSandboxManager internal constructor(
         }
     }
 
-    override suspend fun install(): Boolean = install(notifyFailure = false)
+    override suspend fun install(): Boolean = com.newoether.agora.service.WorkInProgress.during { install(notifyFailure = false) }
 
     private suspend fun install(notifyFailure: Boolean): Boolean = withContext(Dispatchers.IO) {
         shellJobs.recover()
@@ -477,14 +477,16 @@ class ProotSandboxManager internal constructor(
         mutationMutex.withLock { if (prepareAvailability()) readPackages() else emptyList() }
     }
 
-    override suspend fun apkInstall(packageName: String, onProgress: (String) -> Unit): Boolean = withContext(Dispatchers.IO) {
-        shellJobs.recover()
-        mutationMutex.withLock {
-            if (!prepareAvailability()) return@withLock false
-            if (_distribution.value.usesApt) aptPackages().let {
-                it.install(packageName, onProgress).also { _ -> lastError = it.lastError }
-            } else alpinePackages().let {
-                it.install(packageName, onProgress).also { _ -> lastError = it.lastError }
+    override suspend fun apkInstall(packageName: String, onProgress: (String) -> Unit): Boolean = com.newoether.agora.service.WorkInProgress.during {
+        withContext(Dispatchers.IO) {
+            shellJobs.recover()
+            mutationMutex.withLock {
+                if (!prepareAvailability()) return@withLock false
+                if (_distribution.value.usesApt) aptPackages().let {
+                    it.install(packageName, onProgress).also { _ -> lastError = it.lastError }
+                } else alpinePackages().let {
+                    it.install(packageName, onProgress).also { _ -> lastError = it.lastError }
+                }
             }
         }
     }
@@ -502,14 +504,16 @@ class ProotSandboxManager internal constructor(
         }
     }
 
-    override suspend fun apkUpgrade(onProgress: (String) -> Unit): Int = withContext(Dispatchers.IO) {
-        shellJobs.recover()
-        mutationMutex.withLock {
-            if (!prepareAvailability()) return@withLock 0
-            if (_distribution.value.usesApt) aptPackages().let {
-                it.upgrade(onProgress).also { _ -> lastError = it.lastError }
-            } else alpinePackages().let {
-                it.upgrade(onProgress).also { _ -> lastError = it.lastError }
+    override suspend fun apkUpgrade(onProgress: (String) -> Unit): Int = com.newoether.agora.service.WorkInProgress.during {
+        withContext(Dispatchers.IO) {
+            shellJobs.recover()
+            mutationMutex.withLock {
+                if (!prepareAvailability()) return@withLock 0
+                if (_distribution.value.usesApt) aptPackages().let {
+                    it.upgrade(onProgress).also { _ -> lastError = it.lastError }
+                } else alpinePackages().let {
+                    it.upgrade(onProgress).also { _ -> lastError = it.lastError }
+                }
             }
         }
     }

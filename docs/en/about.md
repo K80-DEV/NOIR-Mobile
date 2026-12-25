@@ -17,7 +17,7 @@ NOIR looks at the [releases of NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobi
 
 Before it installs anything, NOIR checks that the file is a newer NOIR signed with the same key. NOIR closes during an update and shows a notification when the new version is ready.
 
-**Install updates automatically** is off at first. When it is on, NOIR makes a backup, and installs it while you are not using the app and nothing is running. If the backup fails, it does not update. It always takes the newest version that has been out for the time you set.
+**Install updates automatically** is off at first. When it is on, NOIR makes a backup, and installs it while you are not using the app and nothing is running. If the backup fails, it does not update. It never cuts off the AI: answers, tasks, commands in the background, downloads, backups and long tasks younger than a day come first, also before a security update. NOIR looks once more right before it installs. It always takes the newest version that has been out for the time you set.
 
 **Security updates** are on from the start, even while automatic updates are off. NOIR installs the latest security update as soon as it finds it, and no newer normal version along with it. Android may still ask you to confirm. With **Browser** selected, NOIR only reminds you once a day. If Shizuku is not running, the Android installer takes over.
 

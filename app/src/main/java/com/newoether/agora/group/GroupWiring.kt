@@ -52,5 +52,8 @@ internal class GroupWiring(container: AppContainer, context: Context, scope: Cor
         isService = { container.connectors.active(it) != null },
         preview = { name, arguments -> services.preview(name, arguments) },
     )
+    /** True while the AI of this phone writes in a group or asks its user. */
+    val answering: Boolean get() = chats.seats.value.any { it.view.value.stage != GroupStage.IDLE }
+
     val chats = GroupChats(context, scope, agent) { GroupService.startIfNeeded(context) }
 }

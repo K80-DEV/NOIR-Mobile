@@ -26,6 +26,19 @@ When a model cannot be reached, is over its limit or gives no answer, a backup m
 
 A Loop belongs to one conversation and starts another generation after a configured interval. It may inject a prompt on each cycle and has a maximum-cycle safety limit. Only one active Loop can belong to a conversation.
 
+## Work Until It Is Done
+
+A long task goes on step by step until the AI says that it is finished. Tap the tools button next to the message field and choose **Work until it is done**, or, with **Access Tasks and Loops** on, just ask for it in the chat.
+
+Every step is a new answer in the same chat. If one reaches the output limit or the chat gets very long, that does not matter: the AI keeps notes, and every step gets the task and the notes again. The bar above the message field shows the step, and lets you stop.
+
+It stops and asks you when it needs you, when nothing happened in three steps in a row, when the model does not answer several times, or when the steps or hours you set are used up. The limits are 50 steps and 24 hours at first, and at most 1,000 steps and 720 hours. **Go on** gives it the same number again. You get a notification when it is finished or waits. At most 5 long tasks run at the same time.
+
+!!! warning
+    Every step costs tokens like a normal message. Commands and other tools still ask you if you set them to ask, so a task can wait for your answer.
+
+Android may limit how long an app works in the background each day. The steps then come more slowly, and go on normally when you open NOIR. For work that takes many hours, a long task on the NOIR server is the better choice.
+
 ## Tools
 
 **Access Tasks and Loops** is disabled by default. When enabled, the model can create, list, and delete Tasks and can start or stop the current conversation's Loop. The permission is checked again when a tool executes, so turning it off blocks a previously proposed call from changing automation state.

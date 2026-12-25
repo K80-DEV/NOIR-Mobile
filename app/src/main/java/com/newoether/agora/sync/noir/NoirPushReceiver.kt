@@ -2,6 +2,7 @@ package com.newoether.agora.sync.noir
 
 import com.newoether.agora.AgoraApplication
 import com.newoether.agora.service.AppForegroundTracker
+import com.newoether.agora.service.LongTaskNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,6 +24,11 @@ internal data class NoirPushMessage(
     val preview: String? = null,
     /** When the request expires, in seconds since 1970 by the clock of the server. */
     val until: Long = 0,
+    /** For a long task of the server: "done", or "paused" if it waits for the user. */
+    val status: String = "",
+    val chat: String = "",
+    val title: String = "",
+    val text: String = "",
 ) {
     fun approval(now: Long = System.currentTimeMillis() / 1000): NoirApproval? =
         // The provider drops old messages, so a request that looks expired only means that the clocks differ.
@@ -58,6 +64,9 @@ class NoirPushReceiver : PushService() {
     override fun onMessage(message: PushMessage, instance: String) {
         val received = NoirPushMessage.read(message) ?: return
         if (received.type == "test") return NoirApprovalNotifier.postTest(this)
+        if (received.type == "long_task" && received.chat.isNotEmpty()) {
+            return LongTaskNotifier.postFromServer(this, received.chat, received.status == "done", received.title, received.text)
+        }
         val approval = received.approval() ?: return
         // An open app has its own connection and shows the request itself.
         if (AppForegroundTracker.foreground.value) return

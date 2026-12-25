@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
@@ -73,6 +74,22 @@ internal fun ChatBackupsGroup(viewModel: ChatViewModel, modifier: Modifier = Mod
         onSave = { models -> scope.launch { store.save(saved.copy(models = models.orEmpty())) }; editing = false },
         onDismiss = { editing = false },
     )
+}
+
+/** Whether an answer goes on by itself instead of ending halfway. */
+@Composable
+internal fun KeepGoingGroup(viewModel: ChatViewModel, modifier: Modifier = Modifier) {
+    val store = viewModel.settings.settingsManager.keepGoing
+    val on by store.enabled.collectAsState(true)
+    val scope = rememberCoroutineScope()
+    SettingsGroup(title = stringResource(R.string.keep_going_group), modifier = modifier, bottomPadding = 0.dp, items = listOf({
+        SettingsItem(
+            headlineContent = { Text(stringResource(R.string.keep_going)) },
+            supportingContent = { Text(stringResource(R.string.keep_going_desc)) },
+            leadingContent = { Icon(Icons.Rounded.FastForward, null, tint = MaterialTheme.colorScheme.primary) },
+            trailingContent = { Switch(checked = on, onCheckedChange = { scope.launch { store.save(it) } }) },
+        )
+    }))
 }
 
 @Composable

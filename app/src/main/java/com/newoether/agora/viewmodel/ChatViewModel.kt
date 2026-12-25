@@ -345,13 +345,11 @@ class ChatViewModel internal constructor(
             AgoraForegroundService.cancelTerminalNotification(appContext, conversationId)
         },
     )
-    val currentLoop: StateFlow<com.newoether.agora.data.local.LoopEntity?> =
-        loopManager.observeCurrentLoop(currentConversationId, viewModelScope)
-    val runningLoopConversationIds: StateFlow<Set<String>> get() = loopManager.runningConversationIds
-
-    fun stopCurrentLoop() {
-        val id = currentConversationId.value ?: return
-        viewModelScope.launch { loopManager.stopLoop(id) }
+    internal val loops by lazy {
+        LoopControls(
+            loopManager, currentConversationId, viewModelScope, { openNewChatFor(it) }, { stopGeneration() },
+            tell = { emitSnackbar(appContext.getString(it.message)) },
+        )
     }
 
     private val conversationUi = ConversationUiStateAssembler(

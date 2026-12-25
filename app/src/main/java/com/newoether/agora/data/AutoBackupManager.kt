@@ -122,6 +122,9 @@ class AutoBackupManager(
     )
 
     private suspend fun performBackup(config: BackupSettingsSnapshot, prefix: String = NOIR_BACKUP_PREFIX): BackupOutcome? =
+        com.newoether.agora.service.WorkInProgress.during { writeBackup(config, prefix) }
+
+    private suspend fun writeBackup(config: BackupSettingsSnapshot, prefix: String): BackupOutcome? =
         withContext(Dispatchers.IO) {
             try {
                 val target = resolveBackupTarget(config.directory.trim()) ?: return@withContext null

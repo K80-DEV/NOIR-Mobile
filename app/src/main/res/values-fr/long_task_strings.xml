@@ -1,0 +1,29 @@
+<resources>
+    <string name="long_task">Travailler jusqu’au bout</string>
+    <string name="long_task_desc">L’IA y travaille étape par étape, même en votre absence. Quand une réponse atteint sa limite, l’étape suivante reprend à partir de ses notes. Elle utilise votre modèle et vos outils, et chaque étape coûte des tokens.</string>
+    <string name="long_task_goal">Tâche</string>
+    <string name="long_task_goal_hint">Que faut-il terminer, et comment l’IA peut-elle le savoir ?</string>
+    <string name="long_task_ask_after">Me redemander au plus tard après :</string>
+    <string name="long_task_steps">Étapes</string>
+    <string name="long_task_hours">Heures</string>
+    <string name="long_task_start">Démarrer</string>
+    <string name="long_task_running">Tâche longue en cours…</string>
+    <string name="long_task_step">Étape %1$d/%2$d</string>
+    <string name="long_task_go_on">Continuer</string>
+    <string name="long_task_stop">Arrêter la tâche longue</string>
+    <string name="long_task_why_idle">En pause : rien ne s’est passé lors des dernières étapes</string>
+    <string name="long_task_why_steps">En pause : les étapes sont épuisées</string>
+    <string name="long_task_why_hours">En pause : le temps est écoulé</string>
+    <string name="long_task_why_model">En pause : le modèle n’a pas répondu : %1$s</string>
+    <string name="long_task_why_stopped">En pause : vous avez arrêté l’étape</string>
+    <string name="long_task_channel">Tâches longues</string>
+    <string name="long_task_done_title">Tâche longue terminée</string>
+    <string name="long_task_waits_title">Une tâche longue vous attend</string>
+    <string name="long_task_runs_already">Une boucle ou une tâche longue tourne déjà dans ce chat. Arrêtez-la d’abord.</string>
+    <string name="long_task_too_many">Au plus 5 tâches longues peuvent tourner en même temps.</string>
+    <string name="keep_going_group">Réponses longues</string>
+    <string name="keep_going">Continuer d’elle-même</string>
+    <string name="keep_going_desc">Quand une réponse atteint la limite de sortie, ou que l’IA annonce seulement la suite, elle continue sans message de votre part.</string>
+    <string name="own_number">Autre nombre…</string>
+    <string name="own_number_tokens_desc">Si un modèle autorise moins, son fournisseur peut refuser la requête.</string>
+</resources>

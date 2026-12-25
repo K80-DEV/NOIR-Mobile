@@ -51,6 +51,7 @@ internal enum class SessionToolGroup(val id: String, val linked: Boolean = false
             is TodoToolProvider, is GoalToolProvider -> TODO
             is PhoneToolProvider -> PHONE
             is SubagentToolProvider -> SUBAGENT
+            // LongTaskToolProvider looks after the group itself, because a running task needs its tool.
             is AutomationToolProvider -> AUTOMATION
             is AskUserToolProvider -> ASK_USER
             is McpToolProvider -> MCP

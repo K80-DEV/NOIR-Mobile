@@ -1,0 +1,29 @@
+<resources>
+    <string name="long_task">完了するまで作業</string>
+    <string name="long_task_desc">あなたがいない間も、AI がステップごとに作業します。回答が上限に達すると、次のステップがメモから続けます。あなたのモデルとツールを使い、各ステップでトークンを消費します。</string>
+    <string name="long_task_goal">タスク</string>
+    <string name="long_task_goal_hint">何を終わらせ、AI はどうやって完了を判断しますか？</string>
+    <string name="long_task_ask_after">次の上限に達したら確認する:</string>
+    <string name="long_task_steps">ステップ</string>
+    <string name="long_task_hours">時間</string>
+    <string name="long_task_start">開始</string>
+    <string name="long_task_running">長いタスクを実行中…</string>
+    <string name="long_task_step">ステップ %1$d/%2$d</string>
+    <string name="long_task_go_on">続ける</string>
+    <string name="long_task_stop">長いタスクを停止</string>
+    <string name="long_task_why_idle">一時停止中: 直近のステップで進展がありません</string>
+    <string name="long_task_why_steps">一時停止中: ステップを使い切りました</string>
+    <string name="long_task_why_hours">一時停止中: 時間が過ぎました</string>
+    <string name="long_task_why_model">一時停止中: モデルが応答しませんでした: %1$s</string>
+    <string name="long_task_why_stopped">一時停止中: ステップを停止しました</string>
+    <string name="long_task_channel">長いタスク</string>
+    <string name="long_task_done_title">長いタスクが完了しました</string>
+    <string name="long_task_waits_title">長いタスクがあなたを待っています</string>
+    <string name="long_task_runs_already">このチャットではすでにループか長いタスクが動いています。先に停止してください。</string>
+    <string name="long_task_too_many">同時に実行できる長いタスクは 5 件までです。</string>
+    <string name="keep_going_group">長い回答</string>
+    <string name="keep_going">自動で続ける</string>
+    <string name="keep_going_desc">回答が出力上限に達したとき、または AI が次の作業を予告しただけのとき、メッセージなしで続けます。</string>
+    <string name="own_number">数値を入力…</string>
+    <string name="own_number_tokens_desc">モデルの上限がこれより低い場合、プロバイダーが拒否することがあります。</string>
+</resources>

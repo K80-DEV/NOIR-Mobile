@@ -198,7 +198,9 @@ internal class CloudBackup(
         }
     }
 
-    private suspend fun send(backup: BackupEntry) {
+    private suspend fun send(backup: BackupEntry) = com.newoether.agora.service.WorkInProgress.during { upload(backup) }
+
+    private suspend fun upload(backup: BackupEntry) {
         val (cloud, login) = saved() ?: throw CloudException(CloudProblem.LOGIN)
         val size = withContext(Dispatchers.IO) { checkedSize(backup) }
         val files = cloud.Files(login, stored.getString("user", null).orEmpty())

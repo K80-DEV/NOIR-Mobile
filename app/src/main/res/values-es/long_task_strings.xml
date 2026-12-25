@@ -1,0 +1,29 @@
+<resources>
+    <string name="long_task">Trabajar hasta terminar</string>
+    <string name="long_task_desc">La IA trabaja en esto paso a paso, también cuando no estás. Si una respuesta llega a su límite, el siguiente paso continúa a partir de sus notas. Usa tu modelo y tus herramientas, y cada paso cuesta tokens.</string>
+    <string name="long_task_goal">Tarea</string>
+    <string name="long_task_goal_hint">¿Qué debe quedar terminado y cómo puede saberlo la IA?</string>
+    <string name="long_task_ask_after">Volver a preguntarme como máximo tras:</string>
+    <string name="long_task_steps">Pasos</string>
+    <string name="long_task_hours">Horas</string>
+    <string name="long_task_start">Iniciar</string>
+    <string name="long_task_running">Tarea larga en curso…</string>
+    <string name="long_task_step">Paso %1$d/%2$d</string>
+    <string name="long_task_go_on">Continuar</string>
+    <string name="long_task_stop">Detener tarea larga</string>
+    <string name="long_task_why_idle">En pausa: no pasó nada en los últimos pasos</string>
+    <string name="long_task_why_steps">En pausa: se agotaron los pasos</string>
+    <string name="long_task_why_hours">En pausa: se acabó el tiempo</string>
+    <string name="long_task_why_model">En pausa: el modelo no respondió: %1$s</string>
+    <string name="long_task_why_stopped">En pausa: detuviste el paso</string>
+    <string name="long_task_channel">Tareas largas</string>
+    <string name="long_task_done_title">Tarea larga terminada</string>
+    <string name="long_task_waits_title">Una tarea larga te espera</string>
+    <string name="long_task_runs_already">En este chat ya hay un bucle o una tarea larga. Detenlo primero.</string>
+    <string name="long_task_too_many">Como máximo pueden ejecutarse 5 tareas largas a la vez.</string>
+    <string name="keep_going_group">Respuestas largas</string>
+    <string name="keep_going">Continuar por sí sola</string>
+    <string name="keep_going_desc">Cuando una respuesta llega al límite de salida, o la IA solo dice lo que hará después, continúa sin un mensaje tuyo.</string>
+    <string name="own_number">Otro número…</string>
+    <string name="own_number_tokens_desc">Si un modelo permite menos, su proveedor puede rechazar la solicitud.</string>
+</resources>

@@ -44,7 +44,7 @@ import com.newoether.agora.ui.chat.message.MarkdownAudioOverlayHost
 import com.newoether.agora.ui.chat.message.chatMediaGallery
 import com.newoether.agora.ui.chat.bottombar.CHAT_BOTTOM_BAR_OUTER_SHAPE
 import com.newoether.agora.ui.chat.bottombar.ChatBottomBar
-import com.newoether.agora.ui.chat.bottombar.LoopStatusBackdrop
+import com.newoether.agora.ui.chat.bottombar.CurrentLoopBackdrop
 import com.newoether.agora.ui.chat.interaction.ChatConversationToolsOverlay
 import com.newoether.agora.ui.components.AnimatedBlobBackground
 import com.newoether.agora.ui.components.clearFocusOnTap
@@ -116,8 +116,6 @@ fun ChatApp(
     var pendingForkRequest by remember(currentConversationId) { mutableStateOf<ForkConversationRequest?>(null) }
     val currentConversation by viewModel.currentConversation.collectAsState()
     val loadedMessagesConversationId by viewModel.loadedMessagesConversationId.collectAsState()
-    val currentLoop by viewModel.currentLoop.collectAsState()
-    val runningLoopIds by viewModel.runningLoopConversationIds.collectAsState()
     val generationSnapshot by viewModel.generationSnapshot.collectAsState()
     val selectedConversationGenerationSnapshot by viewModel.selectedConversationGenerationSnapshot.collectAsState()
     val selectedModel by viewModel.currentActiveModel.collectAsState()
@@ -684,7 +682,7 @@ fun ChatApp(
                 onFileContentClick = { name, content -> viewModel.mediaPreview.showFile(name, content) },
                 onPdfPagesClick = { pages, idx -> onPdfPagesClick?.invoke(pages, idx) },
                 extraBackdrop = {
-                    LoopStatusBackdrop(loop = currentLoop, isRunning = currentConversationId in runningLoopIds, onStop = { viewModel.stopCurrentLoop() })
+                    CurrentLoopBackdrop(viewModel.loops)
                 },
                 voicePhaseLabelEnabled = voicePhaseLabelEnabled,
             ) { attachmentIngress, voiceChatEntry ->
@@ -774,6 +772,7 @@ fun ChatApp(
                         onCompactClick = dialogState::showManualCompact,
                         onAdvancedClick = dialogState::showAdvanced,
                         onToolsClick = dialogState::showTools,
+                        onLongTaskClick = { dialogState.longTaskVisible = true },
                         queuedSends = queuedSends,
                         onRemoveQueuedSend = viewModel::removeQueuedSend, onSendQueuedNow = viewModel::sendQueuedNow,
                         isStopping = isStopping,

@@ -1,0 +1,29 @@
+<resources>
+    <string name="long_task">持续工作直到完成</string>
+    <string name="long_task_desc">AI 会一步一步地完成这项工作，你不在时也会继续。回答达到上限时，下一步会根据笔记接着做。它使用你的模型和工具，每一步都会消耗 token。</string>
+    <string name="long_task_goal">任务</string>
+    <string name="long_task_goal_hint">要完成什么，AI 如何判断已经完成？</string>
+    <string name="long_task_ask_after">最晚在以下之后再次询问我：</string>
+    <string name="long_task_steps">步数</string>
+    <string name="long_task_hours">小时</string>
+    <string name="long_task_start">开始</string>
+    <string name="long_task_running">长任务进行中…</string>
+    <string name="long_task_step">第 %1$d/%2$d 步</string>
+    <string name="long_task_go_on">继续</string>
+    <string name="long_task_stop">停止长任务</string>
+    <string name="long_task_why_idle">已暂停：最近几步没有任何进展</string>
+    <string name="long_task_why_steps">已暂停：步数已用完</string>
+    <string name="long_task_why_hours">已暂停：时间已到</string>
+    <string name="long_task_why_model">已暂停：模型没有回应：%1$s</string>
+    <string name="long_task_why_stopped">已暂停：你停止了这一步</string>
+    <string name="long_task_channel">长任务</string>
+    <string name="long_task_done_title">长任务已完成</string>
+    <string name="long_task_waits_title">长任务正在等你</string>
+    <string name="long_task_runs_already">此对话中已有循环或长任务在运行，请先停止它。</string>
+    <string name="long_task_too_many">最多可同时运行 5 个长任务。</string>
+    <string name="keep_going_group">长回答</string>
+    <string name="keep_going">自动继续</string>
+    <string name="keep_going_desc">当回答达到输出上限，或 AI 只说了接下来要做什么时，无需你发消息也会继续。</string>
+    <string name="own_number">自定义数值…</string>
+    <string name="own_number_tokens_desc">如果模型允许的更少，提供商可能会拒绝请求。</string>
+</resources>

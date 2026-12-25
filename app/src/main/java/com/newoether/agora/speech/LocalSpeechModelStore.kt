@@ -127,7 +127,10 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
         }
     }
 
-    private suspend fun runDownload(model: LocalSpeechModel, source: ModelDownloadSource) {
+    private suspend fun runDownload(model: LocalSpeechModel, source: ModelDownloadSource) =
+        com.newoether.agora.service.WorkInProgress.during { load(model, source) }
+
+    private suspend fun load(model: LocalSpeechModel, source: ModelDownloadSource) {
         val dir = directory(model)
         val marker = File(dir, MARKER)
         if (marker.exists() && !marker.delete()) throw IOException("Cannot reset model revision")

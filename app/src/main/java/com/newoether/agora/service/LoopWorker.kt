@@ -15,6 +15,7 @@ import com.newoether.agora.data.CustomProviderConfig
 import com.newoether.agora.data.replaceCustomProviderIdsForDisplay
 import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 /** Runs one persisted Loop cycle under WorkManager foreground execution. */
@@ -43,7 +44,16 @@ class LoopWorker(
             customProviders = container.settingsRepository.customProviders.value
             // A model-level Failure is a completed attempt: LoopManager counts it and schedules
             // the next cycle. Retrying it here could append a duplicate turn to the conversation.
-            when (val outcome = container.loopManager.executeByConversationId(conversationId, scheduledAt)) {
+            var outcome = container.loopManager.executeByConversationId(conversationId, scheduledAt)
+            // The steps of a long task follow on each other here. Between two alarms Android may wait for minutes.
+            while (true) {
+                val finished = outcome as? com.newoether.agora.automation.LoopManager.ExecutionResult.Finished ?: break
+                val wait = finished.loop.nextFireAt - System.currentTimeMillis()
+                if (!finished.loop.active || wait > STAY_MS || container.longTasks.working(conversationId) == null) break
+                delay(wait.coerceAtLeast(0))
+                outcome = container.loopManager.executeByConversationId(conversationId)
+            }
+            when (outcome) {
                 is com.newoether.agora.automation.LoopManager.ExecutionResult.NotDue -> {
                     // An alarm should not normally fire early, but wall-clock changes can make it
                     // happen. The old one-shot has been consumed, so force a fresh arm.
@@ -89,6 +99,7 @@ class LoopWorker(
         private const val KEY_SCHEDULED_AT = "scheduled_at"
         private const val KEY_ERROR = "error"
         internal const val MAX_RETRIES = 2
+        private const val STAY_MS = 2 * 60_000L
 
         internal fun shouldRetry(runAttemptCount: Int): Boolean = runAttemptCount < MAX_RETRIES
 

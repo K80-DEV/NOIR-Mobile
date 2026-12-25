@@ -15,6 +15,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,27 +28,34 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.StopCircle
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
+import com.newoether.agora.automation.LongTask
 import com.newoether.agora.data.local.LoopEntity
+import com.newoether.agora.service.LongTaskNotifier
 import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.viewmodel.LoopControls
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import java.util.Locale
@@ -75,6 +83,8 @@ internal fun LoopStatusBackdrop(
     isRunning: Boolean,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    longTask: LongTask? = null,
+    onGoOn: () -> Unit = {},
 ) {
     val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
 
@@ -146,6 +156,8 @@ internal fun LoopStatusBackdrop(
                     loop = displayedLoop,
                     isRunning = isRunning,
                     onStop = onStop,
+                    longTask = longTask?.takeIf { it.conversationId == displayedLoop.conversationId },
+                    onGoOn = onGoOn,
                     modifier = Modifier.wrapContentHeight(
                         align = Alignment.Top,
                         unbounded = true,
@@ -162,12 +174,15 @@ internal fun LoopControlBar(
     isRunning: Boolean,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    longTask: LongTask? = null,
+    onGoOn: () -> Unit = {},
 ) {
+    val waits = longTask?.waits != null
     var now by remember(loop.conversationId, loop.nextFireAt) {
         mutableLongStateOf(System.currentTimeMillis())
     }
     LaunchedEffect(loop.conversationId, loop.nextFireAt, isRunning) {
-        while (isActive && !isRunning) {
+        while (isActive && !isRunning && !waits) {
             now = System.currentTimeMillis()
             delay(1_000L)
         }
@@ -175,14 +190,17 @@ internal fun LoopControlBar(
 
     val remainingMs = (loop.nextFireAt - now).coerceAtLeast(0L)
     val remainingText = remember(remainingMs / 1_000L) { formatRemaining(remainingMs) }
-    val status = if (isRunning) {
-        stringResource(R.string.loop_running)
+    val status = if (longTask != null && waits) {
+        LongTaskNotifier.waitText(LocalContext.current, longTask).ifBlank { stringResource(R.string.long_task_waits_title) }
+    } else if (isRunning) {
+        stringResource(if (longTask != null) R.string.long_task_running else R.string.loop_running)
     } else {
         stringResource(R.string.loop_next_in, remainingText)
     }
     val cycle = loop.maxCycles?.let {
-        stringResource(R.string.loop_cycle, loop.cycleCount, it)
-    }
+        if (longTask != null) stringResource(R.string.long_task_step, loop.cycleCount, it)
+        else stringResource(R.string.loop_cycle, loop.cycleCount, it)
+    }?.takeUnless { waits }
 
     val loopBarShape = RoundedCornerShape(
         topStart = 28.dp,
@@ -215,7 +233,7 @@ internal fun LoopControlBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start,
             ) {
-                Icon(Icons.Rounded.Repeat, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(if (longTask != null) Icons.Rounded.TaskAlt else Icons.Rounded.Repeat, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = listOfNotNull(status, cycle).joinToString(" · "),
@@ -224,10 +242,15 @@ internal fun LoopControlBar(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                if (waits) {
+                    TextButton(onClick = onGoOn, contentPadding = PaddingValues(horizontal = 12.dp)) {
+                        Text(stringResource(R.string.long_task_go_on), maxLines = 1)
+                    }
+                }
                 IconButton(onClick = onStop, modifier = Modifier.size(36.dp)) {
                     Icon(
                         Icons.Rounded.StopCircle,
-                        contentDescription = stringResource(R.string.loop_stop),
+                        contentDescription = stringResource(if (longTask != null) R.string.long_task_stop else R.string.loop_stop),
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -246,4 +269,16 @@ private fun formatRemaining(milliseconds: Long): String {
     } else {
         String.format(Locale.US, "%d:%02d", minutes, seconds)
     }
+}
+
+/** The Loop or long task of the open chat. */
+@Composable
+internal fun CurrentLoopBackdrop(loops: LoopControls) {
+    val loop by loops.current.collectAsState()
+    val running by loops.running.collectAsState()
+    val longTasks by loops.longTasks.collectAsState()
+    LoopStatusBackdrop(
+        loop = loop, isRunning = loop?.conversationId in running, onStop = loops::stop,
+        longTask = longTasks[loop?.conversationId], onGoOn = loops::goOn,
+    )
 }

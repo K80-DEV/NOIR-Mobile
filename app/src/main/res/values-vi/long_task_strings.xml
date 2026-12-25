@@ -1,0 +1,29 @@
+<resources>
+    <string name="long_task">Làm việc đến khi xong</string>
+    <string name="long_task_desc">AI làm việc này từng bước, kể cả khi bạn vắng mặt. Khi một câu trả lời chạm giới hạn, bước tiếp theo sẽ tiếp tục từ ghi chú. Nó dùng mô hình và công cụ của bạn, và mỗi bước đều tốn token.</string>
+    <string name="long_task_goal">Nhiệm vụ</string>
+    <string name="long_task_goal_hint">Cần hoàn thành điều gì, và làm sao AI biết là đã xong?</string>
+    <string name="long_task_ask_after">Hỏi lại tôi chậm nhất sau:</string>
+    <string name="long_task_steps">Bước</string>
+    <string name="long_task_hours">Giờ</string>
+    <string name="long_task_start">Bắt đầu</string>
+    <string name="long_task_running">Nhiệm vụ dài đang chạy…</string>
+    <string name="long_task_step">Bước %1$d/%2$d</string>
+    <string name="long_task_go_on">Tiếp tục</string>
+    <string name="long_task_stop">Dừng nhiệm vụ dài</string>
+    <string name="long_task_why_idle">Tạm dừng: không có gì xảy ra trong các bước gần đây</string>
+    <string name="long_task_why_steps">Tạm dừng: đã dùng hết số bước</string>
+    <string name="long_task_why_hours">Tạm dừng: đã hết thời gian</string>
+    <string name="long_task_why_model">Tạm dừng: mô hình không trả lời: %1$s</string>
+    <string name="long_task_why_stopped">Tạm dừng: bạn đã dừng bước này</string>
+    <string name="long_task_channel">Nhiệm vụ dài</string>
+    <string name="long_task_done_title">Nhiệm vụ dài đã xong</string>
+    <string name="long_task_waits_title">Nhiệm vụ dài đang chờ bạn</string>
+    <string name="long_task_runs_already">Cuộc trò chuyện này đang chạy một vòng lặp hoặc nhiệm vụ dài. Hãy dừng nó trước.</string>
+    <string name="long_task_too_many">Tối đa 5 nhiệm vụ dài có thể chạy cùng lúc.</string>
+    <string name="keep_going_group">Câu trả lời dài</string>
+    <string name="keep_going">Tự tiếp tục</string>
+    <string name="keep_going_desc">Khi câu trả lời chạm giới hạn đầu ra, hoặc AI chỉ nói sẽ làm gì tiếp theo, nó tiếp tục mà không cần tin nhắn của bạn.</string>
+    <string name="own_number">Số khác…</string>
+    <string name="own_number_tokens_desc">Nếu mô hình cho phép ít hơn, nhà cung cấp có thể từ chối yêu cầu.</string>
+</resources>

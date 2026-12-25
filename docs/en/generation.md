@@ -7,7 +7,7 @@ Open **Settings → Generation** to configure default request parameters. Conver
 - Temperature controls randomness.
 - Top P limits cumulative probability mass.
 - Top K limits candidate tokens where supported.
-- Maximum output tokens caps the generated response.
+- Maximum output tokens caps the generated response. The slider goes up to 1M, and **Own number…** takes any other value. A model may allow less. For Claude models NOIR lowers the value by itself; other providers may refuse the request.
 - Frequency and presence penalties discourage repetition where supported.
 
 NOIR sends only parameters supported by the selected provider protocol.
@@ -54,3 +54,7 @@ A video asks each time: [Full video or Snapshots](conversations.md#attachments).
 A sandbox link sends the path and file information. Tools can read the entire original, including
 unselected pages and audio. If sandbox access changes, resolve any flagged attachments before sending.
 Turning off the sandbox preserves your preferences and limits new attachments to supported inline content.
+
+## Answers That Go On by Themselves
+
+With **Settings → Models → Go on by itself**, an answer that reaches the output limit goes on in the same message. The same happens when the AI only says what it will do next and does not do it. NOIR goes on at most 12 times after the limit, and reminds the AI at most twice in one turn. Every time costs tokens.

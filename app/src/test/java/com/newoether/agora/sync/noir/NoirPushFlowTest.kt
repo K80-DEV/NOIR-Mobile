@@ -187,6 +187,10 @@ class NoirPushFlowTest {
         val text = """{"type":"command","id":"a1","tool":"run_shell","user":"owner","until":2000,"new":1}""".toByteArray()
         assertNull(NoirPushMessage.read(PushMessage(text, false)))
         assertNull(NoirPushMessage.read(PushMessage("nonsense".toByteArray(), true)))
+        val long = """{"type":"long_task","status":"paused","chat":"c1","title":"Photos","text":"PIN?"}""".toByteArray()
+        val waits = NoirPushMessage.read(PushMessage(long, true))!!
+        assertEquals(listOf("paused", "c1", "Photos", "PIN?"), listOf(waits.status, waits.chat, waits.title, waits.text))
+        assertNull(waits.approval(now = 1))
         val request = NoirPushMessage.read(PushMessage(text, true))!!.approval(now = 1_900)!!
         assertEquals(100, request.left)
         assertFalse(NoirApprovalNotifier.showsAll(request.preview))

@@ -100,7 +100,7 @@ class AutomationScheduler(
             }
             loops.forEach { loop ->
                 val maxCycles = loop.maxCycles ?: LoopPolicy.DEFAULT_MAX_CYCLES
-                if (LoopPolicy.validate(loop.intervalMs, maxCycles) == null) {
+                if (LoopPolicy.validateStored(loop.intervalMs, maxCycles) == null) {
                     taskRepository.updateLoopNextFireAtIfUnchanged(
                         loop,
                         LoopPolicy.nextFireAt(now, loop.intervalMs),

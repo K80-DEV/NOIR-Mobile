@@ -1,0 +1,29 @@
+<resources>
+    <string name="long_task">Работать до конца</string>
+    <string name="long_task_desc">ИИ работает над этим шаг за шагом, даже когда вас нет. Если ответ достигает лимита, следующий шаг продолжает по заметкам. Используются ваша модель и ваши инструменты, и каждый шаг расходует токены.</string>
+    <string name="long_task_goal">Задача</string>
+    <string name="long_task_goal_hint">Что должно быть готово и как ИИ это поймёт?</string>
+    <string name="long_task_ask_after">Снова спросить меня не позже чем через:</string>
+    <string name="long_task_steps">Шаги</string>
+    <string name="long_task_hours">Часы</string>
+    <string name="long_task_start">Начать</string>
+    <string name="long_task_running">Длинная задача выполняется…</string>
+    <string name="long_task_step">Шаг %1$d/%2$d</string>
+    <string name="long_task_go_on">Продолжить</string>
+    <string name="long_task_stop">Остановить длинную задачу</string>
+    <string name="long_task_why_idle">Пауза: за последние шаги ничего не произошло</string>
+    <string name="long_task_why_steps">Пауза: шаги закончились</string>
+    <string name="long_task_why_hours">Пауза: время вышло</string>
+    <string name="long_task_why_model">Пауза: модель не ответила: %1$s</string>
+    <string name="long_task_why_stopped">Пауза: вы остановили шаг</string>
+    <string name="long_task_channel">Длинные задачи</string>
+    <string name="long_task_done_title">Длинная задача выполнена</string>
+    <string name="long_task_waits_title">Длинная задача ждёт вас</string>
+    <string name="long_task_runs_already">В этом чате уже идёт цикл или длинная задача. Сначала остановите её.</string>
+    <string name="long_task_too_many">Одновременно может выполняться не более 5 длинных задач.</string>
+    <string name="keep_going_group">Длинные ответы</string>
+    <string name="keep_going">Продолжать самостоятельно</string>
+    <string name="keep_going_desc">Если ответ достиг лимита вывода или ИИ лишь сообщил, что сделает дальше, он продолжает без вашего сообщения.</string>
+    <string name="own_number">Своё число…</string>
+    <string name="own_number_tokens_desc">Если модель допускает меньше, провайдер может отклонить запрос.</string>
+</resources>

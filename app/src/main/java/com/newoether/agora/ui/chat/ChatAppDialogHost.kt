@@ -99,6 +99,8 @@ internal class ChatAppDialogState internal constructor(
         promptVisible = false
     }
 
+    var longTaskVisible by mutableStateOf(false)
+
     fun showAdvanced() {
         advancedVisible = true
     }
@@ -205,6 +207,13 @@ internal fun ChatAppDialogHost(
 
     if (state.advancedVisible) {
         ChatAdvancedSettingsDialog(viewModel = viewModel, onDismiss = state::dismissAdvanced)
+    }
+
+    if (state.longTaskVisible) {
+        LongTaskDialog(
+            onStart = { goal, steps, hours -> state.longTaskVisible = false; viewModel.loops.startLong(goal, steps, hours) },
+            onDismiss = { state.longTaskVisible = false },
+        )
     }
 
     if (state.toolsVisible) {

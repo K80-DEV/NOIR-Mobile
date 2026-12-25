@@ -294,6 +294,7 @@ class GenerationManager(
                 ?.let { prompt -> currentPath + initialUserMessage(currentPath.lastOrNull(), prompt) }
                 ?: currentPath
             val rejectToolCalls = config.rejectToolCalls
+            val goingOn = KeepGoing(models, models::startRequest, mayRemind = !rejectToolCalls)
 
             var toolCallData: ToolCallData? = null
             var toolCallDataList: List<ToolCallData> = emptyList()
@@ -428,7 +429,7 @@ class GenerationManager(
                     return providerPassEffects.execute(
                         request = ProviderPassExecutionRequest(
                             proposedIdentity = proposedIdentity,
-                            provider = models,
+                            provider = goingOn,
                             messages = messages,
                             config = providerConfig,
                             requestTrace = providerRequestTrace,
