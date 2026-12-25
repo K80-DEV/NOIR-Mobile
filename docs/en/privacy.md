@@ -28,9 +28,20 @@ Only features you use create their corresponding traffic:
 
 Crash reports are never uploaded automatically and do not contain conversation text, credentials, or device identifiers. NOIR has no general analytics/telemetry path.
 
+## App lock
+
+**Settings → Data Control → App lock** makes NOIR ask for your fingerprint, face or PIN when it opens. It uses the phone's own screen lock; NOIR never sees your PIN or fingerprint. You choose how long NOIR stays open after you leave it. After a restart of the app it always asks.
+
+- It protects against someone who holds your phone while it is unlocked. It does not encrypt your chats. Android already encrypts the whole phone while it has not been unlocked since it was turned on.
+- The app switcher no longer shows what was on the screen. Before Android 13 this also turns off screenshots of NOIR.
+- The assistant asks as well, unless you turn on **Assistant without unlocking**.
+- Tasks, sync and group chats go on. Notifications still show text, and their buttons work. You can hide them in Android's settings.
+- While NOIR is locked, other apps such as the file manager cannot open files in the sandbox.
+- If you remove the phone's screen lock, NOIR stays locked until you set one again.
+
 ## Backups and secrets
 
-A `.agora` export is a ZIP archive. If you explicitly include API keys/secrets, those values are unencrypted inside the archive. Keep that file private and delete copies you no longer need.
+A `.agora` export is a ZIP archive. If you protect it with a password, all of it is encrypted, and nobody can open it without the password. If you do not, everything in it can be read, also API keys and other secrets that you include. Keep such a file private and delete copies you no longer need. See [Protect a Backup with a Password](import-export.md#protect-a-backup-with-a-password).
 
 The tokens of your [connections](connections.md) are never in an export or backup. API keys and connections go to your own NOIR server only if you turn on [key sync](noir-sync.md#sync-keys).
 

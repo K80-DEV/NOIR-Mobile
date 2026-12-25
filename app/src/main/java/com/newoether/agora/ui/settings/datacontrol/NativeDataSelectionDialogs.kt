@@ -31,7 +31,7 @@ internal fun ExportDataDialog(
     memoryCount: Int,
     promptCount: Int,
     onDismiss: () -> Unit,
-    onExport: (categories: Set<DataExporter.ExportCategory>, includeApiKeys: Boolean) -> Unit
+    onExport: (categories: Set<DataExporter.ExportCategory>, includeApiKeys: Boolean, password: String?) -> Unit
 ) {
     var exportConversations by remember { mutableStateOf(true) }
     var exportMemories by remember { mutableStateOf(true) }
@@ -39,6 +39,8 @@ internal fun ExportDataDialog(
     var exportSettings by remember { mutableStateOf(true) }
     var exportApiKeys by remember { mutableStateOf(false) }
     var exportSandbox by remember { mutableStateOf(false) }
+    var protect by remember { mutableStateOf(true) }
+    val password = remember { NewBackupPassword() }
     val context = LocalContext.current
     val sandboxBytes by produceState<Long?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { LocalSandbox(context).bytes() }.getOrNull() }
@@ -51,7 +53,7 @@ internal fun ExportDataDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.data_export_title), fontWeight = FontWeight.Bold) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 CheckRow(exportConversations, { exportConversations = it },
                     "${stringResource(R.string.export_category_conversations)} ($conversationCount)")
                 CheckRow(exportMemories, { exportMemories = it },
@@ -67,7 +69,10 @@ internal fun ExportDataDialog(
                         "${stringResource(R.string.export_category_sandbox)} (${Formatter.formatShortFileSize(context, bytes)})")
                     if (exportSandbox) Text(stringResource(R.string.export_sandbox_info), style = MaterialTheme.typography.bodySmall)
                 }
-                if (exportApiKeys) {
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                CheckRow(protect, { protect = it }, stringResource(R.string.backup_password_protect))
+                if (protect) NewBackupPasswordFields(password)
+                if (exportApiKeys && !protect) {
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Warning, null, modifier = Modifier.size(16.dp),
@@ -91,8 +96,8 @@ internal fun ExportDataDialog(
                     if (exportSettings) cats.add(DataExporter.ExportCategory.SETTINGS)
                     if (exportApiKeys) cats.add(DataExporter.ExportCategory.API_KEYS)
                     if (exportSandbox) cats.add(DataExporter.ExportCategory.SANDBOX)
-                    onExport(cats, exportApiKeys)
-                }, enabled = anyChecked) {
+                    onExport(cats, exportApiKeys, if (protect) password.first else null)
+                }, enabled = anyChecked && (!protect || password.usable)) {
                 Text(stringResource(R.string.export_button))
             }
         },

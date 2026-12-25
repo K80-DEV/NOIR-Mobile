@@ -217,9 +217,9 @@ class DataImporter(
      * conversations.json, which is streamed once to count it. A missing or unreadable manifest
      * yields version 0.
      */
-    suspend fun preview(uri: Uri): ImportPreview {
+    suspend fun preview(uri: Uri, password: String? = null): ImportPreview {
         return withContext(Dispatchers.IO) {
-            NativeBackupArchive.open(context, uri)?.use { preview(it) }
+            NativeBackupArchive.open(context, uri, password)?.use { preview(it) }
                 ?: ImportPreview(ImportManifest(version = 0))
         }
     }
@@ -401,10 +401,11 @@ class DataImporter(
         decisions: Map<DataExporter.ExportCategory, DataImporter.ImportStrategy>,
         /** Called once everything was read and checked, before the first change to the user's data. */
         beforeWrite: () -> Unit = {},
+        password: String? = null,
         onProgress: (Float) -> Unit = {}
     ): ImportResult {
         return withContext(Dispatchers.IO) {
-            val archive = NativeBackupArchive.open(context, uri)
+            val archive = NativeBackupArchive.open(context, uri, password)
                 ?: return@withContext ImportResult(errors = listOf("Could not open backup archive"))
             archive.use { opened ->
                 val manifest = opened[NativeBackupFormat.MANIFEST_ENTRY]

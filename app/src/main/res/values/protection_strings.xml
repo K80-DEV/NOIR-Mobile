@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">App lock</string>
+    <string name="lock_desc">Ask for your fingerprint, face or PIN when NOIR opens</string>
+    <string name="lock_none">Set a screen lock in Android first, for example a PIN</string>
+    <string name="lock_after">Lock after leaving</string>
+    <string name="lock_now">At once</string>
+    <string name="lock_minutes">%1$d min</string>
+    <string name="lock_assistant">Assistant without unlocking</string>
+    <string name="lock_assistant_desc">Anyone holding your unlocked phone can then use the assistant</string>
+    <string name="lock_info">This keeps out people who hold your unlocked phone. It does not encrypt your chats. Tasks keep running, and notifications still show text. While NOIR is locked, other apps cannot open files in the sandbox.</string>
+    <string name="lock_locked">NOIR is locked</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_prompt">Unlock NOIR</string>
+    <string name="lock_confirm">Confirm that it is you</string>
+    <string name="lock_settings">Open settings</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_again">Password again</string>
+    <string name="backup_password_short">At least %1$d characters</string>
+    <string name="backup_password_different">The passwords do not match</string>
+    <string name="backup_password_warning">Without this password nobody can open the backup, not even you. Keep it somewhere outside this phone.</string>
+    <string name="backup_password_needed">This backup has a password</string>
+    <string name="backup_password_wrong">Wrong password</string>
+    <string name="backup_password_open">Open</string>
+    <string name="backup_password_protect">Protect with a password</string>
+    <string name="backup_password_auto">Encrypt automatic backups</string>
+    <string name="backup_password_auto_on">On, also for backups before an update</string>
+    <string name="backup_password_auto_off">Off: anyone who gets a backup file can read it</string>
+    <string name="backup_password_auto_info">Earlier backups stay as they are until they are deleted.</string>
+    <string name="backup_password_not_saved">The phone could not store the password safely. Nothing was changed.</string>
+</resources>

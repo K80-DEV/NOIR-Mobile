@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">앱 잠금</string>
+    <string name="lock_desc">NOIR를 열 때 지문, 얼굴 또는 PIN을 확인합니다</string>
+    <string name="lock_none">먼저 Android에서 PIN 같은 화면 잠금을 설정하세요</string>
+    <string name="lock_after">나간 뒤 잠금</string>
+    <string name="lock_now">즉시</string>
+    <string name="lock_minutes">%1$d분</string>
+    <string name="lock_assistant">잠금 해제 없이 어시스턴트 사용</string>
+    <string name="lock_assistant_desc">잠금 해제된 휴대전화를 든 사람은 누구나 어시스턴트를 쓸 수 있습니다</string>
+    <string name="lock_info">잠금 해제된 휴대전화를 든 사람을 막아 줍니다. 채팅을 암호화하지는 않습니다. 작업은 계속 실행되고 알림에는 여전히 내용이 표시됩니다. NOIR가 잠겨 있는 동안 다른 앱은 샌드박스 파일을 열 수 없습니다.</string>
+    <string name="lock_locked">NOIR가 잠겨 있습니다</string>
+    <string name="lock_unlock">잠금 해제</string>
+    <string name="lock_prompt">NOIR 잠금 해제</string>
+    <string name="lock_confirm">본인인지 확인하세요</string>
+    <string name="lock_settings">설정 열기</string>
+    <string name="backup_password">비밀번호</string>
+    <string name="backup_password_again">비밀번호 다시 입력</string>
+    <string name="backup_password_short">%1$d자 이상</string>
+    <string name="backup_password_different">비밀번호가 일치하지 않습니다</string>
+    <string name="backup_password_warning">이 비밀번호가 없으면 본인을 포함해 아무도 백업을 열 수 없습니다. 이 휴대전화가 아닌 곳에 보관하세요.</string>
+    <string name="backup_password_needed">이 백업에는 비밀번호가 있습니다</string>
+    <string name="backup_password_wrong">비밀번호가 틀렸습니다</string>
+    <string name="backup_password_open">열기</string>
+    <string name="backup_password_protect">비밀번호로 보호</string>
+    <string name="backup_password_auto">자동 백업 암호화</string>
+    <string name="backup_password_auto_on">켜짐, 업데이트 전 백업에도 적용</string>
+    <string name="backup_password_auto_off">꺼짐: 백업 파일을 얻은 사람은 누구나 읽을 수 있습니다</string>
+    <string name="backup_password_auto_info">이전 백업은 삭제될 때까지 그대로 남습니다.</string>
+    <string name="backup_password_not_saved">휴대전화가 비밀번호를 안전하게 저장하지 못했습니다. 변경된 것은 없습니다.</string>
+</resources>

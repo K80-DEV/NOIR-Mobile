@@ -3,6 +3,7 @@ package com.newoether.agora.data
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import com.newoether.agora.util.SecretCrypto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -15,7 +16,14 @@ internal data class BackupSettingsSnapshot(
     val deleteEnabled: Boolean,
     val deletePeriodHours: Int,
     val lastBackup: Long,
+    /** As stored: encrypted by the phone. Empty means backups are not encrypted. */
+    val storedPassword: String = "",
 ) {
+    /** Null if backups are not encrypted. Fails rather than let an unencrypted one be made by mistake. */
+    fun password(): String? = storedPassword.ifEmpty { null }?.let { stored ->
+        SecretCrypto.decrypt(stored).ifEmpty { throw java.io.IOException("Set the password for automatic backups again") }
+    }
+
     fun due(now: Long) = enabled && now - lastBackup >= periodHours * 3600_000L
 }
 
@@ -32,6 +40,7 @@ internal class SettingsBackupPreferenceStore(private val dataStore: DataStore<Pr
     val autoBackupDirectory: Flow<String> = dataStore.data.map { it[AUTO_BACKUP_DIRECTORY] ?: DEFAULT_DIRECTORY }
     val autoDeleteEnabled: Flow<Boolean> = dataStore.data.map { it[AUTO_DELETE_ENABLED] ?: true }
     val autoDeletePeriodHours: Flow<Int> = dataStore.data.map { it[AUTO_DELETE_PERIOD_HOURS] ?: DEFAULT_DELETE_PERIOD_HOURS }
+    val autoBackupEncrypted: Flow<Boolean> = dataStore.data.map { !it[AUTO_BACKUP_PASSWORD].isNullOrEmpty() }
     val lastBackupTimestamp: Flow<Long> = dataStore.data.map { it[LAST_BACKUP_TIMESTAMP] ?: 0L }
 
     suspend fun snapshot(): BackupSettingsSnapshot = dataStore.data.first().let { prefs ->
@@ -43,6 +52,7 @@ internal class SettingsBackupPreferenceStore(private val dataStore: DataStore<Pr
             deleteEnabled = prefs[AUTO_DELETE_ENABLED] ?: true,
             deletePeriodHours = prefs[AUTO_DELETE_PERIOD_HOURS] ?: DEFAULT_DELETE_PERIOD_HOURS,
             lastBackup = prefs[LAST_BACKUP_TIMESTAMP] ?: 0L,
+            storedPassword = prefs[AUTO_BACKUP_PASSWORD].orEmpty(),
         )
     }
 
@@ -68,6 +78,14 @@ internal class SettingsBackupPreferenceStore(private val dataStore: DataStore<Pr
 
     suspend fun saveAutoDeletePeriodHours(hours: Int) {
         dataStore.edit { it[AUTO_DELETE_PERIOD_HOURS] = hours }
+    }
+
+    /** False if the phone could not protect the password: then nothing changes. */
+    suspend fun saveAutoBackupPassword(password: String?): Boolean {
+        val stored = password?.let(SecretCrypto::encrypt).orEmpty()
+        if (password != null && !SecretCrypto.isEncrypted(stored)) return false
+        dataStore.edit { if (password == null) it.remove(AUTO_BACKUP_PASSWORD) else it[AUTO_BACKUP_PASSWORD] = stored }
+        return true
     }
 
     suspend fun saveLastBackupTimestamp(timestamp: Long) {

@@ -6,6 +6,7 @@ import android.net.Uri
 import com.newoether.agora.R
 import com.newoether.agora.automation.AutomationExecutionGate
 import com.newoether.agora.data.ClaudeChatImporter
+import com.newoether.agora.data.BackupPasswordException
 import com.newoether.agora.data.DataExporter
 import com.newoether.agora.data.DataImporter
 import com.newoether.agora.data.GptChatImporter
@@ -182,7 +183,47 @@ class ImportExportManager internal constructor(
     private val _gptImportResult = MutableStateFlow<GptChatImporter.ImportResult?>(null)
     val gptImportResult: StateFlow<GptChatImporter.ImportResult?> = _gptImportResult.asStateFlow()
 
-    fun exportData(uri: Uri, categories: Set<DataExporter.ExportCategory>, includeApiKeys: Boolean) {
+    /** A chosen backup that cannot be opened without its password. */
+    data class PasswordRequest(val uri: Uri, val wrong: Boolean)
+
+    private val _passwordRequest = MutableStateFlow<PasswordRequest?>(null)
+    val passwordRequest: StateFlow<PasswordRequest?> = _passwordRequest.asStateFlow()
+
+    /** Of the backup whose preview is shown, until it is imported. Only in memory. */
+    @Volatile private var importPassword: Pair<Uri, String>? = null
+
+    val backupsEncrypted get() = settingsManager.autoBackupEncrypted
+
+    fun setBackupPassword(password: String?) {
+        scope.launch(Dispatchers.IO) {
+            if (!settingsManager.saveAutoBackupPassword(password)) {
+                emitSnackbar(SnackbarEvent(app.getString(R.string.backup_password_not_saved)))
+            }
+        }
+    }
+
+    /** Null if a password is needed that is not known. The one for automatic backups is tried by itself. */
+    private suspend fun openPreview(importer: DataImporter, uri: Uri, password: String?): DataImporter.ImportPreview? {
+        if (password == null) {
+            try {
+                return importer.preview(uri)
+            } catch (_: BackupPasswordException) {
+                // Next with a password.
+            }
+        }
+        val attempt = password ?: runCatching { settingsManager.autoBackupPassword() }.getOrNull()
+        if (attempt != null) {
+            try {
+                return importer.preview(uri, attempt).also { importPassword = uri to attempt }
+            } catch (_: BackupPasswordException) {
+                // Asked for below.
+            }
+        }
+        _passwordRequest.value = PasswordRequest(uri, wrong = password != null)
+        return null
+    }
+
+    fun exportData(uri: Uri, categories: Set<DataExporter.ExportCategory>, includeApiKeys: Boolean, password: String? = null) {
         _exportProgress.value = 0f
         scope.launch(Dispatchers.IO) {
             try {
@@ -192,7 +233,7 @@ class ImportExportManager internal constructor(
                     memoryManager,
                     skillManager,
                 )
-                val result = exporter.export(uri, categories, includeApiKeys) { progress ->
+                val result = exporter.export(uri, categories, includeApiKeys, password = password) { progress ->
                     _exportProgress.value = progress
                 }
                 _exportProgress.value = null
@@ -222,7 +263,7 @@ class ImportExportManager internal constructor(
         }
     }
 
-    fun previewImport(uri: Uri) {
+    fun previewImport(uri: Uri, password: String? = null) {
         _importPreviewLoading.value = true
         clearImportState()
         scope.launch(Dispatchers.IO) {
@@ -237,7 +278,7 @@ class ImportExportManager internal constructor(
                     conversationSettingsTransfers,
                 )
                 // One open answers both questions: is this a backup, and what does it hold.
-                val preview = importer.preview(uri)
+                val preview = openPreview(importer, uri, password) ?: return@launch
                 if (preview.manifest.version == 0) {
                     emitSnackbar(SnackbarEvent(app.getString(R.string.import_invalid_file)))
                     return@launch
@@ -261,6 +302,8 @@ class ImportExportManager internal constructor(
         _importManifest.value = null
         _importPreview.value = null
         _localModelOffers.value = emptyList()
+        _passwordRequest.value = null
+        importPassword = null
     }
 
     /** Goes on with the import. A model that is not complete can be continued in the list of models. */
@@ -569,6 +612,8 @@ class ImportExportManager internal constructor(
         models: List<LocalModelOffer> = emptyList(),
     ) {
         val offers = _localModelOffers.value
+        val password = importPassword?.takeIf { it.first == uri }?.second
+        importPassword = null
         val keepsAccess = keepAccess(uri)
         session.start(canCancel = true) {
             try {
@@ -582,7 +627,7 @@ class ImportExportManager internal constructor(
                     conversationSettingsTransfers,
                 )
                 val (downloaded, failed) = downloadModels(models)
-                suspend fun performImport() = importer.import(uri, decisions, session::beginWriting, session::progress)
+                suspend fun performImport() = importer.import(uri, decisions, session::beginWriting, password, session::progress)
                 val importsConversationGraph = decisions[DataExporter.ExportCategory.CONVERSATIONS]
                     ?.let { it != DataImporter.ImportStrategy.SKIP } == true
                 val result = if (importsConversationGraph) {

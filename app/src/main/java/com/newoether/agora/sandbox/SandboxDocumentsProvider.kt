@@ -6,9 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.database.Cursor
 import android.database.MatrixCursor
+import android.os.Binder
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
+import android.os.Process
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
@@ -16,6 +18,7 @@ import android.provider.DocumentsProvider
 import android.webkit.MimeTypeMap
 import com.newoether.agora.AgoraApplication
 import com.newoether.agora.R
+import com.newoether.agora.applock.AppLock
 import java.io.File
 import java.io.FileNotFoundException
 import java.nio.file.Files
@@ -66,6 +69,8 @@ class SandboxDocumentsProvider : DocumentsProvider() {
     private fun managerOrNull(): SandboxManager? {
         managerProvider?.let { return it() }
         val application = context?.applicationContext as? AgoraApplication ?: return null
+        // Other apps, such as the file manager, must not be a way around the lock.
+        if (Binder.getCallingPid() != Process.myPid() && AppLock.get(application).locked) return null
         val factory = runBlocking { application.awaitContainer() }?.sandboxManagerFactory ?: return null
         return if (factory.isAvailable()) factory.create() else null
     }

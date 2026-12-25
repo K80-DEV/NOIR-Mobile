@@ -269,6 +269,7 @@ class SettingsManager(internal val context: Context) {
     val autoBackupCategories: Flow<String> = backupPreferenceStore.autoBackupCategories
     val autoBackupDirectory: Flow<String> = backupPreferenceStore.autoBackupDirectory
     val autoDeleteEnabled: Flow<Boolean> = backupPreferenceStore.autoDeleteEnabled
+    val autoBackupEncrypted: Flow<Boolean> = backupPreferenceStore.autoBackupEncrypted
     val autoDeletePeriodHours: Flow<Int> = backupPreferenceStore.autoDeletePeriodHours
     val lastBackupTimestamp: Flow<Long> = backupPreferenceStore.lastBackupTimestamp
     val lastModelsFetchFingerprint: Flow<String> = modelPreferenceStore.lastModelsFetchFingerprint
@@ -762,6 +763,8 @@ class SettingsManager(internal val context: Context) {
     suspend fun saveAutoBackupPeriodHours(hours: Int) = backupPreferenceStore.saveAutoBackupPeriodHours(hours)
     suspend fun saveAutoBackupCategories(categories: String) = backupPreferenceStore.saveAutoBackupCategories(categories)
     suspend fun saveAutoBackupDirectory(path: String) = backupPreferenceStore.saveAutoBackupDirectory(path)
+    suspend fun saveAutoBackupPassword(password: String?): Boolean = backupPreferenceStore.saveAutoBackupPassword(password)
+    suspend fun autoBackupPassword(): String? = backupPreferenceStore.snapshot().password()
     suspend fun saveAutoDeleteEnabled(enabled: Boolean) = backupPreferenceStore.saveAutoDeleteEnabled(enabled)
     suspend fun saveAutoDeletePeriodHours(hours: Int) = backupPreferenceStore.saveAutoDeletePeriodHours(hours)
     suspend fun saveLastBackupTimestamp(timestamp: Long) = backupPreferenceStore.saveLastBackupTimestamp(timestamp)

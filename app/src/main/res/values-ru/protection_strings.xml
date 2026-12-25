@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">Блокировка приложения</string>
+    <string name="lock_desc">Запрашивать отпечаток, лицо или PIN-код при открытии NOIR</string>
+    <string name="lock_none">Сначала настройте блокировку экрана в Android, например PIN-код</string>
+    <string name="lock_after">Блокировать после выхода</string>
+    <string name="lock_now">Сразу</string>
+    <string name="lock_minutes">%1$d мин</string>
+    <string name="lock_assistant">Ассистент без разблокировки</string>
+    <string name="lock_assistant_desc">Любой, у кого в руках ваш разблокированный телефон, сможет пользоваться ассистентом</string>
+    <string name="lock_info">Это защищает от людей, у которых в руках ваш разблокированный телефон. Чаты при этом не шифруются. Задачи продолжают работать, а уведомления по-прежнему показывают текст. Пока NOIR заблокирован, другие приложения не могут открывать файлы песочницы.</string>
+    <string name="lock_locked">NOIR заблокирован</string>
+    <string name="lock_unlock">Разблокировать</string>
+    <string name="lock_prompt">Разблокировать NOIR</string>
+    <string name="lock_confirm">Подтвердите, что это вы</string>
+    <string name="lock_settings">Открыть настройки</string>
+    <string name="backup_password">Пароль</string>
+    <string name="backup_password_again">Повторите пароль</string>
+    <string name="backup_password_short">Не менее %1$d символов</string>
+    <string name="backup_password_different">Пароли не совпадают</string>
+    <string name="backup_password_warning">Без этого пароля никто не сможет открыть резервную копию, даже вы. Храните его вне этого телефона.</string>
+    <string name="backup_password_needed">У этой резервной копии есть пароль</string>
+    <string name="backup_password_wrong">Неверный пароль</string>
+    <string name="backup_password_open">Открыть</string>
+    <string name="backup_password_protect">Защитить паролем</string>
+    <string name="backup_password_auto">Шифровать автоматические резервные копии</string>
+    <string name="backup_password_auto_on">Включено, также для копий перед обновлением</string>
+    <string name="backup_password_auto_off">Выключено: любой, кто получит файл копии, сможет его прочитать</string>
+    <string name="backup_password_auto_info">Прежние копии остаются без изменений, пока их не удалят.</string>
+    <string name="backup_password_not_saved">Телефон не смог надёжно сохранить пароль. Ничего не изменено.</string>
+</resources>

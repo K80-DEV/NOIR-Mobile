@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">アプリのロック</string>
+    <string name="lock_desc">NOIR を開くときに指紋、顔、または PIN を確認します</string>
+    <string name="lock_none">先に Android で画面ロック（PIN など）を設定してください</string>
+    <string name="lock_after">離れてからロックするまで</string>
+    <string name="lock_now">すぐに</string>
+    <string name="lock_minutes">%1$d 分</string>
+    <string name="lock_assistant">ロック解除なしでアシスタントを使う</string>
+    <string name="lock_assistant_desc">ロック解除済みのスマートフォンを持つ人は誰でもアシスタントを使えます</string>
+    <string name="lock_info">ロック解除済みのスマートフォンを手にした人から守ります。チャットは暗号化されません。タスクは動き続け、通知には引き続き本文が表示されます。NOIR のロック中は、ほかのアプリからサンドボックスのファイルを開けません。</string>
+    <string name="lock_locked">NOIR はロックされています</string>
+    <string name="lock_unlock">ロックを解除</string>
+    <string name="lock_prompt">NOIR のロックを解除</string>
+    <string name="lock_confirm">本人確認をしてください</string>
+    <string name="lock_settings">設定を開く</string>
+    <string name="backup_password">パスワード</string>
+    <string name="backup_password_again">パスワード（確認）</string>
+    <string name="backup_password_short">%1$d 文字以上</string>
+    <string name="backup_password_different">パスワードが一致しません</string>
+    <string name="backup_password_warning">このパスワードがないと、あなた自身を含め誰もバックアップを開けません。このスマートフォン以外の場所に保管してください。</string>
+    <string name="backup_password_needed">このバックアップにはパスワードが設定されています</string>
+    <string name="backup_password_wrong">パスワードが違います</string>
+    <string name="backup_password_open">開く</string>
+    <string name="backup_password_protect">パスワードで保護する</string>
+    <string name="backup_password_auto">自動バックアップを暗号化</string>
+    <string name="backup_password_auto_on">オン（更新前のバックアップも対象）</string>
+    <string name="backup_password_auto_off">オフ：バックアップファイルを手に入れた人は誰でも読めます</string>
+    <string name="backup_password_auto_info">以前のバックアップは、削除されるまでそのまま残ります。</string>
+    <string name="backup_password_not_saved">スマートフォンがパスワードを安全に保存できませんでした。何も変更されていません。</string>
+</resources>

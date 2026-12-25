@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">Bloqueio do app</string>
+    <string name="lock_desc">Pedir sua digital, seu rosto ou PIN ao abrir o NOIR</string>
+    <string name="lock_none">Primeiro configure um bloqueio de tela no Android, por exemplo um PIN</string>
+    <string name="lock_after">Bloquear depois de sair</string>
+    <string name="lock_now">Na hora</string>
+    <string name="lock_minutes">%1$d min</string>
+    <string name="lock_assistant">Assistente sem desbloquear</string>
+    <string name="lock_assistant_desc">Quem estiver com seu celular desbloqueado poderá usar o assistente</string>
+    <string name="lock_info">Isso impede o acesso de quem estiver com seu celular desbloqueado. Não criptografa suas conversas. As tarefas continuam rodando e as notificações ainda mostram texto. Enquanto o NOIR está bloqueado, outros apps não conseguem abrir arquivos da sandbox.</string>
+    <string name="lock_locked">O NOIR está bloqueado</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_prompt">Desbloquear o NOIR</string>
+    <string name="lock_confirm">Confirme que é você</string>
+    <string name="lock_settings">Abrir configurações</string>
+    <string name="backup_password">Senha</string>
+    <string name="backup_password_again">Repita a senha</string>
+    <string name="backup_password_short">Pelo menos %1$d caracteres</string>
+    <string name="backup_password_different">As senhas não são iguais</string>
+    <string name="backup_password_warning">Sem esta senha ninguém consegue abrir o backup, nem você. Guarde-a fora deste celular.</string>
+    <string name="backup_password_needed">Este backup tem senha</string>
+    <string name="backup_password_wrong">Senha incorreta</string>
+    <string name="backup_password_open">Abrir</string>
+    <string name="backup_password_protect">Proteger com uma senha</string>
+    <string name="backup_password_auto">Criptografar backups automáticos</string>
+    <string name="backup_password_auto_on">Ativado, também para backups antes de uma atualização</string>
+    <string name="backup_password_auto_off">Desativado: quem conseguir um arquivo de backup pode lê-lo</string>
+    <string name="backup_password_auto_info">Os backups anteriores ficam como estão até serem apagados.</string>
+    <string name="backup_password_not_saved">O celular não conseguiu guardar a senha com segurança. Nada foi alterado.</string>
+</resources>

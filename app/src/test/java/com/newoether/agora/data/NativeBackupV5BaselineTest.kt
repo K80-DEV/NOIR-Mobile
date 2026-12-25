@@ -18,6 +18,24 @@ import org.junit.Test
 
 class NativeBackupV5BaselineTest {
     @Test
+    fun anEncryptedBackupIsABaselineOnlyWithItsPassword() {
+        val directory = Files.createTempDirectory("agora-v5-encrypted").toFile()
+        try {
+            val plain = File(directory, "plain.agora").also(::writeBaseline)
+            val encrypted = File(directory, "encrypted.agora")
+            encrypted.outputStream().use { raw ->
+                EncryptingOutputStream(raw, "long password").apply { write(plain.readBytes()); finish() }
+            }
+            assertNull(NativeBackupV5Baseline.openOrNull(encrypted))
+            assertNull(NativeBackupV5Baseline.openOrNull(encrypted, "wrong password"))
+            assertTrue(requireNotNull(NativeBackupV5Baseline.openOrNull(encrypted, "long password")).use { it.canReuse("same", 1L) })
+            assertTrue(requireNotNull(NativeBackupV5Baseline.openOrNull(plain, "long password")).use { it.canReuse("same", 1L) })
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun unchangedConversationAndMediaAreRawCopiedWhileChangesAndDeletesAreRebuilt() {
         val directory = Files.createTempDirectory("agora-v5-baseline").toFile()
         val baselineFile = File(directory, "baseline.agora")

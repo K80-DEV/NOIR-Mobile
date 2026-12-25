@@ -36,6 +36,8 @@ import com.newoether.agora.ActivityLanguage
 import com.newoether.agora.AgoraApplication
 import com.newoether.agora.MainActivity
 import com.newoether.agora.R
+import com.newoether.agora.applock.AppLock
+import com.newoether.agora.applock.AppLockActivity
 import com.newoether.agora.data.AgentName
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.di.AppContainer
@@ -62,6 +64,8 @@ internal class AssistantPanelSession(context: Context) :
     private var hint by mutableStateOf<String?>(null)
     private var hintJob: Job? = null
     private var ticking: Job? = null
+    private val lock = AppLock.get(context)
+    private var shown = false
     private val texts by lazy { getContext().withAppLocale(ActivityLanguage.readPersisted(getContext())) }
     private val flow = AssistantFlow(
         chat = { container?.assistantChat },
@@ -115,13 +119,20 @@ internal class AssistantPanelSession(context: Context) :
 
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
+        val comingBack = args?.getBoolean(COMING_BACK) == true
+        if (!comingBack && !lock.settings.value.assistantFree && lock.locked) {
+            // The panel shows chats and can look things up, so it waits as well.
+            return leaveFor(AppLockActivity.beforeAssistant(getContext()))
+        }
+        if (!shown) lock.shown()
+        shown = true
         current = this
         owners.show()
         hint = null
         flow.shown(
             locked = getContext().getSystemService(KeyguardManager::class.java).isKeyguardLocked,
             microphoneAllowed = mayListen(),
-            comingBack = args?.getBoolean(COMING_BACK) == true,
+            comingBack = comingBack,
         )
         tick()
     }
@@ -132,11 +143,15 @@ internal class AssistantPanelSession(context: Context) :
 
     override fun onHide() {
         super.onHide()
+        if (shown) lock.hidden()
+        shown = false
         owners.hide()
         if (flow.hidden()) tick() else ticking?.cancel()
     }
 
     override fun onDestroy() {
+        if (shown) lock.hidden()
+        shown = false
         flow.finish()
         scope.cancel()
         owners.destroy()

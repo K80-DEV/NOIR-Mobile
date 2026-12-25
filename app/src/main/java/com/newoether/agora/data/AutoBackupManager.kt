@@ -109,9 +109,10 @@ class AutoBackupManager(
         withContext(Dispatchers.IO) {
             try {
                 val target = resolveBackupTarget(config.directory.trim()) ?: return@withContext null
+                val password = config.password()
                 val baseline = target.baseline()
                 try {
-                    exportBackup(target, baseline, config.categories, prefix)
+                    exportBackup(target, baseline, config.categories, prefix, password)
                 } finally {
                     target.releaseBaseline(baseline)
                 }
@@ -129,6 +130,7 @@ class AutoBackupManager(
         baseline: File?,
         selection: String,
         prefix: String,
+        password: String?,
     ): BackupOutcome? {
         val categoryKeys = selection
             .split(",").map { it.trim() }.filter { it.isNotBlank() }.toSet()
@@ -159,6 +161,7 @@ class AutoBackupManager(
                 categories = categories,
                 includeApiKeys = includeApiKeys,
                 baselineFile = baselineFile,
+                password = password,
                 onProgress = {},
             )
         }

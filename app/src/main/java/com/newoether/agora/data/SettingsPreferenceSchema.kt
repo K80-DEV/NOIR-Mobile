@@ -190,6 +190,7 @@ internal val CONVERSATION_SETTINGS_JSON = stringPreferencesKey("conversation_set
 internal val AUTO_BACKUP_ENABLED = booleanPreferencesKey("auto_backup_enabled")
 internal val AUTO_BACKUP_PERIOD_HOURS = intPreferencesKey("auto_backup_period_hours")
 internal val AUTO_BACKUP_CATEGORIES = stringPreferencesKey("auto_backup_categories")
+internal val AUTO_BACKUP_PASSWORD = stringPreferencesKey("auto_backup_password")
 internal val AUTO_BACKUP_DIRECTORY = stringPreferencesKey("auto_backup_directory")
 internal val AUTO_DELETE_ENABLED = booleanPreferencesKey("auto_delete_enabled")
 internal val AUTO_DELETE_PERIOD_HOURS = intPreferencesKey("auto_delete_period_hours")

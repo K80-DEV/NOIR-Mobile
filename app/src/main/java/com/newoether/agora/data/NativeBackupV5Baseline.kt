@@ -87,10 +87,18 @@ internal class NativeBackupV5Baseline private constructor(
         // Manifests carry fields such as app_version and exported_at that are not read here.
         private val baselineJson = Json { ignoreUnknownKeys = true }
 
-        fun openOrNull(file: File?): NativeBackupV5Baseline? {
+        fun openOrNull(file: File?, password: String? = null): NativeBackupV5Baseline? {
             if (file?.isFile != true) return null
             return runCatching {
-                val zip = ZipFile.builder().setFile(file).get()
+                val channel = file.inputStream().channel
+                val zip = try {
+                    ZipFile.builder()
+                        .setSeekableByteChannel(if (EncryptedArchive.isEncrypted(channel)) DecryptingChannel(channel, password) else channel)
+                        .get()
+                } catch (error: Throwable) {
+                    channel.close()
+                    throw error
+                }
                 try {
                     val manifest = zip.readJson<BaselineManifest>(NativeBackupFormat.MANIFEST_ENTRY)
                     require(manifest.version == NativeBackupFormat.CURRENT_VERSION)

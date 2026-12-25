@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">Verrouillage de l\'application</string>
+    <string name="lock_desc">Demander votre empreinte, votre visage ou votre code à l\'ouverture de NOIR</string>
+    <string name="lock_none">Configurez d\'abord un verrouillage de l\'écran dans Android, par exemple un code</string>
+    <string name="lock_after">Verrouiller après avoir quitté</string>
+    <string name="lock_now">Aussitôt</string>
+    <string name="lock_minutes">%1$d min</string>
+    <string name="lock_assistant">Assistant sans déverrouillage</string>
+    <string name="lock_assistant_desc">Toute personne tenant votre téléphone déverrouillé peut alors utiliser l\'assistant</string>
+    <string name="lock_info">Cela bloque les personnes qui tiennent votre téléphone déverrouillé. Vos discussions ne sont pas chiffrées pour autant. Les tâches continuent et les notifications affichent toujours du texte. Tant que NOIR est verrouillé, les autres applications ne peuvent pas ouvrir les fichiers du bac à sable.</string>
+    <string name="lock_locked">NOIR est verrouillé</string>
+    <string name="lock_unlock">Déverrouiller</string>
+    <string name="lock_prompt">Déverrouiller NOIR</string>
+    <string name="lock_confirm">Confirmez que c\'est bien vous</string>
+    <string name="lock_settings">Ouvrir les paramètres</string>
+    <string name="backup_password">Mot de passe</string>
+    <string name="backup_password_again">Répéter le mot de passe</string>
+    <string name="backup_password_short">Au moins %1$d caractères</string>
+    <string name="backup_password_different">Les mots de passe ne correspondent pas</string>
+    <string name="backup_password_warning">Sans ce mot de passe, personne ne peut ouvrir la sauvegarde, pas même vous. Conservez-le ailleurs que sur ce téléphone.</string>
+    <string name="backup_password_needed">Cette sauvegarde a un mot de passe</string>
+    <string name="backup_password_wrong">Mot de passe incorrect</string>
+    <string name="backup_password_open">Ouvrir</string>
+    <string name="backup_password_protect">Protéger par un mot de passe</string>
+    <string name="backup_password_auto">Chiffrer les sauvegardes automatiques</string>
+    <string name="backup_password_auto_on">Activé, aussi pour les sauvegardes avant une mise à jour</string>
+    <string name="backup_password_auto_off">Désactivé : toute personne qui obtient un fichier de sauvegarde peut le lire</string>
+    <string name="backup_password_auto_info">Les sauvegardes précédentes restent telles quelles jusqu\'à leur suppression.</string>
+    <string name="backup_password_not_saved">Le téléphone n\'a pas pu enregistrer le mot de passe en sécurité. Rien n\'a été modifié.</string>
+</resources>
