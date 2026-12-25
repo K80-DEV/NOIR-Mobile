@@ -1,6 +1,7 @@
 package com.newoether.agora.ui.settings.datacontrol
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -19,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
@@ -49,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import com.newoether.agora.AgoraApplication
 import com.newoether.agora.R
 import com.newoether.agora.sync.noir.NoirAccount
@@ -56,9 +59,11 @@ import com.newoether.agora.sync.noir.NoirApprovalService
 import com.newoether.agora.sync.noir.NoirBinding
 import com.newoether.agora.sync.noir.NoirConnection
 import com.newoether.agora.sync.noir.NoirConversation
+import com.newoether.agora.sync.noir.NoirHttpException
 import com.newoether.agora.sync.noir.NoirPage
 import com.newoether.agora.sync.noir.NoirReviewException
 import com.newoether.agora.sync.noir.NoirCertificate
+import com.newoether.agora.sync.noir.NoirSecondStep
 import com.newoether.agora.sync.noir.NoirSyncApi
 import com.newoether.agora.ui.components.SecretVisibilityToggle
 import com.newoether.agora.ui.components.rememberSecretVisible
@@ -133,6 +138,9 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     var options by remember { mutableStateOf<NoirChatOptions?>(null) }
     val genericError = stringResource(R.string.noir_sync_error)
     val certificateChanged = stringResource(R.string.noir_certificate_changed)
+    val noBrowser = stringResource(R.string.noir_no_browser)
+    var secondStep by remember { mutableStateOf<NoirSecondStep?>(null) }
+    var passkey by remember { mutableStateOf(false) }
 
     fun work(action: suspend () -> Unit) {
         if (busy) return
@@ -146,6 +154,12 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 throw cancelled
             } catch (failure: Exception) {
                 if (failure is NoirReviewException) noir.addReview(failure)
+                val http = failure as? NoirHttpException
+                if (http?.again == true) secondStep = null
+                if (http?.second != null) {
+                    secondStep = http.second
+                    return@launch
+                }
                 val ended = noir.account.value?.let { noir.checkSession(it, failure) } == true
                 error = when {
                     ended -> null
@@ -167,7 +181,17 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             offered = found
             return
         }
-        noir.signIn(address, found.encoded.takeUnless { found.trusted }, username.trim(), password, staySignedIn)
+        val own = found.encoded.takeUnless { found.trusted }
+        if (passkey) {
+            val link = noir.startBrowser(address, own, staySignedIn)
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, link.toUri()))
+            } catch (_: ActivityNotFoundException) {
+                throw IOException(noBrowser)
+            }
+            return
+        }
+        noir.signIn(address, own, username.trim(), password, staySignedIn)
         password = ""
     }
 
@@ -178,6 +202,11 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
         remote = first.items
         page = first
         links = noir.sync.links(account.id)
+    }
+
+    val browserAnswer by noir.browserAnswer.collectAsState()
+    LaunchedEffect(browserAnswer, busy) {
+        browserAnswer?.takeIf { !busy }?.let { answer -> work { noir.finishBrowser(answer) } }
     }
 
     // Also runs when the app was already signed in, and after each automatic sync.
@@ -216,6 +245,14 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             },
         )
     }
+    if (secondStep != null && signedIn == null) {
+        NoirSecondStepPage(
+            busy = busy, error = error,
+            onBack = { secondStep = null; error = null; noir.dropSecondStep() },
+            onCode = { code -> work { noir.secondStep(code); secondStep = null; password = "" } },
+        )
+        return
+    }
     val account = signedIn?.id
     val connection = signedIn?.api
     if (connection == null || account == null) {
@@ -245,9 +282,15 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 error?.let { NoirNote(it, isError = true) }
                 Button(
                     enabled = !busy && address.isNotBlank() && username.isNotBlank() && password.isNotEmpty(),
-                    onClick = { work { signIn() } },
+                    onClick = { passkey = false; work { signIn() } },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) { Text(stringResource(R.string.noir_sync_sign_in)) }
+                OutlinedButton(
+                    enabled = !busy && address.isNotBlank(),
+                    onClick = { passkey = true; work { signIn() } },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                ) { Text(stringResource(R.string.noir_passkey_sign_in)) }
+                NoirNote(stringResource(R.string.noir_passkey_info))
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         }

@@ -209,4 +209,10 @@
     <string name="noir_keys_start">تشغيل</string>
     <string name="noir_keys_locked">الخزنة على خادم NOIR مقفلة. لم تتم مزامنة: %1$s</string>
     <string name="noir_keys_refused">لم يقبل NOIR ‏%1$s: %2$s</string>
+    <string name="noir_second_title">الخطوة الثانية</string>
+    <string name="noir_second_info">أدخل الرمز من تطبيق المصادقة أو أحد رموز الاسترداد.</string>
+    <string name="noir_second_code">الرمز</string>
+    <string name="noir_passkey_sign_in">تسجيل الدخول بمفتاح مرور</string>
+    <string name="noir_passkey_info">يفتح هذا خادمك في المتصفح ثم يعود إلى هنا. يجب إعداد مفتاح المرور على الموقع أولاً.</string>
+    <string name="noir_no_browser">لم يتم العثور على متصفح في هذا الهاتف.</string>
 </resources>

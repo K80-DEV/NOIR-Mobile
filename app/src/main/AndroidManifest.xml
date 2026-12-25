@@ -184,6 +184,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+        <!-- The way back from the browser after a sign-in at a NOIR server. The code in the link is useless without the app's secret. -->
+        <activity
+            android:name=".sync.noir.NoirSignInActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="noir" android:host="signed-in" />
+            </intent-filter>
+        </activity>
         <!-- Receives a system share only long enough to copy the sender's streams out of its grant. -->
         <activity
             android:name=".ShareIngressActivity"

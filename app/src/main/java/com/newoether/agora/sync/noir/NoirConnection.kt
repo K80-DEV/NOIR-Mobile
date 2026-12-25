@@ -18,6 +18,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.security.MessageDigest
+import java.security.SecureRandom
+import java.util.Base64
 
 internal class NoirAccount(val api: NoirSyncApi, val id: String, val username: String, val saved: Boolean)
 
@@ -26,6 +29,8 @@ internal data class NoirReview(val chats: Set<String> = emptySet(), val items: L
 
 /** [finished] counts the automatic syncs, so that an open page knows when to show the result. */
 internal data class NoirAutoSyncStatus(val running: Boolean = false, val finished: Int = 0, val review: NoirReviewException? = null)
+
+internal class NoirBrowserAnswer(val code: String)
 
 internal enum class NoirAnswer { SENT, GONE, FAILED }
 
@@ -150,7 +155,69 @@ internal class NoirConnection(
 
     suspend fun signIn(address: String, certificate: ByteArray?, username: String, password: String, stay: Boolean): NoirPage {
         val api = withContext(Dispatchers.IO) { NoirSyncApi.connect(address, certificate) }
-        val page = api.signIn(username, password)
+        waiting = null
+        val page = try {
+            api.signIn(username, password)
+        } catch (failure: NoirHttpException) {
+            failure.second?.let { waiting = Waiting(api, certificate, username, password, stay, it) }
+            throw failure
+        }
+        return signedIn(api, certificate, username, password, stay, page)
+    }
+
+    private class Waiting(val api: NoirSyncApi, val certificate: ByteArray?, val username: String, val password: String,
+        val stay: Boolean, val step: NoirSecondStep)
+
+    private var waiting: Waiting? = null
+
+    /** Goes on after [signIn] failed with a [NoirSecondStep]. */
+    suspend fun secondStep(code: String): NoirPage {
+        val now = checkNotNull(waiting)
+        val page = now.api.secondStep(now.step, code)
+        waiting = null
+        return signedIn(now.api, now.certificate, now.username, now.password, now.stay, page)
+    }
+
+    fun dropSecondStep() { waiting = null }
+
+    private class Browser(val api: NoirSyncApi, val certificate: ByteArray?, val stay: Boolean, val verifier: String, val state: String)
+
+    private var browser: Browser? = null
+    private val _browserAnswer = MutableStateFlow<NoirBrowserAnswer?>(null)
+
+    /** What the browser sent back, until the sign-in page has used it. */
+    val browserAnswer: StateFlow<NoirBrowserAnswer?> = _browserAnswer.asStateFlow()
+
+    /** Returns the page that the browser has to open. */
+    suspend fun startBrowser(address: String, certificate: ByteArray?, stay: Boolean): String {
+        val api = withContext(Dispatchers.IO) { NoirSyncApi.connect(address, certificate) }
+        val verifier = secret()
+        val started = Browser(api, certificate, stay, verifier, secret())
+        browser = started
+        _browserAnswer.value = null
+        val hash = MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray())
+        return api.browserPage(url64(hash), started.state)
+    }
+
+    fun browserReturned(code: String?, state: String?) {
+        // Any app and any page can open the link, so only the answer to this sign-in counts.
+        if (code != null && state != null && state == browser?.state) _browserAnswer.value = NoirBrowserAnswer(code)
+    }
+
+    suspend fun finishBrowser(answer: NoirBrowserAnswer): NoirPage? {
+        val now = browser ?: return null
+        browser = null
+        _browserAnswer.value = null
+        val (username, page) = now.api.fromBrowser(answer.code, now.verifier)
+        return signedIn(now.api, now.certificate, username, null, now.stay, page)
+    }
+
+    private fun secret() = url64(ByteArray(32).also(SecureRandom()::nextBytes))
+
+    private fun url64(bytes: ByteArray) = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+
+    private suspend fun signedIn(api: NoirSyncApi, certificate: ByteArray?, username: String, password: String?, stay: Boolean,
+        page: NoirPage): NoirPage {
         val saved = withContext(Dispatchers.IO) {
             store.save(NoirSavedSession(NoirServer.of(api.address, certificate, username), page.account,
                 checkNotNull(api.sessionToken)), stay)
@@ -159,7 +226,8 @@ internal class NoirConnection(
         _expired.value = false
         _mayApprove.value = true
         sync.secrets.show(page.account)
-        if (sync.secrets.state.value.on) allowSecretsAgain(api, page.account, password)
+        // Without a password, for example after a passkey, key sync asks for it on its own page.
+        if (password != null && sync.secrets.state.value.on) allowSecretsAgain(api, page.account, password)
         _account.value = NoirAccount(api, page.account, username, saved)
         noteAgent(page)
         return page

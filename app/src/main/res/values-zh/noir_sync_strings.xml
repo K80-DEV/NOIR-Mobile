@@ -204,4 +204,10 @@
     <string name="noir_keys_start">开启</string>
     <string name="noir_keys_locked">NOIR 服务器上的保管库已锁定，未能同步：%1$s</string>
     <string name="noir_keys_refused">NOIR 未接受 %1$s：%2$s</string>
+    <string name="noir_second_title">第二步</string>
+    <string name="noir_second_info">输入身份验证器应用中的验证码，或您的一个恢复码。</string>
+    <string name="noir_second_code">验证码</string>
+    <string name="noir_passkey_sign_in">使用通行密钥登录</string>
+    <string name="noir_passkey_info">这会在浏览器中打开您的服务器，然后返回此处。需要先在网站上设置通行密钥。</string>
+    <string name="noir_no_browser">此手机上未找到浏览器。</string>
 </resources>

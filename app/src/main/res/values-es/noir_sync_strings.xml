@@ -206,4 +206,10 @@
     <string name="noir_keys_start">Activar</string>
     <string name="noir_keys_locked">La bóveda de tu servidor NOIR está bloqueada. No se sincronizó: %1$s</string>
     <string name="noir_keys_refused">NOIR no aceptó %1$s: %2$s</string>
+    <string name="noir_second_title">Segundo paso</string>
+    <string name="noir_second_info">Introduce el código de tu aplicación de autenticación o uno de tus códigos de recuperación.</string>
+    <string name="noir_second_code">Código</string>
+    <string name="noir_passkey_sign_in">Iniciar sesión con una llave de acceso</string>
+    <string name="noir_passkey_info">Esto abre tu servidor en el navegador y vuelve aquí. La llave de acceso debe crearse antes en el sitio web.</string>
+    <string name="noir_no_browser">No se encontró ningún navegador en este teléfono.</string>
 </resources>

@@ -217,4 +217,10 @@
     <string name="noir_keys_start">Turn on</string>
     <string name="noir_keys_locked">The vault on your NOIR server is locked, so these could not sync: %1$s</string>
     <string name="noir_keys_refused">NOIR did not accept %1$s: %2$s</string>
+    <string name="noir_second_title">Second step</string>
+    <string name="noir_second_info">Enter the code from your authenticator app, or one of your recovery codes.</string>
+    <string name="noir_second_code">Code</string>
+    <string name="noir_passkey_sign_in">Sign in with a passkey</string>
+    <string name="noir_passkey_info">This opens your server in the browser and comes back here. The passkey has to be set up on the website first.</string>
+    <string name="noir_no_browser">No browser was found on this phone.</string>
 </resources>

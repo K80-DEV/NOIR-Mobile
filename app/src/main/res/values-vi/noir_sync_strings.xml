@@ -204,4 +204,10 @@
     <string name="noir_keys_start">Bật</string>
     <string name="noir_keys_locked">Kho khóa trên máy chủ NOIR đang bị khóa. Chưa đồng bộ: %1$s</string>
     <string name="noir_keys_refused">NOIR không chấp nhận %1$s: %2$s</string>
+    <string name="noir_second_title">Bước thứ hai</string>
+    <string name="noir_second_info">Nhập mã từ ứng dụng xác thực hoặc một trong các mã khôi phục của bạn.</string>
+    <string name="noir_second_code">Mã</string>
+    <string name="noir_passkey_sign_in">Đăng nhập bằng khóa truy cập</string>
+    <string name="noir_passkey_info">Thao tác này mở máy chủ của bạn trong trình duyệt rồi quay lại đây. Trước tiên, bạn phải tạo khóa truy cập trên trang web.</string>
+    <string name="noir_no_browser">Không tìm thấy trình duyệt trên điện thoại này.</string>
 </resources>
