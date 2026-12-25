@@ -1,0 +1,29 @@
+<resources>
+    <string name="long_task">Work until it is done</string>
+    <string name="long_task_desc">The AI works on this step by step, also while you are away. When an answer reaches its limit, the next step goes on from its notes. It uses your model and your tools, and every step costs tokens.</string>
+    <string name="long_task_goal">Task</string>
+    <string name="long_task_goal_hint">What should be finished, and how can the AI tell that it is?</string>
+    <string name="long_task_ask_after">Ask me again after at most:</string>
+    <string name="long_task_steps">Steps</string>
+    <string name="long_task_hours">Hours</string>
+    <string name="long_task_start">Start</string>
+    <string name="long_task_running">Long task is working…</string>
+    <string name="long_task_step">Step %1$d/%2$d</string>
+    <string name="long_task_go_on">Go on</string>
+    <string name="long_task_stop">Stop long task</string>
+    <string name="long_task_why_idle">Paused: nothing happened in the last steps</string>
+    <string name="long_task_why_steps">Paused: the steps are used up</string>
+    <string name="long_task_why_hours">Paused: the time is over</string>
+    <string name="long_task_why_model">Paused: the model did not answer: %1$s</string>
+    <string name="long_task_why_stopped">Paused: you stopped the step</string>
+    <string name="long_task_channel">Long tasks</string>
+    <string name="long_task_done_title">Long task finished</string>
+    <string name="long_task_waits_title">Long task is waiting for you</string>
+    <string name="long_task_runs_already">A loop or a long task already runs in this chat. Stop it first.</string>
+    <string name="long_task_too_many">At most 5 long tasks can run at the same time.</string>
+    <string name="keep_going_group">Long answers</string>
+    <string name="keep_going">Go on by itself</string>
+    <string name="keep_going_desc">When an answer reaches the output limit, or the AI only says what it will do next, it goes on without a message from you.</string>
+    <string name="own_number">Own number…</string>
+    <string name="own_number_tokens_desc">If a model allows less, its provider may refuse the request.</string>
+</resources>

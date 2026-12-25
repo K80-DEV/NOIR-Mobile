@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.ConversationSettings
 import com.newoether.agora.model.ContextBudget
+import com.newoether.agora.ui.components.OwnNumberButton
 import com.newoether.agora.ui.components.optionClickable
 import java.util.Locale
 
@@ -83,6 +84,7 @@ fun AdvancedSettingsDialog(
                     onChange = { maxTokens = it },
                     onReset = { maxTokens = null }
                 )
+                OwnNumberButton(stringResource(R.string.gen_max_tokens), maxTokens, Modifier.align(Alignment.End)) { maxTokens = it }
                 // Top P
                 AdvancedParamRow(
                     label = stringResource(R.string.gen_top_p),

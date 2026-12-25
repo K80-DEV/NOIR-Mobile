@@ -41,19 +41,23 @@ class AppUpdaterTest {
     private val notify = mockk<UpdateNotifier>(relaxed = true)
     private var newer = emptyList<UpdateInfo>()
     private var backupWorks = true
+    @Volatile private var busy = false
+    private var waited = 0
     private val day = 24 * 3600_000L
     private val now = 100 * day
 
     private val updater = AppUpdater(
         context, preferences, scope,
-        backup = { steps += "backup $it"; backupWorks }, busy = { false },
-        file = file, installer = installer, find = { newer }, now = { now }, notify = notify, inFront = { false },
+        backup = { steps += "backup $it"; backupWorks }, busy = { busy },
+        file = file, installer = installer, find = { newer }, now = { now }, notify = notify, inFront = { false }, waiting = { waited++ },
     )
 
     init {
         coEvery { file.fetch(any(), any()) } answers { steps += "download" }
         every { file.isNewerNoir() } answers { steps += "check"; true }
-        coEvery { installer.install(any(), any()) } answers { steps += "install ${firstArg<UpdateMethod>()}" }
+        coEvery { installer.install(any(), any(), any()) } answers {
+            thirdArg<() -> Boolean>()().also { if (it) steps += "install ${firstArg<UpdateMethod>()}" }
+        }
     }
 
     @After fun tearDown() = scope.cancel()
@@ -101,6 +105,30 @@ class AppUpdaterTest {
     }
 
     @Test
+    fun workThatBeginsAtTheLastMomentIsNotCutOff() = runBlocking {
+        every { file.file } answers { busy = true; File("a.apk") }
+        assertFalse(updater.automatic(version("0.9", 0, security = true)))
+        assertTrue(steps.none { it.startsWith("install") })
+        assertEquals(1, waited)
+        assertNull(updater.step.value)
+        verify { notify.notInstalled() }
+        // It is tried again soon, with the backup that was already made.
+        assertEquals("", preferences.current().tried)
+        every { file.file } returns File("a.apk")
+        busy = false
+        assertTrue(updater.automatic(version("0.9", 0, security = true)))
+        assertEquals("install SYSTEM", steps.last())
+        assertEquals(1, steps.count { it.startsWith("backup") })
+    }
+
+    @Test
+    fun aTapInstallsWhateverTheAiDoes() = runBlocking {
+        busy = true
+        updater.start(version("0.9", 0), withBackup = false)
+        kotlinx.coroutines.withTimeout(5_000) { while (steps.lastOrNull() != "install SYSTEM") kotlinx.coroutines.delay(10) }
+    }
+
+    @Test
     fun withoutABackupNothingIsInstalled() = runBlocking {
         backupWorks = false
         updater.automatic(version("0.9", 0, security = true))
@@ -119,7 +147,7 @@ class AppUpdaterTest {
         coEvery { file.fetch(any(), any()) } throws IOException("gone")
         assertTrue(updater.automatic(version("0.9.1", 0, security = true)))
         assertNull(updater.step.value)
-        coVerify(exactly = 0) { installer.install(any(), any()) }
+        coVerify(exactly = 0) { installer.install(any(), any(), any()) }
     }
 
     @Test

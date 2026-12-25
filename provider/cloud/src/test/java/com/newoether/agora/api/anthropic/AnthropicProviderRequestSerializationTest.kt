@@ -138,6 +138,18 @@ class AnthropicProviderRequestSerializationTest {
     }
 
     @Test
+    fun aHighSettingIsLoweredToTheModelsCeiling() = withServer { server ->
+        fun maxTokensFor(model: String, wanted: Int): Int = server.capture(
+            config(server, model).copy(maxTokens = wanted, thinkingEnabled = false),
+        )["max_tokens"]!!.jsonPrimitive.int
+
+        assertEquals(4096, maxTokensFor("claude-3-haiku-20240307", 1_048_576))
+        assertEquals(1000, maxTokensFor("claude-3-haiku-20240307", 1000))
+        // Nothing is known about this one, so its provider decides.
+        assertEquals(1_048_576, maxTokensFor("claude-from-tomorrow", 1_048_576))
+    }
+
+    @Test
     fun documentedCeilingsMatchOnVersionBoundariesOnly() {
         assertEquals(64_000, AnthropicOutputLimits.maxOutputTokens("claude-opus-4-5-20251101"))
         assertEquals(32_000, AnthropicOutputLimits.maxOutputTokens("claude-opus-4-20250514"))

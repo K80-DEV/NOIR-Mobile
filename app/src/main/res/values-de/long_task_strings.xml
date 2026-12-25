@@ -1,0 +1,29 @@
+<resources>
+    <string name="long_task">Arbeiten, bis es fertig ist</string>
+    <string name="long_task_desc">Die KI arbeitet Schritt für Schritt daran, auch wenn du weg bist. Erreicht eine Antwort ihr Limit, macht der nächste Schritt mit den Notizen weiter. Dein Modell und deine Werkzeuge werden benutzt, und jeder Schritt kostet Token.</string>
+    <string name="long_task_goal">Aufgabe</string>
+    <string name="long_task_goal_hint">Was soll fertig werden, und woran erkennt die KI das?</string>
+    <string name="long_task_ask_after">Spätestens wieder fragen nach:</string>
+    <string name="long_task_steps">Schritte</string>
+    <string name="long_task_hours">Stunden</string>
+    <string name="long_task_start">Starten</string>
+    <string name="long_task_running">Lange Aufgabe läuft…</string>
+    <string name="long_task_step">Schritt %1$d/%2$d</string>
+    <string name="long_task_go_on">Weiter</string>
+    <string name="long_task_stop">Lange Aufgabe beenden</string>
+    <string name="long_task_why_idle">Pausiert: In den letzten Schritten ist nichts passiert</string>
+    <string name="long_task_why_steps">Pausiert: Die Schritte sind aufgebraucht</string>
+    <string name="long_task_why_hours">Pausiert: Die Zeit ist um</string>
+    <string name="long_task_why_model">Pausiert: Das Modell hat nicht geantwortet: %1$s</string>
+    <string name="long_task_why_stopped">Pausiert: Du hast den Schritt gestoppt</string>
+    <string name="long_task_channel">Lange Aufgaben</string>
+    <string name="long_task_done_title">Lange Aufgabe fertig</string>
+    <string name="long_task_waits_title">Lange Aufgabe wartet auf dich</string>
+    <string name="long_task_runs_already">In diesem Chat läuft schon eine Schleife oder eine lange Aufgabe. Beende sie zuerst.</string>
+    <string name="long_task_too_many">Es können höchstens 5 lange Aufgaben gleichzeitig laufen.</string>
+    <string name="keep_going_group">Lange Antworten</string>
+    <string name="keep_going">Von selbst weitermachen</string>
+    <string name="keep_going_desc">Wenn eine Antwort das Ausgabelimit erreicht oder die KI nur ankündigt, was sie als Nächstes tut, macht sie ohne eine Nachricht von dir weiter.</string>
+    <string name="own_number">Eigene Zahl…</string>
+    <string name="own_number_tokens_desc">Erlaubt ein Modell weniger, kann sein Anbieter die Anfrage ablehnen.</string>
+</resources>

@@ -70,6 +70,7 @@ internal class ForegroundAutomationBridgeController(
         } else {
             BridgeOutcome.Failed(
                 modelMessage.text.takeIf { it.isNotBlank() } ?: "Generation failed",
+                modelMessage.id,
             )
         }
     }

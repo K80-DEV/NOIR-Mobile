@@ -182,6 +182,8 @@ private fun Resources.toolBaseDisplayName(
     ToolKind.MCP -> "MCP"
     ToolKind.UNKNOWN -> if (toolName == "code_execution") {
         getString(R.string.code_execution)
+    } else if (toolName == "long_task") {
+        getString(R.string.long_task)
     } else {
         fallbackToolDisplayName(toolName.ifBlank { getString(R.string.tool_context) })
     }

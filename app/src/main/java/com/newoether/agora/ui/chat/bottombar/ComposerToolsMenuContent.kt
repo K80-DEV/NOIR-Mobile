@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Compress
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.*
@@ -109,6 +110,7 @@ internal fun ComposerToolsMenuContent(
     onCompactClick: () -> Unit,
     onAdvancedClick: () -> Unit,
     onToolsClick: () -> Unit,
+    onLongTaskClick: () -> Unit = {},
 ) {
     var activeMenu by activeMenuState
     var showThinkingSheet by showThinkingSheetState
@@ -291,6 +293,16 @@ internal fun ComposerToolsMenuContent(
             }
         },
         onClick = { activeMenu = null; onToolsClick() }
+    )
+    AgoraDropdownMenuItem(
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.TaskAlt, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(stringResource(R.string.long_task))
+            }
+        },
+        onClick = { activeMenu = null; onLongTaskClick() }
     )
     AgoraDropdownMenuItem(
         text = {

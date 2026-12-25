@@ -44,6 +44,8 @@ internal class AppUpdater(
     private val now: () -> Long = System::currentTimeMillis,
     private val notify: UpdateNotifier = UpdateNotifier(context),
     private val inFront: () -> Boolean = { AppForegroundTracker.isInForeground },
+    /** Called while an update looks for a quiet moment. */
+    private val waiting: () -> Unit = {},
 ) {
     private val one = Mutex()
     private val _step = MutableStateFlow<UpdateStep?>(null)
@@ -119,7 +121,15 @@ internal class AppUpdater(
             notify.installing(info.version)
             // A security update does not wait for Shizuku to be started.
             val method = settings.method.takeUnless { automatic && it == UpdateMethod.SHIZUKU && !installer.shizukuReady() }
-            installer.install(method ?: UpdateMethod.SYSTEM, file.file)
+            // One more look at the last moment. Work may have begun since the download or the backup.
+            val asked = installer.install(method ?: UpdateMethod.SYSTEM, file.file) { !automatic || !(inFront() || busy()) }
+            if (!asked) {
+                waiting()
+                preferences.change { it.copy(tried = settings.tried, triedAt = settings.triedAt) }
+                notify.notInstalled()
+                _step.value = null
+                return false
+            }
         } catch (stopped: CancellationException) {
             _step.value = null
             throw stopped
@@ -155,7 +165,7 @@ internal class AppUpdater(
 
     /** Waits a while until nobody uses NOIR. */
     private suspend fun quiet(): Boolean = withTimeoutOrNull(QUIET_WAIT_MS) {
-        while (inFront() || busy()) delay(QUIET_STEP_MS)
+        while (inFront() || busy()) { waiting(); delay(QUIET_STEP_MS) }
         true
     } ?: false
 

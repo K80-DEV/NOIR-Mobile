@@ -120,7 +120,7 @@ internal class SandboxJobStore(
                     persist(entry)
                     entries[entry.record.jobId] = entry
                     admitted = entry
-                    val execution = scope.launch(start = CoroutineStart.LAZY) { execute(entry) }
+                    val execution = scope.launch(start = CoroutineStart.LAZY) { com.newoether.agora.service.WorkInProgress.during { execute(entry) } }
                     entry.job = execution
                     // A job cancelled before its body starts must still receive a terminal record.
                     execution.invokeOnCompletion { error -> synchronized(lock) {

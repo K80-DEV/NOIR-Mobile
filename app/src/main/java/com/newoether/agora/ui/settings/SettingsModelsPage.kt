@@ -222,6 +222,7 @@ fun SettingsModelsPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 }
             }
 
+            item(key = "keep_going") { KeepGoingGroup(viewModel, Modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp)) }
             item(key = "chat_backups") { ChatBackupsGroup(viewModel, Modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp)) }
 
             // ── Manually added models ──

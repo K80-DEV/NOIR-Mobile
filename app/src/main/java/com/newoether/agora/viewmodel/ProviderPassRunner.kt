@@ -194,7 +194,8 @@ internal class ProviderPassRunner(
         }
         val unfinished = openToolStreams.map { streamKey ->
             malformedToolCallRequest(
-                cause = "the tool call stream ended before the call was complete",
+                cause = "the tool call stream ended before the call was complete, often because it was too long. " +
+                    "Send it again in smaller parts",
                 streamKey = streamKey.takeIf { seenStreamKeys.add(it) },
             )
         }

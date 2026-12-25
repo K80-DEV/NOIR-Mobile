@@ -146,6 +146,7 @@ internal object PortableSettingsArchive {
         put("automationToolsEnabled", JsonPrimitive(sm.automationToolsEnabled.first()))
         putEncoded("taskBackupModels", sm.taskBackups.models.first())
         putEncoded("chatBackups", sm.chatBackups.settings.first())
+        put("keepGoing", JsonPrimitive(sm.keepGoing.enabled.first()))
         put("exactExecutionEnabled", JsonPrimitive(sm.exactExecutionEnabled.first()))
         put("automationWakeLockEnabled", JsonPrimitive(sm.automationWakeLockEnabled.first()))
         putEncoded("customProviders", sm.customProviders.first())
@@ -513,6 +514,7 @@ internal object PortableSettingsArchive {
                 sm.chatBackups.save(imported.copy(models = imported.models.mapNotNull(::remapModel)))
             }
         }
+        obj.boolean("keepGoing")?.let { sm.keepGoing.save(it) }
         obj.boolean("exactExecutionEnabled")?.let { sm.saveExactExecutionEnabled(it) }
         obj.boolean("automationWakeLockEnabled")?.let {
             sm.saveAutomationWakeLockEnabled(it)

@@ -4,6 +4,7 @@ import com.newoether.agora.api.ProviderConfig
 import com.newoether.agora.api.ToolDefinition
 import com.newoether.agora.api.util.ContextTokenEstimator
 import com.newoether.agora.api.util.projectGenerationStatusesForApi
+import com.newoether.agora.automation.LongTasks
 import com.newoether.agora.data.local.MessageEntity
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.model.ChatMessage
@@ -52,6 +53,7 @@ internal class GenerationApiPathBuilder(
     private val contextLoader: DurableSelectedContextLoader =
         DurableSelectedContextLoader(conversations, generationErrorFormatter, appContext = appContext),
     private val toolDefinitions: GenerationToolDefinitionSource,
+    private val longTasks: () -> LongTasks? = { LongTasks.shared },
 ) {
     /** The only path that may append a plan change. Tool continuations replay that input. */
     suspend fun buildInitial(runId: String, pass: Int, request: GenerationApiPathRequest): GenerationApiPath {
@@ -81,7 +83,9 @@ internal class GenerationApiPathBuilder(
             ).messages
 
             GenerationApiPath(
-                messages = request.context.withCompactPlan(currentPath),
+                messages = request.context.withCompactPlan(currentPath).let { path ->
+                    longTasks()?.addTo(request.conversationId, path) ?: path
+                },
                 providerConfig = providerConfig(request),
             )
         }

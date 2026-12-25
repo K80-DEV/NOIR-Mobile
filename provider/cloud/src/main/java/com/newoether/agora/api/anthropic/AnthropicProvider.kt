@@ -342,8 +342,9 @@ class AnthropicProvider(
             // where the tool call would begin, which surfaces as "the tool call vanished".
             //
             // Without an explicit value every request asks for DEFAULT_MAX_TOKENS, lowered only to
-            // the model's documented ceiling (older Claude models reject anything above it).
-            maxTokens = config.maxTokens ?: run {
+            // the model's documented ceiling (older Claude models reject anything above it). A value of
+            // the user is lowered in the same way, so one high setting works for every model.
+            maxTokens = config.maxTokens?.let { minOf(it, AnthropicOutputLimits.maxOutputTokens(modelName) ?: it) } ?: run {
                 val wanted = when {
                     thinking?.budgetTokens != null ->
                         maxOf(thinking.budgetTokens + ANSWER_HEADROOM_TOKENS, DEFAULT_MAX_TOKENS)

@@ -94,8 +94,8 @@ class ForegroundAutomationBridgeControllerTest {
         fixture.messages = listOf(modelMessage("failed", "", MessageStatus.STOPPED))
         val fallback = fixture.bridge()("conversation", "input", "model", "loop")
 
-        assertEquals(BridgeOutcome.Failed("provider error"), explicit)
-        assertEquals(BridgeOutcome.Failed("Generation failed"), fallback)
+        assertEquals(BridgeOutcome.Failed("provider error", "failed"), explicit)
+        assertEquals(BridgeOutcome.Failed("Generation failed", "failed"), fallback)
     }
 
     @Test

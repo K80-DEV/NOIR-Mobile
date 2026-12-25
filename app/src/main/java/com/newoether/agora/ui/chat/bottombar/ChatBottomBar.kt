@@ -148,6 +148,7 @@ internal fun ChatBottomBar(
     showShell: Boolean = true,
     onAdvancedClick: () -> Unit = {},
     onToolsClick: () -> Unit = {},
+    onLongTaskClick: () -> Unit = {},
     compactDefaultModel: String? = null,
     compactDefaultPrompt: String = "",
     compactDefaultRetainCount: Int = 6,
@@ -510,6 +511,7 @@ internal fun ChatBottomBar(
                             onCompactClick = onCompactClick,
                             onAdvancedClick = onAdvancedClick,
                             onToolsClick = onToolsClick,
+                            onLongTaskClick = onLongTaskClick,
                         )
                     }
                 }

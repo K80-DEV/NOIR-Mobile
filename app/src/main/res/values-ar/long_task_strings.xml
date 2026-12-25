@@ -1,0 +1,29 @@
+<resources>
+    <string name="long_task">العمل حتى الانتهاء</string>
+    <string name="long_task_desc">يعمل الذكاء الاصطناعي على ذلك خطوة بخطوة، حتى أثناء غيابك. عندما تصل الإجابة إلى حدها، تتابع الخطوة التالية من ملاحظاته. يستخدم نموذجك وأدواتك، وكل خطوة تستهلك رموزًا.</string>
+    <string name="long_task_goal">المهمة</string>
+    <string name="long_task_goal_hint">ما الذي يجب إنجازه، وكيف يعرف الذكاء الاصطناعي أنه اكتمل؟</string>
+    <string name="long_task_ask_after">اسألني مجددًا بعد ما لا يزيد عن:</string>
+    <string name="long_task_steps">الخطوات</string>
+    <string name="long_task_hours">الساعات</string>
+    <string name="long_task_start">بدء</string>
+    <string name="long_task_running">المهمة الطويلة قيد التنفيذ…</string>
+    <string name="long_task_step">الخطوة %1$d/%2$d</string>
+    <string name="long_task_go_on">متابعة</string>
+    <string name="long_task_stop">إيقاف المهمة الطويلة</string>
+    <string name="long_task_why_idle">متوقفة مؤقتًا: لم يحدث شيء في الخطوات الأخيرة</string>
+    <string name="long_task_why_steps">متوقفة مؤقتًا: استُنفدت الخطوات</string>
+    <string name="long_task_why_hours">متوقفة مؤقتًا: انتهى الوقت</string>
+    <string name="long_task_why_model">متوقفة مؤقتًا: لم يُجب النموذج: %1$s</string>
+    <string name="long_task_why_stopped">متوقفة مؤقتًا: أوقفتَ الخطوة</string>
+    <string name="long_task_channel">المهام الطويلة</string>
+    <string name="long_task_done_title">اكتملت المهمة الطويلة</string>
+    <string name="long_task_waits_title">مهمة طويلة في انتظارك</string>
+    <string name="long_task_runs_already">توجد حلقة أو مهمة طويلة قيد التشغيل في هذه الدردشة. أوقفها أولًا.</string>
+    <string name="long_task_too_many">يمكن تشغيل 5 مهام طويلة كحد أقصى في الوقت نفسه.</string>
+    <string name="keep_going_group">الإجابات الطويلة</string>
+    <string name="keep_going">المتابعة تلقائيًا</string>
+    <string name="keep_going_desc">عندما تصل الإجابة إلى حد الإخراج، أو يكتفي الذكاء الاصطناعي بذكر ما سيفعله، فإنه يتابع دون رسالة منك.</string>
+    <string name="own_number">رقم آخر…</string>
+    <string name="own_number_tokens_desc">إذا كان النموذج يسمح بأقل من ذلك، فقد يرفض المزوّد الطلب.</string>
+</resources>

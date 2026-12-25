@@ -11,13 +11,19 @@ object LoopPolicy {
     const val MIN_MAX_CYCLES = 1
     const val MAX_MAX_CYCLES = 100
 
+    /** Long tasks use the same table and may take more steps than a Loop. */
+    const val STORED_MAX_CYCLES = 1000
+
     const val DEFAULT_PROMPT = "Continue."
 
-    fun validate(intervalMs: Long, maxCycles: Int): String? = when {
+    /** For rows that were already accepted. */
+    fun validateStored(intervalMs: Long, maxCycles: Int): String? = validate(intervalMs, maxCycles, STORED_MAX_CYCLES)
+
+    fun validate(intervalMs: Long, maxCycles: Int, most: Int = MAX_MAX_CYCLES): String? = when {
         intervalMs !in MIN_INTERVAL_MS..MAX_INTERVAL_MS ->
             "interval must be between $MIN_INTERVAL_SECONDS and $MAX_INTERVAL_SECONDS seconds"
-        maxCycles !in MIN_MAX_CYCLES..MAX_MAX_CYCLES ->
-            "maxCycles must be between $MIN_MAX_CYCLES and $MAX_MAX_CYCLES"
+        maxCycles !in MIN_MAX_CYCLES..most ->
+            "maxCycles must be between $MIN_MAX_CYCLES and $most"
         else -> null
     }
 

@@ -21,9 +21,11 @@ internal class UpdateInstaller(private val context: Context) {
     fun shizukuReady() = shizuku.ready()
     fun askShizuku() = runCatching { shizuku.request() }
 
-    suspend fun install(method: UpdateMethod, apk: File) = withContext(Dispatchers.IO) {
+    /** [mayEnd] is asked at the last moment, because copying the file takes a while. False if it said no. */
+    suspend fun install(method: UpdateMethod, apk: File, mayEnd: () -> Boolean = { true }): Boolean = withContext(Dispatchers.IO) {
+        if (!mayEnd()) return@withContext false
         when (method) {
-            UpdateMethod.SYSTEM -> system(apk)
+            UpdateMethod.SYSTEM -> return@withContext system(apk, mayEnd)
             UpdateMethod.SHIZUKU -> try { answer(shizuku.install(apk)) } finally { shizuku.close() }
             UpdateMethod.ROOT -> answer(
                 shizuku.command("root", "cat ${phoneShellQuote(apk.path)} | pm install -r -S ${apk.length()}", INSTALL_SECONDS)
@@ -31,13 +33,14 @@ internal class UpdateInstaller(private val context: Context) {
             )
             UpdateMethod.BROWSER -> error("The browser installs nothing")
         }
+        true
     }
 
     private fun answer(text: String) {
         if (!text.contains("Success")) throw UpdateRefused(text.trim().take(200))
     }
 
-    private fun system(apk: File) {
+    private fun system(apk: File, mayEnd: () -> Boolean): Boolean {
         val installer = context.packageManager.packageInstaller
         // An unanswered question of an earlier try.
         installer.mySessions.forEach { runCatching { installer.abandonSession(it.sessionId) } }
@@ -54,6 +57,10 @@ internal class UpdateInstaller(private val context: Context) {
                     apk.inputStream().use { it.copyTo(output, 64 * 1024) }
                     session.fsync(output)
                 }
+                if (!mayEnd()) {
+                    session.abandon()
+                    return false
+                }
                 // Android adds its answer to this intent, so it has to be mutable. It names its receiver.
                 val mutable = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
                 val result = Intent(context, UpdateReceiver::class.java).setAction(UpdateReceiver.RESULT)
@@ -65,6 +72,7 @@ internal class UpdateInstaller(private val context: Context) {
             runCatching { installer.abandonSession(id) }
             throw error
         }
+        return true
     }
 
     companion object { const val INSTALL_SECONDS = 300L }

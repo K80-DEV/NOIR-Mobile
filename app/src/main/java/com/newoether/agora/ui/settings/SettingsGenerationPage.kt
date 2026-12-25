@@ -203,13 +203,11 @@ fun SettingsGenerationPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                             )
                         },
                         {
-                            val maxTokensPresets =
-                                intArrayOf(256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072)
                             GenParamSlider(
                                 label = stringResource(R.string.gen_max_tokens),
                                 desc = stringResource(R.string.gen_max_tokens_desc),
                                 value = defaultMaxTokens,
-                                presets = maxTokensPresets,
+                                presets = com.newoether.agora.presentation.advancedMaxTokensPresets,
                                 format = { it.toString() },
                                 onValueChange = { viewModel.settings.setDefaultMaxTokens(it) },
                                 onReset = { viewModel.settings.setDefaultMaxTokens(null) }
@@ -450,7 +448,8 @@ private fun GenParamSlider(
                         )
                     } else {
                         Text(
-                            text = format(presets[draftIndex]),
+                            // A number that was typed can lie between two steps of the slider.
+                            text = format(value?.takeIf { toIndex(it) == draftIndex } ?: presets[draftIndex]),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
@@ -486,7 +485,7 @@ private fun GenParamSlider(
                         val committedValue = presets[committedIndex]
                         val shouldCommit = value != null || committedIndex != defaultIndex
                         if (shouldCommit) {
-                            if (value != committedValue) {
+                            if (value == null || toIndex(value) != committedIndex) {
                                 sliderGate.expectPersisted(
                                     committedValue,
                                     committedIndex.toFloat(),
@@ -504,6 +503,7 @@ private fun GenParamSlider(
                     // Without a value nothing is sent, so the handle does not look like a setting.
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).alpha(if (hasExplicitOrDraftValue) 1f else 0.35f)
                 )
+                com.newoether.agora.ui.components.OwnNumberButton(label, value, Modifier.align(Alignment.End), onValueChange)
             }
         }
     }

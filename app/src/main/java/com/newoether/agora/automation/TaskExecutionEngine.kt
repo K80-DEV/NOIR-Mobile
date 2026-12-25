@@ -138,7 +138,7 @@ class TaskExecutionEngine(
         data object NotDelegated : BridgeOutcome
         data class Busy(val reason: String = "Conversation is already generating") : BridgeOutcome
         data class Completed(val modelMessageId: String, val text: String) : BridgeOutcome
-        data class Failed(val reason: String) : BridgeOutcome
+        data class Failed(val reason: String, val modelMessageId: String? = null) : BridgeOutcome
     }
 
     /** Embedding subsystem powering RAG/semantic-search context during generation.
@@ -311,7 +311,7 @@ class TaskExecutionEngine(
                 is BridgeOutcome.Completed ->
                     return Result.Success(outcome.modelMessageId, outcome.text)
                 is BridgeOutcome.Busy -> return Result.Busy(outcome.reason)
-                is BridgeOutcome.Failed -> return Result.Failure(outcome.reason)
+                is BridgeOutcome.Failed -> return Result.Failure(outcome.reason, outcome.modelMessageId)
                 BridgeOutcome.NotDelegated -> Unit
             }
         }
