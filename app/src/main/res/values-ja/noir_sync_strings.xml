@@ -204,4 +204,10 @@
     <string name="noir_keys_start">オンにする</string>
     <string name="noir_keys_locked">NOIR サーバーの保管庫がロックされています。同期できなかったもの: %1$s</string>
     <string name="noir_keys_refused">NOIR は %1$s を受け付けませんでした: %2$s</string>
+    <string name="noir_second_title">2段階目</string>
+    <string name="noir_second_info">認証アプリのコード、または回復コードの1つを入力してください。</string>
+    <string name="noir_second_code">コード</string>
+    <string name="noir_passkey_sign_in">パスキーでサインイン</string>
+    <string name="noir_passkey_info">ブラウザーでサーバーを開き、ここに戻ります。先にウェブサイトでパスキーを設定してください。</string>
+    <string name="noir_no_browser">このスマートフォンにブラウザーが見つかりません。</string>
 </resources>

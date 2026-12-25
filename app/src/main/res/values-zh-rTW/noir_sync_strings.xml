@@ -204,4 +204,10 @@
     <string name="noir_keys_start">開啟</string>
     <string name="noir_keys_locked">NOIR 伺服器上的保管庫已鎖定，未能同步：%1$s</string>
     <string name="noir_keys_refused">NOIR 未接受 %1$s：%2$s</string>
+    <string name="noir_second_title">第二步</string>
+    <string name="noir_second_info">輸入驗證器應用程式中的驗證碼，或您的其中一個復原碼。</string>
+    <string name="noir_second_code">驗證碼</string>
+    <string name="noir_passkey_sign_in">使用密碼金鑰登入</string>
+    <string name="noir_passkey_info">這會在瀏覽器中開啟您的伺服器，然後返回這裡。需要先在網站上設定密碼金鑰。</string>
+    <string name="noir_no_browser">此手機上找不到瀏覽器。</string>
 </resources>

@@ -16,6 +16,12 @@ under **Settings → Connections → NOIR app**. The owner can also do that for 
 
 With **Stay signed in on this phone**, the session is saved encrypted with a key that cannot leave the phone. Your password is not saved. **Sign out** ends the session on the server as well. If you lose the phone, open the website and choose **Log out all devices**.
 
+## Second step and passkeys { #second-step }
+
+If your account asks for a code after the password, the app shows a field for it. Use the code from your authenticator app or a recovery code.
+
+**Sign in with a passkey** opens your server in the browser of the phone, because a passkey belongs to the server's address. Afterwards, tap **Open the NOIR app**. Set up the passkey on the website first, under **Settings → Passwords & approvals → Signing in**. It needs a host name and a certificate that the phone trusts. If you use key sync, it asks for your password once more after a sign-in with a passkey.
+
 ## Sync chats { #sync-chats }
 
 **Sync all chats and account data** copies chats in both directions, including attachments and history. Long chats are sent in pieces, and an interrupted sync continues where it stopped. A chat that has not changed is not sent again.

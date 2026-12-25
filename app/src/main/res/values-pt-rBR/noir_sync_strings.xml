@@ -206,4 +206,10 @@
     <string name="noir_keys_start">Ativar</string>
     <string name="noir_keys_locked">O cofre do seu servidor NOIR está bloqueado. Não sincronizado: %1$s</string>
     <string name="noir_keys_refused">O NOIR não aceitou %1$s: %2$s</string>
+    <string name="noir_second_title">Segunda etapa</string>
+    <string name="noir_second_info">Digite o código do seu aplicativo autenticador ou um dos seus códigos de recuperação.</string>
+    <string name="noir_second_code">Código</string>
+    <string name="noir_passkey_sign_in">Entrar com uma chave de acesso</string>
+    <string name="noir_passkey_info">Isso abre seu servidor no navegador e volta para cá. A chave de acesso precisa ser criada antes no site.</string>
+    <string name="noir_no_browser">Nenhum navegador foi encontrado neste telefone.</string>
 </resources>

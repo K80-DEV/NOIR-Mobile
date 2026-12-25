@@ -80,7 +80,26 @@ private data class NoirAppend(val base: String?, val title: String, val append: 
 private data class NoirAppendResult(val count: Int)
 
 @Serializable
-private data class NoirError(val error: String, val confirm: String? = null)
+private data class NoirError(
+    val error: String,
+    val confirm: String? = null,
+    val second: NoirSecondStep? = null,
+    /** The password has to be entered again. */
+    val again: Boolean = false,
+)
+
+/** What the account asks for after the password. */
+@Serializable
+internal data class NoirSecondStep(val ticket: String, val ways: List<String> = emptyList())
+
+@Serializable
+private data class NoirSecondCode(val ticket: String, val code: String)
+
+@Serializable
+private data class NoirBrowserCode(val code: String, val verifier: String)
+
+@Serializable
+private data class NoirSignedIn(val username: String = "")
 
 /** A command on the NOIR server that runs only after someone allows it. */
 @Serializable
@@ -155,7 +174,10 @@ private suspend fun Call.answer(): Response = suspendCancellableCoroutine { wait
 internal class NoirCertificate(val address: String, val encoded: ByteArray, val trusted: Boolean)
 
 /** [confirm] names what the server wants the user to agree to before it does this. */
-internal class NoirHttpException(val status: Int, message: String, val confirm: String? = null) : IOException(message)
+internal class NoirHttpException(
+    val status: Int, message: String, val confirm: String? = null,
+    val second: NoirSecondStep? = null, val again: Boolean = false,
+) : IOException(message)
 
 internal class NoirSyncApi private constructor(
     private val base: HttpUrl,
@@ -253,12 +275,14 @@ internal class NoirSyncApi private constructor(
                     val message = when {
                         response.isRedirect -> "Use the final HTTPS URL for your NOIR server."
                         response.code == 404 && path.endsWith("/transport") -> "This NOIR server does not have mobile sync enabled."
+                        path.startsWith("api/login/") && response.code == 404 -> "Update your NOIR server to use this."
+                        path.startsWith("api/login/") && error != null -> error
                         response.code == 401 -> "NOIR rejected the sign-in or the session expired."
                         else -> error ?: "NOIR returned HTTP ${response.code}."
                     }
-                    throw NoirHttpException(response.code, message, reply?.confirm)
+                    throw NoirHttpException(response.code, message, reply?.confirm, reply?.second, reply?.again == true)
                 }
-                if (path == "api/login") {
+                if (path == "api/login" || path.startsWith("api/login/")) {
                     session = Cookie.parseAll(target, response.headers).firstOrNull { it.name == sessionCookie }
                         ?: throw IOException("NOIR did not return a session cookie.")
                 }
@@ -270,6 +294,22 @@ internal class NoirSyncApi private constructor(
         call("$syncPath/transport")
         call("api/login", body = json.encodeToString(NoirCredentials(username, password)))
         return list()
+    }
+
+    /** [code] comes from an authenticator app, or is a recovery code. */
+    suspend fun secondStep(step: NoirSecondStep, code: String): NoirPage {
+        call("api/login/second", body = json.encodeToString(NoirSecondCode(step.ticket, code)))
+        return list()
+    }
+
+    /** The sign-in page of the server for the browser, which can use passkeys. */
+    fun browserPage(challenge: String, state: String): String = base.newBuilder().addPathSegment("login")
+        .addQueryParameter("app", challenge).addQueryParameter("state", state).build().toString()
+
+    /** [code] came back from the browser. Only who knows the [verifier] can use it. Returns the username, too. */
+    suspend fun fromBrowser(code: String, verifier: String): Pair<String, NoirPage> {
+        val name = json.decodeFromString<NoirSignedIn>(call("api/login/app", body = json.encodeToString(NoirBrowserCode(code, verifier))))
+        return name.username to list()
     }
 
     suspend fun signOut() {

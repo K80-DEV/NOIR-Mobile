@@ -205,4 +205,10 @@
     <string name="noir_keys_start">Einschalten</string>
     <string name="noir_keys_locked">Der Tresor auf deinem NOIR-Server ist gesperrt. Nicht synchronisiert: %1$s</string>
     <string name="noir_keys_refused">NOIR hat %1$s nicht angenommen: %2$s</string>
+    <string name="noir_second_title">Zweiter Schritt</string>
+    <string name="noir_second_info">Gib den Code aus deiner Authenticator-App oder einen deiner Wiederherstellungscodes ein.</string>
+    <string name="noir_second_code">Code</string>
+    <string name="noir_passkey_sign_in">Mit Passkey anmelden</string>
+    <string name="noir_passkey_info">Dies öffnet deinen Server im Browser und kehrt hierher zurück. Der Passkey muss zuerst auf der Website eingerichtet werden.</string>
+    <string name="noir_no_browser">Auf diesem Telefon wurde kein Browser gefunden.</string>
 </resources>
