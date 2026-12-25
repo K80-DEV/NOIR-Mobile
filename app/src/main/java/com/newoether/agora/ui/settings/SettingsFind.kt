@@ -49,7 +49,7 @@ internal val settingsOnPage: Map<String, List<Int>> = mapOf(
     "sync" to listOf(R.string.noir_server, R.string.noir_auto_sync, R.string.noir_command_allow_all, R.string.noir_command_background, R.string.noir_push_title),
     "memory" to listOf(R.string.memory_active_title, R.string.memory_saved_title),
     "datacontrol" to listOf(R.string.data_import_title, R.string.data_export_title, R.string.storage_title, R.string.auto_backup_title,
-        R.string.gpt_import_title, R.string.claude_import_title, R.string.kai_import_title),
+        R.string.gpt_import_title, R.string.claude_import_title, R.string.kai_import_title, R.string.lock_title, R.string.backup_password_auto),
     "usage" to listOf(R.string.usage_chart_daily, R.string.usage_by_model),
     "appearance" to listOf(R.string.theme_mode, R.string.amoled_mode, R.string.dynamic_color, R.string.color_scheme, R.string.agent_name,
         R.string.sidebar_width, R.string.reduce_motion, R.string.haptic_feedback, R.string.stick_to_bottom, R.string.blur_effects,

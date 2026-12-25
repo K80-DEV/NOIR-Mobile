@@ -15,7 +15,19 @@ A `.agora` file is a versioned ZIP archive (currently format version 4). Dependi
 - provider API keys and other secrets, only when explicitly selected.
 
 !!! warning "Protect archives that contain secrets"
-    Included secrets are stored unencrypted inside the archive. Store and transfer that file as carefully as the original credentials.
+    Without a password, everything in the archive can be read by anyone who gets the file, also included secrets. Store and transfer such a file as carefully as the original credentials.
+
+## Protect a Backup with a Password
+
+**Protect with a password** is on when you export. Choose at least 8 characters; a few random words are better than a short complicated password. The whole file is then encrypted, also its list of contents. When you import it, NOIR asks for the password.
+
+**Nobody can open the file without the password.** There is no way to reset it, and NOIR cannot help. Keep it outside this phone, for example in your password manager.
+
+For automatic backups, turn on **Encrypt automatic backups** and choose a password once. It also applies to the backup NOIR makes before an update. The phone keeps this password encrypted, so backups run by themselves and open on this phone without asking. On a new phone you need the password. Backups made earlier are not changed. To choose another password, tap the entry again; older backups keep the one they were made with.
+
+Older versions of NOIR, Agora and other apps cannot open a protected backup. On a computer you can open it without NOIR: `scripts/open_backup.py` in the source code turns it into an ordinary ZIP file. The encryption is AES-256-GCM, with a key made from your password by Argon2id.
+
+## Import
 
 Before a native import, NOIR loads a preview and lists the categories present. Choose **Merge**, **Replace**, or **Skip** independently for conversations, memories, system prompts, settings, API keys, and the local sandbox. An archive version the installed app does not support displays an error and disables the Import confirmation.
 
@@ -72,5 +84,7 @@ A Kai export can contain API keys and passwords in plain text. NOIR does not imp
 ## Automatic Backup
 
 WorkManager can create periodic backups with a selected destination, schedule, category set, and retention policy. Android background scheduling is best-effort; battery policy and storage access can affect timing.
+
+To encrypt them, see [Protect a Backup with a Password](#protect-a-backup-with-a-password).
 
 See [Privacy & Security](privacy.md).

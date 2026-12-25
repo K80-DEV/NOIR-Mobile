@@ -176,7 +176,7 @@ internal class NativeBackupArchive private constructor(
         private const val NON_SEEKABLE_SOURCE_MESSAGE =
             "Backup source does not support random access; download it to local storage and select the local file"
 
-        fun open(context: Context, uri: Uri): NativeBackupArchive? {
+        fun open(context: Context, uri: Uri, password: String? = null): NativeBackupArchive? {
             val descriptor = context.contentResolver.openFileDescriptor(uri, "r") ?: return null
             val source = ParcelFileDescriptor.AutoCloseInputStream(descriptor)
             return try {
@@ -184,6 +184,7 @@ internal class NativeBackupArchive private constructor(
                     channel = source.channel,
                     sourceCloseable = source,
                     ownedTemporaryFile = null,
+                    password = password,
                 )
             } catch (error: Exception) {
                 runCatching { source.close() }
@@ -228,6 +229,7 @@ internal class NativeBackupArchive private constructor(
             sourceCloseable: Closeable?,
             ownedTemporaryFile: File?,
             metadataLimitBytes: Long = MAX_METADATA_BYTES,
+            password: String? = null,
         ): NativeBackupArchive {
             try {
                 val position = channel.position()
@@ -241,7 +243,7 @@ internal class NativeBackupArchive private constructor(
             var zip: CommonsZipFile? = null
             try {
                 zip = CommonsZipFile.builder()
-                    .setSeekableByteChannel(channel)
+                    .setSeekableByteChannel(if (EncryptedArchive.isEncrypted(channel)) DecryptingChannel(channel, password) else channel)
                     .get()
                 val entries = validateArchive(zip, metadataLimitBytes)
                 return NativeBackupArchive(

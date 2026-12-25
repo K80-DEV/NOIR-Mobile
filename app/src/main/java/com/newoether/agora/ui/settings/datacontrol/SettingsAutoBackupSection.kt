@@ -90,6 +90,8 @@ internal fun AutoBackupSection(viewModel: ChatViewModel) {
             // Directory
             add { AutoBackupDirectoryItem(viewModel) }
 
+            add { AutoBackupPasswordItem(viewModel.importExport) }
+
             // Auto delete toggle
             add {
                 SettingsItem(
@@ -241,6 +243,7 @@ private fun AutoBackupCategoriesItem(viewModel: ChatViewModel) {
     if (showDialog) {
         AutoBackupCategoriesDialog(
             selectedKeys = selectedKeys,
+            encrypted = viewModel.importExport.backupsEncrypted.collectAsState(false).value,
             onDismiss = { showDialog = false },
             onConfirm = { newKeys ->
                 viewModel.dataControl.setAutoBackupCategories(newKeys.joinToString(","))
@@ -253,6 +256,7 @@ private fun AutoBackupCategoriesItem(viewModel: ChatViewModel) {
 @Composable
 private fun AutoBackupCategoriesDialog(
     selectedKeys: Set<String>,
+    encrypted: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (Set<String>) -> Unit
 ) {
@@ -265,7 +269,7 @@ private fun AutoBackupCategoriesDialog(
         "sandbox" to R.string.export_category_sandbox,
     )
     var current by remember { mutableStateOf(selectedKeys) }
-    val apiKeysChecked = "api_keys" in current
+    val apiKeysChecked = "api_keys" in current && !encrypted
     val anyChecked = current.isNotEmpty()
 
     AlertDialog(

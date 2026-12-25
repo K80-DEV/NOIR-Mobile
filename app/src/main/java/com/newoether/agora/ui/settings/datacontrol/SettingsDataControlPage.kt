@@ -98,16 +98,18 @@ internal fun DataControlRootPage(
     // Capture export selections so they survive the SAF picker flow
     var pendingExportCategories by remember { mutableStateOf<Set<DataExporter.ExportCategory>>(emptySet()) }
     var pendingExportIncludeApiKeys by remember { mutableStateOf(false) }
+    var pendingExportPassword by remember { mutableStateOf<String?>(null) }
 
     // SAF launchers
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri ->
         if (uri != null && pendingExportCategories.isNotEmpty()) {
-            viewModel.importExport.exportData(uri, pendingExportCategories, pendingExportIncludeApiKeys)
+            viewModel.importExport.exportData(uri, pendingExportCategories, pendingExportIncludeApiKeys, pendingExportPassword)
             pendingExportCategories = emptySet()
             pendingExportIncludeApiKeys = false
         }
+        pendingExportPassword = null
     }
 
     val importLauncher = rememberLauncherForActivityResult(
@@ -247,6 +249,7 @@ internal fun DataControlRootPage(
                 // Auto Backup group
                 // ═══════════════════════════════════════════════
                 AutoBackupSection(viewModel)
+                AppLockGroup()
                 }
 
                 // Show Claude import dialog when preview is loaded
@@ -301,15 +304,18 @@ internal fun DataControlRootPage(
             memoryCount = memoryCount,
             promptCount = promptCount,
             onDismiss = { showExportDialog = false },
-            onExport = { categories, includeApiKeys ->
+            onExport = { categories, includeApiKeys, password ->
                 showExportDialog = false
                 pendingExportCategories = categories
                 pendingExportIncludeApiKeys = includeApiKeys
+                pendingExportPassword = password
                 val filename = "NOIR_export_${java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())}.agora"
                 exportLauncher.launch(filename)
             }
         )
     }
+
+    ImportPasswordDialog(viewModel.importExport)
 
     // Invalid import error
     if (invalidImportMessage != null) {

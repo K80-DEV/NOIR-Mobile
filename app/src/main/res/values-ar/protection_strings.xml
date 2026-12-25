@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">قفل التطبيق</string>
+    <string name="lock_desc">طلب بصمتك أو وجهك أو رمز PIN عند فتح NOIR</string>
+    <string name="lock_none">عيّن أولاً قفل شاشة في Android، مثل رمز PIN</string>
+    <string name="lock_after">القفل بعد المغادرة</string>
+    <string name="lock_now">فوراً</string>
+    <string name="lock_minutes">%1$d د</string>
+    <string name="lock_assistant">المساعد دون فتح القفل</string>
+    <string name="lock_assistant_desc">عندها يمكن لأي شخص يحمل هاتفك المفتوح استخدام المساعد</string>
+    <string name="lock_info">يمنع هذا من يحمل هاتفك المفتوح من الدخول. لا يشفّر محادثاتك. تستمر المهام في العمل وتظل الإشعارات تعرض النص. أثناء قفل NOIR لا يمكن للتطبيقات الأخرى فتح ملفات بيئة الاختبار المعزولة.</string>
+    <string name="lock_locked">NOIR مقفل</string>
+    <string name="lock_unlock">فتح القفل</string>
+    <string name="lock_prompt">فتح قفل NOIR</string>
+    <string name="lock_confirm">أكّد أنك أنت</string>
+    <string name="lock_settings">فتح الإعدادات</string>
+    <string name="backup_password">كلمة المرور</string>
+    <string name="backup_password_again">كلمة المرور مرة أخرى</string>
+    <string name="backup_password_short">%1$d أحرف على الأقل</string>
+    <string name="backup_password_different">كلمتا المرور غير متطابقتين</string>
+    <string name="backup_password_warning">من دون كلمة المرور هذه لا يمكن لأحد فتح النسخة الاحتياطية، ولا حتى أنت. احتفظ بها خارج هذا الهاتف.</string>
+    <string name="backup_password_needed">هذه النسخة الاحتياطية محمية بكلمة مرور</string>
+    <string name="backup_password_wrong">كلمة المرور خاطئة</string>
+    <string name="backup_password_open">فتح</string>
+    <string name="backup_password_protect">الحماية بكلمة مرور</string>
+    <string name="backup_password_auto">تشفير النسخ الاحتياطية التلقائية</string>
+    <string name="backup_password_auto_on">مفعّل، ويشمل النسخ قبل التحديث</string>
+    <string name="backup_password_auto_off">متوقف: يمكن لأي شخص يحصل على ملف نسخة احتياطية قراءته</string>
+    <string name="backup_password_auto_info">تبقى النسخ السابقة كما هي حتى تُحذف.</string>
+    <string name="backup_password_not_saved">لم يتمكن الهاتف من حفظ كلمة المرور بأمان. لم يتغير شيء.</string>
+</resources>

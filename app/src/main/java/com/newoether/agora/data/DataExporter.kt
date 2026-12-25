@@ -641,6 +641,7 @@ class DataExporter(
         includeApiKeys: Boolean,
         baselineFile: File? = null,
         onlyConversation: String? = null,
+        password: String? = null,
         onProgress: (Float) -> Unit = {}
     ): ExportResult = withContext(Dispatchers.IO) {
         val appInfo = context.packageManager.getPackageInfo(context.packageName, 0)
@@ -659,7 +660,7 @@ class DataExporter(
         var imagesExportedTotal = 0
         var missingResourceCount = 0
         val baseline = if (ExportCategory.CONVERSATIONS in categories) {
-            NativeBackupV5Baseline.openOrNull(baselineFile)
+            NativeBackupV5Baseline.openOrNull(baselineFile, password)
         } else {
             null
         }
@@ -693,7 +694,8 @@ class DataExporter(
             val rawOutput = context.contentResolver.openOutputStream(uri)
                 ?: throw IOException("Could not open the selected backup destination")
             rawOutput.use { raw ->
-                val zip = ZipArchiveOutputStream(BufferedOutputStream(raw, OUTPUT_BUFFER_BYTES))
+                val encrypted = password?.let { EncryptingOutputStream(raw, it) }
+                val zip = ZipArchiveOutputStream(BufferedOutputStream(encrypted ?: raw, OUTPUT_BUFFER_BYTES))
 
                 // Manifest
                 zip.putArchiveEntry(ZipArchiveEntry(NativeBackupFormat.MANIFEST_ENTRY))
@@ -768,6 +770,7 @@ class DataExporter(
 
                 zip.finish()
                 zip.flush()
+                encrypted?.finish()
             }
 
             onProgress(1f)

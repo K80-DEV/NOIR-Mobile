@@ -29,7 +29,7 @@ Crash reports are never submitted automatically. NOIR does not include a general
 
 ## Backups and exports
 
-A `.agora` export is a ZIP archive. If you explicitly include API keys or other secrets, those values are unencrypted inside the archive. Protect and delete exported copies as appropriate.
+A `.agora` export is a ZIP archive. If you protect it with a password, all of it is encrypted, and nobody can open it without the password. If you do not, everything in it can be read, also API keys and other secrets that you include. Protect and delete exported copies as appropriate.
 
 ## Transport and proxy
 

@@ -2,6 +2,8 @@ package com.newoether.agora
 
 import android.app.Application
 import com.newoether.agora.api.util.tokens.bpe.O200kBase
+import com.newoether.agora.applock.AppLock
+import com.newoether.agora.applock.AppLockGuard
 import com.newoether.agora.data.local.ChatDatabase
 import com.newoether.agora.di.AppContainer
 import com.newoether.agora.diagnostics.DeveloperDiagnostics
@@ -60,6 +62,7 @@ class AgoraApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         CrashReporter.install(this)
+        registerActivityLifecycleCallbacks(AppLockGuard(AppLock.get(this)))
         if (PHONE_USE_SUPPORTED) {
             com.newoether.agora.phone.PhoneScreenTimeout.process(this).recoverOnAppEvents(this, startupScope)
         }

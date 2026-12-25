@@ -131,7 +131,7 @@ NOIR stores chat history locally and sends model requests directly to the provid
 
 - **Review what leaves the device.** Requests may include history, memories, attachments, screenshots and tool results. Remote embedding and speech services receive the text or audio they process. Review proxy bypass rules for local services.
 - **Limit access.** Shell commands run with the target account's permissions. A Conch API key enables application-layer encryption. Without one, Conch sends plain JSON and relies on HTTPS for confidentiality. Use WebUI only on trusted networks.
-- **Back up deliberately.** [Import or export](docs/en/import-export.md) selected data in `.agora` ZIP archives, schedule backups that reuse unchanged data, or import Kai, ChatGPT and Claude histories. Exported secrets are unencrypted inside the archive. Android normally protects secret settings with Keystore-backed AES-GCM, but legacy values and an encryption-failure fallback can leave plaintext in DataStore.
+- **Back up deliberately.** [Import or export](docs/en/import-export.md) selected data in `.agora` ZIP archives, schedule backups that reuse unchanged data, or import Kai, ChatGPT and Claude histories. A password can protect them; without one, everything in the archive can be read. Android normally protects secret settings with Keystore-backed AES-GCM, but legacy values and an encryption-failure fallback can leave plaintext in DataStore.
 
 Inspect request and token activity in **Settings → Usage**. Update checks can contact external services. Crash reports are sent only when you submit them. See [Privacy & Security](docs/en/privacy.md) and the [Privacy Policy](PRIVACY.md).
 

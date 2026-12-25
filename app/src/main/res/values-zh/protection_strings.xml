@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">应用锁</string>
+    <string name="lock_desc">打开 NOIR 时验证指纹、面容或 PIN</string>
+    <string name="lock_none">请先在 Android 中设置屏幕锁定，例如 PIN</string>
+    <string name="lock_after">离开后锁定</string>
+    <string name="lock_now">立即</string>
+    <string name="lock_minutes">%1$d 分钟</string>
+    <string name="lock_assistant">无需解锁即可使用助手</string>
+    <string name="lock_assistant_desc">这样任何拿着你已解锁手机的人都能使用助手</string>
+    <string name="lock_info">可防止拿着你已解锁手机的人打开 NOIR。它不会加密你的聊天。任务会继续运行，通知仍会显示内容。NOIR 锁定期间，其他应用无法打开沙盒中的文件。</string>
+    <string name="lock_locked">NOIR 已锁定</string>
+    <string name="lock_unlock">解锁</string>
+    <string name="lock_prompt">解锁 NOIR</string>
+    <string name="lock_confirm">请确认是你本人</string>
+    <string name="lock_settings">打开设置</string>
+    <string name="backup_password">密码</string>
+    <string name="backup_password_again">再次输入密码</string>
+    <string name="backup_password_short">至少 %1$d 个字符</string>
+    <string name="backup_password_different">两次输入的密码不一致</string>
+    <string name="backup_password_warning">没有这个密码，任何人都无法打开备份，包括你自己。请把它保存在这部手机以外的地方。</string>
+    <string name="backup_password_needed">此备份有密码</string>
+    <string name="backup_password_wrong">密码错误</string>
+    <string name="backup_password_open">打开</string>
+    <string name="backup_password_protect">用密码保护</string>
+    <string name="backup_password_auto">加密自动备份</string>
+    <string name="backup_password_auto_on">已开启，更新前的备份也会加密</string>
+    <string name="backup_password_auto_off">已关闭：任何拿到备份文件的人都能读取</string>
+    <string name="backup_password_auto_info">之前的备份会保持原样，直到被删除。</string>
+    <string name="backup_password_not_saved">手机无法安全地保存密码。未作任何更改。</string>
+</resources>

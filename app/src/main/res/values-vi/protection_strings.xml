@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">Khóa ứng dụng</string>
+    <string name="lock_desc">Hỏi vân tay, khuôn mặt hoặc mã PIN khi mở NOIR</string>
+    <string name="lock_none">Trước tiên hãy đặt khóa màn hình trong Android, ví dụ mã PIN</string>
+    <string name="lock_after">Khóa sau khi rời đi</string>
+    <string name="lock_now">Ngay lập tức</string>
+    <string name="lock_minutes">%1$d phút</string>
+    <string name="lock_assistant">Trợ lý không cần mở khóa</string>
+    <string name="lock_assistant_desc">Khi đó, bất kỳ ai cầm điện thoại đã mở khóa của bạn đều dùng được trợ lý</string>
+    <string name="lock_info">Tính năng này ngăn người đang cầm điện thoại đã mở khóa của bạn. Nó không mã hóa các cuộc trò chuyện. Tác vụ vẫn chạy và thông báo vẫn hiển thị nội dung. Khi NOIR bị khóa, ứng dụng khác không thể mở tệp trong sandbox.</string>
+    <string name="lock_locked">NOIR đã bị khóa</string>
+    <string name="lock_unlock">Mở khóa</string>
+    <string name="lock_prompt">Mở khóa NOIR</string>
+    <string name="lock_confirm">Xác nhận đó là bạn</string>
+    <string name="lock_settings">Mở cài đặt</string>
+    <string name="backup_password">Mật khẩu</string>
+    <string name="backup_password_again">Nhập lại mật khẩu</string>
+    <string name="backup_password_short">Ít nhất %1$d ký tự</string>
+    <string name="backup_password_different">Mật khẩu không khớp</string>
+    <string name="backup_password_warning">Không có mật khẩu này thì không ai mở được bản sao lưu, kể cả bạn. Hãy cất nó ở nơi khác ngoài điện thoại này.</string>
+    <string name="backup_password_needed">Bản sao lưu này có mật khẩu</string>
+    <string name="backup_password_wrong">Sai mật khẩu</string>
+    <string name="backup_password_open">Mở</string>
+    <string name="backup_password_protect">Bảo vệ bằng mật khẩu</string>
+    <string name="backup_password_auto">Mã hóa bản sao lưu tự động</string>
+    <string name="backup_password_auto_on">Bật, cả cho bản sao lưu trước khi cập nhật</string>
+    <string name="backup_password_auto_off">Tắt: ai lấy được tệp sao lưu đều đọc được</string>
+    <string name="backup_password_auto_info">Các bản sao lưu trước đó giữ nguyên cho đến khi bị xóa.</string>
+    <string name="backup_password_not_saved">Điện thoại không thể lưu mật khẩu an toàn. Không có gì thay đổi.</string>
+</resources>

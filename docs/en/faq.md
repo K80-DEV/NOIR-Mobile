@@ -6,7 +6,7 @@ No. Conversations are stored locally and chat requests go from the device to the
 
 ## Where are API keys stored?
 
-Secret settings normally use an AES-256-GCM envelope backed by the Android Keystore. Legacy values are accepted as plaintext, and encryption failure deliberately falls back to plaintext rather than losing the value. If you include secrets in a backup, they are also unencrypted inside that archive; protect the device and file accordingly.
+Secret settings normally use an AES-256-GCM envelope backed by the Android Keystore. Legacy values are accepted as plaintext, and encryption failure deliberately falls back to plaintext rather than losing the value. If you include secrets in a backup without a password, they are also unencrypted inside that archive; protect the device and file accordingly.
 
 ## Which interface languages are available?
 

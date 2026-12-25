@@ -1,0 +1,30 @@
+<resources>
+    <string name="lock_title">Bloqueo de la aplicación</string>
+    <string name="lock_desc">Pedir tu huella, tu cara o tu PIN al abrir NOIR</string>
+    <string name="lock_none">Primero configura un bloqueo de pantalla en Android, por ejemplo un PIN</string>
+    <string name="lock_after">Bloquear después de salir</string>
+    <string name="lock_now">Al momento</string>
+    <string name="lock_minutes">%1$d min</string>
+    <string name="lock_assistant">Asistente sin desbloquear</string>
+    <string name="lock_assistant_desc">Quien tenga tu teléfono desbloqueado podrá usar el asistente</string>
+    <string name="lock_info">Esto impide el acceso a quien tenga tu teléfono desbloqueado. No cifra tus chats. Las tareas siguen funcionando y las notificaciones siguen mostrando texto. Mientras NOIR está bloqueado, otras aplicaciones no pueden abrir archivos del entorno aislado.</string>
+    <string name="lock_locked">NOIR está bloqueado</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_prompt">Desbloquear NOIR</string>
+    <string name="lock_confirm">Confirma que eres tú</string>
+    <string name="lock_settings">Abrir ajustes</string>
+    <string name="backup_password">Contraseña</string>
+    <string name="backup_password_again">Repite la contraseña</string>
+    <string name="backup_password_short">Al menos %1$d caracteres</string>
+    <string name="backup_password_different">Las contraseñas no coinciden</string>
+    <string name="backup_password_warning">Sin esta contraseña nadie puede abrir la copia de seguridad, ni siquiera tú. Guárdala fuera de este teléfono.</string>
+    <string name="backup_password_needed">Esta copia de seguridad tiene contraseña</string>
+    <string name="backup_password_wrong">Contraseña incorrecta</string>
+    <string name="backup_password_open">Abrir</string>
+    <string name="backup_password_protect">Proteger con una contraseña</string>
+    <string name="backup_password_auto">Cifrar las copias de seguridad automáticas</string>
+    <string name="backup_password_auto_on">Activado, también para las copias antes de una actualización</string>
+    <string name="backup_password_auto_off">Desactivado: quien consiga un archivo de copia puede leerlo</string>
+    <string name="backup_password_auto_info">Las copias anteriores quedan como están hasta que se borren.</string>
+    <string name="backup_password_not_saved">El teléfono no pudo guardar la contraseña de forma segura. No se ha cambiado nada.</string>
+</resources>
