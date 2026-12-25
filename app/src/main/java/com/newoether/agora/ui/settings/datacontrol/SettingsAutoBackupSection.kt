@@ -92,6 +92,12 @@ internal fun AutoBackupSection(viewModel: ChatViewModel) {
 
             add { AutoBackupPasswordItem(viewModel.importExport) }
 
+            add {
+                val encrypted by viewModel.importExport.backupsEncrypted.collectAsState(false)
+                val cloud = viewModel.dataControl.cloud
+                CloudBackupItem(cloud, encrypted) { viewModel.importExport.disconnect(cloud) }
+            }
+
             // Auto delete toggle
             add {
                 SettingsItem(

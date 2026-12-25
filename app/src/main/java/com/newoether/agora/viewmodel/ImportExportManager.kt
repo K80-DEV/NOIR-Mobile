@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import com.newoether.agora.R
 import com.newoether.agora.automation.AutomationExecutionGate
+import com.newoether.agora.data.cloud.CloudBackup
 import com.newoether.agora.data.ClaudeChatImporter
 import com.newoether.agora.data.BackupPasswordException
 import com.newoether.agora.data.DataExporter
@@ -199,6 +200,12 @@ class ImportExportManager internal constructor(
             if (!settingsManager.saveAutoBackupPassword(password)) {
                 emitSnackbar(SnackbarEvent(app.getString(R.string.backup_password_not_saved)))
             }
+        }
+    }
+
+    internal fun disconnect(cloud: CloudBackup) {
+        scope.launch(Dispatchers.IO) {
+            if (!cloud.disconnect()) emitSnackbar(SnackbarEvent(app.getString(R.string.cloud_password_stays)))
         }
     }
 

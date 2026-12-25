@@ -31,6 +31,8 @@ Crash reports are never submitted automatically. NOIR does not include a general
 
 A `.agora` export is a ZIP archive. If you protect it with a password, all of it is encrypted, and nobody can open it without the password. If you do not, everything in it can be read, also API keys and other secrets that you include. Protect and delete exported copies as appropriate.
 
+If you connect your own Nextcloud, NOIR also sends the automatic backups there. Only encrypted backups are sent. That server sees when a backup was made, how large it is, and the model name of your phone.
+
 ## Transport and proxy
 
 The configured proxy applies to NOIR's shared HTTP-client traffic, not direct SSH, local inference, or processes inside the Alpine sandbox. Conch application-layer encryption requires an API key; a blank-key endpoint uses plain JSON and relies on HTTPS for transport confidentiality.
