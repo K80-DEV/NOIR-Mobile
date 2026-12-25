@@ -1,5 +1,6 @@
 package com.newoether.agora.ui.chat
 
+import android.content.Intent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -69,6 +70,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -82,6 +84,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
+import com.newoether.agora.group.GroupActivity
 import com.newoether.agora.model.ChatConversation
 import com.newoether.agora.data.replaceCustomProviderIdsForDisplay
 import com.newoether.agora.ui.chat.search.DrawerSearchBar
@@ -175,6 +178,7 @@ internal fun ChatDrawerContent(
     val haptics = LocalAgoraHaptics.current
     val motionPolicy = LocalAgoraMotionPolicy.current
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
     val density = LocalDensity.current
     val windowHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
 
@@ -354,6 +358,11 @@ internal fun ChatDrawerContent(
                                         onRemote = {
                                             focusManager.clearFocus()
                                             onOpenRemote()
+                                            scope.launch { onRequestClose() }
+                                        },
+                                        onGroups = {
+                                            focusManager.clearFocus()
+                                            context.startActivity(Intent(context, GroupActivity::class.java))
                                             scope.launch { onRequestClose() }
                                         },
                                         onNewChat = {

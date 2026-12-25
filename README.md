@@ -73,6 +73,7 @@ Pick a model in the chat bar and send a message. You can also share content from
 - **Find a turn.** Search your history or pin a chat. Use **More → Message Navigation** to jump to either side of a conversation, or open a long message in the searchable reader.
 - **See what fits.** The chat bar estimates context usage, including instructions, tools and attachments. Choose a budget from 4K to 1M tokens and optionally dim messages outside it. The model's own limits still apply.
 - **Keep a long thread going.** Run [Context Compact](docs/en/context.md) manually or automatically. Choose the summary model, prompt and number of recent messages to keep verbatim. The original history stays available.
+- **Share a chat.** [Group chats](docs/en/group-chats.md) bring several people and their own AIs together, hosted on a phone or a NOIR server, with every tool use approved by its owner.
 - **Reuse instructions.** Edit system prompt templates with variable chips or plain text. Choose separate models for tasks such as title generation and image transcription.
 
 ## Agent tools

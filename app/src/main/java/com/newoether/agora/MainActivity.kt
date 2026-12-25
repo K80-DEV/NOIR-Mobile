@@ -241,6 +241,9 @@ class MainActivity : ComponentActivity() {
             val container = (application as AgoraApplication).awaitContainer() ?: return@launch
             container.webUi.startIfEnabled()
             com.newoether.agora.sync.noir.NoirApprovalService.startIfNeeded(this@MainActivity, container.noir)
+            // A group that this phone hosts goes on after the app was ended.
+            withContext(Dispatchers.IO) { container.groups }
+            com.newoether.agora.group.GroupService.startIfNeeded(this@MainActivity)
         }
     }
 

@@ -445,7 +445,7 @@ internal fun webSearchProviderDisplayName(provider: String): String = when (prov
 /** The configured Max Results value is the per-call ceiling the model cannot exceed. */
 internal fun webSearchResultLimit(configured: Int): Int = configured.coerceIn(1, 10)
 
-class WebSearchToolProvider internal constructor(private val guard: LinkGuard?) : ToolProvider {
+class WebSearchToolProvider internal constructor(private val guard: LinkCheck?) : ToolProvider {
     constructor() : this(null)
 
     private val webClient = HttpClient.client.newBuilder()
