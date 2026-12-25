@@ -9,6 +9,8 @@ import android.net.Uri
 import android.os.Environment
 import com.newoether.agora.MainActivity
 import com.newoether.agora.R
+import com.newoether.agora.data.cloud.CloudBackup
+import com.newoether.agora.service.CloudBackupWorker
 import com.newoether.agora.util.DebugLog
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +42,19 @@ class AutoBackupManager(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Copies in the user's Nextcloud. With a scope of its own, because [destroy] runs when a screen closes. */
+    internal val cloud by lazy {
+        CloudBackup(
+            CloudBackup.preferences(context), CoroutineScope(SupervisorJob() + Dispatchers.IO),
+            newest = {
+                val directory = settingsManager.backupPreferenceStore.snapshot().directory.trim()
+                withContext(Dispatchers.IO) { resolveBackupTarget(directory)?.entries()?.let(::newestCompleteBackup) }
+            },
+            open = { entry -> context.contentResolver.openInputStream(entry.uri) ?: throw java.io.FileNotFoundException(entry.name) },
+            schedule = { wifiOnly -> CloudBackupWorker.schedule(context, wifiOnly) },
+        )
+    }
+
     // ── Public API ────────────────────────────────────────────
 
     /**
@@ -68,6 +83,7 @@ class AutoBackupManager(
         } else {
             withContext(Dispatchers.IO) { cleanupOldBackups(backup.target, config) }
         }
+        cloud.backupMade()
         BackupResult.SUCCESS
     }
 
@@ -255,7 +271,7 @@ class AutoBackupManager(
         )
     }
 
-    private fun sendNotification(title: String, message: String) {
+    internal fun sendNotification(title: String, message: String) {
         try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 

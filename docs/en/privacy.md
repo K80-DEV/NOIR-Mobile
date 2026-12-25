@@ -43,6 +43,8 @@ Crash reports are never uploaded automatically and do not contain conversation t
 
 A `.agora` export is a ZIP archive. If you protect it with a password, all of it is encrypted, and nobody can open it without the password. If you do not, everything in it can be read, also API keys and other secrets that you include. Keep such a file private and delete copies you no longer need. See [Protect a Backup with a Password](import-export.md#protect-a-backup-with-a-password).
 
+If you turn on [Copy in Nextcloud](import-export.md#keep-a-copy-in-nextcloud), automatic backups are also sent to the Nextcloud that you name, and to nobody else. They are encrypted with your backup password first. That Nextcloud can see when a backup was made, how large it is, and the model name of your phone, which is part of the folder name. The access is stored encrypted on the phone and is never in an export.
+
 The tokens of your [connections](connections.md) are never in an export or backup. API keys and connections go to your own NOIR server only if you turn on [key sync](noir-sync.md#sync-keys).
 
 ## Proxy and transport

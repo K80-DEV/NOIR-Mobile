@@ -27,6 +27,17 @@ For automatic backups, turn on **Encrypt automatic backups** and choose a passwo
 
 Older versions of NOIR, Agora and other apps cannot open a protected backup. On a computer you can open it without NOIR: `scripts/open_backup.py` in the source code turns it into an ordinary ZIP file. The encryption is AES-256-GCM, with a key made from your password by Argon2id.
 
+## Keep a Copy in Nextcloud
+
+NOIR can also send every automatic backup to your own Nextcloud, so you still have it when the phone is lost or broken. Turn on **Encrypt automatic backups** first: only encrypted backups are sent. Then tap **Copy in Nextcloud**, enter the address, and allow the access in the browser. You do not type your Nextcloud password into NOIR.
+
+- Use a Nextcloud user that is only for NOIR if you can, because this access can open everything that its user has.
+- Large backups go in parts. When the connection breaks off, NOIR continues later with the parts that are missing.
+- By default, NOIR waits for Wi-Fi without a data limit and keeps the newest seven backups there. Every phone has its own folder in `NOIR`. Nextcloud may keep deleted files in its trash for a while.
+- If the certificate of your Nextcloud is one you made yourself, NOIR shows its fingerprint once and then accepts only this certificate.
+
+To restore, choose **Import** on the phone. With the Nextcloud app installed, you can pick the file there directly; otherwise download it in the browser first. You need the password of the backup.
+
 ## Import
 
 Before a native import, NOIR loads a preview and lists the categories present. Choose **Merge**, **Replace**, or **Skip** independently for conversations, memories, system prompts, settings, API keys, and the local sandbox. An archive version the installed app does not support displays an error and disables the Import confirmation.

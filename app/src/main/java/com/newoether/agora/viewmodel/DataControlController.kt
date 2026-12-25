@@ -47,6 +47,8 @@ class DataControlController internal constructor(
     private val storageCachedSource: (suspend () -> StorageReport?)? = null,
     private val usageRowsSource: (suspend () -> List<UsageLedgerRow>)? = null,
 ) {
+    internal val cloud get() = backupManager.cloud
+
     private val _usageRows = MutableStateFlow<List<UsageLedgerRow>?>(null)
     /** Raw usage ledger rows; the page aggregates them for the local time zone. */
     val usageRows: StateFlow<List<UsageLedgerRow>?> = _usageRows.asStateFlow()
