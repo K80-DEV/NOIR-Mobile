@@ -109,4 +109,8 @@
     <string name="fold_key_send">Enviar</string>
     <string name="fold_key_list">Mostrar ou ocultar a lista</string>
     <string name="fold_key_close">Fechar o painel ou a segunda conversa</string>
+    <string name="fold_screen">A tela da IA ao lado do chat</string>
+    <string name="fold_screen_desc">Enquanto a IA trabalha na tela em segundo plano do Uso do telefone, uma tela larga a mostra ao lado do chat em vez de na janela flutuante.</string>
+    <string name="fold_screen_float">Janela flutuante</string>
+    <string name="fold_screen_dock">Mostrar a tela da IA aqui</string>
 </resources>

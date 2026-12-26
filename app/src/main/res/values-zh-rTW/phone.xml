@@ -110,4 +110,7 @@
     <string name="phone_do">應用程式內操作</string>
     <string name="phone_running_do">正在操作應用程式…</string>
     <string name="phone_done_do">已操作應用程式</string>
+    <string name="phone_home_title">AI 的螢幕</string>
+    <string name="phone_home_hint">點按應用程式即可在此開啟。</string>
+    <string name="phone_home_opening">正在開啟 %1$s…</string>
 </resources>

@@ -109,4 +109,8 @@
     <string name="fold_key_send">إرسال</string>
     <string name="fold_key_list">إظهار قائمة المحادثات أو إخفاؤها</string>
     <string name="fold_key_close">إغلاق اللوحة أو المحادثة الثانية</string>
+    <string name="fold_screen">شاشة الذكاء الاصطناعي بجانب المحادثة</string>
+    <string name="fold_screen_desc">أثناء عمل الذكاء الاصطناعي على الشاشة الخلفية في استخدام الهاتف، تعرضها الشاشة العريضة بجانب المحادثة بدلاً من النافذة العائمة.</string>
+    <string name="fold_screen_float">نافذة عائمة</string>
+    <string name="fold_screen_dock">عرض شاشة الذكاء الاصطناعي هنا</string>
 </resources>

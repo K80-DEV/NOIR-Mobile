@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.R
+import com.newoether.agora.data.ImportSource
 import com.newoether.agora.data.KaiChatImporter
 import com.newoether.agora.data.MemoryManager
 import com.newoether.agora.data.SettingsManager
@@ -125,11 +126,11 @@ class KaiImportTest {
     }
 
     @Test fun memoriesAndPromptAreAddedOnceAndReplaceNothing() {
-        memories.createFile(KaiChatImporter.MEMORY_FILE, "Mine")
+        memories.createFile(ImportSource.KAI.memoryFile, "Mine")
         val text = run(first)
         assertTrue(text, app.getString(R.string.kai_import_memory_done, "kai-memories-2.md") in text)
         run(first)
-        assertEquals("Mine", memories.readFile(KaiChatImporter.MEMORY_FILE))
+        assertEquals("Mine", memories.readFile(ImportSource.KAI.memoryFile))
         assertEquals("# Memories from Kai\n\n## tea\n\nLikes tea\n", memories.readFile("kai-memories-2.md"))
         assertEquals(listOf("Mine", "Kai"), prompts.value.map { it.title })
         assertEquals("You are Kai.", prompts.value.last().systemItems.single().value)
@@ -145,7 +146,7 @@ class KaiImportTest {
     @Test fun theDialogImportsOnlyWhatIsChosen() {
         val export = parse(first)
         var got: Triple<Int, Int, String>? = null
-        compose.setContent { KaiImportDialog(export, {}) { chats, facts, soul -> got = Triple(chats.size, facts.size, soul) } }
+        compose.setContent { KaiImportDialog(export, ImportSource.KAI, {}) { chats, facts, soul -> got = Triple(chats.size, facts.size, soul) } }
         val button = compose.onNodeWithText(app.getString(R.string.import_button))
         compose.onNodeWithText(app.getString(R.string.kai_import_memories, 1)).performClick()
         button.performClick()

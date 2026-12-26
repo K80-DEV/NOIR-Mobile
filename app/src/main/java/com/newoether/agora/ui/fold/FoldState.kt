@@ -10,6 +10,9 @@ import android.hardware.SensorManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,6 +68,13 @@ internal val LocalFoldSettings = compositionLocalOf { FoldSettings() }
 /** True inside of a part of the window. The hinge is outside of it then. */
 internal val LocalInPane = compositionLocalOf { false }
 
+/** True where something lies above the chat, so that the status bar is not over it. */
+internal val LocalStartsLower = compositionLocalOf { false }
+
+@Composable
+internal fun statusBarOverChat(): Dp =
+    if (LocalStartsLower.current) 0.dp else WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
 @Composable
 internal fun foldFeature(feature: FoldFeature): Boolean = LocalFoldSettings.current.on(feature)
 
@@ -119,6 +129,8 @@ internal fun deskFold(top: Dp, bottom: Dp, height: Dp): DeskFold? =
 internal fun rememberDeskFold(): DeskFold? {
     val state = LocalFoldState.current
     val hinge = state.hinge?.takeIf { state.bent && !it.vertical && foldFeature(FoldFeature.DESK) } ?: return null
+    // The hinge is counted from the top of the window.
+    if (LocalStartsLower.current) return null
     val height = LocalWindowInfo.current.containerSize.height
     return with(LocalDensity.current) { deskFold(hinge.top.toDp(), hinge.bottom.toDp(), height.toDp()) }
 }

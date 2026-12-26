@@ -186,6 +186,11 @@
     <string name="kai_import_nothing">Tudo neste arquivo já estava aqui.</string>
     <string name="kai_import_memory_done">As memórias estão em %1$s.</string>
     <string name="kai_import_prompt_done">O prompt do sistema “Kai” está na sua lista. Selecione-o para usá-lo.</string>
+    <string name="kate_import_title">Importar do Kate (Alexandria)</string>
+    <string name="kate_import_subtitle">Conversas, notas e tarefas passadas de uma exportação do Kate (JSON).</string>
+    <string name="kate_import_invalid">Isto não é uma exportação do Kate, está vazia ou a versão ainda não é compatível.</string>
+    <string name="kate_import_info">As conversas que já estão aqui recebem apenas as mensagens novas. Notas e tarefas passadas vão para um arquivo de memória. As tarefas passadas ficam apenas como histórico e nunca são executadas. Arquivos que a exportação apenas menciona não são incluídos.</string>
+    <string name="kate_import_done">Importado do Kate: %1$d conversas, %2$d mensagens.</string>
     <string name="noir_link_title">Abrir este endereço?</string>
     <string name="noir_link_from">O NOIR montou este endereço. Verifique se não há nada privado nele, pois o site pode ler tudo.</string>
     <string name="link_question">Abrir este endereço?\n\n%1$s\n\nO assistente montou este endereço. Verifique se não há nada privado nele, pois %2$s pode ler tudo.</string>

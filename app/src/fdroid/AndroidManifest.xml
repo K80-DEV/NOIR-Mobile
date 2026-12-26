@@ -71,5 +71,15 @@
             android:taskAffinity=""
             android:theme="@style/Theme.Agora.Translucent"
             android:configChanges="uiMode|density|fontScale|orientation|screenSize|screenLayout|smallestScreenSize|locale|layoutDirection|keyboardHidden|navigation" />
+        <!-- The home screen of the background screen. Only the shell can start something on that
+             screen, so it is exported, but behind a permission that the shell has and apps cannot get. -->
+        <activity
+            android:name=".phone.PhoneHomeActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Agora"
+            android:configChanges="uiMode|density|fontScale|orientation|screenSize|screenLayout|smallestScreenSize|locale|layoutDirection|keyboardHidden|navigation" />
     </application>
 </manifest>

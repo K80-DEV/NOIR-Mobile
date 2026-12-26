@@ -109,4 +109,8 @@
     <string name="fold_key_send">Gửi</string>
     <string name="fold_key_list">Hiện hoặc ẩn danh sách chat</string>
     <string name="fold_key_close">Đóng bảng hoặc cuộc chat thứ hai</string>
+    <string name="fold_screen">Màn hình của AI bên cạnh cuộc trò chuyện</string>
+    <string name="fold_screen_desc">Khi AI làm việc trên màn hình nền của Sử dụng điện thoại, màn hình rộng hiển thị nó bên cạnh cuộc trò chuyện thay vì trong cửa sổ nổi.</string>
+    <string name="fold_screen_float">Cửa sổ nổi</string>
+    <string name="fold_screen_dock">Hiện màn hình của AI tại đây</string>
 </resources>

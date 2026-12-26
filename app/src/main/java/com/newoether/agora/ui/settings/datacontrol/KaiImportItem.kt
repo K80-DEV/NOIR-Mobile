@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
+import com.newoether.agora.data.ImportSource
 import com.newoether.agora.data.KaiChatImporter
 import com.newoether.agora.ui.settings.SettingsItem
 import com.newoether.agora.viewmodel.KaiImport
@@ -43,13 +44,13 @@ internal fun KaiImportItem(import: KaiImport) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(import::open) }
     val export by import.preview.collectAsState()
     SettingsItem(
-        headlineContent = { Text(stringResource(R.string.kai_import_title)) },
-        supportingContent = { Text(stringResource(R.string.kai_import_subtitle)) },
+        headlineContent = { Text(stringResource(import.source.title)) },
+        supportingContent = { Text(stringResource(import.source.subtitle)) },
         leadingContent = { Icon(Icons.Rounded.Download, null, tint = MaterialTheme.colorScheme.primary) },
         modifier = Modifier.clickable { picker.launch(arrayOf("application/json", "*/*")) },
     )
     export?.let { found ->
-        KaiImportDialog(found, onDismiss = import::close) { chats, memories, soul ->
+        KaiImportDialog(found, import.source, onDismiss = import::close) { chats, memories, soul ->
             import.close()
             import.start(chats, memories, soul)
         }
@@ -59,6 +60,7 @@ internal fun KaiImportItem(import: KaiImport) {
 @Composable
 internal fun KaiImportDialog(
     export: KaiChatImporter.KaiExport,
+    source: ImportSource,
     onDismiss: () -> Unit,
     onImport: (List<KaiChatImporter.KaiConversation>, List<KaiChatImporter.KaiMemory>, String) -> Unit,
 ) {
@@ -69,12 +71,12 @@ internal fun KaiImportDialog(
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.kai_import_title), fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(source.title), fontWeight = FontWeight.Bold) },
         text = {
             LazyColumn(Modifier.heightIn(max = 440.dp)) {
                 item {
                     Text(
-                        stringResource(R.string.kai_import_info),
+                        stringResource(source.info),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

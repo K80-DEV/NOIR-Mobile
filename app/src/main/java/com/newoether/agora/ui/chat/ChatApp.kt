@@ -470,7 +470,7 @@ fun ChatApp(
                     )
                 }
             ) { padding -> Box(modifier = Modifier.fillMaxSize()) {
-                    val topBarH = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
+                    val topBarH = com.newoether.agora.ui.fold.statusBarOverChat() + 64.dp
                     val pivotY = chatContentPivotY(windowHeightDp, topBarH, bottomBarHeight)
                     AnimatedContent(
                         targetState = Pair(isNewChatMode, showLaunchContent),

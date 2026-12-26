@@ -184,6 +184,11 @@
     <string name="kai_import_nothing">このファイルの内容はすべてインポート済みです。</string>
     <string name="kai_import_memory_done">メモリは %1$s にあります。</string>
     <string name="kai_import_prompt_done">システムプロンプト「Kai」を一覧に追加しました。使用するには選択してください。</string>
+    <string name="kate_import_title">Kate (Alexandria) からインポート</string>
+    <string name="kate_import_subtitle">Kate のエクスポート（JSON）のチャット、メモ、過去のタスク。</string>
+    <string name="kate_import_invalid">Kate のエクスポートではないか、空か、まだ対応していないバージョンです。</string>
+    <string name="kate_import_info">既存のチャットには新しいメッセージだけが追加されます。メモと過去のタスクは 1 つのメモリファイルになります。過去のタスクは履歴として残るだけで、実行されることはありません。エクスポートに名前だけが載っているファイルは含まれません。</string>
+    <string name="kate_import_done">Kate からインポートしました：チャット %1$d 件、メッセージ %2$d 件。</string>
     <string name="noir_link_title">このアドレスを開きますか？</string>
     <string name="noir_link_from">このアドレスは NOIR が自分で組み立てたものです。サイト側は全体を読めるため、個人的な情報が含まれていないか確認してください。</string>
     <string name="link_question">このアドレスを開きますか？\n\n%1$s\n\nアシスタントが自分で組み立てたものです。%2$s は全体を読めるため、個人的な情報が含まれていないか確認してください。</string>

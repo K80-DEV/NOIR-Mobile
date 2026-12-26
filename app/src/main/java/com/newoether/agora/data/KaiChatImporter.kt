@@ -44,6 +44,8 @@ class KaiChatImporter {
         val mimeType: String? = null,
         val data: String? = null,
         val fileName: String? = null,
+        /** Not in an export of Kai. Other formats know when a message was written. */
+        val time: Long? = null,
     ) {
         /** Older chats keep one file on the message itself. */
         val files get() = attachments.ifEmpty { listOfNotNull(data?.let { KaiFile(it, mimeType.orEmpty(), fileName) }) }
@@ -111,6 +113,7 @@ class KaiChatImporter {
                 if (!message.visible) continue
                 val images = mutableListOf<String>()
                 val items = if (message.id in existing) emptyList() else message.files.map { it.save(filesDir, images, written) }
+                time = maxOf(time, message.time ?: 0L)
                 messages += ClaudeChatImporter.ImportMessageEntity(
                     id = message.id,
                     conversationId = chat.id,
@@ -174,7 +177,6 @@ class KaiChatImporter {
     }
 
     companion object {
-        const val MEMORY_FILE = "kai-memories.md"
         private const val MAX_TEXT = 1024 * 1024
 
         private val KaiMessage.visible
@@ -184,7 +186,7 @@ class KaiChatImporter {
                 else -> false
             }
 
-        fun memoryText(memories: List<KaiMemory>): String = memories.joinToString("\n\n", "# Memories from Kai\n\n", "\n") {
+        fun memoryText(memories: List<KaiMemory>, source: String = "Kai"): String = memories.joinToString("\n\n", "# Memories from $source\n\n", "\n") {
             "## ${it.key.replace(Regex("\\s+"), " ").trim().ifEmpty { "Note" }}\n\n${it.content.trim()}"
         }
     }

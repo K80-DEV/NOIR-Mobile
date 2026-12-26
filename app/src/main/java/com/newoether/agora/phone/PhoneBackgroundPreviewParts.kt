@@ -18,18 +18,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.VerticalSplit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
@@ -76,6 +79,7 @@ import com.newoether.agora.ui.components.AgoraDropdownMenuItem
 import com.newoether.agora.ui.motion.IdentityLabelCrossfade
 import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
 import com.newoether.agora.ui.motion.rememberIdentityClipWidth
+import kotlin.math.abs
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -156,6 +160,46 @@ internal object PreviewGrip {
     /** Top and bottom bar length over the card width. */
     const val BAR_RATIO = 0.22f
     const val CORNER_DP = 14
+}
+
+/** CARD, DOCK, HANDLE and CAPSULE are hit results; each starts a MOVE and may end as a tap. */
+internal enum class PreviewGesture { NONE, MOVE, CARD, DOCK, HANDLE, CAPSULE, BOTTOM_START, BOTTOM_END, BOTTOM_CENTER }
+
+/**
+ * Grip zones reach from a little inside the card out through the frame around it; the band
+ * above the card is the bar; the upper end corner is the button that puts the screen beside the
+ * chat; the rest of the card drags and taps. [x] and [y] are in card coordinates.
+ */
+internal fun previewCardHit(x: Float, y: Float, width: Float, height: Float, reach: Float, bar: Float, density: Float): PreviewGesture {
+    val corner = CORNER_HIT_DP * density
+    val dock = DOCK_HIT_DP * density
+    if (x < -reach || x > width + reach || y > height + reach) return PreviewGesture.NONE
+    val centerHalf = max(PreviewGrip.BAR_RATIO * width / 2 + 14 * density, 30 * density)
+    return when {
+        y < 0 -> if (y >= -bar - reach && x >= 0 && x <= width) PreviewGesture.HANDLE else PreviewGesture.NONE
+        y < dock && x > width - dock && x <= width -> PreviewGesture.DOCK
+        y > height - corner * 1.4f && x < corner -> PreviewGesture.BOTTOM_START
+        y > height - corner * 1.4f && x > width - corner -> PreviewGesture.BOTTOM_END
+        y > height - CENTER_HIT_DP * density && abs(x - width / 2) < centerHalf -> PreviewGesture.BOTTOM_CENTER
+        x in 0f..width && y in 0f..height -> PreviewGesture.CARD
+        else -> PreviewGesture.NONE
+    }
+}
+
+/** How far grip zones reach into the card; outside it they cover the whole frame. */
+private const val CORNER_HIT_DP = 22f
+private const val CENTER_HIT_DP = 22f
+private const val DOCK_HIT_DP = 40f
+
+/** Only drawn; the window takes the touch. [modifier] places it at the card's upper right corner. */
+@Composable
+internal fun PreviewDockButton(modifier: Modifier, shown: () -> Float) {
+    Icon(
+        Icons.Rounded.VerticalSplit, null,
+        modifier.offset((-34).dp, 6.dp).size(28.dp).graphicsLayer { alpha = shown() }
+            .background(Color.Black.copy(alpha = 0.6f), CircleShape).padding(6.dp),
+        tint = Color.White,
+    )
 }
 
 /**
@@ -325,6 +369,7 @@ internal fun PreviewMenu(
     expanded: Boolean,
     onDismiss: () -> Unit,
     onFullscreen: () -> Unit,
+    onDock: () -> Unit,
     onMinimize: () -> Unit,
     onClose: () -> Unit,
     onStop: () -> Unit,
@@ -352,6 +397,7 @@ internal fun PreviewMenu(
             )
         }
         item(Icons.Rounded.Fullscreen, R.string.phone_background_fullscreen, action = handOver(onFullscreen))
+        item(Icons.Rounded.VerticalSplit, R.string.fold_screen_dock, action = onDock)
         item(Icons.Rounded.Remove, R.string.phone_background_minimize, action = handOver(onMinimize))
         item(Icons.Rounded.Close, R.string.phone_background_close, action = onClose)
         item(Icons.Rounded.Stop, R.string.phone_stop, MaterialTheme.colorScheme.error, onStop)

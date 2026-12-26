@@ -13,16 +13,25 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CallSplit
 import androidx.compose.material.icons.rounded.CloseFullscreen
 import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VerticalSplit
 import androidx.compose.material3.Icon
@@ -72,7 +81,7 @@ internal sealed interface SidePreview {
     data class Web(val title: String?, val code: String) : SidePreview
 }
 
-/** The second part of the window. The panel lies over the second chat, which comes back when it is closed. */
+/** The second part of the window. A file lies over the screen of the AI, and both lie over the second chat, which comes back. */
 @Stable
 internal class SidePanes(second: Boolean = false) {
     /** Whether there is room beside the chat, as of the last layout. */
@@ -82,6 +91,15 @@ internal class SidePanes(second: Boolean = false) {
     var preview by mutableStateOf<SidePreview?>(null)
     /** What is sent in the first chat also goes to the second. Off again when the second chat is closed. */
     var both by mutableStateOf(false)
+
+    /** The AI works on its background screen. */
+    var phoneRuns by mutableStateOf(false)
+    /** What the user chose for this time, or null, see `PhoneUseRuntime.dockWish`. */
+    var phoneWish by mutableStateOf<Boolean?>(null)
+    /** Tells the phone about a new choice. */
+    var wishPhone: (Boolean) -> Unit = { phoneWish = it }
+    /** Where there is room for it in this window. */
+    var phonePlace by mutableStateOf<PhonePlace?>(null)
 
     /** The outer screen, if NOIR is on it. */
     var cover by mutableStateOf<CoverKind?>(null)
@@ -97,11 +115,15 @@ internal class SidePanes(second: Boolean = false) {
         CoverKind.TALL -> settings.on(FoldFeature.COVER_TALL)
         null -> false
     }
-    val showsFollow: Boolean get() = following && canFollow && !showsCover
+    val showsFollow: Boolean get() = following && canFollow && !showsCover && !(phoneWish == true && offersPhone)
 
     val offersPanel: Boolean get() = fits && settings.on(FoldFeature.PANEL)
     val offersSecond: Boolean get() = fits && settings.on(FoldFeature.SECOND_CHAT)
     val showsSecond: Boolean get() = second && offersSecond
+    val offersPhone: Boolean get() = phoneRuns && phonePlace != null
+    /** By itself only on a wide screen. On any other phone the user has to ask for it. */
+    val showsPhone: Boolean get() = offersPhone && preview == null && !showsCover && !showsFollow &&
+        (phoneWish ?: (fits && settings.on(FoldFeature.PHONE_SCREEN)))
     val asksBoth: Boolean get() = both && showsSecond && settings.on(FoldFeature.ASK_BOTH)
 
     /** False if it has to be shown over the whole screen instead. */
@@ -113,6 +135,7 @@ internal class SidePanes(second: Boolean = false) {
     /** Closes what lies on top. False if nothing was open. */
     fun close(): Boolean = when {
         preview != null -> { preview = null; true }
+        showsPhone -> { wishPhone(false); true }
         showsSecond -> { closeSecond(); true }
         else -> false
     }
@@ -123,7 +146,12 @@ internal class SidePanes(second: Boolean = false) {
     }
 
     fun toggleSecond() {
-        if (second) closeSecond() else if (offersSecond) { second = true; preview = null }
+        if (second) closeSecond() else if (offersSecond) {
+            second = true
+            preview = null
+            // It would lie over the chat that was just opened.
+            wishPhone(false)
+        }
     }
 }
 
@@ -140,10 +168,27 @@ private val PANE_MIN_WIDTH = 300.dp
 internal fun panesFit(width: Dp, height: Dp, foldable: Boolean): Boolean =
     width >= PANES_MIN_WIDTH && (foldable || height >= PANES_MIN_HEIGHT)
 
+/** A phone that is held upright has room above the chat, one that is turned has room beside it. */
+internal enum class PhonePlace { BESIDE, ABOVE }
+
+internal fun phonePlace(width: Dp, height: Dp, panes: Boolean): PhonePlace? = when {
+    panes || (width >= PANE_MIN_WIDTH * 2 && width > height) -> PhonePlace.BESIDE
+    height >= ABOVE_MIN_HEIGHT -> PhonePlace.ABOVE
+    else -> null
+}
+
+private val ABOVE_MIN_HEIGHT = 600.dp
+/** What the screen of the AI gets of the height above the chat. While the user writes, only its bar stays. */
+private const val ABOVE_SHARE = 0.4f
+private val ABOVE_BAR = 56.dp
+/** The chat needs more of a turned phone than the upright screen of the AI does. */
+private const val TURNED_SHARE = 0.64f
+
 /** Where the left part ends and the right one begins. [share] belongs to the chat, which is right if [swapped]. */
 internal fun paneSplit(width: Dp, share: Float, swapped: Boolean, fold: BookFold?): BookFold {
     if (fold != null) return fold
-    val start = (width * if (swapped) 1f - share else share).coerceIn(PANE_MIN_WIDTH, width - PANE_MIN_WIDTH)
+    val least = minOf(PANE_MIN_WIDTH, width / 2)
+    val start = (width * if (swapped) 1f - share else share).coerceIn(least, width - least)
     return BookFold(start, start)
 }
 
@@ -154,14 +199,16 @@ private class PaneInfo(private val window: WindowInfo, override val containerSiz
 }
 
 @Composable
-private fun Pane(modifier: Modifier, width: Dp, whole: Boolean, content: @Composable () -> Unit) {
+private fun Pane(modifier: Modifier, width: Dp, whole: Boolean, height: Dp? = null, content: @Composable () -> Unit) {
     val window = LocalWindowInfo.current
     val density = LocalDensity.current
-    val info = if (whole) window else remember(window, width, density, window.containerSize) {
-        val height = window.containerSize.height
-        with(density) { PaneInfo(window, IntSize(width.roundToPx(), height), DpSize(width, height.toDp())) }
+    val info = if (whole) window else remember(window, width, height, density, window.containerSize) {
+        with(density) {
+            val high = height?.roundToPx() ?: window.containerSize.height
+            PaneInfo(window, IntSize(width.roundToPx(), high), DpSize(width, high.toDp()))
+        }
     }
-    Box(modifier.width(width).fillMaxHeight().clipToBounds()) {
+    Box(modifier.width(width).then(if (height == null) Modifier.fillMaxHeight() else Modifier.height(height)).clipToBounds()) {
         CompositionLocalProvider(LocalWindowInfo provides info, LocalInPane provides !whole, content = content)
     }
 }
@@ -180,40 +227,57 @@ internal fun ChatPanes(
     saveShare: (Float) -> Unit,
     second: @Composable () -> Unit,
     panel: @Composable (SidePreview, wholeScreen: Boolean) -> Unit,
+    phone: @Composable () -> Unit,
     chat: @Composable () -> Unit,
 ) {
     val window = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
     val width = with(density) { window.width.toDp() }
     val preview = panes.preview
-    val beside = panes.fits && (preview != null || panes.showsSecond)
+    val beside = (panes.fits && (preview != null || panes.showsSecond)) || (panes.showsPhone && panes.phonePlace == PhonePlace.BESIDE)
+    val screenHeight = if (panes.showsPhone && panes.phonePlace == PhonePlace.ABOVE) rememberAboveHeight(with(density) { window.height.toDp() }) else null
+    val chatHeight = screenHeight?.let { with(density) { window.height.toDp() } - it }
     val fold = rememberBookFold()
     val swapped = panes.settings.on(FoldFeature.SWAP)
     var dragged by remember(panes.settings.share, swapped) { mutableFloatStateOf(panes.settings.share) }
-    val split = paneSplit(width, dragged, swapped, fold)
+    val split = paneSplit(width, if (panes.fits) dragged else TURNED_SHARE, swapped, fold)
     val sideWidth = when { !beside -> width; swapped -> split.start; else -> width - split.end }
     val sideOffset = if (beside && !swapped) split.end else 0.dp
 
     Box(Modifier.fillMaxSize()) {
         Pane(
-            Modifier.offset(x = if (beside && swapped) split.end else 0.dp).marksActive(hub, hub?.main),
-            width = when { !beside -> width; swapped -> width - split.end; else -> split.start }, whole = !beside,
-        ) { CompositionLocalProvider(LocalChatActions provides hub?.main, content = chat) }
+            Modifier.offset(x = if (beside && swapped) split.end else 0.dp, y = screenHeight ?: 0.dp).marksActive(hub, hub?.main)
+                .consumeWindowInsets(if (screenHeight == null) WindowInsets(0) else WindowInsets.statusBars),
+            width = when { !beside -> width; swapped -> width - split.end; else -> split.start },
+            whole = !beside && screenHeight == null, height = chatHeight,
+        ) { CompositionLocalProvider(LocalChatActions provides hub?.main, LocalStartsLower provides (screenHeight != null), content = chat) }
         if (panes.showsSecond) {
             Pane(Modifier.offset(x = sideOffset).marksActive(hub, hub?.second), sideWidth, whole = false) {
                 CompositionLocalProvider(LocalChatActions provides hub?.second, content = second)
             }
         }
+        // Folded while it was open, it goes back to its floating window.
+        if (screenHeight != null) {
+            Pane(Modifier.consumeWindowInsets(WindowInsets.navigationBars), width, whole = false, height = screenHeight, content = phone)
+        } else if (panes.showsPhone) Pane(Modifier.offset(x = sideOffset), sideWidth, whole = false, content = phone)
         // Folded while it was open: it goes on over the whole screen.
         if (preview != null) Pane(Modifier.offset(x = sideOffset), sideWidth, whole = !beside) { panel(preview, !beside) }
         if (beside) {
             Divider(
-                Modifier.offset(x = (split.start + split.end) / 2 - DIVIDER_TOUCH / 2), movable = fold == null, share = dragged,
+                Modifier.offset(x = (split.start + split.end) / 2 - DIVIDER_TOUCH / 2), movable = fold == null && panes.fits, share = dragged,
                 move = { px -> dragged = (dragged + with(density) { px.toDp() } / width * if (swapped) -1f else 1f).coerceIn(FoldSettings.SHARES) },
                 save = { saveShare(dragged) },
             )
         }
     }
+}
+
+/** Writing needs the room, so only the bar stays while the keyboard is open. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun rememberAboveHeight(window: Dp): Dp {
+    val bar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + ABOVE_BAR
+    return if (WindowInsets.isImeVisible) bar else window * ABOVE_SHARE
 }
 
 private val DIVIDER_TOUCH = 24.dp
@@ -273,6 +337,11 @@ internal fun SideMenuItems(dismiss: () -> Unit) {
         text = { Text(stringResource(R.string.fold_follow_open)) },
         leadingIcon = { Icon(Icons.Rounded.Visibility, null) },
         onClick = { dismiss(); panes.following = true },
+    )
+    if (panes.offersPhone && !panes.showsPhone) AgoraDropdownMenuItem(
+        text = { Text(stringResource(R.string.fold_screen_dock)) },
+        leadingIcon = { Icon(Icons.Rounded.Smartphone, null) },
+        onClick = { dismiss(); panes.preview = null; panes.wishPhone(true) },
     )
     if (panes.offersSecond) AgoraDropdownMenuItem(
         text = { Text(stringResource(if (panes.second) R.string.fold_second_close else R.string.fold_second_open)) },

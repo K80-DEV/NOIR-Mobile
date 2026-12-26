@@ -21,6 +21,8 @@ enum class FoldFeature(val key: String, val default: Boolean = true) {
     SETTINGS("settings"),
     TASKS("tasks"),
     PANEL("panel"),
+    /** The background screen of Phone Use beside the chat instead of in its floating window. */
+    PHONE_SCREEN("phone_screen"),
     SECOND_CHAT("second_chat"),
     ASK_BOTH("ask_both"),
     SWAP("swap", false),

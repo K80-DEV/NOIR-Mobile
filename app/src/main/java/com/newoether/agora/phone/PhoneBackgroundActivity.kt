@@ -60,7 +60,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -89,7 +88,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -247,12 +245,11 @@ private fun FullScreen(
     val reduce = motion.reduceMotion || motion.systemAnimationsDisabled
     val controlFade = if (motion.systemAnimationsDisabled) 0 else PHONE_CONTROL_FADE_MS
     val progress = remember { Animatable(0f) }
-    var viewport by remember { mutableStateOf(IntSize.Zero) }
     val config by runtime.settings.phoneUse.collectAsState()
     val mode = FullScreenMode.fromId(config.backgroundFullscreenMode)
     val scope = rememberCoroutineScope()
     var barVisible by remember { mutableStateOf(true) }
-    var injected by remember { mutableStateOf<Offset?>(null) }
+    val touches = remember(screen) { PhoneBackgroundTouches(screen.width, screen.height, runtime::touchBackground) }
 
     LaunchedEffect(Unit) {
         // Grow only once the card above has handed over, so no frame shows both.
@@ -276,9 +273,6 @@ private fun FullScreen(
         }
     }
 
-    val scale = if (viewport.width > 0 && viewport.height > 0) {
-        min(viewport.width / screen.width.toFloat(), viewport.height / screen.height.toFloat())
-    } else 0f
     // Composition only needs to know which half of the reveal it is in; the frames read progress
     // in the draw phase alone.
     val shown by remember { derivedStateOf { progress.value > 0.5f } }
@@ -289,36 +283,14 @@ private fun FullScreen(
     val image = fresh ?: retained
     val stopping = closing || vanishing
 
-    /**
-     * Viewport point to display pixels. A gesture starts only on the image; once started, a finger
-     * past the image edge sticks to the edge.
-     */
-    fun toDisplay(x: Float, y: Float, starting: Boolean): Offset? {
-        if (scale <= 0f) return null
-        val left = (viewport.width - screen.width * scale) / 2
-        val top = (viewport.height - screen.height * scale) / 2
-        val rawX = (x - left) / scale
-        val rawY = (y - top) / scale
-        if (starting && (rawX < 0f || rawY < 0f || rawX >= screen.width || rawY >= screen.height)) return null
-        val px = rawX.coerceIn(0f, (screen.width - 1).toFloat())
-        val py = rawY.coerceIn(0f, (screen.height - 1).toFloat())
-        return Offset(px, py)
-    }
-
-    /** Ends a forwarded gesture without a tap, so the display never keeps a finger down. */
-    fun cancelInjected(downTime: Long) {
-        injected?.let { point -> runtime.touchBackground(MotionEvent.ACTION_CANCEL, point.x, point.y, downTime) }
-        injected = null
-    }
-
     LaunchedEffect(stopping, mode) {
-        if (stopping || mode == FullScreenMode.PREVIEW) cancelInjected(android.os.SystemClock.uptimeMillis())
+        if (stopping || mode == FullScreenMode.PREVIEW) touches.cancel(android.os.SystemClock.uptimeMillis())
     }
 
     Box(
         Modifier
             .fillMaxSize()
-            .onSizeChanged { viewport = it }
+            .onSizeChanged { touches.viewport = it }
             .graphicsLayer {
                 alpha = presence.value
                 val scale = VANISH_SCALE + (1f - VANISH_SCALE) * presence.value
@@ -332,44 +304,21 @@ private fun FullScreen(
                 .pointerInteropFilter { event ->
                     // Touches during the reveal would land where the image is heading, not where it is.
                     if (stopping || progress.value < 1f) {
-                        cancelInjected(event.downTime)
+                        touches.cancel(event.downTime)
                         return@pointerInteropFilter true
                     }
                     if (mode == FullScreenMode.PREVIEW) {
                         if (event.actionMasked == MotionEvent.ACTION_UP) barVisible = !barVisible
                         return@pointerInteropFilter true
                     }
-                    when (event.actionMasked) {
-                        MotionEvent.ACTION_DOWN -> toDisplay(event.x, event.y, starting = true)?.let { point ->
-                            injected = point
-                            runtime.touchBackground(MotionEvent.ACTION_DOWN, point.x, point.y, event.downTime)
-                        }
-                        // A move without an injected down would reach the display as a stray gesture.
-                        MotionEvent.ACTION_MOVE -> if (injected != null) {
-                            toDisplay(event.x, event.y, starting = false)?.let { point ->
-                                injected = point
-                                runtime.touchBackground(MotionEvent.ACTION_MOVE, point.x, point.y, event.downTime)
-                            }
-                        }
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                            injected?.let { point ->
-                                runtime.touchBackground(event.actionMasked, point.x, point.y, event.downTime)
-                            }
-                            injected = null
-                        }
-                    }
+                    touches.handle(event)
                     true
                 },
         ) {
             val reveal = progress.value
             drawRect(Color.Black, alpha = reveal)
             val bitmap = image ?: return@Canvas
-            val fitScale = min(size.width / bitmap.width, size.height / bitmap.height)
-            val fitSize = Size(bitmap.width * fitScale, bitmap.height * fitScale)
-            val fit = ComposeRect(
-                Offset((size.width - fitSize.width) / 2, (size.height - fitSize.height) / 2),
-                fitSize,
-            )
+            val fit = fitInside(size, bitmap.width, bitmap.height)
             // Read each frame: a rotation while full screen refits the hidden card.
             val from = (runtime.previewCard ?: card)?.let {
                 ComposeRect(it.left.toFloat(), it.top.toFloat(), it.right.toFloat(), it.bottom.toFloat())

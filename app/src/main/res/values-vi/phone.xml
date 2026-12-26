@@ -110,4 +110,7 @@
     <string name="phone_do">Các bước trong ứng dụng</string>
     <string name="phone_running_do">Đang dùng ứng dụng…</string>
     <string name="phone_done_do">Đã dùng ứng dụng</string>
+    <string name="phone_home_title">Màn hình của AI</string>
+    <string name="phone_home_hint">Chạm vào một ứng dụng để mở tại đây.</string>
+    <string name="phone_home_opening">Đang mở %1$s…</string>
 </resources>

@@ -21,6 +21,7 @@ class SettingsFindTest {
         assertEquals("appearance", found.category.key)
         assertEquals(listOf("Reduce Motion"), found.settings)
         assertEquals("datacontrol", find("kai").single().category.key)
+        assertEquals("datacontrol", find("alexandria").single().category.key)
         assertEquals("sync", find("sync automatically").single().category.key)
     }
 

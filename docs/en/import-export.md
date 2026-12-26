@@ -92,6 +92,14 @@ A Kai import only adds. If you import a newer export, chats that are already her
 
 A Kai export can contain API keys and passwords in plain text. NOIR does not import them, nor accounts, tasks or MCP servers. Keep that file private and delete it when you no longer need it.
 
+## Kate (Alexandria) Imports
+
+Choose **Import from Kate (Alexandria)** and pick the exported JSON file. NOIR reads version 1 of the format, `assistant-portable-export`.
+
+- Chats keep their titles, their order and the time of each message. If you import a newer export, chats that are already here get only their new messages.
+- Memory notes and past tasks go into one memory file, `kate-memories.md`. Past tasks are only history. They never become tasks that run.
+- The format can name attachments without containing them. NOIR then shows the name of the file as not available.
+
 ## Automatic Backup
 
 WorkManager can create periodic backups with a selected destination, schedule, category set, and retention policy. Android background scheduling is best-effort; battery policy and storage access can affect timing.

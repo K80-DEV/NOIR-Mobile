@@ -109,4 +109,8 @@
     <string name="fold_key_send">傳送</string>
     <string name="fold_key_list">顯示或隱藏聊天清單</string>
     <string name="fold_key_close">關閉面板或第二個聊天</string>
+    <string name="fold_screen">在聊天旁顯示 AI 的螢幕</string>
+    <string name="fold_screen_desc">AI 在手機操作的背景螢幕上工作時，寬螢幕會在聊天旁顯示該螢幕，而不是顯示在浮動視窗中。</string>
+    <string name="fold_screen_float">浮動視窗</string>
+    <string name="fold_screen_dock">在此顯示 AI 的螢幕</string>
 </resources>

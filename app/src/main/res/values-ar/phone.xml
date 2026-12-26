@@ -110,4 +110,7 @@
     <string name="phone_do">خطوات في تطبيق</string>
     <string name="phone_running_do">جارٍ استخدام تطبيق…</string>
     <string name="phone_done_do">تم استخدام تطبيق</string>
+    <string name="phone_home_title">شاشة الذكاء الاصطناعي</string>
+    <string name="phone_home_hint">اضغط على تطبيق لفتحه هنا.</string>
+    <string name="phone_home_opening">جارٍ فتح %1$s…</string>
 </resources>

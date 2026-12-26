@@ -2,6 +2,7 @@ package com.newoether.agora.phone
 
 import android.content.Context
 import android.graphics.Bitmap
+import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.delay
 
 /**
@@ -50,8 +51,8 @@ internal class VirtualPhoneDevice(
         when (key) {
             "back" -> command("input -d ${screen.ensureOpen()} keyevent 4")
             "enter" -> command("input -d ${screen.ensureOpen()} keyevent 66")
-            // The background display has no launcher; Home clears it to an empty screen.
-            "home" -> screen.reset()
+            // The background display has no launcher of its own; Home clears it and shows NOIR's.
+            "home" -> { screen.reset(); showHome() }
             "recents" -> throw PhoneFailure("key_unsupported_in_background", "Use phone_app_launch to switch apps.")
             "notifications", "quick_settings" -> throw PhoneFailure("key_unsupported_in_background", "The background screen has none.")
             else -> throw PhoneFailure("invalid_key")
@@ -65,17 +66,35 @@ internal class VirtualPhoneDevice(
         command("am start --user current --display $id -f 0x18000000 -n ${phoneShellQuote(component)} " +
             "-a android.intent.action.MAIN -c android.intent.category.LAUNCHER")
         repeat(LAUNCH_POLLS) {
-            if (privileged.displayForeground() == packageName) return
+            if (privileged.displayForeground() == packageName) {
+                // An app is in front before it has drawn anything.
+                screen.awaitDrawn(DRAW_MS)
+                return
+            }
             delay(LAUNCH_POLL_MS)
         }
         throw PhoneFailure("background_launch_unconfirmed",
             "$packageName did not appear on the background screen; it may refuse secondary displays.")
+    }
+    /** Puts [PhoneHomeActivity] on a screen that has nothing on it. Without it the AI still can open apps. */
+    suspend fun showHome() {
+        try {
+            val id = screen.ensureOpen()
+            if (privileged.displayForeground() != null) return
+            val home = "${context.packageName}/${PhoneHomeActivity::class.java.name}"
+            command("am start --user current --display $id -f 0x18000000 -n ${phoneShellQuote(home)}")
+            screen.awaitDrawn(DRAW_MS)
+        } catch (error: PhoneFailure) {
+            // What matters, such as a lost permission, comes up again with the next action.
+            DebugLog.w("VirtualPhoneDevice", "No home on the background screen", error)
+        }
     }
     override suspend fun apps(): List<PhoneApp> = main.apps()
     override fun dimensions(): Triple<Int, Int, Int> = Triple(screen.width, screen.height, 0)
 
     private companion object {
         const val MODE = "shizuku"
+        const val DRAW_MS = 2500L
         const val LAUNCH_POLLS = 20
         const val LAUNCH_POLL_MS = 150L
     }

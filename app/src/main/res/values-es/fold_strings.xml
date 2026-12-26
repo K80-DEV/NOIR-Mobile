@@ -109,4 +109,8 @@
     <string name="fold_key_send">Enviar</string>
     <string name="fold_key_list">Mostrar u ocultar la lista de chats</string>
     <string name="fold_key_close">Cerrar el panel o el segundo chat</string>
+    <string name="fold_screen">La pantalla de la IA junto al chat</string>
+    <string name="fold_screen_desc">Mientras la IA trabaja en la pantalla en segundo plano de Uso del teléfono, una pantalla ancha la muestra junto al chat en lugar de en la ventana flotante.</string>
+    <string name="fold_screen_float">Ventana flotante</string>
+    <string name="fold_screen_dock">Mostrar aquí la pantalla de la IA</string>
 </resources>

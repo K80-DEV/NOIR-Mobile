@@ -110,4 +110,7 @@
     <string name="phone_do">앱에서 단계 실행</string>
     <string name="phone_running_do">앱을 조작하는 중…</string>
     <string name="phone_done_do">앱을 조작함</string>
+    <string name="phone_home_title">AI 화면</string>
+    <string name="phone_home_hint">앱을 탭하면 여기에서 열립니다.</string>
+    <string name="phone_home_opening">%1$s 여는 중…</string>
 </resources>

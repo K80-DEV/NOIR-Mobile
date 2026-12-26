@@ -73,6 +73,7 @@ internal fun FoldHost(viewModel: ChatViewModel, store: FoldSettingsStore, hub: S
     SideEffect {
         panes.settings = settings
         panes.fits = panesFit(width, height, state.foldable)
+        panes.phonePlace = phonePlace(width, height, panes.fits)
         panes.canFollow = settings.on(FoldFeature.FOLLOW) && followFits(height, split)
         val cover = coverKind(state, width, height, split)
         // Opening the phone starts over, so the small view is there again the next time it is closed.

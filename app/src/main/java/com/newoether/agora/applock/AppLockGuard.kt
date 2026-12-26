@@ -23,7 +23,9 @@ internal class AppLockGuard(private val lock: AppLock) : Application.ActivityLif
     /** These show nothing. They only pass on what another app sent, to a screen that is covered. */
     private fun guards(activity: Activity) = activity !is AppLockActivity && activity !is AskAgoraActivity &&
         activity !is ShareIngressActivity && activity !is AssistActivity && activity !is NoirSignInActivity &&
-        activity !is QuickStartActivity
+        activity !is QuickStartActivity &&
+        // On the background screen, with nothing but the names of apps. A lock there would stop the AI.
+        activity !is com.newoether.agora.phone.PhoneHomeActivity
 
     override fun onActivityStarted(activity: Activity) {
         if (!guards(activity)) return

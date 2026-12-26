@@ -110,4 +110,7 @@
     <string name="phone_do">Passos em um app</string>
     <string name="phone_running_do">Usando um app…</string>
     <string name="phone_done_do">App usado</string>
+    <string name="phone_home_title">Tela da IA</string>
+    <string name="phone_home_hint">Toque em um app para abri-lo aqui.</string>
+    <string name="phone_home_opening">Abrindo %1$s…</string>
 </resources>

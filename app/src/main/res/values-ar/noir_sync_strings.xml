@@ -189,6 +189,11 @@
     <string name="kai_import_nothing">كل ما في هذا الملف موجود هنا بالفعل.</string>
     <string name="kai_import_memory_done">الذكريات موجودة في %1$s.</string>
     <string name="kai_import_prompt_done">موجّه النظام «Kai» موجود في قائمتك. اختره لاستخدامه.</string>
+    <string name="kate_import_title">الاستيراد من Kate (Alexandria)</string>
+    <string name="kate_import_subtitle">المحادثات والملاحظات والمهام السابقة من ملف تصدير Kate (JSON).</string>
+    <string name="kate_import_invalid">هذا ليس ملف تصدير من Kate، أو أنه فارغ، أو أن إصداره غير مدعوم بعد.</string>
+    <string name="kate_import_info">المحادثات الموجودة هنا تحصل على رسائلها الجديدة فقط. تُحفظ الملاحظات والمهام السابقة في ملف ذاكرة واحد. تبقى المهام السابقة كسجل فقط ولا تُنفَّذ أبدًا. الملفات التي يذكرها التصدير بالاسم فقط غير مضمَّنة.</string>
+    <string name="kate_import_done">تم الاستيراد من Kate: %1$d محادثات، %2$d رسائل.</string>
     <string name="noir_link_title">هل تريد فتح هذا العنوان؟</string>
     <string name="noir_link_from">ركّب NOIR هذا العنوان بنفسه. تأكد من خلوه من أي شيء خاص، لأن الموقع يستطيع قراءته كاملاً.</string>
     <string name="link_question">هل تريد فتح هذا العنوان؟\n\n%1$s\n\nركّبه المساعد بنفسه. تأكد من خلوه من أي شيء خاص، لأن %2$s يستطيع قراءته كاملاً.</string>

@@ -110,4 +110,7 @@
     <string name="phone_do">Steps in an app</string>
     <string name="phone_running_do">Using an app…</string>
     <string name="phone_done_do">Used an app</string>
+    <string name="phone_home_title">The AI\'s screen</string>
+    <string name="phone_home_hint">Tap an app to open it here.</string>
+    <string name="phone_home_opening">Opening %1$s…</string>
 </resources>

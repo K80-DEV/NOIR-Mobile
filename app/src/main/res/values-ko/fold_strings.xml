@@ -109,4 +109,8 @@
     <string name="fold_key_send">보내기</string>
     <string name="fold_key_list">채팅 목록 표시 또는 숨기기</string>
     <string name="fold_key_close">패널 또는 두 번째 채팅 닫기</string>
+    <string name="fold_screen">채팅 옆에 AI 화면 표시</string>
+    <string name="fold_screen_desc">AI가 휴대전화 사용의 백그라운드 화면에서 작업하는 동안 넓은 화면에서는 떠 있는 창 대신 채팅 옆에 표시합니다.</string>
+    <string name="fold_screen_float">떠 있는 창</string>
+    <string name="fold_screen_dock">여기에 AI 화면 표시</string>
 </resources>

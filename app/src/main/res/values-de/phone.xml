@@ -110,4 +110,7 @@
     <string name="phone_do">Schritte in einer App</string>
     <string name="phone_running_do">Bediene eine App…</string>
     <string name="phone_done_do">App bedient</string>
+    <string name="phone_home_title">Bildschirm der KI</string>
+    <string name="phone_home_hint">Tippe auf eine App, um sie hier zu öffnen.</string>
+    <string name="phone_home_opening">%1$s wird geöffnet …</string>
 </resources>

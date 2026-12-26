@@ -190,6 +190,31 @@ class VirtualPhoneDeviceTest {
         coVerify(exactly = 1) { privileged.command("shizuku", "input -d 7 keyevent 66") }
     }
 
+    @Test fun homeFillsOnlyAnEmptyScreenAndNeverFails() = runTest {
+        every { context.packageName } returns "noir"
+        val screen = mockk<PhoneVirtualScreen>()
+        val privileged = mockk<PhonePrivilegedConnection>()
+        val start = "am start --user current --display 7 -f 0x18000000 -n 'noir/com.newoether.agora.phone.PhoneHomeActivity'"
+        coEvery { screen.ensureOpen() } returns 7
+        coEvery { screen.reset() } returns 7
+        coEvery { screen.awaitDrawn(any()) } just runs
+        coEvery { privileged.command("shizuku", start) } returns byteArrayOf()
+        val device = VirtualPhoneDevice(context, screen, privileged)
+
+        coEvery { privileged.displayForeground() } returns "com.example.open"
+        device.showHome()
+        coVerify(exactly = 0) { privileged.command(any(), any()) }
+
+        coEvery { privileged.displayForeground() } returns null
+        device.key("home")
+        coVerify(exactly = 1) { screen.reset() }
+        coVerify(exactly = 1) { privileged.command("shizuku", start) }
+        coVerify(exactly = 1) { screen.awaitDrawn(any()) }
+
+        coEvery { privileged.command("shizuku", start) } throws PhoneFailure("shell_failed")
+        device.showHome()
+    }
+
     @Test fun phonePasteKeyCommandTargetsDisplayOnlyForVirtualDisplays() {
         assertEquals(listOf("input", "keyevent", "279"), phonePasteKeyCommand(Display.DEFAULT_DISPLAY))
         assertEquals(listOf("input", "-d", "7", "keyevent", "279"), phonePasteKeyCommand(7))

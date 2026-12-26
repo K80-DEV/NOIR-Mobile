@@ -221,7 +221,7 @@ internal fun DataControlRootPage(
                 ))
 
                 // Third party group
-                SettingsGroup(title = stringResource(R.string.third_party_import), items = listOf(
+                SettingsGroup(title = stringResource(R.string.third_party_import), items = listOf<@Composable () -> Unit>(
                     {
                         SettingsItem(
                             headlineContent = { Text(stringResource(R.string.gpt_import_title)) },
@@ -242,8 +242,7 @@ internal fun DataControlRootPage(
                             modifier = Modifier.clickable { claudeChatLauncher.launch(arrayOf("application/zip", "*/*")) }
                         )
                     },
-                    { KaiImportItem(viewModel.importExport.kai) },
-                ))
+                ) + viewModel.importExport.others.map { import -> { KaiImportItem(import) } })
 
                 // ═══════════════════════════════════════════════
                 // Auto Backup group

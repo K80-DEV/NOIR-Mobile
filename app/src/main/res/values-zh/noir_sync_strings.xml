@@ -184,6 +184,11 @@
     <string name="kai_import_nothing">此文件中的所有内容都已存在。</string>
     <string name="kai_import_memory_done">记忆保存在 %1$s 中。</string>
     <string name="kai_import_prompt_done">系统提示词“Kai”已在列表中。选择后即可使用。</string>
+    <string name="kate_import_title">从 Kate (Alexandria) 导入</string>
+    <string name="kate_import_subtitle">来自 Kate 导出文件（JSON）的聊天、笔记和过去的任务。</string>
+    <string name="kate_import_invalid">这不是 Kate 的导出文件，或者文件为空，或者尚不支持其版本。</string>
+    <string name="kate_import_info">已有的聊天只会添加新消息。笔记和过去的任务会保存到一个记忆文件中。过去的任务仅作为历史保留，绝不会运行。导出文件中仅列出名称的文件不包含在内。</string>
+    <string name="kate_import_done">已从 Kate 导入：%1$d 个聊天，%2$d 条消息。</string>
     <string name="noir_link_title">打开此地址？</string>
     <string name="noir_link_from">此地址由 NOIR 自行拼成。请确认其中没有隐私内容，因为网站可以读取全部内容。</string>
     <string name="link_question">打开此地址？\n\n%1$s\n\n此地址由助手自行拼成。请确认其中没有隐私内容，因为 %2$s 可以读取全部内容。</string>

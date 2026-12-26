@@ -221,6 +221,7 @@ internal class PhoneToolProvider(
                             }
                             throw error
                         }
+                        val seen = if (isBlankScreen(picture)) body + ("note" to JsonPrimitive(BLANK_NOTE)) else body
                         val bitmap = shown?.second?.takeIf { name in PHONE_EASY_TOOLS }?.let { listed ->
                             val (width, height) = backend.dimensions()
                             markPhoneElements(picture, listed, width, height).also { if (it !== picture) picture.recycle() }
@@ -232,7 +233,7 @@ internal class PhoneToolProvider(
                             val image = persist(bitmap)
                             fence(authorized)
                             screen = authorized.epoch to PhoneScreenSpace(checkNotNull(image.width), checkNotNull(image.height), dimensions.first, dimensions.second, dimensions.third)
-                            ToolExecutionResult(JsonObject(body + mapOf("width" to JsonPrimitive(image.width), "height" to JsonPrimitive(image.height))).toString(),
+                            ToolExecutionResult(JsonObject(seen + mapOf("width" to JsonPrimitive(image.width), "height" to JsonPrimitive(image.height))).toString(),
                                 images = listOf(image), transcribeImages = true)
                         } finally { bitmap.recycle() }
                     } else success(body)
@@ -365,5 +366,9 @@ internal class PhoneToolProvider(
     }
     private fun JsonObject.string(key: String) = this[key]?.jsonPrimitive?.content ?: throw PhoneFailure("bad_arguments", "$key is required")
     private fun JsonObject.long(key: String, default: Long) = this[key]?.jsonPrimitive?.longOrNull ?: default
-    companion object { private val ACTIONS = setOf("phone_do", "phone_tap", "phone_long_press", "phone_swipe", "phone_type", "phone_key", "phone_app_launch") }
+    companion object {
+        private const val BLANK_NOTE = "The picture is black. Control works. The app may still be starting, or it does not allow pictures of its screen. " +
+            "Use phone_look to read it, or phone_do with open to open an app."
+        private val ACTIONS = setOf("phone_do", "phone_tap", "phone_long_press", "phone_swipe", "phone_type", "phone_key", "phone_app_launch")
+    }
 }

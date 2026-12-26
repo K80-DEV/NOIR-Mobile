@@ -197,6 +197,11 @@
     <string name="kai_import_nothing">Everything from this file was already here.</string>
     <string name="kai_import_memory_done">The memories are in %1$s.</string>
     <string name="kai_import_prompt_done">The system prompt “Kai” is in your list. Choose it to use it.</string>
+    <string name="kate_import_title">Import from Kate (Alexandria)</string>
+    <string name="kate_import_subtitle">Chats, memory notes and past tasks from a Kate export (JSON).</string>
+    <string name="kate_import_invalid">This is not a Kate export, it is empty, or its version is not supported yet.</string>
+    <string name="kate_import_info">Chats that are already here only get their new messages. Notes and past tasks become one memory file. Past tasks are only kept as history and never run. Files that the export only names are not included.</string>
+    <string name="kate_import_done">Imported from Kate: %1$d chats, %2$d messages.</string>
     <string name="noir_link_title">Open this address?</string>
     <string name="noir_link_from">NOIR put this address together itself. Check that nothing private is in it, because the site can read all of it.</string>
     <string name="link_question">Open this address?\n\n%1$s\n\nThe assistant put it together itself. Check that nothing private is in it, because %2$s can read all of it.</string>

@@ -22,6 +22,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -116,6 +119,13 @@ internal class PhoneVirtualScreen(
         withTimeoutOrNull(timeoutMs) { frames.first { it > after } }
     }
 
+    /** Waits until there is something to see. Apps that forbid pictures of their screen stay black, so it ends by itself. */
+    suspend fun awaitDrawn(timeoutMs: Long) {
+        withTimeoutOrNull(timeoutMs) {
+            while (withContext(Dispatchers.Default) { frame.value?.let(::isBlankScreen) } != false) delay(DRAWN_POLL_MS)
+        }
+    }
+
     /** A copy of the latest frame; an empty display that never drew yields black. */
     suspend fun capture(): Bitmap {
         ensureOpen()
@@ -203,6 +213,24 @@ internal class PhoneVirtualScreen(
         private const val WRAPPED_FRAMES = 2
         // Re-armed on every use; the lease's idle limit ends a forgotten screen well before this.
         private const val WAKE_MS = 30 * 60 * 1000L
+        private const val DRAWN_POLL_MS = 120L
         private const val FIRST_FRAME_TIMEOUT_MS = 1500L
     }
 }
+
+/** Whether a picture of a screen is black all over. The edge does not count, NOIR draws its border there. */
+internal fun isBlankScreen(picture: Bitmap): Boolean {
+    val readable = if (picture.config == Bitmap.Config.HARDWARE) {
+        picture.copy(Bitmap.Config.ARGB_8888, false) ?: return false
+    } else picture
+    try {
+        for (row in 1 until BLANK_GRID) for (column in 1 until BLANK_GRID) {
+            val color = readable.getPixel(readable.width * column / BLANK_GRID, readable.height * row / BLANK_GRID)
+            if ((color shr 16 and 0xff) > BLANK_LEVEL || (color shr 8 and 0xff) > BLANK_LEVEL || (color and 0xff) > BLANK_LEVEL) return false
+        }
+        return true
+    } finally { if (readable !== picture) readable.recycle() }
+}
+
+private const val BLANK_GRID = 32
+private const val BLANK_LEVEL = 8

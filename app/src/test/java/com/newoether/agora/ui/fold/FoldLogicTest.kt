@@ -143,6 +143,42 @@ class FoldLogicTest {
     }
 
     @Test
+    fun `the screen of the AI is beside the chat on wide screens and where the user asks for it`() {
+        assertEquals(PhonePlace.BESIDE, phonePlace(850.dp, 900.dp, panes = true))
+        assertEquals(PhonePlace.BESIDE, phonePlace(890.dp, 400.dp, panes = false))
+        assertEquals(PhonePlace.ABOVE, phonePlace(412.dp, 915.dp, panes = false))
+        assertNull(phonePlace(412.dp, 400.dp, panes = false))
+        val panes = SidePanes()
+        panes.phoneRuns = true
+        panes.phonePlace = PhonePlace.ABOVE
+        assertFalse(panes.showsPhone)
+        panes.wishPhone(true)
+        assertTrue(panes.showsPhone)
+        panes.phoneWish = null
+        panes.fits = true
+        panes.phonePlace = PhonePlace.BESIDE
+        assertTrue(panes.showsPhone)
+        panes.show(SidePreview.File("a.txt", "a"))
+        assertFalse(panes.showsPhone)
+        assertTrue(panes.close())
+        assertTrue(panes.showsPhone)
+        assertTrue(panes.close())
+        assertFalse(panes.showsPhone)
+        assertTrue(panes.offersPhone)
+        panes.wishPhone(true)
+        panes.toggleSecond()
+        assertTrue(panes.showsSecond)
+        assertFalse(panes.showsPhone)
+        panes.settings = FoldSettings().with(FoldFeature.PHONE_SCREEN, false)
+        panes.phoneWish = null
+        assertFalse(panes.showsPhone)
+        panes.wishPhone(true)
+        assertTrue(panes.showsPhone)
+        panes.phoneRuns = false
+        assertFalse(panes.showsPhone)
+    }
+
+    @Test
     fun `the front screen has a switch for each kind and can be left`() {
         val panes = SidePanes()
         assertFalse(panes.showsCover)

@@ -46,6 +46,7 @@ app to work standalone.
 **Phone Use needs the F-Droid build of the app.** The Google Play build excludes it.
 
 Open **Settings → Tools → Phone Use**. Choose Accessibility, Shizuku or Root Access, grant the required permissions and set an app allowlist or blocklist. The agent reads the screen as a short list, does several steps in one go, such as opening an app, picking a contact and sending a text, and can also use screenshots and exact positions. You can limit how many recent screenshots the model receives and stop control from the phone.
+With Shizuku, **Background Screen** runs apps on a separate virtual display. For example, ask the agent to check a delivery status in a shopping app while you keep reading on the main screen. Tap the floating preview to watch it full screen. On an unfolded phone or a tablet, it is shown beside the chat instead. On other phones, a button on the preview puts it above the chat.
 
 [Setup guide](docs/en/noir-sync.md)
 
@@ -132,7 +133,7 @@ NOIR stores chat history locally and sends model requests directly to the provid
 
 - **Review what leaves the device.** Requests may include history, memories, attachments, screenshots and tool results. Remote embedding and speech services receive the text or audio they process. Review proxy bypass rules for local services.
 - **Limit access.** Shell commands run with the target account's permissions. A Conch API key enables application-layer encryption. Without one, Conch sends plain JSON and relies on HTTPS for confidentiality. Use WebUI only on trusted networks.
-- **Back up deliberately.** [Import or export](docs/en/import-export.md) selected data in `.agora` ZIP archives, schedule backups that reuse unchanged data, or import Kai, ChatGPT and Claude histories. A password can protect them; without one, everything in the archive can be read. Android normally protects secret settings with Keystore-backed AES-GCM, but legacy values and an encryption-failure fallback can leave plaintext in DataStore.
+- **Back up deliberately.** [Import or export](docs/en/import-export.md) selected data in `.agora` ZIP archives, schedule backups that reuse unchanged data, or import Kai, Kate (Alexandria), ChatGPT and Claude histories. A password can protect them; without one, everything in the archive can be read. Android normally protects secret settings with Keystore-backed AES-GCM, but legacy values and an encryption-failure fallback can leave plaintext in DataStore.
 
 Inspect request and token activity in **Settings → Usage**, and set optional daily and monthly spending limits there. Update checks can contact external services. Crash reports are sent only when you submit them. See [Privacy & Security](docs/en/privacy.md) and the [Privacy Policy](PRIVACY.md).
 

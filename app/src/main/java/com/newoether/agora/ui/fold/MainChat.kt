@@ -61,6 +61,7 @@ internal fun MainChat(
         }
     }
     val focusReady = mayFocusAtStart()
+    val phone = rememberPhoneScreen(panes, inFront)
     ChatPanes(
         panes, hub, saveShare = { share -> scope.launch { viewModel.settings.settingsManager.foldables.change { it.copy(share = share) } } },
         second = {
@@ -73,6 +74,7 @@ internal fun MainChat(
                 onMessage = { viewModel.emitSnackbar(it) }, onClose = { panes.preview = null },
             )
         },
+        phone = { phone?.let { (runtime, screen) -> PhonePane(runtime, screen) { runtime.dockWish.value = false } } },
     ) { ChatLocals(viewModel) { ChatOrLive(viewModel, hub) { chat(focusReady) } } }
 }
 

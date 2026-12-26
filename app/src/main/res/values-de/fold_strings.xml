@@ -109,4 +109,8 @@
     <string name="fold_key_send">Senden</string>
     <string name="fold_key_list">Chatliste zeigen oder verbergen</string>
     <string name="fold_key_close">Seitenbereich oder zweiten Chat schließen</string>
+    <string name="fold_screen">Bildschirm der KI neben dem Chat</string>
+    <string name="fold_screen_desc">Arbeitet die KI auf dem Hintergrundbildschirm der Gerätesteuerung, zeigt ein breiter Bildschirm ihn neben dem Chat statt im schwebenden Fenster.</string>
+    <string name="fold_screen_float">Schwebendes Fenster</string>
+    <string name="fold_screen_dock">Bildschirm der KI hier zeigen</string>
 </resources>

@@ -187,6 +187,11 @@
     <string name="kai_import_nothing">Всё из этого файла уже было здесь.</string>
     <string name="kai_import_memory_done">Воспоминания находятся в файле %1$s.</string>
     <string name="kai_import_prompt_done">Системный промпт «Kai» есть в вашем списке. Выберите его, чтобы использовать.</string>
+    <string name="kate_import_title">Импорт из Kate (Alexandria)</string>
+    <string name="kate_import_subtitle">Чаты, заметки и прошлые задачи из экспорта Kate (JSON).</string>
+    <string name="kate_import_invalid">Это не экспорт Kate, он пуст, или его версия пока не поддерживается.</string>
+    <string name="kate_import_info">В уже имеющиеся чаты добавляются только новые сообщения. Заметки и прошлые задачи сохраняются в один файл памяти. Прошлые задачи остаются только как история и никогда не запускаются. Файлы, которые в экспорте лишь упомянуты, не импортируются.</string>
+    <string name="kate_import_done">Импортировано из Kate: чатов — %1$d, сообщений — %2$d.</string>
     <string name="noir_link_title">Открыть этот адрес?</string>
     <string name="noir_link_from">NOIR составил этот адрес сам. Проверьте, что в нём нет ничего личного: сайт увидит его целиком.</string>
     <string name="link_question">Открыть этот адрес?\n\n%1$s\n\nАссистент составил его сам. Проверьте, что в нём нет ничего личного: %2$s увидит его целиком.</string>

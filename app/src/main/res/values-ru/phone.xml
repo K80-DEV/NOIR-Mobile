@@ -110,4 +110,7 @@
     <string name="phone_do">Шаги в приложении</string>
     <string name="phone_running_do">Работа в приложении…</string>
     <string name="phone_done_do">Работа в приложении выполнена</string>
+    <string name="phone_home_title">Экран ИИ</string>
+    <string name="phone_home_hint">Нажмите на приложение, чтобы открыть его здесь.</string>
+    <string name="phone_home_opening">Открывается %1$s…</string>
 </resources>

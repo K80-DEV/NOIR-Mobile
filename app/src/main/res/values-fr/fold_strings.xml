@@ -109,4 +109,8 @@
     <string name="fold_key_send">Envoyer</string>
     <string name="fold_key_list">Afficher ou masquer la liste</string>
     <string name="fold_key_close">Fermer le panneau ou la seconde discussion</string>
+    <string name="fold_screen">L’écran de l’IA à côté du chat</string>
+    <string name="fold_screen_desc">Quand l’IA travaille sur l’écran en arrière-plan d’Utilisation du téléphone, un grand écran l’affiche à côté du chat plutôt que dans la fenêtre flottante.</string>
+    <string name="fold_screen_float">Fenêtre flottante</string>
+    <string name="fold_screen_dock">Afficher l’écran de l’IA ici</string>
 </resources>

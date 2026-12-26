@@ -109,4 +109,8 @@
     <string name="fold_key_send">Отправить</string>
     <string name="fold_key_list">Показать или скрыть список чатов</string>
     <string name="fold_key_close">Закрыть панель или второй чат</string>
+    <string name="fold_screen">Экран ИИ рядом с чатом</string>
+    <string name="fold_screen_desc">Пока ИИ работает на фоновом экране управления телефоном, на широком экране он показан рядом с чатом, а не в плавающем окне.</string>
+    <string name="fold_screen_float">Плавающее окно</string>
+    <string name="fold_screen_dock">Показать экран ИИ здесь</string>
 </resources>

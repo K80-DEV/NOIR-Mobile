@@ -49,8 +49,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -104,7 +105,7 @@ internal class PhoneBackgroundPreview(
     private var lifted by mutableStateOf(false)
 
     /** The grip or bar being used; it thickens. */
-    private var active by mutableStateOf(Gesture.NONE)
+    private var active by mutableStateOf(PreviewGesture.NONE)
 
     /** Entrance and exit, 0 gone to 1 shown. */
     private var presence by mutableFloatStateOf(0f)
@@ -118,6 +119,8 @@ internal class PhoneBackgroundPreview(
     /** True while the morph body stands in for both the card and the capsule. */
     private var morphShown by mutableStateOf(false)
 
+    /** True while something else shows the background screen. */
+    private val covered = MutableStateFlow(false)
     private var menuOpen by mutableStateOf(false)
 
     /** Draws resizes and morphs while this window is [veiled]. */
@@ -137,12 +140,12 @@ internal class PhoneBackgroundPreview(
     private var safe: Rect = previewSafeArea(context, density)
     private val rubberReach = DragFeel.REACH_DP * density
     /** What [follower] moves: MOVE the card, CAPSULE the capsule, a grip the card's width. */
-    private var following = Gesture.NONE
+    private var following = PreviewGesture.NONE
     private var resizeLimit = 0
     private val follower = DragFollower(2) { v ->
         when (following) {
-            Gesture.MOVE -> { cardX = v[0].roundToInt(); cardY = v[1].roundToInt(); layoutWindow() }
-            Gesture.CAPSULE -> { capsuleX = v[0].roundToInt(); capsuleY = v[1].roundToInt(); layoutWindow() }
+            PreviewGesture.MOVE -> { cardX = v[0].roundToInt(); cardY = v[1].roundToInt(); layoutWindow() }
+            PreviewGesture.CAPSULE -> { capsuleX = v[0].roundToInt(); capsuleY = v[1].roundToInt(); layoutWindow() }
             else -> sizeFrom(following, v[0].roundToInt())
         }
     }
@@ -156,7 +159,7 @@ internal class PhoneBackgroundPreview(
             finishMorph()
             lifted = false
             menuOpen = false
-            gesture = Gesture.NONE
+            gesture = PreviewGesture.NONE
             setSize(cardWidth)
             placeCard(cardX, cardY)
             placeCapsule(capsuleX, capsuleY)
@@ -169,7 +172,7 @@ internal class PhoneBackgroundPreview(
 
     private val params = previewWindowParams()
 
-    private var gesture = Gesture.NONE
+    private var gesture = PreviewGesture.NONE
     private var downRawX = 0f
     private var downRawY = 0f
     private var startX = 0
@@ -177,7 +180,7 @@ internal class PhoneBackgroundPreview(
     private var startWidth = 0
     private var startHeight = 0
     private var moved = false
-    private var origin = Gesture.NONE
+    private var origin = PreviewGesture.NONE
 
     init {
         val initial = if (storedWidth > 0) storedWidth.toFloat()
@@ -199,17 +202,17 @@ internal class PhoneBackgroundPreview(
         markPushed()
         context.applicationContext.registerComponentCallbacks(configuration)
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-        scope.launch { runtime.fullscreenCovers.collect { hidden -> setHidden(hidden) } }
+        scope.launch { combine(runtime.fullscreenCovers, runtime.docked) { full, docked -> full || docked > 0 }.collect(::setHidden) }
         present(1f, ENTER_MS)
     }
 
-    /** Scales and fades out, then removes the window. Hidden behind full screen, it goes at once. */
+    /** Scales and fades out, then removes the window. Hidden behind full screen or the panel, it goes at once. */
     fun dismiss() {
         if (!added || leaving) return
-        if (runtime.fullscreen.value) return remove()
+        if (runtime.fullscreen.value || covered.value) return remove()
         leaving = true
         menuOpen = false
-        gesture = Gesture.NONE
+        gesture = PreviewGesture.NONE
         dropStage()
         finishMorph()
         // Still touchable, so touches here end in this window while it fades: an opaque window
@@ -251,8 +254,9 @@ internal class PhoneBackgroundPreview(
         animator.start()
     }
 
-    /** The full-screen view is opaque over this window; it must not intercept touches there. */
+    /** The full-screen view or the panel shows the screen instead; this window must not intercept touches there. */
     private fun setHidden(hidden: Boolean) {
+        covered.value = hidden
         if (hidden) menuOpen = false
         params.alpha = if (hidden) 0f else 1f
         params.flags = if (hidden) params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -410,7 +414,7 @@ internal class PhoneBackgroundPreview(
 
     /** Eases the card to rest; a grab on the way stops it where it is. */
     private fun settle(then: () -> Unit) {
-        following = Gesture.MOVE
+        following = PreviewGesture.MOVE
         follower.snap(cardX.toFloat(), cardY.toFloat())
         val (loX, hiX) = restX()
         val (loY, hiY) = restY()
@@ -422,11 +426,7 @@ internal class PhoneBackgroundPreview(
 
     private fun openFullscreen() {
         if (runtime.fullscreen.value || minimized) return
-        val card = Rect(cardX, cardY, cardX + cardWidth, cardY + cardHeight)
-        runtime.previewCard = card
-        runtime.fullscreen.value = true
-        runCatching { context.startActivity(PhoneBackgroundActivity.intent(context, card)) }
-            .onFailure { runtime.fullscreen.value = false }
+        runtime.openFullscreen(context, Rect(cardX, cardY, cardX + cardWidth, cardY + cardHeight))
     }
 
     /** The card shrinks into the capsule at its top, on the side nearer the screen edge. */
@@ -482,26 +482,26 @@ internal class PhoneBackgroundPreview(
         morph = if (minimized) 1f else 0f
     }
 
-    private fun begin(event: MotionEvent, kind: Gesture) {
+    private fun begin(event: MotionEvent, kind: PreviewGesture) {
         // A running ease would keep writing the position under the finger.
         follower.stop()
         downRawX = event.rawX
         downRawY = event.rawY
-        startX = if (kind == Gesture.CAPSULE) capsuleX else cardX
-        startY = if (kind == Gesture.CAPSULE) capsuleY else cardY
+        startX = if (kind == PreviewGesture.CAPSULE) capsuleX else cardX
+        startY = if (kind == PreviewGesture.CAPSULE) capsuleY else cardY
         startWidth = cardWidth
         startHeight = cardHeight
         moved = false
         origin = kind
-        gesture = if (kind == Gesture.CARD || kind == Gesture.HANDLE || kind == Gesture.CAPSULE) Gesture.MOVE else kind
-        lifted = gesture == Gesture.MOVE
+        gesture = if (kind == PreviewGesture.CARD || kind == PreviewGesture.DOCK || kind == PreviewGesture.HANDLE || kind == PreviewGesture.CAPSULE) PreviewGesture.MOVE else kind
+        lifted = gesture == PreviewGesture.MOVE
         if (lifted) follower.snap(startX.toFloat(), startY.toFloat()) else follower.snap(cardWidth.toFloat(), 0f)
         // The card itself only shows the bar as active once it is really being dragged.
-        active = if (kind == Gesture.CARD || kind == Gesture.CAPSULE) Gesture.NONE else gesture
+        active = if (kind == PreviewGesture.CARD || kind == PreviewGesture.DOCK || kind == PreviewGesture.CAPSULE) PreviewGesture.NONE else gesture
     }
 
     private fun track(event: MotionEvent) {
-        if (gesture == Gesture.NONE) return
+        if (gesture == PreviewGesture.NONE) return
         val dx = event.rawX - downRawX
         val dy = event.rawY - downRawY
         if (!moved) {
@@ -512,15 +512,15 @@ internal class PhoneBackgroundPreview(
             downRawY = event.rawY
             // Touchable: the running gesture stays with this window, and a pass-through stage would
             // get every other touch dropped and may be drawn translucent by the system.
-            if (gesture != Gesture.MOVE) raiseStage(Rect(safe).apply { inset(-2 * rubberReach.toInt(), -2 * rubberReach.toInt()) }, touchable = true) {}
-            else if (origin != Gesture.CAPSULE) active = Gesture.MOVE
+            if (gesture != PreviewGesture.MOVE) raiseStage(Rect(safe).apply { inset(-2 * rubberReach.toInt(), -2 * rubberReach.toInt()) }, touchable = true) {}
+            else if (origin != PreviewGesture.CAPSULE) active = PreviewGesture.MOVE
             return
         }
         when {
-            gesture != Gesture.MOVE -> resizeBy(gesture, dx, dy)
+            gesture != PreviewGesture.MOVE -> resizeBy(gesture, dx, dy)
             else -> {
-                val capsule = origin == Gesture.CAPSULE
-                following = if (capsule) Gesture.CAPSULE else Gesture.MOVE
+                val capsule = origin == PreviewGesture.CAPSULE
+                following = if (capsule) PreviewGesture.CAPSULE else PreviewGesture.MOVE
                 follower.follow(rubber(startX + dx, if (capsule) capsuleRestX() else restX()),
                     rubber(startY + dy, if (capsule) capsuleRestY() else restY()))
             }
@@ -529,33 +529,34 @@ internal class PhoneBackgroundPreview(
 
     private fun finish(tap: Boolean) {
         val kind = origin
-        gesture = Gesture.NONE
+        gesture = PreviewGesture.NONE
         lifted = false
-        active = Gesture.NONE
+        active = PreviewGesture.NONE
         if (moved) when (kind) {
-            Gesture.CARD, Gesture.HANDLE -> settle(::handBack)
-            Gesture.CAPSULE -> {
-                following = Gesture.CAPSULE
+            PreviewGesture.CARD, PreviewGesture.DOCK, PreviewGesture.HANDLE -> settle(::handBack)
+            PreviewGesture.CAPSULE -> {
+                following = PreviewGesture.CAPSULE
                 follower.release(capsuleX.toFloat().coerceIn(capsuleRestX().first, capsuleRestX().second),
                     capsuleY.toFloat().coerceIn(capsuleRestY().first, capsuleRestY().second)) {}
             }
             // The stage stays up through both eases; the grip's width springs back first.
             else -> follower.release(cardWidth.coerceIn(minWidth, resizeLimit).toFloat(), 0f) { settle(::handBack) }
         } else if (tap) when (kind) {
-            Gesture.CARD -> openFullscreen()
-            Gesture.HANDLE -> menuOpen = true
-            Gesture.CAPSULE -> restore()
+            PreviewGesture.CARD -> openFullscreen()
+            PreviewGesture.DOCK -> runtime.dock(context)
+            PreviewGesture.HANDLE -> menuOpen = true
+            PreviewGesture.CAPSULE -> restore()
             else -> Unit
         }
         moved = false
-        origin = Gesture.NONE
+        origin = PreviewGesture.NONE
     }
 
     /** One listener for the whole window: the grips sit outside the card, in its transparent frame. */
     @SuppressLint("ClickableViewAccessibility")
     private fun touch(event: MotionEvent): Boolean {
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> hit(event.x, event.y).let { kind -> if (kind != Gesture.NONE) begin(event, kind) }
+            MotionEvent.ACTION_DOWN -> hit(event.x, event.y).let { kind -> if (kind != PreviewGesture.NONE) begin(event, kind) }
             MotionEvent.ACTION_MOVE -> track(event)
             MotionEvent.ACTION_UP -> finish(tap = true)
             MotionEvent.ACTION_CANCEL -> finish(tap = false)
@@ -563,39 +564,22 @@ internal class PhoneBackgroundPreview(
         return true
     }
 
-    /**
-     * Grip zones reach from a little inside the card out through the frame around it; the band
-     * above the card is the bar; the rest of the card drags and taps. Nothing is grabbed mid-morph.
-     */
-    private fun hit(windowX: Float, windowY: Float): Gesture {
-        if (morphing != null || stage != null || leaving) return Gesture.NONE
+    /** What a finger grabs, see [previewCardHit]. Nothing is grabbed mid-morph. */
+    private fun hit(windowX: Float, windowY: Float): PreviewGesture {
+        if (morphing != null || stage != null || leaving) return PreviewGesture.NONE
         if (minimized) {
             val x = windowX - capsuleShownX
             val y = windowY - capsuleShownY
-            return if (x in 0f..capsuleWidth.toFloat() && y in 0f..capsuleHeight.toFloat()) Gesture.CAPSULE
-                else Gesture.NONE
+            return if (x in 0f..capsuleWidth.toFloat() && y in 0f..capsuleHeight.toFloat()) PreviewGesture.CAPSULE
+                else PreviewGesture.NONE
         }
-        val x = windowX - shownX
-        val y = windowY - shownY
-        val corner = CORNER_HIT_DP * density
-        val width = cardWidth.toFloat()
-        val height = cardHeight.toFloat()
-        val reach = pad.toFloat()
-        if (x < -reach || x > width + reach || y > height + reach) return Gesture.NONE
-        val centerHalf = max(PreviewGrip.BAR_RATIO * width / 2 + 14 * density, 30 * density)
-        return when {
-            y < 0 -> if (y >= -handleZone - reach && x >= 0 && x <= width) Gesture.HANDLE else Gesture.NONE
-            y > height - corner * 1.4f && x < corner -> Gesture.BOTTOM_START
-            y > height - corner * 1.4f && x > width - corner -> Gesture.BOTTOM_END
-            y > height - CENTER_HIT_DP * density && abs(x - width / 2) < centerHalf -> Gesture.BOTTOM_CENTER
-            x in 0f..width && y in 0f..height -> Gesture.CARD
-            else -> Gesture.NONE
-        }
+        return previewCardHit(windowX - shownX, windowY - shownY, cardWidth.toFloat(), cardHeight.toFloat(),
+            reach = pad.toFloat(), bar = handleZone.toFloat(), density)
     }
 
     /** The width the grip asks for trails the finger and meets the rubber band past its limits. */
-    private fun resizeBy(kind: Gesture, dx: Float, dy: Float) {
-        val anchor = when (kind) { Gesture.BOTTOM_END -> 1; Gesture.BOTTOM_START -> -1; else -> 0 }
+    private fun resizeBy(kind: PreviewGesture, dx: Float, dy: Float) {
+        val anchor = when (kind) { PreviewGesture.BOTTOM_END -> 1; PreviewGesture.BOTTOM_START -> -1; else -> 0 }
         val (width, limit) = previewResize(anchor, dx, dy, Rect(startX, startY, startX + startWidth, startY + startHeight),
             safe, pad + margin, aspect, minWidth, maxWidth())
         resizeLimit = limit.toInt()
@@ -604,12 +588,12 @@ internal class PhoneBackgroundPreview(
     }
 
     /** The card at [width], its anchored edge where the grab found it. */
-    private fun sizeFrom(kind: Gesture, width: Int) {
+    private fun sizeFrom(kind: PreviewGesture, width: Int) {
         cardWidth = width.coerceAtLeast(1)
         cardHeight = (cardWidth / aspect).roundToInt()
         cardX = when (kind) {
-            Gesture.BOTTOM_END -> startX
-            Gesture.BOTTOM_START -> startX + startWidth - cardWidth
+            PreviewGesture.BOTTOM_END -> startX
+            PreviewGesture.BOTTOM_START -> startX + startWidth - cardWidth
             else -> (startX + startWidth / 2f - cardWidth / 2f).roundToInt()
         }
         cardY = startY
@@ -617,7 +601,7 @@ internal class PhoneBackgroundPreview(
     }
 
     @Composable
-    private fun gripWeight(kind: Gesture): State<Float> = animateFloatAsState(
+    private fun gripWeight(kind: PreviewGesture): State<Float> = animateFloatAsState(
         targetValue = if (active == kind) 1f else 0f,
         animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium),
         label = "grip",
@@ -651,7 +635,7 @@ internal class PhoneBackgroundPreview(
                         TransformOrigin(cx / size.width.coerceAtLeast(1f), cy / size.height.coerceAtLeast(1f))
                 },
         ) {
-            val bitmap = retainedFrame(screen, runtime.fullscreenCovers)
+            val bitmap = retainedFrame(screen, covered)
             val action by runtime.actionName.collectAsState()
             val label = action ?: stringResource(R.string.phone_thinking)
             Card(bitmap, lift, grips, view, staged)
@@ -680,6 +664,7 @@ internal class PhoneBackgroundPreview(
                 alpha = if (morphShown) 0f else 1f
                 shadowElevation = (SHADOW_DP + (LIFTED_SHADOW_DP - SHADOW_DP) * lift).dp.toPx()
             }
+            PreviewDockButton(Modifier.offset { IntOffset(cardWidth, handleZone) }) { if (morphShown) 0f else 1f }
             // Unclipped, so the grips draw in the transparent frame outside the card.
             Canvas(
                 Modifier.offset { IntOffset(0, handleZone) }.previewExactSize(cardWidth, cardHeight)
@@ -698,6 +683,7 @@ internal class PhoneBackgroundPreview(
                     expanded = menuOpen,
                     onDismiss = { menuOpen = false },
                     onFullscreen = ::openFullscreen,
+                    onDock = { runtime.dock(context) },
                     onMinimize = ::minimize,
                     onClose = runtime::closePreview,
                     onStop = runtime::stopByUser,
@@ -762,12 +748,9 @@ internal class PhoneBackgroundPreview(
         layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(offset.x, offset.y) }
     }
 
-    /** CARD, HANDLE and CAPSULE are hit results; each starts a MOVE and may end as a tap. */
-    private enum class Gesture { NONE, MOVE, CARD, HANDLE, CAPSULE, BOTTOM_START, BOTTOM_END, BOTTOM_CENTER }
-
     private companion object {
         /** In the order [drawPreviewGrips] takes them. */
-        val GRIP_KINDS = listOf(Gesture.MOVE, Gesture.BOTTOM_START, Gesture.BOTTOM_END, Gesture.BOTTOM_CENTER)
+        val GRIP_KINDS = listOf(PreviewGesture.MOVE, PreviewGesture.BOTTOM_START, PreviewGesture.BOTTOM_END, PreviewGesture.BOTTOM_CENTER)
         const val CARD_WIDTH_DP = 132
         const val WIDE_WIDTH_DP = 220
         const val MIN_WIDTH_DP = 88
@@ -781,9 +764,6 @@ internal class PhoneBackgroundPreview(
         const val CAPSULE_LIFT = 0.05f
         const val MARGIN_DP = 6
         const val TOP_DP = 88
-        /** How far grip zones reach into the card; outside it they cover the whole frame. */
-        const val CORNER_HIT_DP = 22f
-        const val CENTER_HIT_DP = 22f
         const val ENTER_MS = 280L
         const val EXIT_MS = 200L
         const val MORPH_MS = 380L

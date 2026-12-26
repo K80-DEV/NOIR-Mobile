@@ -110,4 +110,7 @@
     <string name="phone_do">アプリ内の操作</string>
     <string name="phone_running_do">アプリを操作中…</string>
     <string name="phone_done_do">アプリを操作しました</string>
+    <string name="phone_home_title">AIの画面</string>
+    <string name="phone_home_hint">アプリをタップするとここで開きます。</string>
+    <string name="phone_home_opening">%1$sを開いています…</string>
 </resources>

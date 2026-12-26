@@ -37,6 +37,7 @@ internal val FoldFeature.text: Pair<Int, Int>
         SETTINGS -> R.string.fold_settings to R.string.fold_settings_desc
         TASKS -> R.string.fold_tasks to R.string.fold_tasks_desc
         PANEL -> R.string.fold_panel to R.string.fold_panel_desc
+        PHONE_SCREEN -> R.string.fold_screen to R.string.fold_screen_desc
         SECOND_CHAT -> R.string.fold_second to R.string.fold_second_desc
         ASK_BOTH -> R.string.fold_both to R.string.fold_both_desc
         SWAP -> R.string.fold_swap to R.string.fold_swap_desc
@@ -70,6 +71,7 @@ private val FoldFeature.icon: ImageVector
         SETTINGS -> Icons.Rounded.Settings
         TASKS -> Icons.Rounded.Repeat
         PANEL -> Icons.Rounded.VerticalSplit
+        PHONE_SCREEN -> Icons.Rounded.Devices
         SECOND_CHAT -> Icons.Rounded.Forum
         ASK_BOTH -> Icons.Rounded.CallSplit
         SWAP -> Icons.Rounded.SwapHoriz
@@ -98,7 +100,7 @@ private val FoldFeature.icon: ImageVector
 
 /** Every feature is in exactly one group. */
 internal val foldGroups: List<Pair<Int, List<FoldFeature>>> = listOf(
-    R.string.fold_group_wide to listOf(LIST, SETTINGS, TASKS, PANEL, SECOND_CHAT, ASK_BOTH, SWAP),
+    R.string.fold_group_wide to listOf(LIST, SETTINGS, TASKS, PANEL, PHONE_SCREEN, SECOND_CHAT, ASK_BOTH, SWAP),
     R.string.fold_group_split to listOf(WINDOW, FOLLOW, DROP, DRAG, PHONE, KEYS),
     R.string.fold_group_half to listOf(HINGE, DESK, DESK_TEXT, DESK_AWAKE, DESK_VOICE),
     R.string.fold_group_moves to listOf(FLASH, NUDGE, CLOSE_VOICE, CLOSE_LOCK),

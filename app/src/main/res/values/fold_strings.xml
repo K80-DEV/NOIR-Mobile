@@ -109,4 +109,8 @@
     <string name="fold_key_send">Send</string>
     <string name="fold_key_list">Show or hide the chat list</string>
     <string name="fold_key_close">Close the panel or the second chat</string>
+    <string name="fold_screen">The AI\'s screen beside the chat</string>
+    <string name="fold_screen_desc">While the AI works on the Background Screen of Phone Use, a wide screen shows it beside the chat instead of in the floating window.</string>
+    <string name="fold_screen_float">Floating window</string>
+    <string name="fold_screen_dock">Show the AI\'s screen here</string>
 </resources>

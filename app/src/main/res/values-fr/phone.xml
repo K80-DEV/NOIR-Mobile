@@ -110,4 +110,7 @@
     <string name="phone_do">Étapes dans une application</string>
     <string name="phone_running_do">Utilisation d\'une application…</string>
     <string name="phone_done_do">Application utilisée</string>
+    <string name="phone_home_title">Écran de l’IA</string>
+    <string name="phone_home_hint">Touchez une application pour l’ouvrir ici.</string>
+    <string name="phone_home_opening">Ouverture de %1$s…</string>
 </resources>

@@ -55,6 +55,13 @@ internal class PhoneUseRuntime(
     val fullscreen = MutableStateFlow(false)
     /** True once the activity's first frame is on screen; only then does the floating card hide. */
     val fullscreenCovers = MutableStateFlow(false)
+    /** How many windows of NOIR show the background screen beside the chat. The floating card hides meanwhile. */
+    val docked = MutableStateFlow(0)
+    /**
+     * Where the user wants the background screen until the AI is done with the phone: beside the chat, or in the
+     * floating card. Null leaves it to the setting and to the size of the window.
+     */
+    val dockWish = MutableStateFlow<Boolean?>(null)
     /** Screen bounds of the floating card, where the full-screen view grows from and returns to. */
     @Volatile var previewCard: android.graphics.Rect? = null
     /** True after the user closed the floating card; the notification offers to bring it back. */
@@ -137,7 +144,10 @@ internal class PhoneUseRuntime(
                     }
                     ContextCompat.startForegroundService(context, Intent(context, PhoneControlService::class.java))
                 }
-                virtual?.ensureOpen()
+                virtual?.let { screen ->
+                    screen.ensureOpen()
+                    VirtualPhoneDevice(context, screen, privileged).showHome()
+                }
             } catch (error: Exception) {
                 withContext(NonCancellable) {
                     withContext(Dispatchers.Main.immediate) {
@@ -278,6 +288,7 @@ internal class PhoneUseRuntime(
         preview?.let { if (animate) it.dismiss() else it.remove() }
         preview = null
         previewClosed.value = false
+        dockWish.value = null
         virtual?.release()
         virtual = null
         fullscreen.value = false
@@ -325,7 +336,46 @@ internal class PhoneUseRuntime(
             .also { it.show() }
     }
 
-    /** Main-safe; forwards one touch of the full-screen view to the background display. */
+    /** From the floating card, over any app: brings the chat of the AI to the front, with the screen beside it. */
+    fun dock(context: Context) {
+        dockWish.value = true
+        val chat = lease.held.value?.owner?.conversationId ?: return
+        runCatching {
+            context.startActivity(
+                Intent(context, com.newoether.agora.MainActivity::class.java)
+                    .putExtra(com.newoether.agora.MainActivity.EXTRA_CONVERSATION_ID, chat)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            )
+        }
+    }
+
+    /** Main only. [from] is where the screen is shown now, on the phone's own screen. */
+    fun openFullscreen(context: Context, from: android.graphics.Rect) {
+        if (fullscreen.value || virtual == null) return
+        previewCard = from
+        fullscreen.value = true
+        runCatching { context.startActivity(PhoneBackgroundActivity.intent(context, from)) }
+            .onFailure { fullscreen.value = false }
+    }
+
+    private fun mayOpen(packageName: String) = settings.phoneUse.value.let {
+        packageName != context.packageName && phoneAppAllowed(packageName, context.packageName, it.accessMode, it.packages, null)
+    }
+
+    /** What [PhoneHomeActivity] offers: the apps that the AI may use. */
+    suspend fun homeApps(): List<PhoneApp> = AndroidPhoneDevice(context, "shizuku", privileged).apps().filter { mayOpen(it.packageName) }
+
+    /** Main only. After a tap on the home of the background screen, by the AI or by the user. */
+    fun openOnBackground(app: PhoneApp) {
+        val screen = virtual ?: return
+        if (!mayOpen(app.packageName)) return
+        scope.launch {
+            try { VirtualPhoneDevice(context, screen, privileged).launch(app.packageName) }
+            catch (error: PhoneFailure) { com.newoether.agora.util.DebugLog.w("PhoneUseRuntime", "Not opened on the background screen", error) }
+        }
+    }
+
+    /** Main-safe; forwards one touch of the full-screen view or the panel to the background display. */
     fun touchBackground(action: Int, x: Float, y: Float, downTime: Long) {
         if (virtual == null) return
         privileged.displayTouch(action, x, y, downTime)

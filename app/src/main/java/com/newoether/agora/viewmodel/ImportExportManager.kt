@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import com.newoether.agora.R
 import com.newoether.agora.automation.AutomationExecutionGate
+import com.newoether.agora.data.ImportSource
 import com.newoether.agora.data.cloud.CloudBackup
 import com.newoether.agora.data.ClaudeChatImporter
 import com.newoether.agora.data.BackupPasswordException
@@ -175,7 +176,9 @@ class ImportExportManager internal constructor(
     @Volatile private var claudeParsed: Pair<Uri, ClaudeChatImporter.ClaudeConversations>? = null
     @Volatile private var gptParsed: Pair<Uri, List<GptChatImporter.GptConversation>>? = null
 
-    internal val kai = KaiImport(app, conversations, settingsManager, memoryManager, scope, session, emitSnackbar, onDataChanged)
+    internal val others = ImportSource.entries.map {
+        KaiImport(app, conversations, settingsManager, memoryManager, scope, session, emitSnackbar, onDataChanged, it)
+    }
 
     // GPT import state
     private val _gptImportPreview = MutableStateFlow<GptChatImporter.ImportPreview?>(null)
