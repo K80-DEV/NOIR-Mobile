@@ -85,6 +85,7 @@
     <string name="tts_speak">Đọc to</string>
     <string name="tts_stop">Dừng đọc</string>
     <string name="tts_nothing_to_speak">Không có nội dung để đọc to</string>
+    <string name="tts_no_sound">%1$s không có âm thanh trong một phút</string>
     <string name="tts_failed">Đọc to thất bại: %1$s</string>
     <string name="speech_input_device">Nguồn micrô</string>
     <string name="speech_input_device_desc">Chọn dùng micrô của điện thoại hay tai nghe đang kết nối</string>

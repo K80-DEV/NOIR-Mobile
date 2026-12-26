@@ -365,6 +365,11 @@ internal fun ChatDrawerContent(
                                             context.startActivity(Intent(context, GroupActivity::class.java))
                                             scope.launch { onRequestClose() }
                                         },
+                                        onMeetings = {
+                                            focusManager.clearFocus()
+                                            context.startActivity(Intent(context, com.newoether.agora.meeting.MeetingActivity::class.java))
+                                            scope.launch { onRequestClose() }
+                                        },
                                         onNewChat = {
                                             if (!isSwitching) {
                                                 viewModel.createNewChat()

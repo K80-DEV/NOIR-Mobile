@@ -4,11 +4,15 @@ import android.util.Base64
 import com.newoether.agora.api.HttpClient
 import com.newoether.agora.data.TextToSpeechConfig
 import com.newoether.agora.data.TtsProtocols
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -20,6 +24,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -268,6 +273,11 @@ internal object CloudTtsProtocol {
         CloudSpeechProtocol.errorMessage(code, body)
 }
 
+/** Cancels [call] at once when this scope is cancelled. `invokeOnCompletion` would only do it after the blocked call has returned by itself. */
+internal fun CoroutineScope.cancelWithScope(call: Call): Job = launch(start = CoroutineStart.UNDISPATCHED) {
+    try { awaitCancellation() } finally { call.cancel() }
+}
+
 /** Streams synthesized audio from a cloud TTS API directly into [PcmAudioPlayer]. */
 internal object CloudTtsClient {
     private val client = HttpClient.client.newBuilder()
@@ -287,16 +297,21 @@ internal object CloudTtsClient {
             if (started.compareAndSet(false, true)) onFirstAudio()
         }
 
+        // A finished file plays while the next one is already being made. Only one, so that little is paid for and not heard.
+        var playing: Job? = null
+        suspend fun nextPart() {
+            playing?.join()
+            player.nextPart()
+        }
         for (chunk in chunks) {
             currentCoroutineContext().ensureActive()
             if (aborted.get()) break
-            player.nextPart()
             val request = CloudTtsProtocol.buildRequest(config, chunk)
             val call = client.newCall(request)
             // A hang-up cancels the worker while it is blocked inside execute()/read(), where
-            // cooperative cancellation cannot run. Cancelling the call closes the socket instead of
-            // leaving the SSE stream open until the 90 s read timeout.
-            val cancelOnAbort = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
+            // cooperative cancellation cannot run. Cancelling the call closes the socket. Otherwise a
+            // server that makes one voice after the other goes on with this one before it gets to the next.
+            val cancelOnAbort = cancelWithScope(call)
             try {
                 call.execute().use { response ->
                     if (!response.isSuccessful) {
@@ -304,11 +319,25 @@ internal object CloudTtsClient {
                         val message = CloudTtsProtocol.errorMessage(response.code, errBody)
                         // Some providers reject an individual unsupported fragment even
                         // when it contains letters. Leave later chunks and the player alive.
-                        if (CloudTtsProtocol.isEmptyFragment(response.code, message)) return@use
+                        if (CloudTtsProtocol.isEmptyFragment(response.code, message)) {
+                            nextPart()
+                            return@use
+                        }
                         throw TtsException(message)
                     }
                     val body = response.body ?: throw TtsException("Empty TTS response")
                     val contentType = response.header("Content-Type").orEmpty().lowercase()
+                    val encoding = encodedExtension(contentType).takeIf { config.protocol != TtsProtocols.GEMINI && config.protocol != TtsProtocols.DASHSCOPE }
+                    if (encoding != null) {
+                        val bytes = body.bytes()
+                        nextPart()
+                        if (!aborted.get() && bytes.isNotEmpty()) {
+                            markStarted()
+                            playing = launch { player.playEncodedAudio(bytes, encoding) }
+                        }
+                        return@use
+                    }
+                    nextPart()
                     when (config.protocol) {
                         TtsProtocols.GEMINI -> handleGeminiResponse(
                             config = config,
@@ -325,7 +354,6 @@ internal object CloudTtsClient {
                             markStarted = ::markStarted,
                         )
                         else -> handleBinaryAudioResponse(
-                            contentType = contentType,
                             stream = body.byteStream(),
                             player = player,
                             aborted = aborted,
@@ -333,37 +361,32 @@ internal object CloudTtsClient {
                         )
                     }
                 }
+            } catch (e: IOException) {
+                // A stopped request ends with an error of the closed socket, which is none.
+                currentCoroutineContext().ensureActive()
+                throw e
             } finally {
-                cancelOnAbort?.dispose()
+                cancelOnAbort.cancel()
                 if (aborted.get()) call.cancel()
             }
         }
     }
 
+    /** Of a whole file that a player has to read, or null for plain sound. */
+    private fun encodedExtension(contentType: String): String? = when {
+        "ogg" in contentType || "opus" in contentType -> "ogg"
+        "aac" in contentType || "mp4" in contentType -> "m4a"
+        "flac" in contentType -> "flac"
+        "mpeg" in contentType || "mp3" in contentType -> "mp3"
+        else -> null
+    }
+
     private suspend fun handleBinaryAudioResponse(
-        contentType: String,
         stream: InputStream,
         player: TtsAudioSink,
         aborted: AtomicBoolean,
         markStarted: () -> Unit,
     ) {
-        val isEncodedContainer = contentType.contains("mpeg") || contentType.contains("mp3") ||
-            contentType.contains("ogg") || contentType.contains("opus") ||
-            contentType.contains("aac") || contentType.contains("mp4") || contentType.contains("flac")
-        if (isEncodedContainer) {
-            val bytes = stream.readBytes()
-            if (aborted.get() || bytes.isEmpty()) return
-            val ext = when {
-                contentType.contains("ogg") || contentType.contains("opus") -> "ogg"
-                contentType.contains("aac") || contentType.contains("mp4") -> "m4a"
-                contentType.contains("flac") -> "flac"
-                else -> "mp3"
-            }
-            markStarted()
-            player.playEncodedAudio(bytes, ext)
-            return
-        }
-
         var sampleRate = 24_000
         var headerChecked = false
         var carryByte: Byte? = null
@@ -451,7 +474,7 @@ internal object CloudTtsClient {
         if (!receivedPcm && !fallbackUrl.isNullOrBlank() && !aborted.get()) {
             val req = Request.Builder().url(fallbackUrl!!).get().build()
             val call = client.newCall(req)
-            val cancelOnAbort = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
+            val cancelOnAbort = CoroutineScope(currentCoroutineContext()).cancelWithScope(call)
             try {
                 call.execute().use { res ->
                     if (!res.isSuccessful) throw TtsException("HTTP ${res.code} fetching audio")
@@ -460,8 +483,12 @@ internal object CloudTtsClient {
                         writePcmOrWav(bytes, player, markStarted)
                     }
                 }
+            } catch (e: IOException) {
+                // A stopped request ends with an error of the closed socket, which is none.
+                currentCoroutineContext().ensureActive()
+                throw e
             } finally {
-                cancelOnAbort?.dispose()
+                cancelOnAbort.cancel()
             }
         }
     }

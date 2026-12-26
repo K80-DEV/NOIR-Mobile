@@ -5,6 +5,7 @@ import com.google.mediapipe.tasks.audio.audiotranscriber.AudioTranscriber
 import com.google.mediapipe.tasks.audio.texttospeech.SynthesisOptions
 import com.google.mediapipe.tasks.audio.texttospeech.TextToSpeech
 import com.google.mediapipe.tasks.audio.texttospeech.TextToSpeechOptions
+import com.google.mediapipe.tasks.audio.texttospeech.TtsStream
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.core.Delegate
 import com.newoether.agora.api.local.LiteRtProcessor
@@ -62,10 +63,12 @@ internal val KOKORO_VOICES: List<LocalTtsVoice> = (
     }
 
 private fun options(path: String, processor: LiteRtProcessor) = BaseOptions.builder().setModelAssetPath(path)
-    .setDelegate(if (processor == LiteRtProcessor.TPU) Delegate.NPU else Delegate.CPU).build()
+    .setDelegate(
+        when (processor) { LiteRtProcessor.TPU -> Delegate.NPU; LiteRtProcessor.GPU -> Delegate.GPU; else -> Delegate.CPU },
+    ).build()
 
-internal fun openTranscriber(context: Context, path: String): AudioTranscriber =
-    openOnFirst(liteRtToolOrder(tpuReady(context))) { processor ->
+internal fun openTranscriber(context: Context, path: String, order: List<LiteRtProcessor> = liteRtToolOrder(tpuReady(context))): AudioTranscriber =
+    openOnFirst(order) { processor ->
         AudioTranscriber.createFromOptions(
             context,
             AudioTranscriber.AudioTranscriberOptions.builder().setBaseOptions(options(path, processor))
@@ -76,23 +79,43 @@ internal fun openTranscriber(context: Context, path: String): AudioTranscriber =
 
 internal fun AudioTranscriber.listen(samples: FloatArray): String = transcribe(samples, true).text.trim()
 
+/** A voice in LiteRT format. */
+internal interface PhoneVoice : AutoCloseable {
+    /** [play] gets the audio in pieces and returns false to stop. */
+    fun say(text: String, voice: String, play: (FloatArray, Int) -> Boolean)
+
+    /** Ends [say] from another thread. */
+    fun stop()
+}
+
 /** The speed belongs to an open voice and cannot be changed later. */
-internal fun openVoice(context: Context, path: String, speed: Float): TextToSpeech =
-    openOnFirst(liteRtToolOrder(tpuReady(context))) { processor ->
-        TextToSpeech.create(TextToSpeechOptions(
+internal fun openPhoneVoice(context: Context, path: String, speed: Float, order: List<LiteRtProcessor>): PhoneVoice =
+    openOnFirst(order) { processor ->
+        MediaPipeVoice(TextToSpeech.create(TextToSpeechOptions(
             baseOptions = options(path, processor), speakingRate = speed, cacheDir = context.cacheDir.absolutePath,
-        ))
+        )))
     }
 
-/** [play] gets the audio in pieces and returns false to stop. */
-internal fun TextToSpeech.say(text: String, voice: String, play: (FloatArray, Int) -> Boolean) {
-    openStream(text, SynthesisOptions(voiceId = voice)).use { stream ->
-        while (true) {
-            val chunk = stream.readNext() ?: break
-            if (!play(chunk.samples, chunk.sampleRateHz)) {
-                stream.cancel()
-                break
+internal class MediaPipeVoice(private val engine: TextToSpeech) : PhoneVoice {
+    private var current: TtsStream? = null
+
+    override fun say(text: String, voice: String, play: (FloatArray, Int) -> Boolean) {
+        // "true" says that the text is complete. Without it the stream waits for more text, and never ends.
+        val stream = engine.openStream(text, SynthesisOptions(voiceId = voice), true)
+        synchronized(this) { current = stream }
+        try {
+            while (true) {
+                val chunk = stream.readNext() ?: break
+                if (!play(chunk.samples, chunk.sampleRateHz)) break
             }
+        } finally {
+            synchronized(this) { current = null }
+            // This also cancels what is left.
+            stream.close()
         }
     }
+
+    override fun stop() = synchronized(this) { current?.cancel() ?: Unit }
+
+    override fun close() = engine.close()
 }

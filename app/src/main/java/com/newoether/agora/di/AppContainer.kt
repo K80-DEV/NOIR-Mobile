@@ -513,6 +513,7 @@ class AppContainer(
     private val groupWiring by lazy { com.newoether.agora.group.GroupWiring(this, appContext, appScope) }
     internal val groupAgent get() = groupWiring.agent
     internal val groups get() = groupWiring.chats
+    internal val meetings by lazy { com.newoether.agora.meeting.meetingsOf(this, appContext, appScope) }
 
     internal val connectors by lazy { com.newoether.agora.connectors.Connectors(appContext, appScope) }
 

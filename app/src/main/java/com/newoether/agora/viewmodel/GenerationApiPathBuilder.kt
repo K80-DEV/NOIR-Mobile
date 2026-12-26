@@ -66,7 +66,7 @@ internal class GenerationApiPathBuilder(
 
     suspend fun build(request: GenerationApiPathRequest): GenerationApiPath =
         withContext(Dispatchers.Default) {
-            val currentPath = request.loadedMessages?.let { loaded ->
+            val currentPath = (request.loadedMessages?.let { loaded ->
                 projectLoadedSnapshot(
                     parentId = request.parentId,
                     loadedMessages = loaded,
@@ -80,7 +80,7 @@ internal class GenerationApiPathBuilder(
                     includeStoredTranscriptions =
                         request.context.imageTranscriptionEnabled,
                 ),
-            ).messages
+            ).messages).withoutMedia(request.config.leftOut)
 
             GenerationApiPath(
                 messages = request.context.withCompactPlan(currentPath).let { path ->

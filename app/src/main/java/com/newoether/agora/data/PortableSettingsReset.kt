@@ -13,6 +13,7 @@ internal fun clearPortableSettings(prefs: MutablePreferences) {
     prefs.remove(CONTEXT_TOKEN_BUDGET)
     prefs.remove(MAX_CONTEXT_WINDOW)
     prefs.remove(CONTEXT_LIMITS)
+    prefs.remove(COMPACT_MEDIA)
     prefs.remove(SPENDING)
     prefs.remove(FOLD_SETTINGS)
     prefs.remove(VISUALIZE_CONTEXT_ROLLOUT)

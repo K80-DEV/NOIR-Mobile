@@ -85,6 +85,7 @@
     <string name="tts_speak">읽어주기</string>
     <string name="tts_stop">읽기 중지</string>
     <string name="tts_nothing_to_speak">읽어줄 내용이 없습니다</string>
+    <string name="tts_no_sound">%1$s에서 1분 동안 소리가 없습니다</string>
     <string name="tts_failed">읽어주기 실패: %1$s</string>
     <string name="speech_input_device">마이크 입력</string>
     <string name="speech_input_device_desc">휴대폰 내장 마이크 또는 연결된 헤드셋 마이크를 선택합니다</string>

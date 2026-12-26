@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">Медиа при сжатии</string>
+    <string name="compact_media_desc">Включённое здесь не отправляется: модель, которая сжимает, получает вместо этого короткую пометку вида «[Video: trip.mp4]». В самом чате всё сохраняется.</string>
+    <string name="compact_media_pictures">Без изображений</string>
+    <string name="compact_media_videos">Без видео</string>
+    <string name="compact_media_pages">Без страниц PDF</string>
+    <string name="compact_media_tools">Без изображений от инструментов</string>
+    <string name="compact_media_tools_desc">Снимки экрана телефона, изображения из песочницы и подобное</string>
+    <string name="compact_media_files">Без текста прикреплённых файлов</string>
+    <string name="compact_media_files_desc">Остаётся только имя. В сводку попадёт лишь то, что говорилось о файле.</string>
+    <string name="compact_media_preserved">Также при сохранении контекста</string>
+    <string name="compact_media_preserved_desc">Выключено: медиа остаются, когда контекст сохраняется, потому что сервер может ещё держать их в кэше. Со своей моделью (llama.cpp, Strata) так бывает быстрее: там всё после убранного изображения приходится читать заново.</string>
+</resources>

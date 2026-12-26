@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">Media in compaction</string>
+    <string name="compact_media_desc">What is switched on here is left out: the model that compacts gets a short note such as “[Video: trip.mp4]” instead. The chat itself keeps everything.</string>
+    <string name="compact_media_pictures">Leave out pictures</string>
+    <string name="compact_media_videos">Leave out videos</string>
+    <string name="compact_media_pages">Leave out PDF pages</string>
+    <string name="compact_media_tools">Leave out pictures from tools</string>
+    <string name="compact_media_tools_desc">Screenshots of the phone, pictures from the sandbox and similar</string>
+    <string name="compact_media_files">Leave out the text of attached files</string>
+    <string name="compact_media_files_desc">Only the name stays. The summary then knows of a file only what was said about it.</string>
+    <string name="compact_media_preserved">Also with Preserve Context</string>
+    <string name="compact_media_preserved_desc">Off: media stay when the context is preserved, because the server may still have them ready. That can be faster with a model of your own (llama.cpp, Strata), where everything after a removed picture has to be read again.</string>
+</resources>

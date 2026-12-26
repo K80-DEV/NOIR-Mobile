@@ -349,7 +349,7 @@ internal object HardwareAcceleration {
     private fun SharedPreferences.processors(key: String) =
         getStringSet(key, null).orEmpty().mapNotNull { name -> LocalProcessor.entries.find { it.name == name } }.toSet()
 
-    private fun endedBadly(context: Context, pid: Int): Boolean {
+    internal fun endedBadly(context: Context, pid: Int): Boolean {
         if (Build.VERSION.SDK_INT < 30) return true
         val exit = runCatching {
             context.getSystemService(ActivityManager::class.java)

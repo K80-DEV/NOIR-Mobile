@@ -1,6 +1,8 @@
 package com.newoether.agora.automation
 
 import android.content.Context
+import com.newoether.agora.data.CompactMediaStore
+import com.newoether.agora.data.dataStore
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.viewmodel.BoundRunGenerationLauncher
 import com.newoether.agora.viewmodel.ContextCompactor
@@ -12,6 +14,7 @@ import com.newoether.agora.viewmodel.RunFinalizationEffectCoordinator
 import com.newoether.agora.viewmodel.StandardGenerationContinuationLauncher
 import com.newoether.agora.viewmodel.normalizePersistedGenerationErrorText
 import com.newoether.agora.viewmodel.toUiChatMessage
+import kotlinx.coroutines.flow.first
 
 /**
  * How a headless run compacts its context and settles a terminal generation.
@@ -77,5 +80,6 @@ internal class HeadlessCompactPipeline(
         requestBuilder = null,
         generationManagerProvider = generationManagerProvider,
         continuationLauncher = { continuationLauncher },
+        media = { CompactMediaStore(appContext.dataStore).settings.first() },
     )
 }

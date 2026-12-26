@@ -85,6 +85,7 @@
     <string name="tts_speak">Ler em voz alta</string>
     <string name="tts_stop">Parar leitura</string>
     <string name="tts_nothing_to_speak">Nada para ler em voz alta</string>
+    <string name="tts_no_sound">nenhum som de %1$s há um minuto</string>
     <string name="tts_failed">Falha ao ler em voz alta: %1$s</string>
     <string name="speech_input_device">Entrada de microfone</string>
     <string name="speech_input_device_desc">Escolha usar o microfone do telefone ou de um fone conectado</string>

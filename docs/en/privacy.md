@@ -28,6 +28,10 @@ Only features you use create their corresponding traffic:
 
 Crash reports are never uploaded automatically and do not contain conversation text, credentials, or device identifiers. NOIR has no general analytics/telemetry path.
 
+## Meetings
+
+Recordings, their text and the voices you let NOIR remember stay on the phone. How a voice sounds is stored encrypted, and only if you choose that for a person. If an online service or your own server writes a meeting down, the whole recording goes there. Asking your AI about a meeting sends its text to the provider of your model. See [Meetings](meetings.md).
+
 ## App lock
 
 **Settings → Data Control → App lock** makes NOIR ask for your fingerprint, face or PIN when it opens. It uses the phone's own screen lock; NOIR never sees your PIN or fingerprint. You choose how long NOIR stays open after you leave it. After a restart of the app it always asks.

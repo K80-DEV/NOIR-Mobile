@@ -101,11 +101,19 @@ private const val BLINK = 0.03f
 internal fun rememberFaceTime(): State<Float> {
     val moves = LocalAgoraMotionPolicy.current.allowSpatialTransitions
     return produceState(0f, moves) {
-        if (moves) while (true) withInfiniteAnimationFrameMillis { value = (it % FACE_LOOP_MILLIS) / FACE_LOOP_MILLIS.toFloat() } else value = 0f
+        // 30 pictures a second look just as smooth, and leave the processor to a voice or a model that runs on this phone.
+        var last = -FRAME_MILLIS
+        if (moves) while (true) withInfiniteAnimationFrameMillis {
+            if (it - last in 0 until FRAME_MILLIS) return@withInfiniteAnimationFrameMillis
+            last = it
+            value = (it % FACE_LOOP_MILLIS) / FACE_LOOP_MILLIS.toFloat()
+        } else value = 0f
     }
 }
 
 internal const val FACE_LOOP_MILLIS = 6_000
+/** A little less than a thirtieth of a second, so that a screen with 60 or 120 pictures does not miss its turn. */
+private const val FRAME_MILLIS = 30L
 private const val CHANGE_MILLIS = 480
 private const val HOLD_MILLIS = 1_400L
 
@@ -167,7 +175,7 @@ internal fun NoirFace(
         // The voice comes in steps. The mouth glides from one to the next.
         if (levels.size != look.mouth.size) { levels.clear(); levels += look.mouth }
         // It can be drawn more than once at the same time, see [glitch].
-        if (levelsAt[0] != time.value) look.mouth.forEachIndexed { i, level -> levels[i] += (level - levels[i]) * if (moves) 0.35f else 1f }
+        if (levelsAt[0] != time.value) look.mouth.forEachIndexed { i, level -> levels[i] += (level - levels[i]) * if (moves) 0.5f else 1f }
         levelsAt[0] = time.value
         // It blinks while it changes, as people do.
         val lids = if (moves && part.value < 1f) 1f - 0.85f * sin(part.value * PI.toFloat()) else 1f

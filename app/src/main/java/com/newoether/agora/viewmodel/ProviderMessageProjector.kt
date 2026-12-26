@@ -82,7 +82,7 @@ internal fun projectProviderMessages(
                     ?.let { sandboxAttachmentInstruction(item) }
                 item.textContent != null -> {
                     val label = item.fileName ?: "file"
-                    "\n\n--- File: $label ---\n${item.textContent}"
+                    attachedFileText(label, item.textContent.orEmpty())
                 }
                 includeStoredTranscriptions && !item.transcription.isNullOrBlank() -> {
                     val label = item.fileName ?: "image"
@@ -254,6 +254,8 @@ private fun withoutStoredTranscriptionImages(
     })
     return ProviderMediaProjection(retained.map(images::get), remapped)
 }
+
+internal fun attachedFileText(label: String, words: String): String = "\n\n--- File: $label ---\n$words"
 
 internal fun sandboxAttachmentInstruction(item: AttachmentItem): String {
     val label = item.fileName ?: "file"

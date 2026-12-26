@@ -1,6 +1,7 @@
 package com.newoether.agora.viewmodel
 
 import com.newoether.agora.api.util.splitContextForCompactRetention
+import com.newoether.agora.data.CompactMedia
 import com.newoether.agora.data.BuiltInPrompts
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.model.ChatMessage
@@ -28,6 +29,7 @@ internal class ConversationCompactController(
     private val requestBuilder: GenerationRequestBuilder?,
     private val generationManagerProvider: () -> GenerationManager,
     private val continuationLauncher: () -> StandardGenerationContinuationLauncher,
+    private val media: suspend () -> CompactMedia = { CompactMedia() },
     private val onCompactStarted: (conversationId: String, messageId: String) -> Unit = { _, _ -> },
 ) {
     suspend fun automaticNeeded(
@@ -162,12 +164,15 @@ internal class ConversationCompactController(
             return null to CompactResult.Failed(CompactFailureReason.BOUNDARY_DISAPPEARED)
         }
 
-        val generationSnapshot = snapshot.forCompact(request)
+        val generationSnapshot = snapshot.forCompact(request).let { compact ->
+            compact.copy(config = compact.config.copy(leftOut = media().leftOut(request.preserveSystemPrompt)))
+        }
         val providerPath = generationManagerProvider().buildApiPath(
             GenerationApiPathRequest(
                 parentId = parent.id,
                 conversationId = conversationId,
-                config = generationSnapshot.config,
+                // Recent messages are kept word for word, with the text of their files.
+                config = generationSnapshot.config.copy(leftOut = emptySet()),
                 context = generationSnapshot.context,
             ),
         )
@@ -249,10 +254,11 @@ internal class ConversationCompactController(
     private fun GenerationAdmissionSnapshot.forCompact(
         request: CompactRequest,
     ): GenerationAdmissionSnapshot = if (request.preserveSystemPrompt) {
-        // Preserve Context: the Compact request is the ordinary turn's request, byte for byte —
+        // Preserve Context: the Compact request is the ordinary turn's request —
         // same model, system prompt, templates, history projection, tools, and sampling — with
         // the Compact Prompt appended as one extra API-only USER message. Tools stay declared so
         // the prefix keeps hitting the prompt cache, but every call is refused and kept in memory.
+        // Media are left out only if the user wants that here too, see CompactMedia.preserved.
         copy(
             config = config.copy(
                 initialUserPrompt = request.prompt + "\n\n" + BuiltInPrompts.CONTEXT_COMPACT_USER,

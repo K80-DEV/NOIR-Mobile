@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">Multimedia al comprimir</string>
+    <string name="compact_media_desc">Lo que actives aquí se omite: el modelo que comprime recibe en su lugar una nota breve como «[Video: trip.mp4]». El chat lo conserva todo.</string>
+    <string name="compact_media_pictures">Omitir imágenes</string>
+    <string name="compact_media_videos">Omitir vídeos</string>
+    <string name="compact_media_pages">Omitir páginas de PDF</string>
+    <string name="compact_media_tools">Omitir imágenes de herramientas</string>
+    <string name="compact_media_tools_desc">Capturas del teléfono, imágenes del sandbox y similares</string>
+    <string name="compact_media_files">Omitir el texto de los archivos adjuntos</string>
+    <string name="compact_media_files_desc">Solo queda el nombre. El resumen sabrá del archivo únicamente lo que se dijo sobre él.</string>
+    <string name="compact_media_preserved">También al conservar el contexto</string>
+    <string name="compact_media_preserved_desc">Desactivado: el contenido multimedia se mantiene al conservar el contexto, porque el servidor aún puede tenerlo listo. Puede ser más rápido con un modelo propio (llama.cpp, Strata), donde hay que volver a leer todo lo que sigue a una imagen eliminada.</string>
+</resources>

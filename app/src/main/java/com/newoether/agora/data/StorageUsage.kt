@@ -165,7 +165,7 @@ internal class StorageUsageCalculator(
                 child.isFile && child.name.endsWith(".gguf") -> localModelBytes += child.length()
                 child.isDirectory && (child.name == SPEECH_MODELS_DIR || child.name == TTS_MODELS_DIR) ->
                     localModelBytes += directoryBytes(child)
-                child.isDirectory && child.name in ATTACHMENT_DIRECTORIES ->
+                child.isDirectory && (child.name in ATTACHMENT_DIRECTORIES || child.name == com.newoether.agora.meeting.Meetings.FOLDER) ->
                     attachmentBytes += directoryBytes(child)
             }
         }

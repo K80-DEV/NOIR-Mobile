@@ -45,7 +45,7 @@ private class LocalSpeechCaptureSession(
     inputDevice: String,
     onLevel: (Float) -> Unit,
 ) : SpeechCaptureSession {
-    private val recorder = PcmSpeechRecorder(context, inputDevice, onLevel)
+    private val recorder = PcmSpeechRecorder(context, inputDevice, onLevel = onLevel)
 
     override val reachedLimit: Boolean get() = recorder.reachedLimit
 
@@ -71,7 +71,7 @@ private class CloudSpeechCaptureSession(
     inputDevice: String,
     onLevel: (Float) -> Unit,
 ) : SpeechCaptureSession {
-    private val recorder = PcmSpeechRecorder(context, inputDevice, onLevel)
+    private val recorder = PcmSpeechRecorder(context, inputDevice, onLevel = onLevel)
 
     override val reachedLimit: Boolean get() = recorder.reachedLimit
 

@@ -27,6 +27,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.UUID
+import kotlinx.coroutines.flow.first
 
 /**
  * Adapts message commands (send / regenerate / edit / delete) to their typed services and the
@@ -126,6 +127,7 @@ internal class MessageGenerationController(
         requestBuilder = requestBuilder,
         generationManagerProvider = generationManagerProvider,
         continuationLauncher = { standardContinuationLauncher },
+        media = { settings.settingsManager.compactMedia.settings.first() },
         onCompactStarted = { conversationId, messageId ->
             requestScroll(conversationId, messageId, attachedOnly = true, origin = null)
         },

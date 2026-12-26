@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">壓縮時的媒體</string>
+    <string name="compact_media_desc">此處開啟的內容會被省略：負責壓縮的模型只會收到類似「[Video: trip.mp4]」的簡短說明。對話本身會保留所有內容。</string>
+    <string name="compact_media_pictures">省略圖片</string>
+    <string name="compact_media_videos">省略影片</string>
+    <string name="compact_media_pages">省略 PDF 頁面</string>
+    <string name="compact_media_tools">省略工具傳回的圖片</string>
+    <string name="compact_media_tools_desc">手機截圖、沙盒中的圖片等</string>
+    <string name="compact_media_files">省略附件的文字</string>
+    <string name="compact_media_files_desc">只保留檔名。摘要只會知道對話中提過的檔案內容。</string>
+    <string name="compact_media_preserved">保留上下文時也省略</string>
+    <string name="compact_media_preserved_desc">關閉後，保留上下文時媒體也會保留，因為伺服器的快取中可能仍有這些內容。使用自己的模型（llama.cpp、Strata）時這樣可能更快，因為移除圖片後，其後的所有內容都要重新讀取。</string>
+</resources>

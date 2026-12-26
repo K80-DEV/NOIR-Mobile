@@ -23,6 +23,7 @@ import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +47,7 @@ sealed interface SpeechOutputState {
 }
 
 private const val LETTERS_PER_SECOND = 14L
+private const val FIRST_SOUND_MILLIS = 60_000L
 
 /** Provides the process-scoped [SpeechOutputController] to assistant message action bars. */
 val LocalSpeechOutput = staticCompositionLocalOf<SpeechOutputController?> { null }
@@ -235,6 +237,14 @@ class SpeechOutputController internal constructor(
             }
         }
         playJob = job
+        // Whatever makes the voice may hang without an error, and then nobody would know why nothing is heard.
+        scope.launch {
+            delay(FIRST_SOUND_MILLIS)
+            if (activeAbort === aborted && _state.value == SpeechOutputState.Loading(messageId)) {
+                stop()
+                emitSnackbar(appContext.getString(R.string.tts_failed, appContext.getString(R.string.tts_no_sound, config.name)))
+            }
+        }
     }
 
     /** Stops any in-flight synthesis or audio playback immediately. */

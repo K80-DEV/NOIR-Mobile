@@ -91,6 +91,10 @@ internal fun pcmFrameLevel(samples: ShortArray, count: Int): Float {
 internal class PcmSpeechRecorder(
     context: Context,
     private val inputDevice: String = SpeechInputDevices.AUTO,
+    /** Gets everything instead of the memory here, without a limit. Runs on the thread that records. */
+    private val sink: ((ShortArray, Int) -> Unit)? = null,
+    /** The microphone stopped by itself, for example because the phone took it away, or [sink] failed. */
+    private val onLost: () -> Unit = {},
     private val onLevel: (Float) -> Unit,
 ) {
     private val audioManager = context.applicationContext.getSystemService(AudioManager::class.java)
@@ -154,7 +158,18 @@ internal class PcmSpeechRecorder(
             while (running.get()) {
                 val read = audio.read(samples, 0, samples.size)
                 if (read <= 0) {
-                    if (read < 0) break
+                    if (read < 0) {
+                        if (running.get()) onLost()
+                        break
+                    }
+                    continue
+                }
+                if (sink != null) {
+                    if (runCatching { sink(samples, read) }.isFailure) {
+                        onLost()
+                        break
+                    }
+                    onLevel(pcmFrameLevel(samples, read))
                     continue
                 }
                 bytes.clear()

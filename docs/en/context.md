@@ -34,6 +34,8 @@ Context Compact summarizes older context into a durable Compact capsule while ke
 - **Compact model** chooses a dedicated enabled model. Leave it on the current model to follow the conversation.
 - **Recent messages to keep** preserves 0–20 recent messages verbatim after the Compact boundary.
 - **Compact prompt** controls the summary instructions.
+- **Media in compaction** decides for pictures, videos, PDF pages, pictures from tools and attached files whether the model that writes the summary gets them or only a short note, such as `[Video: trip.mp4]`. The chat keeps everything. Your model has usually said what was in them already, so the summary is faster and cheaper without them.
+- **Also with Preserve Context** does the same when the summary goes on from the conversation as it was sent. A server of your own that keeps the conversation in memory may then have to read it again from the first medium on. Turn it off if that takes longer than sending the media.
 
 You can also open the context indicator in the chat bottom bar and choose **Compact context**. Manual Compact uses the same generation controls as a normal response: an empty composer shows Stop, while text or attachments can be sent into the queue and run after Compact finishes.
 

@@ -8,6 +8,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import com.newoether.agora.api.StreamEvent
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.Participant
+import com.newoether.agora.ui.fold.Feeling
 import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -16,17 +17,45 @@ import kotlinx.serialization.json.Json
 /**
  * The AI writes how it feels into its answer as a mark, `[face: happy]`. This takes the marks out before anything stores,
  * shows or speaks the text, and remembers for the face where they were. No text is kept for that, only how the letters
- * after a mark add up.
+ * after a mark add up. Models are not exact, so `(Face: happy 😊)`, `**[mood: curious, amused]**` and `[curious]` count too.
  */
 internal object FaceMarks {
     @Serializable
     data class Mark(val feeling: String, val length: Int = 0, val sum: Int = 0)
 
     const val OPEN = "[face:"
-    private const val LONGEST = 40
+    private const val LONGEST = 64
     private const val REMEMBERED = 1_000
     private const val LETTERS = 12
-    private val whole = Regex("""\[face:\s*([\p{L}_ -]{1,30})]\s?""", RegexOption.IGNORE_CASE)
+    private const val OPENERS = "[(<{【［*_`"
+    private const val CLOSERS = "])>}】］"
+    private const val STARS = "[*_`]{0,3}"
+    private val WORDS = listOf("face", "feeling", "mood", "emotion", "expression")
+    private val whole = Regex("""($STARS)([\[(<{【［])\s*$STARS(${WORDS.joinToString("|")})\s*$STARS\s*[:=：-]\s*([^\[\]()<>{}【】［］\n]{1,45})[\])>}】］]""", RegexOption.IGNORE_CASE)
+    private val tag = Regex("""()()<(face)>([^<>\n]{1,45})</face>""", RegexOption.IGNORE_CASE)
+    private val alone = Regex("""($STARS)[\[【［]\s*(\p{L}{3,20})[^\p{L}\p{N}\[\]\n]{0,8}[\]】］]""")
+    private val maybe = Regex("""(?:${WORDS.joinToString("|")})[\s*_`]*[:=：-]|<face>""", RegexOption.IGNORE_CASE)
+
+    /** The feeling in what may be a complete mark, and the stars around it. */
+    private fun read(text: CharSequence): Pair<String, String>? {
+        val (stars, open, word, said) = (whole.matchEntire(text) ?: tag.matchEntire(text) ?: return null).destructured
+        val known = said.split(Regex("[^\\p{L}]+")).firstNotNullOfOrNull(Feeling::of)?.name?.lowercase()
+        // Any other word is only one if it is written as the AI was told.
+        val other = said.trim().lowercase().takeIf { open == "[" && word.equals("face", true) && it.matches(Regex("[\\p{L}_ -]{1,30}")) }
+        return (known ?: other)?.let { it to stars }
+    }
+
+    /** Only the name of a feeling. That is one from an AI that knows about its face, and not the text of a link. */
+    private fun readAlone(text: CharSequence): Pair<String, String>? =
+        alone.matchEntire(text)?.destructured?.let { (stars, name) -> Feeling.of(name)?.let { it.name.lowercase() to stars } }
+
+    /** A text without its marks, for what was stored before NOIR knew them. */
+    fun clean(text: String): String = if (!maybe.containsMatchIn(text)) text else Filter(null, false).whole(text)
+
+    /** The same for a text that is still being written: what may become a mark is not shown yet. */
+    fun cleanTail(text: String): String = clean(text).replace(begun, "")
+
+    private val begun = Regex("""\[(?:f(?:a(?:c(?:e(?::[^\]\n]{0,30})?)?)?)?)?$""", RegexOption.IGNORE_CASE)
     private val runs = mutableStateMapOf<String, List<Mark>>()
     private val order = ArrayDeque<String>()
     private var file: File? = null
@@ -72,22 +101,30 @@ internal object FaceMarks {
     }
 
     /** The AI sees the marks in its earlier answers, just where it wrote them. Without them it would soon stop. */
-    fun restore(messages: List<ChatMessage>): List<ChatMessage> = messages.map { message ->
-        if (message.participant != Participant.MODEL || message.text.isBlank()) return@map message
+    fun restore(sent: List<ChatMessage>, knows: Boolean = true): List<ChatMessage> = sent.map { stored ->
+        if (stored.participant != Participant.MODEL || stored.text.isBlank()) return@map stored
+        val message = clean(stored.text).let { if (it == stored.text) stored else stored.copy(text = it) }
+        if (!knows) return@map message
         val places = places(message.runId, message.text).ifEmpty { return@map message }
         message.copy(text = places.foldRight(message.text) { (at, feeling), text -> text.substring(0, at) + "$OPEN $feeling] " + text.substring(at) })
     }
 
-    /** For the answer to one request, which comes in pieces of any size. */
-    class Filter(private val runId: String) {
+    /**
+     * For the answer to one request, which comes in pieces of any size. Without a [runId] the marks only go.
+     * An AI that [knows] about its face may also write nothing but the name of a feeling in brackets.
+     */
+    class Filter(private val runId: String?, private val knows: Boolean = true) {
         private val held = StringBuilder()
-        private val before = runs[runId].orEmpty()
+        private val before = runId?.let(runs::get).orEmpty()
         private var marks = before
         /** The letters after the last mark, until there are enough to find it again. */
         private var following: StringBuilder? = null
         private var given = 0
         private var endsInSpace = true
         private var afterMark = false
+        /** Stars in front of the last mark. They go if the same ones follow. */
+        private var stars = ""
+        private var closed = 0
         /** Where marks were, counted in what is given on, and how long they were. */
         private val taken = mutableListOf<Pair<Int, Int>>()
 
@@ -95,8 +132,9 @@ internal object FaceMarks {
             held.clear(); taken.clear()
             following = null
             marks = before
-            set(runId, marks)
+            runId?.let { set(it, marks) }
             given = 0; endsInSpace = true; afterMark = false
+            stars = ""; closed = 0
         }
 
         suspend fun accept(event: StreamEvent, give: suspend (StreamEvent) -> Unit) {
@@ -105,6 +143,7 @@ internal object FaceMarks {
                 is StreamEvent.CitationUpdate -> give(if (taken.isEmpty()) event else event.copy(citation = event.citation.copy(
                     anchors = event.citation.anchors.map { it.copy(startIndex = moved(it.startIndex), endIndex = moved(it.endIndex)) })))
                 is StreamEvent.ToolCallUpdate, is StreamEvent.ToolCallRequest, is StreamEvent.ToolCallsRequest, is StreamEvent.ThoughtChunk, is StreamEvent.Error -> {
+                    // Thoughts stay as they are: some providers sign them. Their marks are only hidden on the screen.
                     finish(give)
                     give(event)
                 }
@@ -118,54 +157,105 @@ internal object FaceMarks {
 
         /** What looked like the start of a mark and was none. */
         suspend fun finish(give: suspend (StreamEvent) -> Unit) {
-            if (held.isEmpty()) return settle()
-            val rest = StringBuilder().also { put(it, held.toString()) }
-            held.clear()
-            if (rest.isNotEmpty()) give(StreamEvent.TextChunk(rest.toString()))
+            val rest = rest()
+            if (rest.isNotEmpty()) give(StreamEvent.TextChunk(rest))
             settle()
+        }
+
+        fun whole(text: String): String = feed(text) + rest()
+
+        private fun rest(): String {
+            val out = StringBuilder()
+            openStars(out)
+            if (knows) readAlone(held)?.let(::take)
+            openStars(out)
+            put(out, held.toString())
+            held.clear()
+            return out.toString()
         }
 
         private fun feed(text: String): String {
             val out = StringBuilder()
             for (char in text) {
-                if (held.isEmpty() && char != '[') {
-                    put(out, char.toString())
-                    continue
+                if (stars.isNotEmpty()) {
+                    if (char == stars[closed]) {
+                        if (++closed == stars.length) { taken += given to 2 * closed; stars = ""; closed = 0 }
+                        continue
+                    }
+                    openStars(out)
                 }
-                if (char == '[' && held.isNotEmpty()) {
-                    put(out, held.toString())
-                    held.clear()
+                if (held.isNotEmpty() && knows && char != '(') readAlone(held)?.let(::take)
+                if (stars.isNotEmpty()) {
+                    if (char == stars[0]) {
+                        closed = 1
+                        if (stars.length == 1) { taken += given to 2; stars = ""; closed = 0 }
+                        continue
+                    }
+                    openStars(out)
                 }
                 held.append(char)
-                val mark = if (char == ']') whole.matchEntire(held) else null
-                if (mark != null) {
-                    settle()
-                    val feeling = mark.groupValues[1].trim().lowercase()
-                    marks = marks + Mark(feeling)
-                    set(runId, marks)
-                    latest = feeling
-                    following = StringBuilder()
-                    taken += given to held.length
-                    held.clear()
-                    afterMark = true
-                } else if (!couldBeMark()) {
+                val mark = if (char in CLOSERS) read(held) else null
+                if (mark != null) take(mark)
+                else if (!couldBeMark()) {
+                    held.setLength(held.length - 1)
                     put(out, held.toString())
                     held.clear()
+                    if (char in OPENERS) held.append(char) else put(out, char.toString())
                 }
             }
             return out.toString()
+        }
+
+        private fun take(mark: Pair<String, String>) {
+            settle()
+            if (runId != null) {
+                marks = marks + Mark(mark.first)
+                set(runId, marks)
+                latest = mark.first
+                following = StringBuilder()
+            }
+            taken += given to held.length - mark.second.length
+            stars = mark.second
+            closed = 0
+            held.clear()
+            afterMark = true
+        }
+
+        /** They did not belong to the mark alone: "**[face: happy] Done!**" */
+        private fun openStars(out: StringBuilder) {
+            if (stars.isEmpty()) return
+            val back = stars + stars.take(closed)
+            stars = ""
+            closed = 0
+            val atSpace = endsInSpace
+            put(out, back)
+            // The space after the mark still goes.
+            endsInSpace = atSpace
+            afterMark = true
         }
 
         private fun settle() {
             val letters = following?.toString() ?: return
             following = null
             marks = marks.dropLast(1) + marks.last().copy(length = letters.length, sum = letters.hashCode())
-            set(runId, marks)
+            set(runId ?: return, marks)
             save()
         }
 
-        private fun couldBeMark(): Boolean = held.length <= LONGEST && !held.endsWith("]") && !held.contains('\n') &&
-            (OPEN.startsWith(held, ignoreCase = true) || held.startsWith(OPEN, ignoreCase = true))
+        private fun couldBeMark(): Boolean {
+            if (held.length > LONGEST || '\n' in held) return false
+            val inside = held.dropWhile { it in "*_`" }
+            if (held.length - inside.length > 3) return false
+            if (inside.isEmpty()) return true
+            if (inside.first() !in OPENERS) return false
+            if (inside.startsWith("<face>", ignoreCase = true)) return true
+            if (inside.drop(1).any { it in CLOSERS }) return knows && readAlone(held) != null
+            val said = inside.drop(1).trimStart(' ', '*', '_', '`').toString().lowercase()
+            if (WORDS.any { word -> word.startsWith(said) || said.startsWith(word) && AFTER_WORD.matches(said.substring(word.length)) }) return true
+            return knows && inside.first() in "[【［" && said.takeWhile(Char::isLetter).let { name ->
+                Feeling.entries.any { if (name.length == said.length) it.name.lowercase().startsWith(name) else it.name.equals(name, true) }
+            }
+        }
 
         /** The mark leaves no gap: a space after it goes if there is one before it, or nothing at all. */
         private fun put(out: StringBuilder, text: String) {
@@ -188,4 +278,6 @@ internal object FaceMarks {
             return at
         }
     }
+
+    private val AFTER_WORD = Regex("""[\s*_`]*(?:[:=：-].*)?""")
 }

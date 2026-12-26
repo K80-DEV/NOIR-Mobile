@@ -2,6 +2,7 @@
 <paths>
     <files-path name="images" path="images/" />
     <files-path name="sandbox-home" path="sandbox-home/" />
+    <files-path name="meetings" path="meetings/" />
     <cache-path name="shared" path="shared/" />
     <cache-path name="markdown-video" path="markdown-video/" />
     <cache-path name="markdown-audio" path="markdown-audio/" />

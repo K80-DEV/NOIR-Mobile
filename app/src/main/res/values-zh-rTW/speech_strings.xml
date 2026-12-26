@@ -85,6 +85,7 @@
     <string name="tts_speak">朗讀</string>
     <string name="tts_stop">停止朗讀</string>
     <string name="tts_nothing_to_speak">沒有可朗讀的內容</string>
+    <string name="tts_no_sound">%1$s 一分鐘內沒有聲音</string>
     <string name="tts_failed">朗讀失敗：%1$s</string>
     <string name="speech_input_device">錄音輸入裝置</string>
     <string name="speech_input_device_desc">選擇使用手機內建麥克風或已連線的耳機麥克風</string>

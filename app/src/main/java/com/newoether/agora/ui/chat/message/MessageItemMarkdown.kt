@@ -121,6 +121,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
+import com.newoether.agora.viewmodel.FaceMarks
 import com.newoether.agora.R
 import com.newoether.agora.util.noOpBringIntoView
 import com.newoether.agora.model.ChatMessage
@@ -460,9 +461,11 @@ private fun LazyMarkdownSuccessWithSpacing(
 }
 
 internal fun String.toRenderableMarkdownText(parseInlineDollarMath: Boolean = false): String {
-    val spans = parseLatexSpans(this, parseInlineDollarMath)
+    // Older answers may still hold marks for the face.
+    val text = FaceMarks.clean(this)
+    val spans = parseLatexSpans(text, parseInlineDollarMath)
     val markdown = if (spans.all { !it.isLatex }) {
-        this
+        text
     } else {
         spans.joinToString("") { span ->
             if (span.isLatex) latexToMarkdown(span.content, span.display, span.source)

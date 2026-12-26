@@ -85,6 +85,7 @@
     <string name="tts_speak">القراءة بصوت عالٍ</string>
     <string name="tts_stop">إيقاف القراءة</string>
     <string name="tts_nothing_to_speak">لا يوجد محتوى للقراءة</string>
+    <string name="tts_no_sound">لا صوت من %1$s منذ دقيقة</string>
     <string name="tts_failed">فشلت القراءة بصوت عالٍ: %1$s</string>
     <string name="speech_input_device">ميكروفون الإدخال</string>
     <string name="speech_input_device_desc">اختر بين ميكروفون الهاتف أو ميكروفون السماعة المتصلة</string>

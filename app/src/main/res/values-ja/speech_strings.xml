@@ -85,6 +85,7 @@
     <string name="tts_speak">読み上げる</string>
     <string name="tts_stop">読み上げを停止</string>
     <string name="tts_nothing_to_speak">読み上げる内容がありません</string>
+    <string name="tts_no_sound">%1$s から1分間音声が届きません</string>
     <string name="tts_failed">読み上げに失敗しました: %1$s</string>
     <string name="speech_input_device">マイク入力</string>
     <string name="speech_input_device_desc">本体のマイクか接続中のヘッドセットのマイクかを選びます</string>

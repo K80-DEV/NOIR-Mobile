@@ -53,14 +53,14 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
 
     private val downloaded = downloadedLiteRt(root, ModelUse.LISTEN).also(LocalSpeechModels::know)
     private val _status = MutableStateFlow(
-        (LocalSpeechModels.all + downloaded.mapNotNull { LocalSpeechModels.byId(it.speechId()) }).associate { it.id to initialStatus(it) },
+        (LocalSpeechModels.all + LocalSpeechModels.helpers + downloaded.mapNotNull { LocalSpeechModels.byId(it.speechId()) }).associate { it.id to initialStatus(it) },
     )
     val status: StateFlow<Map<String, LocalSpeechModelStatus>> = _status.asStateFlow()
 
     init {
         // Directories of retired presets are unreachable from the UI, so nothing else frees them.
         scope.launch(Dispatchers.IO) {
-            val known = (LocalSpeechModels.all.map { it.id } + downloaded.map { it.speechId() }).toSet()
+            val known = (LocalSpeechModels.all.map { it.id } + LocalSpeechModels.helpers.map { it.id } + downloaded.map { it.speechId() }).toSet()
             root.listFiles()?.filter { it.isDirectory && it.name !in known }?.forEach { it.deleteRecursively() }
         }
     }
@@ -173,7 +173,7 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
             val before = part.takeIf { it.isFile && it.length() <= file.size }?.length() ?: 0L
             done -= before
             if (before < file.size) {
-                fetch(source.url(model.repo, model.revision, file.path), part, file.size) { written ->
+                fetch(file.from.let { source.url(it?.repo ?: model.repo, it?.revision ?: model.revision, it?.path ?: file.path) }, part, file.size) { written ->
                     val totalDone = (done + written).coerceIn(0L, model.totalBytes)
                     set(model, LocalSpeechModelStatus.Downloading(totalDone, model.totalBytes))
                 }

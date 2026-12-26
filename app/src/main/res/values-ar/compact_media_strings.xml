@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">الوسائط عند الضغط</string>
+    <string name="compact_media_desc">ما يتم تفعيله هنا يُستبعد: يتلقى النموذج الذي يضغط ملاحظة قصيرة مثل «[Video: trip.mp4]» بدلًا منه. وتحتفظ الدردشة نفسها بكل شيء.</string>
+    <string name="compact_media_pictures">استبعاد الصور</string>
+    <string name="compact_media_videos">استبعاد مقاطع الفيديو</string>
+    <string name="compact_media_pages">استبعاد صفحات PDF</string>
+    <string name="compact_media_tools">استبعاد صور الأدوات</string>
+    <string name="compact_media_tools_desc">لقطات شاشة الهاتف وصور بيئة الاختبار المعزولة وما شابه</string>
+    <string name="compact_media_files">استبعاد نص الملفات المرفقة</string>
+    <string name="compact_media_files_desc">يبقى الاسم فقط، ولا يعرف الملخص عن الملف إلا ما قيل عنه.</string>
+    <string name="compact_media_preserved">أيضًا عند الاحتفاظ بالسياق</string>
+    <string name="compact_media_preserved_desc">عند الإيقاف: تبقى الوسائط عند الاحتفاظ بالسياق، لأن الخادم قد يكون ما زال يحتفظ بها جاهزة. قد يكون ذلك أسرع مع نموذجك الخاص (llama.cpp وStrata)، حيث يجب إعادة قراءة كل ما يلي الصورة المحذوفة.</string>
+</resources>

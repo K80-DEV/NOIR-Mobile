@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">Médias lors de la compression</string>
+    <string name="compact_media_desc">Ce qui est activé ici est laissé de côté : le modèle qui compresse reçoit à la place une courte note comme « [Video: trip.mp4] ». La discussion elle-même garde tout.</string>
+    <string name="compact_media_pictures">Exclure les images</string>
+    <string name="compact_media_videos">Exclure les vidéos</string>
+    <string name="compact_media_pages">Exclure les pages PDF</string>
+    <string name="compact_media_tools">Exclure les images des outils</string>
+    <string name="compact_media_tools_desc">Captures d’écran du téléphone, images du bac à sable, etc.</string>
+    <string name="compact_media_files">Exclure le texte des fichiers joints</string>
+    <string name="compact_media_files_desc">Seul le nom reste. Le résumé ne connaît alors du fichier que ce qui en a été dit.</string>
+    <string name="compact_media_preserved">Aussi quand le contexte est conservé</string>
+    <string name="compact_media_preserved_desc">Désactivé : les médias restent quand le contexte est conservé, car le serveur peut encore les avoir en cache. Cela peut être plus rapide avec votre propre modèle (llama.cpp, Strata), où tout ce qui suit une image retirée doit être relu.</string>
+</resources>

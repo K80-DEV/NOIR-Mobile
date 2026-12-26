@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import com.newoether.agora.viewmodel.FaceMarks
 import com.newoether.agora.ui.theme.ChatType
 import com.newoether.agora.ui.theme.WithChatFontSize
 
@@ -43,7 +44,9 @@ internal fun StreamingThoughtPreviewText(
     content: String,
     streaming: Boolean,
 ) {
-    val flat = remember(content) { AnnotatedString(content.replace('\n', ' ')) }
+    val flat = remember(content, streaming) {
+        AnnotatedString((if (streaming) FaceMarks.cleanTail(content) else FaceMarks.clean(content)).replace('\n', ' '))
+    }
     val preview = remember(flat, streaming) {
         if (streaming) thoughtPreviewTail(flat) else flat
     }

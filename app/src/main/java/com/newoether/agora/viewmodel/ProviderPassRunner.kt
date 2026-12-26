@@ -63,8 +63,9 @@ internal class ProviderPassRunner(
         config: ProviderConfig,
         onEvent: suspend (StreamEvent) -> Unit,
     ): ProviderPassOutcome {
-        // Only an AI that was told about its face writes marks.
-        val marks = FaceMarks.Filter(identity.runId).takeIf { config.systemPrompt?.contains(FaceMarks.OPEN) == true }
+        // An AI that is no longer told about its face may go on with the marks for a while.
+        val knowsFace = config.systemPrompt?.contains(FaceMarks.OPEN) == true
+        val marks = FaceMarks.Filter(identity.runId, knowsFace)
         val completedCalls = mutableListOf<StreamEvent.ToolCallRequest>()
         val openToolStreams = linkedSetOf<String>()
         var providerError: GenerationError? = null
@@ -102,7 +103,7 @@ internal class ProviderPassRunner(
                 -> Unit
             }
             try {
-                if (marks == null) onEvent(event) else marks.accept(event, onEvent)
+                marks.accept(event, onEvent)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -114,7 +115,7 @@ internal class ProviderPassRunner(
         }
 
         try {
-            provider.generateResponse(if (marks == null) messages else FaceMarks.restore(messages), config).collect { event ->
+            provider.generateResponse(FaceMarks.restore(messages, knowsFace), config).collect { event ->
                 if (event is StreamEvent.Retrying && event.resetCurrentAttempt) {
                     completedCalls.clear()
                     openToolStreams.clear()
@@ -125,7 +126,7 @@ internal class ProviderPassRunner(
                 streamNormalizer.emit(event, ::acceptEvent)
             }
             streamNormalizer.finish(::acceptEvent)
-            marks?.finish(onEvent)
+            marks.finish(onEvent)
         } catch (cancelled: CancellationException) {
             return ProviderPassOutcome.Cancelled(identity)
         } catch (consumerFailure: EventConsumerException) {

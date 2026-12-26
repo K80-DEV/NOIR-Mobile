@@ -1,9 +1,17 @@
 package com.newoether.agora.data.repository
 
-import com.newoether.agora.model.ThinkingSegmentDisplayModes
-import com.newoether.agora.model.ContextBudget
 import com.newoether.agora.data.ApiKeyEntry
+import com.newoether.agora.data.AppSetters
+import com.newoether.agora.data.AppearanceSetters
 import com.newoether.agora.data.BuiltInPrompts
+import com.newoether.agora.data.ChatDisplaySetters
+import com.newoether.agora.data.ContextSetters
+import com.newoether.agora.data.ConversationSettings
+import com.newoether.agora.data.CustomEndpointProtocol
+import com.newoether.agora.data.CustomEndpointResolution
+import com.newoether.agora.data.CustomProviderConfig
+import com.newoether.agora.data.CustomProviderIdentityMigration
+import com.newoether.agora.data.CustomProviderNamePolicy
 import com.newoether.agora.data.DEFAULT_COLOR_SCHEME
 import com.newoether.agora.data.DEFAULT_CONTEXT_COMPACT_ENABLED
 import com.newoether.agora.data.DEFAULT_CONTEXT_COMPACT_PRESERVE_SYSTEM_PROMPT
@@ -12,29 +20,31 @@ import com.newoether.agora.data.DEFAULT_CONTEXT_COMPACT_THRESHOLD_PERCENT
 import com.newoether.agora.data.DEFAULT_DYNAMIC_COLOR
 import com.newoether.agora.data.DEFAULT_LOCAL_INFERENCE_THREADS
 import com.newoether.agora.data.DEFAULT_LOCAL_KV_CACHE_TYPE
-import com.newoether.agora.data.DEFAULT_LOCAL_MODEL_IDLE_RETENTION_MINUTES
 import com.newoether.agora.data.DEFAULT_LOCAL_LOW_CONTEXT_MODE_ENABLED
-import com.newoether.agora.data.DEFAULT_SUBAGENT_MAX_TOTAL
-import com.newoether.agora.data.DEFAULT_SUBAGENT_MAX_CONCURRENT
+import com.newoether.agora.data.DEFAULT_LOCAL_MODEL_IDLE_RETENTION_MINUTES
 import com.newoether.agora.data.DEFAULT_SCHEME_STYLE
-import com.newoether.agora.data.ConversationSettings
-import com.newoether.agora.data.CustomEndpointProtocol
-import com.newoether.agora.data.CustomEndpointResolution
-import com.newoether.agora.data.CustomProviderConfig
-import com.newoether.agora.data.CustomProviderIdentityMigration
-import com.newoether.agora.data.CustomProviderNamePolicy
+import com.newoether.agora.data.DEFAULT_SUBAGENT_MAX_CONCURRENT
+import com.newoether.agora.data.DEFAULT_SUBAGENT_MAX_TOTAL
 import com.newoether.agora.data.EmbeddingModelConfig
+import com.newoether.agora.data.GenerationSetters
+import com.newoether.agora.data.ImageSetters
 import com.newoether.agora.data.LocalChatModelConfig
+import com.newoether.agora.data.McpServerConfig
+import com.newoether.agora.data.MemoryAndSearchSetters
 import com.newoether.agora.data.PredefinedVariables
-import com.newoether.agora.data.providerNameShownByDefault
 import com.newoether.agora.data.PromptTemplateItem
 import com.newoether.agora.data.ProviderEditorDraft
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.data.ShellDeviceConfig
-import com.newoether.agora.data.McpServerConfig
 import com.newoether.agora.data.SystemPromptEntry
+import com.newoether.agora.data.TitleSetters
+import com.newoether.agora.data.ToolsSetters
+import com.newoether.agora.data.WebSetters
+import com.newoether.agora.data.providerNameShownByDefault
+import com.newoether.agora.model.ContextBudget
 import com.newoether.agora.model.ModelId
 import com.newoether.agora.model.OpenAiServiceTiers
+import com.newoether.agora.model.ThinkingSegmentDisplayModes
 import com.newoether.agora.model.ToolCallDisplayModes
 import com.newoether.agora.util.Constants
 import kotlinx.coroutines.CancellationException
@@ -59,10 +69,12 @@ import kotlinx.coroutines.withContext
  * StateFlow initial values match the previous `ChatViewModel.stateIn` defaults.
  */
 class SettingsRepository(
-    internal val settingsManager: SettingsManager,
-    internal val scope: CoroutineScope,
+    override val settingsManager: SettingsManager,
+    override val scope: CoroutineScope,
     private val touchConversationData: suspend (String) -> Unit = {},
-) {
+) : AppearanceSetters, ChatDisplaySetters, ContextSetters, GenerationSetters,
+    TitleSetters, ImageSetters, MemoryAndSearchSetters, WebSetters,
+    ToolsSetters, AppSetters {
     internal val publication = SettingsFlowPublication(scope)
 
     private val conversationSettingsState = ConversationSettingsState()
@@ -211,7 +223,6 @@ class SettingsRepository(
     val subagentRecommendedModel: StateFlow<String?> = publication.hot(settingsManager.subagentRecommendedModel, null)
     fun addSubagentModels(models: Set<String>) = scope.launch { settingsManager.addSubagentModels(models) }
     fun removeSubagentModel(model: String) = scope.launch { settingsManager.removeSubagentModel(model) }
-    fun setSubagentRecommendedModel(model: String?) = scope.launch { settingsManager.saveSubagentRecommendedModel(model) }
     suspend fun getSubagentModelIds(): Set<String> = settingsManager.subagentModelIds.first()
     val shellDevices: StateFlow<List<ShellDeviceConfig>> = publication.hot(settingsManager.shellDevices, emptyList())
     val mcpToolsEnabled: StateFlow<Boolean> = mcpToolsEnabledFlow()
@@ -582,47 +593,12 @@ class SettingsRepository(
         }
     }
 
-    // ── Simple setting toggles ────────────────────────────────
-    fun setMaxContextWindow(window: Int) = scope.launch { settingsManager.saveMaxContextWindow(window) }
-    fun setVisualizeContextRollout(enabled: Boolean) = scope.launch { settingsManager.saveVisualizeContextRollout(enabled) }
     fun setProviderBaseUrl(provider: String, url: String) = scope.launch {
         settingsManager.saveCustomEndpointResolution(provider, null)
         settingsManager.saveProviderBaseUrl(provider, url)
     }
-    fun setTitleGenerationEnabled(enabled: Boolean) = scope.launch { settingsManager.saveTitleGenerationEnabled(enabled) }
-    fun setTitleGenerationNotificationsEnabled(enabled: Boolean) = scope.launch { settingsManager.saveTitleGenerationNotificationsEnabled(enabled) }
-    fun setContextCompactEnabled(enabled: Boolean) = scope.launch { settingsManager.saveContextCompactEnabled(enabled) }
-    fun setContextCompactModel(model: String?) = scope.launch { settingsManager.saveContextCompactModel(model) }
-    fun setContextCompactPrompt(prompt: String) = scope.launch { settingsManager.saveContextCompactPrompt(prompt) }
-    fun setContextCompactRetainCount(count: Int) = scope.launch { settingsManager.saveContextCompactRetainCount(count) }
-    fun setContextCompactPreserveSystemPrompt(enabled: Boolean) =
-        scope.launch { settingsManager.saveContextCompactPreserveSystemPrompt(enabled) }
-    fun setContextCompactThresholdPercent(percent: Int) = scope.launch {
-        settingsManager.saveContextCompactThresholdPercent(percent)
-    }
-
-    fun setTitleGenerationModel(model: String?) = scope.launch { settingsManager.saveTitleGenerationModel(model) }
-    fun setTitleGenerationPrompt(prompt: String) = scope.launch { settingsManager.saveTitleGenerationPrompt(prompt) }
-    fun setImageTranscriptionEnabled(enabled: Boolean) =
-        scope.launch { settingsManager.saveImageTranscriptionEnabled(enabled) }
-    fun setImageTranscriptionModel(model: String?) = scope.launch { settingsManager.saveImageTranscriptionModel(model) }
-    fun setImageTranscriptionBatchSize(size: Int) = scope.launch { settingsManager.saveImageTranscriptionBatchSize(size) }
-    fun setImageTranscriptionPrompt(prompt: String) = scope.launch { settingsManager.saveImageTranscriptionPrompt(prompt) }
-    fun setAccessPastConversations(enabled: Boolean) = scope.launch { settingsManager.saveAccessPastConversations(enabled) }
-    fun setAccessSavedMemories(enabled: Boolean) = scope.launch { settingsManager.saveAccessSavedMemories(enabled) }
-    fun setAccessActiveMemory(enabled: Boolean) = scope.launch { settingsManager.saveAccessActiveMemory(enabled) }
-    fun setAccessSkills(enabled: Boolean) = scope.launch { settingsManager.saveAccessSkills(enabled) }
-    fun setAccessSkillsModify(enabled: Boolean) = scope.launch { settingsManager.saveAccessSkillsModify(enabled) }
-    fun setRagSearchEnabled(enabled: Boolean) = scope.launch { settingsManager.saveRagSearchEnabled(enabled) }
-    fun setAutoCacheEnabled(enabled: Boolean) = scope.launch { settingsManager.saveAutoCacheEnabled(enabled) }
-    fun setShowUncachedNotification(enabled: Boolean) = scope.launch { settingsManager.saveShowUncachedNotification(enabled) }
-    fun setAutoUpdateCheck(enabled: Boolean) = scope.launch { settingsManager.saveAutoUpdateCheck(enabled) }
-    fun setLastUpdateCheckTime(time: Long) = scope.launch { settingsManager.saveLastUpdateCheckTime(time) }
-    fun setModelSearchMethod(method: String) = scope.launch { settingsManager.saveModelSearchMethod(method) }
     fun setFullVideo(model: String, full: Boolean) { scope.launch { settingsManager.saveFullVideo(model, full) } }
     fun setAttachmentMode(type: String, link: Boolean, video: com.newoether.agora.data.VideoDefault? = null) = scope.launch { settingsManager.saveAttachmentMode(type, link, video) }
-    fun setManualSearchMethod(method: String) = scope.launch { settingsManager.saveManualSearchMethod(method) }
-
     /**
      * Drops a stored semantic selection once no embedding model is configured. Every reader
      * settles the same way, so the two writes below are never observed as a usable semantic
@@ -636,84 +612,7 @@ class SettingsRepository(
             settingsManager.saveManualSearchMethod(Constants.SEARCH_METHOD_KEYWORD)
         }
     }
-    fun setAppLanguage(language: String) = scope.launch { settingsManager.saveAppLanguage(language) }.also { settingsManager.mirrorAppLanguage(language) }
-    fun setWebSearchEnabled(enabled: Boolean) = scope.launch { settingsManager.saveWebSearchEnabled(enabled) }
-    fun setWebSearchProvider(provider: String) = scope.launch { settingsManager.saveWebSearchProvider(provider) }
-    fun setWebSearchApiKey(provider: String, apiKey: String) = scope.launch { settingsManager.saveWebSearchApiKey(provider, apiKey) }
-    fun setWebSearchNumResults(n: Int) = scope.launch { settingsManager.saveWebSearchNumResults(n) }
-    fun setWebSearchBaseUrl(url: String) = scope.launch { settingsManager.saveWebSearchBaseUrl(url) }
-    fun setImageGenEnabled(enabled: Boolean) = scope.launch { settingsManager.saveImageGenEnabled(enabled) }
-    fun setImageGenModel(model: String?) = scope.launch { settingsManager.saveImageGenModel(model) }
-    fun setImageGenSize(size: String) = scope.launch { settingsManager.saveImageGenSize(size) }
-    fun setShowDocumentationFab(enabled: Boolean) = scope.launch { settingsManager.saveShowDocumentationFab(enabled) }
-    fun setDeveloperOptionsEnabled(enabled: Boolean) =
-        scope.launch { settingsManager.saveDeveloperOptionsEnabled(enabled) }
-    fun setDebugModelEnabled(enabled: Boolean) =
-        scope.launch { settingsManager.saveDebugModelEnabled(enabled) }
-    fun setVoicePhaseLabelEnabled(enabled: Boolean) = scope.launch { settingsManager.saveVoicePhaseLabelEnabled(enabled) }
-    fun setShellEnabled(enabled: Boolean) = scope.launch { settingsManager.saveShellEnabled(enabled) }
-    fun setAutomationToolsEnabled(enabled: Boolean) = scope.launch { settingsManager.saveAutomationToolsEnabled(enabled) }
-    fun setExactExecutionEnabled(enabled: Boolean) = scope.launch { settingsManager.saveExactExecutionEnabled(enabled) }
-    fun setAutomationWakeLockEnabled(enabled: Boolean) =
-        scope.launch { settingsManager.saveAutomationWakeLockEnabled(enabled) }
-    fun setProxyEnabled(enabled: Boolean) = scope.launch { settingsManager.saveProxyEnabled(enabled) }
-    fun setProxyType(type: String) = scope.launch { settingsManager.saveProxyType(type) }
-    fun setProxyHost(host: String) = scope.launch { settingsManager.saveProxyHost(host) }
-    fun setProxyPort(port: String) = scope.launch { settingsManager.saveProxyPort(port) }
-    fun setProxyUsername(user: String) = scope.launch { settingsManager.saveProxyUsername(user) }
-    fun setProxyPassword(pass: String) = scope.launch { settingsManager.saveProxyPassword(pass) }
-    fun setProxyBypass(bypass: String) = scope.launch { settingsManager.saveProxyBypass(bypass) }
-    fun setSandboxEnabled(enabled: Boolean) = scope.launch { settingsManager.saveSandboxEnabled(enabled) }
     fun setSandboxSharedStorageEnabled(enabled: Boolean) = saveSharedStorageSetting(enabled)
-    fun setThinkingEnabled(enabled: Boolean) = scope.launch { settingsManager.saveThinkingEnabled(enabled) }
-    fun setReplayReasoningInHistory(enabled: Boolean) =
-        scope.launch { settingsManager.saveReplayReasoningInHistory(enabled) }
-    fun setThinkingLevel(level: String) = scope.launch { settingsManager.saveThinkingLevel(level) }
-    fun setThinkingBudgetEnabled(enabled: Boolean) = scope.launch { settingsManager.saveThinkingBudgetEnabled(enabled) }
-    fun setThinkingBudgetTokens(tokens: Int) = scope.launch { settingsManager.saveThinkingBudgetTokens(tokens) }
-    fun setOpenAiServiceTierEnabled(enabled: Boolean) = scope.launch { settingsManager.saveOpenAiServiceTierEnabled(enabled) }
-    fun setOpenAiServiceTier(tier: String) =
-        scope.launch { settingsManager.saveOpenAiServiceTier(tier) }
-    fun setOpenAiResponsesApiEnabled(enabled: Boolean) =
-        scope.launch { settingsManager.saveOpenAiResponsesApiEnabled(enabled) }
-    fun setDefaultTemperature(v: Float?) = scope.launch { settingsManager.saveDefaultTemperature(v) }
-    fun setDefaultMaxTokens(v: Int?) = scope.launch { settingsManager.saveDefaultMaxTokens(v) }
-    fun setDefaultTopP(v: Float?) = scope.launch { settingsManager.saveDefaultTopP(v) }
-    fun setDefaultFrequencyPenalty(v: Float?) = scope.launch { settingsManager.saveDefaultFrequencyPenalty(v) }
-    fun setDefaultPresencePenalty(v: Float?) = scope.launch { settingsManager.saveDefaultPresencePenalty(v) }
-    fun setThemeMode(mode: String) = scope.launch { settingsManager.saveThemeMode(mode) }
-    fun setAmoledEnabled(enabled: Boolean) = scope.launch { settingsManager.saveAmoledEnabled(enabled) }
-    fun setColorScheme(scheme: String) = scope.launch { settingsManager.saveColorScheme(scheme) }
-    fun setDynamicColor(enabled: Boolean) = scope.launch { settingsManager.saveDynamicColor(enabled) }
-    fun setBlurEffectsEnabled(enabled: Boolean) = scope.launch { settingsManager.saveBlurEffectsEnabled(enabled) }
-    fun setReduceMotion(enabled: Boolean) = scope.launch { settingsManager.saveReduceMotion(enabled) }
-    fun setStickToBottom(enabled: Boolean) = scope.launch { settingsManager.saveStickToBottom(enabled) }
-    fun setParseInlineDollarMath(enabled: Boolean) = scope.launch { settingsManager.saveParseInlineDollarMath(enabled) }
-    fun setAutoWrapCodeBlocks(enabled: Boolean) = scope.launch { settingsManager.saveAutoWrapCodeBlocks(enabled) }
-    fun setHapticsEnabled(enabled: Boolean) = scope.launch { settingsManager.saveHapticsEnabled(enabled) }
-    fun setDetailedTokenUsage(enabled: Boolean) =
-        scope.launch { settingsManager.saveDetailedTokenUsage(enabled) }
-    fun setToolCallDisplayMode(mode: String) = scope.launch { settingsManager.saveToolCallDisplayMode(mode) }
-    fun setThinkingSegmentDisplayMode(mode: String) =
-        scope.launch { settingsManager.saveThinkingSegmentDisplayMode(mode) }
-    fun setAutoExpandActiveGroup(enabled: Boolean) =
-        scope.launch { settingsManager.saveAutoExpandActiveGroup(enabled) }
-    fun setSchemeStyle(style: String) = scope.launch { settingsManager.saveSchemeStyle(style) }
-    fun setFontPreference(value: String) = scope.launch { settingsManager.saveFontPreference(value) }
-    fun setCustomFontPath(value: String) = scope.launch { settingsManager.saveCustomFontPath(value) }
-    fun setCustomFontName(value: String) = scope.launch { settingsManager.saveCustomFontName(value) }
-    fun setSearchMatchLimit(n: Int) = scope.launch { settingsManager.saveSearchMatchLimit(n) }
-    fun setSearchContextWindow(n: Int) = scope.launch { settingsManager.saveSearchContextWindow(n) }
-    fun setRagThreshold(threshold: Float) = scope.launch { settingsManager.saveRagThreshold(threshold) }
-    fun setShellConfirmEnabled(enabled: Boolean) = scope.launch { settingsManager.saveShellConfirmEnabled(enabled) }
-    fun setAskUserEnabled(enabled: Boolean) = scope.launch { settingsManager.saveAskUserEnabled(enabled) }
-    fun setAskUserTimeoutMinutes(minutes: Int) = scope.launch { settingsManager.saveAskUserTimeoutMinutes(minutes) }
-    fun setTodoEnabled(enabled: Boolean) = scope.launch { settingsManager.saveTodoEnabled(enabled) }
-    fun setSubagentMaxTotal(value: Int) = scope.launch { settingsManager.saveSubagentMaxTotal(value) }
-    fun setSubagentMaxConcurrent(value: Int) = scope.launch { settingsManager.saveSubagentMaxConcurrent(value) }
-    fun setSubagentToolsEnabled(enabled: Boolean) = scope.launch { settingsManager.saveSubagentToolsEnabled(enabled) }
-    fun setSubagentDeleteEnabled(enabled: Boolean) = scope.launch { settingsManager.saveSubagentDeleteEnabled(enabled) }
-    fun setSubagentCapsuleDisplayMode(mode: String) = scope.launch { settingsManager.saveSubagentCapsuleDisplayMode(mode) }
     fun addShellDevice(device: ShellDeviceConfig, onResult: (Boolean) -> Unit = {}, onError: (Exception) -> Unit = { onResult(false) }) =
         persistShellDevice(device, creating = true, onResult, onError)
     fun updateShellDevice(device: ShellDeviceConfig, onResult: (Boolean) -> Unit = {}, onError: (Exception) -> Unit = { onResult(false) }) =

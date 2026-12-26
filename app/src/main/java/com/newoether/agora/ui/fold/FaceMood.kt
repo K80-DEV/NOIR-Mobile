@@ -66,7 +66,8 @@ internal fun feelingOf(segments: List<MessageSegment>, text: String?, said: Stri
 
 /** Goes along with every request, so that the AI cannot forget it. See [FaceMarks]. */
 internal val FEELINGS_NOTE = "The user sees you as a face. Begin every answer with a mark that says how you feel right now, like ${FaceMarks.OPEN} curious], " +
-    "and write another one where your feeling changes. The app hides the marks. Choose from: ${Feeling.entries.joinToString { it.name.lowercase() }}. " +
+    "and write another one where your feeling changes. Write it exactly like that: square brackets, the word face, a colon and one word from this list, " +
+    "without emojis or other formatting. The app hides the marks. Choose from: ${Feeling.entries.joinToString { it.name.lowercase() }}. " +
     "Take what truly fits you and this moment, and calm only when nothing else does. Decide at once, and never think or talk about the marks. " +
     "They do not belong into code, files or tool calls."
 

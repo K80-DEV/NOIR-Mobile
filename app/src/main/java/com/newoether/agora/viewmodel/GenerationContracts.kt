@@ -71,6 +71,8 @@ data class GenerationConfig(
     val topP: Float? = null,
     val frequencyPenalty: Float? = null,
     val presencePenalty: Float? = null,
+    /** Compact only: what the model gets a note for instead of the thing itself. */
+    val leftOut: Set<com.newoether.agora.data.MediaKind> = emptySet(),
     /** Phone tool image budget frozen at Run admission; other image sources are unaffected. */
     val phoneMaxScreenshots: Int = com.newoether.agora.phone.PHONE_MAX_SCREENSHOTS_DEFAULT,
     /** Send `reasoning_content` on every assistant turn, empty when none was stored (#198). */

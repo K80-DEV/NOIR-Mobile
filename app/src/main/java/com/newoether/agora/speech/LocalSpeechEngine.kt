@@ -11,11 +11,16 @@ import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
+import com.newoether.agora.api.local.LiteRtProcessor
 import com.newoether.agora.data.SpeechRecognitionConfig
+import com.newoether.agora.util.DebugLog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -23,7 +28,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Decoder inputs that change the native recognizer; a new key forces a reload. */
-private data class LoadedKey(val modelId: String, val language: String, val hotwords: String)
+private data class LoadedKey(val modelId: String, val language: String, val hotwords: String, val processor: SpeechProcessor)
 
 /**
  * Runs sherpa-onnx offline recognition, and models in LiteRT format. Keeps one recognizer resident between dictations and frees
@@ -40,6 +45,9 @@ internal class LocalSpeechEngine(
 ) {
     private val appContext = context.applicationContext
     private val mutex = Mutex()
+
+    init { SpeechHardware.initialize(appContext) }
+
     private var recognizer: OfflineRecognizer? = null
     private var transcriber: AudioTranscriber? = null
     private var loadedKey: LoadedKey? = null
@@ -59,29 +67,74 @@ internal class LocalSpeechEngine(
             mutex.withLock {
                 releaseJob?.cancel()
                 try {
-                    if (model.kind == LocalSpeechModelKind.LITERT) {
-                        val active = obtainTranscriber(model)
-                        // Works on five seconds at a time and may repeat a word where those meet, so keep each part short.
-                        return@withLock joinSegments(speechSegments(samples).map(active::listen))
-                    }
-                    val active = obtain(model, config)
-                    val chunks = packSegments(speechSegments(samples), MAX_SEGMENT_SAMPLES, SEGMENT_GAP_SAMPLES)
-                    joinSegments(chunks.map { chunk -> decode(active, chunk) })
+                    val processor = SpeechHardware.processor(model.id, SpeechHardware.candidates(appContext, model))
+                    SpeechHardware.guard(model.id, processor) { listen(model, config, samples, processor) }
                 } finally {
                     scheduleRelease()
                 }
             }
         }
 
-    private fun obtain(model: LocalSpeechModel, config: SpeechRecognitionConfig): OfflineRecognizer {
+    private fun listen(model: LocalSpeechModel, config: SpeechRecognitionConfig, samples: FloatArray, processor: SpeechProcessor): String {
+        if (model.kind == LocalSpeechModelKind.LITERT) {
+            val active = obtainTranscriber(model, processor)
+            // Works on five seconds at a time and may repeat a word where those meet, so keep each part short.
+            return joinSegments(speechSegments(samples).map(active::listen))
+        }
+        val active = obtain(model, config, processor)
+        val chunks = packSegments(speechSegments(samples), MAX_SEGMENT_SAMPLES, SEGMENT_GAP_SAMPLES)
+        return joinSegments(chunks.map { chunk -> decode(active, chunk) })
+    }
+
+    fun candidates(model: LocalSpeechModel): List<SpeechProcessor> = SpeechHardware.candidates(appContext, model)
+
+    fun shouldMeasure(model: LocalSpeechModel): Boolean = SpeechHardware.shouldMeasure(model.id, candidates(model))
+
+    /** Hears the same [samples] on everything this phone has for the model, and remembers what was best. */
+    suspend fun measure(config: SpeechRecognitionConfig, samples: FloatArray): List<SpeechSpeed> = withContext(Dispatchers.Default) {
+        val model = requireReady(config)
+        mutex.withLock {
+            releaseJob?.cancel()
+            try {
+                var truth = ""
+                val results = SpeechHardware.candidates(appContext, model).map { processor ->
+                    currentCoroutineContext().ensureActive()
+                    try {
+                        SpeechHardware.guard(model.id, processor) {
+                            // The first run loads the model and prepares the driver, which happens only once.
+                            listen(model, config, samples, processor)
+                            val start = System.nanoTime()
+                            val text = listen(model, config, samples, processor)
+                            val ms = (System.nanoTime() - start) / 1_000_000
+                            if (processor == SpeechProcessor.CPU) truth = text
+                            SpeechSpeed(processor, ms, sameSpeech(truth, text))
+                        }
+                    } catch (e: SpeechRecognitionException) {
+                        DebugLog.w("LocalSpeechEngine", "${model.displayName} does not run on $processor", e)
+                        SpeechSpeed(processor, null, false)
+                    } catch (e: RuntimeException) {
+                        if (e is CancellationException) throw e
+                        DebugLog.w("LocalSpeechEngine", "${model.displayName} does not run on $processor", e)
+                        SpeechSpeed(processor, null, false)
+                    }
+                }
+                SpeechHardware.report(model.id, results)
+                results
+            } finally {
+                unload()
+            }
+        }
+    }
+
+    private fun obtain(model: LocalSpeechModel, config: SpeechRecognitionConfig, processor: SpeechProcessor): OfflineRecognizer {
         val language = SpeechLanguages.primary(config.language).takeIf { it in model.languages }.orEmpty()
         val hotwords = if (model.supportsVocabulary) speechVocabularyTerms(config.vocabulary).joinToString(",") else ""
-        val key = LoadedKey(model.id, language, hotwords)
+        val key = LoadedKey(model.id, language, hotwords, processor)
         recognizer?.let { if (loadedKey == key) return it }
         unload()
         val dir = store.directory(model)
         val created = try {
-            OfflineRecognizer(config = recognizerConfig(model, dir, language, hotwords))
+            OfflineRecognizer(config = recognizerConfig(model, dir, language, hotwords, processor))
         } catch (e: IllegalArgumentException) {
             throw SpeechRecognitionException("Cannot load ${model.displayName}")
         }
@@ -90,13 +143,13 @@ internal class LocalSpeechEngine(
         return created
     }
 
-    private fun obtainTranscriber(model: LocalSpeechModel): AudioTranscriber {
-        val key = LoadedKey(model.id, "", "")
+    private fun obtainTranscriber(model: LocalSpeechModel, processor: SpeechProcessor): AudioTranscriber {
+        val key = LoadedKey(model.id, "", "", processor)
         transcriber?.let { if (loadedKey == key) return it }
         unload()
         val file = File(store.directory(model), model.files.single().path)
         val created = try {
-            openTranscriber(appContext, file.path)
+            openTranscriber(appContext, file.path, listOfNotNull(processor.liteRt, LiteRtProcessor.CPU).distinct())
         } catch (e: IllegalStateException) {
             throw SpeechRecognitionException("Cannot load ${model.displayName}")
         }
@@ -186,6 +239,7 @@ private fun recognizerConfig(
     dir: File,
     language: String,
     hotwords: String,
+    processor: SpeechProcessor,
 ): OfflineRecognizerConfig {
     fun path(name: String) = File(dir, name).path
     val threads = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
@@ -218,8 +272,11 @@ private fun recognizerConfig(
             tokens = path("tokens.txt"),
             modelType = "nemo_transducer",
         )
-        LocalSpeechModelKind.LITERT -> error("Not a sherpa-onnx model")
-    }.apply { numThreads = threads }
+        LocalSpeechModelKind.LITERT, LocalSpeechModelKind.HELPER -> error("Not a sherpa-onnx recognizer")
+    }.apply {
+        numThreads = threads
+        provider = processor.provider ?: "cpu"
+    }
     return OfflineRecognizerConfig(modelConfig = modelConfig)
 }
 

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">압축 시 미디어</string>
+    <string name="compact_media_desc">여기서 켠 항목은 제외되며, 압축하는 모델에는 대신 “[Video: trip.mp4]” 같은 짧은 메모가 전달됩니다. 채팅 자체에는 모든 것이 남습니다.</string>
+    <string name="compact_media_pictures">이미지 제외</string>
+    <string name="compact_media_videos">동영상 제외</string>
+    <string name="compact_media_pages">PDF 페이지 제외</string>
+    <string name="compact_media_tools">도구의 이미지 제외</string>
+    <string name="compact_media_tools_desc">휴대전화 스크린샷, 샌드박스 이미지 등</string>
+    <string name="compact_media_files">첨부 파일의 텍스트 제외</string>
+    <string name="compact_media_files_desc">이름만 남습니다. 요약에는 그 파일에 대해 대화에서 언급된 내용만 담깁니다.</string>
+    <string name="compact_media_preserved">컨텍스트 유지 시에도 제외</string>
+    <string name="compact_media_preserved_desc">끄면 컨텍스트를 유지할 때 미디어도 그대로 둡니다. 서버가 아직 캐시에 가지고 있을 수 있기 때문입니다. 직접 운영하는 모델(llama.cpp, Strata)에서는 이미지를 빼면 그 뒤를 모두 다시 읽어야 하므로 이편이 더 빠를 수 있습니다.</string>
+</resources>

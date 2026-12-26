@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">Nội dung đa phương tiện khi nén</string>
+    <string name="compact_media_desc">Mục được bật ở đây sẽ bị bỏ ra: mô hình nén chỉ nhận một ghi chú ngắn như “[Video: trip.mp4]”. Bản thân cuộc trò chuyện vẫn giữ mọi thứ.</string>
+    <string name="compact_media_pictures">Bỏ hình ảnh</string>
+    <string name="compact_media_videos">Bỏ video</string>
+    <string name="compact_media_pages">Bỏ trang PDF</string>
+    <string name="compact_media_tools">Bỏ hình ảnh từ công cụ</string>
+    <string name="compact_media_tools_desc">Ảnh chụp màn hình điện thoại, hình ảnh từ sandbox và tương tự</string>
+    <string name="compact_media_files">Bỏ văn bản của tệp đính kèm</string>
+    <string name="compact_media_files_desc">Chỉ giữ lại tên. Bản tóm tắt chỉ biết về tệp qua những gì đã được nói về nó.</string>
+    <string name="compact_media_preserved">Cả khi giữ ngữ cảnh</string>
+    <string name="compact_media_preserved_desc">Tắt: nội dung đa phương tiện vẫn được giữ khi giữ ngữ cảnh, vì máy chủ có thể vẫn còn sẵn trong bộ nhớ đệm. Cách này có thể nhanh hơn với mô hình của riêng bạn (llama.cpp, Strata), nơi mọi thứ sau hình ảnh bị bỏ phải được đọc lại.</string>
+</resources>

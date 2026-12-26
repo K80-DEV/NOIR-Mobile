@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">Medien beim Verdichten</string>
+    <string name="compact_media_desc">Was hier eingeschaltet ist, wird weggelassen: Das verdichtende Modell bekommt stattdessen einen kurzen Hinweis wie „[Video: trip.mp4]“. Der Chat selbst behält alles.</string>
+    <string name="compact_media_pictures">Bilder weglassen</string>
+    <string name="compact_media_videos">Videos weglassen</string>
+    <string name="compact_media_pages">PDF-Seiten weglassen</string>
+    <string name="compact_media_tools">Bilder von Werkzeugen weglassen</string>
+    <string name="compact_media_tools_desc">Screenshots des Telefons, Bilder aus der Sandbox und Ähnliches</string>
+    <string name="compact_media_files">Text angehängter Dateien weglassen</string>
+    <string name="compact_media_files_desc">Nur der Name bleibt. Die Zusammenfassung weiß dann von einer Datei nur, was über sie gesagt wurde.</string>
+    <string name="compact_media_preserved">Auch bei „Kontext beibehalten“</string>
+    <string name="compact_media_preserved_desc">Aus: Medien bleiben, wenn der Kontext beibehalten wird, weil der Server sie noch bereithalten kann. Das kann mit einem eigenen Modell (llama.cpp, Strata) schneller sein, denn dort muss alles nach einem entfernten Bild neu gelesen werden.</string>
+</resources>

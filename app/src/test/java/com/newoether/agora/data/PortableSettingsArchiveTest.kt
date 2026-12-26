@@ -325,8 +325,9 @@ class PortableSettingsArchiveTest {
     fun amoledIsDefaultOffPortableAndAvailableInEveryTheme() {
         val root = locateDirectory("app/src/main/java", "src/main/java")
         fun source(path: String) = File(root, "com/newoether/agora/$path").readText()
-        val manager = source("data/SettingsManager.kt") + source("data/PortableSettingsReset.kt")
-        val archive = source("data/PortableSettingsArchive.kt")
+        val category = source("data/AppearanceSettings.kt")
+        val manager = category + source("data/PortableSettingsReset.kt")
+        val archive = category + source("data/PortableSettingsArchive.kt")
         val repository = source("data/repository/SettingsRepository.kt")
         val page = source("ui/settings/SettingsAppearancePage.kt")
         assertTrue(manager.contains("it[AMOLED_ENABLED] ?: false"))
@@ -405,10 +406,11 @@ class PortableSettingsArchiveTest {
         fun source(path: String) = File(mainRoot, path).readText().replace("\r\n", "\n")
 
         val schema = source("com/newoether/agora/data/SettingsPreferenceSchema.kt")
-        val manager = source("com/newoether/agora/data/SettingsManager.kt") +
+        val category = source("com/newoether/agora/data/MemoryAndSearchSettings.kt")
+        val manager = category +
             source("com/newoether/agora/data/PortableSettingsReset.kt")
         val repository = source("com/newoether/agora/data/repository/SettingsRepository.kt")
-        val archive = source("com/newoether/agora/data/PortableSettingsArchive.kt")
+        val archive = category + source("com/newoether/agora/data/PortableSettingsArchive.kt")
         val settingsPage = source("com/newoether/agora/ui/settings/SettingsSearchPage.kt")
         val startup = source("com/newoether/agora/viewmodel/StartupMaintenanceCoordinator.kt")
         val rag = source("com/newoether/agora/viewmodel/RagManager.kt")

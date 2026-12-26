@@ -70,4 +70,61 @@ class FaceMarksTest {
         val other = ChatMessage(text = "Hi.", participant = Participant.MODEL, runId = "unknown")
         assertEquals(listOf("[face: proud] Done.", "Ready?", "Hi."), FaceMarks.restore(listOf(answer, question, other)).map { it.text })
     }
+
+    @Test
+    fun `models that are not exact are understood`() = runTest {
+        val marks = mapOf(
+            "[Face: Happy \uD83D\uDE0A]" to "happy", "(face: happy)" to "happy", "**[face: curious, amused]**" to "curious", "[mood: excited!]" to "excited",
+            "[curious]" to "curious", "[ Curious \uD83E\uDD14 ]" to "curious", "<face>sad</face>" to "sad", "`[face: calm]`" to "calm", "[**face**: proud]" to "proud",
+            "*[feeling - tired]*" to "tired", "[face\uFF1Ahappy]" to "happy", "[face: strange]" to "strange",
+        )
+        var run = 0
+        for ((mark, feeling) in marks) for (size in listOf(1, 2, 5, 99)) {
+            val name = "m${run++}"
+            assertEquals(mark, "Hi there. And on.", read(name, "$mark Hi there. $mark And on.".chunked(size)))
+            assertEquals(mark, feeling, FaceMarks.of(name))
+            assertEquals(mark, "Hi there.", read(name, "Hi there. $mark".chunked(size)).trimEnd())
+        }
+    }
+
+    @Test
+    fun `other brackets and stars stay as they are`() = runTest {
+        val texts = listOf(
+            "**bold** and *thin* and `code` and __init__ and snake_case", "```kotlin\nval a = b[0]\n```", "[happy](https://example.com) and [Curious George]", "(happy) <b>x</b> [ ] [x] [sad",
+            "Tag it [mood: melancholic jazz] please", "(face: the wall)", "**[face to face]**", "[expression] a < b", "***", "**", "`[", "a * b ** c", "[facetime: now]", "- [ ] face: wash it",
+        )
+        for (text in texts) for (size in listOf(1, 3, 99)) assertEquals(text, read("o", text.chunked(size)))
+        assertEquals("**Done!** Next", read("o1", "**[face: happy] Done!** Next".chunked(1)))
+        assertEquals(null, FaceMarks.of("o"))
+    }
+
+    @Test
+    fun `an AI without a face keeps single words in brackets, and thoughts stay for the provider`() = runTest {
+        val out = mutableListOf<String>()
+        val filter = FaceMarks.Filter("t", knows = false)
+        val take: suspend (StreamEvent) -> Unit = { if (it is StreamEvent.TextChunk) out += it.text else if (it is StreamEvent.ThoughtChunk) out += "<${it.thought}>" }
+        filter.accept(StreamEvent.ThoughtChunk("So [face: ha"), take)
+        filter.accept(StreamEvent.ThoughtChunk("ppy] what [th"), take)
+        filter.accept(StreamEvent.TextChunk("[happy] [face: sad] Hello"), take)
+        filter.finish(take)
+        assertEquals("<So [face: ha><ppy] what [th>[happy] Hello", out.joinToString(""))
+        assertEquals("sad", FaceMarks.of("t"))
+    }
+
+    @Test
+    fun `old answers with marks are cleaned for the AI and for the eye`() {
+        val old = ChatMessage(text = "(Face: happy) Hi [1].", participant = Participant.MODEL, runId = "unknown2")
+        assertEquals("Hi [1].", FaceMarks.restore(listOf(old), knows = false).single().text)
+        assertEquals("Hi [1].", FaceMarks.clean(old.text))
+        assertEquals("[happy] face to face", FaceMarks.clean("[happy] face to face"))
+    }
+
+    @Test
+    fun `the exact mark is gone from thoughts, copies and the voice`() {
+        assertEquals("Hmm. Fun", FaceMarks.clean("[face: amused] Hmm. [face: amused] Fun"))
+        for (part in listOf("[", "[fa", "[face:", "[face: amu")) assertEquals("Hmm ", FaceMarks.cleanTail("Hmm $part"))
+        assertEquals("See [1", FaceMarks.cleanTail("See [1"))
+        assertEquals("Hello there.", com.newoether.agora.speech.TtsTextPreprocessor.prepareForSpeech("[face: amused] Hello there."))
+        assertEquals("a[0]", FaceMarks.clean("a[0]"))
+    }
 }

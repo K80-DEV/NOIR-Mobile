@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 
 import androidx.compose.ui.unit.dp
+import com.newoether.agora.viewmodel.FaceMarks
 import com.newoether.agora.R
 import com.newoether.agora.data.forDisplay
 import com.newoether.agora.data.modelProviderNameShown
@@ -175,7 +176,7 @@ internal fun MessageItem(
         if (displayMessage.source?.kind == MessageSource.Kind.ASK_USER) {
             actionCopyText?.let { displayMessage.text }
         } else {
-            actionCopyText?.let { replaceCustomProviderIdsForDisplay(it, customProviders) }
+            actionCopyText?.let { replaceCustomProviderIdsForDisplay(FaceMarks.clean(it), customProviders) }
         }
     }
     var showInfoDialog by remember { mutableStateOf(false) }

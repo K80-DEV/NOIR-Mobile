@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">Mídia na compactação</string>
+    <string name="compact_media_desc">O que estiver ativado aqui fica de fora: o modelo que compacta recebe no lugar uma nota curta como “[Video: trip.mp4]”. A conversa em si mantém tudo.</string>
+    <string name="compact_media_pictures">Deixar de fora imagens</string>
+    <string name="compact_media_videos">Deixar de fora vídeos</string>
+    <string name="compact_media_pages">Deixar de fora páginas de PDF</string>
+    <string name="compact_media_tools">Deixar de fora imagens de ferramentas</string>
+    <string name="compact_media_tools_desc">Capturas de tela do telefone, imagens do sandbox e similares</string>
+    <string name="compact_media_files">Deixar de fora o texto dos arquivos anexados</string>
+    <string name="compact_media_files_desc">Só o nome permanece. O resumo saberá do arquivo apenas o que foi dito sobre ele.</string>
+    <string name="compact_media_preserved">Também ao preservar o contexto</string>
+    <string name="compact_media_preserved_desc">Desativado: a mídia permanece quando o contexto é preservado, pois o servidor ainda pode tê-la pronta. Isso pode ser mais rápido com um modelo próprio (llama.cpp, Strata), em que tudo depois de uma imagem removida precisa ser lido de novo.</string>
+</resources>

@@ -85,6 +85,7 @@
     <string name="tts_speak">Озвучить</string>
     <string name="tts_stop">Остановить озвучивание</string>
     <string name="tts_nothing_to_speak">Нечего озвучивать</string>
+    <string name="tts_no_sound">от %1$s уже минуту нет звука</string>
     <string name="tts_failed">Ошибка озвучивания: %1$s</string>
     <string name="speech_input_device">Микрофон</string>
     <string name="speech_input_device_desc">Выберите встроенный микрофон телефона или подключённой гарнитуры</string>

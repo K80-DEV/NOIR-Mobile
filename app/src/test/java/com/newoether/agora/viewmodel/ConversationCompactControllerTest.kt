@@ -142,7 +142,7 @@ class ConversationCompactControllerTest {
         // Headless Task callers forward their held automation lease to the ordinary launcher.
         assertTrue(launchRequest.captured.alreadyHoldsConversationLock)
         assertTrue(launchRequest.captured.continuesAfterSuccess)
-        assertEquals(disabledControls, launchRequest.captured.snapshot.config.copy(
+        assertEquals(disabledControls, launchRequest.captured.snapshot.config.copy(leftOut = emptySet(),
             effectiveSystemPrompt = disabledControls.effectiveSystemPrompt,
             initialUserPrompt = disabledControls.initialUserPrompt,
         ))
@@ -633,7 +633,10 @@ class ConversationCompactControllerTest {
 
     private fun assertPreservedGenerationControls(actual: GenerationConfig) {
         val expected = compactSnapshot().config
+        // Media become short notes, in every way of compacting.
+        assertEquals(com.newoether.agora.data.CompactMedia().leftOut(false), actual.leftOut)
         assertEquals(expected, actual.copy(
+            leftOut = emptySet(),
             effectiveSystemPrompt = expected.effectiveSystemPrompt,
             initialUserPrompt = expected.initialUserPrompt,
             rejectToolCalls = expected.rejectToolCalls,

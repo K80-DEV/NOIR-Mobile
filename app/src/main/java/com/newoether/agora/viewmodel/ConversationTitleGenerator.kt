@@ -327,7 +327,7 @@ class ConversationTitleGenerator(
             DebugLog.e("ConversationTitleGenerator", "Title generation error: $error")
             return Result.Failure(error)
         }
-        val cleaned = fallbackConversationTitle(title.toString())
+        val cleaned = fallbackConversationTitle(FaceMarks.clean(title.toString()))
         if (cleaned.isBlank()) return Result.Failure("Provider returned an empty title")
 
         if (

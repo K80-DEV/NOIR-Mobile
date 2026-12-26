@@ -39,6 +39,7 @@ internal object TtsTextPreprocessor {
     fun prepareForSpeech(markdown: String): String {
         if (markdown.isBlank()) return ""
         var text = markdown.replace("\r\n", "\n").replace('\r', '\n')
+        text = com.newoether.agora.viewmodel.FaceMarks.clean(text)
         text = CitationPolicy.stripPrivateMarkers(text)
         text = reference.replace(text, "")
         if ("([" in text) text = SpeechSources().filter(text, emptySet(), settled = true)

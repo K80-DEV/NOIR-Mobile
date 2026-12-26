@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_media">圧縮時のメディア</string>
+    <string name="compact_media_desc">ここでオンにしたものは除外され、圧縮するモデルには代わりに「[Video: trip.mp4]」のような短いメモが渡されます。チャット自体にはすべて残ります。</string>
+    <string name="compact_media_pictures">画像を除外</string>
+    <string name="compact_media_videos">動画を除外</string>
+    <string name="compact_media_pages">PDF のページを除外</string>
+    <string name="compact_media_tools">ツールの画像を除外</string>
+    <string name="compact_media_tools_desc">スマートフォンのスクリーンショットやサンドボックスの画像など</string>
+    <string name="compact_media_files">添付ファイルの本文を除外</string>
+    <string name="compact_media_files_desc">名前だけが残ります。要約には、そのファイルについて話された内容だけが反映されます。</string>
+    <string name="compact_media_preserved">「コンテキストを保持」でも除外</string>
+    <string name="compact_media_preserved_desc">オフの場合、コンテキストを保持するときはメディアも残します。サーバーのキャッシュにまだ残っている可能性があるためです。自分のモデル（llama.cpp、Strata）では、画像を外すとそれ以降をすべて読み直すため、残すほうが速いことがあります。</string>
+</resources>

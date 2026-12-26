@@ -3,10 +3,16 @@ package com.newoether.agora.speech
 import com.newoether.agora.data.RecommendedGguf
 
 /** LITERT files run in MediaPipe. For the others: which sherpa-onnx offline model family a preset loads; decides the recognizer config shape. */
-internal enum class LocalSpeechModelKind { SENSE_VOICE, QWEN3_ASR, NEMO_TRANSDUCER, LITERT }
+internal enum class LocalSpeechModelKind { SENSE_VOICE, QWEN3_ASR, NEMO_TRANSDUCER, LITERT, HELPER }
 
 /** One file of a model, pinned by size and SHA-256 so every source yields identical bytes. */
-internal data class LocalSpeechModelFile(val path: String, val size: Long, val sha256: String)
+internal data class LocalSpeechModelFile(
+    val path: String, val size: Long, val sha256: String,
+    /** Set if the file is in another repository than the rest or has another name there. */
+    val from: RemoteFile? = null,
+)
+
+internal data class RemoteFile(val repo: String, val revision: String, val path: String)
 
 /**
  * A downloadable on-device recognizer. [repo] and [revision] address a Hugging Face repository at a
@@ -83,6 +89,41 @@ internal object LocalSpeechModels {
             ),
         ),
     )
+
+    /**
+     * Two small models that tell voices apart. They hear who speaks, not what is said, so they are not in [all].
+     * Segmentation: pyannote, MIT license, copyright 2022 CNRS. Voices: CAM++ from 3D-Speaker, Apache License 2.0.
+     */
+    val voices = LocalSpeechModel(
+        id = "voices-pyannote3-campplus",
+        displayName = "pyannote 3.0 + CAM++",
+        kind = LocalSpeechModelKind.HELPER,
+        repo = "csukuangfj/sherpa-onnx-pyannote-segmentation-3-0",
+        revision = "9403a6902bb58e3d5ae8c7e77c3422de279db2e0",
+        files = listOf(
+            LocalSpeechModelFile(
+                "segmentation.onnx", 1_540_506L, "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d",
+                RemoteFile("csukuangfj/sherpa-onnx-pyannote-segmentation-3-0", "9403a6902bb58e3d5ae8c7e77c3422de279db2e0", "model.int8.onnx"),
+            ),
+            LocalSpeechModelFile(
+                "voice.onnx", 28_281_165L, "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+                RemoteFile("csukuangfj/speaker-embedding-models", "7829dca2f727a909e19d85983779c16db91a8f98", "3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx"),
+            ),
+        ),
+    )
+
+    /** GTCRN, MIT license, by Rong Xiaobin. Removes noise. */
+    val noise = LocalSpeechModel(
+        id = "noise-gtcrn", displayName = "GTCRN", kind = LocalSpeechModelKind.HELPER,
+        repo = "csukuangfj/speech-enhancement-models", revision = "ccf4b25730940483dbb210d7d251d56e1531d0b4",
+        files = listOf(LocalSpeechModelFile(
+            "gtcrn.onnx", 535_638L, "e77603ac0c23dac3227dd2d7135b3a585cbee2679048aecfa886657d3ae1b534",
+            RemoteFile("csukuangfj/speech-enhancement-models", "ccf4b25730940483dbb210d7d251d56e1531d0b4", "gtcrn_simple.onnx"),
+        )),
+    )
+
+    /** Models that help with meetings and do not write anything themselves. */
+    val helpers = listOf(voices, noise)
 
     /** Retired preset ids mapped to their replacement, so saved configurations keep working. */
     // FireRedASR2 CTC was dropped: its vocabulary has no punctuation and only upper-case English.

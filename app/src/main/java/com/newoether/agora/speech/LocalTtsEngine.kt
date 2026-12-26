@@ -2,7 +2,6 @@ package com.newoether.agora.speech
 
 import android.content.Context
 import androidx.annotation.Keep
-import com.google.mediapipe.tasks.audio.texttospeech.TextToSpeech
 import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
@@ -10,36 +9,77 @@ import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
+import com.newoether.agora.api.local.LiteRtProcessor
+import com.newoether.agora.api.local.liteRtToolOrder
+import com.newoether.agora.api.local.tpuReady
 import com.newoether.agora.data.TextToSpeechConfig
+import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Runs sherpa-onnx offline text-to-speech and models in LiteRT format on-device. Keeps one voice model resident between
  * utterances and releases it after [IDLE_RELEASE_MS] to reclaim memory.
+ *
+ * Nothing can interrupt the native code of a voice, and a driver can hang in it. So it works in a [Room] of its own: who
+ * stops does not wait for it, and a room that does not become free is left behind for a new one.
  */
 internal class LocalTtsEngine(
     context: Context,
     private val store: LocalTtsModelStore,
     private val scope: CoroutineScope,
+    /** Where a voice in LiteRT format can run, best first. */
+    private val processors: () -> List<LiteRtProcessor> = { liteRtToolOrder(tpuReady(context.applicationContext)) },
+    private val openVoice: (String, Float, List<LiteRtProcessor>) -> PhoneVoice = { path, speed, order ->
+        openPhoneVoice(context.applicationContext, path, speed, order)
+    },
+    /** How long a voice on the TPU may take to its first sound. The first start prepares the model, which is slow. */
+    private val tpuPatienceMs: Long = 30_000L,
+    /** How long a voice that nobody waits for any more may keep the next one waiting. */
+    private val stuckMs: Long = 10_000L,
 ) {
+    private class Room {
+        val mutex = Mutex()
+        @Volatile var liteRtVoice: PhoneVoice? = null
+        var tts: OfflineTts? = null
+        var loadedModelId: String? = null
+
+        /** Since when nobody waits for what is being made here, or 0. */
+        @Volatile var leftAt = 0L
+
+        fun unload() {
+            tts?.release()
+            tts = null
+            liteRtVoice?.close()
+            liteRtVoice = null
+            loadedModelId = null
+        }
+    }
+
     private val appContext = context.applicationContext
-    private val mutex = Mutex()
-    private var liteRtVoice: TextToSpeech? = null
-    private var tts: OfflineTts? = null
-    private var loadedModelId: String? = null
-    private var releaseJob: Job? = null
+    @Volatile private var room = Room()
+    /** Rooms that were left behind and did not come back yet. Each one holds a model in memory. */
+    private val lost = AtomicInteger(0)
+    /** Voices that made no sound on the TPU since the app was started. */
+    private val notOnTpu = ConcurrentHashMap.newKeySet<String>()
+    @Volatile private var releaseJob: Job? = null
+    /** Loading a voice takes seconds, so a phone with much memory keeps it longer. */
+    private val roomy by lazy {
+        val memory = android.app.ActivityManager.MemoryInfo()
+        appContext.getSystemService(android.app.ActivityManager::class.java)?.getMemoryInfo(memory)
+        memory.totalMem >= ROOMY_BYTES
+    }
 
     /** Fails fast when the selected on-device model is unknown or not downloaded. */
     fun requireReady(config: TextToSpeechConfig): LocalTtsModel {
@@ -62,95 +102,170 @@ internal class LocalTtsEngine(
         player: TtsAudioSink,
         aborted: AtomicBoolean,
         onFirstAudio: () -> Unit,
-    ) = withContext(Dispatchers.Default) {
+    ) {
         val model = requireReady(config)
-        mutex.withLock {
-            releaseJob?.cancel()
-            try {
-                val started = AtomicBoolean(false)
-                val ctx = currentCoroutineContext()
-                val speed = config.speed.coerceIn(0.5f, 2.0f)
-                fun play(samples: FloatArray, sampleRate: Int): Boolean {
-                    if (aborted.get() || !ctx.isActive) return false
-                    if (samples.isNotEmpty()) {
+        while (true) {
+            val order = if (model.kind != LocalTtsModelKind.LITERT) emptyList()
+            // A file that was not built for a TPU would only lose time there.
+            else processors().filterNot { it == LiteRtProcessor.TPU && (model.liteRt?.tensor == null || model.id in notOnTpu) }
+            val tpu = LiteRtProcessor.TPU in order
+            val here = enter()
+            val gone = AtomicBoolean(false)
+            val started = AtomicBoolean(false)
+            // Not a child of the caller: whoever stops must not wait until the native code comes back.
+            val work = scope.async(Dispatchers.Default) {
+                try {
+                    runCatching { make(here, model, config, chunks, order, player, { gone.get() || aborted.get() }) {
                         if (started.compareAndSet(false, true)) onFirstAudio()
-                        player.writeFloatPcm(samples, sampleRate)
-                    }
-                    return !aborted.get() && ctx.isActive
+                    } }
+                } finally {
+                    leave(here)
                 }
-                if (model.kind == LocalTtsModelKind.LITERT) {
-                    val voice = obtainVoice(model, speed)
-                    val voiceId = model.voices.firstOrNull { it.id == config.voice }?.id ?: model.defaultVoiceId
-                    for (chunk in chunks) {
-                        ctx.ensureActive()
-                        if (aborted.get()) break
-                        player.nextPart()
-                        voice.say(chunk, voiceId, ::play)
-                    }
-                    return@withLock
-                }
-                val engine = obtain(model)
-                val sampleRate = engine.sampleRate().takeIf { it > 0 } ?: 24_000
-                val maxSpeakers = engine.numSpeakers().coerceAtLeast(1)
-                val sid = (config.voice.toIntOrNull() ?: model.defaultVoiceId.toIntOrNull() ?: 0)
-                    .coerceIn(0, maxSpeakers - 1)
-                val callback = SherpaTtsCallback { samples -> if (play(samples, sampleRate)) 1 else 0 }
-
-                for (chunk in chunks) {
-                    ctx.ensureActive()
-                    if (aborted.get()) break
-                    player.nextPart()
-                    when (model.kind) {
-                        LocalTtsModelKind.SUPERTONIC -> {
-                            val lang = SpeechLanguages.primary(config.language)
-                                .takeIf { it in model.languages } ?: "na"
-                            val genConfig = GenerationConfig(
-                                sid = sid,
-                                speed = speed,
-                                numSteps = SUPERTONIC_STEPS,
-                                extra = mapOf("lang" to lang),
-                            )
-                            engine.generateWithConfigAndCallback(chunk, genConfig, callback)
-                        }
-                        LocalTtsModelKind.KOKORO,
-                        LocalTtsModelKind.MATCHA -> {
-                            engine.generateWithCallback(chunk, sid, speed, callback)
-                        }
-                        LocalTtsModelKind.LITERT -> error("Not a sherpa-onnx model")
-                    }
+            }
+            try {
+                val quiet = tpu && withTimeoutOrNull(tpuPatienceMs) { while (!started.get() && !work.isCompleted) delay(50) } == null
+                if (!quiet) {
+                    work.await().getOrThrow()
+                    return
                 }
             } finally {
-                scheduleRelease()
+                // Also when the caller was cancelled. If the work is done, this changes nothing any more.
+                gone.set(true)
+                if (!work.isCompleted) {
+                    here.leftAt = now()
+                    here.liteRtVoice?.stop()
+                }
+            }
+            DebugLog.w(TAG, "No sound from ${model.displayName} on the TPU, now without it")
+            notOnTpu += model.id
+            if (order.size == 1) throw TtsException("${model.displayName} makes no sound on the TPU")
+            replace(here)
+        }
+    }
+
+    private fun now() = System.nanoTime() / 1_000_000
+
+    /** The room, locked. A stuck one is not waited for. */
+    private suspend fun enter(): Room {
+        while (true) {
+            val here = room
+            if (here.mutex.tryLock()) {
+                if (here === room) {
+                    releaseJob?.cancel()
+                    here.leftAt = 0
+                    return here
+                }
+                here.mutex.unlock()
+            } else if (here.leftAt.let { it > 0 && now() - it >= stuckMs }) {
+                replace(here)
+            } else {
+                delay(20)
             }
         }
     }
 
-    private fun obtainVoice(model: LocalTtsModel, speed: Float): TextToSpeech {
-        val key = "${model.id}@$speed"
-        liteRtVoice?.let { if (loadedModelId == key) return it }
-        unload()
+    private fun replace(stuck: Room) = synchronized(lost) {
+        if (room !== stuck) return@synchronized
+        if (lost.get() >= MAX_LOST) throw TtsException("The voice on this phone is stuck. Close NOIR and open it again")
+        lost.incrementAndGet()
+        room = Room()
+        DebugLog.w(TAG, "A voice did not stop, so the next one gets a new place")
+    }
+
+    private fun leave(here: Room) {
+        val left = synchronized(lost) { (here !== room).also { if (it) lost.decrementAndGet() } }
+        if (left) runCatching { here.unload() } else scheduleRelease(here)
+        here.leftAt = 0
+        here.mutex.unlock()
+    }
+
+    /** The native part. It ends early once [stopped], but only between two pieces of sound. */
+    private fun make(
+        here: Room,
+        model: LocalTtsModel,
+        config: TextToSpeechConfig,
+        chunks: List<String>,
+        order: List<LiteRtProcessor>,
+        player: TtsAudioSink,
+        stopped: () -> Boolean,
+        onFirstAudio: () -> Unit,
+    ) {
+        val speed = config.speed.coerceIn(0.5f, 2.0f)
+        fun play(samples: FloatArray, sampleRate: Int): Boolean {
+            if (stopped()) return false
+            if (samples.isNotEmpty()) {
+                onFirstAudio()
+                player.writeFloatPcm(samples, sampleRate)
+            }
+            return !stopped()
+        }
+        if (stopped()) return
+        if (model.kind == LocalTtsModelKind.LITERT) {
+            val voice = obtainVoice(here, model, speed, order)
+            val voiceId = model.voices.firstOrNull { it.id == config.voice }?.id ?: model.defaultVoiceId
+            for (chunk in chunks) {
+                if (stopped()) return
+                player.nextPart()
+                voice.say(chunk, voiceId, ::play)
+            }
+            return
+        }
+        val engine = obtain(here, model)
+        val sampleRate = engine.sampleRate().takeIf { it > 0 } ?: 24_000
+        val maxSpeakers = engine.numSpeakers().coerceAtLeast(1)
+        val sid = (config.voice.toIntOrNull() ?: model.defaultVoiceId.toIntOrNull() ?: 0)
+            .coerceIn(0, maxSpeakers - 1)
+        val callback = SherpaTtsCallback { samples -> if (play(samples, sampleRate)) 1 else 0 }
+        for (chunk in chunks) {
+            if (stopped()) return
+            player.nextPart()
+            when (model.kind) {
+                LocalTtsModelKind.SUPERTONIC -> {
+                    val lang = SpeechLanguages.primary(config.language)
+                        .takeIf { it in model.languages } ?: "na"
+                    val genConfig = GenerationConfig(
+                        sid = sid,
+                        speed = speed,
+                        numSteps = SUPERTONIC_STEPS,
+                        extra = mapOf("lang" to lang),
+                    )
+                    engine.generateWithConfigAndCallback(chunk, genConfig, callback)
+                }
+                LocalTtsModelKind.KOKORO,
+                LocalTtsModelKind.MATCHA -> {
+                    engine.generateWithCallback(chunk, sid, speed, callback)
+                }
+                LocalTtsModelKind.LITERT -> error("Not a sherpa-onnx model")
+            }
+        }
+    }
+
+    private fun obtainVoice(here: Room, model: LocalTtsModel, speed: Float, order: List<LiteRtProcessor>): PhoneVoice {
+        val key = "${model.id}@$speed@$order"
+        here.liteRtVoice?.let { if (here.loadedModelId == key) return it }
+        here.unload()
         val file = File(store.directory(model), model.files.single().path)
         val created = try {
-            openVoice(appContext, file.path, speed)
+            openVoice(file.path, speed, order)
         } catch (e: IllegalStateException) {
             throw TtsException("Cannot load ${model.displayName}")
         }
-        liteRtVoice = created
-        loadedModelId = key
+        here.liteRtVoice = created
+        here.loadedModelId = key
         return created
     }
 
-    private fun obtain(model: LocalTtsModel): OfflineTts {
-        tts?.let { if (loadedModelId == model.id) return it }
-        unload()
+    private fun obtain(here: Room, model: LocalTtsModel): OfflineTts {
+        here.tts?.let { if (here.loadedModelId == model.id) return it }
+        here.unload()
         val dir = store.directory(model)
         val created = try {
             OfflineTts(assetManager = null, config = buildConfig(model, dir))
         } catch (e: Exception) {
             throw TtsException("Cannot load ${model.displayName}: ${e.message ?: e.javaClass.simpleName}")
         }
-        tts = created
-        loadedModelId = model.id
+        here.tts = created
+        here.loadedModelId = model.id
         return created
     }
 
@@ -208,31 +323,28 @@ internal class LocalTtsEngine(
         }
     }
 
-    private fun scheduleRelease() {
-        releaseJob = scope.launch {
-            delay(IDLE_RELEASE_MS)
-            mutex.withLock { unload() }
+    private fun scheduleRelease(here: Room) {
+        releaseJob = scope.launch(Dispatchers.Default) {
+            delay(if (roomy) IDLE_RELEASE_ROOMY_MS else IDLE_RELEASE_MS)
+            here.mutex.withLock { here.unload() }
         }
-    }
-
-    private fun unload() {
-        tts?.release()
-        tts = null
-        liteRtVoice?.close()
-        liteRtVoice = null
-        loadedModelId = null
     }
 
     fun releaseNow() {
         releaseJob?.cancel()
+        val here = room
         scope.launch(Dispatchers.Default) {
-            mutex.withLock { unload() }
+            here.mutex.withLock { here.unload() }
         }
     }
 
     private companion object {
         const val IDLE_RELEASE_MS = 120_000L
+        const val IDLE_RELEASE_ROOMY_MS = 900_000L
+        const val ROOMY_BYTES = 7_000_000_000L
         const val SUPERTONIC_STEPS = 5
+        const val MAX_LOST = 2
+        const val TAG = "LocalTts"
     }
 }
 
