@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
+import com.newoether.agora.data.FoldFeature
 import java.text.Normalizer
 
 /** What can be found on each page besides its title and description. The names are those shown on the page. */
@@ -54,6 +55,8 @@ internal val settingsOnPage: Map<String, List<Int>> = mapOf(
     "appearance" to listOf(R.string.theme_mode, R.string.amoled_mode, R.string.dynamic_color, R.string.color_scheme, R.string.agent_name,
         R.string.sidebar_width, R.string.reduce_motion, R.string.haptic_feedback, R.string.stick_to_bottom, R.string.blur_effects,
         R.string.auto_wrap_code_blocks, R.string.chat_font_size, R.string.code_block_font_size, R.string.font_title),
+    "face" to faceFeatures.map { it.text.first },
+    "fold" to (FoldFeature.entries - faceFeatures.toSet()).map { it.text.first } + R.string.fold_bend,
     "about" to listOf(R.string.about_version, R.string.about_check_updates, R.string.about_license, R.string.about_privacy_policy, R.string.show_documentation_links),
 )
 

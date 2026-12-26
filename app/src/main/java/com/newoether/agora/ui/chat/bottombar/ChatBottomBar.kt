@@ -344,6 +344,8 @@ internal fun ChatBottomBar(
                 )
                 val activeMenuState = remember { mutableStateOf<String?>(null) }
                 var activeMenu by activeMenuState
+                val chatActions = com.newoether.agora.ui.fold.LocalChatActions.current
+                SideEffect { chatActions?.set(com.newoether.agora.ui.fold.Shortcut.MODEL) { activeMenu = if (activeMenu == "model") null else "model" } }
                 var lastModelDismissTime by remember { mutableLongStateOf(0L) }
                 var lastContextDismissTime by remember { mutableLongStateOf(0L) }
                 var lastToolsDismissTime by remember { mutableLongStateOf(0L) }

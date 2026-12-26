@@ -433,29 +433,34 @@ internal fun VoiceSpectrumCapsule(
             .semantics { contentDescription = statusDescription },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(
-            modifier = Modifier
-                .width(72.dp)
-                .height(26.dp),
-        ) {
-            val count = animatedBars.size
-            val barWidth = 4.dp.toPx()
-            val gap = if (count > 1) (size.width - barWidth * count) / (count - 1) else 0f
-            val minBarHeight = barWidth
-            val maxBarHeight = size.height
-            val centerY = size.height / 2f
-            val radius = barWidth / 2f
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (com.newoether.agora.ui.fold.foldFeature(com.newoether.agora.data.FoldFeature.FACE)) {
+                com.newoether.agora.ui.fold.NoirFace(state, Modifier.size(38.dp, 32.dp), feeling = com.newoether.agora.ui.fold.latestFeeling())
+            }
+            Canvas(
+                modifier = Modifier
+                    .width(72.dp)
+                    .height(26.dp),
+            ) {
+                val count = animatedBars.size
+                val barWidth = 4.dp.toPx()
+                val gap = if (count > 1) (size.width - barWidth * count) / (count - 1) else 0f
+                val minBarHeight = barWidth
+                val maxBarHeight = size.height
+                val centerY = size.height / 2f
+                val radius = barWidth / 2f
 
-            for (i in 0 until count) {
-                val level = animatedBars[i]
-                val h = minBarHeight + (maxBarHeight - minBarHeight) * level
-                val x = i * (barWidth + gap)
-                drawRoundRect(
-                    color = barColor,
-                    topLeft = Offset(x, centerY - h / 2f),
-                    size = Size(barWidth, h),
-                    cornerRadius = CornerRadius(radius, radius),
-                )
+                for (i in 0 until count) {
+                    val level = animatedBars[i]
+                    val h = minBarHeight + (maxBarHeight - minBarHeight) * level
+                    val x = i * (barWidth + gap)
+                    drawRoundRect(
+                        color = barColor,
+                        topLeft = Offset(x, centerY - h / 2f),
+                        size = Size(barWidth, h),
+                        cornerRadius = CornerRadius(radius, radius),
+                    )
+                }
             }
         }
     }

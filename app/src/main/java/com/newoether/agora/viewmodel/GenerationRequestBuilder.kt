@@ -729,7 +729,7 @@ class GenerationRequestBuilder(
         phoneMaxScreenshots: Int,
     ): ProviderRequestResolver = ProviderRequestResolver { messages, providerConfig ->
         val resolved = resolvePromptTemplate(promptTemplate, activeModel)
-        val extraPrompt = extraSystemPromptProviders.firstNotNullOfOrNull { it(conversationId) }?.trim().orEmpty()
+        val extraPrompt = extraSystemPromptProviders.mapNotNull { it(conversationId)?.trim()?.ifEmpty { null } }.joinToString("\n\n")
         val effectiveSystemPrompt = when {
             extraPrompt.isEmpty() -> resolved.systemPrompt
             resolved.systemPrompt.isNullOrBlank() -> extraPrompt

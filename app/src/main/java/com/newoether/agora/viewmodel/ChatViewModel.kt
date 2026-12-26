@@ -86,7 +86,8 @@ class ChatViewModel internal constructor(
         settings = settingsRepository,
         transfers = conversationSettingsTransfers,
         scope = viewModelScope,
-        peerDraft = PeerNewChatScope(application as? com.newoether.agora.AgoraApplication, viewModelScope),
+        peerDraft = if (ownDrafts is OwnNewChat) null else PeerNewChatScope(application as? com.newoether.agora.AgoraApplication, viewModelScope),
+        own = ownDrafts as? OwnNewChat,
     )
     internal val messagePayloadHydration =
         ConversationMessagePayloadHydration(convRepo, appContext)
@@ -100,7 +101,7 @@ class ChatViewModel internal constructor(
     )
     private val attachmentProcessor = AttachmentImportProcessor(application)
     private val composerDrafts = ComposerDraftController(
-        persistence = ownDrafts ?: conversationWorkspaces,
+        persistence = ownDrafts?.takeIf { it !is OwnNewChat } ?: conversationWorkspaces,
         conversations = conversationRepository,
         hydrateAttachment = attachmentProcessor::hydrateDraftAttachment,
     )

@@ -66,6 +66,8 @@ class TextFileViewerMarkdownTest {
     }
 
     private fun layout(text: String): TextLayoutResult {
+        // After a change, the text is read again in the background and is gone for a moment.
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes().size == 1 }
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(text, useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }

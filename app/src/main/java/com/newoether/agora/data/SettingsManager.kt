@@ -28,6 +28,7 @@ class SettingsManager(internal val context: Context) {
     val contextLimits = ContextLimitStore(context.dataStore)
     val spending = SpendingStore(context.dataStore)
     val chatList = ChatListStore(context.dataStore)
+    val foldables = FoldSettingsStore(context.dataStore)
     internal val backupPreferenceStore = SettingsBackupPreferenceStore(context.dataStore)
     internal val systemPromptStore = SettingsSystemPromptStore(context.dataStore, json)
     internal val shellDeviceStore = SettingsShellDeviceStore(context.dataStore, json)

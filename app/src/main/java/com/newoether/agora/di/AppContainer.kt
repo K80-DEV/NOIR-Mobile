@@ -43,7 +43,9 @@ import com.newoether.agora.data.dataStore
 import com.newoether.agora.webui.WebUiController
 import com.newoether.agora.webui.WebUiSettingsStore
 import com.newoether.agora.util.appLanguageResources
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import com.newoether.agora.data.saveServerAgentName
 import com.newoether.agora.data.shownAgentName
 import kotlinx.coroutines.flow.combine
@@ -455,6 +457,7 @@ class AppContainer(
             com.newoether.agora.service.LongTaskNotifier.post(appContext, task, done)
         }.also { com.newoether.agora.automation.LongTasks.shared = it }
     }
+    private val foldables by lazy { settingsManager.foldables.settings.stateIn(appScope, SharingStarted.Eagerly, com.newoether.agora.data.FoldSettings()) }
     private val longTaskTool by lazy {
         com.newoether.agora.tool.LongTaskToolProvider(longTasks, loopManager) { settingsManager.automationToolsEnabled.first() }
     }
@@ -587,6 +590,8 @@ class AppContainer(
             stopConversationLoop = { loopManager.stopLoop(it) },
             scope = appScope,
         ).also { runtime ->
+            appScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.newoether.agora.viewmodel.FaceMarks.open(java.io.File(appContext.noBackupFilesDir, "face_marks.json")) }
+            runtime.requestBuilder.extraSystemPromptProviders += { com.newoether.agora.ui.fold.feelingsNote(foldables.value) }
             // Capture this completed runtime; do not re-enter the chatRuntime lazy initializer.
             com.newoether.agora.viewmodel.ForegroundAutomationBridgeController(
                 isConversationOpen = runtime.clients::isConversationOpen,

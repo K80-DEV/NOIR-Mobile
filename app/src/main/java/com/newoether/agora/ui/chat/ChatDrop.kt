@@ -42,6 +42,7 @@ internal fun droppedFrom(clip: ClipData?, ownPackage: String): Dropped {
 @Composable
 internal fun Modifier.chatDropTarget(textFieldState: TextFieldState, attach: (List<Uri>) -> Unit): Modifier {
     val activity = LocalActivity.current ?: return this
+    if (!com.newoether.agora.ui.fold.foldFeature(com.newoether.agora.data.FoldFeature.DROP)) return this
     val attachNow by rememberUpdatedState(attach)
     val color = MaterialTheme.colorScheme.primary
     var over by remember { mutableStateOf(false) }

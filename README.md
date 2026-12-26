@@ -89,6 +89,7 @@ Choose which tool groups a conversation can use. The model can call tools over s
 | **[Web search](docs/en/web-search.md)** | Search with DuckDuckGo, Brave, Kagi, Serper, Tavily, Exa or SearXNG. Fetch page text and follow source citations in replies. |
 | **[Model Context Protocol](docs/en/mcp.md)** | Connect Streamable HTTP or legacy SSE servers with custom headers. Control access per server and tool. The model can discover tools as needed. |
 | **[Tasks and Loops](docs/en/automation.md)** | Save a prompt to run manually, once or on a recurring schedule, including cron. Use a Loop to revisit the same conversation at an interval with a cycle limit. Android power settings can delay background runs. |
+| **[Foldables and tablets](docs/en/appearance.md#foldables-and-tablets)** | Open two chats or a file side by side, stand the phone on a table and talk to a face, or answer from the front screen of a flip. |
 
 ## Optional desktop companions
 

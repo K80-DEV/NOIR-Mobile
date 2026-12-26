@@ -49,6 +49,9 @@ import com.newoether.agora.model.Participant
 import com.newoether.agora.model.ThinkingSegmentDisplayModes
 import com.newoether.agora.model.citationRecords
 import com.newoether.agora.ui.chat.GenerationActivityDot
+import com.newoether.agora.ui.fold.ChatFace
+import com.newoether.agora.ui.fold.SpeakingFace
+import com.newoether.agora.ui.fold.showsChatFace
 import com.newoether.agora.ui.chat.shouldShowStreamingTailIndicator
 import com.newoether.agora.ui.common.LocalAgoraHaptics
 import com.newoether.agora.ui.components.AgoraDropdownMenu
@@ -742,11 +745,14 @@ internal fun AssistantMessageContent(
                             )
                         }
                     }
+                    if (showsChatFace()) SpeakingFace(message, actionCopyText.orEmpty(), speechOutput, ttsState)
                     Box(
                         modifier = Modifier.fillMaxWidth().height(44.dp).padding(top = 12.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        if (answerTailVisible) GenerationActivityDot()
+                        if (generationActive && !isStopping && inlineActivityMode == AssistantInlineActivityMode.NONE && showsChatFace()) {
+                            ChatFace(message, 32.dp)
+                        } else if (answerTailVisible) GenerationActivityDot()
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
                             verticalAlignment = Alignment.CenterVertically,

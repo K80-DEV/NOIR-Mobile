@@ -114,6 +114,41 @@
             </intent-filter>
         </activity>
 
+        <!-- The buttons of the widgets lead here. It shows nothing. -->
+        <activity
+            android:name=".widget.QuickStartActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <receiver
+            android:name=".widget.AskNoirWidget"
+            android:exported="false"
+            android:label="@string/fold_widget_ask">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ask" />
+        </receiver>
+        <!-- The outer screen of a Galaxy Z Flip. -->
+        <receiver
+            android:name=".widget.AskNoirCoverWidget"
+            android:exported="false"
+            android:label="@string/fold_widget_ask">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ask_cover" />
+            <meta-data
+                android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/widget_ask_samsung" />
+        </receiver>
+
         <!-- Covers the other screens until the phone's fingerprint, face or PIN was given. -->
         <activity
             android:name=".applock.AppLockActivity"

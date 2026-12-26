@@ -47,7 +47,7 @@ internal data class NewChatWorkspaceSnapshot(
     private val pendingPersisted: CompletableDeferred<NewChatPersistEntity?>? = null,
 ) {
     suspend fun awaitCaptured(): NewChatWorkspaceSnapshot =
-        pendingPersisted?.let { fromPersisted(it.await()) } ?: this
+        pendingPersisted?.let { fromPersisted(it.await()).copy(sessionLocal = sessionLocal) } ?: this
 
     companion object {
         fun fromPersisted(entity: NewChatPersistEntity?) = NewChatWorkspaceSnapshot(
@@ -75,6 +75,11 @@ internal class NoComposerDrafts : ComposerDraftPersistence {
     override suspend fun loadDraft(ownerId: String) = ConversationWorkspaceDraft(text = "", attachmentsJson = null)
     override suspend fun updateDraft(ownerId: String, text: String, attachmentsJson: String?) = Unit
     override suspend fun clearAcceptedDraft(ownerId: String) = Unit
+}
+
+/** The New Chat page of a second pane or window. It is never stored, so the one of the app stays as it is. */
+internal class OwnNewChat : ComposerDraftPersistence by NoComposerDrafts() {
+    val page = MutableStateFlow<NewChatPersistEntity?>(null)
 }
 
 internal interface ComposerDraftPersistence {
@@ -108,6 +113,7 @@ internal class ConversationWorkspaceStore(
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     val peerDraft: PeerNewChatScope? = null,
+    private val own: OwnNewChat? = null,
 ) : ComposerDraftPersistence {
     private sealed interface NewChatCommand {
         data class Update(
@@ -147,7 +153,7 @@ internal class ConversationWorkspaceStore(
     init {
         scope.launch(ioDispatcher) {
             try {
-                val initial = conversations.getNewChatPersist()
+                val initial = readPage()
                 peerDraft?.restore(initial)
                 synchronized(newChatStateLock) {
                     _newChatPersist.value = initial
@@ -167,7 +173,7 @@ internal class ConversationWorkspaceStore(
         }
         scope.launch(ioDispatcher) {
             newChatInitialLoad.await()
-            conversations.observeNewChatPersist().collect { persisted ->
+            (own?.page ?: conversations.observeNewChatPersist()).collect { persisted ->
                 synchronized(newChatStateLock) {
                     // First Send deletes the Room singleton inside its graph transaction. Keep the
                     // in-memory workspace alive until the committed conversation has inherited its
@@ -309,8 +315,11 @@ internal class ConversationWorkspaceStore(
     }
 
     /** [sessionLocal] starts from the defaults and leaves the app's own New Chat page alone. */
-    fun captureNewChat(sessionLocal: Boolean): NewChatWorkspaceSnapshot =
-        if (sessionLocal) SESSION_LOCAL_NEW_CHAT else captureNewChatSnapshot()
+    fun captureNewChat(sessionLocal: Boolean): NewChatWorkspaceSnapshot = when {
+        own != null -> captureNewChatSnapshot().copy(sessionLocal = true)
+        sessionLocal -> SESSION_LOCAL_NEW_CHAT
+        else -> captureNewChatSnapshot()
+    }
 
     suspend fun awaitNewChatWrites(): NewChatWorkspaceSnapshot =
         NewChatWorkspaceSnapshot.fromPersisted(readNewChatPersist())
@@ -401,7 +410,7 @@ internal class ConversationWorkspaceStore(
                         command.transform(_newChatPersist.value ?: NewChatPersistEntity())
                             .also { _newChatPersist.value = it }
                     }
-                    conversations.upsertNewChatPersist(next)
+                    writePage(next)
                     peerDraft?.record(next)
                     command.completion?.complete(Unit)
                 } catch (cancelled: CancellationException) {
@@ -419,15 +428,15 @@ internal class ConversationWorkspaceStore(
 
             is NewChatCommand.Clear -> {
                 try {
-                    val persisted = conversations.getNewChatPersist()
+                    val persisted = readPage()
                     val preserveNewerWorkspace = command.expectedWorkspace != null &&
                         persisted != null && persisted != command.expectedWorkspace
                     val next = if (preserveNewerWorkspace) {
                         persisted.copy(draftText = "", draftAttachments = null).also {
-                            conversations.upsertNewChatPersist(it)
+                            writePage(it)
                         }
                     } else {
-                        conversations.deleteNewChatPersist(command.reclaimAttachments)
+                        if (own != null) own.page.value = null else conversations.deleteNewChatPersist(command.reclaimAttachments)
                         null
                     }
                     peerDraft?.record(next)
@@ -450,8 +459,14 @@ internal class ConversationWorkspaceStore(
         }
     }
 
+    private suspend fun readPage(): NewChatPersistEntity? = if (own != null) own.page.value else conversations.getNewChatPersist()
+
+    private suspend fun writePage(page: NewChatPersistEntity) {
+        if (own != null) own.page.value = page else conversations.upsertNewChatPersist(page)
+    }
+
     private suspend fun restoreNewChatAfterFailure() {
-        val persisted = runCatching { conversations.getNewChatPersist() }.getOrNull()
+        val persisted = runCatching { readPage() }.getOrNull()
         synchronized(newChatStateLock) {
             _newChatPersist.value = persisted
         }

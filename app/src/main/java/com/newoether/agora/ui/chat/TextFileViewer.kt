@@ -31,6 +31,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newoether.agora.R
@@ -65,12 +66,14 @@ fun TextFileViewer(
     fileName: String,
     onClose: () -> Unit,
     autoWrapCodeBlocks: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** False beside a chat, where the panel has a bar of its own. */
+    titleBar: Boolean = true,
 ) {
-    BackHandler(enabled = true) { onClose() }
+    BackHandler(enabled = titleBar) { onClose() }
 
     val isMarkdown = remember(fileName) { isMarkdownFile(fileName) }
-    var showOverlay by remember { mutableStateOf(true) }
+    var showOverlay by remember { mutableStateOf(titleBar) }
 
     Box(
         modifier = modifier
@@ -195,7 +198,7 @@ fun TextFileViewer(
                     modifier = Modifier.fillMaxSize()
                         .pointerInput(Unit) {}
                         .verticalScroll(rememberScrollState())
-                        .padding(start = 16.dp, end = 16.dp, top = 96.dp, bottom = 56.dp)
+                        .padding(start = 16.dp, end = 16.dp, top = if (titleBar) 96.dp else 8.dp, bottom = 56.dp)
                 ) {
                     Markdown(
                         content = content,
@@ -208,7 +211,7 @@ fun TextFileViewer(
                                     }
             }
         } else {
-            CodeEditorText(content = content, autoWrap = autoWrapCodeBlocks)
+            CodeEditorText(content = content, autoWrap = autoWrapCodeBlocks, top = if (titleBar) 96.dp else 8.dp)
         }
 
         // Top alpha gradient
@@ -286,7 +289,7 @@ private const val MAX_CODE_EDITOR_ROWS = 1200
  * fold in place or scroll horizontally under a gutter that stays put.
  */
 @Composable
-private fun CodeEditorText(content: String, autoWrap: Boolean) {
+private fun CodeEditorText(content: String, autoWrap: Boolean, top: Dp) {
     val lines = remember(content) { codeEditorLines(content) }
     val style = MaterialTheme.typography.bodyMedium.copy(
         fontFamily = CodeEditorFamily,
@@ -304,7 +307,7 @@ private fun CodeEditorText(content: String, autoWrap: Boolean) {
                     .fillMaxSize()
                     .pointerInput(Unit) {}
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 96.dp, bottom = 56.dp)
+                    .padding(top = top, bottom = 56.dp)
             ) {
                 lines.forEachIndexed { index, line ->
                     Row(modifier = Modifier.fillMaxWidth().padding(end = 20.dp)) {
@@ -331,7 +334,7 @@ private fun CodeEditorText(content: String, autoWrap: Boolean) {
                     .fillMaxSize()
                     .pointerInput(Unit) {}
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 96.dp, bottom = 56.dp)
+                    .padding(top = top, bottom = 56.dp)
             ) {
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -378,7 +381,7 @@ private fun CodeEditorText(content: String, autoWrap: Boolean) {
                         .fillMaxSize()
                         .pointerInput(Unit) {}
                         .verticalScroll(rememberScrollState())
-                        .padding(start = 12.dp, end = 20.dp, top = 96.dp, bottom = 56.dp)
+                        .padding(start = 12.dp, end = 20.dp, top = top, bottom = 56.dp)
                 ) {
                     Text(
                         text = numbered,

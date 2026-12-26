@@ -31,6 +31,9 @@ internal interface TtsAudioSink {
     fun writeFloatPcm(samples: FloatArray, sampleRate: Int)
 
     suspend fun playEncodedAudio(bytes: ByteArray, extension: String = "mp3")
+
+    /** What follows belongs to the next part of the text. */
+    fun nextPart() {}
 }
 
 /**
@@ -42,6 +45,8 @@ internal interface TtsAudioSink {
 internal class PcmAudioPlayer(
     context: Context,
     private val communicationMode: Boolean = false,
+    /** Called when the voice gets to the next part, not when its sound is made. */
+    private val onPart: () -> Unit = {},
     private val onPlaybackPcm: ((bytes: ByteArray, offset: Int, length: Int, sampleRate: Int) -> Unit)? = null,
 ) : TtsAudioSink {
     private val appContext = context.applicationContext
@@ -65,10 +70,14 @@ internal class PcmAudioPlayer(
         val old = synchronized(lock) {
             stopped = false
             val prev = session
-            session = PlaybackSession(::createTrack, { volumeGain }, onPlaybackPcm)
+            session = PlaybackSession(::createTrack, { volumeGain }, onPart, onPlaybackPcm)
             prev
         }
         old?.abort()
+    }
+
+    override fun nextPart() {
+        if (!stopped) ensureSession()?.enqueuePart()
     }
 
     /** Enqueues raw 16-bit signed little-endian mono PCM bytes for asynchronous playback. */
@@ -197,7 +206,7 @@ internal class PcmAudioPlayer(
 
     private fun ensureSession(): PlaybackSession? = synchronized(lock) {
         if (stopped) return null
-        session ?: PlaybackSession(::createTrack, { volumeGain }, onPlaybackPcm).also { session = it }
+        session ?: PlaybackSession(::createTrack, { volumeGain }, onPart, onPlaybackPcm).also { session = it }
     }
 
     private fun createTrack(sampleRate: Int): AudioTrack {
@@ -242,6 +251,7 @@ internal class PcmAudioPlayer(
     private class PlaybackSession(
         private val createTrack: (Int) -> AudioTrack,
         private val currentVolume: () -> Float,
+        private val onPart: () -> Unit,
         private val onPlaybackPcm: ((bytes: ByteArray, offset: Int, length: Int, sampleRate: Int) -> Unit)?,
     ) {
         private val queueLock = ReentrantLock()
@@ -294,6 +304,14 @@ internal class PcmAudioPlayer(
             }
         }
 
+        fun enqueuePart() = queueLock.withLock {
+            if (!aborted && !eof) {
+                startWorkerLocked()
+                queue.addLast(PcmChunk(ByteArray(0), 0))
+                notEmpty.signal()
+            }
+        }
+
         fun markEof() {
             queueLock.withLock {
                 eof = true
@@ -341,6 +359,10 @@ internal class PcmAudioPlayer(
             try {
                 while (!aborted) {
                     val chunk = takeNextChunk() ?: break
+                    if (chunk.bytes.isEmpty()) {
+                        onPart()
+                        continue
+                    }
                     if (track == null || currentRate != chunk.sampleRate) {
                         if (track != null) {
                             drainAndRelease(track, currentRate, writtenFrames)

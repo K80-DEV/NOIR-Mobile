@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -29,6 +30,8 @@ import com.newoether.agora.R
 import com.newoether.agora.model.SelectedAttachment
 import com.newoether.agora.ui.chat.message.COMPOSER_ICON_CROSSFADE_DURATION_MS
 import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.fold.LocalChatActions
+import com.newoether.agora.ui.fold.Shortcut
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
 import com.newoether.agora.viewmodel.ConversationComposerSnapshot
 import com.newoether.agora.viewmodel.ConversationComposerSubmissionController
@@ -128,6 +131,17 @@ internal fun ComposerSendButton(
             canSendQueued = canSendQueued,
         )
     }
+    val chatActions = LocalChatActions.current
+    val submit: () -> Unit = {
+        val text = textFieldState.text.toString()
+        val sent = submissionController.submit(
+            ownerId = ownerId,
+            text = text,
+            attachmentIds = snapshot.attachments.map(SelectedAttachment::localId),
+        )
+        if (sent) chatActions?.sent?.invoke(text)
+    }
+    SideEffect { chatActions?.set(Shortcut.SEND) { if (canSend) submit() } }
     val sendClick: () -> Unit = {
         if (isActionable) {
             when {
@@ -143,11 +157,7 @@ internal fun ComposerSendButton(
                     submissionController.cancelWaiting(ownerId)
                 }
                 showStop -> onStopGeneration()
-                canSend -> submissionController.submit(
-                    ownerId = ownerId,
-                    text = textFieldState.text.toString(),
-                    attachmentIds = snapshot.attachments.map(SelectedAttachment::localId),
-                )
+                canSend -> submit()
                 canSendQueued -> {
                     haptics.selection()
                     onSendQueued()

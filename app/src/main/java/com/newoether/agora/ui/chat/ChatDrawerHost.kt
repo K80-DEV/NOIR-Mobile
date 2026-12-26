@@ -42,7 +42,11 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.newoether.agora.data.ChatListStore
+import com.newoether.agora.data.FoldFeature
 import com.newoether.agora.ui.components.rememberBookFold
+import com.newoether.agora.ui.fold.foldFeature
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import com.newoether.agora.ui.motion.AgoraMotionPolicy
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -52,6 +56,8 @@ internal val WIDE_CHAT_MIN_WIDTH = 700.dp
 /** Below this height, on a phone held sideways, the list does not open by itself. */
 internal val WIDE_CHAT_MIN_HEIGHT = 480.dp
 private const val WIDEST_LIST = 0.4f
+/** Closes the list beside the chat. Null while it lies over the chat, where a tap next to it is enough. */
+internal val LocalCloseChatList = compositionLocalOf<(() -> Unit)?> { null }
 internal const val DRAWER_TWEEN_DURATION_MILLIS = 300
 
 internal fun usesSideBySideDrawer(screenWidth: Dp): Boolean = screenWidth >= WIDE_CHAT_MIN_WIDTH
@@ -223,7 +229,7 @@ internal fun ChatDrawerHost(
     val window = LocalWindowInfo.current.containerSize
     val screenWidth = with(density) { window.width.toDp() }
     val roomy = with(density) { window.height.toDp() } >= WIDE_CHAT_MIN_HEIGHT
-    val sideBySide = usesSideBySideDrawer(screenWidth)
+    val sideBySide = usesSideBySideDrawer(screenWidth) && foldFeature(FoldFeature.LIST)
     val fold = rememberBookFold().takeIf { sideBySide }
     val drawerWidth = fold?.start ?: drawerWidthFor(screenWidth, preferredWidth)
     val drawerWidthPx = with(density) { drawerWidth.toPx() }
@@ -303,7 +309,9 @@ internal fun ChatDrawerHost(
                 .offset { IntOffset(state.offsetPx.roundToInt(), 0) }
                 .zIndex(2f),
         ) {
-            drawerContent(drawerWidth) { state.closeFromContent(motionPolicy) }
+            CompositionLocalProvider(
+                LocalCloseChatList provides if (sideBySide) ({ scope.launch { state.toggle(motionPolicy) }; Unit }) else null,
+            ) { drawerContent(drawerWidth) { state.closeFromContent(motionPolicy) } }
         }
     }
 }

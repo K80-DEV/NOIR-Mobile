@@ -21,6 +21,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.MenuOpen
+import androidx.compose.runtime.SideEffect
+import com.newoether.agora.ui.chat.LocalCloseChatList
+import com.newoether.agora.ui.fold.LocalChatActions
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
@@ -74,6 +78,9 @@ internal fun DrawerSearchBar(
         focusManager.clearFocus()
         expanded = false
     }
+    val actions = LocalChatActions.current
+    SideEffect { actions?.searchChats = { expanded = true } }
+    val closeList = LocalCloseChatList.current
     BackHandler(enabled = drawerVisible && expanded, onBack = collapseSearch)
     LaunchedEffect(drawerVisible) {
         if (!drawerVisible) {
@@ -92,7 +99,7 @@ internal fun DrawerSearchBar(
             label = "DrawerHeaderSearchWidth",
         )
         AnimatedVisibility(visible = !expanded,
-            modifier = Modifier.align(Alignment.CenterStart).width((maxWidth - 64.dp).coerceAtLeast(0.dp)),
+            modifier = Modifier.align(Alignment.CenterStart).width((maxWidth - if (closeList == null) 64.dp else 112.dp).coerceAtLeast(0.dp)),
             enter = fadeIn(tween(if (allowMotion) 180 else 0)),
             exit = fadeOut(tween(if (allowMotion) 180 else 0))) {
             Column {
@@ -103,6 +110,11 @@ internal fun DrawerSearchBar(
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+        }
+        if (closeList != null && !expanded) IconButton(onClick = closeList,
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 56.dp).size(48.dp)) {
+            Icon(Icons.AutoMirrored.Rounded.MenuOpen, stringResource(R.string.fold_list_close),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Surface(modifier = Modifier.align(Alignment.CenterEnd).width(searchWidth).height(56.dp)
             .testTag("DrawerHeaderSearch"), shape = CircleShape,

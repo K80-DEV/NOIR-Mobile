@@ -130,13 +130,15 @@ internal class AndroidPhoneDevice(
         }
         if (mode == "accessibility") accessibility().globalKey(key) else command("input keyevent $code")
     }
+    private fun besideNoir(): Int = if (PhoneBeside.now()) Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT else 0
+
     override suspend fun launch(packageName: String) {
         val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: throw PhoneFailure("app_unavailable")
         if (mode == "accessibility") withContext(Dispatchers.Main.immediate) {
-            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or besideNoir()))
         } else {
             val component = intent.component?.flattenToString() ?: throw PhoneFailure("app_unavailable")
-            command("am start --user current -n ${phoneShellQuote(component)} -a android.intent.action.MAIN -c android.intent.category.LAUNCHER")
+            command("am start --user current -f 0x${(Intent.FLAG_ACTIVITY_NEW_TASK or besideNoir()).toString(16)} -n ${phoneShellQuote(component)} -a android.intent.action.MAIN -c android.intent.category.LAUNCHER")
         }
     }
     override suspend fun apps(): List<PhoneApp> = withContext(Dispatchers.IO) {

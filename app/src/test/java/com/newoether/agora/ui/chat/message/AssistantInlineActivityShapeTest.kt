@@ -34,6 +34,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.newoether.agora.data.FoldFeature
+import com.newoether.agora.data.FoldSettings
+import com.newoether.agora.ui.fold.LocalFoldSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class, qualifiers = "en-w400dp-h900dp-mdpi")
@@ -50,6 +53,8 @@ class AssistantInlineActivityShapeTest {
             CompositionLocalProvider(
                 LocalDensity provides Density(3f),
                 LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = reduceMotion),
+                // The dot is there for those who do not want a face.
+                LocalFoldSettings provides FoldSettings().with(FoldFeature.TEXT_FACE, false),
             ) {
                 MaterialTheme(colorScheme = darkColorScheme(
                     onBackground = Color.White,

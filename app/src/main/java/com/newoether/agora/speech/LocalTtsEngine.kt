@@ -84,6 +84,7 @@ internal class LocalTtsEngine(
                     for (chunk in chunks) {
                         ctx.ensureActive()
                         if (aborted.get()) break
+                        player.nextPart()
                         voice.say(chunk, voiceId, ::play)
                     }
                     return@withLock
@@ -98,6 +99,7 @@ internal class LocalTtsEngine(
                 for (chunk in chunks) {
                     ctx.ensureActive()
                     if (aborted.get()) break
+                    player.nextPart()
                     when (model.kind) {
                         LocalTtsModelKind.SUPERTONIC -> {
                             val lang = SpeechLanguages.primary(config.language)

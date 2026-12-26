@@ -1,17 +1,16 @@
 package com.newoether.agora.ui.components
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.window.layout.FoldingFeature
-import androidx.window.layout.WindowInfoTracker
+import com.newoether.agora.data.FoldFeature
+import com.newoether.agora.ui.fold.LocalFoldState
+import com.newoether.agora.ui.fold.LocalInPane
+import com.newoether.agora.ui.fold.foldFeature
 
 /**
  * A foldable that is held like a book, or a device with two screens. Nothing should lie across the
@@ -22,22 +21,14 @@ internal data class BookFold(val start: Dp, val end: Dp)
 /** Null while the screen is flat, or when it folds the other way. */
 @Composable
 internal fun rememberBookFold(): BookFold? {
-    val activity = LocalActivity.current ?: return null
-    val feature by produceState<FoldingFeature?>(null, activity) {
-        WindowInfoTracker.getOrCreate(activity).windowLayoutInfo(activity).collect { layout ->
-            value = layout.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
-        }
-    }
-    val fold = feature?.takeIf(::splitsTheWidth) ?: return null
+    val state = LocalFoldState.current
+    if (LocalInPane.current || !foldFeature(FoldFeature.HINGE)) return null
+    val fold = state.hinge?.takeIf { it.vertical && (state.bent || it.separating) } ?: return null
     val width = LocalWindowInfo.current.containerSize.width
     return with(LocalDensity.current) {
-        bookFold(fold.bounds.left.toDp(), fold.bounds.right.toDp(), width.toDp(), LocalLayoutDirection.current == LayoutDirection.Rtl)
+        bookFold(fold.left.toDp(), fold.right.toDp(), width.toDp(), LocalLayoutDirection.current == LayoutDirection.Rtl)
     }
 }
-
-private fun splitsTheWidth(fold: FoldingFeature): Boolean =
-    fold.orientation == FoldingFeature.Orientation.VERTICAL &&
-        (fold.state == FoldingFeature.State.HALF_OPENED || fold.isSeparating)
 
 /** Null if one side would be too narrow for a page, for example in split screen. */
 internal fun bookFold(left: Dp, right: Dp, width: Dp, rtl: Boolean): BookFold? {

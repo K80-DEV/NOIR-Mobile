@@ -4,6 +4,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 object AppForegroundTracker {
     private val listeners = CopyOnWriteArraySet<(Boolean) -> Unit>()
@@ -27,14 +28,14 @@ object AppForegroundTracker {
         listeners.forEach { it(inForeground) }
     }
 
-    private val _presentedConversation = MutableStateFlow<String?>(null)
+    private val _presentedConversations = MutableStateFlow<Map<Any, String?>>(emptyMap())
 
-    /** Conversation shown by the chat screen, or null for a new chat or when none is composed. */
-    val presentedConversation: StateFlow<String?> = _presentedConversation.asStateFlow()
+    /** Conversation shown by each chat on screen, null for a new chat. There can be two, or none. */
+    val presentedConversations: StateFlow<Map<Any, String?>> = _presentedConversations.asStateFlow()
 
-    fun setPresentedConversation(conversationId: String?) {
-        _presentedConversation.value = conversationId
-    }
+    fun setPresentedConversation(chat: Any, conversationId: String?) = _presentedConversations.update { it + (chat to conversationId) }
+
+    fun removePresentedConversation(chat: Any) = _presentedConversations.update { it - chat }
 
     /**
      * Whether a request from [conversationId] is on screen: the app is in front with the chat
@@ -44,8 +45,8 @@ object AppForegroundTracker {
         conversationId: String?,
         foreground: Boolean = _foreground.value,
         chatPresented: Boolean = _chatPresented.value,
-        presented: String? = _presentedConversation.value,
-    ): Boolean = foreground && chatPresented && (conversationId == null || conversationId == presented)
+        presented: Collection<String?> = _presentedConversations.value.values,
+    ): Boolean = foreground && chatPresented && (conversationId == null || conversationId in presented)
 
     /** Conversation the assistant panel shows over other apps, or null while the panel is closed. */
     val assistantConversations = MutableStateFlow<String?>(null)
@@ -57,10 +58,16 @@ object AppForegroundTracker {
     fun isConversationSeen(conversationId: String): Boolean =
         assistantConversation == conversationId || (
             isInForeground && isChatPresented &&
-                _presentedConversation.value.let { it == null || it == conversationId }
+                _presentedConversations.value.values.let { it.isEmpty() || null in it || conversationId in it }
             )
 
-    fun setChatPresented(presented: Boolean) {
+    private val chatWindows = mutableSetOf<Any>()
+
+    /** [window] tells two windows of NOIR apart. The chat is visible while one of them shows it. */
+    @Synchronized
+    fun setChatPresented(inThisWindow: Boolean, window: Any = this) {
+        if (inThisWindow) chatWindows += window else chatWindows -= window
+        val presented = chatWindows.isNotEmpty()
         if (isChatPresented == presented) return
         isChatPresented = presented
         _chatPresented.value = presented

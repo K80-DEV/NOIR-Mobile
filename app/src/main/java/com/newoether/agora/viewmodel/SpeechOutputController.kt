@@ -45,6 +45,8 @@ sealed interface SpeechOutputState {
         }
 }
 
+private const val LETTERS_PER_SECOND = 14L
+
 /** Provides the process-scoped [SpeechOutputController] to assistant message action bars. */
 val LocalSpeechOutput = staticCompositionLocalOf<SpeechOutputController?> { null }
 
@@ -67,7 +69,25 @@ class SpeechOutputController internal constructor(
     /** Filler-audio cache shared by the live call and the Voice Call settings page. */
     internal val fillerAudio = LatencyFillerAudio(appContext, localEngine, scope)
     internal val systemEngine = SystemTtsEngine(appContext)
-    private val player = PcmAudioPlayer(appContext)
+    private val spectrum = com.newoether.agora.speech.VoiceSpectrumAnalyzer()
+    private val _levels = MutableStateFlow<List<Float>?>(null)
+    /** How loud the voice is right now, for a face that speaks along. Null if the phone's own voice plays by itself. */
+    internal val levels: StateFlow<List<Float>?> = _levels.asStateFlow()
+    /** The part of the text that is being spoken. Its letters are counted in the whole text, without marks and signs. */
+    internal class Spoken(private val from: Int, private val count: Int) {
+        private val since = android.os.SystemClock.elapsedRealtime()
+        /** About where the voice is. Nobody tells, so within a part it is a guess from the usual speed. */
+        fun letter(): Int = from + ((android.os.SystemClock.elapsedRealtime() - since) * LETTERS_PER_SECOND / 1000).toInt().coerceIn(0, count)
+    }
+    @Volatile private var parts = emptyList<Int>()
+    private val part = java.util.concurrent.atomic.AtomicInteger(-1)
+    private val _spoken = MutableStateFlow<Spoken?>(null)
+    internal val spoken: StateFlow<Spoken?> = _spoken.asStateFlow()
+    private fun nextPart() {
+        val i = part.incrementAndGet()
+        parts.getOrNull(i)?.let { _spoken.value = Spoken(parts.take(i).sum(), it) }
+    }
+    private val player = PcmAudioPlayer(appContext, onPart = ::nextPart) { bytes, offset, length, rate -> _levels.value = spectrum.processPcm16Bytes(bytes, offset, length, rate) }
 
     /** True when TTS is turned on and its active synthesizer is actually ready to run. */
     fun isReady(
@@ -169,6 +189,10 @@ class SpeechOutputController internal constructor(
         val aborted = AtomicBoolean(false)
         activeAbort = aborted
         _state.value = SpeechOutputState.Loading(messageId)
+        _levels.value = null
+        _spoken.value = null
+        parts = chunks.map { chunk -> chunk.count(Char::isLetterOrDigit) }
+        part.set(-1)
         requestAudioFocus()
         player.reset()
 
@@ -189,7 +213,7 @@ class SpeechOutputController internal constructor(
                         if (!aborted.get()) player.finishAndRelease()
                     }
                     SpeechEngineType.SYSTEM -> {
-                        systemEngine.speak(config, chunks, aborted, onFirstAudio)
+                        systemEngine.speak(config, chunks, aborted, onFirstAudio, onPart = ::nextPart)
                     }
                 }
             } catch (e: CancellationException) {

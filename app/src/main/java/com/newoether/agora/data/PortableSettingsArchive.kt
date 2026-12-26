@@ -180,6 +180,7 @@ internal object PortableSettingsArchive {
         put("codeBlockFontSizeSp", JsonPrimitive(sm.codeBlockFontSizeSp.first()))
         put("sidebarWidthDp", JsonPrimitive(sm.sidebarWidthDp.first()))
         put("agentName", JsonPrimitive(sm.agentName.first()))
+        putEncoded("foldables", sm.foldables.settings.first())
         put("hapticsEnabled", JsonPrimitive(sm.hapticsEnabled.first()))
         put("detailedTokenUsage", JsonPrimitive(sm.detailedTokenUsage.first()))
         put("toolCallDisplayMode", JsonPrimitive(sm.toolCallDisplayMode.first()))
@@ -627,6 +628,7 @@ internal object PortableSettingsArchive {
         obj.int("codeBlockFontSizeSp")?.let { sm.saveCodeBlockFontSizeSp(it) }
         obj.int("sidebarWidthDp")?.let { sm.saveSidebarWidthDp(it) }
         obj.string("agentName")?.let { sm.saveAgentName(it) }
+        obj.decode<FoldSettings>("foldables")?.let { imported -> sm.foldables.change { imported } }
         obj.boolean("hapticsEnabled")?.let { sm.saveHapticsEnabled(it) }
         obj.boolean("detailedTokenUsage")?.let { sm.saveDetailedTokenUsage(it) }
         obj.string("toolCallDisplayMode")?.let { sm.saveToolCallDisplayMode(it) }

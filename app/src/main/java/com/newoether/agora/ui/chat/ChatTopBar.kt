@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CallSplit
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -586,7 +587,8 @@ internal fun ChatTopBar(
 
                 // Actions capsule: new chat, options menu; the new-chat slot crossfades into the
                 // in-call voice audio switcher while a Voice Chat session is open.
-                val actionButtonCount = 2
+                val closeChat = com.newoether.agora.ui.fold.LocalCloseChat.current
+                val actionButtonCount = if (closeChat == null) 2 else 3
                 ChatTopBarCapsule(
                     modifier = Modifier
                         .fillMaxHeight()
@@ -597,6 +599,9 @@ internal fun ChatTopBar(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Spacer(modifier = Modifier.width(chatTopBarButtonInset))
+                        if (closeChat != null) IconButton(onClick = closeChat, modifier = Modifier.size(chatTopBarButtonSize)) {
+                            Icon(Icons.Rounded.Close, stringResource(R.string.fold_second_close), Modifier.size(26.dp))
+                        }
                         if (trailingActions != null) trailingActions() else {
                         Crossfade(
                             targetState = voiceAudioControl != null,
@@ -655,6 +660,7 @@ internal fun ChatTopBar(
                                         }
                                     }
                                 }
+                                com.newoether.agora.ui.fold.SideMenuItems { moreMenuOpen = false }
                                 AgoraDropdownMenuItem(
                                     text = { Text(stringResource(R.string.conversation_search)) },
                                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },

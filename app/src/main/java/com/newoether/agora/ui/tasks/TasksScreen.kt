@@ -1,5 +1,20 @@
 package com.newoether.agora.ui.tasks
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import com.newoether.agora.data.FoldFeature
+import com.newoether.agora.ui.components.UnsavedChangesDialog
+import com.newoether.agora.ui.components.rememberBookFold
+import com.newoether.agora.ui.fold.foldFeature
+import com.newoether.agora.ui.settings.SettingsTwoPaneMinWidth
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -118,18 +133,19 @@ internal fun TasksScreen(
         }
     }
 
-    GuardedAnimatedContent(
-        targetState = openTaskId,
-        forward = openTaskId != null,
-    ) { taskId ->
-        if (taskId == null) {
+    // Beside the list another task is one tap away, so what is being edited has to be protected here as well.
+    var leaving by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun leave(go: () -> Unit) { if (openTaskId != null && editorSession.hasUnsavedChanges) leaving = go else go() }
+    leaving?.let { go -> UnsavedChangesDialog(onDiscard = { leaving = null; go() }, onKeepEditing = { leaving = null }) }
+
+    val list: @Composable () -> Unit = {
             TasksListPage(
                 viewModel = viewModel,
                 tasks = tasks,
                 listState = taskListState,
                 backHandlingEnabled = backHandlingEnabled,
                 onBack = onBack,
-                onNewTask = {
+                onNewTask = { leave {
                     val server = viewModel.noirTasks.server.value
                     val newTask = TaskEntity(
                         id = UUID.randomUUID().toString(),
@@ -140,15 +156,17 @@ internal fun TasksScreen(
                     editorSession.open(newTask, isNew = true)
                     observedPersistedTaskId = null
                     openTaskId = newTask.id
-                },
+                } },
                 onOpenTask = open@{ task ->
-                    if (task.runsOn == TaskPlace.OTHER_PHONE) return@open
-                    editorSession.open(task, isNew = false)
+                    if (task.runsOn == TaskPlace.OTHER_PHONE || task.id == openTaskId) return@open
+                    leave { editorSession.open(task, isNew = false)
                     observedPersistedTaskId = task.id
-                    openTaskId = task.id
+                    openTaskId = task.id }
                 },
             )
-        } else {
+    }
+    val page: @Composable (String) -> Unit = { taskId ->
+        run {
             val task = tasks.firstOrNull { it.id == taskId }
                 ?: editorSession.activeTaskSnapshot?.takeIf { snapshot ->
                     snapshot.id == taskId &&
@@ -198,6 +216,29 @@ internal fun TasksScreen(
                     },
                     onOpenConversation = onOpenConversation,
                 )
+            }
+        }
+    }
+    TasksPanes(openTaskId, list, page)
+}
+
+/** One after the other, or beside each other where there is room for both. */
+@Composable
+private fun TasksPanes(openTaskId: String?, list: @Composable () -> Unit, page: @Composable (String) -> Unit) {
+    val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    if (width < SettingsTwoPaneMinWidth || !foldFeature(FoldFeature.TASKS)) {
+        GuardedAnimatedContent(targetState = openTaskId, forward = openTaskId != null) { id -> if (id == null) list() else page(id) }
+        return
+    }
+    val fold = rememberBookFold()
+    Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Box(Modifier.width(fold?.start ?: (width * 0.4f))) { list() }
+        fold?.let { Spacer(Modifier.width(it.end - it.start)) }
+        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Crossfade(openTaskId, animationSpec = tween(250), label = "openTask") { id ->
+                if (id != null) page(id) else Box(Modifier.fillMaxSize(), Alignment.Center) {
+                    Icon(Icons.Rounded.Repeat, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.outlineVariant)
+                }
             }
         }
     }

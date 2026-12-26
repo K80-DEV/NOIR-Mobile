@@ -13,6 +13,7 @@ import com.newoether.agora.AskAgoraActivity
 import com.newoether.agora.ShareIngressActivity
 import com.newoether.agora.assistant.AssistActivity
 import com.newoether.agora.sync.noir.NoirSignInActivity
+import com.newoether.agora.widget.QuickStartActivity
 
 /**
  * Puts [AppLockActivity] over every screen of NOIR while it is locked. The screen below keeps its state, for example a
@@ -21,7 +22,8 @@ import com.newoether.agora.sync.noir.NoirSignInActivity
 internal class AppLockGuard(private val lock: AppLock) : Application.ActivityLifecycleCallbacks {
     /** These show nothing. They only pass on what another app sent, to a screen that is covered. */
     private fun guards(activity: Activity) = activity !is AppLockActivity && activity !is AskAgoraActivity &&
-        activity !is ShareIngressActivity && activity !is AssistActivity && activity !is NoirSignInActivity
+        activity !is ShareIngressActivity && activity !is AssistActivity && activity !is NoirSignInActivity &&
+        activity !is QuickStartActivity
 
     override fun onActivityStarted(activity: Activity) {
         if (!guards(activity)) return

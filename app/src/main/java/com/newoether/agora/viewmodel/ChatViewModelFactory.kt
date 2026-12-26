@@ -56,6 +56,12 @@ class ChatViewModelFactory(
     /** The chat behind the assistant panel, which leaves the drafts written in the app alone. */
     internal fun createForAssistant(): ChatViewModel = create(ownDrafts = NoComposerDrafts())
 
+    /** A chat in a second pane or window, with a New Chat page of its own. */
+    internal fun second(): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = create(ownDrafts = OwnNewChat()) as T
+    }
+
     private fun create(ownDrafts: ComposerDraftPersistence?) = ChatViewModel(
         application, database, chatDao, settingsManager, memoryManager, skillManager, context, sandboxFactory,
         autoBackupManager, conversationRepository, settingsRepository,

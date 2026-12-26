@@ -59,6 +59,12 @@ internal class AppLock(private val stored: SharedPreferences, private val now: (
         if (visible == 0) leftAt = now()
     }
 
+    /** Locks right away, however long NOIR may stay open otherwise. */
+    @Synchronized
+    fun close() {
+        open = false
+    }
+
     @Synchronized
     fun unlock() {
         open = true

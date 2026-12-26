@@ -43,7 +43,6 @@ import com.newoether.agora.service.AppForegroundTracker
 import com.newoether.agora.ui.startup.NoirStartupSplash
 import com.newoether.agora.ui.startup.isPlainLauncherStart
 import com.newoether.agora.ui.chat.ChatApp
-import com.newoether.agora.ui.chat.message.LocalShellMarkdownMedia
 import androidx.compose.runtime.CompositionLocalProvider
 import com.newoether.agora.ui.chat.FullScreenMediaPreviewDialog
 import com.newoether.agora.ui.chat.MediaPreviewTarget
@@ -53,7 +52,7 @@ import com.newoether.agora.ui.settings.SettingsScreen
 import com.newoether.agora.ui.tasks.TaskEditorSessionViewModel
 import com.newoether.agora.ui.tasks.TaskHistoryPreviewPhase
 import com.newoether.agora.ui.common.AgoraSnackbar
-import com.newoether.agora.ui.common.LocalSnackbarMessage
+import com.newoether.agora.ui.fold.SidePreview
 import com.newoether.agora.ui.theme.MainActivityTheme
 import com.newoether.agora.util.snackbarTimeoutMillis
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -70,10 +69,14 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_CONVERSATION_ID = "com.newoether.agora.extra.CONVERSATION_ID"
+        /** Another window with its own chat. */
+        const val EXTRA_SECOND_WINDOW = "com.newoether.agora.extra.SECOND_WINDOW"
+        private val resumedWindows = mutableSetOf<MainActivity>()
         const val EXTRA_SCREENSHOT_DESTINATION = "com.newoether.agora.extra.SCREENSHOT_DESTINATION"
     }
 
     private val language = ActivityLanguage()
+    private val shortcuts = com.newoether.agora.ui.fold.ShortcutHub()
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(language.attach(newBase))
 
@@ -188,7 +191,9 @@ class MainActivity : ComponentActivity() {
                     val container = agoraApplication.requireContainer()
                     // The WebUI mirrors the app's resolved colors and font.
                     com.newoether.agora.webui.PublishWebUiTheme(container.webUi, fontPreference, customFontPath)
-                    val factory = remember { container.chatViewModelFactory() }
+                    val factory = remember {
+                        container.chatViewModelFactory().let { if (intent.getBooleanExtra(EXTRA_SECOND_WINDOW, false)) it.second() else it }
+                    }
                     val viewModel: ChatViewModel = viewModel(factory = factory)
 
                     NoirStartupSplash(playStartupSplash) {
@@ -209,9 +214,10 @@ class MainActivity : ComponentActivity() {
                         false -> {
                             val processTextRequests by processTextInbox.requests.collectAsState()
                             val shareRequests by shareInbox.requests.collectAsState()
-                            MainNavigation(
+                            com.newoether.agora.ui.fold.FoldHost(viewModel, settingsManager.foldables, shortcuts) { MainNavigation(
                                 viewModel = viewModel,
                                 settingsManager = settingsManager,
+                                shortcuts = shortcuts,
                                 notificationConversationId = notificationConversationId,
                                 onNotificationConversationConsumed = { expectedId ->
                                     consumeNotificationTarget(notificationConversationId, expectedId)
@@ -221,7 +227,7 @@ class MainActivity : ComponentActivity() {
                                 onProcessTextConsumed = processTextInbox::consume,
                                 shareRequest = shareRequests.firstOrNull(),
                                 onShareConsumed = shareInbox::consume,
-                            )
+                            ) }
                             com.newoether.agora.ui.settings.datacontrol.ImportStatus(viewModel)
                         }
                     }
@@ -235,6 +241,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        resumedWindows += this
         AppForegroundTracker.setInForeground(true)
         // A foreground service may only start from the foreground; restore an enabled WebUI here.
         lifecycleScope.launch {
@@ -249,7 +256,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        AppForegroundTracker.setInForeground(false)
+        resumedWindows -= this
+        AppForegroundTracker.setInForeground(resumedWindows.isNotEmpty())
+    }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean = shortcuts.handle(event) || super.dispatchKeyEvent(event)
+
+    override fun onProvideKeyboardShortcuts(data: MutableList<android.view.KeyboardShortcutGroup>, menu: android.view.Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        shortcuts.help(this)?.let(data::add)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -281,9 +296,10 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainNavigation(
+internal fun MainNavigation(
     viewModel: ChatViewModel,
     settingsManager: SettingsManager,
+    shortcuts: com.newoether.agora.ui.fold.ShortcutHub,
     notificationConversationId: kotlinx.coroutines.flow.StateFlow<String?>,
     onNotificationConversationConsumed: (String) -> Unit,
     screenshotDestination: String? = null,
@@ -335,10 +351,11 @@ fun MainNavigation(
                 else -> TopLevelPresentation.CHAT
             },
             onOwnerChanged = { owner ->
-                AppForegroundTracker.setChatPresented(owner == TopLevelPresentation.CHAT)
+                AppForegroundTracker.setChatPresented(owner == TopLevelPresentation.CHAT, viewModel)
             },
         )
     }
+    DisposableEffect(viewModel) { onDispose { AppForegroundTracker.setChatPresented(false, viewModel) } }
     val tasksListState = rememberLazyListState()
     val taskEditorSession: TaskEditorSessionViewModel = viewModel()
     var taskToOpen by remember { mutableStateOf<String?>(null) }
@@ -435,10 +452,30 @@ fun MainNavigation(
         label = "snackbarPadding"
     )
     val focusManager = LocalFocusManager.current
+    // What fits beside the chat goes there. The rest lies over it.
+    val panes = com.newoether.agora.ui.fold.LocalSidePanes.current
     val openMediaPreview: (List<String>, Int) -> Unit = { urls, index ->
         focusManager.clearFocus()
-        mediaPreviewTarget = MediaPreviewTarget(urls, index)
-        topLevelPresentation.present(TopLevelPresentation.MEDIA_PREVIEW)
+        if (panes?.show(SidePreview.Media(urls, index)) != true) {
+            mediaPreviewTarget = MediaPreviewTarget(urls, index)
+            topLevelPresentation.present(TopLevelPresentation.MEDIA_PREVIEW)
+        }
+    }
+    val openFile: (String, String) -> Unit = { name, content ->
+        focusManager.clearFocus()
+        if (panes?.show(SidePreview.File(name, com.newoether.agora.viewmodel.capTextPreview(content))) != true) {
+            topLevelPresentation.present(TopLevelPresentation.TEXT_PREVIEW)
+            viewModel.mediaPreview.showFile(name, content)
+        }
+    }
+    val openPdf: (List<String>, Int) -> Unit = { pages, idx ->
+        focusManager.clearFocus()
+        if (panes?.show(SidePreview.Media(pages, idx, pdf = true)) != true) {
+            viewModel.mediaPreview.showPdf(pages, idx)
+            mediaPreviewTarget = MediaPreviewTarget(pages, idx)
+            pdfPreviewFromDialog = false
+            topLevelPresentation.present(TopLevelPresentation.MEDIA_PREVIEW)
+        }
     }
     MainApplicationDialogs(
         viewModel = viewModel,
@@ -496,16 +533,16 @@ fun MainNavigation(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             // Only native chat resolves shell:// Markdown images; Remote stays outside this provider.
-            CompositionLocalProvider(
-                LocalShellMarkdownMedia provides viewModel.shellMarkdownMedia,
-                LocalSnackbarMessage provides { message -> viewModel.emitSnackbar(message) },
-                com.newoether.agora.ui.chat.bottombar.LocalSpeechInput provides viewModel.speechInput,
-                com.newoether.agora.viewmodel.LocalSpeechOutput provides viewModel.speechOutput,
-                com.newoether.agora.viewmodel.LocalVoiceChat provides viewModel.voiceChat,
-            ) {
+            com.newoether.agora.ui.fold.MainChat(
+                viewModel, shortcuts, topLevelPresentation.owner == TopLevelPresentation.CHAT, openFile, openMediaPreview, openPdf,
+                autoWrapCodeBlocks, hapticsEnabled, openSettings = {
+                    topLevelPresentation.present(TopLevelPresentation.SETTINGS)
+                    showSettings = true
+                },
+            ) { focusReady ->
                 ChatApp(
                     viewModel = viewModel,
-                    initialComposerFocusReady = initialComposerFocusReady,
+                    initialComposerFocusReady = initialComposerFocusReady && focusReady,
                     processTextRequest = processTextRequest,
                     onProcessTextConsumed = onProcessTextConsumed,
                     shareRequest = shareRequest,
@@ -547,18 +584,8 @@ fun MainNavigation(
                         showTasks = true
                     },
                     onMediaClick = openMediaPreview,
-                    onFileContentClick = { name, content ->
-                        focusManager.clearFocus()
-                        topLevelPresentation.present(TopLevelPresentation.TEXT_PREVIEW)
-                        viewModel.mediaPreview.showFile(name, content)
-                    },
-                    onPdfPagesClick = { pages, idx ->
-                        focusManager.clearFocus()
-                        viewModel.mediaPreview.showPdf(pages, idx)
-                        mediaPreviewTarget = MediaPreviewTarget(pages, idx)
-                        pdfPreviewFromDialog = false
-                        topLevelPresentation.present(TopLevelPresentation.MEDIA_PREVIEW)
-                    },
+                    onFileContentClick = openFile,
+                    onPdfPagesClick = openPdf,
                     onPdfPreviewSelect = { pages, idx ->
                         focusManager.clearFocus()
                         viewModel.mediaPreview.showPdf(pages, idx)

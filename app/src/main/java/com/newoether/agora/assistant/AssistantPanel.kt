@@ -206,7 +206,7 @@ private fun Exchange(state: AssistantPanelState, modifier: Modifier, onLink: (St
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Question(question: AssistantQuestion, modifier: Modifier, onAnswer: (AssistantQuestion, List<Int>) -> Unit) {
+internal fun Question(question: AssistantQuestion, modifier: Modifier, onAnswer: (AssistantQuestion, List<Int>) -> Unit) {
     val picked = remember(question) { mutableStateListOf<Int>() }
     Surface(
         shape = RoundedCornerShape(16.dp),

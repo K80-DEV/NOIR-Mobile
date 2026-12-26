@@ -79,6 +79,7 @@ internal class SystemTtsEngine(context: Context) {
         onFirstAudio: () -> Unit,
         communicationMode: Boolean = false,
         volume: Float = 1.0f,
+        onPart: () -> Unit = {},
     ) {
         if (chunks.isEmpty() || aborted.get()) return
         val tts = obtain()
@@ -106,7 +107,9 @@ internal class SystemTtsEngine(context: Context) {
         suspendCancellableCoroutine<Unit> { cont ->
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {
-                    if (id in idSet && started.compareAndSet(false, true)) onFirstAudio()
+                    if (id !in idSet) return
+                    if (started.compareAndSet(false, true)) onFirstAudio()
+                    onPart()
                 }
 
                 override fun onDone(id: String?) {

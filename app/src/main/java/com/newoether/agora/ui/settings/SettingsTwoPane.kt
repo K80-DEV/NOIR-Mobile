@@ -397,6 +397,8 @@ internal fun SettingsDestination(
         "datacontrol" -> SettingsDataControlPage(viewModel, onBack)
         "usage" -> SettingsUsagePage(viewModel, onBack)
         "appearance" -> SettingsAppearancePage(viewModel, onBack)
+        "face" -> SettingsFacePage(viewModel.settings.settingsManager.foldables, onBack)
+        "fold" -> SettingsFoldPage(viewModel.settings.settingsManager.foldables, onBack)
         "developer" -> SettingsDeveloperPage(viewModel, onBack, onDisabled = onBack)
         "about" -> SettingsAboutPage(viewModel, onBack)
         else -> SettingsProviderPage(viewModel, onBack)

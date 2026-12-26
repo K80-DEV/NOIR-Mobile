@@ -28,6 +28,8 @@ internal object TtsTextPreprocessor {
     private val emphasisMarkers = Regex("(\\*\\*|__|~~|\\*|_)")
     private val citationBracket = Regex("\\[\\d+(?:\\s*,\\s*\\d+)*]")
     private val multiBlankLines = Regex("\\n{2,}")
+    /** A voice would read the name of the picture aloud. */
+    private val emoji = Regex("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B50}\\x{2B55}][\\x{FE0F}\\x{200D}\\x{1F3FB}-\\x{1F3FF}\\x{2640}\\x{2642}]*")
     private val horizontalSpaces = Regex("[ \\t]+")
 
     /**
@@ -99,7 +101,8 @@ internal object TtsTextPreprocessor {
             current.append(sentence)
         }
         flush()
-        return chunks.filter(::hasSpeech)
+        // Only here, because an emoji after a sentence tells the chunker that the sentence is complete.
+        return chunks.map { horizontalSpaces.replace(emoji.replace(it, ""), " ").trim() }.filter(::hasSpeech)
     }
 
     private fun extractSentences(text: String): List<String> {

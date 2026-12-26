@@ -304,6 +304,8 @@ internal val baseSettingsGroups = listOf(
     )),
     SettingsGroupData(titleRes = R.string.settings_group_appearance_language, items = listOf(
         SettingsCategory("appearance", R.string.settings_appearance, R.string.settings_appearance_desc, Icons.Rounded.Palette),
+        SettingsCategory("face", R.string.fold_face, R.string.fold_face_page_desc, Icons.Rounded.Face),
+        SettingsCategory("fold", R.string.fold_title, R.string.fold_desc, Icons.Rounded.Devices),
         SettingsCategory("language", R.string.language_title, R.string.language_desc, Icons.Rounded.Translate),
     )),
 )
@@ -359,7 +361,7 @@ fun SettingsScreen(
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val width = maxWidth
-            val twoPane = width >= SettingsTwoPaneMinWidth
+            val twoPane = width >= SettingsTwoPaneMinWidth && com.newoether.agora.ui.fold.foldFeature(com.newoether.agora.data.FoldFeature.SETTINGS)
             BackHandler {
                 when {
                     !twoPane && selectedCategory != null -> selectedCategory = null

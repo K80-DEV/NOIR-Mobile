@@ -63,6 +63,8 @@ internal class ProviderPassRunner(
         config: ProviderConfig,
         onEvent: suspend (StreamEvent) -> Unit,
     ): ProviderPassOutcome {
+        // Only an AI that was told about its face writes marks.
+        val marks = FaceMarks.Filter(identity.runId).takeIf { config.systemPrompt?.contains(FaceMarks.OPEN) == true }
         val completedCalls = mutableListOf<StreamEvent.ToolCallRequest>()
         val openToolStreams = linkedSetOf<String>()
         var providerError: GenerationError? = null
@@ -100,7 +102,7 @@ internal class ProviderPassRunner(
                 -> Unit
             }
             try {
-                onEvent(event)
+                if (marks == null) onEvent(event) else marks.accept(event, onEvent)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -112,7 +114,7 @@ internal class ProviderPassRunner(
         }
 
         try {
-            provider.generateResponse(messages, config).collect { event ->
+            provider.generateResponse(if (marks == null) messages else FaceMarks.restore(messages), config).collect { event ->
                 if (event is StreamEvent.Retrying && event.resetCurrentAttempt) {
                     completedCalls.clear()
                     openToolStreams.clear()
@@ -123,6 +125,7 @@ internal class ProviderPassRunner(
                 streamNormalizer.emit(event, ::acceptEvent)
             }
             streamNormalizer.finish(::acceptEvent)
+            marks?.finish(onEvent)
         } catch (cancelled: CancellationException) {
             return ProviderPassOutcome.Cancelled(identity)
         } catch (consumerFailure: EventConsumerException) {

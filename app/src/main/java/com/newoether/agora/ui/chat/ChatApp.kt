@@ -50,6 +50,7 @@ import com.newoether.agora.ui.components.AnimatedBlobBackground
 import com.newoether.agora.ui.components.clearFocusOnTap
 import com.newoether.agora.ui.common.LocalAgoraHaptics
 import com.newoether.agora.ui.common.rememberAgoraHaptics
+import com.newoether.agora.ui.fold.*
 import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
 import com.newoether.agora.model.StableMessageList
 import com.newoether.agora.model.StableModelAliases
@@ -220,7 +221,8 @@ fun ChatApp(
         windowSize.height.toDp().value.coerceAtLeast(1f)
     }
     var bottomBarHeightPx by rememberSaveable { mutableFloatStateOf(0f) }
-    val barHeight = remember(density) { derivedStateOf { with(density) { bottomBarHeightPx.toDp() } } }
+    val desk = rememberDeskFold()
+    val barHeight = rememberUpdatedState(aboveHinge(desk, with(density) { bottomBarHeightPx.toDp() }))
     val bottomBarHeight by barHeight
     // Shared tools report their lift and message clearance from the same appearance progress.
     var interactionBarHeightPx by remember { mutableFloatStateOf(0f) }
@@ -299,6 +301,8 @@ fun ChatApp(
         shareRequest = shareRequest, onShareConsumed = onShareConsumed,
     )
 
+    ChatHooks(viewModel, composerOwnerId, composerSnapshot.attachments.map { it.localId }, textFieldState, focus = { inputFocusRequester.requestFocus() },
+        find = conversationInteraction::activateSearch, listShown = { drawerState.isVisible }, list = { if (drawerEnabled) scope.launch { drawerState.toggle(motionPolicy) } })
     val animatedScrollRequest by viewModel.scrollRequests.request.collectAsState()
     ChatViewportEffects(ime, barHeight) { imeBottomPx, measuredBarHeight ->
         val bottomInset = if (isExpanded) {
@@ -668,6 +672,7 @@ fun ChatApp(
                 onMessageInsetChanged = { messageToolsInsetPx = it },
             )
             MarkdownAudioOverlayHost(hidden = isExpanded)
+            if (!isExpanded) ChatDeskControls(viewModel, desk, with(density) { bottomBarHeightPx.toDp() })
 
             com.newoether.agora.ui.chat.bottombar.ChatComposerWithVoiceChatHost(
                 modifier = Modifier.align(Alignment.BottomCenter), contentMaxWidth = 840.dp,

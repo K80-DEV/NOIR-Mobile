@@ -41,6 +41,8 @@ import com.newoether.agora.ui.components.AgoraDropdownMenu
 import com.newoether.agora.ui.components.AgoraDropdownMenuItem
 import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
 import com.newoether.agora.ui.components.DialogWindowNoSystemDim
+import com.newoether.agora.ui.fold.LocalSidePanes
+import com.newoether.agora.ui.fold.SidePreview
 
 /** Uses the ordinary code header and source leaf; only the body gains a browser alternative. */
 @Composable
@@ -68,6 +70,7 @@ internal fun HtmlPreviewCodeContent(
         notify(resources.getString(R.string.html_preview_export_failed))
     }
     val showingPreview = preview && !searching
+    val panes = LocalSidePanes.current
     ChatCodeBlockHeader(language = language, code = code, showCopy = !showingPreview, displayTitle = headerTitle, actions = {
         ChatCodeBlockAction(
             icon = if (showingPreview) Icons.Rounded.Code else Icons.Rounded.PlayArrow,
@@ -79,7 +82,8 @@ internal fun HtmlPreviewCodeContent(
         if (showingPreview) ChatCodeBlockAction(
             icon = Icons.Rounded.Fullscreen,
             label = stringResource(R.string.html_preview_fullscreen),
-            onClick = { fullScreen = true },
+            // Beside the chat if there is room, else over it.
+            onClick = { if (panes?.show(SidePreview.Web(headerTitle, code)) != true) fullScreen = true },
         )
     }, trailingActions = {
         ChatCodeBlockAction(

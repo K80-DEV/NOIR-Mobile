@@ -55,11 +55,11 @@ class UserInteractionRequestsTest {
     @Test
     fun `a request is on screen only in its own conversation`() {
         val tracker = com.newoether.agora.service.AppForegroundTracker
-        assertEquals(true, tracker.isShownInChat("c1", true, true, "c1"))
-        assertEquals(false, tracker.isShownInChat("c1", true, true, "c2"))
-        assertEquals(true, tracker.isShownInChat(null, true, true, "c2"))
-        assertEquals(false, tracker.isShownInChat("c1", false, true, "c1"))
-        assertEquals(false, tracker.isShownInChat("c1", true, false, "c1"))
+        assertEquals(true, tracker.isShownInChat("c1", true, true, listOf("c1")))
+        assertEquals(false, tracker.isShownInChat("c1", true, true, listOf("c2")))
+        assertEquals(true, tracker.isShownInChat(null, true, true, listOf("c2")))
+        assertEquals(false, tracker.isShownInChat("c1", false, true, listOf("c1")))
+        assertEquals(false, tracker.isShownInChat("c1", true, false, listOf("c1")))
     }
 
     @Test

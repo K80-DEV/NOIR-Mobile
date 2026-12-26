@@ -290,6 +290,7 @@ internal object CloudTtsClient {
         for (chunk in chunks) {
             currentCoroutineContext().ensureActive()
             if (aborted.get()) break
+            player.nextPart()
             val request = CloudTtsProtocol.buildRequest(config, chunk)
             val call = client.newCall(request)
             // A hang-up cancels the worker while it is blocked inside execute()/read(), where

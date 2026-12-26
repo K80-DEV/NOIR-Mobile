@@ -32,9 +32,9 @@ internal fun ChatUserInteractionBarHost(
     val interactions = remember(questions, shellCommand, conversationId) {
         userInteractions(conversationId, questions, shellCommand)
     }
-    DisposableEffect(conversationId) {
-        AppForegroundTracker.setPresentedConversation(conversationId)
-        onDispose { AppForegroundTracker.setPresentedConversation(null) }
+    DisposableEffect(viewModel, conversationId) {
+        AppForegroundTracker.setPresentedConversation(viewModel, conversationId)
+        onDispose { AppForegroundTracker.removePresentedConversation(viewModel) }
     }
     ConversationInteractionHost(
         conversationId, interactions, questions, autoWrapCodeBlocks,

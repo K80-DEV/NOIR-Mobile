@@ -41,6 +41,12 @@ internal fun WithChatFontSize(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalDensity provides currentChatFontDensity(), content = content)
 }
 
+/** The text of the chat in another size than the settings say. The composition stays the same for every [factor]. */
+@Composable
+internal fun WithLargerChatText(factor: Float, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalChatFontDensity provides currentChatFontDensity().withFontMultiplier(factor), content = content)
+}
+
 // Popup and dialog windows get their own LocalDensity from Compose.
 @Composable
 internal fun WithUiFontSize(content: @Composable () -> Unit) {

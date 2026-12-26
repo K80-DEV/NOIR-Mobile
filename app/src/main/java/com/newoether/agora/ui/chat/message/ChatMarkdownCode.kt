@@ -18,6 +18,10 @@ import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.VerticalSplit
+import com.newoether.agora.ui.fold.LocalSidePanes
+import com.newoether.agora.ui.fold.SidePreview
+import com.newoether.agora.viewmodel.capTextPreview
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -371,6 +375,7 @@ internal fun ChatCodeBlockHeader(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     actions()
+                    PanelAction(language, displayTitle, code, enabled)
                     if (showCopy) ChatCodeBlockAction(
                         icon = Icons.Rounded.ContentCopy,
                         label = stringResource(R.string.copy),
@@ -385,6 +390,18 @@ internal fun ChatCodeBlockHeader(
             }
         }
     }
+}
+
+@Composable
+private fun PanelAction(language: String?, title: String?, code: String, enabled: Boolean) {
+    val panes = LocalSidePanes.current?.takeIf { it.offersPanel } ?: return
+    val name = title?.takeIf { it.isNotBlank() } ?: language?.takeIf { it.isNotBlank() }?.let { "code.$it" } ?: "code.txt"
+    ChatCodeBlockAction(
+        icon = Icons.Rounded.VerticalSplit,
+        label = stringResource(R.string.fold_panel_open),
+        enabled = enabled,
+        onClick = { panes.show(SidePreview.File(name, capTextPreview(code))) },
+    )
 }
 
 /** Shared uncontained actions retain fixed touch targets and the standard Material indication. */

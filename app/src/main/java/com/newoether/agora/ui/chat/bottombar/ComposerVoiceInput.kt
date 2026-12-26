@@ -66,6 +66,10 @@ import com.newoether.agora.ui.common.LocalAgoraHaptics
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
 import com.newoether.agora.viewmodel.SpeechInputController
 import com.newoether.agora.viewmodel.SpeechInputState
+import com.newoether.agora.viewmodel.VoiceChatPhase
+import com.newoether.agora.viewmodel.VoiceChatUiState
+import com.newoether.agora.ui.fold.NoirFace
+import com.newoether.agora.ui.fold.showsChatFace
 
 /** The phone's speech controller; absent (null) in previews and tests. */
 val LocalSpeechInput = staticCompositionLocalOf<SpeechInputController?> { null }
@@ -385,6 +389,12 @@ internal fun ComposerRecordingOverlay(voice: ComposerVoice) {
                 )
             }
             Spacer(Modifier.width(8.dp))
+            if (showsChatFace()) {
+                // It listens while the user speaks, and thinks while that is turned into text.
+                val face = VoiceChatUiState(if (transcribing) VoiceChatPhase.THINKING else VoiceChatPhase.LISTENING)
+                NoirFace(face, Modifier.size(38.dp, 32.dp).graphicsLayer { alpha = progress })
+                Spacer(Modifier.width(8.dp))
+            }
             ComposerLevelHistory(
                 levels = voice.controller.levels,
                 transcribing = transcribing,

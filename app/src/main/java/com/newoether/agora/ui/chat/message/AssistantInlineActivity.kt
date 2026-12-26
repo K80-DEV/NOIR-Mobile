@@ -16,6 +16,10 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.ui.chat.GenerationActivityDot
+import com.newoether.agora.ui.fold.ChatFace
+import com.newoether.agora.ui.fold.ChatMood
+import com.newoether.agora.ui.fold.Feeling
+import com.newoether.agora.ui.fold.showsChatFace
 import com.newoether.agora.ui.chat.StreamingTailAnchorHeight
 
 private val AssistantInlineActivityHeight = StreamingTailAnchorHeight
@@ -118,7 +122,8 @@ internal fun AssistantInlineActivity(
                                 opacity = drawOpacity,
                             )
                         } else {
-                            GenerationActivityDot(opacity = drawOpacity)
+                            if (showsChatFace()) ChatFace(ChatMood.THINKS, Feeling.CALM, AssistantInlineActivityHeight, Modifier.graphicsLayer { alpha = drawOpacity })
+                            else GenerationActivityDot(opacity = drawOpacity)
                         }
                     }
                 }
