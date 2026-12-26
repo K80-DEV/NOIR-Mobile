@@ -331,7 +331,7 @@ class GenerationRequestBuilder(
                 currentId = conversationId,
                 conversationOverride = conversation,
                 promptSettings = capturePromptSettings(),
-            )
+            ).steadyFor(baseConfig.server)
             baseConfig.copy(
                 effectiveSystemPrompt = null,
                 userPrepend = null,
@@ -479,7 +479,7 @@ class GenerationRequestBuilder(
             conversationOverride = conversation,
             promptSettings = capturePromptSettings(),
             systemPromptIdOverride = systemPromptIdOverride,
-        )
+        ).steadyFor(baseConfig.server)
         val resolved = resolvePromptTemplate(promptTemplate, selectedModelId)
         return GenerationContextProjectionSnapshot(
             config = baseConfig.copy(
@@ -533,6 +533,7 @@ class GenerationRequestBuilder(
         val thinking = effectiveSettings.thinkingEnabled ?: settings.thinkingEnabled.value
         val deepSeekSearch = supportsDeepSeekSearch(providerName) && thinking &&
             com.newoether.agora.api.openai.supportsDeepSeekWebSearch(apiModelId)
+        val server = settings.serverPlan(providerName, providerRegistry.getEffectiveBaseUrl(providerName))
         val config = GenerationConfig(
             anthropicCacheEnabled = isAnthropicCacheEnabledForProvider(providerName, cacheEnabled, cacheProviders),
             anthropicCacheTtl = anthropicCacheTtlForProvider(providerName, cacheTtl, cacheProviders),
@@ -567,7 +568,8 @@ class GenerationRequestBuilder(
             userPrepend = resolvedUserPrepend,
             userPostpend = resolvedUserPostpend,
             lowContextModeEnabled = lowContextModeEnabled,
-            replayReasoningInHistory = settings.replayReasoningInHistory.value,
+            replayReasoningInHistory = settings.replayReasoningInHistory.value || server.sendThinking,
+            server = server,
             temperature = effectiveSettings.temperature,
             maxTokens = effectiveSettings.maxTokens,
             topP = effectiveSettings.topP,
@@ -586,7 +588,7 @@ class GenerationRequestBuilder(
                 (!automationCaller || phoneConfig.allowAutomation) && phoneReady(phoneConfig.mode),
             automationCaller = automationCaller,
             conversationId = currentId,
-            lookBack = lookBack(settings.settingsManager.notebook, convRepo, currentId), shortenResults = settings.settingsManager.notebook.settings.first().shortenResults,
+            lookBack = lookBack(settings.settingsManager.notebook, convRepo, currentId), shortenResults = server.shortens(settings.settingsManager.notebook.settings.first().shortenResults),
             todoEnabled = settings.todoEnabled.value,
             goalEnabled = settings.plan.goalEnabled.value,
             planAfterCompact = settings.plan.planAfterCompact.value && !lowContextModeEnabled,

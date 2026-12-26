@@ -54,6 +54,18 @@ Models without a price or with a price of zero go on working, and so do local mo
 
 The amounts are estimates. They come from the token counts that providers report and the prices you enter. A reply that already runs is finished, so the total can end up a little above the limit. Images, speech and embeddings are not counted. Your provider's bill is what counts, so set a limit there as well if it offers one. A NOIR server has limits of its own.
 
+## Your own server
+
+For custom providers and Ollama, **Test my server** in the settings of the provider finds out how Strata, llama.cpp, Ollama or another server handles a chat that gets longer. It sends an invented list several times and measures the time to the first word. Nothing from your chats is used.
+
+**Optimise for this server** is on by itself for addresses at home or in a VPN. If your own server has a public address, switch it on yourself. Leave it off for paid services. While it is on:
+
+- The time no longer stands in the system prompt, where it changes with every message and makes the server read everything again. It stands at each message instead.
+- Titles wait until your answer is finished, unless the server can answer two requests at once.
+- After a test, NOIR decides about reading ahead, shortened tool results and sending earlier thinking back.
+
+Test again after you have changed the engine or the model. With two graphics cards, a single slot across both usually works best for one person: with one slot per card, a chat can land on the card that does not know it.
+
 ## Local Models
 
 The **Local** provider imports chat models from GGUF files. Each entry has a model ID and alias, context size, temperature, Top P, and maximum output-token setting. An optional vision projector (`.mmproj`) adds vision support and is shown on the model row.

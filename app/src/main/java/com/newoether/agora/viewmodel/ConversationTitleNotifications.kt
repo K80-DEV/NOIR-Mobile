@@ -11,9 +11,12 @@ internal suspend fun ConversationTitleGenerator.generateWithNotifications(
     appContext: Context,
     runtimeSnapshot: ConversationGenerationSnapshot? = null,
     includeReply: Boolean = false,
+    chat: ConversationGenerationState? = null,
     onSnackbarSuspend: suspend (String) -> Unit,
 ) {
-    when (generateAndPersist(conversationId, runtimeSnapshot, includeReply = includeReply) {
+    val waited = chat != null && !includeReply && awaitAnswer(server(conversationId), chat)
+    val snapshot = if (waited) chat?.generationSnapshot?.value else runtimeSnapshot
+    when (generateAndPersist(conversationId, snapshot, includeReply = includeReply || waited) {
         if (settings.titleGenerationNotificationsEnabled.value) {
             onSnackbarSuspend(appContext.getString(R.string.snackbar_generating_title))
         }

@@ -77,6 +77,8 @@ data class GenerationConfig(
     val phoneMaxScreenshots: Int = com.newoether.agora.phone.PHONE_MAX_SCREENSHOTS_DEFAULT,
     /** Send `reasoning_content` on every assistant turn, empty when none was stored (#198). */
     val replayReasoningInHistory: Boolean = false,
+    /** What is done differently for a server of one's own, frozen with the Run. */
+    val server: com.newoether.agora.data.ServerPlan = com.newoether.agora.data.ServerPlan(),
     /** The models that take over when this one fails, frozen with the Run. */
     val backups: ChatBackups? = null,
 )

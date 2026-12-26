@@ -4,6 +4,8 @@ import com.newoether.agora.api.LlmProvider
 import com.newoether.agora.api.ProviderConfig
 import com.newoether.agora.api.StreamEvent
 import com.newoether.agora.data.NotebookSettings
+import com.newoether.agora.data.ServerCheck
+import com.newoether.agora.data.ServerPlan
 import com.newoether.agora.data.local.MessageContextTopology
 import com.newoether.agora.data.local.ProviderContextTopologySnapshot
 import com.newoether.agora.data.repository.ConversationRepository
@@ -32,6 +34,7 @@ class ReadAheadTest {
     private val conversations = mockk<ConversationRepository>()
     private var last = "user_1"
     private var busy = false
+    private var plan = ServerPlan(on = true)
 
     @After fun end() = unmockkAll()
 
@@ -45,7 +48,7 @@ class ReadAheadTest {
         }
         coEvery { manager.buildApiPath(any()) } returns GenerationApiPath(emptyList(), ProviderConfig(apiKey = "", modelId = "m"))
         every { provider.generateResponse(any(), any()) } answers { asked += secondArg<ProviderConfig>(); flowOf(StreamEvent.TextChunk("a"), StreamEvent.TextChunk("b")) }
-        return ReadAhead(CoroutineScope(Dispatchers.Unconfined), settings, conversations, builder, { manager }, { busy }, { ReadAhead.ownServer(it, listOf("mine")) })
+        return ReadAhead(CoroutineScope(Dispatchers.Unconfined), settings, conversations, builder, { manager }, { busy }, { if (it.startsWith("OpenAI")) ServerPlan() else plan })
     }
 
     @Test fun ownServersReadOnceForEveryNewMessage() {
@@ -69,5 +72,16 @@ class ReadAheadTest {
         settings.value = NotebookSettings()
         ahead.typing("chat", "mine:m")
         assertTrue(asked.isEmpty())
+    }
+
+    @Test fun afterATestTheResultDecides() {
+        settings.value = NotebookSettings()
+        val ahead = ahead()
+        plan = ServerPlan(true, ServerCheck(1, "m", 1, 1, 1, keeps = false))
+        ahead.typing("chat", "mine:m")
+        assertTrue("it would read everything twice", asked.isEmpty())
+        plan = ServerPlan(true, ServerCheck(1, "m", 1, 1, 1, keeps = true))
+        ahead.typing("chat", "mine:m")
+        assertEquals(1, asked.size)
     }
 }

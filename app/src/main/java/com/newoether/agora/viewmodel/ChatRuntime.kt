@@ -120,7 +120,7 @@ class ChatRuntime(
         ReadAhead(
             scope, settings.settingsManager.notebook.settings, conversations, requestBuilder, { generationManager },
             busy = { it in registry.activeConversationIds.value },
-            ownServer = { name -> ReadAhead.ownServer(name, settings.customProviders.value.flatMap { listOf(it.name, it.providerId) }) },
+            server = { model -> providerRegistry.providerForModel(model).let { settings.serverPlan(it, providerRegistry.getEffectiveBaseUrl(it)) } },
         )
     }
 

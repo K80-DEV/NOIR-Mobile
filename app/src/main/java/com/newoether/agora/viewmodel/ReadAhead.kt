@@ -1,8 +1,8 @@
 package com.newoether.agora.viewmodel
 
 import com.newoether.agora.data.NotebookSettings
+import com.newoether.agora.data.ServerPlan
 import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.util.Constants
 import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -24,7 +24,7 @@ internal class ReadAhead(
     private val builder: GenerationRequestBuilder,
     private val manager: () -> GenerationManager,
     private val busy: (String) -> Boolean,
-    private val ownServer: (String) -> Boolean,
+    private val server: suspend (modelId: String) -> ServerPlan,
 ) {
     private var read: String? = null
     private var job: Job? = null
@@ -34,12 +34,12 @@ internal class ReadAhead(
         if (busy(conversationId) || job?.isActive == true) return
         job = scope.launch {
             try {
-                if (!settings.first().readAhead) return@launch
+                if (!server(modelId).readsAhead(settings.first().readAhead)) return@launch
                 val topology = conversations.getProviderContextTopologySnapshot(conversationId) ?: return@launch
                 val last = selectedVisibleContextMessageIds(topology).lastOrNull() ?: return@launch
                 if (read == "$last $modelId") return@launch
                 val snapshot = builder.captureAdmissionSnapshot(conversationId, "read_ahead", modelId)
-                if (!ownServer(snapshot.config.providerName) || busy(conversationId)) return@launch
+                if (busy(conversationId)) return@launch
                 read = "$last $modelId"
                 val path = manager().buildApiPath(GenerationApiPathRequest(last, conversationId, snapshot.config, snapshot.context))
                 val provider = snapshot.providerInstances[snapshot.config.providerName] ?: return@launch
@@ -50,9 +50,5 @@ internal class ReadAhead(
                 DebugLog.d("AgoraVM", "Reading ahead did not work: ${error.javaClass.simpleName}")
             }
         }
-    }
-
-    companion object {
-        fun ownServer(providerName: String, custom: Collection<String>) = providerName == Constants.PROVIDER_OLLAMA || providerName in custom
     }
 }

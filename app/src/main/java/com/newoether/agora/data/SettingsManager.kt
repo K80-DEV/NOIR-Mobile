@@ -31,6 +31,7 @@ class SettingsManager(internal val context: Context) :
     val spending = SpendingStore(context.dataStore)
     val compactMedia = CompactMediaStore(context.dataStore)
     val notebook = NotebookStore(context.dataStore)
+    val servers = ServerTuningStore(context.dataStore)
     val chatList = ChatListStore(context.dataStore)
     val foldables = FoldSettingsStore(context.dataStore)
     internal val backupPreferenceStore = SettingsBackupPreferenceStore(context.dataStore)

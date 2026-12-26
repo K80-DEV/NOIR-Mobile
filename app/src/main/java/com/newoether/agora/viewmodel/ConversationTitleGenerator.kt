@@ -125,6 +125,15 @@ class ConversationTitleGenerator(
             conversations.updateConversationTitleIfUnchanged(conversationId, conversation.title, fallback)
         }
     }
+
+    /** The server that will be asked for the title of this chat. */
+    internal suspend fun server(conversationId: String): com.newoether.agora.data.ServerPlan {
+        val model = settings.titleGenerationModel.value?.takeIf(String::isNotBlank)
+            ?: conversations.getConversation(conversationId)?.modelId?.takeIf(String::isNotBlank) ?: settings.selectedModel.value
+        val provider = providers.providerForModel(model)
+        return settings.serverPlan(provider, providers.getEffectiveBaseUrl(provider))
+    }
+
     suspend fun generateAndPersist(
         conversationId: String,
         runtimeSnapshot: ConversationGenerationSnapshot? = null,

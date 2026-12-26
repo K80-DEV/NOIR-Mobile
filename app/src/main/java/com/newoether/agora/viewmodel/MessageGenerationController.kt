@@ -786,13 +786,13 @@ internal class MessageGenerationController(
     /**
      * Title notices go to [origin], or runtime-wide when the request has none. [includeReply] is set
      * by a manual regenerate, which can afford to read the first answer; the automatic title after a
-     * new-chat send stays on the prompt alone so a long agent run still gets a title immediately.
+     * new-chat send stays on the prompt alone so a long agent run gets a title at once, except from a server that does one thing at a time.
      */
     fun generateTitle(conversationId: String, origin: ChatClient?, includeReply: Boolean = false) {
         val runtimeSnapshot = registry.get(conversationId)?.generationSnapshot?.value
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             titleGenerator.generateWithNotifications(
-                conversationId, settings, appContext, runtimeSnapshot, includeReply,
+                conversationId, settings, appContext, runtimeSnapshot, includeReply, registry.get(conversationId),
             ) { message -> origin?.showSnackbar(message) ?: onSnackbar(message) }
         }
     }

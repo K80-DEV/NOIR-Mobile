@@ -348,6 +348,9 @@ internal fun ProviderRemoteEditor(
                     },
                 )
             }
+            if (!creating && (customConfig != null || providerName == Constants.PROVIDER_OLLAMA)) {
+                ServerGroup(providerName, storedUrl.ifBlank { defaultUrl }, saved = draft == start, viewModel = viewModel)
+            }
         }
         if (showDocFab) Spacer(Modifier.height(80.dp))
     }

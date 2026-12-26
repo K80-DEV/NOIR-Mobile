@@ -268,6 +268,7 @@ class ChatViewModel internal constructor(
     /** Nullable on purpose: the provider settings page recomposes one frame after a custom
      *  provider is deleted and must render gracefully instead of crashing. */
     fun getProviderInstanceOrNull(name: String): LlmProvider? = providerRegistry.getInstanceOrNull(name)
+    internal fun serverAddress(name: String): String? = providerRegistry.getEffectiveBaseUrl(name)
 
     internal val scrollRequests = ScrollRequestCoordinator()
     internal val selectionController: ConversationSelectionController by lazy {
