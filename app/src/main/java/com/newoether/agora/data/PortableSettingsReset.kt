@@ -12,6 +12,8 @@ internal fun clearPortableSettings(prefs: MutablePreferences) {
     prefs[MODEL_PROVIDER_NAMES_JSON] = "{}"
     prefs.remove(CONTEXT_TOKEN_BUDGET)
     prefs.remove(MAX_CONTEXT_WINDOW)
+    prefs.remove(CONTEXT_LIMITS)
+    prefs.remove(SPENDING)
     prefs.remove(VISUALIZE_CONTEXT_ROLLOUT)
     prefs.remove(CONTEXT_COMPACT_ENABLED)
     prefs.remove(CONTEXT_COMPACT_MODEL)

@@ -102,7 +102,7 @@
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/Theme.Agora"
@@ -117,7 +117,7 @@
         <!-- Covers the other screens until the phone's fingerprint, face or PIN was given. -->
         <activity
             android:name=".applock.AppLockActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
             android:exported="false"
             android:theme="@style/Theme.Agora" />
 
@@ -293,7 +293,7 @@
             android:name=".group.GroupActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
             android:windowSoftInputMode="adjustResize"
             android:label="@string/group_title"
             android:theme="@style/Theme.Agora">

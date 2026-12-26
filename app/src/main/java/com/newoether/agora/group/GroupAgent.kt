@@ -1,5 +1,9 @@
 package com.newoether.agora.group
 
+import com.newoether.agora.data.RequestUsageTracker
+import com.newoether.agora.data.SpendingProvider
+import com.newoether.agora.data.local.UsageLedgerSource
+import com.newoether.agora.model.ModelId
 import com.newoether.agora.api.ProviderConfig
 import com.newoether.agora.api.StreamEvent
 import com.newoether.agora.connectors.ConnectorToolProvider
@@ -146,6 +150,7 @@ internal class GroupAgent(
             promptCacheKey = chat.takeIf { config.promptCacheKeyEnabled },
             sessionId = chat.takeIf { config.providerName in setOf(Constants.PROVIDER_OPENCODE_GO, Constants.PROVIDER_OPENCODE_ACCOUNT, Constants.PROVIDER_CHATGPT) },
         )
+        val model = ModelId(config.providerName, config.modelId).prefixed
         var parent: String? = null
         val path = GroupText.history(seat.member, turn.messages).mapTo(mutableListOf()) { (mine, text) ->
             ChatMessage(
@@ -159,13 +164,16 @@ internal class GroupAgent(
         for (pass in 0 until MOST_PASSES) {
             val identity = RunEffectIdentity(chat, 1, run, pass, "group-$pass")
             val text = StringBuilder()
-            val outcome = passes.run(identity, provider, prepareMessages(path, request.maxContextWindow), request) { event ->
+            val usage = RequestUsageTracker()
+            val outcome = passes.run(identity, SpendingProvider(provider, model), prepareMessages(path, request.maxContextWindow), request) { event ->
+                usage.observe(event)
                 when (event) {
                     is StreamEvent.TextChunk -> text.append(event.text)
                     is StreamEvent.Retrying -> if (event.resetCurrentAttempt) text.clear()
                     else -> Unit
                 }
             }
+            usage.record(config.providerName, model, UsageLedgerSource.CHAT)
             when (outcome) {
                 is ProviderPassOutcome.CompletedText, is ProviderPassOutcome.Truncated -> return text.toString()
                 is ProviderPassOutcome.Failed -> throw GroupException(outcome.error.userMessage())

@@ -10,6 +10,16 @@ Open **Settings → Appearance** to configure NOIR's theme, motion, chat present
 - **Dynamic Color** is available on Android 12 and newer. While it is enabled, NOIR uses the system palette and disables the manual color-scheme and scheme-style selectors. With a NOIR theme, only the accent colors come from the system. The theme keeps its own backgrounds and text.
 - **Color Scheme** selects a NOIR palette, and **Scheme Style** adjusts how that palette is applied.
 
+## Tablets and Foldables
+
+On a screen at least 700 dp wide, such as an unfolded phone or a tablet, NOIR shows the chat list beside the chat and the settings beside their pages. The menu button hides or shows the list, and NOIR remembers the choice. Folding the phone puts the list away, and unfolding brings it back.
+
+When a foldable is half open like a book, the two parts end at the hinge, so nothing lies across it.
+
+With another app beside NOIR, you can drag files or text from it onto the chat. NOIR attaches the files to your message and adds the text to it.
+
+**Sidebar width** under Appearance sets how wide the list may be. Beside a chat it takes at most two fifths of the screen.
+
 ## Motion & Feedback
 
 - **Reduce Motion** reduces continuous and large spatial movement while retaining fades, direct gestures, and useful state feedback.

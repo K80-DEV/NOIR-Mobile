@@ -41,15 +41,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.ui.components.CircularBackButton
+import com.newoether.agora.ui.components.rememberBookFold
 import com.newoether.agora.ui.settings.datacontrol.NoirSyncPage
 import com.newoether.agora.ui.settings.datacontrol.SettingsDataControlPage
 import com.newoether.agora.viewmodel.ChatViewModel
 
-internal val SettingsTwoPaneMinWidth = 840.dp
-private val SettingsNavigationPaneWidth = 400.dp
+internal val SettingsTwoPaneMinWidth = 700.dp
+
+/** Two fifths of the width, so that the page beside it keeps enough on an unfolded phone. */
+internal fun settingsNavigationWidth(window: Dp): Dp = (window * 0.4f).coerceIn(280.dp, 400.dp)
 private val SettingsNavigationPaneShape = RoundedCornerShape(
     topEnd = 24.dp,
     bottomEnd = 24.dp,
@@ -65,7 +69,9 @@ internal fun SettingsTwoPaneScreen(
     onQuery: (String) -> Unit,
     onCategorySelected: (String) -> Unit,
     onBack: () -> Unit,
+    width: Dp,
 ) {
+    val fold = rememberBookFold()
     val parentScrollPath = LocalSettingsScrollPath.current
     val retainScroll = LocalSettingsScrollRetentionActive.current
     Row(
@@ -82,10 +88,11 @@ internal fun SettingsTwoPaneScreen(
             onCategorySelected = onCategorySelected,
             onBack = onBack,
             modifier = Modifier
-                .width(SettingsNavigationPaneWidth)
+                .width(fold?.start ?: settingsNavigationWidth(width))
                 .fillMaxHeight()
                 .clip(SettingsNavigationPaneShape),
         )
+        fold?.let { Spacer(Modifier.width(it.end - it.start)) }
         Box(
             modifier = Modifier
                 .weight(1f)

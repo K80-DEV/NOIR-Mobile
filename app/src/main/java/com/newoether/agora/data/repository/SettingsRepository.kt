@@ -105,8 +105,8 @@ class SettingsRepository(
     val activeApiKeyIds: StateFlow<Map<String, String>> = publication.hot(settingsManager.activeApiKeyIds, emptyMap())
     val systemPrompts: StateFlow<List<SystemPromptEntry>> = publication.hot(settingsManager.systemPrompts, emptyList())
     val activeSystemPromptId: StateFlow<String?> = publication.hot(settingsManager.activeSystemPromptId, null)
-    val maxContextWindow: StateFlow<Int> =
-        publication.hot(settingsManager.maxContextWindow, ContextBudget.DEFAULT_TOKENS)
+    val maxContextWindow: StateFlow<Int> = publication.hot(settingsManager.maxContextWindow, ContextBudget.DEFAULT_TOKENS)
+    val contextLimits: StateFlow<Map<String, Int>> = publication.hot(settingsManager.contextLimits.limits, emptyMap())
     val visualizeContextRollout: StateFlow<Boolean> = publication.hot(settingsManager.visualizeContextRollout, false)
     val contextCompactEnabled: StateFlow<Boolean> = publication.hot(
         settingsManager.contextCompactEnabled,

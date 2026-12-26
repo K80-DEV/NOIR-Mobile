@@ -284,7 +284,8 @@ class ConversationTitleGenerator(
         val usage = com.newoether.agora.data.RequestUsageTracker()
         suspend fun collectTitle() {
             HttpClient.withStreamScope(scope = null, requestTrace = requestTrace) {
-                provider.generateResponse(titlePrompt, config).collect { event ->
+                val model = com.newoether.agora.model.ModelId(providerName, modelId).prefixed
+                com.newoether.agora.data.SpendingGuard.guard(model, provider.generateResponse(titlePrompt, config)).collect { event ->
                     requestTrace.recordParsedEvent(event)
                     usage.observe(event)
                     when (event) {

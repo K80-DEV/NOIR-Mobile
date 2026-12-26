@@ -1,5 +1,6 @@
 package com.newoether.agora.webui
 
+import com.newoether.agora.data.forModel
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.presentation.resolveEffectiveConversationControls
 import com.newoether.agora.data.ConversationSettings
@@ -57,5 +58,10 @@ internal fun webComposerControls(
     ),
     provider,
     settings.openAiResponsesApiEnabled.value, settings.customProviders.value,
-    selectedModel = model,
+    selectedModel = model, contextLimits = settings.contextLimits.value,
+)
+
+/** What the chat uses without a value of its own: the limit of its model, or the general one. */
+internal fun webDefaultContextWindow(settings: SettingsRepository, model: String?): Int = com.newoether.agora.data.contextWindowFor(
+    null, model?.let { settings.contextLimits.value.forModel(it, settings.customProviders.value) }, settings.maxContextWindow.value,
 )

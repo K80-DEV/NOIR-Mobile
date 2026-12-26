@@ -4,7 +4,13 @@ import com.newoether.agora.api.GenerationError
 import com.newoether.agora.api.LlmProvider
 import com.newoether.agora.api.ProviderConfig
 import com.newoether.agora.api.StreamEvent
+import com.newoether.agora.data.ModelPrice
+import com.newoether.agora.data.SpendingGuard
+import com.newoether.agora.data.SpendingSettings
+import com.newoether.agora.data.local.UsageLedgerRow
 import com.newoether.agora.model.ChatMessage
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
@@ -174,6 +180,28 @@ class ChatModelsTest {
         assertEquals("answer from first", models(first).ask().answer())
         val alone = runCatching { models(chat = "alone").ask() }
         assertEquals("broken", alone.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun `a reached spending limit moves on to the free backup without asking the paid model`() = runTest {
+        SpendingGuard.source = SpendingGuard.Source(
+            tellOnce = { true },
+            settings = {
+                SpendingSettings(on = true, day = 1.0, prices = mapOf("cloud:main" to ModelPrice(1.0, 1.0), "cloud:first" to ModelPrice(0.0, 0.0)))
+            },
+            custom = { emptyList() },
+            rowsSince = { listOf(UsageLedgerRow(it, "cloud", "cloud:main", "chat", 1, 2_000_000, 2_000_000, 0, 0, 0)) },
+            zone = { ZoneOffset.UTC }, today = { LocalDate.parse("2026-11-01") },
+        )
+        try {
+            assertEquals("answer from first", models(first).ask().answer())
+            assertEquals(listOf("first"), asked)
+            val alone = models(chat = "alone").ask().last() as StreamEvent.Error
+            assertTrue(alone.error is GenerationError.SpendingLimit)
+            assertEquals(emptyList<String>(), asked)
+        } finally {
+            SpendingGuard.source = null
+        }
     }
 
     @Test

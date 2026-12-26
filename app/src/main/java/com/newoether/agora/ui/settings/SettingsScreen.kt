@@ -358,7 +358,8 @@ fun SettingsScreen(
         LocalSnackbarMessage provides { message -> viewModel.emitSnackbar(message) },
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val twoPane = maxWidth >= SettingsTwoPaneMinWidth
+            val width = maxWidth
+            val twoPane = width >= SettingsTwoPaneMinWidth
             BackHandler {
                 when {
                     !twoPane && selectedCategory != null -> selectedCategory = null
@@ -376,6 +377,7 @@ fun SettingsScreen(
                     onQuery = { query = it },
                     onCategorySelected = { selectedCategory = it },
                     onBack = onBack,
+                    width = width,
                 )
             } else {
                 GuardedAnimatedContent(

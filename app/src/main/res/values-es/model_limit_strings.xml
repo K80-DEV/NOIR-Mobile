@@ -1,0 +1,29 @@
+<resources>
+    <string name="model_rule_provider">Proveedor</string>
+    <string name="model_rule_model">Modelo</string>
+    <string name="model_rule_all">Todos los modelos</string>
+    <string name="model_limits">Límites por proveedor y modelo</string>
+    <string name="model_limits_desc">Cada modelo puede leer una cantidad distinta. Un límite se aplica en cuanto un chat usa ese modelo, también si cambias a mitad.</string>
+    <string name="model_limits_add">Añadir un límite</string>
+    <string name="model_limits_tokens">Tokens</string>
+    <string name="model_limits_hint">Por ejemplo, 256K o 1M</string>
+    <string name="spending">Límites de gasto</string>
+    <string name="spending_on">Limitar lo que cuestan los modelos</string>
+    <string name="spending_desc">Cuenta los tokens de cada solicitud con los precios que introduces.</string>
+    <string name="spending_so_far">Gastado: %1$s hoy, %2$s este mes</string>
+    <string name="spending_day">Por día</string>
+    <string name="spending_month">Por mes</string>
+    <string name="spending_none">Sin límite</string>
+    <string name="spending_amount_hint">Déjalo vacío para no tener límite.</string>
+    <string name="spending_stop">Parar al llegar al límite</string>
+    <string name="spending_stop_desc">Los modelos con precio esperan entonces hasta el día o el mes siguiente. Si está desactivado, NOIR solo te avisa.</string>
+    <string name="spending_prices">Precios</string>
+    <string name="spending_price_add">Añadir un precio</string>
+    <string name="spending_price_desc">Lo que cuesta un millón de tokens. Consúltalo en tu proveedor y usa la misma moneda en todos.</string>
+    <string name="spending_cached">Entrada desde la caché (opcional)</string>
+    <string name="spending_unpriced">Usados este mes, pero no contados porque falta el precio: %1$s</string>
+    <string name="spending_stopped_day">Has alcanzado tu límite de gasto de hoy: %1$s de %2$s. Los modelos sin precio siguen respondiendo. Puedes cambiarlo en Ajustes, Uso.</string>
+    <string name="spending_stopped_month">Has alcanzado tu límite de gasto de este mes: %1$s de %2$s. Los modelos sin precio siguen respondiendo. Puedes cambiarlo en Ajustes, Uso.</string>
+    <string name="spending_told_day">Gastado hoy: %1$s de %2$s.</string>
+    <string name="spending_told_month">Gastado este mes: %1$s de %2$s.</string>
+</resources>

@@ -57,6 +57,20 @@ class ConversationSettingsWorkspaceTest {
         assertEquals(true, local.googleSearchEnabled)
     }
     @Test
+    fun theLimitOfTheModelFollowsTheModelOfTheChat() {
+        val limits = mapOf("Featherless:" to 262_144, "Local:small" to 8_192)
+        fun window(own: Int?, model: String) = resolveEffectiveConversationControls(
+            "a", ConversationSettings(contextWindow = own), global, model.substringBefore(':'), false, emptyList(), model, limits,
+        ).contextWindow
+        assertEquals(262_144, window(null, "Featherless:any"))
+        assertEquals(8_192, window(null, "Local:small"))
+        assertEquals(32_768, window(null, "OpenAI:gpt"))
+        // The value of the chat counts, but never beyond what the model can read.
+        assertEquals(65_536, window(65_536, "Featherless:any"))
+        assertEquals(8_192, window(65_536, "Local:small"))
+    }
+
+    @Test
     fun generationParameterTransformNormalizesLegacyContextAndPreservesCurrentToolValues() {
         val current = ConversationSettings(thinkingEnabled = false, webSearchEnabled = true, maxTokens = 12345)
         val changed = current.withGenerationParameters(ConversationSettings(contextWindow = 20, maxTokens = 12345, thinkingEnabled = true))

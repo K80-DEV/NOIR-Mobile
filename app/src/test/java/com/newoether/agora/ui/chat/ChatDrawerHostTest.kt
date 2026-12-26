@@ -18,10 +18,13 @@ class ChatDrawerHostTest {
 
     @Test
     fun sideBySideModeLeavesRoomForChatAtEitherWidth() {
-        assertFalse(usesSideBySideDrawer(840.dp, 240.dp))
-        assertTrue(usesSideBySideDrawer(841.dp, 240.dp))
-        assertFalse(usesSideBySideDrawer(841.dp, 360.dp))
-        assertTrue(usesSideBySideDrawer(961.dp, 360.dp))
+        assertFalse(usesSideBySideDrawer(699.dp))
+        assertTrue(usesSideBySideDrawer(700.dp))
+        // An unfolded phone: the widest list still leaves 60 % for the chat.
+        assertEquals(340.dp, drawerWidthFor(850.dp, 360.dp))
+        assertEquals(240.dp, drawerWidthFor(850.dp, 240.dp))
+        // Below that it covers the chat and may be as wide as the user wants.
+        assertEquals(360.dp, drawerWidthFor(600.dp, 360.dp))
     }
 
     @Test

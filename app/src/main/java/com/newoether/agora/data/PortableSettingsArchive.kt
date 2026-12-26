@@ -50,6 +50,8 @@ internal object PortableSettingsArchive {
         putEncoded("modelAliases", sm.modelAliases.first())
         putEncoded("modelProviderNames", sm.modelProviderNames.first())
         put("contextTokenBudget", JsonPrimitive(sm.maxContextWindow.first()))
+        putEncoded("contextLimits", sm.contextLimits.limits.first())
+        putEncoded("spending", sm.spending.settings.first())
         put("visualizeContextRollout", JsonPrimitive(sm.visualizeContextRollout.first()))
         put("contextCompactEnabled", JsonPrimitive(sm.contextCompactEnabled.first()))
         putNullableString("contextCompactModel", sm.contextCompactModel.first())
@@ -300,6 +302,15 @@ internal object PortableSettingsArchive {
 
         (obj.int("contextTokenBudget") ?: obj.int("maxContextWindow"))
             ?.let { sm.saveMaxContextWindow(it) }
+        val renamed = importedProviderIdentities.modelReferenceRemap
+        obj.decode<Map<String, Int>>("contextLimits")?.let { remapModelPreferenceKeys(it, renamed) }?.let { imported ->
+            sm.contextLimits.save(if (replace) imported else sm.contextLimits.limits.first() + imported)
+        }
+        obj.decode<SpendingSettings>("spending")?.let { imported ->
+            if (replace || sm.spending.settings.first() == SpendingSettings()) {
+                sm.spending.save(imported.copy(prices = remapModelPreferenceKeys(imported.prices, renamed)))
+            }
+        }
         obj.boolean("visualizeContextRollout")?.let { sm.saveVisualizeContextRollout(it) }
         obj.boolean("contextCompactEnabled")?.let { sm.saveContextCompactEnabled(it) }
         if (obj.containsKey("contextCompactModel")) {

@@ -65,6 +65,7 @@ class WebUiChatSessionEditorsTest {
         every { sandboxEnabled } returns MutableStateFlow(false)
         every { localLowContextModeEnabled } returns MutableStateFlow(false)
         every { maxContextWindow } returns MutableStateFlow(32768)
+        every { contextLimits } returns MutableStateFlow(emptyMap())
         every { defaultTemperature } returns MutableStateFlow(0.6f)
         every { defaultMaxTokens } returns MutableStateFlow(null)
         every { defaultTopP } returns MutableStateFlow(null)

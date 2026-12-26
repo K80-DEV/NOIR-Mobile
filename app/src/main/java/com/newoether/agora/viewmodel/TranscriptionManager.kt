@@ -327,7 +327,8 @@ class TranscriptionManager(
             scope = HttpClient.boundStreamScope(),
             requestTrace = requestTrace,
         ) {
-            provider.generateResponse(promptMessages, transcriptionConfig).collect { event ->
+            val model = com.newoether.agora.model.ModelId(ctx.transcriptionProviderName, ctx.transcriptionModelId).prefixed
+            com.newoether.agora.data.SpendingGuard.guard(model, provider.generateResponse(promptMessages, transcriptionConfig)).collect { event ->
                 requestTrace.recordParsedEvent(event)
                 usage.observe(event)
                 when (event) {
@@ -489,7 +490,8 @@ class TranscriptionManager(
                 scope = HttpClient.boundStreamScope(),
                 requestTrace = requestTrace,
             ) {
-                provider.generateResponse(promptMessages, transcriptionConfig).collect { event ->
+                val model = com.newoether.agora.model.ModelId(providerName, modelId).prefixed
+                com.newoether.agora.data.SpendingGuard.guard(model, provider.generateResponse(promptMessages, transcriptionConfig)).collect { event ->
                     requestTrace.recordParsedEvent(event)
                     usage.observe(event)
                     when (event) {

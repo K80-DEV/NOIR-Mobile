@@ -1,0 +1,29 @@
+<resources>
+    <string name="model_rule_provider">Provider</string>
+    <string name="model_rule_model">Model</string>
+    <string name="model_rule_all">All models</string>
+    <string name="model_limits">Limits for providers and models</string>
+    <string name="model_limits_desc">Models can read different amounts. A limit applies as soon as a chat uses that model, also when you switch in the middle of it.</string>
+    <string name="model_limits_add">Add a limit</string>
+    <string name="model_limits_tokens">Tokens</string>
+    <string name="model_limits_hint">For example 256K or 1M</string>
+    <string name="spending">Spending limits</string>
+    <string name="spending_on">Limit what models cost</string>
+    <string name="spending_desc">Counts the tokens of each request with the prices that you enter.</string>
+    <string name="spending_so_far">Spent: %1$s today, %2$s this month</string>
+    <string name="spending_day">Per day</string>
+    <string name="spending_month">Per month</string>
+    <string name="spending_none">No limit</string>
+    <string name="spending_amount_hint">Leave it empty for no limit.</string>
+    <string name="spending_stop">Stop at the limit</string>
+    <string name="spending_stop_desc">Models with a price then wait until the next day or month. If this is off, NOIR only tells you.</string>
+    <string name="spending_prices">Prices</string>
+    <string name="spending_price_add">Add a price</string>
+    <string name="spending_price_desc">What a million tokens cost. Look it up at your provider, and use the same currency everywhere.</string>
+    <string name="spending_cached">Input from the cache (optional)</string>
+    <string name="spending_unpriced">Used this month, but not counted because the price is missing: %1$s</string>
+    <string name="spending_stopped_day">Your spending limit for today is reached: %1$s of %2$s. Models without a price still answer. You can change the limit under Settings, Usage.</string>
+    <string name="spending_stopped_month">Your spending limit for this month is reached: %1$s of %2$s. Models without a price still answer. You can change the limit under Settings, Usage.</string>
+    <string name="spending_told_day">Spent today: %1$s of %2$s.</string>
+    <string name="spending_told_month">Spent this month: %1$s of %2$s.</string>
+</resources>

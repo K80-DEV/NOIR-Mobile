@@ -255,11 +255,7 @@ fun SettingsUsagePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                         // chart fades out while the new one fades in instead of snapping.
                         Crossfade(
                             targetState = period,
-                            animationSpec = if (motion.allowSpatialTransitions) {
-                                tween(CHART_PERIOD_FADE_MS)
-                            } else {
-                                snap()
-                            },
+                            animationSpec = if (motion.allowSpatialTransitions) tween(CHART_PERIOD_FADE_MS) else snap(),
                             label = "usageChartPeriod",
                         ) { shown ->
                             val shownSummary = if (shown == period) {
@@ -291,6 +287,7 @@ fun SettingsUsagePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 percent = ::percent,
                 alpha = staleAlpha,
             )
+            SpendingGroup(viewModel, current, today, zone)
         }
     }
 }

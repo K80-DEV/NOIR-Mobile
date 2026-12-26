@@ -78,6 +78,7 @@ internal fun GenerationError.ownedGenerationErrorStringResourceId(): Int? = when
     is GenerationError.Transcription -> R.string.generation_error_transcription
     is GenerationError.Embedding -> R.string.generation_error_embedding
     is GenerationError.RequestFormat -> R.string.generation_error_request_format
+    is GenerationError.SpendingLimit -> textId()
     GenerationError.Cancelled -> R.string.generation_error_cancelled
     GenerationError.Timeout -> R.string.generation_error_timeout
     is GenerationError.Unknown -> knownGenerationErrorDetail(detail())?.stringResourceId()
@@ -172,6 +173,7 @@ internal fun localizedGenerationError(
         normalizeGenerationErrorDetail(error.details),
     )
     is GenerationError.Unknown -> localizedKnownOrNormalizedDetail(context, error.detail())
+    is GenerationError.SpendingLimit -> error.text(context)
     GenerationError.Cancelled -> context.getString(R.string.generation_error_cancelled)
     GenerationError.Timeout -> context.getString(R.string.generation_error_timeout)
 }

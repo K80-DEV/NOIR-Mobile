@@ -42,6 +42,18 @@ Turning Cache off omits NOIR's top-level `cache_control` request marker and reta
 
 When less than half came from the cache, Message Info also names the likely cause. NOIR finds it by comparing the request with the one before in the same chat: a changed model, tools, system prompt or history, the current time in the prompt, a long pause, or a request that is too short. It is an estimate, and it is only known for replies made while the app was running since the request before.
 
+## Spending Limits
+
+Spending limits are off until you turn them on under **Settings → Usage**.
+
+1. Turn on **Limit what models cost** and enter an amount for each day, each month, or both.
+2. Add prices for the models that cost money: the price of a million input and output tokens, as your provider lists it. A price for a provider applies to all its models. Use one currency for everything.
+3. Choose what happens at the limit. NOIR stops asking the models that cost money, or it only tells you. It also tells you once when 80 percent is reached.
+
+Models without a price or with a price of zero go on working, and so do local models. A free backup model takes over when the selected model is stopped.
+
+The amounts are estimates. They come from the token counts that providers report and the prices you enter. A reply that already runs is finished, so the total can end up a little above the limit. Images, speech and embeddings are not counted. Your provider's bill is what counts, so set a limit there as well if it offers one. A NOIR server has limits of its own.
+
 ## Local Models
 
 The **Local** provider imports chat models from GGUF files. Each entry has a model ID and alias, context size, temperature, Top P, and maximum output-token setting. An optional vision projector (`.mmproj`) adds vision support and is shown on the model row.

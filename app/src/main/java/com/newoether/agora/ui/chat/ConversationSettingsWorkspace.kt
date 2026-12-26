@@ -35,6 +35,7 @@ internal fun effectiveConversationControls(
     val globalWebSearch by viewModel.settings.webSearchEnabled.collectAsState()
     val globalShell by viewModel.settings.shellEnabled.collectAsState()
     val maxContextWindow by viewModel.settings.maxContextWindow.collectAsState()
+    val contextLimits by viewModel.settings.contextLimits.collectAsState()
     val selectedProviderName = viewModel.getProviderForModel(selectedModel)
     val globalTierEnabled by viewModel.settings.openAiServiceTierEnabled.collectAsState()
     val globalTier by viewModel.settings.openAiServiceTier.collectAsState()
@@ -48,6 +49,6 @@ internal fun effectiveConversationControls(
             shellEnabled = globalShell, lowContextModeEnabled = globalLocalLowContextModeEnabled,
             openAiServiceTierEnabled = globalTierEnabled, openAiServiceTier = globalTier,
         ),
-        selectedProviderName, openAiResponsesApiEnabled, customProviders, selectedModel,
+        selectedProviderName, openAiResponsesApiEnabled, customProviders, selectedModel, contextLimits,
     )
 }

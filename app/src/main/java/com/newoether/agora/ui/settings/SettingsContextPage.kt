@@ -117,6 +117,7 @@ fun SettingsContextPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     },
                 ),
             )
+            ContextLimitsGroup(viewModel)
             SettingsGroup(
                 title = stringResource(R.string.context_compact),
                 items = buildList {

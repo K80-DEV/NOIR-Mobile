@@ -1,0 +1,29 @@
+<resources>
+    <string name="model_rule_provider">제공업체</string>
+    <string name="model_rule_model">모델</string>
+    <string name="model_rule_all">모든 모델</string>
+    <string name="model_limits">제공업체 및 모델별 한도</string>
+    <string name="model_limits_desc">모델마다 읽을 수 있는 양이 다릅니다. 채팅이 그 모델을 사용하면 바로 한도가 적용되며, 도중에 바꿔도 마찬가지입니다.</string>
+    <string name="model_limits_add">한도 추가</string>
+    <string name="model_limits_tokens">토큰</string>
+    <string name="model_limits_hint">예: 256K 또는 1M</string>
+    <string name="spending">지출 한도</string>
+    <string name="spending_on">모델 비용 제한</string>
+    <string name="spending_desc">입력한 가격으로 요청마다 토큰을 계산합니다.</string>
+    <string name="spending_so_far">지출: 오늘 %1$s, 이번 달 %2$s</string>
+    <string name="spending_day">하루</string>
+    <string name="spending_month">한 달</string>
+    <string name="spending_none">한도 없음</string>
+    <string name="spending_amount_hint">한도가 필요 없으면 비워 두세요.</string>
+    <string name="spending_stop">한도에서 멈추기</string>
+    <string name="spending_stop_desc">가격이 있는 모델은 다음 날이나 다음 달까지 기다립니다. 끄면 NOIR가 알려 주기만 합니다.</string>
+    <string name="spending_prices">가격</string>
+    <string name="spending_price_add">가격 추가</string>
+    <string name="spending_price_desc">토큰 100만 개의 가격입니다. 제공업체에서 확인하고 모두 같은 통화로 입력하세요.</string>
+    <string name="spending_cached">캐시에서 읽은 입력(선택 사항)</string>
+    <string name="spending_unpriced">이번 달에 사용했지만 가격이 없어 계산되지 않음: %1$s</string>
+    <string name="spending_stopped_day">오늘의 지출 한도에 도달했습니다: %2$s 중 %1$s. 가격이 없는 모델은 계속 답합니다. 한도는 설정의 사용량에서 바꿀 수 있습니다.</string>
+    <string name="spending_stopped_month">이번 달 지출 한도에 도달했습니다: %2$s 중 %1$s. 가격이 없는 모델은 계속 답합니다. 한도는 설정의 사용량에서 바꿀 수 있습니다.</string>
+    <string name="spending_told_day">오늘 지출: %2$s 중 %1$s</string>
+    <string name="spending_told_month">이번 달 지출: %2$s 중 %1$s</string>
+</resources>
