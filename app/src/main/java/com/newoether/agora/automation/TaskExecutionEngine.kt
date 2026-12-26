@@ -369,6 +369,7 @@ class TaskExecutionEngine(
             val taskContext = (contextOverride ?: captured.context).copy(
                 conversationId = conversationId,
                 toolEffectIdentity = null,
+                lookBack = captured.context.lookBack,
                 todoEnabled = (contextOverride?.todoEnabled ?: true) && captured.context.todoEnabled,
                 goalEnabled = (contextOverride?.goalEnabled ?: true) && captured.context.goalEnabled,
                 planAfterCompact = (contextOverride?.planAfterCompact ?: true) && captured.context.planAfterCompact,

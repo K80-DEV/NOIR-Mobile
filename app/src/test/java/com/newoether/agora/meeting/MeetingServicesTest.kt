@@ -40,7 +40,7 @@ class MeetingServicesTest {
     private fun part(body: String, name: String) = Regex("name=\"${Regex.escape(name)}\"\r\n(?:[^\r\n]+\r\n)*\r\n([^\r]*)").findAll(body).map { it.groupValues[1] }.toList()
 
     @Test fun everyServiceHasARecommendedModelThatExists() {
-        assertEquals(9, MeetingChoices.cloud.size)
+        assertEquals(12, MeetingChoices.cloud.size)
         for (choice in MeetingChoices.cloud) { assertTrue(choice.preset.id, choice.recommended in choice.models && choice.preset.baseUrl.startsWith("https://")); assertEquals(choice.models.distinct(), choice.models) }
         assertEquals(setOf("elevenlabs", "deepgram", "mistral", "gemini"), MeetingChoices.cloud.filter { it.tellsVoicesApart(it.recommended) }.map { it.preset.id }.toSet())
     }

@@ -543,6 +543,8 @@ nav:
       - Connections: connections.md
       - Group Chats: group-chats.md
       - Meetings: meetings.md
+      - Translator: translator.md
+      - Voices and Speech: speech.md
       - MCP: mcp.md
       - Automation: automation.md
       - Web Search: web-search.md

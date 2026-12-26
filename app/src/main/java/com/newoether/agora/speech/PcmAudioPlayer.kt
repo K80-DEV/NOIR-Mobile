@@ -141,6 +141,7 @@ internal class PcmAudioPlayer(
                 }
                 try {
                     player.prepare()
+                    if (!communicationMode) SpeakerChoice.find(appContext)?.let { runCatching { player.setPreferredDevice(it) } }
                     val vol = volumeGain
                     if (vol < 0.999f) runCatching { player.setVolume(vol, vol) }
                     player.start()
@@ -230,6 +231,8 @@ internal class PcmAudioPlayer(
             .also {
                 val vol = volumeGain
                 if (vol < 0.999f) runCatching { it.setVolume(vol) }
+                // In a call the whole route is chosen by the call itself.
+                if (!communicationMode) SpeakerChoice.find(appContext)?.let { device -> runCatching { it.setPreferredDevice(device) } }
                 it.play()
             }
     }

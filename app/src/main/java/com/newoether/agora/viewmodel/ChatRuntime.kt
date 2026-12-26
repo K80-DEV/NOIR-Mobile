@@ -116,6 +116,14 @@ class ChatRuntime(
         chatBackups = settings.settingsManager.chatBackups,
     )
 
+    internal val readAhead by lazy {
+        ReadAhead(
+            scope, settings.settingsManager.notebook.settings, conversations, requestBuilder, { generationManager },
+            busy = { it in registry.activeConversationIds.value },
+            ownServer = { name -> ReadAhead.ownServer(name, settings.customProviders.value.flatMap { listOf(it.name, it.providerId) }) },
+        )
+    }
+
     private val subagentMessageQueue = SubagentMessageQueue(
         conversations, registry, executionCoordinator,
         prepareSnapshot = { id, run, model -> requestBuilder.captureAdmissionSnapshot(id, run, model) },

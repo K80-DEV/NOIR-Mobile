@@ -103,6 +103,7 @@ internal fun SpeechRecognitionEditor(
     }
     var draft by remember(initial.id) { mutableStateOf(start) }
     val preset = SpeechCloudPresets.byId(draft.presetId)
+    val ownProviders = rememberOwnSpeechProviders(viewModel)
     val localModel = if (isLocal) LocalSpeechModels.byId(draft.presetId) ?: LocalSpeechModels.all.first() else null
     val localStatuses by viewModel.speechInput.localModels.status.collectAsState()
     val localInstalled = localModel != null && localStatuses[localModel.id] == LocalSpeechModelStatus.Installed
@@ -184,17 +185,21 @@ internal fun SpeechRecognitionEditor(
                     items = buildList {
                         add {
                             val customLabel = stringResource(R.string.speech_preset_custom)
+                            val own = ownProviders.takeIf { preset.custom }?.firstOrNull { it.url == draft.baseUrl.trim().trimEnd('/') }
                             SpeechDropdownItem(
                                 title = stringResource(R.string.speech_provider),
                                 description = stringResource(R.string.speech_provider_desc),
                                 icon = Icons.Rounded.Api,
-                                selectedLabel = if (preset.custom) customLabel else preset.displayName,
+                                selectedLabel = own?.name ?: if (preset.custom) customLabel else preset.displayName,
                                 options = SpeechCloudPresets.all.map { p ->
                                     p.id to (if (p.custom) customLabel else p.displayName)
-                                },
-                                selectedKey = preset.id,
+                                } + ownProviders.map { it.id to it.name },
+                                selectedKey = own?.id ?: preset.id,
                                 onSelect = { id ->
-                                    if (id != draft.presetId) {
+                                    val mine = ownProviders.firstOrNull { it.id == id }
+                                    if (mine != null) {
+                                        draft = draft.copy(presetId = SpeechCloudPresets.CUSTOM_ID, baseUrl = mine.url, apiKey = mine.key, useSavedKey = false)
+                                    } else if (id != draft.presetId || own != null) {
                                         val next = SpeechCloudPresets.byId(id)
                                         draft = draft.copy(
                                             presetId = next.id,

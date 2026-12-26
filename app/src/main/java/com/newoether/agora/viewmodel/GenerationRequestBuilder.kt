@@ -586,6 +586,7 @@ class GenerationRequestBuilder(
                 (!automationCaller || phoneConfig.allowAutomation) && phoneReady(phoneConfig.mode),
             automationCaller = automationCaller,
             conversationId = currentId,
+            lookBack = lookBack(settings.settingsManager.notebook, convRepo, currentId), shortenResults = settings.settingsManager.notebook.settings.first().shortenResults,
             todoEnabled = settings.todoEnabled.value,
             goalEnabled = settings.plan.goalEnabled.value,
             planAfterCompact = settings.plan.planAfterCompact.value && !lowContextModeEnabled,

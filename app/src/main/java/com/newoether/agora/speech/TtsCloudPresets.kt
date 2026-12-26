@@ -1,6 +1,7 @@
 package com.newoether.agora.speech
 
 import com.newoether.agora.data.TtsProtocols
+import com.newoether.agora.util.Constants
 
 /** One named voice choice offered for a cloud TTS preset. */
 internal data class TtsVoicePreset(val id: String, val label: String = id)
@@ -26,12 +27,36 @@ internal data class TtsCloudPreset(
 ) {
     val defaultModel: String get() = models.firstOrNull().orEmpty()
     val defaultVoice: String get() = voices.firstOrNull()?.id.orEmpty()
+
+    /** Voices belong to the model, whoever runs it. */
+    fun voicesFor(model: String): List<TtsVoicePreset> = TtsVoices.of(model).ifEmpty { voices }
 }
+
+/** The voices of open models that several providers offer. The first one is the usual one. */
+internal object TtsVoices {
+    private val known = listOf(
+        "kokoro" to "af_heart af_bella af_nicole af_sarah af_nova am_adam am_michael am_puck bf_emma bf_isabella bm_george bm_lewis ef_dora em_alex " +
+            "ff_siwis hf_alpha hm_omega if_sara im_nicola jf_alpha jm_kumo pf_dora pm_alex zf_xiaoxiao zm_yunxi",
+        "orpheus-arabic" to "abdullah fahad sultan lulwa noura aisha",
+        "orpheus" to "hannah diana autumn austin daniel troy",
+        "qwen3-tts-12hz" to "serena vivian uncle_fu dylan eric ryan aiden ono_anna sohee",
+        "mistralai/voxtral" to "en_paul_neutral",
+        "voxtral" to "gb_jane_neutral",
+        "google/gemini" to "Kore Puck Zephyr Charon Fenrir Leda Orus Aoede Callirrhoe Autonoe Enceladus Iapetus Umbriel Algieba",
+    )
+
+    fun of(model: String): List<TtsVoicePreset> =
+        known.firstOrNull { it.first in model.lowercase() }?.second?.split(' ')?.map { TtsVoicePreset(it) }.orEmpty()
+}
+
+private fun preset(id: String, name: String, protocol: String, url: String, key: String, vararg models: String) =
+    TtsCloudPreset(id, name, protocol, url, models.toList(), TtsVoices.of(models.first()), savedKeyProvider = key)
 
 internal object TtsCloudPresets {
     const val CUSTOM_ID = "custom"
 
     val all: List<TtsCloudPreset> = listOf(
+        preset("featherless", "Featherless", TtsProtocols.OPENAI, "https://api.featherless.ai/v1", Constants.PROVIDER_FEATHERLESS, "hexgrad/Kokoro-82M"),
         TtsCloudPreset(
             id = "openai",
             displayName = "OpenAI",
@@ -62,6 +87,14 @@ internal object TtsCloudPresets {
             ).map { TtsVoicePreset(it) },
             savedKeyProvider = "Google",
         ),
+        preset(
+            "openrouter", "OpenRouter", TtsProtocols.OPENAI, "https://openrouter.ai/api/v1", Constants.PROVIDER_OPEN_ROUTER,
+            "hexgrad/kokoro-82m", "google/gemini-3.8-flash-tts", "mistralai/voxtral-mini-tts-3-0",
+        ),
+        preset("together", "Together AI", TtsProtocols.OPENAI, "https://api.together.xyz/v1", Constants.PROVIDER_TOGETHER, "hexgrad/Kokoro-82M", "Qwen/Qwen3-TTS-12Hz-1.7B"),
+        preset("groq", "Groq", TtsProtocols.GROQ, "https://api.groq.com/openai/v1", Constants.PROVIDER_GROQ, "canopylabs/orpheus-v1-english", "canopylabs/orpheus-arabic-saudi"),
+        preset("mistral", "Mistral", TtsProtocols.MISTRAL, "https://api.mistral.ai/v1", Constants.PROVIDER_MISTRAL, "voxtral-mini-tts-3-0"),
+        preset("chutes", "Chutes", TtsProtocols.CHUTES, "https://vonkaiser-audiodojo.chutes.ai", Constants.PROVIDER_CHUTES, "kokoro"),
         TtsCloudPreset(
             id = "deepseek",
             displayName = "DeepSeek",

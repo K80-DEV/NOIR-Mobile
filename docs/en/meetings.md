@@ -34,9 +34,11 @@ Recording goes on with the screen off, and a notification shows it. You can paus
 
 The options can keep only the newest recordings, or delete them after some days or months, with or without the text. You can protect a meeting from that.
 
+Tick **Meetings** in an [export](import-export.md) or in the automatic backup to include text and recordings. How remembered voices sound is never in a backup.
+
 ## The same in the browser
 
-A [NOIR server](noir-sync.md) has the same page under **Meetings**. There, "on this server" means that the server does the work. Meetings are not synced between the app and the server, and the backup of the app does not contain them yet.
+A [NOIR server](noir-sync.md) has the same page under **Meetings**. There, "on this server" means that the server does the work. Meetings are not synced between the app and the server.
 
 ## Credits
 

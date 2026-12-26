@@ -58,7 +58,7 @@ internal fun CompactMediaGroup(store: CompactMediaStore, preservesContext: Boole
 }
 
 @Composable
-private fun SwitchRow(@StringRes title: Int, @StringRes about: Int?, icon: ImageVector, on: Boolean, onChange: (Boolean) -> Unit) = SettingsItem(
+internal fun SwitchRow(@StringRes title: Int, @StringRes about: Int?, icon: ImageVector, on: Boolean, onChange: (Boolean) -> Unit) = SettingsItem(
     headlineContent = { Text(stringResource(title)) },
     supportingContent = about?.let { { Text(stringResource(it)) } },
     leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },

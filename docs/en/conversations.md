@@ -10,6 +10,10 @@ Scroll to reveal the buttons on the right. The middle arrows jump between your o
 
 For an unusually long message, **Read Full Message** opens the same panel as long-pressing the bubble and choosing **Select Text**. Use Copy there to copy the entire message.
 
+### Links
+
+Tap a link to open it. Press it longer to see where it leads and to copy or share it.
+
 ## Send and generate
 
 The bottom bar selects the model and shows estimated context occupancy. During a normal generation—including Compact—the send control follows the same generation state: it becomes **Stop** when no draft or attachment is waiting, and remains **Send** when content can be queued. Queued content is sent automatically after the active generation finishes.

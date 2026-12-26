@@ -53,6 +53,7 @@ internal class LocalTtsEngine(
         val mutex = Mutex()
         @Volatile var liteRtVoice: PhoneVoice? = null
         var tts: OfflineTts? = null
+        var sounds: EnglishSounds? = null
         var loadedModelId: String? = null
 
         /** Since when nobody waits for what is being made here, or 0. */
@@ -61,6 +62,7 @@ internal class LocalTtsEngine(
         fun unload() {
             tts?.release()
             tts = null
+            sounds = null
             liteRtVoice?.close()
             liteRtVoice = null
             loadedModelId = null
@@ -232,8 +234,13 @@ internal class LocalTtsEngine(
                     engine.generateWithConfigAndCallback(chunk, genConfig, callback)
                 }
                 LocalTtsModelKind.KOKORO,
+                LocalTtsModelKind.OWN,
                 LocalTtsModelKind.MATCHA -> {
-                    engine.generateWithCallback(chunk, sid, speed, callback)
+                    val sounds = here.sounds
+                    if (sounds == null) engine.generateWithCallback(chunk, sid, speed, callback)
+                    else sounds.sentences(chunk).takeIf { it.isNotEmpty() }?.let { said ->
+                        engine.generateWithConfigAndCallback(chunk, GenerationConfig(sid = sid, speed = speed, phonemeCodepoints = said), callback)
+                    }
                 }
                 LocalTtsModelKind.LITERT -> error("Not a sherpa-onnx model")
             }
@@ -244,7 +251,7 @@ internal class LocalTtsEngine(
         val key = "${model.id}@$speed@$order"
         here.liteRtVoice?.let { if (here.loadedModelId == key) return it }
         here.unload()
-        val file = File(store.directory(model), model.files.single().path)
+        val file = File(store.directory(model), model.own?.parts?.get("model") ?: model.files.single().path)
         val created = try {
             openVoice(file.path, speed, order)
         } catch (e: IllegalStateException) {
@@ -260,6 +267,7 @@ internal class LocalTtsEngine(
         here.unload()
         val dir = store.directory(model)
         val created = try {
+            here.sounds = model.own?.let { ownSounds(it, dir) }
             OfflineTts(assetManager = null, config = buildConfig(model, dir))
         } catch (e: Exception) {
             throw TtsException("Cannot load ${model.displayName}: ${e.message ?: e.javaClass.simpleName}")
@@ -319,6 +327,7 @@ internal class LocalTtsEngine(
                 ruleFsts = zhFsts,
                 maxNumSentences = 1,
             )
+            LocalTtsModelKind.OWN -> ownVoiceConfig(model.own!!, dir, threads)
             LocalTtsModelKind.LITERT -> error("Not a sherpa-onnx model")
         }
     }

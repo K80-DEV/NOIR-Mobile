@@ -283,6 +283,7 @@ fun SettingsContextPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     }
                 },
             )
+            NotebookGroup(viewModel.settings.settingsManager.notebook)
             CompactMediaGroup(viewModel.settings.settingsManager.compactMedia, preserveSystemPrompt)
         }
         if (showDocFab) { Spacer(modifier = Modifier.height(80.dp)) }

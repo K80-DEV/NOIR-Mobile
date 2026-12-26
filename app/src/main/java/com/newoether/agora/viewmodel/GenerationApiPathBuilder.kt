@@ -80,7 +80,7 @@ internal class GenerationApiPathBuilder(
                     includeStoredTranscriptions =
                         request.context.imageTranscriptionEnabled,
                 ),
-            ).messages).withoutMedia(request.config.leftOut)
+            ).messages).withoutMedia(request.config.leftOut).withShortResults(request.context.shortenResults)
 
             GenerationApiPath(
                 messages = request.context.withCompactPlan(currentPath).let { path ->

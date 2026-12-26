@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -212,7 +211,7 @@ internal fun ChatDrawerContent(
     val drawerSurface = MaterialTheme.colorScheme.surfaceColorAtElevation(DrawerTonalElevation)
 
     ModalDrawerSheet(
-        drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
+        drawerShape = panelShape(), windowInsets = panelInsets(),
         drawerContainerColor = MaterialTheme.colorScheme.surface,
         drawerTonalElevation = DrawerTonalElevation,
         modifier = Modifier
@@ -368,6 +367,11 @@ internal fun ChatDrawerContent(
                                         onMeetings = {
                                             focusManager.clearFocus()
                                             context.startActivity(Intent(context, com.newoether.agora.meeting.MeetingActivity::class.java))
+                                            scope.launch { onRequestClose() }
+                                        },
+                                        onTranslator = {
+                                            focusManager.clearFocus()
+                                            context.startActivity(Intent(context, com.newoether.agora.translate.TranslatorActivity::class.java))
                                             scope.launch { onRequestClose() }
                                         },
                                         onNewChat = {

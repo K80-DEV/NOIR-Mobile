@@ -7,6 +7,7 @@ import com.newoether.agora.data.FoldSettings
 import com.newoether.agora.ui.components.BookFold
 import com.newoether.agora.ui.settings.faceFeatures
 import com.newoether.agora.ui.settings.foldGroups
+import com.newoether.agora.ui.settings.looksFeatures
 import com.newoether.agora.ui.settings.needs
 import com.newoether.agora.ui.settings.text
 import com.newoether.agora.viewmodel.VoiceChatPhase
@@ -288,7 +289,7 @@ class FoldLogicTest {
 
     @Test
     fun `every feature has one switch and its own words`() {
-        val shown = foldGroups.flatMap { it.second } + faceFeatures
+        val shown = foldGroups.flatMap { it.second } + faceFeatures + looksFeatures
         assertEquals(FoldFeature.entries.toSet(), shown.toSet())
         assertEquals(FoldFeature.entries.size, shown.size)
         assertEquals(FoldFeature.entries.size, FoldFeature.entries.map { it.key }.toSet().size)

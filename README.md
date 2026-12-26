@@ -117,6 +117,8 @@ above.
 
 **Voice Chat** combines speech recognition and read-aloud. Interrupt a spoken reply to take the next turn, or use dictation and playback separately. Choose Android speech services, remote APIs or downloaded ONNX models for offline speech. With live vision enabled, a camera or screen frame can accompany your spoken turn.
 
+**[Translator](docs/en/translator.md)** lets two people talk in different languages, on the phone or with a service.
+
 **[Meetings](docs/en/meetings.md)** records a meeting or takes in an old recording and writes down who said what. On the phone, with an online service or with your own server.
 
 **[Phone assistant](docs/en/assistant.md)** opens NOIR over any app with the assistant button or gesture. It calls and messages people, starts navigation, sets alarms, timers and calendar events, opens apps, and can look at the screen when you ask.

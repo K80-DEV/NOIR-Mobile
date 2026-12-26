@@ -17,6 +17,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -62,9 +64,49 @@ internal object CloudTtsProtocol {
             TtsProtocols.DEEPSEEK -> deepSeekRequest(base, key, voice, text)
             TtsProtocols.DASHSCOPE -> dashScopeRequest(base, key, model, voice, config.language, text)
             TtsProtocols.ELEVENLABS -> elevenLabsRequest(base, key, model, voice, speed, text)
+            TtsProtocols.CHUTES -> plain("$base/speak", key) {
+                put("text", text)
+                put("voice", voice.ifBlank { "af_heart" })
+                put("speed", speed.toDouble())
+            }
+            TtsProtocols.MISTRAL -> plain("$base/audio/speech", key) {
+                put("model", model)
+                put("input", text)
+                put("voice_id", voice)
+                put("response_format", "wav")
+            }
+            TtsProtocols.GROQ -> plain("$base/audio/speech", key) {
+                put("model", model)
+                put("input", text)
+                put("voice", voice.ifBlank { "hannah" })
+                put("response_format", "wav")
+            }
             else -> openAiRequest(base, key, model, voice, speed, text)
         }
     }
+
+    /** Groq takes 200 characters at a time. */
+    fun pieces(config: TextToSpeechConfig, chunks: List<String>): List<String> =
+        if (config.protocol == TtsProtocols.GROQ) chunks.flatMap { cut(it, 200) } else chunks
+
+    private fun cut(text: String, most: Int): List<String> = buildList {
+        var rest = text.trim()
+        while (rest.length > most) {
+            val head = rest.take(most)
+            val at = head.lastIndexOfAny(charArrayOf('.', '!', '?', '\n')).takeIf { it > most / 3 } ?: head.lastIndexOf(' ').takeIf { it > 0 } ?: (most - 1)
+            add(rest.take(at + 1).trim())
+            rest = rest.drop(at + 1).trim()
+        }
+        if (rest.isNotEmpty()) add(rest)
+    }
+
+    private fun plain(url: String, key: String, body: JsonObjectBuilder.() -> Unit): Request =
+        Request.Builder().url(url).post(buildJsonObject(body).toString().toRequestBody(jsonType))
+            .apply { if (key.isNotEmpty()) header("Authorization", "Bearer $key") }.build()
+
+    /** Mistral sends the sound as base64 in JSON. */
+    fun soundInJson(body: String): String? =
+        ((runCatching { json.parseToJsonElement(body) as? JsonObject }.getOrNull())?.get("audio_data") as? JsonPrimitive)?.contentOrNull
 
     private fun openAiRequest(
         base: String,
@@ -78,7 +120,8 @@ internal object CloudTtsProtocol {
             put("model", model)
             put("input", text)
             put("voice", voice.ifBlank { "alloy" })
-            put("response_format", "pcm")
+            // Together says "raw" instead of "pcm" and OpenRouter leaves it to the model, but every one of them knows WAV or PCM.
+            put("response_format", if ("together" in base) "wav" else "pcm")
             if (speed != 1.0f) put("speed", speed.toDouble())
         }
         return Request.Builder().url("$base/audio/speech")
@@ -303,7 +346,7 @@ internal object CloudTtsClient {
             playing?.join()
             player.nextPart()
         }
-        for (chunk in chunks) {
+        for (chunk in CloudTtsProtocol.pieces(config, chunks)) {
             currentCoroutineContext().ensureActive()
             if (aborted.get()) break
             val request = CloudTtsProtocol.buildRequest(config, chunk)
@@ -353,6 +396,11 @@ internal object CloudTtsClient {
                             aborted = aborted,
                             markStarted = ::markStarted,
                         )
+                        TtsProtocols.MISTRAL -> {
+                            val sound = CloudTtsProtocol.soundInJson(body.string()) ?: throw TtsException("Response has no audio data")
+                            val bytes = Base64.decode(sound, Base64.DEFAULT)
+                            if (bytes.isNotEmpty() && !aborted.get()) writePcmOrWav(bytes, player, ::markStarted)
+                        }
                         else -> handleBinaryAudioResponse(
                             stream = body.byteStream(),
                             player = player,

@@ -248,6 +248,7 @@ fun SettingsAutomationPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                             },
                         )
                     },
+                    { CloseNoirItem() },
                 ),
             )
         }

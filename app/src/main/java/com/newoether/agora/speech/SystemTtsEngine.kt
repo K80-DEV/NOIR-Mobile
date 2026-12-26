@@ -1,6 +1,7 @@
 package com.newoether.agora.speech
 
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -33,13 +34,31 @@ internal class SystemTtsEngine(context: Context) {
     @Volatile
     private var engine: TextToSpeech? = null
     private var ready: CompletableDeferred<TextToSpeech>? = null
+    /** The voice app that is connected. Empty means the one the user chose in Android's settings. */
+    private var app = ""
 
-    private suspend fun obtain(): TextToSpeech {
+    /** The voice apps on this phone, by their package. */
+    fun apps(): List<Pair<String, String>> {
+        val packages = appContext.packageManager
+        return packages.queryIntentServices(Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0)
+            .mapNotNull { it.serviceInfo }.map { it.packageName to it.applicationInfo.loadLabel(packages).toString() }
+            .distinctBy { it.first }.sortedBy { it.second.lowercase() }
+    }
+
+    private suspend fun obtain(wanted: String): TextToSpeech {
+        // An app that was removed since must not take the voice away.
+        val choice = wanted.takeIf { it.isNotBlank() && apps().any { app -> app.first == it } }.orEmpty()
         val deferred = synchronized(initLock) {
+            if (choice != app) {
+                runCatching { engine?.stop(); engine?.shutdown() }
+                engine = null
+                ready = null
+                app = choice
+            }
             ready ?: CompletableDeferred<TextToSpeech>().also { d ->
                 ready = d
                 var instance: TextToSpeech? = null
-                instance = TextToSpeech(appContext) { status ->
+                instance = TextToSpeech(appContext, { status ->
                     if (status == TextToSpeech.SUCCESS && instance != null) {
                         engine = instance
                         d.complete(instance!!)
@@ -48,16 +67,16 @@ internal class SystemTtsEngine(context: Context) {
                         runCatching { instance?.shutdown() }
                         d.completeExceptionally(TtsException("System TTS engine failed to initialize"))
                     }
-                }
+                }, choice.ifEmpty { null })
             }
         }
         return withTimeout(10_000L) { deferred.await() }
     }
 
     /** Returns installed offline/online system voices sorted by locale and name. */
-    suspend fun listVoices(): List<SystemTtsVoiceOption> = withContext(Dispatchers.Default) {
+    suspend fun listVoices(app: String = ""): List<SystemTtsVoiceOption> = withContext(Dispatchers.Default) {
         runCatching {
-            val tts = obtain()
+            val tts = obtain(app)
             tts.voices.orEmpty()
                 .filter { !it.isNetworkConnectionRequired || it.quality >= Voice.QUALITY_NORMAL }
                 .sortedWith(compareBy<Voice>({ it.locale.toLanguageTag() }, { it.name }))
@@ -82,7 +101,7 @@ internal class SystemTtsEngine(context: Context) {
         onPart: () -> Unit = {},
     ) {
         if (chunks.isEmpty() || aborted.get()) return
-        val tts = obtain()
+        val tts = obtain(config.model)
         tts.setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(

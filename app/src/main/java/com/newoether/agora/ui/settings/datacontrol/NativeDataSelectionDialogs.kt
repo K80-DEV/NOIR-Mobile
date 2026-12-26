@@ -21,6 +21,7 @@ import com.newoether.agora.data.DataExporter
 import com.newoether.agora.data.DataImporter
 import com.newoether.agora.data.LocalModelOffer
 import com.newoether.agora.data.LocalSandbox
+import com.newoether.agora.data.MeetingsBackup
 import com.newoether.agora.data.NativeBackupFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,6 +40,7 @@ internal fun ExportDataDialog(
     var exportSettings by remember { mutableStateOf(true) }
     var exportApiKeys by remember { mutableStateOf(false) }
     var exportSandbox by remember { mutableStateOf(false) }
+    var exportMeetings by remember { mutableStateOf(false) }
     var protect by remember { mutableStateOf(true) }
     val password = remember { NewBackupPassword() }
     val context = LocalContext.current
@@ -46,7 +48,11 @@ internal fun ExportDataDialog(
         value = withContext(Dispatchers.IO) { runCatching { LocalSandbox(context).bytes() }.getOrNull() }
     }
 
-    val anyChecked = exportConversations || exportMemories || exportPrompts || exportSettings || exportApiKeys || exportSandbox
+    val meetings by produceState(0 to 0L) {
+        value = withContext(Dispatchers.IO) { runCatching { MeetingsBackup(context).let { it.count() to it.bytes() } }.getOrDefault(0 to 0L) }
+    }
+
+    val anyChecked = exportConversations || exportMemories || exportPrompts || exportSettings || exportApiKeys || exportSandbox || exportMeetings
 
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -64,6 +70,11 @@ internal fun ExportDataDialog(
                     stringResource(R.string.export_category_settings))
                 CheckRow(exportApiKeys, { exportApiKeys = it },
                     stringResource(R.string.export_category_api_keys))
+                if (meetings.first > 0) {
+                    CheckRow(exportMeetings, { exportMeetings = it },
+                        "${stringResource(R.string.export_category_meetings)} (${meetings.first}, ${Formatter.formatShortFileSize(context, meetings.second)})")
+                    if (exportMeetings) Text(stringResource(R.string.export_meetings_info), style = MaterialTheme.typography.bodySmall)
+                }
                 sandboxBytes?.let { bytes ->
                     CheckRow(exportSandbox, { exportSandbox = it },
                         "${stringResource(R.string.export_category_sandbox)} (${Formatter.formatShortFileSize(context, bytes)})")
@@ -95,6 +106,7 @@ internal fun ExportDataDialog(
                     if (exportPrompts) cats.add(DataExporter.ExportCategory.SYSTEM_PROMPTS)
                     if (exportSettings) cats.add(DataExporter.ExportCategory.SETTINGS)
                     if (exportApiKeys) cats.add(DataExporter.ExportCategory.API_KEYS)
+                    if (exportMeetings) cats.add(DataExporter.ExportCategory.MEETINGS)
                     if (exportSandbox) cats.add(DataExporter.ExportCategory.SANDBOX)
                     onExport(cats, exportApiKeys, if (protect) password.first else null)
                 }, enabled = anyChecked && (!protect || password.usable)) {
@@ -137,6 +149,7 @@ internal fun ImportPreviewDialog(
     var promptStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
     var settingsStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
     var sandboxStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
+    var meetingsStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.MERGE) }
     var keysStrategy by remember { mutableStateOf(DataImporter.ImportStrategy.SKIP) }
 
     AlertDialog(
@@ -207,6 +220,11 @@ internal fun ImportPreviewDialog(
                             }
                         }
                     }
+                    if (preview.meetingCount > 0) {
+                        StrategyRow(
+                            "${stringResource(R.string.export_category_meetings)} (${preview.meetingCount})",
+                            meetingsStrategy, { meetingsStrategy = it })
+                    }
                     preview.sandboxBytes?.let { bytes ->
                         Column {
                             StrategyRow(
@@ -234,6 +252,7 @@ internal fun ImportPreviewDialog(
                 if (preview.systemPromptCount > 0) decisions[DataExporter.ExportCategory.SYSTEM_PROMPTS] = promptStrategy
                 if (preview.settingsPresent) decisions[DataExporter.ExportCategory.SETTINGS] = settingsStrategy
                 if (preview.apiKeysPresent) decisions[DataExporter.ExportCategory.API_KEYS] = keysStrategy
+                if (preview.meetingCount > 0) decisions[DataExporter.ExportCategory.MEETINGS] = meetingsStrategy
                 if (preview.sandboxBytes != null) decisions[DataExporter.ExportCategory.SANDBOX] = sandboxStrategy
                 onImport(decisions, downloads.filter { it in chosen })
                 },

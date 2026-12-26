@@ -147,7 +147,7 @@ internal class LocalSpeechEngine(
         val key = LoadedKey(model.id, "", "", processor)
         transcriber?.let { if (loadedKey == key) return it }
         unload()
-        val file = File(store.directory(model), model.files.single().path)
+        val file = File(store.directory(model), model.own?.parts?.get("model") ?: model.files.single().path)
         val created = try {
             openTranscriber(appContext, file.path, listOfNotNull(processor.liteRt, LiteRtProcessor.CPU).distinct())
         } catch (e: IllegalStateException) {
@@ -272,6 +272,7 @@ private fun recognizerConfig(
             tokens = path("tokens.txt"),
             modelType = "nemo_transducer",
         )
+        LocalSpeechModelKind.OWN -> ownEarConfig(model.own!!, dir, language, hotwords)
         LocalSpeechModelKind.LITERT, LocalSpeechModelKind.HELPER -> error("Not a sherpa-onnx recognizer")
     }.apply {
         numThreads = threads

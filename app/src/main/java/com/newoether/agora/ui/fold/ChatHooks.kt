@@ -59,6 +59,7 @@ import com.newoether.agora.ui.chat.bottombar.rememberVoiceChatLaunchers
 import com.newoether.agora.ui.icons.VoiceWaveformIcon
 import com.newoether.agora.viewmodel.ChatViewModel
 import com.newoether.agora.viewmodel.SpeechOutputState
+import com.newoether.agora.viewmodel.readAhead
 
 /** How much of the window the chat gives away at the bottom: [bar], or everything below the hinge on a table. */
 @Composable
@@ -74,6 +75,8 @@ internal fun ChatHooks(
     viewModel: ChatViewModel, ownerId: String, drafted: List<String>, input: TextFieldState,
     focus: () -> Unit, find: () -> Unit, listShown: () -> Boolean, list: () -> Unit,
 ) {
+    val starts = input.text.isNotEmpty()
+    LaunchedEffect(ownerId, starts) { if (starts) viewModel.readAhead(ownerId) }
     val actions = LocalChatActions.current ?: return
     val voice = rememberVoiceChatLaunchers(viewModel.voiceChat, ownerId)
     SideEffect {

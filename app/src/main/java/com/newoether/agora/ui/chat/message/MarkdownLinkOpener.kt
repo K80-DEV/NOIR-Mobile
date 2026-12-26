@@ -41,6 +41,8 @@ internal class MarkdownLinkOpener(
     private val openRemote: (String) -> Unit,
     private val showMedia: (String) -> Unit,
     private val notify: (Int) -> Unit,
+    /** After a long press. */
+    val hold: (String) -> Unit = {},
 ) {
     fun activate(raw: String) {
         when (val target = resolveMarkdownDestination(raw)) {
@@ -110,6 +112,7 @@ internal fun rememberMarkdownLinkOpener(): MarkdownLinkOpener {
     // A download outlives the message row: scrolling it off screen must not cancel the transfer.
     val scope = media?.scope ?: composition
     var mediaUri by remember { mutableStateOf<String?>(null) }
+    var heldLink by remember { mutableStateOf<String?>(null) }
     val notify: (Int) -> Unit = { resId -> snackbar(resources.getString(resId)) }
     val opener = remember(context, uriHandler, snackbar, scope, media, resources) {
         MarkdownLinkOpener(
@@ -127,8 +130,10 @@ internal fun rememberMarkdownLinkOpener(): MarkdownLinkOpener {
             },
             showMedia = { uri -> mediaUri = uri },
             notify = notify,
+            hold = { heldLink = it },
         )
     }
+    heldLink?.let { link -> LinkActionsDialog(link, onOpen = { opener.activate(link) }, onDismiss = { heldLink = null }) }
     val openedMedia = mediaUri
     if (openedMedia != null) {
         Dialog(

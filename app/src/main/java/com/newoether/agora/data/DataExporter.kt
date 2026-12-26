@@ -53,7 +53,8 @@ class DataExporter(
         SYSTEM_PROMPTS("system_prompts"),
         SETTINGS("settings"),
         API_KEYS("api_keys"),
-        SANDBOX("sandbox");
+        SANDBOX("sandbox"),
+        MEETINGS("meetings");
 
         companion object {
             fun fromManifestKey(key: String): ExportCategory? =
@@ -759,6 +760,11 @@ class DataExporter(
                 zip.putArchiveEntry(ZipArchiveEntry(NativeBackupFormat.SECRETS_ENTRY))
                 Json.encodeToStream(keys, zip)
                 zip.closeArchiveEntry()
+                step()
+            }
+
+            if (ExportCategory.MEETINGS in categories) {
+                MeetingsBackup(context).export(zip) { onProgress((completed + it) / totalUnits) }
                 step()
             }
 

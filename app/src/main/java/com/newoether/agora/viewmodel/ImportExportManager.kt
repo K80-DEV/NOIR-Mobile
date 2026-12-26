@@ -669,6 +669,7 @@ class ImportExportManager internal constructor(
                 if (result.settingsImported) parts.add("settings")
                 if (result.apiKeysImported) parts.add("API keys")
                 if (result.sandboxImported) parts.add("sandbox")
+                result.meetingsImported?.let { parts.add("$it meetings") }
                 parts += downloaded.map { it.saved.name }
 
                 val summary = if (result.errors.isEmpty()) {

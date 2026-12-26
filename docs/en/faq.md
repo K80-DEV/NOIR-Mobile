@@ -28,6 +28,10 @@ Only when the Conch device has an API key. Authenticated Conch requests use its 
 
 Yes. Both Google Play and F-Droid builds support local models and the optional [Linux sandbox](sandbox.md).
 
+## How do I close NOIR completely?
+
+**Settings → Automation → Close NOIR completely** ends everything that runs. Scheduled tasks, messages and Android itself can start it again, for example because it is your assistant. Only **Force stop** in the settings of Android prevents that, until you open NOIR again.
+
 ## How do I back up data?
 
 Use **Settings → Import & Export**. The `.agora` file is a ZIP archive, with selectable categories and optional secrets. See [Import & Export](import-export.md).

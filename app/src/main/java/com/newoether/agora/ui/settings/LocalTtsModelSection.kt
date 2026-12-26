@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,25 +60,26 @@ internal fun LocalTtsModelGroup(
     val statuses by store.status.collectAsState()
     val status = statuses[model.id] ?: LocalSpeechModelStatus.Missing
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var confirmDelete by remember { mutableStateOf(false) }
     val busy = status is LocalSpeechModelStatus.Downloading || status is LocalSpeechModelStatus.Verifying
 
     SettingsGroup(
         title = stringResource(R.string.speech_local_model_group),
-        items = listOf(
+        items = listOfNotNull(
             {
                 SpeechDropdownItem(
                     title = stringResource(R.string.speech_local_model),
                     description = stringResource(R.string.tts_local_model_desc),
                     icon = LocalModelIcon,
                     selectedLabel = model.displayName,
-                    options = LocalTtsModels.all.map { it.id to "${it.displayName} · ${formatSize(it.totalBytes)}" },
+                    options = (LocalTtsModels.own + LocalTtsModels.all).map { it.id to "${it.displayName} · ${formatSize(it.totalBytes)}" },
                     selectedKey = model.id,
                     onSelect = { id -> LocalTtsModels.byId(id)?.let(onModelChange) },
                 )
             },
-            {
-                ModelDownloadSourceItem(source, onSourceChange)
+            if (model.own != null) null else {
+                { ModelDownloadSourceItem(source, onSourceChange) }
             },
             {
                 LocalTtsModelStatusItem(
@@ -88,6 +90,9 @@ internal fun LocalTtsModelGroup(
                     onDelete = { confirmDelete = true },
                     busy = busy,
                 )
+            },
+            {
+                OwnModelImportItem(ModelUse.SPEAK) { picked, progress, trying -> onModelChange(store.bring(context, picked, progress, trying)) }
             },
         ),
     )

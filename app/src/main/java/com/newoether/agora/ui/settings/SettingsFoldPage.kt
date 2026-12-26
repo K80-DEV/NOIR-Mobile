@@ -57,6 +57,8 @@ internal val FoldFeature.text: Pair<Int, Int>
         NUDGE -> R.string.fold_nudge to R.string.fold_nudge_desc
         CLOSE_VOICE -> R.string.fold_close_voice to R.string.fold_close_voice_desc
         CLOSE_LOCK -> R.string.fold_close_lock to R.string.fold_close_lock_desc
+        OTHER_SIDE -> R.string.panel_other_side to R.string.panel_other_side_desc
+        FACE_TAB -> R.string.panel_face_tab to R.string.panel_face_tab_desc
         COVER -> R.string.fold_cover to R.string.fold_cover_desc
         COVER_TALL -> R.string.fold_cover_tall to R.string.fold_cover_tall_desc
         COVER_PRIVATE -> R.string.fold_cover_private to R.string.fold_cover_private_desc
@@ -87,6 +89,8 @@ private val FoldFeature.icon: ImageVector
         FACE -> Icons.Rounded.RecordVoiceOver
         TEXT_FACE -> Icons.Rounded.Face
         FEELINGS -> Icons.Rounded.Mood
+        OTHER_SIDE -> Icons.Rounded.SwapHoriz
+        FACE_TAB -> Icons.Rounded.Portrait
         FLASH -> Icons.Rounded.AutoAwesome
         NUDGE -> Icons.Rounded.TouchApp
         CLOSE_VOICE -> Icons.Rounded.MicOff
@@ -108,7 +112,10 @@ internal val foldGroups: List<Pair<Int, List<FoldFeature>>> = listOf(
 )
 
 /** These are about every phone and have a page of their own. */
-internal val faceFeatures = listOf(TEXT_FACE, FACE, FEELINGS)
+internal val faceFeatures = listOf(TEXT_FACE, FACE_TAB, FACE, FEELINGS)
+
+/** This one is with the width of the list. */
+internal val looksFeatures = listOf(OTHER_SIDE)
 
 /** Those that do nothing while another one is off. */
 internal fun FoldFeature.needs(): FoldFeature? = when (this) {
@@ -166,7 +173,7 @@ internal fun SettingsFacePage(store: FoldSettingsStore, onBack: () -> Unit) {
 }
 
 @Composable
-private fun FoldSwitch(feature: FoldFeature, on: Boolean, enabled: Boolean, change: (Boolean) -> Unit) {
+internal fun FoldSwitch(feature: FoldFeature, on: Boolean, enabled: Boolean, change: (Boolean) -> Unit) {
     val (title, description) = feature.text
     SettingsItem(
         headlineContent = { Text(stringResource(title)) },

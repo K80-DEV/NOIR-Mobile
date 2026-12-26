@@ -185,12 +185,13 @@ class DataImporter(
         val localModels: List<BackupLocalModel> = emptyList(),
         /** Size of the sandbox once it is unpacked, or null without one. */
         val sandboxBytes: Long? = null,
+        val meetingCount: Int = 0,
     ) {
         val hasConversationGraph: Boolean
             get() = conversationCount > 0 || taskCount > 0
         val hasImportableData: Boolean
             get() = hasConversationGraph || memoryCount > 0 || systemPromptCount > 0 ||
-                settingsPresent || apiKeysPresent || localModels.isNotEmpty() || sandboxBytes != null
+                settingsPresent || apiKeysPresent || localModels.isNotEmpty() || sandboxBytes != null || meetingCount > 0
         val isSupportedVersion: Boolean
             get() = NativeBackupFormat.isSupported(manifest.version)
     }
@@ -208,6 +209,7 @@ class DataImporter(
         val sandboxImported: Boolean = false,
         /** Files of the sandbox that were left out because they pointed outside of it. */
         val sandboxRefused: Int = 0,
+        val meetingsImported: Int? = null,
         val errors: List<String> = emptyList()
     )
 
@@ -275,6 +277,7 @@ class DataImporter(
             apiKeysPresent = apiKeysPresent,
             localModels = readLocalModels(archive),
             sandboxBytes = SandboxBackup.index(archive)?.trees?.sumOf { it.bytes },
+            meetingCount = MeetingsBackup.index(archive)?.meetings?.size ?: 0,
         )
     }
 
@@ -450,6 +453,9 @@ class DataImporter(
                 val sandboxDecision = decisions[DataExporter.ExportCategory.SANDBOX] ?: ImportStrategy.SKIP
                 val sandboxIndex = SandboxBackup.index(opened).takeIf { sandboxDecision != ImportStrategy.SKIP }
                 val replaceSandbox = sandboxDecision == ImportStrategy.REPLACE
+                val meetingsDecision = decisions[DataExporter.ExportCategory.MEETINGS] ?: ImportStrategy.SKIP
+                val meetingsIndex = MeetingsBackup.index(opened).takeIf { meetingsDecision != ImportStrategy.SKIP }
+                val replaceMeetings = meetingsDecision == ImportStrategy.REPLACE
                 val totalUnits = (activeCategories.size - if (conversationsActive) 1 else 0) +
                     (if (conversationsActive) CONVERSATION_STAGE_UNITS + CONVERSATION_WRITE_UNITS else 0f) +
                     if (sandboxIndex != null) SANDBOX_STAGE_UNITS else 0f
@@ -484,6 +490,7 @@ class DataImporter(
                 val newer = if (merging) imported.newer(opened, tracked, changedHere) else emptyMap()
 
                 val sandbox = LocalSandbox(context)
+                val meetings = meetingsIndex?.let { MeetingsBackup(context) }
                 opened.preflightImportResources(
                     conversationsSelected = convDecision != null &&
                         convDecision != ImportStrategy.SKIP,
@@ -493,7 +500,8 @@ class DataImporter(
                     destinationRoot = context.filesDir,
                     customFontLimitBytes = MAX_CUSTOM_FONT_BYTES,
                     skipped = unchanged.media + unchanged.chats.map(NativeBackupFormat::conversationEntry),
-                    sandboxBytes = sandboxIndex?.let { sandbox.bytesToUnpack(it, replaceSandbox) } ?: 0L,
+                    sandboxBytes = (sandboxIndex?.let { sandbox.bytesToUnpack(it, replaceSandbox) } ?: 0L) +
+                        (meetings?.wanted(meetingsIndex, replaceMeetings)?.sumOf { it.bytes } ?: 0L),
                 )
 
                 val promptsSelected = promptsDecision != null && promptsDecision != ImportStrategy.SKIP
@@ -560,11 +568,20 @@ class DataImporter(
                     staged?.discard()
                     return@withContext ImportResult(errors = errors + "Sandbox: ${error.localizedMessage ?: "Unknown error"}")
                 }
+                val stagedMeetings = try {
+                    meetings?.stage(opened, meetingsIndex, replaceMeetings) { report(it) }
+                } catch (error: Throwable) {
+                    staged?.discard()
+                    stagedSandbox?.discard()
+                    if (error is kotlinx.coroutines.CancellationException || error !is Exception) throw error
+                    return@withContext ImportResult(errors = errors + "Meetings: ${error.localizedMessage ?: "Unknown error"}")
+                }
                 try {
                     beforeWrite()
                 } catch (error: Throwable) {
                     staged?.discard()
                     stagedSandbox?.discard()
+                    stagedMeetings?.discard()
                     throw error
                 }
                 if (promptPlan != null) {
@@ -576,18 +593,29 @@ class DataImporter(
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         staged?.discard()
                         stagedSandbox?.discard()
+                        stagedMeetings?.discard()
                         throw cancelled
                     } catch (error: Exception) {
                         // Staged conversations may reference the remapped prompt ids, so they cannot
                         // be written without the prompts.
                         staged?.discard()
                         stagedSandbox?.discard()
+                        stagedMeetings?.discard()
                         return@withContext ImportResult(
                             errors = errors + "System prompts: ${error.localizedMessage ?: "Unknown error"}",
                         )
                     }
                 }
                 if (promptsSelected) step()
+                var meetingsImported: Int? = null
+                if (stagedMeetings != null) {
+                    try {
+                        meetingsImported = stagedMeetings.commit()
+                    } catch (error: Exception) {
+                        errors += "Meetings: ${error.localizedMessage ?: "Unknown error"}"
+                    }
+                    step()
+                }
                 var sandboxImported = false
                 if (stagedSandbox != null) {
                     try {
@@ -757,6 +785,7 @@ class DataImporter(
                     settingsImported = settingsImported,
                     apiKeysImported = apiKeysImported,
                     sandboxImported = sandboxImported,
+                    meetingsImported = meetingsImported,
                     sandboxRefused = if (sandboxImported) stagedSandbox?.refused ?: 0 else 0,
                     errors = errors,
                 )

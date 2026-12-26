@@ -69,7 +69,7 @@ class ChatViewModel internal constructor(
     internal val askUser: AskUserController,
     private val mcpRegistry: com.newoether.agora.mcp.McpRegistry,
     // Process-scoped chat runtime shared by every client (see [ChatRuntime]).
-    private val chatRuntime: ChatRuntime,
+    internal val chatRuntime: ChatRuntime,
     private val ownDrafts: ComposerDraftPersistence? = null, // Set for the assistant panel: New Chat stays the app's.
 ) : AndroidViewModel(application) {
 

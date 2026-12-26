@@ -3,7 +3,7 @@ package com.newoether.agora.speech
 import com.newoether.agora.data.RecommendedGguf
 
 /** LITERT files run in MediaPipe. For the others: which sherpa-onnx offline model family a preset loads; decides the recognizer config shape. */
-internal enum class LocalSpeechModelKind { SENSE_VOICE, QWEN3_ASR, NEMO_TRANSDUCER, LITERT, HELPER }
+internal enum class LocalSpeechModelKind { SENSE_VOICE, QWEN3_ASR, NEMO_TRANSDUCER, LITERT, HELPER, OWN }
 
 /** One file of a model, pinned by size and SHA-256 so every source yields identical bytes. */
 internal data class LocalSpeechModelFile(
@@ -31,6 +31,8 @@ internal data class LocalSpeechModel(
     val supportsVocabulary: Boolean = false,
     /** Set for a model from the list for Pixel phones. */
     val liteRt: RecommendedGguf? = null,
+    /** Set for a model from the user's own files. */
+    val own: OwnSpeechModel? = null,
 ) {
     val totalBytes: Long get() = files.sumOf { it.size }
 }
@@ -43,6 +45,17 @@ internal object LocalSpeechModels {
     fun know(models: List<RecommendedGguf>) = synchronized(this) {
         listed = listed + models.map { it.toSpeechModel() }.associateBy { it.id }
     }
+
+    /** Models from the user's own files. */
+    @Volatile
+    var own: List<LocalSpeechModel> = emptyList()
+        private set
+
+    fun knowOwn(models: List<OwnSpeechModel>) = synchronized(this) {
+        own = own.filterNot { old -> models.any { it.id == old.id } } + models.map { it.toSpeechModel() }
+    }
+
+    fun forgetOwn(id: String) = synchronized(this) { own = own.filterNot { it.id == id } }
 
     val all: List<LocalSpeechModel> = listOf(
         LocalSpeechModel(
@@ -132,7 +145,7 @@ internal object LocalSpeechModels {
         "fire-red-asr2-ctc-int8-2026-02-25" to SENSE_VOICE_ID,
     )
 
-    fun byId(id: String): LocalSpeechModel? = builtIn(id) ?: listed[id]
+    fun byId(id: String): LocalSpeechModel? = builtIn(id) ?: listed[id] ?: own.firstOrNull { it.id == id }
 
     fun builtIn(id: String): LocalSpeechModel? = (renamed[id] ?: id).let { current -> all.firstOrNull { it.id == current } }
 }

@@ -156,6 +156,7 @@ internal fun ChatTopBar(
         onSearchClick = conversationInteraction::activateSearch,
         onNavigationClick = onNavigationClick,
         onSystemPromptClick = dialogState::showPrompt,
+        onNotebookClick = { dialogState.notebookOf = currentConversationId },
         onForkConversation = onForkConversation,
         onShareConversation = {
             conversationInteraction.dismissSearch()
@@ -223,6 +224,7 @@ internal fun ChatTopBar(
     navigationEnabled: Boolean = conversationActionsEnabled,
     onNavigationClick: () -> Unit = {},
     onSystemPromptClick: () -> Unit,
+    onNotebookClick: () -> Unit = {},
     onForkConversation: () -> Unit = {},
     onShareConversation: () -> Unit = {},
     onRenameConversation: (String) -> Unit = {},
@@ -661,6 +663,7 @@ internal fun ChatTopBar(
                                     }
                                 }
                                 com.newoether.agora.ui.fold.SideMenuItems { moreMenuOpen = false }
+                                NotebookMenuItem(conversationActionsEnabled) { moreMenuOpen = false; onNotebookClick() }
                                 AgoraDropdownMenuItem(
                                     text = { Text(stringResource(R.string.conversation_search)) },
                                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },

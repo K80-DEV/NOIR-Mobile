@@ -1,5 +1,6 @@
 package com.newoether.agora.viewmodel
 
+import com.newoether.agora.data.NotebookSettings
 import com.newoether.agora.model.RunEffectIdentity
 
 data class GenerationContext(
@@ -9,6 +10,10 @@ data class GenerationContext(
     val phoneReady: Boolean = false,
     val automationCaller: Boolean = false,
     val conversationId: String? = null,
+    /** For the tool that opens what was compacted out of this chat. Null without it. */
+    val lookBack: NotebookSettings? = null,
+    /** Send old results of tools shortened. */
+    val shortenResults: Boolean = false,
     val subagentToolsEnabled: Boolean = false,
     /** Exposes agent_delete; effective only together with [subagentToolsEnabled]. */
     val subagentDeleteEnabled: Boolean = false,

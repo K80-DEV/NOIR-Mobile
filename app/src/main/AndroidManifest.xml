@@ -54,6 +54,10 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <!-- The same for apps that read aloud. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application
@@ -356,6 +360,15 @@
             android:windowSoftInputMode="adjustResize"
             android:label="@string/meeting_title"
             android:theme="@style/Theme.Agora" />
+        <!-- Two people who speak different languages. -->
+        <activity
+            android:name=".translate.TranslatorActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
+            android:windowSoftInputMode="adjustResize"
+            android:label="@string/translator_title"
+            android:theme="@style/Theme.Agora" />
         <service
             android:name=".meeting.MeetingService"
             android:foregroundServiceType="microphone|specialUse"
@@ -406,6 +419,12 @@
         <!-- Answers a NOIR command request from its notification; internal only. -->
         <receiver
             android:name=".sync.noir.NoirApprovalReceiver"
+            android:exported="false" />
+
+        <!-- Tries a speech model from the user's files. A bad one ends only this process. -->
+        <service
+            android:name=".speech.OwnModelTrialService"
+            android:process=":model"
             android:exported="false" />
 
         <!-- Applies an ask_user answer given on a notification; internal only. -->

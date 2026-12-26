@@ -360,7 +360,7 @@ class GenerationRequestBuilderProviderDisplayTest {
     }
     @Test
     fun `conversation tool overrides are reflected immediately in effective settings`() {
-        val settings = mockk<SettingsRepository>()
+        val settings = mockk<SettingsRepository>().withNotebook()
         every { settings.conversationSettings } returns MutableStateFlow(
             mapOf(
                 "conversation" to ConversationSettings(
@@ -555,7 +555,7 @@ class GenerationRequestBuilderProviderDisplayTest {
     fun `generation provider admission waits for initial registry sync before resolving`() = runTest {
         val modelId = "custom-provider-00000000-0000-4000-8000-000000000001:model"
         val providerName = "Relay X"
-        val settings = mockk<SettingsRepository>()
+        val settings = mockk<SettingsRepository>().withNotebook()
         val providerRegistry = mockk<ProviderRegistry>()
         val gate = CompletableDeferred<Unit>()
         val events = mutableListOf<String>()
@@ -603,7 +603,7 @@ class GenerationRequestBuilderProviderDisplayTest {
         val providerId = "custom-provider-00000000-0000-4000-8000-000000000001"
         val providerAlias = "Relay X"
         val modelId = "$providerId:model"
-        val settings = mockk<SettingsRepository>()
+        val settings = mockk<SettingsRepository>().withNotebook()
         val providerRegistry = mockk<ProviderRegistry>()
         val appContext = mockk<Context>()
         val snackbars = mutableListOf<String>()
@@ -653,7 +653,7 @@ internal class RequestBuilderFixture(
     val modelId = "$providerName:model"
     val appContext = mockk<Context>()
     val snackbars = mutableListOf<String>()
-    val settings = mockk<SettingsRepository>()
+    val settings = mockk<SettingsRepository>().withNotebook()
     val conversations = mockk<ConversationRepository>()
     val memoryManager = mockk<MemoryManager>()
     val skillManager = mockk<SkillManager>()

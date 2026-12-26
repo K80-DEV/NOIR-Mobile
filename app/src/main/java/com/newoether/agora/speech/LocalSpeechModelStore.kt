@@ -5,6 +5,7 @@ import com.newoether.agora.data.ModelUse
 import com.newoether.agora.data.RecommendedGguf
 
 import android.content.Context
+import android.net.Uri
 import android.os.StatFs
 import com.newoether.agora.api.HttpClient
 import kotlinx.coroutines.CancellationException
@@ -52,16 +53,18 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
         .build()
 
     private val downloaded = downloadedLiteRt(root, ModelUse.LISTEN).also(LocalSpeechModels::know)
+    private val brought = ownModels(root, ModelUse.LISTEN).also(LocalSpeechModels::knowOwn)
     private val _status = MutableStateFlow(
-        (LocalSpeechModels.all + LocalSpeechModels.helpers + downloaded.mapNotNull { LocalSpeechModels.byId(it.speechId()) }).associate { it.id to initialStatus(it) },
+        (LocalSpeechModels.all + LocalSpeechModels.helpers + downloaded.mapNotNull { LocalSpeechModels.byId(it.speechId()) } + LocalSpeechModels.own).associate { it.id to initialStatus(it) },
     )
     val status: StateFlow<Map<String, LocalSpeechModelStatus>> = _status.asStateFlow()
 
     init {
+        val started = System.currentTimeMillis()
         // Directories of retired presets are unreachable from the UI, so nothing else frees them.
         scope.launch(Dispatchers.IO) {
-            val known = (LocalSpeechModels.all.map { it.id } + LocalSpeechModels.helpers.map { it.id } + downloaded.map { it.speechId() }).toSet()
-            root.listFiles()?.filter { it.isDirectory && it.name !in known }?.forEach { it.deleteRecursively() }
+            val known = (LocalSpeechModels.all.map { it.id } + LocalSpeechModels.helpers.map { it.id } + downloaded.map { it.speechId() } + brought.map { it.id }).toSet()
+            root.listFiles()?.filter { it.isDirectory && it.name !in known && it.lastModified() < started }?.forEach { it.deleteRecursively() }
         }
     }
 
@@ -76,6 +79,13 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
         return model
     }
 
+    /** Takes a model from the user's own files, after it was tried. */
+    suspend fun bring(context: Context, picked: List<Uri>, onProgress: (Long) -> Unit, onTrying: () -> Unit): LocalSpeechModel {
+        val model = importOwnModel(context, root, ModelUse.LISTEN, picked, onProgress, onTrying)
+        LocalSpeechModels.knowOwn(listOf(model))
+        return model.toSpeechModel().also { set(it, LocalSpeechModelStatus.Installed) }
+    }
+
     fun directory(model: LocalSpeechModel): File = File(root, model.id)
 
     fun isInstalled(model: LocalSpeechModel): Boolean {
@@ -86,6 +96,7 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
     }
 
     fun download(model: LocalSpeechModel, source: ModelDownloadSource) {
+        if (model.own != null) return
         jobs.start(model.id) {
             try {
                 runDownload(model, source)
@@ -123,7 +134,12 @@ internal class LocalSpeechModelStore(context: Context, private val scope: Corout
     suspend fun delete(model: LocalSpeechModel) {
         jobs.delete(model.id) {
             directory(model).deleteRecursively()
-            set(model, initialStatus(model))
+            if (model.own != null) {
+                LocalSpeechModels.forgetOwn(model.id)
+                _status.update { it - model.id }
+            } else {
+                set(model, initialStatus(model))
+            }
         }
     }
 

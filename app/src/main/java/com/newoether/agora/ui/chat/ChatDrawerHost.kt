@@ -34,11 +34,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.newoether.agora.data.ChatListStore
@@ -231,7 +234,10 @@ internal fun ChatDrawerHost(
     val roomy = with(density) { window.height.toDp() } >= WIDE_CHAT_MIN_HEIGHT
     val sideBySide = usesSideBySideDrawer(screenWidth) && foldFeature(FoldFeature.LIST)
     val fold = rememberBookFold().takeIf { sideBySide }
-    val drawerWidth = fold?.start ?: drawerWidthFor(screenWidth, preferredWidth)
+    val otherSide = panelOnOtherSide()
+    val drawerWidth = fold?.let { if (otherSide) screenWidth - it.end else it.start } ?: drawerWidthFor(screenWidth, preferredWidth)
+    /** What the panel and the fold take from the chat. */
+    val taken = fold?.let { if (otherSide) screenWidth - it.start else it.end } ?: drawerWidth
     val drawerWidthPx = with(density) { drawerWidth.toPx() }
 
     SideEffect {
@@ -262,6 +268,8 @@ internal fun ChatDrawerHost(
             state = dragState,
             orientation = Orientation.Horizontal,
             enabled = true,
+            // One pulls it out from the side where it is.
+            reverseDirection = otherSide != (LocalLayoutDirection.current == LayoutDirection.Rtl),
             startDragImmediately = state.isAnimationRunning,
             onDragStarted = { state.takeOverAnimation() },
             onDragStopped = { velocity -> state.settle(velocity, motionPolicy) },
@@ -276,7 +284,7 @@ internal fun ChatDrawerHost(
                 .fillMaxSize()
                 .then(
                     if (sideBySide) {
-                        Modifier.padding(start = (fold?.end ?: drawerWidth) * progress)
+                        if (otherSide) Modifier.padding(end = taken * progress) else Modifier.padding(start = taken * progress)
                     } else {
                         Modifier
                     }
@@ -304,9 +312,10 @@ internal fun ChatDrawerHost(
 
         Box(
             modifier = Modifier
+                .align(if (otherSide) Alignment.TopEnd else Alignment.TopStart)
                 .fillMaxHeight()
                 .width(drawerWidth)
-                .offset { IntOffset(state.offsetPx.roundToInt(), 0) }
+                .offset { IntOffset(state.offsetPx.roundToInt() * if (otherSide) -1 else 1, 0) }
                 .zIndex(2f),
         ) {
             CompositionLocalProvider(

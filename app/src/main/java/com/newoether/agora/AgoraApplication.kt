@@ -1,6 +1,7 @@
 package com.newoether.agora
 
 import android.app.Application
+import com.newoether.agora.speech.onlyTriesModels
 import com.newoether.agora.api.util.tokens.bpe.O200kBase
 import com.newoether.agora.applock.AppLock
 import com.newoether.agora.applock.AppLockGuard
@@ -61,6 +62,7 @@ class AgoraApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (onlyTriesModels()) return
         CrashReporter.install(this)
         registerActivityLifecycleCallbacks(AppLockGuard(AppLock.get(this)))
         if (PHONE_USE_SUPPORTED) {

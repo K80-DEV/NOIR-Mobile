@@ -2,6 +2,7 @@ package com.newoether.agora.automation
 
 import android.content.Context
 import com.newoether.agora.data.CompactMediaStore
+import com.newoether.agora.data.NotebookStore
 import com.newoether.agora.data.dataStore
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.viewmodel.BoundRunGenerationLauncher
@@ -81,5 +82,6 @@ internal class HeadlessCompactPipeline(
         generationManagerProvider = generationManagerProvider,
         continuationLauncher = { continuationLauncher },
         media = { CompactMediaStore(appContext.dataStore).settings.first() },
+        notebook = NotebookStore(appContext.dataStore)::of,
     )
 }

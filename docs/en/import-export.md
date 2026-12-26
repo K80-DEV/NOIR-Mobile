@@ -11,6 +11,7 @@ A `.agora` file is a versioned ZIP archive (currently format version 4). Dependi
 - active memory, saved memories, and Skills;
 - system prompts;
 - application settings and an imported custom font;
+- [meetings](meetings.md) with their recordings, only when explicitly selected;
 - the [local sandbox](sandbox.md): your files and the installed Linux systems, only when explicitly selected;
 - provider API keys and other secrets, only when explicitly selected.
 
@@ -40,7 +41,7 @@ To restore, choose **Import** on the phone. With the Nextcloud app installed, yo
 
 ## Import
 
-Before a native import, NOIR loads a preview and lists the categories present. Choose **Merge**, **Replace**, or **Skip** independently for conversations, memories, system prompts, settings, API keys, and the local sandbox. An archive version the installed app does not support displays an error and disables the Import confirmation.
+Before a native import, NOIR loads a preview and lists the categories present. Choose **Merge**, **Replace**, or **Skip** independently for conversations, memories, system prompts, settings, API keys, meetings, and the local sandbox. An archive version the installed app does not support displays an error and disables the Import confirmation.
 
 An import continues when you leave the app. A notification shows the progress and tells you when it is done or why it failed. **Cancel** works until NOIR starts to save. Nothing is changed before that. If Android ends the app during an import, NOIR tells you so the next time you open it.
 
@@ -63,6 +64,10 @@ A backup with settings also remembers your local models: names, settings and whi
 When you import such a backup, NOIR looks for those models in its own lists and shows them with their size. All are selected. Clear any you do not want. The models download first, then the import goes on by itself. If your new phone has another chip, NOIR picks the version of the model that fits it.
 
 **Continue without models** skips the rest, and a failed download never stops your chats from being imported. Models you added from your own files are only listed by name, so add those again yourself.
+
+## Meetings
+
+Tick **Meetings** in an export or in the automatic backup to include the texts and recordings. **Merge** adds what is missing and takes the version that was changed last. **Replace** makes the phone match the backup and deletes other meetings. How remembered voices sound is not included. Nothing is imported while a meeting is being recorded or written down.
 
 ## Local Sandbox
 

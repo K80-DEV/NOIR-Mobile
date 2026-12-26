@@ -52,6 +52,7 @@ internal object PortableSettingsArchive {
         putEncoded("contextLimits", sm.contextLimits.limits.first())
         putEncoded("spending", sm.spending.settings.first())
         putEncoded("contextCompactMedia", sm.compactMedia.settings.first())
+        putEncoded("chatNotebook", sm.notebook.settings.first())
         put("anthropicCacheEnabled", JsonPrimitive(sm.anthropicCacheEnabled.first()))
         put("anthropicCacheTtl", JsonPrimitive(sm.anthropicCacheTtl.first()))
         putEncoded("providerBaseUrls", sm.providerBaseUrls.first())
@@ -222,6 +223,7 @@ internal object PortableSettingsArchive {
             }
         }
         obj.decode<CompactMedia>("contextCompactMedia")?.let { imported -> sm.compactMedia.change { imported } }
+        obj.decode<NotebookSettings>("chatNotebook")?.let { imported -> sm.notebook.change { imported } }
         obj.decode<Map<String, String>>("providerBaseUrls")?.let { imported ->
             val remapped = imported.entries.associateTo(linkedMapOf()) { (name, url) ->
                 (importedProviderIdentities.providerNameRemap[name] ?: name) to url

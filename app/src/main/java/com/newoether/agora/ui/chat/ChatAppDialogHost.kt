@@ -34,6 +34,7 @@ internal class ChatAppDialogState internal constructor(
         private set
     var deleteConversationPhase by mutableStateOf(ChatDeleteDialogPhase.CONFIRM)
         private set
+    var notebookOf by mutableStateOf<String?>(null)
     var promptVisible by mutableStateOf(false)
         private set
     var advancedVisible by mutableStateOf(false)
@@ -215,6 +216,8 @@ internal fun ChatAppDialogHost(
             onDismiss = { state.longTaskVisible = false },
         )
     }
+
+    state.notebookOf?.let { id -> NotebookDialog(viewModel, id) { state.notebookOf = null } }
 
     if (state.toolsVisible) {
         ChatSessionToolsDialog(viewModel = viewModel, onDismiss = state::dismissTools)

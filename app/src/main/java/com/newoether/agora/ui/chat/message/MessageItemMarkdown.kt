@@ -123,6 +123,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.newoether.agora.viewmodel.FaceMarks
 import com.newoether.agora.R
+import com.newoether.agora.ui.common.LocalAgoraHaptics
 import com.newoether.agora.util.noOpBringIntoView
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.MessageSegment
@@ -224,6 +225,7 @@ internal fun AnimatedMarkdownText(
         } ?: content
     }
     val linkOpener = rememberMarkdownLinkOpener()
+    val haptics = LocalAgoraHaptics.current
     MarkdownText(
         content = rendered,
         node = node,
@@ -234,15 +236,25 @@ internal fun AnimatedMarkdownText(
                     val offset = layoutResult?.getOffsetForPosition(down.position)
                     val destination = offset?.let { markdownLinkAt(content, it) }
                     if (destination != null) {
+                        // Otherwise a long press would also select text or open the menu of the message.
+                        down.consume()
                         activeLink = if (content.isEmpty()) null else {
                             val start = offset.coerceIn(0, content.lastIndex)
                             content.getLinkAnnotations(start, start + 1).firstOrNull()
                         }
                         isPressed = true
                         // Take the tap before the platform text link handler so one tap opens once.
-                        val up = awaitTapUp(down, viewConfiguration.touchSlop)
+                        var held = true
+                        val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                            awaitTapUp(down, viewConfiguration.touchSlop).also { held = false }
+                        }
                         isPressed = false
-                        if (up != null) {
+                        if (held) {
+                            haptics.longPress()
+                            linkOpener.hold(destination)
+                            // The finger still rests on the link. Lifting it must not open it.
+                            do { val event = awaitPointerEvent(PointerEventPass.Initial); event.changes.forEach { it.consume() } } while (event.changes.any { it.pressed })
+                        } else if (up != null) {
                             up.consume()
                             linkOpener.activate(destination)
                         }

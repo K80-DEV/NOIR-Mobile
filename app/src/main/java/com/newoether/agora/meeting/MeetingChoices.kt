@@ -34,6 +34,9 @@ internal object MeetingChoices {
         "openai" to listOf("gpt-transcribe", "gpt-4o-transcribe-diarize"),
         // Says when each sentence was said, so ten minutes fit into one request.
         "groq" to listOf("whisper-large-v3", "whisper-large-v3-turbo"),
+        "openrouter" to listOf("openai/whisper-large-v3", "openai/gpt-4o-transcribe-diarize"),
+        "together" to listOf("openai/whisper-large-v3"),
+        "chutes" to listOf("whisper-large-v3-turbo"),
         "qwen" to listOf("qwen3-asr-flash"),
         "deepseek" to listOf("deepseek-asr"),
         "siliconflow" to listOf("FunAudioLLM/SenseVoiceSmall"),
@@ -65,12 +68,14 @@ internal object MeetingChoices {
         // Known from now on, also after a restart.
         LocalSpeechModels.know(parakeets)
         fun rank(model: LocalSpeechModel): Int = when {
+            // Whoever brings a model wants to use it.
+            model.own != null -> -1
             model.liteRt?.tensor != null -> if (language in european) 0 else 4
             model.id.startsWith("parakeet") -> if (language in european) 1 else 5
             model.id.startsWith("sense-voice") -> if (language in setOf("zh", "yue", "ja", "ko")) 0 else 6
             model.id.startsWith("qwen3") -> 3
             else -> if (language in european) 2 else 5
         }
-        return (LocalSpeechModels.all + parakeets.map(RecommendedGguf::toSpeechModel)).sortedBy(::rank)
+        return (LocalSpeechModels.own + LocalSpeechModels.all + parakeets.map(RecommendedGguf::toSpeechModel)).sortedBy(::rank)
     }
 }

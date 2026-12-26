@@ -42,6 +42,7 @@ internal fun cloudHearing(config: SpeechRecognitionConfig): CloudHearing {
         SpeechProtocols.DEEPGRAM, SpeechProtocols.ELEVENLABS -> CloudHearing(Hearing.SPEAKERS, 120 * MINUTE)
         // Google tells voices apart in recordings of up to 15 minutes.
         SpeechProtocols.GEMINI -> if ("transcribe" in model) CloudHearing(Hearing.SPEAKERS, 14 * MINUTE) else CloudHearing(Hearing.TEXT, MINUTE)
+        SpeechProtocols.CHUTES -> CloudHearing(Hearing.TIMES, 10 * MINUTE)
         SpeechProtocols.OPENAI -> when {
             "voxtral" in model -> CloudHearing(Hearing.SPEAKERS, 60 * MINUTE)
             "diarize" in model -> CloudHearing(Hearing.SPEAKERS, 20 * MINUTE)
@@ -81,6 +82,7 @@ internal object MeetingCloud {
                 terms.forEach { body.addFormDataPart("keyterms", it) }
                 Request.Builder().url("$base/speech-to-text").post(body.build()).header("xi-api-key", key).build()
             }
+            SpeechProtocols.CHUTES -> CloudSpeechProtocol.chutesRequest(base, key, language, base64(sound.readBytes()), times = true)
             SpeechProtocols.GEMINI -> gemini(config, base, key, terms, base64(sound.readBytes()))
             else -> {
                 val body = form().addFormDataPart("model", config.model)
@@ -137,6 +139,10 @@ internal object MeetingCloud {
             SpeechProtocols.GEMINI -> root.list("steps")?.flatMap { it.list("content").orEmpty() }?.flatMap { it.list("annotations").orEmpty() }
                 ?.filter { it.text("type") == "word_info" }?.takeIf { it.isNotEmpty() }
                 ?.let { words -> sentences(words.mapNotNull { it.word("start_offset", "end_offset", "speaker") }, spaced = false) }
+            SpeechProtocols.CHUTES -> root.list("chunks")?.mapNotNull { chunk ->
+                val (from, to) = (chunk["timestamp"] as? JsonArray)?.map { (it as? JsonPrimitive)?.doubleOrNull }?.takeIf { it.size == 2 } ?: return@mapNotNull null
+                buildJsonObject { put("start", from ?: return@mapNotNull null); put("end", to ?: from); put("text", chunk.text("text")) }.heard("start", "end", "text", "speaker")
+            }
             else -> root.list("segments")?.mapNotNull { it.heard("start", "end", "text", if ("speaker_id" in it) "speaker_id" else "speaker") }
         }
     }

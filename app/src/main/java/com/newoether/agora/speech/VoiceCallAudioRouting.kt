@@ -4,6 +4,8 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioRecord
 import android.os.Build
+import com.newoether.agora.data.SpeechInputDevices
+import com.newoether.agora.data.SpeechOutputDevices
 
 /** In-call speaker routing. [AUTO] follows the system: Bluetooth when connected, else loudspeaker. */
 enum class VoiceCallOutputRoute { AUTO, EARPIECE, SPEAKER, BLUETOOTH }
@@ -61,4 +63,11 @@ internal class VoiceCallAudioRouter(private val audioManager: AudioManager?) {
         } ?: return
         runCatching { rec.setPreferredDevice(target) }
     }
+}
+
+/** Without a choice of its own, the sound of a call stays with the microphone, as before. */
+internal fun callsOnSpeaker(input: String, output: String): Boolean = when (SpeechOutputDevices.normalize(output)) {
+    SpeechOutputDevices.SPEAKER -> true
+    SpeechOutputDevices.HEADSET -> false
+    else -> SpeechInputDevices.normalize(input) == SpeechInputDevices.BUILTIN
 }

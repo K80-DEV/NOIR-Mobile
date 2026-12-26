@@ -104,6 +104,7 @@ internal class MessageGenerationController(
         toUiMessage = { it.toUiChatMessage(appContext) },
         isConversationVisible = ::isConversationVisible,
         onAutomaticCompactContinuation = ::scheduleAutomaticCompactContinuation,
+        onAnswered = { request, config, state -> early.afterAnswer(request.conversationId, request.snapshot.config.maxContextWindow, config, state) },
     )
     private val standardContinuationLauncher = StandardGenerationContinuationLauncher(
         conversations = convRepo,
@@ -127,11 +128,12 @@ internal class MessageGenerationController(
         requestBuilder = requestBuilder,
         generationManagerProvider = generationManagerProvider,
         continuationLauncher = { standardContinuationLauncher },
-        media = { settings.settingsManager.compactMedia.settings.first() },
+        media = { settings.settingsManager.compactMedia.settings.first() }, notebook = settings.settingsManager.notebook::of,
         onCompactStarted = { conversationId, messageId ->
             requestScroll(conversationId, messageId, attachedOnly = true, origin = null)
         },
     )
+    private val early: EarlyCompaction = EarlyCompaction(settings.settingsManager.notebook::of, compactController)
     private val acceptanceNotifier = SendAcceptanceNotifier(clients)
     private val directAcceptedInputExecutor = DirectAcceptedInputEffectExecutor(
         conversations = convRepo,

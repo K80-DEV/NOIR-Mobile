@@ -5,6 +5,7 @@ import com.newoether.agora.speech.LocalSpeechModel
 import com.newoether.agora.speech.LocalSpeechModels
 import com.newoether.agora.speech.LocalTtsModel
 import com.newoether.agora.speech.LocalTtsModels
+import com.newoether.agora.speech.OWN_MODEL_ID
 import com.newoether.agora.speech.toSpeechModel
 import com.newoether.agora.speech.toTtsModel
 import com.newoether.agora.util.Constants
@@ -161,7 +162,7 @@ internal fun offerLocalModels(
     when {
         onPhone(found) -> found.copy(state = LocalModelOffer.State.ON_PHONE)
         found.size > 0 -> found
-        model.sha256.isEmpty() && (model.use == ModelUse.CHAT || model.use == ModelUse.SEARCH) ->
+        model.sha256.isEmpty() && (model.use == ModelUse.CHAT || model.use == ModelUse.SEARCH || model.preset.startsWith(OWN_MODEL_ID)) ->
             found.copy(state = LocalModelOffer.State.OWN_FILE)
         else -> found.copy(state = LocalModelOffer.State.UNAVAILABLE)
     }

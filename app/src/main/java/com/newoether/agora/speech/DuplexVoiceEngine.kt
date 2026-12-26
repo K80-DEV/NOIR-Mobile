@@ -18,6 +18,7 @@ import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
 import com.newoether.agora.data.SpeechInputDevices
+import com.newoether.agora.data.SpeechOutputDevices
 import com.newoether.agora.data.VoiceBargeInSensitivity
 import com.newoether.agora.data.VoiceEndOfTurnDelay
 import com.newoether.agora.util.DebugLog
@@ -48,6 +49,8 @@ internal interface DuplexVoiceListener {
 internal class DuplexVoiceEngine(
     context: Context,
     private val inputDevice: String = SpeechInputDevices.AUTO,
+    /** Chosen apart from the microphone, so one can hear with earphones and speak into the phone. */
+    private val outputDevice: String = SpeechOutputDevices.AUTO,
     private val spectrumAnalyzer: VoiceSpectrumAnalyzer,
     private val listener: DuplexVoiceListener,
     endOfTurnDelay: VoiceEndOfTurnDelay = VoiceEndOfTurnDelay.BALANCED,
@@ -436,11 +439,7 @@ internal class DuplexVoiceEngine(
                     it.type == AudioDeviceInfo.TYPE_USB_HEADSET
             }
             val speaker = commDevices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
-            val target = when (SpeechInputDevices.normalize(inputDevice)) {
-                SpeechInputDevices.BUILTIN -> speaker
-                SpeechInputDevices.HEADSET -> headset ?: speaker
-                else -> headset ?: speaker
-            }
+            val target = if (callsOnSpeaker(inputDevice, outputDevice)) speaker else headset ?: speaker
             if (target != null) {
                 runCatching { am.setCommunicationDevice(target) }
                 routeCleanup.set { runCatching { am.clearCommunicationDevice() } }
@@ -451,7 +450,7 @@ internal class DuplexVoiceEngine(
                     it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
                     it.type == AudioDeviceInfo.TYPE_USB_HEADSET
             }
-            if (!hasHeadset || SpeechInputDevices.normalize(inputDevice) == SpeechInputDevices.BUILTIN) {
+            if (!hasHeadset || callsOnSpeaker(inputDevice, outputDevice)) {
                 runCatching { am.isSpeakerphoneOn = true }
             }
         }

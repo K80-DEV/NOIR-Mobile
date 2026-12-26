@@ -54,6 +54,7 @@ internal object CloudSpeechProtocol {
             SpeechProtocols.ELEVENLABS -> elevenLabsRequest(base, key, model, language, terms, wav)
             SpeechProtocols.DEEPGRAM -> deepgramRequest(base, key, model, config.language.trim(), terms, wav)
             SpeechProtocols.DEEPSEEK -> deepSeekRequest(base, key, wav)
+            SpeechProtocols.CHUTES -> chutesRequest(base, key, language, base64(wav), times = false)
             else -> openAiRequest(base, key, model, language, terms, wav)
         }
     }
@@ -82,6 +83,17 @@ internal object CloudSpeechProtocol {
         return Request.Builder().url("$base/audio/transcriptions").post(body.build())
             .apply { if (key.isNotEmpty()) header("Authorization", "Bearer $key") }
             .build()
+    }
+
+    /** The answer is `{"text": …, "chunks": [{"timestamp": [from, to], "text": …}]}`. */
+    fun chutesRequest(base: String, key: String, language: String, sound: String, times: Boolean): Request {
+        val body = buildJsonObject {
+            put("audio_b64", sound)
+            put("return_timestamps", times)
+            if (language.isNotEmpty()) put("language", language)
+        }
+        return Request.Builder().url("$base/stt/whisper").post(body.toString().toRequestBody(jsonType))
+            .header("Authorization", "Bearer $key").build()
     }
 
     /** DeepSeek ASR: only the audio file; no model, language or vocabulary fields exist. */

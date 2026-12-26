@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -25,18 +26,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
+import com.newoether.agora.data.FoldSettings
 import com.newoether.agora.data.DEFAULT_SIDEBAR_WIDTH_DP
 import com.newoether.agora.data.SIDEBAR_WIDTH_PRESETS
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.data.repository.setSidebarWidthDp
 import com.newoether.agora.ui.components.AgoraDropdownMenu
 import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun SidebarWidthSettingsGroup(settings: SettingsRepository) {
+    val store = settings.settingsManager.foldables
+    val folds by remember(store) { store.settings }.collectAsState(FoldSettings())
+    val scope = rememberCoroutineScope()
     SettingsGroup(
         title = stringResource(R.string.appearance_interface),
-        items = listOf({ AgentNameSetting(settings.settingsManager) }, { SidebarWidthSetting(settings) }),
+        items = listOf<@Composable () -> Unit>({ AgentNameSetting(settings.settingsManager) }, { SidebarWidthSetting(settings) }) + looksFeatures.map { feature -> {
+            FoldSwitch(feature, folds.on(feature), enabled = true) { on -> scope.launch { store.change { it.with(feature, on) } } }
+        } },
     )
 }
 

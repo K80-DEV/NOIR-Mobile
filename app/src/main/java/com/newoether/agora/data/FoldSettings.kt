@@ -18,6 +18,8 @@ import kotlinx.serialization.json.Json
  */
 enum class FoldFeature(val key: String, val default: Boolean = true) {
     LIST("list"),
+    /** The list of chats on the side where one stops reading. */
+    OTHER_SIDE("other_side", false),
     SETTINGS("settings"),
     TASKS("tasks"),
     PANEL("panel"),
@@ -38,6 +40,8 @@ enum class FoldFeature(val key: String, val default: Boolean = true) {
     DESK_VOICE("desk_voice", false),
     FACE("face"),
     TEXT_FACE("text_face"),
+    /** A tab in the side panel that shows the face in place of the chats. */
+    FACE_TAB("face_tab"),
     /** Tells the AI about its face, see `FEELINGS_NOTE`. */
     FEELINGS("feelings"),
     FLASH("flash"),

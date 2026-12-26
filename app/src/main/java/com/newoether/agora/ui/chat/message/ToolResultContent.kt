@@ -4,6 +4,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -435,6 +436,8 @@ private fun WebSearchResult(
 ) {
     val uriHandler = LocalUriHandler.current
     val resultShape = RoundedCornerShape(12.dp)
+    var held by remember { mutableStateOf<String?>(null) }
+    held?.let { link -> LinkActionsDialog(link, onOpen = { runCatching { uriHandler.openUri(link) } }, onDismiss = { held = null }) }
     Column {
         body.results.forEachIndexed { index, item ->
             val title = item.title
@@ -445,8 +448,9 @@ private fun WebSearchResult(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(resultShape)
-                    .clickable(
+                    .combinedClickable(
                         enabled = safeUrl != null,
+                        onLongClick = { held = safeUrl },
                         onClick = {
                             safeUrl?.let { destination ->
                                 runCatching { uriHandler.openUri(destination) }

@@ -2,6 +2,7 @@ package com.newoether.agora.viewmodel
 
 import com.newoether.agora.api.util.splitContextForCompactRetention
 import com.newoether.agora.data.CompactMedia
+import com.newoether.agora.data.NotebookSettings
 import com.newoether.agora.data.BuiltInPrompts
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.model.ChatMessage
@@ -30,6 +31,7 @@ internal class ConversationCompactController(
     private val generationManagerProvider: () -> GenerationManager,
     private val continuationLauncher: () -> StandardGenerationContinuationLauncher,
     private val media: suspend () -> CompactMedia = { CompactMedia() },
+    private val notebook: suspend (String) -> NotebookSettings = { NotebookSettings(on = false) },
     private val onCompactStarted: (conversationId: String, messageId: String) -> Unit = { _, _ -> },
 ) {
     suspend fun automaticNeeded(
@@ -70,6 +72,7 @@ internal class ConversationCompactController(
         state: ConversationGenerationState,
         alreadyHoldsConversationLock: Boolean = false,
         continuesAfterSuccess: Boolean = false,
+        inBackground: Boolean = false,
     ): StandardCompactLaunch? {
         if (!operation.automaticNeeded(conversationId, contextLimit, config)) return null
         val snapshot = automaticSnapshot(conversationId, config)
@@ -82,6 +85,7 @@ internal class ConversationCompactController(
             touchConversationOnAdmission = false,
             alreadyHoldsConversationLock = alreadyHoldsConversationLock,
             continuesAfterSuccess = continuesAfterSuccess,
+            inBackground = inBackground,
         ).first
     }
 
@@ -138,6 +142,7 @@ internal class ConversationCompactController(
         touchConversationOnAdmission: Boolean,
         alreadyHoldsConversationLock: Boolean = false,
         continuesAfterSuccess: Boolean = false,
+        inBackground: Boolean = false,
     ): Pair<StandardCompactLaunch?, CompactResult> {
         val topology = conversations.getProviderContextTopologySnapshot(conversationId)
             ?: return null to CompactResult.NotNeeded
@@ -164,8 +169,14 @@ internal class ConversationCompactController(
             return null to CompactResult.Failed(CompactFailureReason.BOUNDARY_DISAPPEARED)
         }
 
+        val noted = notebook(conversationId)
         val generationSnapshot = snapshot.forCompact(request).let { compact ->
-            compact.copy(config = compact.config.copy(leftOut = media().leftOut(request.preserveSystemPrompt)))
+            compact.copy(
+                config = compact.config.copy(
+                    leftOut = media().leftOut(request.preserveSystemPrompt),
+                    initialUserPrompt = compact.config.initialUserPrompt + if (noted.on) ChatNotebook.ASK else "",
+                ),
+            )
         }
         val providerPath = generationManagerProvider().buildApiPath(
             GenerationApiPathRequest(
@@ -179,6 +190,7 @@ internal class ConversationCompactController(
         val transform = retainedTextTransform(
             path = providerPath.messages,
             retainLogicalMessages = request.retainLogicalMessages,
+            notes = if (noted.on) notes(conversationId, parent.id, target?.text, noted, snapshot.config.maxContextWindow) else null,
         )
         val messageId = target?.id ?: Constants.COMPACT_MSG_PREFIX + UUID.randomUUID()
         val launched = continuationLauncher().launch(
@@ -193,7 +205,8 @@ internal class ConversationCompactController(
                 conversationModelId = null,
                 touchConversationOnAdmission = touchConversationOnAdmission,
                 alreadyHoldsConversationLock = alreadyHoldsConversationLock,
-                queueDrainRequiresSuccess = true,
+                // A message that was written meanwhile goes out even if compacting in the background failed.
+                queueDrainRequiresSuccess = !inBackground,
                 continuesAfterSuccess = continuesAfterSuccess,
                 transformFinalText = transform,
             ),
@@ -298,6 +311,7 @@ internal class ConversationCompactController(
             imageGenEnabled = false,
             askUserEnabled = false,
             automationToolsEnabled = false,
+            lookBack = null,
             mcpToolsEnabled = false,
             shellEnabled = false,
             sandboxEnabled = false,
@@ -307,9 +321,25 @@ internal class ConversationCompactController(
         titleGenerationEnabled = false,
     )
 
+    /** Adds the notebook to a finished summary: the lines from before, what the model wrote, and the calls of tools. */
+    private suspend fun notes(conversationId: String, parentId: String, replaced: String?, settings: NotebookSettings, window: Int): (String) -> String {
+        val messages = ChatPast(conversations).messages(conversationId, upTo = parentId, sinceCompact = true)
+        val before = messages.lastOrNull(ChatMessage::isSuccessfulContextCompact)?.let { ChatNotebook.read(it.text) }.orEmpty()
+        // Compacting again starts from the summary before, but keeps what the user wrote into this one.
+        val own = replaced?.let(ChatNotebook::read).orEmpty().filter { it.byUser }
+        val old = before.filterNot { line -> own.any { it.id == line.id } } + own
+        val ids = HashMap<Int, String>()
+        return { answer ->
+            // It runs more than once for one answer, and the ids must not change.
+            var next = 0
+            ChatNotebook.compacted(answer, old, messages.filterNot { it.isContextCompact() }, settings, window) { ids.getOrPut(next++, ChatNotebook::newId) }
+        }
+    }
+
     private fun retainedTextTransform(
         path: List<ChatMessage>,
         retainLogicalMessages: Int,
+        notes: ((String) -> String)?,
     ): (String, MessageStatus) -> String {
         val semanticPath = path.filterNot {
             it.isContextCompact() && !it.isSuccessfulContextCompact()
@@ -323,7 +353,7 @@ internal class ConversationCompactController(
         return { generatedText, status ->
             val normalizedText = normalizeContextCompactOutput(generatedText)
             if (status == MessageStatus.SUCCESS && normalizedText.isNotBlank()) {
-                buildPersistedCompactText(normalizedText, retained)
+                buildPersistedCompactText(notes?.invoke(normalizedText) ?: normalizedText, retained)
             } else {
                 normalizedText
             }

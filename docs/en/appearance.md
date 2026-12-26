@@ -28,6 +28,8 @@ Open **Settings → Appearance** to configure NOIR's theme, motion, chat present
 
 ## A Face for the AI
 
+**Side panel.** Under Appearance, next to the sidebar width, **Side panel on the other side** puts the chat list on the right. It then opens from there too. **Face in the side panel** adds a second tab above the chats. It shows the face large, with what the AI does and how it feels.
+
 **Settings → A face for the AI** sets how the AI looks: eyes, visor, robot, cat, an imported character, or your own picture. The drawn faces come in four color sets. Your own picture tilts, breathes, and has a ring that follows the voice. It stays on the phone and is not part of backups.
 
 - **A small face in text chats** sits at the end of a running answer and shows whether the AI thinks, uses a tool, or writes. It listens while you dictate, and it speaks when you have an answer read aloud. Turn it off to get the plain dot back.

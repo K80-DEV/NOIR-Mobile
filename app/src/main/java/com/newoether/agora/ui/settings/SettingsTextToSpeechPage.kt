@@ -240,6 +240,7 @@ private fun TextToSpeechList(
                             modifier = Modifier.clickable { viewModel.speechOutput.setEnabled(!settings.enabled) },
                         )
                     },
+                    { SpeakerItem(settings.outputDevice, viewModel.speechOutput::setOutputDevice) },
                     {
                         TtsTestSettingsItem(
                             viewModel = viewModel,
@@ -333,7 +334,7 @@ private fun ttsConfigSummary(config: TextToSpeechConfig): String = when (config.
     SpeechEngineType.CLOUD -> {
         val preset = TtsCloudPresets.byId(config.presetId)
         val vendor = if (preset.custom) stringResource(R.string.speech_preset_custom) else preset.displayName
-        val voiceLabel = preset.voices.firstOrNull { it.id == config.voice }?.label ?: config.voice
+        val voiceLabel = preset.voicesFor(config.model).firstOrNull { it.id == config.voice }?.label ?: config.voice
         listOf(vendor, config.model, voiceLabel).filter { it.isNotBlank() }.joinToString(" · ")
     }
     SpeechEngineType.LOCAL -> {

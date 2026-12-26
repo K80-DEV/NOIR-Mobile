@@ -1,6 +1,7 @@
 package com.newoether.agora.speech
 
 import com.newoether.agora.data.SpeechProtocols
+import com.newoether.agora.util.Constants
 
 /**
  * A cloud recognizer preset. [savedKeyProvider] names the chat Provider whose saved key can be
@@ -71,6 +72,30 @@ internal object SpeechCloudPresets {
             baseUrl = "https://api.mistral.ai/v1",
             models = listOf("voxtral-mini-transcribe-3", "voxtral-small-transcribe-3"),
             savedKeyProvider = "Mistral",
+        ),
+        SpeechCloudPreset(
+            id = "openrouter",
+            displayName = "OpenRouter",
+            protocol = SpeechProtocols.OPENAI,
+            baseUrl = "https://openrouter.ai/api/v1",
+            models = listOf("openai/whisper-large-v3", "openai/gpt-4o-transcribe", "openai/gpt-4o-transcribe-diarize"),
+            savedKeyProvider = Constants.PROVIDER_OPEN_ROUTER,
+        ),
+        SpeechCloudPreset(
+            id = "together",
+            displayName = "Together AI",
+            protocol = SpeechProtocols.OPENAI,
+            baseUrl = "https://api.together.xyz/v1",
+            models = listOf("openai/whisper-large-v3", "nvidia/parakeet-tdt-0.6b-v3"),
+            savedKeyProvider = Constants.PROVIDER_TOGETHER,
+        ),
+        SpeechCloudPreset(
+            id = "chutes",
+            displayName = "Chutes",
+            protocol = SpeechProtocols.CHUTES,
+            baseUrl = "https://vonkaiser-audiodojo.chutes.ai",
+            models = listOf("whisper-large-v3-turbo"),
+            savedKeyProvider = Constants.PROVIDER_CHUTES,
         ),
         SpeechCloudPreset(
             id = "deepseek",

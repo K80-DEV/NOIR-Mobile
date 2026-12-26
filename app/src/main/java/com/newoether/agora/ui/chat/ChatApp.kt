@@ -384,7 +384,7 @@ fun ChatApp(
         motionPolicy = motionPolicy,
         onDrawerProgress = { drawerProgress = it },
         drawerContent = { drawerWidth, onRequestClose ->
-            ChatDrawerContent(
+            ChatSidePanel(
                 viewModel = viewModel,
                 drawerWidth = drawerWidth,
                 scope = scope,

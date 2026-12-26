@@ -28,6 +28,10 @@ Only features you use create their corresponding traffic:
 
 Crash reports are never uploaded automatically and do not contain conversation text, credentials, or device identifiers. NOIR has no general analytics/telemetry path.
 
+## Translator
+
+Nothing of a talk is stored. What is spoken goes to the model that listens, its text to the model that translates, and the translation to the voice. Each of them can run on the phone. See [Translator](translator.md).
+
 ## Meetings
 
 Recordings, their text and the voices you let NOIR remember stay on the phone. How a voice sounds is stored encrypted, and only if you choose that for a person. If an online service or your own server writes a meeting down, the whole recording goes there. Asking your AI about a meeting sends its text to the provider of your model. See [Meetings](meetings.md).

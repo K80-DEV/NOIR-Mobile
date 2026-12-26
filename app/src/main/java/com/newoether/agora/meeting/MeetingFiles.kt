@@ -73,6 +73,21 @@ internal class MeetingFiles(private val root: File) {
         mutable.update { all -> all.filterNot { it.id == id } }
     }
 
+    /** When its text was last written. */
+    fun changed(id: String): Long = File(folder(id), MEETING).lastModified()
+
+    /** Puts a meeting from a backup in place. If the backup has no sound, that of an older version can stay. */
+    @Synchronized
+    fun adopt(id: String, from: File, keepSound: Boolean) {
+        val folder = folder(id)
+        if (keepSound && from.listFiles().orEmpty().none { it.name.startsWith("audio.") }) sound(id)?.let { it.renameTo(File(from, it.name)) }
+        folder.deleteRecursively()
+        root.mkdirs()
+        if (!from.renameTo(folder)) throw IOException("The meeting could not be saved")
+        val meeting = read(folder) ?: throw IOException("A meeting is damaged")
+        mutable.update { all -> (all.filterNot { it.id == id } + meeting).sortedByDescending { it.created } }
+    }
+
     @Synchronized
     fun progress(id: String): Progress = runCatching { meetingJson.decodeFromString<Progress>(File(folder(id), PROGRESS).readText()) }.getOrDefault(Progress())
 
@@ -97,16 +112,19 @@ internal class MeetingFiles(private val root: File) {
         if (!next.renameTo(file)) throw IOException("The meeting could not be saved")
     }
 
-    private fun load(): List<Meeting> = root.listFiles { file -> file.isDirectory && ID.matches(file.name) }.orEmpty().mapNotNull { folder ->
+    private fun load(): List<Meeting> =
+        root.listFiles { file -> file.isDirectory && ID.matches(file.name) }.orEmpty().mapNotNull(::read).sortedByDescending { it.created }
+
+    private fun read(folder: File): Meeting? {
         val saved = runCatching { meetingJson.decodeFromString<Meeting>(File(folder, MEETING).readText()) }
-            .onFailure { DebugLog.w("Meetings", "A meeting could not be read", it) }.getOrNull()?.takeIf { it.id == folder.name } ?: return@mapNotNull null
+            .onFailure { DebugLog.w("Meetings", "A meeting could not be read", it) }.getOrNull()?.takeIf { it.id == folder.name } ?: return null
         // The app ended in the middle. What was recorded until then is there.
-        when (saved.state) {
+        return when (saved.state) {
             MeetingState.RECORDING -> saved.copy(state = MeetingState.WAITING, durationMs = runCatching { WavAudio(File(folder, "audio.wav")).use { it.durationMs } }.getOrDefault(0))
             MeetingState.WORKING -> saved.copy(state = MeetingState.WAITING)
             else -> saved
         }
-    }.sortedByDescending { it.created }
+    }
 
     private companion object {
         const val MEETING = "meeting.json"

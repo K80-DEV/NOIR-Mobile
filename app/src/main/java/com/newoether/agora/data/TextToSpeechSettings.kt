@@ -28,8 +28,12 @@ object TtsProtocols {
     const val DEEPSEEK = "deepseek"
     const val DASHSCOPE = "dashscope"
     const val ELEVENLABS = "elevenlabs"
+    /** Like OpenAI, but only whole WAV files, and only a little text at a time. */
+    const val GROQ = "groq"
+    const val MISTRAL = "mistral"
+    const val CHUTES = "chutes"
 
-    val all = setOf(OPENAI, GEMINI, DEEPSEEK, DASHSCOPE, ELEVENLABS)
+    val all = setOf(OPENAI, GEMINI, DEEPSEEK, DASHSCOPE, ELEVENLABS, GROQ, MISTRAL, CHUTES)
 }
 
 /**
@@ -61,6 +65,7 @@ data class TextToSpeechSettings(
     val enabled: Boolean = false,
     val configs: List<TextToSpeechConfig> = emptyList(),
     val activeId: String = "",
+    val outputDevice: String = SpeechOutputDevices.AUTO,
 ) {
     /** The selected synthesizer, falling back to the first one so a stale id never disables playback. */
     val active: TextToSpeechConfig?
@@ -70,6 +75,16 @@ data class TextToSpeechSettings(
     val usable: Boolean get() = enabled && active != null
 }
 
+/** Where voices are heard. Chosen apart from the microphone. */
+object SpeechOutputDevices {
+    const val AUTO = "auto"
+    const val SPEAKER = "speaker"
+    const val HEADSET = "headset"
+
+    fun normalize(raw: String?): String = raw?.takeIf { it == SPEAKER || it == HEADSET } ?: AUTO
+}
+
+internal val TTS_OUTPUT_DEVICE = stringPreferencesKey("text_to_speech_output_device")
 internal val TTS_ENABLED = booleanPreferencesKey("text_to_speech_enabled")
 internal val TTS_CONFIGS_JSON = stringPreferencesKey("text_to_speech_configs_json")
 internal val TTS_ACTIVE_ID = stringPreferencesKey("text_to_speech_active_id")
@@ -106,11 +121,16 @@ class TextToSpeechSettingsStore(private val dataStore: DataStore<Preferences>) {
             enabled = prefs[TTS_ENABLED] ?: false,
             configs = decodeTtsConfigs(prefs[TTS_CONFIGS_JSON]),
             activeId = prefs[TTS_ACTIVE_ID].orEmpty(),
+            outputDevice = SpeechOutputDevices.normalize(prefs[TTS_OUTPUT_DEVICE]),
         )
     }
 
     suspend fun setEnabled(enabled: Boolean) {
         dataStore.edit { it[TTS_ENABLED] = enabled }
+    }
+
+    suspend fun setOutputDevice(device: String) {
+        dataStore.edit { it[TTS_OUTPUT_DEVICE] = SpeechOutputDevices.normalize(device) }
     }
 
     suspend fun setActive(id: String) {
@@ -167,6 +187,7 @@ internal object TextToSpeechPortableSettings {
     const val ENABLED_KEY = "textToSpeechEnabled"
     const val CONFIGS_KEY = "textToSpeechConfigs"
     const val ACTIVE_KEY = "textToSpeechActiveId"
+    const val OUTPUT_KEY = "textToSpeechOutputDevice"
 
     private val listSerializer = ListSerializer(TextToSpeechConfig.serializer())
 
@@ -178,6 +199,7 @@ internal object TextToSpeechPortableSettings {
             ENABLED_KEY to JsonPrimitive(current.enabled),
             CONFIGS_KEY to ttsJson.encodeToJsonElement(listSerializer, portable),
             ACTIVE_KEY to (active?.let(::JsonPrimitive) ?: JsonNull),
+            OUTPUT_KEY to JsonPrimitive(current.outputDevice),
         )
     }
 
@@ -193,6 +215,7 @@ internal object TextToSpeechPortableSettings {
     ) {
         (obj[ENABLED_KEY] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
             ?.let { store.setEnabled(it) }
+        (obj[OUTPUT_KEY] as? JsonPrimitive)?.takeIf { it.isString }?.let { store.setOutputDevice(it.content) }
         val element = obj[CONFIGS_KEY] ?: return
         val imported = runCatching { ttsJson.decodeFromJsonElement(listSerializer, element) }
             .getOrNull()
@@ -219,6 +242,7 @@ internal object TextToSpeechPortableSettings {
 
     fun clear(prefs: MutablePreferences) {
         prefs.remove(TTS_ENABLED)
+        prefs.remove(TTS_OUTPUT_DEVICE)
         // LOCAL configs are device state; keep them while dropping portable entries.
         val local = decodeTtsConfigs(prefs[TTS_CONFIGS_JSON])
             .filter { it.type == SpeechEngineType.LOCAL }

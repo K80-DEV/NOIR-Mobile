@@ -423,7 +423,8 @@ internal class NativeBackupArchive private constructor(
             name == NativeBackupFormat.CONVERSATIONS_ENTRY ||
                 name == NativeBackupFormat.TASKS_ENTRY ||
                 name.startsWith(NativeBackupFormat.CONVERSATION_ENTRY_PREFIX) ||
-                name.startsWith(NativeBackupFormat.SANDBOX_PREFIX) && name != NativeBackupFormat.SANDBOX_INDEX_ENTRY
+                name.startsWith(NativeBackupFormat.SANDBOX_PREFIX) && name != NativeBackupFormat.SANDBOX_INDEX_ENTRY ||
+                name.startsWith(NativeBackupFormat.MEETINGS_PREFIX) && name != NativeBackupFormat.MEETINGS_INDEX_ENTRY
 
         private fun isInMemoryMetadata(name: String): Boolean =
             !isResourceEntry(name) && !isStreamedPayload(name)

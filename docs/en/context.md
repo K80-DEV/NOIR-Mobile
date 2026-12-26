@@ -37,6 +37,25 @@ Context Compact summarizes older context into a durable Compact capsule while ke
 - **Media in compaction** decides for pictures, videos, PDF pages, pictures from tools and attached files whether the model that writes the summary gets them or only a short note, such as `[Video: trip.mp4]`. The chat keeps everything. Your model has usually said what was in them already, so the summary is faster and cheaper without them.
 - **Also with Preserve Context** does the same when the summary goes on from the conversation as it was sent. A server of your own that keeps the conversation in memory may then have to read it again from the first medium on. Turn it off if that takes longer than sending the media.
 
+### The notebook
+
+A summary of a summary slowly forgets. So the model that compacts also writes down, line by line, what must last: facts, decisions, people, files and open tasks. These lines stay word for word in every later compaction. The latest tool calls are listed below them.
+
+- Open **Notebook of this chat** in the menu of a chat to read, correct, add or delete lines. The model never drops lines that you wrote.
+- The AI gets a tool, `look_back`, to open the notebook, every earlier tool call, its earlier thinking and the original messages of the same chat.
+- Under **Settings → Context → Memory and speed of long chats** you set how many tool calls are listed and how much earlier thinking may be opened, or switch the notebook off. A chat can have its own choice, in its notebook window.
+
+The notebook is part of the compacted message. Backups and [sync](noir-sync.md) contain it.
+
+### Speed
+
+- **Compact early, in the background** does it after an answer, a little before the limit, so nobody waits for it later. It is on.
+- **Compact model** can be a smaller, faster one.
+- **Shorten old tool results** sends only the beginning of long results that are several messages old. The AI can open them again. The cut moves only every fourth message, because each move makes a server read the chat again from there.
+- **Read ahead while you type** lets Ollama and your own servers read the chat as soon as you start to type. NOIR never does that with services from its provider list. If you added a paid service as a custom provider, leave it off.
+
+With your own llama.cpp server, NOIR keeps the beginning of a request the same, so that it can use its cache. If a second model or several chats push each other out of it, more slots (`--parallel`) and a larger cache (`--cache-ram`) help. Speculative decoding, where a small model guesses ahead, is also set in the server.
+
 You can also open the context indicator in the chat bottom bar and choose **Compact context**. Manual Compact uses the same generation controls as a normal response: an empty composer shows Stop, while text or attachments can be sent into the queue and run after Compact finishes.
 
 ## Compact Capsules

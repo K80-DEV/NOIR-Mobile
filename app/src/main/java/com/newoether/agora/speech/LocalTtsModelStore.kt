@@ -5,6 +5,7 @@ import com.newoether.agora.data.ModelUse
 import com.newoether.agora.data.RecommendedGguf
 
 import android.content.Context
+import android.net.Uri
 import android.os.StatFs
 import com.newoether.agora.api.HttpClient
 import kotlinx.coroutines.CancellationException
@@ -42,15 +43,17 @@ internal class LocalTtsModelStore(context: Context, private val scope: Coroutine
         .build()
 
     private val downloaded = downloadedLiteRt(root, ModelUse.SPEAK).also(LocalTtsModels::know)
+    private val brought = ownModels(root, ModelUse.SPEAK).also(LocalTtsModels::knowOwn)
     private val _status = MutableStateFlow(
-        (LocalTtsModels.all + downloaded.mapNotNull { LocalTtsModels.byId(it.speechId()) }).associate { it.id to initialStatus(it) },
+        (LocalTtsModels.all + downloaded.mapNotNull { LocalTtsModels.byId(it.speechId()) } + LocalTtsModels.own).associate { it.id to initialStatus(it) },
     )
     val status: StateFlow<Map<String, LocalSpeechModelStatus>> = _status.asStateFlow()
 
     init {
+        val started = System.currentTimeMillis()
         scope.launch(Dispatchers.IO) {
-            val known = (LocalTtsModels.all.map { it.id } + downloaded.map { it.speechId() }).toSet()
-            root.listFiles()?.filter { it.isDirectory && it.name !in known }?.forEach { it.deleteRecursively() }
+            val known = (LocalTtsModels.all.map { it.id } + downloaded.map { it.speechId() } + brought.map { it.id }).toSet()
+            root.listFiles()?.filter { it.isDirectory && it.name !in known && it.lastModified() < started }?.forEach { it.deleteRecursively() }
         }
     }
 
@@ -65,6 +68,13 @@ internal class LocalTtsModelStore(context: Context, private val scope: Coroutine
         return model
     }
 
+    /** Takes a model from the user's own files, after it was tried. */
+    suspend fun bring(context: Context, picked: List<Uri>, onProgress: (Long) -> Unit, onTrying: () -> Unit): LocalTtsModel {
+        val model = importOwnModel(context, root, ModelUse.SPEAK, picked, onProgress, onTrying)
+        LocalTtsModels.knowOwn(listOf(model))
+        return model.toTtsModel().also { set(it, LocalSpeechModelStatus.Installed) }
+    }
+
     fun directory(model: LocalTtsModel): File = File(root, model.id)
 
     fun isInstalled(model: LocalTtsModel): Boolean {
@@ -75,6 +85,7 @@ internal class LocalTtsModelStore(context: Context, private val scope: Coroutine
     }
 
     fun download(model: LocalTtsModel, source: ModelDownloadSource) {
+        if (model.own != null) return
         jobs.start(model.id) {
             try {
                 runDownload(model, source)
@@ -112,7 +123,12 @@ internal class LocalTtsModelStore(context: Context, private val scope: Coroutine
     suspend fun delete(model: LocalTtsModel) {
         jobs.delete(model.id) {
             directory(model).deleteRecursively()
-            set(model, initialStatus(model))
+            if (model.own != null) {
+                LocalTtsModels.forgetOwn(model.id)
+                _status.update { it - model.id }
+            } else {
+                set(model, initialStatus(model))
+            }
         }
     }
 

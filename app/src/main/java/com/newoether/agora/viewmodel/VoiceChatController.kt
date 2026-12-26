@@ -266,6 +266,7 @@ class VoiceChatController internal constructor(
                     val engine = DuplexVoiceEngine(
                         context = appContext,
                         inputDevice = sttSettings.inputDevice,
+                        outputDevice = speechOutput.settings.value.outputDevice,
                         spectrumAnalyzer = micSpectrum,
                         listener = createDuplexListener(mySession),
                         endOfTurnDelay = callPreferences.settings.value.endOfTurnDelay,

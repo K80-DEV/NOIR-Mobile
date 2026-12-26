@@ -16,6 +16,7 @@ import com.newoether.agora.speech.LatencyFillerAudio
 import com.newoether.agora.speech.LocalTtsEngine
 import com.newoether.agora.speech.LocalTtsModelStore
 import com.newoether.agora.speech.PcmAudioPlayer
+import com.newoether.agora.speech.SpeakerChoice
 import com.newoether.agora.speech.SystemTtsEngine
 import com.newoether.agora.speech.SystemTtsVoiceOption
 import com.newoether.agora.speech.TtsTextPreprocessor
@@ -109,6 +110,8 @@ class SpeechOutputController internal constructor(
     val settings: StateFlow<TextToSpeechSettings> =
         store.settings.stateIn(scope, SharingStarted.Eagerly, TextToSpeechSettings())
 
+    init { scope.launch { store.settings.collect { SpeakerChoice.device = it.outputDevice } } }
+
     private val _state = MutableStateFlow<SpeechOutputState>(SpeechOutputState.Idle)
     val state: StateFlow<SpeechOutputState> = _state.asStateFlow()
 
@@ -123,6 +126,10 @@ class SpeechOutputController internal constructor(
         }
     }
 
+    fun setOutputDevice(device: String) {
+        scope.launch { store.setOutputDevice(device) }
+    }
+
     fun setActive(id: String) {
         scope.launch { store.setActive(id) }
     }
@@ -135,7 +142,7 @@ class SpeechOutputController internal constructor(
         scope.launch { store.delete(id) }
     }
 
-    internal suspend fun listSystemVoices(): List<SystemTtsVoiceOption> = systemEngine.listVoices()
+    internal suspend fun listSystemVoices(app: String): List<SystemTtsVoiceOption> = systemEngine.listVoices(app)
 
     /**
      * Toggles speech playback for [messageId]. Tapping the active message stops playback; tapping

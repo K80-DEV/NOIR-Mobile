@@ -57,6 +57,7 @@ internal class BoundRunGenerationLauncher(
         request: AutomaticCompactContinuationRequest,
         state: ConversationGenerationState,
     ) -> Unit = { _, _ -> },
+    private val onAnswered: (BoundRunGenerationRequest, AutomaticCompactConfig, ConversationGenerationState) -> Unit = { _, _, _ -> },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     suspend fun launch(
@@ -130,6 +131,7 @@ internal class BoundRunGenerationLauncher(
                 streamScope = state.streamScope,
                 requestTrace = requestTrace,
             )
+            if (result.followUpParentMessageId == null && request.requestKind != "compact") onAnswered(request, automaticCompactConfig, state)
             result.followUpParentMessageId?.let { parentMessageId ->
                 onAutomaticCompactContinuation(
                     AutomaticCompactContinuationRequest(
