@@ -1,0 +1,29 @@
+<resources>
+    <string name="model_rule_provider">Провайдер</string>
+    <string name="model_rule_model">Модель</string>
+    <string name="model_rule_all">Все модели</string>
+    <string name="model_limits">Лимиты для провайдеров и моделей</string>
+    <string name="model_limits_desc">Модели могут прочитать разный объём. Лимит действует, как только чат использует эту модель, в том числе при смене модели посреди чата.</string>
+    <string name="model_limits_add">Добавить лимит</string>
+    <string name="model_limits_tokens">Токены</string>
+    <string name="model_limits_hint">Например, 256K или 1M</string>
+    <string name="spending">Лимиты расходов</string>
+    <string name="spending_on">Ограничить расходы на модели</string>
+    <string name="spending_desc">Считает токены каждого запроса по ценам, которые вы укажете.</string>
+    <string name="spending_so_far">Потрачено: %1$s сегодня, %2$s в этом месяце</string>
+    <string name="spending_day">В день</string>
+    <string name="spending_month">В месяц</string>
+    <string name="spending_none">Без лимита</string>
+    <string name="spending_amount_hint">Оставьте пустым, если лимит не нужен.</string>
+    <string name="spending_stop">Останавливаться на лимите</string>
+    <string name="spending_stop_desc">Модели с ценой тогда ждут следующего дня или месяца. Если выключено, NOIR только сообщит вам.</string>
+    <string name="spending_prices">Цены</string>
+    <string name="spending_price_add">Добавить цену</string>
+    <string name="spending_price_desc">Сколько стоит миллион токенов. Узнайте у провайдера и везде используйте одну валюту.</string>
+    <string name="spending_cached">Ввод из кэша (необязательно)</string>
+    <string name="spending_unpriced">Использованы в этом месяце, но не учтены, потому что нет цены: %1$s</string>
+    <string name="spending_stopped_day">Лимит расходов на сегодня исчерпан: %1$s из %2$s. Модели без цены продолжают отвечать. Изменить лимит можно в настройках использования.</string>
+    <string name="spending_stopped_month">Лимит расходов на этот месяц исчерпан: %1$s из %2$s. Модели без цены продолжают отвечать. Изменить лимит можно в настройках использования.</string>
+    <string name="spending_told_day">Потрачено сегодня: %1$s из %2$s.</string>
+    <string name="spending_told_month">Потрачено в этом месяце: %1$s из %2$s.</string>
+</resources>

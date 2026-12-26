@@ -2,6 +2,8 @@ package com.newoether.agora.api
 
 const val LOCAL_CONTEXT_CAPACITY_ERROR_CODE = "local_context_capacity"
 
+enum class SpendingPeriod { DAY, MONTH }
+
 /**
  * Typed error hierarchy for LLM generation failures.
  *
@@ -103,6 +105,9 @@ sealed class GenerationError {
         val details: String,
     ) : GenerationError()
 
+    /** The user's own spending limit is reached. No request was sent. */
+    data class SpendingLimit(val period: SpendingPeriod, val spent: Double, val limit: Double) : GenerationError()
+
     /** Wraps an unexpected exception. */
     data class Unknown(
         val cause: Throwable
@@ -163,6 +168,7 @@ sealed class GenerationError {
         is LocalModel -> message
         is Configuration -> message
         is RequestFormat -> "Request validation failed before sending ($provider): $details"
+        is SpendingLimit -> "The spending limit for this ${period.name.lowercase()} is reached."
         is Unknown -> detail()
         Cancelled -> "Generation cancelled."
         Timeout -> "Request timed out."

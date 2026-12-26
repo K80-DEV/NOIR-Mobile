@@ -1,0 +1,29 @@
+<resources>
+    <string name="model_rule_provider">Nhà cung cấp</string>
+    <string name="model_rule_model">Mô hình</string>
+    <string name="model_rule_all">Tất cả mô hình</string>
+    <string name="model_limits">Giới hạn theo nhà cung cấp và mô hình</string>
+    <string name="model_limits_desc">Mỗi mô hình đọc được một lượng khác nhau. Giới hạn áp dụng ngay khi cuộc trò chuyện dùng mô hình đó, kể cả khi bạn đổi giữa chừng.</string>
+    <string name="model_limits_add">Thêm giới hạn</string>
+    <string name="model_limits_tokens">Token</string>
+    <string name="model_limits_hint">Ví dụ 256K hoặc 1M</string>
+    <string name="spending">Giới hạn chi tiêu</string>
+    <string name="spending_on">Giới hạn chi phí của mô hình</string>
+    <string name="spending_desc">Tính token của mỗi yêu cầu theo giá mà bạn nhập.</string>
+    <string name="spending_so_far">Đã chi: %1$s hôm nay, %2$s tháng này</string>
+    <string name="spending_day">Mỗi ngày</string>
+    <string name="spending_month">Mỗi tháng</string>
+    <string name="spending_none">Không giới hạn</string>
+    <string name="spending_amount_hint">Để trống nếu không muốn giới hạn.</string>
+    <string name="spending_stop">Dừng khi đạt giới hạn</string>
+    <string name="spending_stop_desc">Khi đó các mô hình có giá sẽ chờ đến ngày hoặc tháng sau. Nếu tắt, NOIR chỉ thông báo cho bạn.</string>
+    <string name="spending_prices">Giá</string>
+    <string name="spending_price_add">Thêm giá</string>
+    <string name="spending_price_desc">Giá của một triệu token. Xem ở nhà cung cấp và dùng cùng một loại tiền ở mọi nơi.</string>
+    <string name="spending_cached">Đầu vào từ bộ nhớ đệm (không bắt buộc)</string>
+    <string name="spending_unpriced">Đã dùng trong tháng này nhưng không tính vì thiếu giá: %1$s</string>
+    <string name="spending_stopped_day">Đã đạt giới hạn chi tiêu hôm nay: %1$s trên %2$s. Các mô hình không có giá vẫn trả lời. Bạn có thể đổi trong Cài đặt, mục sử dụng.</string>
+    <string name="spending_stopped_month">Đã đạt giới hạn chi tiêu tháng này: %1$s trên %2$s. Các mô hình không có giá vẫn trả lời. Bạn có thể đổi trong Cài đặt, mục sử dụng.</string>
+    <string name="spending_told_day">Đã chi hôm nay: %1$s trên %2$s.</string>
+    <string name="spending_told_month">Đã chi tháng này: %1$s trên %2$s.</string>
+</resources>

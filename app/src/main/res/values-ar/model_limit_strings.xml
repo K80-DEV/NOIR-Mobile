@@ -1,0 +1,29 @@
+<resources>
+    <string name="model_rule_provider">المزوّد</string>
+    <string name="model_rule_model">النموذج</string>
+    <string name="model_rule_all">كل النماذج</string>
+    <string name="model_limits">حدود المزوّدين والنماذج</string>
+    <string name="model_limits_desc">تختلف كمية ما يمكن لكل نموذج قراءته. يُطبَّق الحد بمجرد أن تستخدم الدردشة ذلك النموذج، حتى عند التبديل في منتصفها.</string>
+    <string name="model_limits_add">إضافة حد</string>
+    <string name="model_limits_tokens">الرموز</string>
+    <string name="model_limits_hint">مثال: 256K أو 1M</string>
+    <string name="spending">حدود الإنفاق</string>
+    <string name="spending_on">تحديد تكلفة النماذج</string>
+    <string name="spending_desc">يحسب رموز كل طلب بالأسعار التي تدخلها.</string>
+    <string name="spending_so_far">المنفَق: %1$s اليوم، %2$s هذا الشهر</string>
+    <string name="spending_day">في اليوم</string>
+    <string name="spending_month">في الشهر</string>
+    <string name="spending_none">بلا حد</string>
+    <string name="spending_amount_hint">اتركه فارغًا إذا لم ترد حدًا.</string>
+    <string name="spending_stop">التوقف عند الحد</string>
+    <string name="spending_stop_desc">تنتظر النماذج ذات السعر عندها حتى اليوم أو الشهر التالي. عند الإيقاف يكتفي NOIR بإبلاغك.</string>
+    <string name="spending_prices">الأسعار</string>
+    <string name="spending_price_add">إضافة سعر</string>
+    <string name="spending_price_desc">سعر مليون رمز. ابحث عنه لدى المزوّد واستخدم العملة نفسها دائمًا.</string>
+    <string name="spending_cached">الإدخال من الذاكرة المؤقتة (اختياري)</string>
+    <string name="spending_unpriced">استُخدمت هذا الشهر لكنها لم تُحسب لعدم وجود سعر: %1$s</string>
+    <string name="spending_stopped_day">بلغتَ حد الإنفاق لليوم: %1$s من %2$s. النماذج التي لا سعر لها ما زالت تجيب. يمكنك تغيير الحد في صفحة الاستخدام في الإعدادات.</string>
+    <string name="spending_stopped_month">بلغتَ حد الإنفاق لهذا الشهر: %1$s من %2$s. النماذج التي لا سعر لها ما زالت تجيب. يمكنك تغيير الحد في صفحة الاستخدام في الإعدادات.</string>
+    <string name="spending_told_day">المنفَق اليوم: %1$s من %2$s.</string>
+    <string name="spending_told_month">المنفَق هذا الشهر: %1$s من %2$s.</string>
+</resources>

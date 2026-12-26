@@ -1,5 +1,7 @@
 package com.newoether.agora.presentation
 
+import com.newoether.agora.data.contextWindowFor
+import com.newoether.agora.data.forModel
 import com.newoether.agora.data.ConversationSettings
 import com.newoether.agora.data.CustomProviderConfig
 import com.newoether.agora.data.isResponsesApiEnabledForProvider
@@ -66,6 +68,7 @@ internal fun resolveEffectiveConversationControls(
     openAiResponsesApiEnabled: Boolean,
     customProviders: List<CustomProviderConfig>,
     selectedModel: String = "",
+    contextLimits: Map<String, Int> = emptyMap(),
 ): EffectiveConversationControls {
     val isEmbeddedLocalModel = selectedProviderName == Constants.PROVIDER_LOCAL
     val thinking = conversationOverride?.thinkingEnabled ?: requireNotNull(global.thinkingEnabled)
@@ -106,7 +109,9 @@ internal fun resolveEffectiveConversationControls(
         showLowContextMode = isEmbeddedLocalModel,
         lowContextModeEnabled = isEmbeddedLocalModel &&
             (conversationOverride?.lowContextModeEnabled ?: requireNotNull(global.lowContextModeEnabled)),
-        contextWindow = ContextBudget.normalize(conversationOverride?.contextWindow ?: requireNotNull(global.contextWindow)),
+        contextWindow = contextWindowFor(
+            conversationOverride?.contextWindow, contextLimits.forModel(selectedModel, customProviders), requireNotNull(global.contextWindow),
+        ),
         disabledToolGroups = conversationOverride?.disabledToolGroups.orEmpty(),
     )
 }

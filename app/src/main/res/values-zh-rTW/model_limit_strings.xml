@@ -1,0 +1,29 @@
+<resources>
+    <string name="model_rule_provider">供應商</string>
+    <string name="model_rule_model">模型</string>
+    <string name="model_rule_all">所有模型</string>
+    <string name="model_limits">供應商與模型的上限</string>
+    <string name="model_limits_desc">不同模型能讀取的內容量不同。只要聊天使用該模型，上限就會生效，中途切換模型時也一樣。</string>
+    <string name="model_limits_add">新增上限</string>
+    <string name="model_limits_tokens">Token</string>
+    <string name="model_limits_hint">例如 256K 或 1M</string>
+    <string name="spending">支出限額</string>
+    <string name="spending_on">限制模型費用</string>
+    <string name="spending_desc">依你填寫的價格計算每次請求的 Token。</string>
+    <string name="spending_so_far">已支出：今天 %1$s，本月 %2$s</string>
+    <string name="spending_day">每天</string>
+    <string name="spending_month">每月</string>
+    <string name="spending_none">無限額</string>
+    <string name="spending_amount_hint">留空表示無限額。</string>
+    <string name="spending_stop">達到限額時停止</string>
+    <string name="spending_stop_desc">有價格的模型會等到隔天或下個月再回答。關閉後，NOIR 只會提醒你。</string>
+    <string name="spending_prices">價格</string>
+    <string name="spending_price_add">新增價格</string>
+    <string name="spending_price_desc">每一百萬 Token 的價格。請向供應商查詢，並統一使用同一種貨幣。</string>
+    <string name="spending_cached">快取輸入（選填）</string>
+    <string name="spending_unpriced">本月使用過，但因缺少價格未計入：%1$s</string>
+    <string name="spending_stopped_day">已達到今天的支出限額：%1$s / %2$s。沒有價格的模型仍會回答。可以在設定的用量頁面變更限額。</string>
+    <string name="spending_stopped_month">已達到本月的支出限額：%1$s / %2$s。沒有價格的模型仍會回答。可以在設定的用量頁面變更限額。</string>
+    <string name="spending_told_day">今天已支出：%1$s / %2$s。</string>
+    <string name="spending_told_month">本月已支出：%1$s / %2$s。</string>
+</resources>

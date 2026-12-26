@@ -7,6 +7,7 @@ import com.newoether.agora.api.GenerationError
 import com.newoether.agora.api.LlmProvider
 import com.newoether.agora.api.ProviderConfig
 import com.newoether.agora.api.StreamEvent
+import com.newoether.agora.data.SpendingGuard
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.util.Constants
 import kotlinx.coroutines.flow.Flow
@@ -127,7 +128,7 @@ internal class ChatModels(
             var failure: GenerationError? = null
             var thrown: Throwable? = null
             var retried = false
-            flow { model.config().let { emitAll(model.provider.generateResponse(model.project(messages, it), it)) } }
+            flow { model.config().let { emitAll(SpendingGuard.guard(model.id, model.provider.generateResponse(model.project(messages, it), it))) } }
                 .catch { thrown = it; failure = GenerationError.Unknown(it) }
                 .transformWhile { event ->
                     when {

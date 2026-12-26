@@ -1,0 +1,29 @@
+<resources>
+    <string name="model_rule_provider">プロバイダー</string>
+    <string name="model_rule_model">モデル</string>
+    <string name="model_rule_all">すべてのモデル</string>
+    <string name="model_limits">プロバイダーとモデルごとの上限</string>
+    <string name="model_limits_desc">読める量はモデルによって違います。上限は、チャットがそのモデルを使うとすぐに適用されます。途中で切り替えた場合も同じです。</string>
+    <string name="model_limits_add">上限を追加</string>
+    <string name="model_limits_tokens">トークン</string>
+    <string name="model_limits_hint">例: 256K、1M</string>
+    <string name="spending">支出の上限</string>
+    <string name="spending_on">モデルの費用を制限する</string>
+    <string name="spending_desc">入力した価格で、リクエストごとのトークンを計算します。</string>
+    <string name="spending_so_far">支出: 今日 %1$s、今月 %2$s</string>
+    <string name="spending_day">1 日あたり</string>
+    <string name="spending_month">1 か月あたり</string>
+    <string name="spending_none">上限なし</string>
+    <string name="spending_amount_hint">空欄にすると上限なしになります。</string>
+    <string name="spending_stop">上限で停止する</string>
+    <string name="spending_stop_desc">価格のあるモデルは、翌日または翌月まで待ちます。オフの場合、NOIR はお知らせだけします。</string>
+    <string name="spending_prices">価格</string>
+    <string name="spending_price_add">価格を追加</string>
+    <string name="spending_price_desc">100 万トークンあたりの価格です。プロバイダーで確認し、すべて同じ通貨で入力してください。</string>
+    <string name="spending_cached">キャッシュからの入力 (任意)</string>
+    <string name="spending_unpriced">今月使いましたが、価格がないため計算に含まれていません: %1$s</string>
+    <string name="spending_stopped_day">今日の支出の上限に達しました: %1$s / %2$s。価格のないモデルは引き続き使えます。上限は設定の使用状況で変更できます。</string>
+    <string name="spending_stopped_month">今月の支出の上限に達しました: %1$s / %2$s。価格のないモデルは引き続き使えます。上限は設定の使用状況で変更できます。</string>
+    <string name="spending_told_day">今日の支出: %1$s / %2$s</string>
+    <string name="spending_told_month">今月の支出: %1$s / %2$s</string>
+</resources>

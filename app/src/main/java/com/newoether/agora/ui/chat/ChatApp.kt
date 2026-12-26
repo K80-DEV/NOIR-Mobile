@@ -371,10 +371,11 @@ fun ChatApp(
     )
 
     val sidebarWidthDp by viewModel.settings.sidebarWidthDp.collectAsState()
+    var attachDropped by remember { mutableStateOf<(List<android.net.Uri>) -> Unit>({}) }
     CompositionLocalProvider(LocalAgoraHaptics provides haptics, com.newoether.agora.ui.chat.message.LocalVideoFallback provides viewModel) {
     ChatDrawerHost(
         state = drawerState,
-        preferredWidth = sidebarWidthDp.dp,
+        preferredWidth = sidebarWidthDp.dp, wideList = rememberWideChatList(viewModel.settings.settingsManager.chatList),
         drawerEnabled = drawerEnabled,
         motionPolicy = motionPolicy,
         onDrawerProgress = { drawerProgress = it },
@@ -403,6 +404,7 @@ fun ChatApp(
             modifier = Modifier
                 .fillMaxSize()
                 .clearFocusOnTap()
+                .chatDropTarget(textFieldState) { attachDropped(it) }
                 .onSizeChanged { scrollCoordinator.recordViewportHeight(it.height) }
         ) {
             val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -686,15 +688,13 @@ fun ChatApp(
                 },
                 voicePhaseLabelEnabled = voicePhaseLabelEnabled,
             ) { attachmentIngress, voiceChatEntry ->
+                SideEffect { attachDropped = { attachmentIngress.importUris(composerOwnerId, it, null, true) } }
                 ChatBottomBar(
                         submissionController = viewModel.conversationComposerSubmission,
                         composerOwnerId = composerOwnerId,
                         composerController = viewModel.conversationComposer,
                         composerSnapshot = composerSnapshot,
-                        onStopGeneration = {
-                            haptics.interrupt()
-                            viewModel.stopGeneration()
-                        },
+                        onStopGeneration = { haptics.interrupt(); viewModel.stopGeneration() },
                         isLoading = isLoading,
                         isCompacting = isCompacting,
                         isSwitching = isSwitching,
@@ -744,9 +744,7 @@ fun ChatApp(
                         textFieldState = textFieldState,
                         composerState = composer,
                         focusRequester = inputFocusRequester,
-                        onInputFocusChanged = { focused ->
-                            scrollCoordinator.setComposerInputFocused(focused)
-                        },
+                        onInputFocusChanged = scrollCoordinator::setComposerInputFocused,
                         isExpanded = isExpanded,
                         isExpandAnimating = isExpandAnimating,
                         onCollapse = { isExpanded = false },

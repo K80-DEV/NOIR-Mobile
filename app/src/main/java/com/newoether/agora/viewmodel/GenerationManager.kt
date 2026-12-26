@@ -1,5 +1,6 @@
 package com.newoether.agora.viewmodel
 
+import com.newoether.agora.api.GenerationError
 import android.app.Application
 import android.os.SystemClock
 import com.newoether.agora.util.DebugLog
@@ -441,7 +442,7 @@ class GenerationManager(
                             },
                             onFirstEvent = onFirstEvent,
                             onEvent = { event ->
-                                providerResponded = true
+                                if ((event as? StreamEvent.Error)?.error !is GenerationError.SpendingLimit) providerResponded = true
                                 output.toolOverlay.providerName = models.current.service
                                 output.handleStreamEvent(
                                     event = event,

@@ -12,6 +12,16 @@ The context indicator in the chat bottom bar shows estimated usage. The estimate
 
 A conversation can override the default context window from its advanced settings.
 
+## Limits for Each Model
+
+Models differ in how much they can read. Under **Limits for providers and models**, enter the size for a provider, for example 256K, or for one of its models. Presets go up to 1M, and you can type other values such as `200000`.
+
+- NOIR uses the limit of the model that answers. Change the model in the middle of a chat and the budget changes with it.
+- A limit for a single model counts before the one for its provider. Models without a limit use the Default Context Window.
+- A chat's own context window still counts, but never beyond the limit of its model.
+
+Limits follow a model or custom provider when you rename it, and are included in Settings backups.
+
 ## Visualize Context Roll-Out
 
 Enable **Visualize Context Roll-Out** to dim messages that are outside the current provider-visible window. The messages remain in the conversation and can become visible to the model again after switching branches or increasing the budget.

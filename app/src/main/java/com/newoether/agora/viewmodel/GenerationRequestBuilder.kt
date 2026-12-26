@@ -9,6 +9,8 @@ import com.newoether.agora.api.util.prepareMessages
 import com.newoether.agora.api.util.tokens.ContextCostModels
 import com.newoether.agora.api.util.tokens.CostModelContextEstimator
 import com.newoether.agora.data.ChatBackupStore
+import com.newoether.agora.data.contextWindowFor
+import com.newoether.agora.data.forModel
 import com.newoether.agora.data.ConversationSettings
 import com.newoether.agora.data.MemoryManager
 import com.newoether.agora.data.SkillManager
@@ -26,7 +28,6 @@ import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.ModelId
 import com.newoether.agora.model.ModelThinkingCapabilities
-import com.newoether.agora.model.ContextBudget
 import com.newoether.agora.model.OpenAiServiceTiers
 import com.newoether.agora.model.apiModelName
 import com.newoether.agora.util.Constants
@@ -212,9 +213,7 @@ class GenerationRequestBuilder(
         overrides: ConversationSettings,
     ): ConversationSettings {
         return ConversationSettings(
-            contextWindow = ContextBudget.normalize(
-                overrides.contextWindow ?: settings.maxContextWindow.value
-            ),
+            contextWindow = overrides.contextWindow, // The limit of the model joins in buildConfigAndContext.
             temperature = overrides.temperature ?: settings.defaultTemperature.value,
             maxTokens = overrides.maxTokens ?: settings.defaultMaxTokens.value,
             topP = overrides.topP ?: settings.defaultTopP.value,
@@ -542,8 +541,8 @@ class GenerationRequestBuilder(
             modelId = apiModelId,
             apiKey = activeKey,
             effectiveSystemPrompt = resolvedSystemPrompt,
-            maxContextWindow = ContextBudget.normalize(
-                effectiveSettings.contextWindow ?: settings.maxContextWindow.value
+            maxContextWindow = contextWindowFor(
+                effectiveSettings.contextWindow, settings.contextLimits.value.forModel(modelId, cacheProviders), settings.maxContextWindow.value,
             ),
             codeExecutionEnabled = if (lowContextModeEnabled) false
             else effectiveSettings.codeExecutionEnabled ?: settings.codeExecutionEnabled.value,

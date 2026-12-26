@@ -1,5 +1,6 @@
 package com.newoether.agora.data
 
+import com.newoether.agora.api.GenerationError
 import com.newoether.agora.api.StreamEvent
 import com.newoether.agora.data.local.UsageLedgerDao
 import com.newoether.agora.data.local.UsageLedgerRow
@@ -117,6 +118,7 @@ internal class RequestUsageTracker {
         private set
 
     fun observe(event: StreamEvent) {
+        if (event is StreamEvent.Error && event.error is GenerationError.SpendingLimit) return // Nothing was sent.
         responded = true
         when (event) {
             is StreamEvent.UsageUpdate -> usage = event.usage

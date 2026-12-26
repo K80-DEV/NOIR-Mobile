@@ -13,10 +13,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.R
 import com.newoether.agora.ui.chat.search.DrawerSearchBar
@@ -47,6 +51,7 @@ class ChatDrawerContentTest {
             ChatDrawerHost(
                 state = state,
                 preferredWidth = preferredWidth,
+                wideList = WideChatList(true) {},
                 drawerEnabled = true,
                 motionPolicy = AgoraMotionPolicy(reduceMotion = true),
                 onDrawerProgress = {},
@@ -61,6 +66,57 @@ class ChatDrawerContentTest {
         compose.onNodeWithTag("drawer").assertIsDisplayed().assertWidthIsEqualTo(360.dp)
         compose.runOnIdle { preferredWidth = 240.dp }
         compose.onNodeWithTag("drawer").assertIsDisplayed().assertWidthIsEqualTo(240.dp)
+    }
+
+    private class Window(size: IntSize) : WindowInfo {
+        override var containerSize by mutableStateOf(size)
+        override val isWindowFocused = true
+    }
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-mdpi")
+    fun unfoldingShowsTheListBesideTheChatAndFoldingPutsItAway() {
+        val folded = IntSize(410, 883)
+        val open = IntSize(852, 883)
+        val window = Window(folded)
+        var wanted by mutableStateOf<Boolean?>(null)
+        lateinit var state: ChatDrawerState
+        lateinit var scope: kotlinx.coroutines.CoroutineScope
+        val motion = AgoraMotionPolicy(reduceMotion = true)
+        compose.setContent {
+            state = rememberChatDrawerState()
+            scope = androidx.compose.runtime.rememberCoroutineScope()
+            CompositionLocalProvider(LocalWindowInfo provides window) {
+                ChatDrawerHost(
+                    state = state, preferredWidth = 360.dp, wideList = WideChatList(wanted) { wanted = it },
+                    drawerEnabled = true, motionPolicy = motion, onDrawerProgress = {},
+                    drawerContent = { _, _ -> Box(Modifier.fillMaxWidth().height(48.dp)) },
+                    content = { Box(Modifier.fillMaxWidth().height(48.dp).testTag("chat")) },
+                )
+            }
+        }
+        fun visible(expected: Boolean) = compose.runOnIdle { assertEquals(expected, state.isVisible) }
+        visible(false)
+        compose.runOnIdle { wanted = true }
+        visible(false)
+        compose.runOnIdle { window.containerSize = open }
+        visible(true)
+        compose.onNodeWithTag("chat").assertWidthIsEqualTo((852 * 0.6f).dp)
+        compose.runOnIdle { window.containerSize = folded }
+        visible(false)
+
+        compose.runOnIdle { window.containerSize = open }
+        compose.runOnIdle { scope.launch { state.toggle(motion) } }
+        visible(false)
+        assertEquals("closing it on the wide screen is remembered", false, wanted)
+        compose.runOnIdle { window.containerSize = folded }
+        compose.runOnIdle { window.containerSize = open }
+        visible(false)
+
+        compose.runOnIdle { window.containerSize = folded }
+        compose.runOnIdle { scope.launch { state.toggle(motion) } }
+        visible(true)
+        assertEquals("the narrow screen has no say in that", false, wanted)
     }
 
     @Test

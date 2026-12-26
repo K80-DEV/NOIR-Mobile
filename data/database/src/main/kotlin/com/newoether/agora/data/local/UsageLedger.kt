@@ -52,6 +52,9 @@ interface UsageLedgerDao {
     @Query("SELECT * FROM usage_ledger")
     suspend fun all(): List<UsageLedgerRow>
 
+    @Query("SELECT * FROM usage_ledger WHERE bucket >= :bucket")
+    suspend fun since(bucket: Long): List<UsageLedgerRow>
+
     @Query("SELECT taskId, parentConversationId FROM conversations WHERE id = :conversationId")
     suspend fun conversationKind(conversationId: String): UsageConversationKind?
 

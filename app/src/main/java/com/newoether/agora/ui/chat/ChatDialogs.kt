@@ -1,5 +1,7 @@
 package com.newoether.agora.ui.chat
 
+import com.newoether.agora.data.contextWindowFor
+import com.newoether.agora.data.forModel
 import com.newoether.agora.presentation.conversationSettingsOwnerId
 import com.newoether.agora.presentation.validGenerationParameters
 import com.newoether.agora.presentation.withGenerationParameters
@@ -307,6 +309,9 @@ internal fun ChatAdvancedSettingsDialog(
     val conversationSettings by viewModel.settings.conversationSettings.collectAsState()
     val pendingConversationSettings by viewModel.pendingConversationSettings.collectAsState()
     val maxContextWindow by viewModel.settings.maxContextWindow.collectAsState()
+    val contextLimits by viewModel.settings.contextLimits.collectAsState()
+    val customProviders by viewModel.settings.customProviders.collectAsState()
+    val selectedModel by viewModel.currentActiveModel.collectAsState()
     val defaultTemperature by viewModel.settings.defaultTemperature.collectAsState()
     val defaultMaxTokens by viewModel.settings.defaultMaxTokens.collectAsState()
     val defaultTopP by viewModel.settings.defaultTopP.collectAsState()
@@ -320,7 +325,7 @@ internal fun ChatAdvancedSettingsDialog(
         currentId?.let(conversationSettings::get) ?: ConversationSettings()
     }
     val defaults = ConversationSettings(
-        contextWindow = maxContextWindow,
+        contextWindow = contextWindowFor(null, contextLimits.forModel(selectedModel, customProviders), maxContextWindow),
         temperature = defaultTemperature,
         maxTokens = defaultMaxTokens,
         topP = defaultTopP,

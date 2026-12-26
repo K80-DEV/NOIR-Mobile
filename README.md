@@ -71,7 +71,7 @@ Pick a model in the chat bar and send a message. You can also share content from
 
 - **Explore alternatives.** Edit an earlier message or regenerate a reply to create a branch. Switch between alternatives or fork a separate chat from any message. Queue another prompt while a response streams.
 - **Find a turn.** Search your history or pin a chat. Use **More → Message Navigation** to jump to either side of a conversation, or open a long message in the searchable reader.
-- **See what fits.** The chat bar estimates context usage, including instructions, tools and attachments. Choose a budget from 4K to 1M tokens and optionally dim messages outside it. The model's own limits still apply.
+- **See what fits.** The chat bar estimates context usage, including instructions, tools and attachments. Choose a budget from 4K to 1M tokens and optionally dim messages outside it. Enter the limit of a provider or model once, and the budget follows when you switch models.
 - **Keep a long thread going.** Run [Context Compact](docs/en/context.md) manually or automatically. Choose the summary model, prompt and number of recent messages to keep verbatim. The original history stays available.
 - **Share a chat.** [Group chats](docs/en/group-chats.md) bring several people and their own AIs together, hosted on a phone or a NOIR server, with every tool use approved by its owner.
 - **Reuse instructions.** Edit system prompt templates with variable chips or plain text. Choose separate models for tasks such as title generation and image transcription.
@@ -133,7 +133,7 @@ NOIR stores chat history locally and sends model requests directly to the provid
 - **Limit access.** Shell commands run with the target account's permissions. A Conch API key enables application-layer encryption. Without one, Conch sends plain JSON and relies on HTTPS for confidentiality. Use WebUI only on trusted networks.
 - **Back up deliberately.** [Import or export](docs/en/import-export.md) selected data in `.agora` ZIP archives, schedule backups that reuse unchanged data, or import Kai, ChatGPT and Claude histories. A password can protect them; without one, everything in the archive can be read. Android normally protects secret settings with Keystore-backed AES-GCM, but legacy values and an encryption-failure fallback can leave plaintext in DataStore.
 
-Inspect request and token activity in **Settings → Usage**. Update checks can contact external services. Crash reports are sent only when you submit them. See [Privacy & Security](docs/en/privacy.md) and the [Privacy Policy](PRIVACY.md).
+Inspect request and token activity in **Settings → Usage**, and set optional daily and monthly spending limits there. Update checks can contact external services. Crash reports are sent only when you submit them. See [Privacy & Security](docs/en/privacy.md) and the [Privacy Policy](PRIVACY.md).
 
 ## Build from source
 

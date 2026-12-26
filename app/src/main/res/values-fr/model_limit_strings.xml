@@ -1,0 +1,29 @@
+<resources>
+    <string name="model_rule_provider">Fournisseur</string>
+    <string name="model_rule_model">Modèle</string>
+    <string name="model_rule_all">Tous les modèles</string>
+    <string name="model_limits">Limites par fournisseur et par modèle</string>
+    <string name="model_limits_desc">Les modèles ne peuvent pas tous lire autant. Une limite s’applique dès qu’un chat utilise ce modèle, même si vous en changez en cours de route.</string>
+    <string name="model_limits_add">Ajouter une limite</string>
+    <string name="model_limits_tokens">Jetons</string>
+    <string name="model_limits_hint">Par exemple 256K ou 1M</string>
+    <string name="spending">Limites de dépenses</string>
+    <string name="spending_on">Limiter le coût des modèles</string>
+    <string name="spending_desc">Compte les jetons de chaque requête avec les prix que vous saisissez.</string>
+    <string name="spending_so_far">Dépensé : %1$s aujourd’hui, %2$s ce mois-ci</string>
+    <string name="spending_day">Par jour</string>
+    <string name="spending_month">Par mois</string>
+    <string name="spending_none">Aucune limite</string>
+    <string name="spending_amount_hint">Laissez vide pour ne pas avoir de limite.</string>
+    <string name="spending_stop">Arrêter à la limite</string>
+    <string name="spending_stop_desc">Les modèles qui ont un prix attendent alors le jour ou le mois suivant. Sinon, NOIR vous prévient seulement.</string>
+    <string name="spending_prices">Prix</string>
+    <string name="spending_price_add">Ajouter un prix</string>
+    <string name="spending_price_desc">Le prix d’un million de jetons. Regardez chez votre fournisseur et utilisez partout la même monnaie.</string>
+    <string name="spending_cached">Entrée depuis le cache (facultatif)</string>
+    <string name="spending_unpriced">Utilisés ce mois-ci, mais non comptés faute de prix : %1$s</string>
+    <string name="spending_stopped_day">Votre limite de dépenses du jour est atteinte : %1$s sur %2$s. Les modèles sans prix répondent encore. Vous pouvez la modifier dans Paramètres, Utilisation.</string>
+    <string name="spending_stopped_month">Votre limite de dépenses du mois est atteinte : %1$s sur %2$s. Les modèles sans prix répondent encore. Vous pouvez la modifier dans Paramètres, Utilisation.</string>
+    <string name="spending_told_day">Dépensé aujourd’hui : %1$s sur %2$s.</string>
+    <string name="spending_told_month">Dépensé ce mois-ci : %1$s sur %2$s.</string>
+</resources>

@@ -86,6 +86,7 @@ class AppContainer(
         // Every Provider request reports its usage here once it ends; start the writer before
         // any generation can run. The DAO is resolved lazily so startup does not open the database.
         com.newoether.agora.data.UsageRecorder.initialize({ database.usageLedgerDao() }, appScope)
+        com.newoether.agora.data.SpendingGuard.source = com.newoether.agora.data.spendingSource({ settingsManager }) { database.usageLedgerDao().since(it) }
     }
 
     // ── Data Layer ────────────────────────────────────────────

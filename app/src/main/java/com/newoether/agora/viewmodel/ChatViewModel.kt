@@ -459,7 +459,7 @@ class ChatViewModel internal constructor(
         extraBufferCapacity = 1,
         onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
     )
-    val snackbarMessage = merge(_snackbarMessage, chatRuntime.snackbarEvents)
+    val snackbarMessage = merge(_snackbarMessage, chatRuntime.snackbarEvents, spendingNotices(appContext))
         .map { it.forDisplay(settings.customProviders.value) }
     fun displayText(text: String): String =
         replaceCustomProviderIdsForDisplay(text, settings.customProviders.value)

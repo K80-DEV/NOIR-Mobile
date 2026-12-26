@@ -26,6 +26,7 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -40,17 +41,24 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.newoether.agora.data.ChatListStore
+import com.newoether.agora.ui.components.rememberBookFold
 import com.newoether.agora.ui.motion.AgoraMotionPolicy
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-internal val CHAT_APP_WIDTH_THRESHOLD = 600.dp
+/** From here on the list and the chat fit beside each other: tablets, and phones that are unfolded. */
+internal val WIDE_CHAT_MIN_WIDTH = 700.dp
+/** Below this height, on a phone held sideways, the list does not open by itself. */
+internal val WIDE_CHAT_MIN_HEIGHT = 480.dp
+private const val WIDEST_LIST = 0.4f
 internal const val DRAWER_TWEEN_DURATION_MILLIS = 300
 
-internal fun drawerWidthFor(screenWidth: Dp, preferredWidth: Dp): Dp = minOf(screenWidth, preferredWidth)
+internal fun usesSideBySideDrawer(screenWidth: Dp): Boolean = screenWidth >= WIDE_CHAT_MIN_WIDTH
 
-internal fun usesSideBySideDrawer(screenWidth: Dp, drawerWidth: Dp): Boolean =
-    screenWidth > drawerWidth + CHAT_APP_WIDTH_THRESHOLD
+/** Beside the chat, the list takes at most two fifths of the width, so that the chat keeps enough of it. */
+internal fun drawerWidthFor(screenWidth: Dp, preferredWidth: Dp): Dp =
+    minOf(if (usesSideBySideDrawer(screenWidth)) screenWidth * WIDEST_LIST else screenWidth, preferredWidth)
 
 internal fun resolveDrawerSettleTarget(
     velocity: Float,
@@ -72,6 +80,9 @@ internal class ChatDrawerState internal constructor(
 
     var sideBySide by mutableStateOf(false)
         private set
+
+    /** Told when the user opens or closes the list beside the chat. */
+    var onWideToggle: (Boolean) -> Unit = {}
 
     val offsetPx: Float
         get() = anchoredState.offset.takeUnless(Float::isNaN)
@@ -143,6 +154,7 @@ internal class ChatDrawerState internal constructor(
         } else {
             DrawerValue.Open
         }
+        if (sideBySide) onWideToggle(target == DrawerValue.Open)
         animateTo(target, motionPolicy)
     }
 
@@ -160,6 +172,8 @@ internal class ChatDrawerState internal constructor(
     suspend fun openImmediately() {
         if (drawerEnabled) anchoredState.snapTo(DrawerValue.Open)
     }
+
+    suspend fun closeImmediately() = anchoredState.snapTo(DrawerValue.Closed)
 
     private suspend fun animateTo(target: DrawerValue, motionPolicy: AgoraMotionPolicy) {
         if (target == DrawerValue.Open && !drawerEnabled) return
@@ -182,10 +196,21 @@ internal fun rememberChatDrawerState(): ChatDrawerState = remember {
     ChatDrawerState(AnchoredDraggableState(DrawerValue.Closed))
 }
 
+/** What the user chose for the list on a wide screen. [open] is null until it was read. */
+internal class WideChatList(val open: Boolean?, val save: (Boolean) -> Unit)
+
+@Composable
+internal fun rememberWideChatList(store: ChatListStore): WideChatList {
+    val open by store.open.collectAsState(null)
+    val scope = rememberCoroutineScope()
+    return WideChatList(open) { scope.launch { store.save(it) } }
+}
+
 @Composable
 internal fun ChatDrawerHost(
     state: ChatDrawerState,
     preferredWidth: Dp,
+    wideList: WideChatList,
     drawerEnabled: Boolean,
     motionPolicy: AgoraMotionPolicy,
     onDrawerProgress: (Float) -> Unit,
@@ -195,10 +220,13 @@ internal fun ChatDrawerHost(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val scrimInteractionSource = remember { MutableInteractionSource() }
-    val screenWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
-    val drawerWidth = drawerWidthFor(screenWidth, preferredWidth)
+    val window = LocalWindowInfo.current.containerSize
+    val screenWidth = with(density) { window.width.toDp() }
+    val roomy = with(density) { window.height.toDp() } >= WIDE_CHAT_MIN_HEIGHT
+    val sideBySide = usesSideBySideDrawer(screenWidth)
+    val fold = rememberBookFold().takeIf { sideBySide }
+    val drawerWidth = fold?.start ?: drawerWidthFor(screenWidth, preferredWidth)
     val drawerWidthPx = with(density) { drawerWidth.toPx() }
-    val sideBySide = usesSideBySideDrawer(screenWidth, drawerWidth)
 
     SideEffect {
         state.updateLayout(
@@ -206,6 +234,15 @@ internal fun ChatDrawerHost(
             sideBySide = sideBySide,
             drawerEnabled = drawerEnabled,
         )
+        state.onWideToggle = wideList.save
+    }
+    // Unfolding shows the list beside the chat. Folding puts it away, or it would cover the chat.
+    var wasWide by remember { mutableStateOf(false) }
+    LaunchedEffect(sideBySide, roomy, drawerEnabled, wideList.open == null) {
+        if (wideList.open == null || !drawerEnabled) return@LaunchedEffect
+        if (sideBySide && roomy && wideList.open) state.openImmediately()
+        else if (wasWide && !sideBySide) state.closeImmediately()
+        wasWide = sideBySide
     }
     LaunchedEffect(drawerEnabled, motionPolicy.allowSpatialTransitions) {
         if (!drawerEnabled) state.forceClosed(motionPolicy)
@@ -233,7 +270,7 @@ internal fun ChatDrawerHost(
                 .fillMaxSize()
                 .then(
                     if (sideBySide) {
-                        Modifier.padding(start = drawerWidth * progress)
+                        Modifier.padding(start = (fold?.end ?: drawerWidth) * progress)
                     } else {
                         Modifier
                     }
