@@ -64,7 +64,7 @@ class LocalTtsEngineTest {
     }
 
     /** Hangs like a faulty driver as long as [hangs] says so: nothing but [release] ends it. */
-    private fun engine(patience: Long = 300, hangs: (List<LiteRtProcessor>, Int) -> Boolean) = LocalTtsEngine(
+    private fun engine(patience: Long = 300, phonon: Boolean = true, hangs: (List<LiteRtProcessor>, Int) -> Boolean) = LocalTtsEngine(
         ApplicationProvider.getApplicationContext(), store, scope,
         processors = { listOf(LiteRtProcessor.TPU, LiteRtProcessor.CPU) },
         openVoice = { _, _, order ->
@@ -79,8 +79,36 @@ class LocalTtsEngineTest {
                 override fun close() { closed.incrementAndGet() }
             }
         },
+        phononRuns = { phonon },
+        openPhonon = { folder, speed ->
+            folders += "$folder@$speed"
+            object : PhoneVoice {
+                override fun say(text: String, voice: String, play: (FloatArray, Int) -> Boolean) { folders += voice; play(FloatArray(10), 24_000) }
+                override fun stop() = Unit
+                override fun close() { closed.incrementAndGet() }
+            }
+        },
         tpuPatienceMs = patience, stuckMs = 300,
     )
+
+    private val folders = java.util.Collections.synchronizedList(mutableListOf<String>())
+
+    @Test fun phononStaysOpenAndKnowsItsVoices() = runBlocking {
+        val sink = Sink()
+        val engine = engine { _, _ -> false }
+        val config = TextToSpeechConfig(id = "x", name = "x", type = SpeechEngineType.LOCAL, presetId = PHONON_ENGLISH.id, voice = "LMDIYE0Oa377Qh6Z")
+        engine.speak(config, listOf("One."), sink, AtomicBoolean()) {}
+        engine.speak(config.copy(voice = "gone"), listOf("Two."), sink, AtomicBoolean()) {}
+        assertEquals(listOf("/nowhere@1.0", "LMDIYE0Oa377Qh6Z", PHONON_ENGLISH.defaultVoiceId), folders.toList())
+        assertEquals(20, sink.sound.get())
+        assertEquals(0, opened.size)
+        try {
+            engine(phonon = false) { _, _ -> false }.speak(config, listOf("One."), sink, AtomicBoolean()) {}
+            fail()
+        } catch (e: TtsException) {
+            assertTrue(e.message!!.contains("processor"))
+        }
+    }
 
     @After fun end() { release.countDown(); scope.cancel() }
 

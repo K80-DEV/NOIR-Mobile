@@ -39,6 +39,7 @@ import com.newoether.agora.data.ModelUse
 import com.newoether.agora.speech.LocalTtsModel
 import com.newoether.agora.speech.LocalTtsModelStore
 import com.newoether.agora.speech.LocalTtsModels
+import com.newoether.agora.speech.PHONON_ENGLISH
 import com.newoether.agora.speech.formatSize
 import com.newoether.agora.speech.toTtsModel
 import com.newoether.agora.ui.icons.LocalModelIcon
@@ -59,6 +60,7 @@ internal fun LocalTtsModelGroup(
 ) {
     val statuses by store.status.collectAsState()
     val status = statuses[model.id] ?: LocalSpeechModelStatus.Missing
+    val recommended = stringResource(R.string.meeting_recommended)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var confirmDelete by remember { mutableStateOf(false) }
@@ -73,7 +75,7 @@ internal fun LocalTtsModelGroup(
                     description = stringResource(R.string.tts_local_model_desc),
                     icon = LocalModelIcon,
                     selectedLabel = model.displayName,
-                    options = (LocalTtsModels.own + LocalTtsModels.all).map { it.id to "${it.displayName} · ${formatSize(it.totalBytes)}" },
+                    options = (LocalTtsModels.own + LocalTtsModels.offered()).map { it.id to "${it.displayName} · ${formatSize(it.totalBytes)}" + if (it === PHONON_ENGLISH) " · $recommended" else "" },
                     selectedKey = model.id,
                     onSelect = { id -> LocalTtsModels.byId(id)?.let(onModelChange) },
                 )

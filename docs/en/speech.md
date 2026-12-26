@@ -10,6 +10,12 @@ If you use a service, NOIR asks it for its voices the first time you open the li
 
 A voice that is not in the list, such as one you cloned, works too: type its name or ID and tap **Use “…”**. It then stays in your list for this service and model. These lists stay on this phone and are not in backups. The voice you chose is.
 
+## Phonon
+
+*Phonon 31M* is the recommended voice on the phone if you want English. It has 42 voices, among them twelve characters such as an ogre and a pirate, starts to speak almost at once and reads numbers, dates and prices correctly. It runs on the processor and needs a phone from about 2019 or later. Older ones do not show it. The download is 76 MB.
+
+Model and voices are by [Gradium](https://huggingface.co/gradium/phonon-31m-en), under the Apache License 2.0. Their larger models for other languages are not for commercial use, so NOIR does not offer them.
+
 ## Voices from other apps
 
 The type *Android system* uses voices that other apps add to Android. Under **Voice app** you choose which app speaks, without changing the setting of your phone. F-Droid has several such apps.

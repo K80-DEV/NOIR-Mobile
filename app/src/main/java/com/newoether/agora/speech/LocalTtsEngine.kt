@@ -41,9 +41,11 @@ internal class LocalTtsEngine(
     private val scope: CoroutineScope,
     /** Where a voice in LiteRT format can run, best first. */
     private val processors: () -> List<LiteRtProcessor> = { liteRtToolOrder(tpuReady(context.applicationContext)) },
+    private val phononRuns: () -> Boolean = PhononLibrary::runsHere,
     private val openVoice: (String, Float, List<LiteRtProcessor>) -> PhoneVoice = { path, speed, order ->
         openPhoneVoice(context.applicationContext, path, speed, order)
     },
+    private val openPhonon: (File, Float) -> PhoneVoice = ::PhononVoice,
     /** How long a voice on the TPU may take to its first sound. The first start prepares the model, which is slow. */
     private val tpuPatienceMs: Long = 30_000L,
     /** How long a voice that nobody waits for any more may keep the next one waiting. */
@@ -90,6 +92,7 @@ internal class LocalTtsEngine(
         if (!store.isInstalled(model)) {
             throw TtsException("${model.displayName} is not downloaded")
         }
+        if (model.kind == LocalTtsModelKind.PHONON && !phononRuns()) throw TtsException("${model.displayName} does not run on the processor of this phone")
         return model
     }
 
@@ -202,7 +205,7 @@ internal class LocalTtsEngine(
             return !stopped()
         }
         if (stopped()) return
-        if (model.kind == LocalTtsModelKind.LITERT) {
+        if (model.kind == LocalTtsModelKind.LITERT || model.kind == LocalTtsModelKind.PHONON) {
             val voice = obtainVoice(here, model, speed, order)
             val voiceId = model.voices.firstOrNull { it.id == config.voice }?.id ?: model.defaultVoiceId
             for (chunk in chunks) {
@@ -242,7 +245,7 @@ internal class LocalTtsEngine(
                         engine.generateWithConfigAndCallback(chunk, GenerationConfig(sid = sid, speed = speed, phonemeCodepoints = said), callback)
                     }
                 }
-                LocalTtsModelKind.LITERT -> error("Not a sherpa-onnx model")
+                LocalTtsModelKind.LITERT, LocalTtsModelKind.PHONON -> error("Not a sherpa-onnx model")
             }
         }
     }
@@ -251,9 +254,11 @@ internal class LocalTtsEngine(
         val key = "${model.id}@$speed@$order"
         here.liteRtVoice?.let { if (here.loadedModelId == key) return it }
         here.unload()
-        val file = File(store.directory(model), model.own?.parts?.get("model") ?: model.files.single().path)
         val created = try {
-            openVoice(file.path, speed, order)
+            if (model.kind == LocalTtsModelKind.PHONON) openPhonon(store.directory(model), speed)
+            else openVoice(File(store.directory(model), model.own?.parts?.get("model") ?: model.files.single().path).path, speed, order)
+        } catch (e: LinkageError) {
+            throw TtsException("Cannot load ${model.displayName}: ${e.message}")
         } catch (e: IllegalStateException) {
             throw TtsException("Cannot load ${model.displayName}")
         }
@@ -328,7 +333,7 @@ internal class LocalTtsEngine(
                 maxNumSentences = 1,
             )
             LocalTtsModelKind.OWN -> ownVoiceConfig(model.own!!, dir, threads)
-            LocalTtsModelKind.LITERT -> error("Not a sherpa-onnx model")
+            LocalTtsModelKind.LITERT, LocalTtsModelKind.PHONON -> error("Not a sherpa-onnx model")
         }
     }
 

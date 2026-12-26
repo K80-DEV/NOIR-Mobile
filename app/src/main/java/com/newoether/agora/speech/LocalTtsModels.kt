@@ -3,8 +3,8 @@ package com.newoether.agora.speech
 import com.newoether.agora.data.ModelDownloadSource
 import com.newoether.agora.data.RecommendedGguf
 
-/** LITERT files run in MediaPipe. For the others: which sherpa-onnx offline TTS family a preset loads; decides the OfflineTtsConfig shape. */
-internal enum class LocalTtsModelKind { KOKORO, SUPERTONIC, MATCHA, LITERT, OWN }
+/** LITERT files run in MediaPipe, PHONON in [PhononLibrary]. For the others: which sherpa-onnx offline TTS family a preset loads; decides the OfflineTtsConfig shape. */
+internal enum class LocalTtsModelKind { KOKORO, SUPERTONIC, MATCHA, LITERT, OWN, PHONON }
 
 /**
  * One file of an on-device TTS model, pinned by size and SHA-256 so every source yields identical
@@ -18,7 +18,7 @@ internal data class LocalTtsModelFile(
     val revisionOverride: String? = null,
 )
 
-/** One speaker choice for an on-device TTS model; [id] is the numeric sherpa-onnx `sid`. */
+/** One speaker choice for an on-device TTS model; for sherpa-onnx [id] is the numeric `sid`. */
 internal data class LocalTtsVoice(val id: String, val label: String)
 
 /**
@@ -157,7 +157,11 @@ internal object LocalTtsModels {
             voices = listOf(LocalTtsVoice("0", "Default")),
             defaultVoiceId = "0",
         ),
+        PHONON_ENGLISH,
     )
+
+    /** What this phone can run. */
+    fun offered(phonon: Boolean = PhononLibrary.runsHere): List<LocalTtsModel> = all.filter { phonon || it.kind != LocalTtsModelKind.PHONON }
 
     fun byId(id: String): LocalTtsModel? = builtIn(id) ?: listed[id] ?: own.firstOrNull { it.id == id }
 
