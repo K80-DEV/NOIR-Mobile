@@ -108,7 +108,7 @@ internal fun ConnectorServicesPage(connectors: Connectors, onPick: (String) -> U
     val shown = remember(words) {
         val want = words.lowercase().split(' ').filter { it.isNotEmpty() }
         catalogue.services.values.filter { service ->
-            val text = "${service.title} ${service.id} ${service.category}".lowercase()
+            val text = "${service.title} ${service.id} ${service.category} ${service.words}".lowercase()
             want.all { it in text }
         }.sortedBy { it.title.lowercase() }.groupBy { it.category }
     }

@@ -56,4 +56,9 @@
     <string name="connector_google">اختر للعميل النوع «تطبيق سطح المكتب». انشر التطبيق وإلا انتهى تسجيل الدخول بعد 7 أيام.</string>
     <string name="connector_ask_title">هل تسمح بهذا؟</string>
     <string name="connector_phone_only">لا يستجيب Bridge إلا على الحاسوب الذي يعمل عليه، لذلك لا يصل إليه هذا الهاتف عادةً. اربط Proton في NOIR على الخادم بدلًا من ذلك، أو أدخل عنوانًا يمكن الوصول منه إلى Bridge في شبكتك.</string>
+    <string name="connector_sign_in">تسجيل الدخول باستخدام %1$s</string>
+    <string name="connector_sign_in_hint">سجّل الدخول بحسابك في %1$s. لا يرى NOIR كلمة مرورك أبدًا.</string>
+    <string name="connector_own">استخدام تسجيل آخر</string>
+    <string name="connector_found">يُعثر عليها تلقائيًا</string>
+    <string name="connector_app_password">إنشاء كلمة مرور تطبيق</string>
 </resources>

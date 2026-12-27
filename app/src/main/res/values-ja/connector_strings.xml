@@ -56,4 +56,9 @@
     <string name="connector_google">クライアントの種類は「デスクトップ アプリ」を選びます。アプリを公開しないと、ログインは 7 日で切れます。</string>
     <string name="connector_ask_title">許可しますか？</string>
     <string name="connector_phone_only">Bridge は実行中のパソコンでのみ応答するため、通常このスマートフォンからは接続できません。サーバーの NOIR で Proton を接続するか、ネットワーク内で Bridge に接続できるアドレスを入力してください。</string>
+    <string name="connector_sign_in">%1$s でログイン</string>
+    <string name="connector_sign_in_hint">%1$s アカウントでログインします。NOIR がパスワードを見ることはありません。</string>
+    <string name="connector_own">別の登録を使う</string>
+    <string name="connector_found">自動で見つけます</string>
+    <string name="connector_app_password">アプリパスワードを作成</string>
 </resources>

@@ -56,4 +56,9 @@
     <string name="connector_google">Elige para el cliente el tipo «App de escritorio». Publica la app o la sesión terminará a los 7 días.</string>
     <string name="connector_ask_title">¿Permitir esto?</string>
     <string name="connector_phone_only">Bridge solo responde en el ordenador donde se ejecuta, así que este teléfono normalmente no puede acceder. Conecta Proton en NOIR en el servidor o escribe una dirección en la que Bridge sea accesible en tu red.</string>
+    <string name="connector_sign_in">Iniciar sesión con %1$s</string>
+    <string name="connector_sign_in_hint">Inicia sesión con tu cuenta de %1$s. NOIR nunca ve tu contraseña.</string>
+    <string name="connector_own">Usar otro registro</string>
+    <string name="connector_found">Se encuentran automáticamente</string>
+    <string name="connector_app_password">Crear una contraseña de aplicación</string>
 </resources>

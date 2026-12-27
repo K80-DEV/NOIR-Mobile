@@ -56,4 +56,9 @@
     <string name="connector_google">Choose the type “Desktop app” for the client. Publish the app, or the sign-in ends after 7 days.</string>
     <string name="connector_ask_title">Allow this?</string>
     <string name="connector_phone_only">Bridge only answers on the computer it runs on, so this phone usually cannot reach it. Connect Proton in NOIR on the server instead, or enter an address at which Bridge can be reached in your network.</string>
+    <string name="connector_sign_in">Sign in with %1$s</string>
+    <string name="connector_sign_in_hint">Sign in with your %1$s account. NOIR never sees your password.</string>
+    <string name="connector_own">Use another registration</string>
+    <string name="connector_found">Found automatically</string>
+    <string name="connector_app_password">Make an app password</string>
 </resources>

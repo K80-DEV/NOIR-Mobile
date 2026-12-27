@@ -107,6 +107,7 @@ internal class MailLine private constructor(private var socket: Socket, private 
     companion object {
         private const val LIMIT = 40 * 1024 * 1024
         private const val WAIT = 30_000
+        private const val SHORT_WAIT = 8_000
 
         /** Does [work] on a line of its own. If the chat stops, the line is closed and nothing waits for it. */
         suspend fun <T> blocking(open: MutableList<Closeable>, work: () -> T): T = coroutineScope {
@@ -120,14 +121,14 @@ internal class MailLine private constructor(private var socket: Socket, private 
             }
         }
 
-        private fun start(host: MailHost, sending: Boolean, factory: SSLSocketFactory, pinned: X509Certificate?, open: MutableList<Closeable>): MailLine {
+        private fun start(host: MailHost, sending: Boolean, factory: SSLSocketFactory, pinned: X509Certificate?, open: MutableList<Closeable>, wait: Int = WAIT): MailLine {
             val address = InetAddress.getAllByName(host.name).onEach {
                 if (it.isLinkLocalAddress || it.isAnyLocalAddress || it.isMulticastAddress) throw ConnectorException(Kind.ADDRESS, "Error: ${host.name} does not lead to an address that can be used.")
             }.first()
-            val socket = Socket().apply { soTimeout = WAIT }
+            val socket = Socket().apply { soTimeout = wait }
             synchronized(open) { open += Closeable { socket.close() } }
             try {
-                socket.connect(InetSocketAddress(address, host.port), WAIT)
+                socket.connect(InetSocketAddress(address, host.port), wait)
                 val line = MailLine(socket, host)
                 if (host.port != 993 && host.port != 465) line.askForEncryption(sending)
                 line.encrypt(factory, pinned)
@@ -157,6 +158,14 @@ internal class MailLine private constructor(private var socket: Socket, private 
             throw ConnectorException(Kind.UNREACHABLE, "Error: $service: the certificate of ${host.name} is not trusted. The user can check it under Settings, Connectors.")
         } catch (failure: Exception) {
             throw ConnectorException(Kind.UNREACHABLE, "Error: $service: no secure connection to $host (${failure.javaClass.simpleName}).")
+        }
+
+        /** Whether [host] answers with encryption and a certificate that Android trusts for its name. */
+        suspend fun answers(host: MailHost, sending: Boolean): Boolean {
+            val lines = mutableListOf<Closeable>()
+            return blocking(lines) {
+                try { start(host, sending, SSLContext.getDefault().socketFactory, null, lines, SHORT_WAIT).close(); true } catch (_: Exception) { false }
+            }
         }
 
         /** The certificate of the first server that Android does not trust, or null if it trusts all. */

@@ -56,4 +56,9 @@
     <string name="connector_google">客户端类型请选择“桌面应用”。请发布该应用，否则登录会在 7 天后失效。</string>
     <string name="connector_ask_title">允许此操作？</string>
     <string name="connector_phone_only">Bridge 只在运行它的电脑上响应，因此本手机通常无法连接。请改为在服务器上的 NOIR 中连接 Proton，或输入可在您的网络中访问 Bridge 的地址。</string>
+    <string name="connector_sign_in">使用 %1$s 登录</string>
+    <string name="connector_sign_in_hint">使用你的 %1$s 帐号登录。NOIR 永远不会看到你的密码。</string>
+    <string name="connector_own">使用其他注册</string>
+    <string name="connector_found">自动查找</string>
+    <string name="connector_app_password">创建应用专用密码</string>
 </resources>

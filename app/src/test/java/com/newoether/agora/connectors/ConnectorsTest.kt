@@ -66,7 +66,7 @@ class ConnectorsTest {
 
     private fun connectors() = Connectors(
         ApplicationProvider.getApplicationContext(), scope, http,
-        ConnectorSignIn(http, { opened += it }, ConnectorSignIn.GoogleHosts("$base/consent", "$base/google/token", "$base/google/revoke"), "$base/ms/"),
+        ConnectorSignIn(http, { opened += it }, ConnectorSignIn.GoogleHosts("$base/consent", "$base/google/token", "$base/google/revoke"), "$base/ms/TENANT/"),
         object : Connectors.Store {
             override fun read() = saved
             override fun write(text: String) { saved = text }
@@ -75,6 +75,7 @@ class ConnectorsTest {
         // The real services, with their fixed addresses leading to this test.
         catalogue = ConnectorCatalogue { name -> HOSTS.fold(File("src/main/assets/connectors/$name").readText()) { text, host -> text.replace(host, base) } },
         zone = { ZoneId.of("Europe/Berlin") },
+        mailServers = MailLookup(http) { _, _ -> false },
     )
 
     private val connectors = connectors()
@@ -186,15 +187,15 @@ class ConnectorsTest {
     }
 
     @Test fun microsoftShowsACodeAndItsTokenIsReplacedOnce() = test {
-        on("/ms/devicecode", body = """{"device_code":"d","user_code":"ABCD-1234","interval":1,"verification_uri":"https://evil.example/login"}""")
-        on("/ms/token", body = """{"error":"authorization_pending"}""")
+        on("/ms/common/devicecode", body = """{"device_code":"d","user_code":"ABCD-1234","interval":1,"verification_uri":"https://evil.example/login"}""")
+        on("/ms/common/token", body = """{"error":"authorization_pending"}""")
         on("/v1.0/me", body = """{"userPrincipalName":"kat@example.com"}""")
         connectors.connect("microsoft", ConnectorEntry(user = "client"))
         assertEquals("ABCD-1234", connectors.status.first { it["microsoft"]?.code != null }["microsoft"]?.code)
         // Only a page of Microsoft is opened, whatever the answer says.
         while (opened.isEmpty()) kotlinx.coroutines.delay(20)
         assertEquals(listOf("https://microsoft.com/devicelogin"), opened.toList())
-        on("/ms/token", body = """{"access_token":"a1","refresh_token":"r1","expires_in":3600}""")
+        on("/ms/common/token", body = """{"access_token":"a1","refresh_token":"r1","expires_in":3600}""")
         assertNull(connectors.settled("microsoft"))
         assertEquals("kat@example.com", connectors.entries.value["microsoft"]?.account)
 
@@ -210,7 +211,7 @@ class ConnectorsTest {
         // Both requests need a new token. Microsoft accepts the old one only once.
         clock += 3600_000
         var renewals = 0
-        answers["/ms/token"] = { _, request ->
+        answers["/ms/common/token"] = { _, request ->
             if (request.body.contains("refresh_token=r1") && renewals++ == 0) 200 to """{"access_token":"a2","refresh_token":"r2","expires_in":3600}"""
             else 400 to """{"error":"invalid_grant"}"""
         }
@@ -245,6 +246,74 @@ class ConnectorsTest {
         connectors.entries.first { it.isEmpty() }
         while (asked.none { it.path == "/google/revoke" }) kotlinx.coroutines.delay(20)
         assertTrue("token=gr" in asked.last().body)
+    }
+
+    @Test fun aPersonalMicrosoftAccountSignsInAtItsOwnAddressAndTheNextOneNeedsOnlyAButton() = test {
+        on("/ms/consumers/devicecode", body = """{"device_code":"d","user_code":"ABCD","interval":1}""")
+        on("/ms/consumers/token", body = """{"access_token":"a1","refresh_token":"r1","expires_in":3600}""")
+        on("/v1.0/me", body = """{"userPrincipalName":"anna@outlook.com"}""")
+        assertTrue("missing" in connect("outlook", ConnectorEntry(scope = "full"))?.detail.orEmpty())
+        assertTrue(asked.isEmpty())
+        assertNull(connectors.registration("microsoft"))
+        assertNull(connect("outlook", ConnectorEntry(user = "my-app", scope = "full")))
+        assertEquals("anna@outlook.com", connectors.entries.value["outlook"]?.account)
+        assertTrue(asked.none { "/common/" in it.path || "Teams" in it.body || "Chat." in it.body })
+
+        assertEquals("outlook_2", connectors.freeId("outlook"))
+        assertEquals("my-app" to "", connectors.registration("microsoft"))
+        assertNull(connect("outlook_2", ConnectorEntry(service = "outlook", scope = "read")))
+        assertEquals("my-app", connectors.entries.value["outlook_2"]?.user)
+        clock += 3600_000
+        asked.clear()
+        assertTrue(runCatching { connectors.token("outlook_2") }.isSuccess)
+        assertEquals("/ms/consumers/token", asked.single().path)
+        // The assistant may send with the first one; the second one is only for reading.
+        assertEquals(listOf("outlook"), com.newoether.agora.assistant.DeviceMail(connectors).accounts("").map { it.id })
+    }
+
+    @Test fun gmailAsksForMailOnly() = test {
+        on("/google/token", body = """{"access_token":"g1","refresh_token":"gr","expires_in":3600}""")
+        on("/gmail/v1/users/me/profile", body = """{"emailAddress":"anna@gmail.com"}""")
+        connectors.connect("gmail", ConnectorEntry(user = "client", scope = "full"))
+        while (opened.isEmpty()) kotlinx.coroutines.delay(20)
+        val query = java.net.URI(opened.single()).rawQuery.split('&').associate { it.substringBefore('=') to URLDecoder.decode(it.substringAfter('='), "UTF-8") }
+        assertEquals(setOf("gmail.modify", "gmail.settings.basic"), query.getValue("scope").split(' ').map { it.substringAfterLast('/') }.toSet())
+        java.net.URL(query["redirect_uri"] + "?code=c&state=" + java.net.URLEncoder.encode(query["state"], "UTF-8")).openStream().close()
+        assertNull(connectors.settled("gmail"))
+        assertEquals("anna@gmail.com", connectors.entries.value["gmail"]?.account)
+        assertNull(connectors.freeId("google").takeIf { it != "google" })
+    }
+
+    @Test fun mailServersAreFoundFromTheAddress() = test {
+        val known = connectors.catalogue.mail
+        assertEquals(known.sumOf { it.domains.size }, known.flatMap { it.domains }.toSet().size)
+        known.forEach { assertTrue(it.name, it.servers?.let { text -> MailServers.of(text).smtp != null } ?: it.hint.isNotEmpty()) }
+        val tried = CopyOnWriteArrayList<String>()
+        // No name of this test can be reached, so only the pretended servers answer.
+        val lookup = MailLookup(ConnectorHttp({ OkHttpClient.Builder().dns { throw java.net.UnknownHostException(it) }.build() })) { host, _ ->
+            tried += host.toString()
+            host.toString() in setOf("mail.example.org:993", "mail.example.org:587")
+        }
+        assertEquals("imap.gmail.com:993, smtp.gmail.com:465", lookup.find("Anna@GMAIL.com", known).toString())
+        for (refused in listOf("a@hotmail.com", "a@proton.me", "a@tuta.com", "anna", "a@", "a@localhost", "a@x.org/..", "a@1.2.3.4", "a@b c.org")) {
+            assertTrue(refused, runCatching { lookup.find(refused, known) }.exceptionOrNull() is ConnectorException)
+        }
+        assertTrue(tried.isEmpty())
+        assertEquals("mail.example.org:993, mail.example.org:587", lookup.find("anna@example.org", known).toString())
+        assertTrue(runCatching { lookup.find("anna@example.com", known) }.exceptionOrNull() is ConnectorException)
+
+        fun server(way: String, type: String, host: String, port: Int, safe: String) =
+            "<${way}Server type=\"$type\"><hostname>$host</hostname><port>$port</port><socketType>$safe</socketType></${way}Server>"
+        val text = server("incoming", "pop3", "pop.example.net", 995, "SSL") + server("incoming", "imap", "in.example.net", 143, "STARTTLS") +
+            server("incoming", "imap", "in.example.net", 993, "SSL") + server("outgoing", "smtp", "plain.example.net", 25, "plain") +
+            server("outgoing", "smtp", "out.example.net", 587, "STARTTLS")
+        assertEquals("in.example.net:993, out.example.net:587", MailLookup.read(text).toString())
+        assertNull(MailLookup.read("<html>not that</html>"))
+        assertEquals(listOf("anna@icloud.com", "anna"), MailLookup.names("imap.mail.me.com", "anna@icloud.com"))
+        assertEquals(listOf("anna@example.org"), MailLookup.names("imap.example.org", "anna@example.org"))
+        val refused = connect("email", ConnectorEntry(user = "anna@hotmail.com", secret = "s"))
+        assertTrue("Personal" in refused?.detail.orEmpty())
+        assertNull(saved)
     }
 
     @Test fun aConnectionFromTheServerKeepsWhatThePhoneDecided() = test {

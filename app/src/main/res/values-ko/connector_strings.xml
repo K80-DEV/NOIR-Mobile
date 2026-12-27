@@ -56,4 +56,9 @@
     <string name="connector_google">클라이언트 유형은 ‘데스크톱 앱’을 선택하세요. 앱을 게시하지 않으면 로그인이 7일 후 만료됩니다.</string>
     <string name="connector_ask_title">허용할까요?</string>
     <string name="connector_phone_only">Bridge는 실행 중인 컴퓨터에서만 응답하므로 이 휴대전화에서는 보통 연결할 수 없습니다. 서버의 NOIR에서 Proton을 연결하거나 네트워크에서 Bridge에 연결할 수 있는 주소를 입력하세요.</string>
+    <string name="connector_sign_in">%1$s로 로그인</string>
+    <string name="connector_sign_in_hint">%1$s 계정으로 로그인하세요. NOIR는 비밀번호를 볼 수 없습니다.</string>
+    <string name="connector_own">다른 등록 사용</string>
+    <string name="connector_found">자동으로 찾습니다</string>
+    <string name="connector_app_password">앱 비밀번호 만들기</string>
 </resources>

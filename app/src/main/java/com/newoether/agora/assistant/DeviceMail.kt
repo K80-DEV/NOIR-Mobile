@@ -53,7 +53,7 @@ internal class DeviceMail(private val connectors: Connectors) {
 
         /** How each mail service calls the action that sends. */
         val ACTIONS = mapOf(
-            "google" to "gmail_send", "microsoft" to "mail_send", "fastmail" to "mail_send", "stalwart" to "mail_send",
+            "google" to "gmail_send", "gmail" to "gmail_send", "microsoft" to "mail_send", "outlook" to "mail_send", "fastmail" to "mail_send", "stalwart" to "mail_send",
             "email" to "send", "proton" to "send",
         )
     }

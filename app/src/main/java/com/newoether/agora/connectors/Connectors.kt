@@ -58,6 +58,7 @@ internal class Connectors(
         android.assets.open("connectors/$name").use { it.readBytes().decodeToString() }
     },
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val mailServers: MailLookup = MailLookup(http),
 ) {
     interface Store {
         fun read(): String?
@@ -91,7 +92,7 @@ internal class Connectors(
     fun freeId(service: String): String? {
         val taken = _entries.value.keys
         if (service !in taken) return service
-        if (catalogue.services[service]?.oauth != null) return null
+        if (service in ONLY_ONE) return null
         return (2..9).map { "${service}_$it" }.firstOrNull { it !in taken }
     }
 
@@ -100,6 +101,14 @@ internal class Connectors(
         val title = catalogue.services[entry?.service ?: id.substringBefore('_')]?.title ?: id
         return entry?.label?.takeIf { it.isNotBlank() }?.let { "$title ($it)" } ?: title
     }
+
+    /**
+     * The registration to sign in with if the user enters none: first what they entered for another
+     * connection of the same company, then the one that came with NOIR.
+     */
+    fun registration(company: String, except: String = ""): Pair<String, String>? =
+        _entries.value.entries.firstOrNull { (id, entry) -> id != except && entry.user.isNotEmpty() && catalogue.services[entry.service]?.oauth == company }
+            ?.let { it.value.user to it.value.secret } ?: catalogue.registration(company)
 
     fun service(entry: ConnectorEntry): ConnectorService = catalogue.service(entry.service)
 
@@ -116,6 +125,7 @@ internal class Connectors(
             service = service, address = draft.address.trim(), user = draft.user.trim(), secret = draft.secret.trim(), label = draft.label.trim(),
             refresh = "", certificate = "", account = "", enabled = old?.enabled ?: true, permissions = old?.permissions ?: draft.permissions,
         )
+        if (about.mail && entry.address.isEmpty()) entry = entry.copy(address = mailServers.find(entry.user, catalogue.mail).toString())
         if (about.address != null) {
             entry = entry.copy(address = if (about.mail) MailServers.of(entry.address).toString() else ConnectorHttp.address(entry.address).toString().trimEnd('/'))
             val same = old != null && old.address.trimEnd('/') == entry.address
@@ -143,6 +153,11 @@ internal class Connectors(
             }
         }
         if (entry.secret.isEmpty()) entry = entry.copy(secret = old?.secret.orEmpty())
+        if (about.oauth != null && entry.user.isEmpty()) {
+            // Kept with the connection, because its access belongs to this registration.
+            val known = registration(about.oauth, id) ?: throw ConnectorException(Kind.OTHER, "${about.user} is missing.")
+            entry = entry.copy(user = known.first, secret = known.second)
+        }
         val first = when (about.oauth) {
             "google" -> signIn.google(entry, android.getString(R.string.connector_browser_done), android.getString(R.string.connector_browser_back))
             "microsoft" -> signIn.microsoft(entry) { code ->
@@ -292,6 +307,7 @@ internal class Connectors(
 
     private companion object {
         const val TAG = "Connectors"
+        val ONLY_ONE = setOf("google", "microsoft")
 
         /** How versions up to 0.6.1 called them. */
         val OLD_NAMES = mapOf("GITHUB" to "github", "GOOGLE" to "google", "MICROSOFT" to "microsoft",

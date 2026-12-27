@@ -85,12 +85,15 @@ internal class MailBox(private val service: String, private val entry: Connector
         line = new
         // A server on port 993 greets first. With STARTTLS the greeting came before.
         if (servers.imap.port == 993 && !new.line().startsWith("* OK")) throw wrong("the mail server does not want to talk.")
-        val plain = Base64.getEncoder().encodeToString("\u0000${entry.user}\u0000${entry.secret}".encodeToByteArray())
         learn(command("CAPABILITY", "say what it can do"))
-        try {
-            if ("AUTH=PLAIN" in abilities) command("AUTHENTICATE PLAIN", "sign in", plain.encodeToByteArray())
-            else command("LOGIN ${quoted(entry.user)} ${quoted(entry.secret)}", "sign in")
-        } catch (refused: MailRefusal) {
+        val signedIn = MailLookup.names(servers.imap.name, entry.user).any { name ->
+            try {
+                if ("AUTH=PLAIN" in abilities) command("AUTHENTICATE PLAIN", "sign in", "\u0000$name\u0000${entry.secret}".base64().encodeToByteArray())
+                else command("LOGIN ${quoted(name)} ${quoted(entry.secret)}", "sign in")
+                true
+            } catch (_: MailRefusal) { false }
+        }
+        if (!signedIn) {
             throw ConnectorException(Kind.REFUSED, "Error: $service: the mail server did not accept the login. Many providers want an app password or the one that Proton Bridge shows.")
         }
         learn(command("CAPABILITY", "say what it can do"))
@@ -357,9 +360,11 @@ internal class MailBox(private val service: String, private val entry: Connector
             if (host.port == 465) must(line.smtpReply())
             val offers = tell("EHLO localhost").also(::must).second.map { it.uppercase(Locale.ROOT) }
             val kinds = offers.firstOrNull { it.startsWith("AUTH") }.orEmpty()
-            val signedIn = if ("LOGIN" in kinds && "PLAIN" !in kinds) {
-                tell("AUTH LOGIN").first == 334 && tell(entry.user.base64()).first == 334 && tell(entry.secret.base64()).first == 235
-            } else tell("AUTH PLAIN " + "\u0000${entry.user}\u0000${entry.secret}".base64()).first == 235
+            val signedIn = MailLookup.names(host.name, entry.user).any { name ->
+                if ("LOGIN" in kinds && "PLAIN" !in kinds) {
+                    tell("AUTH LOGIN").first == 334 && tell(name.base64()).first == 334 && tell(entry.secret.base64()).first == 235
+                } else tell("AUTH PLAIN " + "\u0000$name\u0000${entry.secret}".base64()).first == 235
+            }
             if (!signedIn) throw ConnectorException(Kind.REFUSED, "Error: $service: the server for sending did not accept the login.")
             must(tell("MAIL FROM:<${mail.from}>"))
             for (person in mail.people) if (tell("RCPT TO:<$person>").first !in 200..299) refused += person

@@ -56,4 +56,9 @@
     <string name="connector_google">Chọn loại “Ứng dụng máy tính” cho ứng dụng khách. Hãy phát hành ứng dụng, nếu không đăng nhập sẽ hết hạn sau 7 ngày.</string>
     <string name="connector_ask_title">Cho phép việc này?</string>
     <string name="connector_phone_only">Bridge chỉ phản hồi trên máy tính đang chạy nó, nên điện thoại này thường không kết nối được. Hãy kết nối Proton trong NOIR trên máy chủ hoặc nhập địa chỉ mà Bridge có thể truy cập được trong mạng của bạn.</string>
+    <string name="connector_sign_in">Đăng nhập bằng %1$s</string>
+    <string name="connector_sign_in_hint">Đăng nhập bằng tài khoản %1$s của bạn. NOIR không bao giờ thấy mật khẩu của bạn.</string>
+    <string name="connector_own">Dùng đăng ký khác</string>
+    <string name="connector_found">Tự động tìm</string>
+    <string name="connector_app_password">Tạo mật khẩu ứng dụng</string>
 </resources>

@@ -56,4 +56,9 @@
     <string name="connector_google">Выберите для клиента тип «Приложение для ПК». Опубликуйте приложение, иначе вход закончится через 7 дней.</string>
     <string name="connector_ask_title">Разрешить это?</string>
     <string name="connector_phone_only">Bridge отвечает только на том компьютере, где он запущен, поэтому с телефона он обычно недоступен. Подключите Proton в NOIR на сервере или укажите адрес, по которому Bridge доступен в вашей сети.</string>
+    <string name="connector_sign_in">Войти через %1$s</string>
+    <string name="connector_sign_in_hint">Войдите в свою учётную запись %1$s. NOIR никогда не видит ваш пароль.</string>
+    <string name="connector_own">Использовать другую регистрацию</string>
+    <string name="connector_found">Определяются автоматически</string>
+    <string name="connector_app_password">Создать пароль приложения</string>
 </resources>

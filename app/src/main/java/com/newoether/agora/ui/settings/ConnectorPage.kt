@@ -47,6 +47,7 @@ import com.newoether.agora.connectors.ConnectorService
 import com.newoether.agora.connectors.ConnectorStatus
 import com.newoether.agora.connectors.ConnectorToolProvider.Companion.label
 import com.newoether.agora.connectors.Connectors
+import com.newoether.agora.connectors.MailProvider
 import com.newoether.agora.connectors.ServiceInfo
 import com.newoether.agora.sync.noir.NoirSyncApi
 import com.newoether.agora.ui.components.AgoraDropdownMenu
@@ -132,36 +133,50 @@ private fun ConnectorForm(connectors: Connectors, id: String, entry: ConnectorEn
     // Not saveable: a secret should not end up in the saved state of the screen.
     var secret by remember(id, entry?.secret) { mutableStateOf("") }
     val draft = ConnectorEntry(service = about.id, address = address, user = user, secret = secret, label = label, scope = scope)
-    val complete = (about.address == null || address.isNotBlank()) &&
-        (about.user == null || "user" in about.optional || "(optional)" in about.user || user.isNotBlank()) &&
+    // With a known registration there is nothing to enter, only a button.
+    val known = remember(about.id, id, entry) { about.oauth?.let { connectors.registration(it, id) } != null }
+    var own by rememberSaveable(id) { mutableStateOf(!known || !entry?.user.isNullOrEmpty()) }
+    val company = if (about.oauth == "google") "Google" else "Microsoft"
+    val complete = (about.address == null || "address" in about.optional || address.isNotBlank()) &&
+        (if (about.oauth != null) known || user.isNotBlank() else about.user == null || "user" in about.optional || "(optional)" in about.user || user.isNotBlank()) &&
         (about.secret == null || "secret" in about.optional || secret.isNotBlank() || !entry?.secret.isNullOrEmpty())
     val open = !status.busy
 
-    @Composable fun name(field: String, text: String) = if (field in about.optional) stringResource(R.string.connector_optional, text) else text
+    @Composable fun name(field: String, text: String) = if (field in about.optional && !(about.oauth != null && field == "user")) stringResource(R.string.connector_optional, text) else text
 
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val help = listOfNotNull(about.setup.ifBlank { null }, if (about.oauth == "google") stringResource(R.string.connector_google) else null,
-            if (about.id == "proton") stringResource(R.string.connector_phone_only) else null)
-        if (help.isNotEmpty()) Text(help.joinToString("\n\n"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        about.link?.let { link ->
-            val browser = LocalUriHandler.current
-            TextButton({ runCatching { browser.openUri(link) } }) { Text(stringResource(R.string.connector_page)) }
+        if (known) {
+            Text(stringResource(R.string.connector_sign_in_hint, company), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!own) TextButton({ own = true }, enabled = open) { Text(stringResource(R.string.connector_own)) }
         }
-        if (about.address != null) {
-            ConnectorField(stringResource(if (about.mail) R.string.connector_servers else R.string.connector_address), address, { address = it }, open,
-                keyboard = KeyboardType.Uri, placeholder = about.address)
+        if (own) {
+            val help = listOfNotNull(about.setup.ifBlank { null }, if (about.oauth == "google") stringResource(R.string.connector_google) else null,
+                if (about.id == "proton") stringResource(R.string.connector_phone_only) else null)
+            if (help.isNotEmpty()) Text(help.joinToString("\n\n"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            about.link?.let { link ->
+                val browser = LocalUriHandler.current
+                TextButton({ runCatching { browser.openUri(link) } }) { Text(stringResource(R.string.connector_page)) }
+            }
+            val found = "address" in about.optional
+            @Composable fun servers() = ConnectorField(stringResource(if (about.mail) R.string.connector_servers else R.string.connector_address), address, { address = it }, open,
+                keyboard = KeyboardType.Uri, placeholder = if (found) stringResource(R.string.connector_found) else about.address)
+            if (about.address != null && !found) servers()
+            if (about.user != null) ConnectorField(name("user", about.user), user, { user = it }, open,
+                keyboard = if (about.mail) KeyboardType.Email else KeyboardType.Text)
+            if (found) MailHint(remember(user) { MailProvider.of(user, connectors.catalogue.mail) })
+            if (about.secret != null) {
+                ConnectorField(name("secret", about.secret), secret, { secret = it }, open, hidden = true,
+                    placeholder = if (entry?.secret.isNullOrEmpty()) null else stringResource(R.string.connector_secret_kept))
+            }
+            if (about.address != null && found) servers()
         }
-        if (about.user != null) ConnectorField(name("user", about.user), user, { user = it }, open)
-        if (about.secret != null) {
-            ConnectorField(name("secret", about.secret), secret, { secret = it }, open, hidden = true,
-                placeholder = if (entry?.secret.isNullOrEmpty()) null else stringResource(R.string.connector_secret_kept))
-        }
-        if (about.oauth == null) {
+        if (about.id != "google" && about.id != "microsoft") {
             ConnectorField(stringResource(R.string.connector_label), label, { label = it.take(60) }, open, placeholder = stringResource(R.string.connector_label_hint))
-        } else {
+        }
+        if (about.oauth != null) {
             Text(stringResource(R.string.connector_access), style = MaterialTheme.typography.titleSmall)
             Column {
-                listOfNotNull("full" to R.string.connector_scope_full, ("work" to R.string.connector_scope_work).takeIf { about.oauth == "microsoft" },
+                listOfNotNull("full" to R.string.connector_scope_full, ("work" to R.string.connector_scope_work).takeIf { about.id == "microsoft" },
                     "read" to R.string.connector_scope_read).forEach { (key, text) ->
                     Row(Modifier.fillMaxWidth().clickable(enabled = open) { scope = key }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(scope == key, { scope = key }, enabled = open)
@@ -182,7 +197,7 @@ private fun ConnectorForm(connectors: Connectors, id: String, entry: ConnectorEn
                 }
                 val question = status.certificate
                 Button({ connectors.connect(id, draft, question) }, enabled = complete) {
-                    Text(stringResource(when {
+                    Text(if (about.oauth != null) stringResource(R.string.connector_sign_in, company) else stringResource(when {
                         question != null -> R.string.connector_trust
                         entry != null -> R.string.connector_check
                         else -> R.string.connector_connect
@@ -190,6 +205,18 @@ private fun ConnectorForm(connectors: Connectors, id: String, entry: ConnectorEn
                 }
             }
         }
+    }
+}
+
+/** What the provider of the entered address wants, while the user types. */
+@Composable
+private fun MailHint(provider: MailProvider?) {
+    if (provider == null) return
+    Text(listOf(provider.name, provider.hint).filter { it.isNotEmpty() }.joinToString(": "),
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    provider.link?.let { link ->
+        val browser = LocalUriHandler.current
+        TextButton({ runCatching { browser.openUri(link) } }) { Text(stringResource(R.string.connector_app_password)) }
     }
 }
 

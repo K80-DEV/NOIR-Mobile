@@ -23,7 +23,8 @@ internal class ConnectorSignIn(
     private val http: ConnectorHttp,
     private val openBrowser: (String) -> Unit,
     private val google: GoogleHosts = GoogleHosts(),
-    private val microsoft: String = "https://login.microsoftonline.com/common/oauth2/v2.0/",
+    /** "TENANT" stands for the kind of accounts. A registration for personal accounts only is refused at "common". */
+    private val microsoft: String = "https://login.microsoftonline.com/TENANT/oauth2/v2.0/",
 ) {
     class GoogleHosts(
         val consent: String = "https://accounts.google.com/o/oauth2/v2/auth",
@@ -41,7 +42,7 @@ internal class ConnectorSignIn(
                     .addQueryParameter("client_id", entry.user)
                     .addQueryParameter("redirect_uri", back)
                     .addQueryParameter("response_type", "code")
-                    .addQueryParameter("scope", googleScopes(entry.scope))
+                    .addQueryParameter("scope", googleScopes(entry))
                     // Without these two, Google gives no lasting access.
                     .addQueryParameter("access_type", "offline")
                     .addQueryParameter("prompt", "consent")
@@ -68,7 +69,7 @@ internal class ConnectorSignIn(
 
     suspend fun microsoft(entry: ConnectorEntry, showCode: (String) -> Unit): ConnectorTokens {
         val start = post(
-            MICROSOFT, microsoft + "devicecode",
+            MICROSOFT, address(entry) + "devicecode",
             FormBody.Builder().add("client_id", entry.user).add("scope", microsoftScopes(entry.scope)),
         )
         val device = start["device_code"].text
@@ -85,7 +86,7 @@ internal class ConnectorSignIn(
                 delay(pause * 1000)
                 val answer = try {
                     post(
-                        MICROSOFT, microsoft + "token",
+                        MICROSOFT, address(entry) + "token",
                         FormBody.Builder().add("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
                             .add("client_id", entry.user).add("device_code", device),
                     )
@@ -106,19 +107,21 @@ internal class ConnectorSignIn(
 
     suspend fun refresh(entry: ConnectorEntry): ConnectorTokens {
         val form = FormBody.Builder().add("grant_type", "refresh_token").add("refresh_token", entry.refresh)
-        return if (entry.service == "google") {
+        return if (entry.service in GOOGLE) {
             tokens("Google", post("Google", google.token, form.client(entry)), needsRefresh = false)
         } else {
             form.add("client_id", entry.user).add("scope", microsoftScopes(entry.scope))
-            tokens(MICROSOFT, post(MICROSOFT, microsoft + "token", form), needsRefresh = false)
+            tokens(MICROSOFT, post(MICROSOFT, address(entry) + "token", form), needsRefresh = false)
         }
     }
 
     /** Ends the access at Google. Microsoft offers this only on its website. */
     suspend fun revoke(entry: ConnectorEntry) {
-        if (entry.service != "google" || entry.refresh.isEmpty()) return
+        if (entry.service !in GOOGLE || entry.refresh.isEmpty()) return
         http.send("Google", google.revoke.toHttpUrl(), method = "POST", body = FormBody.Builder().add("token", entry.refresh).build())
     }
+
+    private fun address(entry: ConnectorEntry) = microsoft.replace("TENANT", if (entry.service == "outlook") "consumers" else "common")
 
     private fun FormBody.Builder.client(entry: ConnectorEntry) = apply {
         add("client_id", entry.user)
@@ -149,9 +152,13 @@ internal class ConnectorSignIn(
         const val MICROSOFT = "Microsoft"
         const val GOOGLE_API = "https://www.googleapis.com/auth/"
 
-        fun googleScopes(scope: String) =
-            (if (scope == "read") listOf("gmail.readonly", "calendar.readonly", "drive.readonly")
+        val GOOGLE = setOf("google", "gmail")
+
+        /** The connection "gmail" is for mail alone and asks for nothing else. */
+        fun googleScopes(entry: ConnectorEntry) =
+            (if (entry.scope == "read") listOf("gmail.readonly", "calendar.readonly", "drive.readonly")
             else listOf("gmail.modify", "gmail.settings.basic", "calendar", "drive", "documents", "spreadsheets", "presentations", "tasks", "contacts"))
+                .filter { entry.service != "gmail" || it.startsWith("gmail.") }
                 .joinToString(" ") { GOOGLE_API + it }
 
         /** Teams is only for work and school accounts; a private account cannot sign in with its rights. */

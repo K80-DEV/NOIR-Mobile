@@ -34,6 +34,7 @@ internal class ServiceInfo(data: JsonElement) {
     val secret = data["secret"].text
     val optional = data["optional"].items.mapNotNull { it.text }
     val oauth = data["oauth"].text
+    val words = data["words"].text.orEmpty()
     val link = data["link"].text
     val setup = data["setup"].text.orEmpty()
     val mail = data["mail"].text == "true"
@@ -51,7 +52,12 @@ internal class ConnectorCatalogue(private val read: (String) -> String) {
     val categories by lazy { index["categories"].items.mapNotNull { it.text } }
     val services by lazy { index["services"].items.map(::ServiceInfo).associateBy { it.id } }
     val common by lazy { ruleList(index["common"]) }
+    val mail by lazy { index["mail"].items.map(::MailProvider) }
     private val loaded = ConcurrentHashMap<String, ConnectorService>()
+
+    /** The client ID and secret that came with NOIR for "google" or "microsoft", or null. */
+    fun registration(company: String): Pair<String, String>? = index["sign_in"][company].let { it["id"].text.orEmpty() to it["secret"].text.orEmpty() }
+        .takeIf { it.first.isNotEmpty() }
 
     fun service(id: String): ConnectorService = loaded.getOrPut(id) {
         if (id !in services) throw ConnectorException(Kind.OTHER, "Error: there is no connector '$id'.")

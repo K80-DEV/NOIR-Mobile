@@ -204,11 +204,11 @@ internal fun AnimatedMarkdownText(
     sourceContent: String,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
-    var layoutResult by remember(content) { mutableStateOf<TextLayoutResult?>(null) }
-    var activeLink by remember(content) {
-        mutableStateOf<AnnotatedString.Range<LinkAnnotation>?>(null)
-    }
-    var isPressed by remember(content) { mutableStateOf(false) }
+    // A streaming answer replaces its text all the time, also between touching a link and letting go.
+    // So nothing here starts anew with the text, or that tap would be lost.
+    var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var activeLink by remember { mutableStateOf<Pair<AnnotatedString, AnnotatedString.Range<LinkAnnotation>>?>(null) }
+    var isPressed by remember { mutableStateOf(false) }
     val linkColor = MaterialTheme.colorScheme.primary
     val animatedColor by animateColorAsState(
         targetValue = if (isPressed) linkColor.copy(alpha = MarkdownLinkPressedAlpha) else linkColor,
@@ -217,30 +217,33 @@ internal fun AnimatedMarkdownText(
         label = "markdownLinkPressColor",
     )
     val rendered = remember(content, activeLink, animatedColor) {
-        activeLink?.let { link ->
+        activeLink?.takeIf { it.first == content }?.second?.let { link ->
             buildAnnotatedString {
                 append(content)
                 addStyle(SpanStyle(color = animatedColor), link.start, link.end)
             }
         } ?: content
     }
-    val linkOpener = rememberMarkdownLinkOpener()
-    val haptics = LocalAgoraHaptics.current
+    val linkOpener by rememberUpdatedState(rememberMarkdownLinkOpener())
+    val haptics by rememberUpdatedState(LocalAgoraHaptics.current)
+    val latest by rememberUpdatedState(content)
     MarkdownText(
         content = rendered,
         node = node,
-        modifier = modifier.pointerInput(content, linkOpener) {
+        modifier = modifier.pointerInput(Unit) {
             try {
                 awaitEachGesture {
                     val down = awaitFirstDown(false, PointerEventPass.Initial)
-                    val offset = layoutResult?.getOffsetForPosition(down.position)
-                    val destination = offset?.let { markdownLinkAt(content, it) }
+                    val text = latest
+                    // The layout can still be that of the text before.
+                    val offset = layoutResult?.getOffsetForPosition(down.position)?.coerceAtMost(text.length)
+                    val destination = offset?.let { markdownLinkAt(text, it) }
                     if (destination != null) {
                         // Otherwise a long press would also select text or open the menu of the message.
                         down.consume()
-                        activeLink = if (content.isEmpty()) null else {
-                            val start = offset.coerceIn(0, content.lastIndex)
-                            content.getLinkAnnotations(start, start + 1).firstOrNull()
+                        activeLink = if (text.isEmpty()) null else {
+                            val start = offset.coerceIn(0, text.lastIndex)
+                            text.getLinkAnnotations(start, start + 1).firstOrNull()?.let { text to it }
                         }
                         isPressed = true
                         // Take the tap before the platform text link handler so one tap opens once.
