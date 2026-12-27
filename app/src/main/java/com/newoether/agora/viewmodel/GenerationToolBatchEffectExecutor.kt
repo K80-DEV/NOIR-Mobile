@@ -11,11 +11,21 @@ import com.newoether.agora.model.ToolExecutionStates
 import com.newoether.agora.model.ToolImageAttachment
 import com.newoether.agora.model.toCitationRecord
 import com.newoether.agora.model.toMessageSegment
+import com.newoether.agora.tool.BuiltInToolNames
 import com.newoether.agora.tool.ToolExecutionEvent
 import com.newoether.agora.tool.ToolExecutionResult
 import com.newoether.agora.util.Constants
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private const val TOOL_PROGRESS_UI_UPDATE_INTERVAL_MS = 50L
+
+/** Looking something up changes nothing, so several of these can run at the same time. */
+private val WEB_TOOLS = setOf("web_search", "web_fetch")
+private const val MOST_TOGETHER = 6
 
 internal class GenerationToolOverlay(
     private val presentation: GenerationToolPresentationSource,
@@ -391,10 +401,10 @@ internal class GenerationToolBatchEffectExecutor(
         overlay: GenerationToolOverlay,
         callbacks: ToolBatchProgressCallbacks,
     ): AuthorizedToolBatchOutcome {
-        val results = mutableListOf<ToolCallData>()
-        val completedSegments = mutableListOf<MessageSegment>()
+        // Every callback of tools that run at the same time goes through here, one at a time.
+        val turn = Mutex()
 
-        request.calls.forEach { call ->
+        suspend fun start(call: StreamEvent.ToolCallRequest) {
             overlay.start(call)
             try {
                 callbacks.publish(true)
@@ -403,30 +413,9 @@ internal class GenerationToolBatchEffectExecutor(
                 overlay.failUnpersistedStart(call)
                 throw e
             }
+        }
 
-            var lastToolUiEmitMs = 0L
-            val executed = tools.execute(
-                AuthorizedToolCall(
-                    batchIdentity = request.effect.identity,
-                    callId = call.id,
-                    name = call.name,
-                    arguments = call.arguments,
-                    context = request.context,
-                    authorizedToolNames = request.authorizedToolNames,
-                    rejectionText = request.rejectionText,
-                    toolImageTranscriber = request.toolImageTranscriber,
-                ),
-            ) { event ->
-                if (event !is ToolExecutionEvent.Completed) {
-                    overlay.applyProgress(call.id, event)
-                    val now = nowMs()
-                    if (now - lastToolUiEmitMs >= TOOL_PROGRESS_UI_UPDATE_INTERVAL_MS) {
-                        callbacks.publish(false)
-                        callbacks.onPublishedAt(now)
-                        lastToolUiEmitMs = now
-                    }
-                }
-            }
+        suspend fun finish(call: StreamEvent.ToolCallRequest, executed: AuthorizedToolResult): CompletedToolCall {
             check(executed.batchIdentity == request.effect.identity)
             check(executed.callId == call.id)
             val result = executed.result
@@ -462,16 +451,53 @@ internal class GenerationToolBatchEffectExecutor(
                 }
             }
             val completed = overlay.complete(call, result, transcription = transcription)
-            completedSegments += completed.segment
-            results += completed.data
             callbacks.publish(false)
             callbacks.onPublishedAt(nowMs())
+            return completed
+        }
+
+        suspend fun run(call: StreamEvent.ToolCallRequest): CompletedToolCall {
+            var lastToolUiEmitMs = 0L
+            val executed = tools.execute(
+                AuthorizedToolCall(
+                    batchIdentity = request.effect.identity,
+                    callId = call.id,
+                    name = call.name,
+                    arguments = call.arguments,
+                    context = request.context,
+                    authorizedToolNames = request.authorizedToolNames,
+                    rejectionText = request.rejectionText,
+                    toolImageTranscriber = request.toolImageTranscriber,
+                ),
+            ) { event ->
+                if (event !is ToolExecutionEvent.Completed) turn.withLock {
+                    overlay.applyProgress(call.id, event)
+                    val now = nowMs()
+                    if (now - lastToolUiEmitMs >= TOOL_PROGRESS_UI_UPDATE_INTERVAL_MS) {
+                        callbacks.publish(false)
+                        callbacks.onPublishedAt(now)
+                        lastToolUiEmitMs = now
+                    }
+                }
+            }
+            return turn.withLock { finish(call, executed) }
+        }
+
+        val completed = mutableListOf<CompletedToolCall>()
+        val waiting = ArrayDeque(request.calls)
+        while (waiting.isNotEmpty()) {
+            val together = waiting.takeWhile { BuiltInToolNames.canonical(it.name) in WEB_TOOLS }.take(MOST_TOGETHER)
+                .ifEmpty { listOf(waiting.first()) }
+            repeat(together.size) { waiting.removeFirst() }
+            together.forEach { start(it) }
+            completed += if (together.size == 1) listOf(run(together.single()))
+                else coroutineScope { together.map { async { run(it) } }.awaitAll() }
         }
 
         return AuthorizedToolBatchOutcome(
             identity = request.effect.identity,
-            calls = results,
-            segments = completedSegments,
+            calls = completed.map { it.data },
+            segments = completed.map { it.segment },
         )
     }
 }

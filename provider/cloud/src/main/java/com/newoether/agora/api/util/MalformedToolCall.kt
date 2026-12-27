@@ -1,6 +1,7 @@
 package com.newoether.agora.api.util
 
 import com.newoether.agora.api.StreamEvent
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -49,6 +50,25 @@ fun malformedToolCallRequest(
         streamKey = streamKey?.takeIf { it.isNotBlank() } ?: "malformed_tool_$suffix",
     )
 }
+
+@OptIn(ExperimentalSerializationApi::class)
+private val commaTolerant = Json { allowTrailingComma = true }
+
+/**
+ * Arguments as one JSON object, or null. Small models leave a comma at the end, or send the object
+ * as a string or in a code block; what they mean is still clear then. Anything cut off is not:
+ * a shortened command must never run.
+ */
+fun toolArgumentsObject(raw: String): String? {
+    fun read(text: String, format: Json) = runCatching { format.parseToJsonElement(text) }.getOrNull()
+    val first = read(raw, Json)
+    if (first is JsonObject) return raw
+    val inner = (first as? JsonPrimitive)?.takeIf { it.isString }?.content ?: raw
+    val text = CODE_BLOCK.matchEntire(inner.trim())?.groupValues?.get(1) ?: inner
+    return (read(text, commaTolerant) as? JsonObject)?.toString()
+}
+
+private val CODE_BLOCK = Regex("""```(?:json)?\s*(\{.*\})\s*```""", RegexOption.DOT_MATCHES_ALL)
 
 /** The error result the model receives for a [MALFORMED_TOOL_CALL_NAME] call. */
 fun malformedToolCallResultText(arguments: String): String {

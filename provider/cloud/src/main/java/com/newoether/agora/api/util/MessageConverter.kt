@@ -43,6 +43,7 @@ fun imageMimeType(imagePath: String): String = when {
  * carries tools; other providers ignore the field, so they keep the default.
  * [requireReasoningField] keeps `reasoning_content` on every assistant turn even when no thought
  * was stored, sending an empty string for models that reject a missing field (#198).
+ * [exactRounds] gives each round of tools back as the model wrote it, see [SentRounds].
  */
 internal fun convertToOpenAiMessages(
     messages: List<ChatMessage>,
@@ -51,7 +52,9 @@ internal fun convertToOpenAiMessages(
     base64Files: Base64FileRegistry,
     forwardAssistantReasoning: Boolean = false,
     requireReasoningField: Boolean = false,
+    exactRounds: Boolean = false,
 ): List<OpenAiMessage> {
+    val rounds = if (exactRounds) SentRounds(messages) else null
     val apiMessages = mutableListOf<OpenAiMessage>()
 
     if (!systemPrompt.isNullOrBlank()) {
@@ -63,7 +66,8 @@ internal fun convertToOpenAiMessages(
         )
     }
 
-    apiMessages.addAll(messages.flatMap { msg ->
+    apiMessages.addAll(messages.flatMap { original ->
+        val msg = rounds?.rest(original) ?: original
         val entries = mutableListOf<OpenAiMessage>()
         fun replayReasoning(thought: String?): String? {
             val stored = thought?.takeIf { it.isNotBlank() }
@@ -86,7 +90,7 @@ internal fun convertToOpenAiMessages(
                 }
                 entries.add(OpenAiMessage(
                     role = "assistant",
-                    content = null,
+                    content = rounds?.said(msg),
                     toolCalls = toolCalls,
                     reasoningContent = replayReasoning(thoughtContent),
                     responseOutputItems = toolSegs.firstOrNull {
@@ -102,7 +106,7 @@ internal fun convertToOpenAiMessages(
                 val toolId = tc.toolCallId ?: buildToolCallId(tc.toolName, tc.arguments)
                 entries.add(OpenAiMessage(
                     role = "assistant",
-                    content = null,
+                    content = rounds?.said(msg),
                     toolCalls = listOf(OpenAiRequestToolCall(
                         id = toolId,
                         function = OpenAiRequestFunction(name = tc.toolName, arguments = tc.arguments)

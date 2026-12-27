@@ -459,7 +459,7 @@ class WebSearchToolProvider internal constructor(private val guard: LinkCheck?) 
         return listOf(
             ToolDefinition(function = ToolFunction(
                 name = "web_search",
-                description = "Search the web for current information. Use this to find facts, news, or data not in your training set.",
+                description = "Search the web for facts, news or data you do not know or that may have changed. Several searches or pages at once run in parallel.",
                 parameters = ToolParameters(
                     properties = mapOf(
                         "query" to ToolProperty("string", "The search query to execute."),
@@ -470,7 +470,7 @@ class WebSearchToolProvider internal constructor(private val guard: LinkCheck?) 
             )),
             ToolDefinition(function = ToolFunction(
                 name = "web_fetch",
-                description = "Fetch and read the full text content of a web page. Use this after web_search when you need more detail from a specific page.",
+                description = "Read the text of a web page, for example one that web_search found.",
                 parameters = ToolParameters(
                     properties = mapOf(
                         "url" to ToolProperty("string", "The URL of the page to fetch."),

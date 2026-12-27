@@ -64,6 +64,8 @@ For custom providers and Ollama, **Test my server** in the settings of the provi
 - Titles wait until your answer is finished, unless the server can answer two requests at once.
 - After a test, NOIR decides about reading ahead, shortened tool results and sending earlier thinking back.
 
+With a server you added yourself, each step with a tool goes back exactly as the model wrote it: its thinking, what it said, then the call. The server then does not have to read the chat again after each step.
+
 Test again after you have changed the engine or the model. With two graphics cards, a single slot across both usually works best for one person: with one slot per card, a chat can land on the card that does not know it.
 
 ## Local Models

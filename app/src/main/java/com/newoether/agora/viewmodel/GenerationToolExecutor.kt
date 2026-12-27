@@ -79,6 +79,8 @@ internal class GenerationToolExecutor private constructor(
     private val imageGenProvider: ImageGenToolProvider?,
 ) : GenerationToolDefinitionSource, GenerationToolPresentationSource {
     companion object {
+        private val TERMINAL_TOOLS = setOf("shell_exec", "shell_job_get", "shell_job_wait", "shell_job_stop")
+        private val longResults = LongResults()
         private val FILE_TOOL_NAMES = setOf(
             "file_read",
             "file_write",
@@ -117,6 +119,9 @@ internal class GenerationToolExecutor private constructor(
                     com.newoether.agora.tool.TodoToolProvider(conversations),
                     com.newoether.agora.tool.GoalToolProvider(conversations),
                     com.newoether.agora.tool.LookBackToolProvider(conversations),
+                    com.newoether.agora.tool.ReadMoreToolProvider(longResults) { ctx ->
+                        additionalProviders.any { it is com.newoether.agora.connectors.ConnectorToolProvider && it.definitions(ctx).isNotEmpty() }
+                    },
                     MemoryToolProvider(memoryManager),
                     SkillToolProvider(skillManager),
                     WebSearchToolProvider(
@@ -273,7 +278,10 @@ internal class GenerationToolExecutor private constructor(
         if (toolName !in authorizedNames) {
             return call.result(
                 ToolExecutionResult(
-                    text = "Error executing tool '${call.name}': tool was not authorized for this provider pass",
+                    text = "Error executing tool '${call.name}': tool was not authorized for this provider pass. " +
+                        similarTools(toolName, authorizedNames).let { names ->
+                            if (names.isEmpty()) "Use one of the offered tools." else "Did you mean ${names.joinToString(" or ")}?"
+                        },
                     isError = true,
                 ),
             )
@@ -351,7 +359,18 @@ internal class GenerationToolExecutor private constructor(
                 isError = true,
             )
         }
-        return call.result(result)
+        return call.result(result.fitted(toolName, asksFirst, call, authorizedNames))
+    }
+
+    /** Files, pages and memories come in parts already. */
+    private fun ToolExecutionResult.fitted(tool: String, connection: Boolean, call: AuthorizedToolCall, offered: Set<String>): ToolExecutionResult {
+        val terminal = tool in TERMINAL_TOOLS
+        if (!terminal && !connection && tool != com.newoether.agora.tool.McpToolProvider.CALL) return this
+        val tidy = if (terminal) tidyTerminal(text) else text
+        val chat = call.context.conversationId
+        val fitted = fitResult(tidy) { if (chat != null && "read_more" in offered) longResults.keep(chat, it) else null }
+        // The user still sees all of it.
+        return if (fitted == text) this else copy(text = fitted, displayText = displayText ?: text)
     }
 
     private fun AuthorizedToolCall.result(result: ToolExecutionResult) = AuthorizedToolResult(

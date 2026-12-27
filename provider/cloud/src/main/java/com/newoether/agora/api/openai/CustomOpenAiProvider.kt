@@ -16,6 +16,8 @@ class CustomOpenAiProvider(
 
     override val retryMissingV1BaseUrl: Boolean = true
 
+    override val returnsRoundsAsWritten: Boolean = true
+
     /**
      * Resolve documented model capabilities while retaining the permissive fallback for unknown
      * relay IDs. The endpoint protocol still owns the spelling of every serialized parameter.

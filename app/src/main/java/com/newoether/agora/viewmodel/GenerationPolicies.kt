@@ -4,6 +4,7 @@ import com.newoether.agora.api.util.INTERRUPT_NOTICE_ID_PREFIX
 import com.newoether.agora.api.util.projectAssistantImagesToLatestUserMessage
 import com.newoether.agora.api.util.projectToolResultImagesToUserMessage
 import com.newoether.agora.data.PredefinedVariables
+import com.newoether.agora.api.util.SAID_SEGMENT
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.MessageStatus
@@ -142,7 +143,14 @@ internal fun toolRoundThoughtSegments(
     fromIndex: Int,
 ): List<MessageSegment> {
     val safeStart = fromIndex.coerceIn(0, segments.size)
-    return segments.subList(safeStart, segments.size).filter { it.type == "thought" }
+    return segments.subList(safeStart, segments.size).mapNotNull { segment ->
+        when {
+            segment.type == "thought" -> segment
+            // What the model said before the call. Only a converter that can send it reads this type.
+            segment.type == "answer" && segment.content.isNotBlank() -> MessageSegment(type = SAID_SEGMENT, content = segment.content)
+            else -> null
+        }
+    }
 }
 
 /**

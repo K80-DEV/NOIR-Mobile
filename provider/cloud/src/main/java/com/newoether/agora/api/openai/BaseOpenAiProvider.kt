@@ -19,6 +19,7 @@ import com.newoether.agora.api.util.ProviderControlRecovery
 import com.newoether.agora.api.util.safeWireToolCallId
 import com.newoether.agora.api.util.safeWireToolName
 import com.newoether.agora.api.util.malformedToolCallRequest
+import com.newoether.agora.api.util.toolArgumentsObject
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.ThinkingProviderFamily
 import com.newoether.agora.api.util.resolvedThinking
@@ -81,6 +82,8 @@ abstract class BaseOpenAiProvider : LlmProvider {
      * providers ignore the field, so the default is off.
      */
     protected open fun forwardsAssistantReasoningContent(config: ProviderConfig): Boolean = false
+
+    protected open val returnsRoundsAsWritten: Boolean = false // See SentRounds.
 
     /**
      * Parse one OpenAI-compatible delta into native thought and raw answer events.
@@ -215,8 +218,8 @@ abstract class BaseOpenAiProvider : LlmProvider {
                         base64Files = base64Files,
                         forwardAssistantReasoning =
                             forwardsAssistantReasoningContent(config) || config.replayReasoningInHistory,
-                        // Some models reject a history without the field; an empty value still counts.
-                        requireReasoningField = config.replayReasoningInHistory,
+                        requireReasoningField = config.replayReasoningInHistory, // Empty still counts.
+                        exactRounds = returnsRoundsAsWritten && !responses,
                     )
                     val (requestBodyJson, streamingRequest) = buildRequestBody(
                         endpointUrl,
@@ -502,10 +505,8 @@ abstract class BaseOpenAiProvider : LlmProvider {
             val seenIds = mutableSetOf<String>()
             val calls = pending.mapIndexed { index, candidate ->
                 val callId = candidate.id.ifBlank { candidate.streamKey }
-                val arguments = candidate.args.toString().ifBlank { "{}" }
-                val argumentsAreObject = runCatching {
-                    json.parseToJsonElement(arguments) is kotlinx.serialization.json.JsonObject
-                }.getOrDefault(false)
+                val sent = candidate.args.toString().ifBlank { "{}" }
+                val arguments = toolArgumentsObject(sent)
                 // A damaged call becomes a stand-in the executor answers with this cause, so the
                 // model can correct itself instead of the whole run failing.
                 val cause = when {
@@ -513,11 +514,11 @@ abstract class BaseOpenAiProvider : LlmProvider {
                     !seenIds.add(callId) -> "Provider returned duplicate tool call ids"
                     !candidate.name.matches(safeWireToolName) ->
                         "Provider ended before the tool name was complete"
-                    !argumentsAreObject ->
+                    arguments == null ->
                         "Provider ended before the tool arguments formed a complete JSON object"
                     else -> null
                 }
-                if (cause == null) {
+                if (cause == null && arguments != null) {
                     StreamEvent.ToolCallRequest(
                         id = callId,
                         name = candidate.name,
@@ -526,7 +527,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                         responseOutputItems = if (index == 0) search?.replay.orEmpty() else emptyList(),
                     )
                 } else {
-                    malformedToolCallRequest(cause, candidate.name, arguments, candidate.streamKey)
+                    malformedToolCallRequest(cause.orEmpty(), candidate.name, sent, candidate.streamKey)
                 }
             }
             if (calls.size == 1) emitTracked(calls.first())

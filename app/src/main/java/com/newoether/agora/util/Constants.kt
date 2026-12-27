@@ -30,6 +30,8 @@ object Constants {
      *  aggregates many tool rounds into one toolCallJson column — see
      *  MAX_PERSISTED_SEGMENTS_BYTES for the aggregate bound. */
     const val MAX_TOOL_RESULT_LENGTH = 100_000
+    /** One read of a file. The result says where to go on, so a model need not read a large file at once. */
+    const val MAX_FILE_PART_LENGTH = 40_000
     /** UTF-8 byte budget for the serialized segment column inside one message row. Text and
      *  thoughts have separate conservative caps below, so their combined worst case remains
      *  comfortably below Android's roughly 2 MB CursorWindow row limit. */

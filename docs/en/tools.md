@@ -26,6 +26,14 @@ In Settings → Tools → Phone Use, **Max Screenshots** defaults to 1. The slid
 
 Interaction settings control whether the model can ask you a question. Blocking questions wait for your answer for five minutes by default. The Timeout slider has seven presets: 1, 2, 5, 10, 15, 30, and 60 minutes, and saves when you release it. A question set shares one timeout. When it expires, submitted answers are kept and the other questions return unanswered. Non-blocking questions remain available while the model continues working. Changes apply to new generations.
 
+## Long results and several tools at once
+
+- Web searches and pages that the model asks for in one step are opened at the same time, up to six. If an address needs your answer first, NOIR asks about one after the other. Everything that can change something still runs in order.
+- A long result from a terminal, an MCP server or a connection reaches the model with its beginning and end, 24,000 characters in all. The model can open the rest with `read_more` until the app is closed or newer long results have replaced it. In the chat you still see up to 100,000 characters.
+- Terminal output goes to the model without colors, old states of progress bars, and lines that repeat many times.
+- Files come in parts of up to 40,000 characters, and each part says where the next one starts.
+- If the model names a tool that does not exist, it is told which one it may have meant.
+
 ## Permissions and defaults
 
 Web search, active memory, saved memory, past-conversation access, and the global shell permission are enabled by default. Shell calls still require a configured device, and its confirmation policy remains authoritative. Automation tools are disabled by default. MCP availability is controlled per server and per tool.

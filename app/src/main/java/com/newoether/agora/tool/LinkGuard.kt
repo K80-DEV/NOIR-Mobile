@@ -16,6 +16,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -80,7 +82,12 @@ internal class LinkGuard(
     /** After one refusal, the rest of the same run is not asked again. */
     @Volatile private var refusedRun: String? = null
 
-    override suspend fun check(address: String, ctx: GenerationContext): Verdict {
+    /** Addresses that are opened at the same time ask one after the other, and see the answers before them. */
+    private val one = Mutex()
+
+    override suspend fun check(address: String, ctx: GenerationContext): Verdict = one.withLock { decide(address, ctx) }
+
+    private suspend fun decide(address: String, ctx: GenerationContext): Verdict {
         val conversationId = ctx.conversationId ?: return Verdict.Open()
         if (!sites.ask.value) return Verdict.Open()
         val url = address.toHttpUrlOrNull() ?: return Verdict.Open()  // The request itself reports it.

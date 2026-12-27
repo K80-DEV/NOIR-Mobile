@@ -9,16 +9,16 @@ import com.newoether.agora.util.SHELL_FILE_GREP_MAX_CONTEXT_LINES
 import com.newoether.agora.viewmodel.GenerationContext
 
 private const val EXPECTED_SHA256_DESCRIPTION =
-    "Optional expected current SHA-256 (hex); nothing is written on mismatch."
+    "SHA-256 (hex) the file must have now; otherwise nothing is written."
 
 private const val TAIL_LINES_DESCRIPTION =
-    "Optional: return only the last N output lines. Combine with head_lines without duplicating overlap."
+    "Only the last N output lines. Can be combined with head_lines."
 
 private const val HEAD_LINES_DESCRIPTION =
-    "Optional: return only the first N output lines. Combine with tail_lines to show both ends."
+    "Only the first N output lines."
 
 private const val SHELL_DESCRIPTION =
-    "Short summary of this shell call (max 4KB UTF-8)."
+    "What this call does, in a few words."
 
 internal object ShellToolDefinitions {
     private fun shellListDescription(
@@ -64,15 +64,15 @@ internal object ShellToolDefinitions {
             )))
             add(ToolDefinition(function = ToolFunction(
                 name = "shell_exec",
-                description = "Execute a shell command with up to 1MB of retained output. On Local Sandbox and Conch, jobs and bounded output persist independently of the tool/provider instance and can be managed via shell_job_*; after app process death, unfinished Local Sandbox jobs are marked interrupted and are never replayed.",
+                description = "Execute a shell command (keeps up to 1MB of output). On Local Sandbox and Conch it is a job that runs independently of this call, see shell_job_*. After app process death, unfinished Local Sandbox jobs are marked interrupted and never replayed.",
                 parameters = ToolParameters(
                     properties = mapOf(
                         "description" to ToolProperty("string", SHELL_DESCRIPTION),
                         "command" to ToolProperty("string", "Shell command to execute (max 64KB UTF-8)."),
                         "server" to ToolProperty("string", serverPropDesc),
-                        "timeout_ms" to ToolProperty("integer", "Required. Foreground wait budget in ms (hard ceiling 295000ms); on Local Sandbox and Conch, a command still running at expiry continues as the same durable job and returns its job_id (never killed or restarted). With background=true, caps total runtime instead and kills the process tree on expiry (default server cap 30m, max 2h)."),
+                        "timeout_ms" to ToolProperty("integer", "How long to wait (max 295000ms). On Local Sandbox and Conch a command that takes longer goes on as the same durable job, never killed or restarted, and you get its job_id. With background=true: longest runtime, then it is killed (max 2h)."),
                         "workdir" to ToolProperty("string", "Optional working directory (max 32KB UTF-8)."),
-                        "background" to ToolProperty("boolean", "Optional (default false). Start a durable background job on Local Sandbox or Conch and return its job_id immediately; timeout_ms then caps its runtime."),
+                        "background" to ToolProperty("boolean", "Start a job on Local Sandbox or Conch and return its job_id immediately. Default false."),
                         "head_lines" to ToolProperty("integer", HEAD_LINES_DESCRIPTION),
                         "tail_lines" to ToolProperty("integer", TAIL_LINES_DESCRIPTION),
                     ),
@@ -114,7 +114,7 @@ internal object ShellToolDefinitions {
                 )))
                 add(ToolDefinition(function = ToolFunction(
                     name = "shell_job_wait",
-                    description = "Block until a Local Sandbox or Conch shell job finishes or timeout_ms elapses. On timeout, returns current retained output and leaves the job running; call shell_job_wait again to keep waiting.",
+                    description = "Wait until a Local Sandbox or Conch shell job finishes, at most timeout_ms. Then returns the output so far and leaves the job running; call shell_job_wait again to keep waiting.",
                     parameters = ToolParameters(
                         properties = mapOf(
                             "job_id" to ToolProperty("string", "Shell job id."),
@@ -148,7 +148,7 @@ internal object ShellToolDefinitions {
         val fileTools = listOf(
             ToolDefinition(function = ToolFunction(
                 name = "file_read",
-                description = "Read a disk file on a shell server or Local Sandbox (use memory_read for NOIR memory). Default byte mode returns a raw slice with pagination metadata; line mode (start_line and/or max_lines) returns numbered lines and scans at most 16MB from offset.",
+                description = "Read a file on a shell server or Local Sandbox (memory_read is for NOIR memory). With start_line or max_lines: numbered lines. Otherwise a raw part by bytes. Long files come in parts; the result says where to go on. In large files, find the place with file_grep first.",
                 parameters = ToolParameters(
                     properties = mapOf(
                         "path" to ToolProperty("string", "Absolute file path."),

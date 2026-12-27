@@ -47,7 +47,7 @@ internal fun boundedFileReadJson(
     server: String,
     path: String,
     result: ShellFileReadResult,
-    maxLength: Int = Constants.MAX_TOOL_RESULT_LENGTH,
+    maxLength: Int = Constants.MAX_FILE_PART_LENGTH,
 ): String {
     require(maxLength > 0)
     // Bytes the backend consumed for the full slice. Older Conch servers do not report it; the UTF-8
@@ -276,7 +276,7 @@ internal fun boundedFileLinesJson(
     offset: Long,
     startLine: Int,
     result: FileReadLines,
-    maxLength: Int = Constants.MAX_TOOL_RESULT_LENGTH,
+    maxLength: Int = Constants.MAX_FILE_PART_LENGTH,
 ): String {
     require(maxLength > 0)
     fun encode(count: Int): String = buildJsonObject {
