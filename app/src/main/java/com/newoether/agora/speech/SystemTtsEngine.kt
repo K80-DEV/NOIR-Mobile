@@ -10,14 +10,19 @@ import android.speech.tts.Voice
 import com.newoether.agora.data.TextToSpeechConfig
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeout
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /** Summary of an Android system TTS voice for display in the settings editor. */
 internal data class SystemTtsVoiceOption(
@@ -96,11 +101,30 @@ internal class SystemTtsEngine(context: Context) {
         chunks: List<String>,
         aborted: AtomicBoolean,
         onFirstAudio: () -> Unit,
-        communicationMode: Boolean = false,
-        volume: Float = 1.0f,
         onPart: () -> Unit = {},
     ) {
-        if (chunks.isEmpty() || aborted.get()) return
+        val all = Channel<String>(Channel.UNLIMITED)
+        chunks.forEach { all.trySend(it) }
+        all.close()
+        speak(config, all, aborted, onFirstAudio, onPart = onPart, waiting = Int.MAX_VALUE)
+    }
+
+    /**
+     * Speaks what comes from [chunks]. Up to [waiting] parts are queued behind the one that is heard, so Android can make the next
+     * one in time, and a change of [volume] still arrives soon.
+     */
+    suspend fun speak(
+        config: TextToSpeechConfig,
+        chunks: ReceiveChannel<String>,
+        aborted: AtomicBoolean,
+        onFirstAudio: () -> Unit,
+        communicationMode: Boolean = false,
+        volume: () -> Float = { 1.0f },
+        onPart: () -> Unit = {},
+        waiting: Int = 1,
+    ) {
+        val first = chunks.receiveCatching().getOrNull() ?: return
+        if (aborted.get()) return
         val tts = obtain(config.model)
         tts.setAudioAttributes(
             AudioAttributes.Builder()
@@ -114,67 +138,57 @@ internal class SystemTtsEngine(context: Context) {
         tts.setSpeechRate(config.speed.coerceIn(0.5f, 2.0f))
         applyVoiceOrLanguage(tts, config)
         val started = AtomicBoolean(false)
-        val ids = chunks.map { UUID.randomUUID().toString() }
-        val idSet = ids.toHashSet()
-        val lastId = ids.last()
-        val params = Bundle().apply {
-            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume.coerceIn(0f, 1f))
+        val open = MutableStateFlow(emptySet<String>())
+        val ended = CompletableDeferred<Unit>()
+        fun fail(id: String?, message: String) {
+            if (id !in open.value) return
+            runCatching { tts.stop() }
+            if (aborted.get()) ended.complete(Unit) else ended.completeExceptionally(TtsException(message))
         }
-
-        // Queue every chunk upfront (FLUSH then ADD) so Android's TTS engine can pre-synthesize
-        // the next chunk while the current one is still playing instead of pausing between chunks.
-        suspendCancellableCoroutine<Unit> { cont ->
-            tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(id: String?) {
-                    if (id !in idSet) return
-                    if (started.compareAndSet(false, true)) onFirstAudio()
-                    onPart()
-                }
-
-                override fun onDone(id: String?) {
-                    if (id == lastId && cont.isActive) cont.resume(Unit)
-                }
-
-                @Deprecated("Deprecated in Android API")
-                override fun onError(id: String?) {
-                    if (id in idSet && cont.isActive) {
-                        runCatching { tts.stop() }
-                        if (aborted.get()) cont.resume(Unit)
-                        else cont.resumeWithException(TtsException("System TTS synthesis error"))
-                    }
-                }
-
-                override fun onError(id: String?, errorCode: Int) {
-                    if (id in idSet && cont.isActive) {
-                        runCatching { tts.stop() }
-                        if (aborted.get()) cont.resume(Unit)
-                        else cont.resumeWithException(TtsException("System TTS error ($errorCode)"))
-                    }
-                }
-
-                override fun onStop(id: String?, interrupted: Boolean) {
-                    if (id in idSet && cont.isActive) cont.resume(Unit)
-                }
-            })
-            cont.invokeOnCancellation {
-                runCatching { tts.stop() }
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) {
+                if (id !in open.value) return
+                if (started.compareAndSet(false, true)) onFirstAudio()
+                onPart()
             }
-            for (i in chunks.indices) {
-                if (aborted.get()) {
-                    runCatching { tts.stop() }
-                    if (cont.isActive) cont.resume(Unit)
-                    return@suspendCancellableCoroutine
-                }
-                val queueMode = if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-                val queued = tts.speak(chunks[i], queueMode, params, ids[i])
-                if (queued != TextToSpeech.SUCCESS) {
-                    runCatching { tts.stop() }
-                    if (cont.isActive) {
-                        cont.resumeWithException(TtsException("System TTS rejected speech request"))
-                    }
-                    return@suspendCancellableCoroutine
-                }
+
+            override fun onDone(id: String?) {
+                if (id != null) open.update { it - id }
             }
+
+            @Deprecated("Deprecated in Android API")
+            override fun onError(id: String?) = fail(id, "System TTS synthesis error")
+
+            override fun onError(id: String?, errorCode: Int) = fail(id, "System TTS error ($errorCode)")
+
+            override fun onStop(id: String?, interrupted: Boolean) {
+                if (id in open.value) ended.complete(Unit)
+            }
+        })
+        /** False if the voice has ended before. */
+        suspend fun until(most: Int): Boolean = coroutineScope {
+            val room = async { open.first { it.size <= most } }
+            select {
+                ended.onAwait { room.cancel(); false }
+                room.onAwait { true }
+            }
+        }
+        var finished = false
+        try {
+            var chunk: String? = first
+            var mode = TextToSpeech.QUEUE_FLUSH
+            while (chunk != null && !aborted.get()) {
+                val id = UUID.randomUUID().toString()
+                open.update { it + id }
+                val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume().coerceIn(0f, 1f)) }
+                if (tts.speak(chunk, mode, params, id) != TextToSpeech.SUCCESS) throw TtsException("System TTS rejected speech request")
+                mode = TextToSpeech.QUEUE_ADD
+                if (!until(waiting)) return
+                chunk = chunks.receiveCatching().getOrNull()
+            }
+            finished = !aborted.get() && until(0)
+        } finally {
+            if (!finished) runCatching { tts.stop() }
         }
     }
 

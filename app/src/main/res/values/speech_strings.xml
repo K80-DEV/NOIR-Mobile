@@ -85,6 +85,7 @@
     <string name="tts_speak">Read aloud</string>
     <string name="tts_stop">Stop reading</string>
     <string name="tts_nothing_to_speak">Nothing to read aloud</string>
+    <string name="tts_gathers">This voice is slower than speech. NOIR lets it work ahead first, so that it plays with fewer pauses.</string>
     <string name="tts_no_sound">no sound from %1$s for a minute</string>
     <string name="tts_failed">Read aloud failed: %1$s</string>
     <string name="speech_input_device">Microphone Input</string>

@@ -8,6 +8,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -237,33 +239,35 @@ internal class StreamingTtsPipeline(
                     setSpeaking(true)
                 }
             }
-            for (chunk in channel) {
-                if (aborted.get()) break
-                if (!awaitedFiller) {
-                    awaitedFiller = true
-                    DebugLog.voiceStage("tts await filler begin")
-                    suspendBeforeFirstAudio()
-                    DebugLog.voiceStage("tts await filler end")
+            /** The turn as it comes, with the wait for the filler before the first part. */
+            suspend fun each(use: suspend (String) -> Unit) {
+                for (chunk in channel) {
                     if (aborted.get()) break
+                    if (!awaitedFiller) {
+                        awaitedFiller = true
+                        DebugLog.voiceStage("tts await filler begin")
+                        suspendBeforeFirstAudio()
+                        DebugLog.voiceStage("tts await filler end")
+                        if (aborted.get()) break
+                    }
+                    use(chunk)
                 }
-                when (config.type) {
-                    SpeechEngineType.CLOUD -> {
-                        CloudTtsClient.speak(config, listOf(chunk), player, aborted, onFirstAudio)
-                    }
-                    SpeechEngineType.LOCAL -> {
-                        localEngine.speak(config, listOf(chunk), player, aborted, onFirstAudio)
-                    }
-                    SpeechEngineType.SYSTEM -> {
-                        systemEngine.speak(
-                            config = config,
-                            chunks = listOf(chunk),
-                            aborted = aborted,
-                            onFirstAudio = onFirstAudio,
-                            communicationMode = true,
-                            volume = if (ducked) DUCK_GAIN else 1.0f,
-                        )
-                    }
+            }
+
+            suspend fun ahead(speak: suspend (ReceiveChannel<String>) -> Unit) = coroutineScope {
+                val ready = Channel<String>(Channel.UNLIMITED)
+                val feed = launch {
+                    each { ready.send(it) }
+                    ready.close()
                 }
+                speak(ready)
+                feed.cancel()
+            }
+            // The next part is made while one is heard.
+            when (config.type) {
+                SpeechEngineType.CLOUD -> ahead { CloudTtsClient.speak(config, it, player, aborted, onFirstAudio = onFirstAudio) }
+                SpeechEngineType.LOCAL -> each { localEngine.speak(config, listOf(it), player, aborted, onFirstAudio) }
+                SpeechEngineType.SYSTEM -> ahead { systemEngine.speak(config, it, aborted, onFirstAudio, communicationMode = true, volume = { if (ducked) DUCK_GAIN else 1.0f }) }
             }
             if (!aborted.get() && anyAudioQueued && config.type != SpeechEngineType.SYSTEM) {
                 player.finishAndRelease()

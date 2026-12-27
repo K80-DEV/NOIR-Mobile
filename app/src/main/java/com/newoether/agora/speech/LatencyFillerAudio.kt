@@ -231,7 +231,7 @@ internal class LatencyFillerAudio(
         val job = scope.launch(Dispatchers.IO) {
             try {
                 when (config.type) {
-                    SpeechEngineType.CLOUD -> CloudTtsClient.speak(config, listOf(text), sink, aborted) {}
+                    SpeechEngineType.CLOUD -> CloudTtsClient.speak(config, listOf(text), sink, aborted, onFirstAudio = {})
                     SpeechEngineType.LOCAL -> localEngine.speak(config, listOf(text), sink, aborted) {}
                     SpeechEngineType.SYSTEM -> Unit
                 }

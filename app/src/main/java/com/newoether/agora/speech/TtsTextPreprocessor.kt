@@ -114,7 +114,7 @@ internal object TtsTextPreprocessor {
             val ch = text[i]
             if (ch == '\n') {
                 val item = buf.toString().trim()
-                if (item.isNotEmpty()) result += item
+                if (item.isNotEmpty()) result += ended(item)
                 buf.setLength(0)
                 i++
                 continue
@@ -139,6 +139,16 @@ internal object TtsTextPreprocessor {
         val tail = buf.toString().trim()
         if (tail.isNotEmpty()) result += tail
         return result
+    }
+
+    /** A heading or an entry of a list often has no full stop, and a voice would run into the next line. */
+    private fun ended(line: String): String {
+        val last = line.last()
+        return when {
+            !last.isLetterOrDigit() -> line
+            Character.isIdeographic(last.code) || last in '\u3040'..'\u30FF' -> "$line。"
+            else -> "$line."
+        }
     }
 
     private fun isDecimalOrAbbreviation(text: String, index: Int): Boolean {

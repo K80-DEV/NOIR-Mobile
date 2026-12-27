@@ -196,6 +196,8 @@ class SpeechOutputController internal constructor(
         }
 
         val aborted = AtomicBoolean(false)
+        /** The voice works, but is still gathering. */
+        val made = AtomicBoolean(false)
         activeAbort = aborted
         _state.value = SpeechOutputState.Loading(messageId)
         _levels.value = null
@@ -214,8 +216,13 @@ class SpeechOutputController internal constructor(
                 }
                 when (config.type) {
                     SpeechEngineType.CLOUD -> {
-                        CloudTtsClient.speak(config, chunks, player, aborted, onFirstAudio)
-                        if (!aborted.get()) player.finishAndRelease()
+                        try {
+                            CloudTtsClient.speak(config, chunks, player, aborted, steady = true, onSound = { made.set(true) },
+                                onHold = { if (!aborted.get()) emitSnackbar(appContext.getString(R.string.tts_gathers)) }, onFirstAudio = onFirstAudio)
+                        } finally {
+                            // After an error, what is already there is still heard and can still be stopped.
+                            if (!aborted.get()) player.finishAndRelease()
+                        }
                     }
                     SpeechEngineType.LOCAL -> {
                         localEngine.speak(config, chunks, player, aborted, onFirstAudio)
@@ -247,7 +254,7 @@ class SpeechOutputController internal constructor(
         // Whatever makes the voice may hang without an error, and then nobody would know why nothing is heard.
         scope.launch {
             delay(FIRST_SOUND_MILLIS)
-            if (activeAbort === aborted && _state.value == SpeechOutputState.Loading(messageId)) {
+            if (activeAbort === aborted && !made.get() && _state.value == SpeechOutputState.Loading(messageId)) {
                 stop()
                 emitSnackbar(appContext.getString(R.string.tts_failed, appContext.getString(R.string.tts_no_sound, config.name)))
             }

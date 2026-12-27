@@ -28,6 +28,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class CloudTtsClientTest {
     private val server = ServerSocket(0, 10, InetAddress.getLoopbackAddress())
+    private val texts = java.util.concurrent.ConcurrentHashMap<Int, String>()
     private val events: MutableList<String> = Collections.synchronizedList(mutableListOf())
 
     @After fun close() = server.close()
@@ -42,7 +43,7 @@ class CloudTtsClientTest {
                     val input = it.getInputStream()
                     val head = StringBuilder()
                     while (!head.endsWith("\r\n\r\n")) head.append(input.read().toChar())
-                    input.readNBytes(Regex("(?i)content-length: (\\d+)").find(head)!!.groupValues[1].toInt())
+                    texts[number] = String(input.readNBytes(Regex("(?i)content-length: (\\d+)").find(head)!!.groupValues[1].toInt()))
                     events += "asked $number"
                     answer(number, it)
                 }
@@ -82,35 +83,45 @@ class CloudTtsClientTest {
             // A server that is still busy with the voice notices that nobody waits any more.
             if (runCatching { socket.getInputStream().read() }.getOrDefault(-1) < 0) gone.countDown()
         }
-        val job = launch(Dispatchers.Default) { CloudTtsClient.speak(config(), listOf("Hello."), Sink(), AtomicBoolean(false)) {} }
+        val job = launch(Dispatchers.Default) { CloudTtsClient.speak(config(), listOf("Hello."), Sink(), AtomicBoolean(false), onFirstAudio = {}) }
         withTimeout(20_000) { asked.await() }
         withTimeout(5_000) { job.cancelAndJoin() }
         assertTrue(gone.await(5, TimeUnit.SECONDS))
     }
 
     @Test
-    fun theNextFileIsMadeWhileOnePlays() = runBlocking<Unit> {
-        val second = CompletableDeferred<Unit>()
+    fun allFilesAreMadeWhileOnePlays() = runBlocking<Unit> {
+        val third = CompletableDeferred<Unit>()
         serve { number, socket ->
-            if (number == 1) second.complete(Unit)
-            socket.reply("audio/mpeg", byteArrayOf(number.toByte()))
+            val which = listOf("One.", "Two.", "Three.").indexOfFirst { it in texts.getValue(number) }
+            if (which == 2) third.complete(Unit)
+            socket.reply("audio/mpeg", byteArrayOf(which.toByte()))
         }
         withTimeout(20_000) {
-            CloudTtsClient.speak(config(), listOf("One.", "Two.", "Three."), Sink { if (it == 0) second.await() }, AtomicBoolean(false)) {}
+            CloudTtsClient.speak(config(), listOf("One.", "Two.", "Three."), Sink { if (it == 0) third.await() }, AtomicBoolean(false), onFirstAudio = {})
         }
         assertEquals(
             listOf("part 0", "plays 0 mp3", "played 0", "part 1", "plays 1 mp3", "played 1", "part 2", "plays 2 mp3", "played 2"),
             events.filterNot { it.startsWith("asked") },
         )
-        assertTrue(events.indexOf("asked 1") < events.indexOf("played 0"))
-        assertTrue(events.indexOf("asked 2") > events.indexOf("played 0"))
+        assertTrue(events.indexOf("asked 2") < events.indexOf("played 0"))
+    }
+
+    @Test
+    fun aBusyServiceIsAskedAgain() = runBlocking<Unit> {
+        serve { number, socket ->
+            if (number == 1) socket.getOutputStream().write("HTTP/1.1 429 Too Many Requests\r\nRetry-After: 1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+            else socket.reply("audio/mpeg", byteArrayOf(number.toByte()))
+        }
+        withTimeout(20_000) { CloudTtsClient.speak(config(), listOf("One.", "Two."), Sink(), AtomicBoolean(false), onFirstAudio = {}) }
+        assertEquals(listOf("plays 0 mp3", "plays 2 mp3"), events.filter { it.startsWith("plays") })
     }
 
     @Test
     fun plainSoundGoesOnAsItComes() = runBlocking<Unit> {
         var started = 0
         serve { _, socket -> socket.reply("audio/pcm", ByteArray(100)) }
-        withTimeout(20_000) { CloudTtsClient.speak(config(), listOf("One.", "Two."), Sink(), AtomicBoolean(false)) { started++ } }
+        withTimeout(20_000) { CloudTtsClient.speak(config(), listOf("One.", "Two."), Sink(), AtomicBoolean(false), onFirstAudio = { started++ }) }
         assertEquals(listOf("part 0", "sound", "part 1", "sound"), events.filterNot { it.startsWith("asked") }.fold(listOf<String>()) { all, e -> if (all.lastOrNull() == e) all else all + e })
         assertEquals(1, started)
     }

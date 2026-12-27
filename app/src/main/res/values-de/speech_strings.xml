@@ -85,6 +85,7 @@
     <string name="tts_speak">Vorlesen</string>
     <string name="tts_stop">Vorlesen stoppen</string>
     <string name="tts_nothing_to_speak">Nichts zum Vorlesen</string>
+    <string name="tts_gathers">Diese Stimme ist langsamer als das Sprechen. NOIR lässt sie erst vorarbeiten, damit es weniger Pausen gibt.</string>
     <string name="tts_no_sound">seit einer Minute kein Ton von %1$s</string>
     <string name="tts_failed">Vorlesen fehlgeschlagen: %1$s</string>
     <string name="speech_input_device">Mikrofoneingang</string>

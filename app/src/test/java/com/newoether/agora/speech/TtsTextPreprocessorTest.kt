@@ -100,6 +100,13 @@ class TtsTextPreprocessorTest {
     }
 
     @Test
+    fun linesWithoutAFullStopDoNotRunIntoTheNext() {
+        val text = TtsTextPreprocessor.prepareForSpeech("## Shopping\n- Eggs\n- Flour, sifted\n- Really?\n\nThen:\nbake")
+        assertEquals(listOf("Shopping. Eggs. Flour, sifted. Really? Then: bake"), TtsTextPreprocessor.splitIntoChunks(text))
+        assertEquals(listOf("買い物。 卵です"), TtsTextPreprocessor.splitIntoChunks("買い物\n卵です"))
+    }
+
+    @Test
     fun splitIntoChunksKeepsDecimalsIntact() {
         val text = "Version 3.14 is ready. Next sentence follows."
         val chunks = TtsTextPreprocessor.splitIntoChunks(text, maxChars = 40, firstChunkMaxChars = 30)

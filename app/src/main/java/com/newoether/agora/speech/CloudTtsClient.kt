@@ -9,6 +9,9 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
@@ -30,6 +33,7 @@ import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStream
@@ -38,7 +42,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** A TTS failure whose message is safe to show to the user (no keys, bounded length). */
-class TtsException(message: String) : IOException(message)
+open class TtsException(message: String) : IOException(message)
 
 /**
  * Pure request builders and SSE/JSON payload parsers for cloud TTS protocols so wire formats can
@@ -324,8 +328,8 @@ internal fun CoroutineScope.cancelWithScope(call: Call): Job = launch(start = Co
 /** Streams synthesized audio from a cloud TTS API directly into [PcmAudioPlayer]. */
 internal object CloudTtsClient {
     private val client = HttpClient.client.newBuilder()
-        .readTimeout(90, TimeUnit.SECONDS)
-        .callTimeout(120, TimeUnit.SECONDS)
+        .readTimeout(180, TimeUnit.SECONDS)
+        .callTimeout(240, TimeUnit.SECONDS)
         .build()
 
     suspend fun speak(
@@ -333,90 +337,80 @@ internal object CloudTtsClient {
         chunks: List<String>,
         player: TtsAudioSink,
         aborted: AtomicBoolean,
+        steady: Boolean = false,
+        onSound: () -> Unit = {},
+        onHold: () -> Unit = {},
         onFirstAudio: () -> Unit,
-    ) = withContext(Dispatchers.IO) {
-        val started = AtomicBoolean(false)
-        fun markStarted() {
-            if (started.compareAndSet(false, true)) onFirstAudio()
-        }
+    ) {
+        val all = Channel<String>(Channel.UNLIMITED)
+        chunks.forEach { all.trySend(it) }
+        all.close()
+        speak(config, all, player, aborted, steady, onSound, onHold, onFirstAudio)
+    }
 
-        // A finished file plays while the next one is already being made. Only one, so that little is paid for and not heard.
-        var playing: Job? = null
-        suspend fun nextPart() {
-            playing?.join()
-            player.nextPart()
+    /** Speaks whatever comes from [chunks]. See [SpeechQueue] for the order and the rest. */
+    suspend fun speak(
+        config: TextToSpeechConfig,
+        chunks: ReceiveChannel<String>,
+        player: TtsAudioSink,
+        aborted: AtomicBoolean,
+        steady: Boolean = false,
+        onSound: () -> Unit = {},
+        onHold: () -> Unit = {},
+        onFirstAudio: () -> Unit,
+    ) = withContext(Dispatchers.IO.limitedParallelism(1)) {
+        val pieces = Channel<String>(Channel.UNLIMITED)
+        launch {
+            for (chunk in chunks) CloudTtsProtocol.pieces(config, listOf(chunk)).forEach { pieces.trySend(it) }
+            pieces.close()
         }
-        for (chunk in CloudTtsProtocol.pieces(config, chunks)) {
-            currentCoroutineContext().ensureActive()
-            if (aborted.get()) break
-            val request = CloudTtsProtocol.buildRequest(config, chunk)
-            val call = client.newCall(request)
-            // A hang-up cancels the worker while it is blocked inside execute()/read(), where
-            // cooperative cancellation cannot run. Cancelling the call closes the socket. Otherwise a
-            // server that makes one voice after the other goes on with this one before it gets to the next.
-            val cancelOnAbort = cancelWithScope(call)
-            try {
-                call.execute().use { response ->
-                    if (!response.isSuccessful) {
-                        val errBody = response.body?.string().orEmpty()
-                        val message = CloudTtsProtocol.errorMessage(response.code, errBody)
-                        // Some providers reject an individual unsupported fragment even
-                        // when it contains letters. Leave later chunks and the player alive.
-                        if (CloudTtsProtocol.isEmptyFragment(response.code, message)) {
-                            nextPart()
-                            return@use
-                        }
-                        throw TtsException(message)
-                    }
-                    val body = response.body ?: throw TtsException("Empty TTS response")
-                    val contentType = response.header("Content-Type").orEmpty().lowercase()
-                    val encoding = encodedExtension(contentType).takeIf { config.protocol != TtsProtocols.GEMINI && config.protocol != TtsProtocols.DASHSCOPE }
-                    if (encoding != null) {
-                        val bytes = body.bytes()
-                        nextPart()
-                        if (!aborted.get() && bytes.isNotEmpty()) {
-                            markStarted()
-                            playing = launch { player.playEncodedAudio(bytes, encoding) }
-                        }
-                        return@use
-                    }
-                    nextPart()
-                    when (config.protocol) {
-                        TtsProtocols.GEMINI -> handleGeminiResponse(
-                            config = config,
-                            contentType = contentType,
-                            stream = body.byteStream(),
-                            player = player,
-                            aborted = aborted,
-                            markStarted = ::markStarted,
-                        )
-                        TtsProtocols.DASHSCOPE -> handleDashScopeResponse(
-                            stream = body.byteStream(),
-                            player = player,
-                            aborted = aborted,
-                            markStarted = ::markStarted,
-                        )
-                        TtsProtocols.MISTRAL -> {
-                            val sound = CloudTtsProtocol.soundInJson(body.string()) ?: throw TtsException("Response has no audio data")
-                            val bytes = Base64.decode(sound, Base64.DEFAULT)
-                            if (bytes.isNotEmpty() && !aborted.get()) writePcmOrWav(bytes, player, ::markStarted)
-                        }
-                        else -> handleBinaryAudioResponse(
-                            stream = body.byteStream(),
-                            player = player,
-                            aborted = aborted,
-                            markStarted = ::markStarted,
-                        )
-                    }
+        SpeechQueue(steady, LETTERS_PER_SECOND * config.speed.coerceIn(0.5f, 2.0f)) { text, sink -> request(config, text, sink, aborted) }
+            .run(pieces, player, aborted, onSound, onHold, onFirstAudio)
+    }
+
+    private const val LETTERS_PER_SECOND = 15.0
+
+    /** Services say 429 for too many requests, and 502 to 504 while they start or have too much to do. */
+    private fun refusal(response: Response, message: String): TtsException =
+        if (response.code != 429 && response.code !in 502..504) TtsException(message)
+        else TtsBusyException(message, (response.header("Retry-After")?.trim()?.toLongOrNull() ?: 0).coerceIn(0, 60) * 1000)
+
+    private suspend fun request(config: TextToSpeechConfig, text: String, sink: TtsAudioSink, aborted: AtomicBoolean) = coroutineScope {
+        val call = client.newCall(CloudTtsProtocol.buildRequest(config, text))
+        // A hang-up cancels the worker while it is blocked inside execute()/read(), where
+        // cooperative cancellation cannot run. Cancelling the call closes the socket. Otherwise a
+        // server that makes one voice after the other goes on with this one before it gets to the next.
+        val cancelOnAbort = cancelWithScope(call)
+        try {
+            call.execute().use { response ->
+                if (!response.isSuccessful) {
+                    val message = CloudTtsProtocol.errorMessage(response.code, response.body?.string().orEmpty())
+                    // Some providers reject an individual unsupported fragment even
+                    // when it contains letters. Leave later chunks and the player alive.
+                    if (CloudTtsProtocol.isEmptyFragment(response.code, message)) return@use
+                    throw refusal(response, message)
                 }
-            } catch (e: IOException) {
-                // A stopped request ends with an error of the closed socket, which is none.
-                currentCoroutineContext().ensureActive()
-                throw e
-            } finally {
-                cancelOnAbort.cancel()
-                if (aborted.get()) call.cancel()
+                val body = response.body ?: throw TtsException("Empty TTS response")
+                val contentType = response.header("Content-Type").orEmpty().lowercase()
+                val encoding = encodedExtension(contentType).takeIf { config.protocol != TtsProtocols.GEMINI && config.protocol != TtsProtocols.DASHSCOPE }
+                when {
+                    encoding != null -> sink.playEncodedAudio(body.bytes(), encoding)
+                    config.protocol == TtsProtocols.GEMINI -> handleGeminiResponse(config, contentType, body.byteStream(), sink, aborted)
+                    config.protocol == TtsProtocols.DASHSCOPE -> handleDashScopeResponse(body.byteStream(), sink, aborted)
+                    config.protocol == TtsProtocols.MISTRAL -> {
+                        val sound = CloudTtsProtocol.soundInJson(body.string()) ?: throw TtsException("Response has no audio data")
+                        writePcmOrWav(Base64.decode(sound, Base64.DEFAULT), sink)
+                    }
+                    else -> handleBinaryAudioResponse(body.byteStream(), sink, aborted)
+                }
             }
+        } catch (e: IOException) {
+            // A stopped request ends with an error of the closed socket, which is none.
+            currentCoroutineContext().ensureActive()
+            throw e
+        } finally {
+            cancelOnAbort.cancel()
+            if (aborted.get()) call.cancel()
         }
     }
 
@@ -433,7 +427,6 @@ internal object CloudTtsClient {
         stream: InputStream,
         player: TtsAudioSink,
         aborted: AtomicBoolean,
-        markStarted: () -> Unit,
     ) {
         var sampleRate = 24_000
         var headerChecked = false
@@ -466,7 +459,6 @@ internal object CloudTtsClient {
             val writable = chunk.size and 1.inv()
             if (chunk.size and 1 != 0) carryByte = chunk.last()
             if (writable > 0) {
-                markStarted()
                 player.writePcm16(chunk, 0, writable, sampleRate)
             }
         }
@@ -478,14 +470,13 @@ internal object CloudTtsClient {
         stream: InputStream,
         player: TtsAudioSink,
         aborted: AtomicBoolean,
-        markStarted: () -> Unit,
     ) {
         if (CloudTtsProtocol.isGeminiInteractionsModel(config.model) && contentType.contains("event-stream")) {
             readSseLines(stream, aborted) { data ->
                 val b64 = CloudTtsProtocol.parseGeminiInteractionEvent(data) ?: return@readSseLines
                 val pcm = Base64.decode(b64, Base64.DEFAULT)
                 if (pcm.isNotEmpty() && !aborted.get()) {
-                    writePcmOrWav(pcm, player, markStarted)
+                    writePcmOrWav(pcm, player)
                 }
             }
             return
@@ -496,7 +487,7 @@ internal object CloudTtsClient {
             ?: throw TtsException("Response has no audio data")
         val decoded = Base64.decode(b64, Base64.DEFAULT)
         if (decoded.isNotEmpty() && !aborted.get()) {
-            writePcmOrWav(decoded, player, markStarted)
+            writePcmOrWav(decoded, player)
         }
     }
 
@@ -504,7 +495,6 @@ internal object CloudTtsClient {
         stream: InputStream,
         player: TtsAudioSink,
         aborted: AtomicBoolean,
-        markStarted: () -> Unit,
     ) {
         var fallbackUrl: String? = null
         var receivedPcm = false
@@ -514,7 +504,7 @@ internal object CloudTtsClient {
                 val pcm = Base64.decode(b64, Base64.DEFAULT)
                 if (pcm.isNotEmpty() && !aborted.get()) {
                     receivedPcm = true
-                    writePcmOrWav(pcm, player, markStarted)
+                    writePcmOrWav(pcm, player)
                 }
             }
             if (url != null) fallbackUrl = url
@@ -528,7 +518,7 @@ internal object CloudTtsClient {
                     if (!res.isSuccessful) throw TtsException("HTTP ${res.code} fetching audio")
                     val bytes = res.body?.bytes() ?: ByteArray(0)
                     if (bytes.isNotEmpty() && !aborted.get()) {
-                        writePcmOrWav(bytes, player, markStarted)
+                        writePcmOrWav(bytes, player)
                     }
                 }
             } catch (e: IOException) {
@@ -557,9 +547,8 @@ internal object CloudTtsClient {
         }
     }
 
-    private fun writePcmOrWav(bytes: ByteArray, player: TtsAudioSink, markStarted: () -> Unit) {
+    private fun writePcmOrWav(bytes: ByteArray, player: TtsAudioSink) {
         val wav = PcmAudioPlayer.parseWavHeader(bytes)
-        markStarted()
         if (wav != null) {
             val (offset, rate) = wav
             if (offset < bytes.size) player.writePcm16(bytes, offset, bytes.size - offset, rate)
