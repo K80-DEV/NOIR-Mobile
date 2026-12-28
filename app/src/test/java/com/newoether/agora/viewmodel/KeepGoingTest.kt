@@ -116,15 +116,32 @@ class KeepGoingTest {
     }
 
     @Test
-    fun `it reminds only twice in a row and starts again after a tool call`() = runTest {
+    fun `it reminds only once in a row and starts again after a tool call`() = runTest {
         val again = listOf(text("Let me look."))
         val turn = turn()
-        turn.ask(again, again, again)
-        assertEquals(3, asked.size)
+        turn.ask(again, listOf(text("I will look now.")))
+        assertEquals(2, asked.size)
         val other = turn()
         other.ask(again, listOf(call))
-        other.ask(again, again, listOf(call))
-        assertEquals(3, asked.size)
+        other.ask(again, listOf(call))
+        assertEquals(2, asked.size)
+    }
+
+    @Test
+    fun `an answer is not there twice`() = runTest {
+        val said = "The door is open and the lights are off. The alarm is set for seven. Let me check the garage."
+        listOf(said, "[done].", "Done.", "The lights are off, the door is open, and the alarm is set for seven.").forEach {
+            assertEquals(said, turn().ask(listOf(text(said)), listOf(text(it.take(9)), text(it.drop(9)))).text())
+        }
+        val events = turn().ask(listOf(text(said)), listOf(text(said), call))
+        assertEquals(said, events.text())
+        assertEquals(call, events.last())
+        val story = "Once upon a time there was a small robot that lived behind the harbour. ".repeat(6)
+        val told = turn().ask(listOf(text("Here it is:")), story.chunked(50).map(::text))
+        assertEquals("Here it is:\n\n" + story, told.text())
+        assertTrue(told.size > 3)
+        turn().ask(listOf(text("Goodnight. I'll be right here.")))
+        assertEquals(1, asked.size)
     }
 
     @Test
@@ -167,9 +184,12 @@ class KeepGoingTest {
     fun `what counts as only announced`() {
         listOf(
             "Let me check the logs.", "Okay, now I'll run the tests:", "Done with that.\n\nNext, I will update the file.",
-            "Jetzt schaue ich nach:", "Ich prüfe das.", "I'm checking the server now", "Continuing…",
+            "Jetzt schaue ich nach:", "Ich prüfe das.", "I'm checking the server now", "Let me run it…",
         ).forEach { assertTrue(it, KeepGoing.onlyAnnounced(it)) }
         listOf(
+            "Goodnight, love. I'll be right here.", "That sounds amazing! Let's do it!", "I'll miss you.", "I love that idea so much...",
+            "Hmm, that is a tough one…", "I'll keep that close.", "Okay, I will.", "I'll take that as a compliment!", "I'm looking forward to it!",
+            "I'm going to be thinking about this all day.", "Time to sleep!", "Ich werde dich vermissen.", "Voy a extrañarte.", "Je vais bien.",
             "All done.", "Let me know if you need more.", "Should I go on?", "I'll do it once you say so.", "```\nls:\n```",
             "Let me look: <tool_call>{\"name\":\"look\"}", "The file is saved.", "",
         ).forEach { assertFalse(it, KeepGoing.onlyAnnounced(it)) }

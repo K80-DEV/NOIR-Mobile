@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flow
 /**
  * Keeps one turn going when the AI stopped too early, without a new message from the user:
  *  - The answer reached the output limit. The AI goes on where it stopped.
- *  - The AI only wrote what it is about to do and called no tool. It is reminded once or twice.
+ *  - The AI only wrote what it is about to do and called no tool. It is reminded once. If it then only repeats itself, nobody sees that.
  *  - The AI used tools and then wrote nothing.
  *
  * The extra requests belong to the same answer, so everything after this class sees one stream.
@@ -43,7 +43,7 @@ internal class KeepGoing(
         var path = messages
         val before = StringBuilder()
         var used: TokenUsage? = null
-        // After a reminder the answer may be only DONE, which nobody has to see.
+        // What is written after a reminder, until it is clear that it says something new.
         var hold: StringBuilder? = null
         while (true) {
             val part = StringBuilder()
@@ -54,6 +54,14 @@ internal class KeepGoing(
             var error: GenerationError? = null
             val gap = if (hold != null && before.isNotBlank()) "\n\n" else ""
             val offset = before.length + gap.length
+            var again = false
+            /** Shows what was held back, unless it is only [DONE] or the same answer once more. */
+            suspend fun letOut() {
+                val held = hold ?: return
+                hold = null
+                again = saysAgain(before.toString(), withoutThinking(held.toString()))
+                if (!again) emit(StreamEvent.TextChunk(gap + held.trimStart()))
+            }
             models.generateResponse(path, config).collect { event ->
                 when (event) {
                     is StreamEvent.TextChunk -> {
@@ -62,10 +70,7 @@ internal class KeepGoing(
                         if (held == null) emit(event)
                         else {
                             held.append(event.text)
-                            if (!DONE.startsWith(held.trim().toString(), ignoreCase = true)) {
-                                hold = null
-                                emit(StreamEvent.TextChunk(gap + held.trimStart()))
-                            }
+                            if (held.length > HELD_MOST && !saysAgain(before.toString(), withoutThinking(held.toString()))) letOut()
                         }
                     }
                     is StreamEvent.ThoughtChunk -> { thought = thought || event.thought.isNotBlank(); emit(event) }
@@ -74,9 +79,10 @@ internal class KeepGoing(
                         usage = event.usage
                         emit(StreamEvent.UsageUpdate(used?.plusRequest(event.usage) ?: event.usage))
                     }
-                    is StreamEvent.ToolCallUpdate -> { open += event.streamKey; emit(event) }
-                    is StreamEvent.ToolCallRequest -> { called = true; open -= event.streamKey; emit(event) }
+                    is StreamEvent.ToolCallUpdate -> { letOut(); open += event.streamKey; emit(event) }
+                    is StreamEvent.ToolCallRequest -> { letOut(); called = true; open -= event.streamKey; emit(event) }
                     is StreamEvent.ToolCallsRequest -> {
+                        letOut()
                         called = true
                         event.calls.forEach { open -= it.streamKey }
                         emit(event)
@@ -97,18 +103,13 @@ internal class KeepGoing(
                     is StreamEvent.Error -> error = event.error
                 }
             }
-            hold?.let { held ->
-                if (held.isNotBlank() && !held.trim().toString().equals(DONE, ignoreCase = true)) {
-                    emit(StreamEvent.TextChunk(gap + held.trimStart()))
-                }
-            }
-            val wasHeld = hold != null
-            hold = null
+            letOut()
             val failure = error
             if (failure != null && failure !is GenerationError.OutputTruncated) {
                 emit(StreamEvent.Error(failure))
                 return@flow
             }
+            if (again && !called && open.isEmpty()) return@flow
             val visible = withoutThinking(part.toString())
             val why = when {
                 failure != null -> {
@@ -123,7 +124,7 @@ internal class KeepGoing(
                     }
                 }
                 called || open.isNotEmpty() -> { reminders = 0; return@flow }
-                !mayRemind || config.tools.isNullOrEmpty() || reminders >= MAX_REMINDERS || wasHeld -> return@flow
+                !mayRemind || config.tools.isNullOrEmpty() || reminders >= MAX_REMINDERS -> return@flow
                 onlyAnnounced(visible) -> Why.SAID
                 visible.isBlank() && before.isBlank() && messages.lastOrNull()?.id.orEmpty().startsWith(Constants.RESULT_MSG_PREFIX) -> Why.EMPTY
                 else -> return@flow
@@ -169,7 +170,8 @@ internal class KeepGoing(
         @Volatile var isOn: Boolean = true
 
         internal const val MAX_CUTS = 12
-        internal const val MAX_REMINDERS = 2
+        internal const val MAX_REMINDERS = 1
+        private const val HELD_MOST = 240
         private const val DONE = "[done]"
 
         private fun StreamEvent.CitationUpdate.movedBy(offset: Int) = copy(
@@ -194,6 +196,17 @@ internal class KeepGoing(
                 "|(?:agora )?(?:vou|deixe?-me|deixa eu)\\b|(?:adesso |ora )?(?:vado a|lasciami|procedo)\\b)",
             RegexOption.IGNORE_CASE,
         )
+        // What it is about to do has to be work. "I'll be right here" or "Let's do it!" ends an answer like any other sentence.
+        private val WORK = Regex(
+            "\\b(?:check|look(?!\\w* (?:forward|after))|inspect|examin|investigat|analy[sz]|review|verif|test|run\\b|running|start|launch|search|find\\b|fetch|download|upload|install" +
+                "|read\\b|reading|open|creat|writ|updat|fix|edit|chang|add\\b|adding|remov|delet|mov(?:e|ing)\\b|cop(?:y|ie)|renam|build|compil|deploy|configur|set up|continu|proceed" +
+                "|pull|grab|query|list\\b|scan|sort|convert|generat|calculat|send|sav(?:e|ing)\\b|call(?:ing)? the|use the|go (?:through|ahead)|dig|gather|try" +
+                "|pr\u00fcf|schau|les[et]|lies|schreib|such|\u00f6ffn|\u00e4nder|erstell|behe|install|f\u00fchr|mache? (?:das|es|mich|weiter)|seh" +
+                "|revis|busc|le(?:er|o)\\b|escrib|abr|cre[ao]|corr|ejecut|empez|comprob|mir[ao]" +
+                "|v\u00e9rif|regard|cherch|lire|\u00e9cri|ouvr|cr\u00e9|lanc|ex\u00e9cut|commenc" +
+                "|verific|procur|l(?:er|endo)\\b|escrev|execut|come\u00e7|controll|cerc|legg|scriv|apr[io]|esegu|inizi)",
+            RegexOption.IGNORE_CASE,
+        )
         private val WAITS = Regex(
             "\\?|\\b(?:if you|when you|once you|whenever|as soon as you|after you|unless|let me know|tell me" +
                 "|your (?:reply|answer|go|ok|approval|call)|wait(?:ing)? (?:for|until)|be here|remember" +
@@ -212,7 +225,19 @@ internal class KeepGoing(
             val last = said.split(LAST_BLOCK).last().trim()
             val sentence = last.split(SENTENCES).last().trim(' ', '*', '_', '`')
             if (WAITS.containsMatchIn(sentence)) return false
-            return listOf(":", "\uff1a", "\u2026", "...").any(sentence::endsWith) || GOES_ON.containsMatchIn(sentence)
+            return listOf(":", "\uff1a").any(sentence::endsWith) || GOES_ON.containsMatchIn(sentence) && WORK.containsMatchIn(sentence)
+        }
+
+        private val NO_WORD = Regex("[^\\p{L}\\p{N}_]+")
+
+        /** True if [text] brings nothing new after [before]: only [DONE], or mostly the same once more. As on the NOIR server. */
+        internal fun saysAgain(before: String, text: String): Boolean {
+            if (text.trim(' ', '\t', '\r', '\n', '*', '_', '`', '.', '!').lowercase() in setOf("", DONE, "done")) return true
+            val old = before.lowercase().replace(NO_WORD, "")
+            val new = text.lowercase().replace(NO_WORD, "")
+            if (new.length < 5) return new in old
+            val pieces = new.windowed(5).toSet()
+            return 2 * pieces.count { it in old } >= pieces.size
         }
     }
 }
