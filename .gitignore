@@ -30,7 +30,12 @@ logs/
 # Proot build artifacts
 /.build-proot/
 app/src/fdroid/assets/alpine-minirootfs.tar.gz
-app/src/main/jniLibs/arm64-v8a/
+app/src/main/jniLibs/arm64-v8a/*
+# These four are part of the source and must stay in the repository.
+!app/src/main/jniLibs/arm64-v8a/libLiteRtDispatch_GoogleTensor.so
+!app/src/main/jniLibs/arm64-v8a/libnoir_litert_mediatek.so
+!app/src/main/jniLibs/arm64-v8a/libnoir_litert_qualcomm.so
+!app/src/main/jniLibs/arm64-v8a/libnoir_phonon.so
 app/src/fdroid/jniLibs/arm64-v8a/
 # sherpa-onnx prebuilt AAR (built from source by .github/build-sherpa-aar.sh)
 app/libs/*.aar

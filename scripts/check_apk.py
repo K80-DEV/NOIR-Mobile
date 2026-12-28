@@ -14,12 +14,15 @@ import shutil
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # Without the first, the app cannot install its own updates; without the others, phone use and assistant are missing.
 NEEDED = ("android.permission.REQUEST_INSTALL_PACKAGES", "android.permission.QUERY_ALL_PACKAGES",
           "android.permission.BIND_ACCESSIBILITY_SERVICE")
+# Prebuilt libraries from the source: the NPUs of Tensor, MediaTek and Snapdragon, and the Phonon voice.
+LIBRARIES = ("libLiteRtDispatch_GoogleTensor.so", "libnoir_litert_mediatek.so", "libnoir_litert_qualcomm.so", "libnoir_phonon.so")
 
 
 def tool(name):
@@ -55,6 +58,10 @@ def main():
               "not_debuggable": "application-debuggable" not in badging}
     for name in NEEDED:
         checks[name.rsplit(".", 1)[1]] = '"%s"' % name in manifest
+    with zipfile.ZipFile(apk) as content:
+        inside = set(content.namelist())
+    for name in LIBRARIES:
+        checks[name] = "lib/arm64-v8a/" + name in inside
     if got.cert:
         checks["certificate"] = re.sub(r"[^0-9a-f]", "", got.cert.lower()) in certs
     data = apk.read_bytes()

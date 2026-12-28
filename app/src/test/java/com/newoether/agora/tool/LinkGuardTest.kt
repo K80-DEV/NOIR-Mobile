@@ -174,6 +174,7 @@ class LinkGuardTest {
             val next = when (call.requestURI.path) {
                 "/out" -> "http://localhost:${server.address.port}/?d=secret"
                 "/in" -> "/page"
+                "/name" -> "http://127.0.0.1:${server.address.port}/?d=secret"
                 else -> null
             }
             next?.let { call.responseHeaders.add("Location", it) }
@@ -195,8 +196,10 @@ class LinkGuardTest {
             val stopped = runCatching { HttpClient.fetchPage("$base/in", emptyMap(), 5_000) }.exceptionOrNull()
             assertTrue("$stopped", stopped is OwnNetwork.Stopped)
             // This device under its other name is still the same device.
-            assertEquals("text", HttpClient.fetchPage("$base/out", emptyMap(), 5_000, agreed = here)?.text)
-            assertEquals(listOf("/in", "/page", "/out", "/out", "/?d=secret"), visited)
+            // It starts at the name, because "localhost" also leads to ::1 on some computers.
+            val name = "http://localhost:${server.address.port}/name"
+            assertEquals("text", HttpClient.fetchPage(name, emptyMap(), 5_000, agreed = setOf("localhost"))?.text)
+            assertEquals(listOf("/in", "/page", "/out", "/name", "/?d=secret"), visited)
         } finally {
             server.stop(0)
         }
