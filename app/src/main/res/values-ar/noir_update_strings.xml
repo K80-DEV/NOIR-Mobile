@@ -28,7 +28,7 @@
     <string name="noir_update_backup_first">إنشاء نسخة احتياطية أولًا</string>
     <string name="noir_update_step_download">جارٍ التنزيل… %1$d %%</string>
     <string name="noir_update_step_backup">جارٍ إنشاء نسخة احتياطية…</string>
-    <string name="noir_update_step_install">جارٍ التثبيت… سيُغلق NOIR.</string>
+    <string name="noir_update_step_install">جارٍ التثبيت… سيُغلق NOIR. ويستمر العمل الجاري بعد ذلك.</string>
     <string name="noir_update_step_confirm">يطلب منك Android التأكيد.</string>
     <string name="noir_update_no_file">لا يحتوي هذا الإصدار على ملف لهذا الهاتف.</string>
     <string name="noir_update_fail_download">فشل التنزيل. حاول لاحقًا.</string>

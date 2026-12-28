@@ -39,6 +39,11 @@ class TaskBackupsTest {
     private val usesTool = mutableSetOf<String?>()
     private var ending = MessageStatus.ERROR
     private val asked = mutableListOf<Pair<String?, String>>()
+    private val cutOff = mutableSetOf<String>()
+    private val cut = object : CutOffRuns {
+        override suspend fun has(conversationId: String) = conversationId in cutOff
+        override suspend fun take(conversationId: String) = cutOff.remove(conversationId)
+    }
     private val messages = mutableListOf<MessageContextTopology>()
 
     private fun message(id: String, status: MessageStatus) = MessageContextTopology(
@@ -62,7 +67,7 @@ class TaskBackupsTest {
             plan.getValue(model)
         }
         return TaskManager(repository, conversations, engine, backgroundScope, server = server,
-            modelOrder = { models.toList() }, continuation = { "go on: $it" })
+            modelOrder = { models.toList() }, continuation = { "go on: $it" }, cutOff = cut)
     }
 
     private val failed = TaskExecutionEngine.Result.Failure("over the limit")
@@ -84,6 +89,34 @@ class TaskBackupsTest {
         assertEquals("b", (result as TaskManager.ExecutionResult.Success).model)
         assertEquals("b" to "go on: over the limit", asked.last())
         coVerify(exactly = 0) { conversations.deleteConversation(any()) }
+    }
+
+    @Test fun aRunThatAnUpdateCutOffGoesOnInItsChat() = runTest {
+        plan["a"] = done
+        val manager = manager("a")
+        // It ran for so long that a new start would come too late.
+        stored = stored.copy(nextRunAt = minute - 40 * 60_000)
+        coEvery { conversations.getConversation("run") } returns ChatEntity("run", "Task", taskId = "task")
+        messages += message(Constants.TOOL_MSG_PREFIX + "before", MessageStatus.SUCCESS)
+        messages += message("half", MessageStatus.STOPPED)
+        assertTrue(manager.executeById("task", "run", stored.nextRunAt) is TaskManager.ExecutionResult.Skipped)
+        cutOff += "run"
+        assertTrue(manager.executeById("task", "run", stored.nextRunAt) is TaskManager.ExecutionResult.Success)
+        assertEquals(listOf<Pair<String?, String>>("a" to com.newoether.agora.viewmodel.AnswerGoesOn.NOTE), asked)
+        coVerify(exactly = 0) { conversations.deleteConversation(any()) }
+    }
+
+    @Test fun aRunByHandGoesOnButAScheduledOneIsLeftToItsWorker() = runTest {
+        plan["a"] = done
+        val manager = manager("a")
+        val byHand = java.util.UUID.randomUUID().toString()
+        val scheduled = java.util.UUID.nameUUIDFromBytes("x".toByteArray()).toString()
+        coEvery { conversations.getConversation(any()) } coAnswers { ChatEntity(firstArg(), "Task", taskId = "task") }
+        cutOff += listOf(byHand, scheduled)
+        assertEquals(false, manager.goOn(scheduled))
+        assertTrue(manager.goOn(byHand))
+        runCurrent()
+        assertEquals(1, asked.size)
     }
 
     @Test fun nobodyTakesOverWhenTheUserStoppedTheTask() = runTest {

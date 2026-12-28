@@ -4,7 +4,7 @@
 
 ## 업데이트 { #updates }
 
-NOIR는 직접 확인하거나 자동 확인을 켰을 때만 업데이트를 찾습니다. 하루에 최대 한 번 [NOIR Mobile 릴리스](https://github.com/K80-DEV/NOIR-Mobile/releases)를 확인하며, 아무것도 설치하지 않습니다.
+NOIR는 요청하면 [NOIR Mobile 릴리스](https://github.com/K80-DEV/NOIR-Mobile/releases)를 확인합니다. 보안 업데이트(처음부터 켜져 있음)나 자동 업데이트가 켜져 있는 동안에는 Wi-Fi에서 몇 시간마다 확인하고 새 버전을 설치할 수 있습니다. 이때 NOIR가 닫히며, 진행 중이던 답변, 작업, 긴 작업은 이후 계속됩니다.
 
 ## 피드백 { #feedback }
 

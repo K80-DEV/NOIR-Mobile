@@ -103,7 +103,7 @@ internal class MessageGenerationController(
         onAutomaticCompactContinuation = ::scheduleAutomaticCompactContinuation,
         onAnswered = { request, config, state -> early.afterAnswer(request.conversationId, request.snapshot.config.maxContextWindow, config, state) },
     )
-    private val standardContinuationLauncher = StandardGenerationContinuationLauncher(
+    internal val standardContinuationLauncher = StandardGenerationContinuationLauncher(
         conversations = convRepo,
         executionCoordinator = executionCoordinator,
         terminalSettlement = terminalSettlement,

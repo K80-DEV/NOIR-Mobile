@@ -64,6 +64,7 @@ class NoirApplication : Application() {
         super.onCreate()
         if (onlyTriesModels()) return
         CrashReporter.install(this)
+        com.newoether.agora.update.AfterUpdate.started(this)
         registerActivityLifecycleCallbacks(AppLockGuard(AppLock.get(this)))
         com.newoether.agora.phone.PhoneScreenTimeout.process(this).recoverOnAppEvents(this, startupScope)
         // The context indicator counts remote models' text with a real vocabulary once it is in

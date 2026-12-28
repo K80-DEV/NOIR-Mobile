@@ -4,7 +4,7 @@ Abra **Ajustes → Acerca de** para ver la versión instalada, la información d
 
 ## Actualizaciones { #updates }
 
-NOIR solo busca actualizaciones cuando lo pides o si activas la comprobación automática. Consulta como máximo una vez al día las [versiones de NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases). No instala nada.
+NOIR consulta las [versiones de NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) cuando lo pides. Mientras las actualizaciones de seguridad (activadas desde el principio) o las automáticas estén activadas, también busca cada pocas horas por Wi-Fi y puede instalar versiones nuevas. Al hacerlo, NOIR se cierra. Las respuestas, las tareas y las tareas largas en marcha continúan después.
 
 ## Comentarios { #feedback }
 

@@ -28,7 +28,7 @@
     <string name="noir_update_backup_first">Сначала создать резервную копию</string>
     <string name="noir_update_step_download">Загрузка… %1$d %%</string>
     <string name="noir_update_step_backup">Создание резервной копии…</string>
-    <string name="noir_update_step_install">Установка… NOIR закроется.</string>
+    <string name="noir_update_step_install">Установка… NOIR закроется. Текущая работа продолжится после этого.</string>
     <string name="noir_update_step_confirm">Android просит подтверждение.</string>
     <string name="noir_update_no_file">В этом выпуске нет файла для этого телефона.</string>
     <string name="noir_update_fail_download">Не удалось загрузить. Попробуйте позже.</string>

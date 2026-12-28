@@ -17,6 +17,14 @@ NOIR looks at the [releases of NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobi
 
 Before it installs anything, NOIR checks that the file is a newer NOIR signed with the same key. NOIR closes during an update and shows a notification when the new version is ready.
 
+If you install an update while something is running, it goes on when NOIR is back:
+
+- An answer goes on below the part that was already written. A loop does the same with the turn that was cut off.
+- A long task starts its next step at once. A saved task goes on in the same chat, with what it has already done.
+- The AI hears that the update cut it off. It checks tools that had not finished before it runs them again.
+- Subagents do not go on. The AI that started them goes on and knows that their result is missing.
+- What you stopped yourself stays stopped. After a crash, or when Android ends NOIR, nothing goes on by itself.
+
 **Install updates automatically** is off at first. When it is on, NOIR makes a backup, and installs it while you are not using the app and nothing is running. If the backup fails, it does not update. It never cuts off the AI: answers, tasks, commands in the background, downloads, backups and long tasks younger than a day come first, also before a security update. NOIR looks once more right before it installs. It always takes the newest version that has been out for the time you set.
 
 **Security updates** are on from the start, even while automatic updates are off. NOIR installs the latest security update as soon as it finds it, and no newer normal version along with it. Android may still ask you to confirm. With **Browser** selected, NOIR only reminds you once a day. If neither Shizuku nor Shevery is running, the Android installer takes over.

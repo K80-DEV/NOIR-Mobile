@@ -27,8 +27,8 @@ internal object InterruptedToolRounds {
     private const val SYNTHETIC_MARKER = "interrupted-"
 
     internal const val STOPPED_RESULT =
-        "Interrupted: the user stopped the generation before this tool returned. " +
-            "The call did not complete and no result is available."
+        "Interrupted: the generation was stopped, by the user or because the app ended, before this tool returned. " +
+            "No result is available."
     internal const val FAILED_RESULT =
         "Interrupted: the generation ended with an error before this tool returned. " +
             "The call did not complete and no result is available."
@@ -61,8 +61,12 @@ internal object InterruptedToolRounds {
             row.entity.id.startsWith(Constants.RESULT_MSG_PREFIX) &&
                 row.entity.parentId?.startsWith(SYNC_INLINE_TOOL_PREFIX) == true
         }.groupBy { it.entity.parentId }
+        var before: MessageEntity? = null
         for (row in rows) {
             val entity = row.entity
+            // An answer that went on after an update stands in two parts, with nobody's message between them.
+            if (before != null && before.goesOnIn(entity)) result += note(before)
+            before = entity
             if (entity.id.startsWith(SYNC_INLINE_TOOL_PREFIX)) {
                 result += archivedInlineCall(entity, inlineResults[entity.id].orEmpty())
                 continue
@@ -172,6 +176,15 @@ internal object InterruptedToolRounds {
         }
         return listOf(toolRow) + resultRows
     }
+
+    private fun MessageEntity.goesOnIn(next: MessageEntity): Boolean =
+        isEndedModelRow() && status == MessageStatus.STOPPED && next.participant == Participant.MODEL &&
+            next.runId != runId && !next.id.startsWith(Constants.COMPACT_MSG_PREFIX)
+
+    private fun note(answer: MessageEntity) = MessageEntity(
+        id = "api_goes_on_${answer.id}", conversationId = answer.conversationId, parentId = answer.id, text = AnswerGoesOn.NOTE,
+        status = MessageStatus.SUCCESS, participant = Participant.USER, timestamp = answer.timestamp + 1, runId = answer.runId,
+    )
 
     private fun MessageEntity.isEndedModelRow(): Boolean =
         participant == Participant.MODEL &&

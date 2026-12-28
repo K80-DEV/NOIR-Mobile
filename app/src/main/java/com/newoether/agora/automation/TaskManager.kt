@@ -9,6 +9,7 @@ import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
 import com.newoether.agora.util.Constants
 import com.newoether.agora.util.DebugLog
+import com.newoether.agora.viewmodel.AnswerGoesOn
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
@@ -51,6 +52,7 @@ class TaskManager(
     private val modelOrder: suspend (TaskEntity) -> List<String?> = { listOf(it.modelId) },
     /** What a backup model reads when it takes over halfway. */
     private val continuation: (reason: String) -> String = { it },
+    private val cutOff: CutOffRuns? = null,
 ) {
     data class ExecutionSummary(
         val conversation: ChatConversation,
@@ -360,6 +362,26 @@ class TaskManager(
         job.start()
     }
 
+    /** Goes on with a run by hand that an update cut off. WorkManager brings back the scheduled ones itself. */
+    suspend fun goOn(conversationId: String): Boolean {
+        val task = conversationRepository.getConversation(conversationId)?.taskId?.let { taskRepository.getTask(it) } ?: return false
+        // The id of a scheduled run is made from its task and time, that of a run by hand is random.
+        if (runCatching { UUID.fromString(conversationId).version() }.getOrNull() != 4 || !reserve(task.id)) return false
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                withTaskLock(task.id) {
+                    executeLocked(task, conversationId, foregroundServiceManagedExternally = false, finishManualSchedule = true)
+                }
+            } finally {
+                release(task.id)
+            }
+        }
+        manualJobs[task.id] = job
+        job.invokeOnCompletion { manualJobs.remove(task.id, job) }
+        job.start()
+        return true
+    }
+
     /** WorkManager entry point. [expectedRunAt] invalidates stale queued occurrences. */
     suspend fun executeById(
         id: String,
@@ -390,7 +412,7 @@ class TaskManager(
             // still runs, so a few-minute Doze lag doesn't silently drop a legitimate firing.
             if (expectedRunAt > 0L) {
                 val lateByMs = System.currentTimeMillis() - expectedRunAt
-                if (lateByMs > MAX_OCCURRENCE_LATENCY_MS) {
+                if (lateByMs > MAX_OCCURRENCE_LATENCY_MS && cutOff?.has(executionId) != true) {
                     return@withTaskLock ExecutionResult.Skipped(
                         "Scheduled occurrence is too late ($lateByMs ms)", advancesSchedule = true,
                     )
@@ -514,17 +536,19 @@ class TaskManager(
         foregroundServiceManagedExternally: Boolean,
         finishManualSchedule: Boolean,
     ): ExecutionResult {
-        if (existing != null) {
+        // Cut off by an update of the app: the run goes on, and what is done already stays done.
+        val goesOn = existing != null && cutOff?.take(conversationId) == true
+        if (existing != null && !goesOn) {
             val recovery = recoverExistingExecution(existing)
             if (recovery != null) return recovery
             conversationRepository.deleteConversation(conversationId)
         }
 
         val models = modelOrder(task).ifEmpty { listOf(task.modelId) }
-        var text = task.prompt
+        var text = if (goesOn) AnswerGoesOn.NOTE else task.prompt
         var attempt = 0
         var outcome: ExecutionResult
-        createExecution(task, conversationId, models.first())
+        if (!goesOn) createExecution(task, conversationId, models.first())
         while (true) {
             outcome = runModel(task, conversationId, text, models[attempt], foregroundServiceManagedExternally)
             val reason = when (val last = outcome) {

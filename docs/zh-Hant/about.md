@@ -4,7 +4,7 @@
 
 ## 更新檢查 { #updates }
 
-NOIR 只在你手動檢查或開啟自動檢查時尋找更新。檢查每天最多一次，查看 [NOIR Mobile 的發布](https://github.com/K80-DEV/NOIR-Mobile/releases)，不會安裝任何內容。
+NOIR 會在您要求時查看 [NOIR Mobile 的發布頁面](https://github.com/K80-DEV/NOIR-Mobile/releases)。安全更新（預設開啟）或自動更新開啟時，NOIR 還會在 Wi-Fi 下每隔幾小時檢查一次，並可以安裝新版本。安裝時 NOIR 會關閉，正在進行的回答、任務和長任務會在之後繼續。
 
 ## 回饋 { #feedback }
 

@@ -170,7 +170,7 @@ class AppContainer(
         providerRegistry.ensureStarted()
         taskManager.start()
         automationScheduler.start()
-        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { loopManager.repairLong() }
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { loopManager.repairLong(); afterUpdate.goOn() }
         processServicesStarted = true
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) { noirPush }
         appUpdater.watch { com.newoether.agora.update.UpdateWorker.schedule(appContext, it) }
@@ -427,8 +427,10 @@ class AppContainer(
         com.newoether.agora.tool.SubagentToolProvider(subagentManager)
     }
 
+    internal val afterUpdate by lazy { com.newoether.agora.update.AfterUpdate.of(this) }
     val taskManager: TaskManager by lazy {
         TaskManager(
+            cutOff = afterUpdate,
             taskRepository = taskRepository,
             conversationRepository = conversationRepository,
             engine = taskExecutionEngine,

@@ -127,6 +127,19 @@ interface ChatContextCompactDao : SemanticMutationDao {
     @Query("SELECT * FROM runs WHERE conversationId = :conversationId AND activeSlot = 1 LIMIT 1")
     suspend fun getLiveRun(conversationId: String): RunEntity?
 
+    /**
+     * Runs that were working when an update ended the process: they began after [began], were alive after [alive], and still
+     * count as running, or were repaired since [now]. One that the user was stopping does not count.
+     */
+    @Query(
+        """
+        SELECT * FROM runs WHERE startedAt >= :began AND startedAt <= :updated AND lastCheckpointAt >= :alive
+            AND stopRequestedAt IS NULL AND (activeSlot = 1 OR (endReason = 'PROCESS_RECOVERED' AND endedAt >= :now))
+        ORDER BY startedAt
+        """
+    )
+    suspend fun getInterruptedRuns(began: Long, alive: Long, updated: Long, now: Long): List<RunEntity>
+
     @Query("SELECT COALESCE(MAX(runSequence), -1) + 1 FROM messages WHERE runId = :runId")
     suspend fun nextRunSequence(runId: String): Long
 

@@ -4,7 +4,7 @@ Mở **Cài đặt → Giới thiệu** để xem phiên bản đã cài đặt,
 
 ## Cập nhật { #updates }
 
-NOIR chỉ kiểm tra bản cập nhật khi bạn yêu cầu hoặc khi bạn bật kiểm tra tự động. Việc kiểm tra xem [các bản phát hành của NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) tối đa một lần mỗi ngày và không cài đặt gì.
+NOIR xem các [bản phát hành của NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) khi bạn yêu cầu. Khi bản cập nhật bảo mật (bật từ đầu) hoặc cập nhật tự động đang bật, NOIR cũng tìm vài giờ một lần qua Wi-Fi và có thể cài đặt phiên bản mới. Khi đó NOIR sẽ đóng. Các câu trả lời, tác vụ và tác vụ dài đang chạy sẽ tiếp tục sau đó.
 
 ## Thông tin phản hồi { #feedback }
 

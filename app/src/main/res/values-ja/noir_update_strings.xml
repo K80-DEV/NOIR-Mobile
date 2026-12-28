@@ -28,7 +28,7 @@
     <string name="noir_update_backup_first">先にバックアップを作成</string>
     <string name="noir_update_step_download">ダウンロード中… %1$d %%</string>
     <string name="noir_update_step_backup">バックアップを作成中…</string>
-    <string name="noir_update_step_install">インストール中… NOIR は閉じます。</string>
+    <string name="noir_update_step_install">インストール中… NOIR は閉じます。実行中の作業はその後に続きます。</string>
     <string name="noir_update_step_confirm">Android が確認を求めています。</string>
     <string name="noir_update_no_file">このリリースには、このスマートフォン用のファイルがありません。</string>
     <string name="noir_update_fail_download">ダウンロードに失敗しました。後でもう一度お試しください。</string>

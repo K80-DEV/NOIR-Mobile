@@ -28,7 +28,7 @@
     <string name="noir_update_backup_first">Fazer um backup antes</string>
     <string name="noir_update_step_download">Baixando… %1$d %%</string>
     <string name="noir_update_step_backup">Fazendo um backup…</string>
-    <string name="noir_update_step_install">Instalando… O NOIR vai fechar.</string>
+    <string name="noir_update_step_install">Instalando… O NOIR vai fechar. O que está em andamento continua depois.</string>
     <string name="noir_update_step_confirm">O Android pede sua confirmação.</string>
     <string name="noir_update_no_file">Esta versão não tem um arquivo para este celular.</string>
     <string name="noir_update_fail_download">O download falhou. Tente mais tarde.</string>

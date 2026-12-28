@@ -223,6 +223,15 @@ class LongTasksTest {
     }
 
     @Test
+    fun `an update that cuts off a step does not cost its waiting time`() = runTest {
+        assertEquals(false, loops.hurryLong("chat"))
+        loops.startLong("chat", "x", 50, 24)
+        stored.value = stored.value!!.copy(nextFireAt = now + LongTasks.RESERVE_MS)
+        assertEquals(true, loops.hurryLong("chat"))
+        assertEquals(now, stored.value!!.nextFireAt)
+    }
+
+    @Test
     fun `a task without its timer waits for the user`() = runTest {
         loops.startLong("chat", "x", 50, 24)
         loops.repairLong()

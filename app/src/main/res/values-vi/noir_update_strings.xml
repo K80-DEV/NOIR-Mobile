@@ -28,7 +28,7 @@
     <string name="noir_update_backup_first">Sao lưu trước</string>
     <string name="noir_update_step_download">Đang tải xuống… %1$d %%</string>
     <string name="noir_update_step_backup">Đang sao lưu…</string>
-    <string name="noir_update_step_install">Đang cài đặt… NOIR sẽ đóng.</string>
+    <string name="noir_update_step_install">Đang cài đặt… NOIR sẽ đóng. Việc đang chạy sẽ tiếp tục sau đó.</string>
     <string name="noir_update_step_confirm">Android yêu cầu bạn xác nhận.</string>
     <string name="noir_update_no_file">Bản phát hành này không có tệp cho điện thoại này.</string>
     <string name="noir_update_fail_download">Tải xuống thất bại. Hãy thử lại sau.</string>

@@ -28,7 +28,7 @@
     <string name="noir_update_backup_first">먼저 백업 만들기</string>
     <string name="noir_update_step_download">다운로드 중… %1$d %%</string>
     <string name="noir_update_step_backup">백업을 만드는 중…</string>
-    <string name="noir_update_step_install">설치 중… NOIR가 닫힙니다.</string>
+    <string name="noir_update_step_install">설치 중… NOIR가 닫힙니다. 진행 중인 작업은 이후 계속됩니다.</string>
     <string name="noir_update_step_confirm">Android가 확인을 요청합니다.</string>
     <string name="noir_update_no_file">이 릴리스에는 이 휴대전화용 파일이 없습니다.</string>
     <string name="noir_update_fail_download">다운로드에 실패했습니다. 나중에 다시 시도하세요.</string>

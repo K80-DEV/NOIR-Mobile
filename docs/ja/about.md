@@ -4,7 +4,7 @@
 
 ## 更新 { #updates }
 
-NOIR が更新を確認するのは、手動で確認したとき、または自動確認をオンにしたときだけです。[NOIR Mobile のリリース](https://github.com/K80-DEV/NOIR-Mobile/releases)を 1 日 1 回まで確認します。インストールは行いません。
+NOIR は、求められたときに [NOIR Mobile のリリース](https://github.com/K80-DEV/NOIR-Mobile/releases) を確認します。セキュリティ更新（最初からオン）または自動更新がオンの間は、Wi-Fi 接続時に数時間ごとにも確認し、新しいバージョンをインストールできます。その際 NOIR は閉じますが、実行中の回答、タスク、長いタスクはその後に続きます。
 
 ## フィードバック { #feedback }
 

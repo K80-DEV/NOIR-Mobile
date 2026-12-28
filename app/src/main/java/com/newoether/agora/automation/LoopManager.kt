@@ -205,6 +205,14 @@ class LoopManager(
         }
     }
 
+    /** An update cut off a step of a long task: the next one begins now. False if none works in this chat. */
+    internal suspend fun hurryLong(conversationId: String): Boolean = stateMutex.withLock {
+        val row = taskRepository.getLoop(conversationId).first()
+        if (row?.active != true || longTasks?.working(conversationId) == null) return@withLock false
+        taskRepository.upsertLoop(row.copy(nextFireAt = clock()))
+        true
+    }
+
     /** What the AI reports. Between two steps "done" and "blocked" count at once, otherwise when the step ends. */
     internal suspend fun noteLong(conversationId: String, status: String, text: String, waitMinutes: Double?): Boolean {
         val tasks = longTasks ?: return false

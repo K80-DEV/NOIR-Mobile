@@ -4,7 +4,7 @@
 
 ## Updates { #updates }
 
-NOIR sucht nur nach Updates, wenn Sie es anfordern oder die automatische Prüfung einschalten. Dabei werden höchstens einmal täglich die [Veröffentlichungen von NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) abgefragt. Es wird nichts installiert.
+NOIR sieht in den [Veröffentlichungen von NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobile/releases) nach, wenn Sie es anfordern. Solange Sicherheitsupdates (von Anfang an eingeschaltet) oder automatische Updates eingeschaltet sind, sucht NOIR auch alle paar Stunden im WLAN und kann neue Versionen installieren. Dabei schließt sich NOIR. Antworten, Aufgaben und lange Aufgaben, die gerade laufen, gehen danach weiter.
 
 ## Feedback { #feedback }
 

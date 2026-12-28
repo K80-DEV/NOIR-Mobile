@@ -28,7 +28,7 @@
     <string name="noir_update_backup_first">先建立備份</string>
     <string name="noir_update_step_download">正在下載… %1$d %%</string>
     <string name="noir_update_step_backup">正在建立備份…</string>
-    <string name="noir_update_step_install">正在安裝… NOIR 將會關閉。</string>
+    <string name="noir_update_step_install">正在安裝… NOIR 將會關閉。正在進行的工作會在之後繼續。</string>
     <string name="noir_update_step_confirm">Android 請你確認。</string>
     <string name="noir_update_no_file">此版本沒有適用於這支手機的檔案。</string>
     <string name="noir_update_fail_download">下載失敗，請稍後再試。</string>

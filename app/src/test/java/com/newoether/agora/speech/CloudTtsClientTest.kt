@@ -104,7 +104,8 @@ class CloudTtsClientTest {
             listOf("part 0", "plays 0 mp3", "played 0", "part 1", "plays 1 mp3", "played 1", "part 2", "plays 2 mp3", "played 2"),
             events.filterNot { it.startsWith("asked") },
         )
-        assertTrue(events.indexOf("asked 2") < events.indexOf("played 0"))
+        val last = texts.entries.single { "Three." in it.value }.key      // two are asked at once, in any order
+        assertTrue(events.indexOf("asked $last") < events.indexOf("played 0"))
     }
 
     @Test
