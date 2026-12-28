@@ -17,14 +17,15 @@ internal interface NoiseTool : Closeable {
     fun clean(samples: FloatArray): FloatArray
 }
 
-internal class NoiseFilter(store: LocalSpeechModelStore) : NoiseTool {
+internal class NoiseFilter(model: File, threads: Int) : NoiseTool {
+    constructor(store: LocalSpeechModelStore) : this(File(store.directory(LocalSpeechModels.noise), "gtcrn.onnx"), 2)
+
     private val active: OfflineSpeechDenoiser
 
     init {
-        if (!store.isInstalled(LocalSpeechModels.noise)) throw SpeechRecognitionException("The noise filter is not downloaded")
-        val model = File(store.directory(LocalSpeechModels.noise), "gtcrn.onnx").path
+        if (!model.isFile) throw SpeechRecognitionException("The noise filter is not downloaded")
         active = try {
-            OfflineSpeechDenoiser(config = OfflineSpeechDenoiserConfig(OfflineSpeechDenoiserModelConfig(gtcrn = OfflineSpeechDenoiserGtcrnModelConfig(model), numThreads = 2)))
+            OfflineSpeechDenoiser(config = OfflineSpeechDenoiserConfig(OfflineSpeechDenoiserModelConfig(gtcrn = OfflineSpeechDenoiserGtcrnModelConfig(model.path), numThreads = threads)))
         } catch (e: IllegalArgumentException) {
             throw SpeechRecognitionException("The noise filter could not be loaded")
         }

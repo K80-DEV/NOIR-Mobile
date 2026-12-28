@@ -39,8 +39,8 @@ android {
         targetSdk = 36
         // NOIR's own version. The Agora version it is based on is AGORA_BASE_VERSION in SettingsAboutPage.kt.
         // Raise versionCode with every release, or Android refuses to install it over the last one.
-        versionCode = 28
-        versionName = "0.9.1.1"
+        versionCode = 29
+        versionName = "0.9.2"
 
 
         ndk {
@@ -305,6 +305,7 @@ dependencies {
     implementation(libs.media3.effect)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.video)
     implementation(libs.androidx.camera.view)
     implementation("com.google.zxing:core:3.5.3")
     implementation(libs.okhttp)

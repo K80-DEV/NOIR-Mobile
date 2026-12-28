@@ -35,7 +35,7 @@ internal val settingsOnPage: Map<String, List<Int>> = mapOf(
     "transcription" to listOf(R.string.transcription_model, R.string.transcription_prompt),
     "imagegen" to listOf(R.string.image_gen_model, R.string.image_gen_size),
     "voice" to listOf(R.string.settings_stt_title, R.string.settings_tts_title, R.string.voice_call_settings_title),
-    "assistant" to listOf(R.string.assistant_model),
+    "assistant" to listOf(R.string.assistant_model, R.string.ears_title, R.string.ears_teach),
     "websearch" to listOf(R.string.web_search_provider_label),
     "search" to listOf(R.string.memory_access_past, R.string.auto_cache, R.string.embedding_title, R.string.search_match_label, R.string.rag_threshold_label),
     "shell" to listOf(R.string.shell_confirm_setting, R.string.sandbox_title, R.string.shell_devices),

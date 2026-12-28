@@ -135,8 +135,26 @@ internal object LocalSpeechModels {
         )),
     )
 
-    /** Models that help with meetings and do not write anything themselves. */
-    val helpers = listOf(voices, noise)
+    /**
+     * Hears one name and nothing else, by its sounds. Zipformer for keywords in English and Chinese, Apache License 2.0, by the
+     * authors of icefall and sherpa-onnx. The same files as in sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20.
+     */
+    val ears = LocalSpeechModel(
+        id = "ears-zipformer-zh-en-3m", displayName = "Zipformer KWS 3M", kind = LocalSpeechModelKind.HELPER,
+        repo = "mwalikokelvo/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20", revision = "c2bcb01bdac46ff111a9302205e5a2f8f337c9f5",
+        files = listOf("encoder" to (4_599_656L to "408bbd740838c42d5bf6d1c5b80b3c88b616c7860b92d980328b5b068c76ae48"), "decoder" to (759_829L to "63a22dd60f40fff082ac3e09afa507f6787da36df76ded2fbe145fa233e22c21"), "joiner" to (86_629L to "190d4067b4cc20b72a42a1916e69d92052000fb7051a427ebb1bc72a69207dc1")).map { (part, file) ->
+            LocalSpeechModelFile("$part.onnx", file.first, file.second, RemoteFile(
+                "mwalikokelvo/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20", "c2bcb01bdac46ff111a9302205e5a2f8f337c9f5",
+                "kevo-wake-model/$part-epoch-13-avg-2-chunk-16-left-64${if (part == "decoder") "" else ".int8"}.onnx",
+            ))
+        } + listOf(
+            LocalSpeechModelFile("tokens.txt", 1_928L, "2d3f32311f9b692b964da3c90e830258d3e78e013cb0c992dbfb15cd5a1a71b0", RemoteFile("openEuler/sherpa-kws", "b73da3087e40072f6251351acd5f54a8c563bd11", "assets/tokens.txt")),
+            LocalSpeechModelFile("words.txt", 3_330_061L, "f7000ec3a90544c0c7c16090d8951779c2b322e14dad5006290f498567d439ea", RemoteFile("openEuler/sherpa-kws", "b73da3087e40072f6251351acd5f54a8c563bd11", "assets/en.phone")),
+        ) + noise.files,
+    )
+
+    /** Models that help and do not write anything themselves. */
+    val helpers = listOf(voices, noise, ears)
 
     /** Retired preset ids mapped to their replacement, so saved configurations keep working. */
     // FireRedASR2 CTC was dropped: its vocabulary has no punctuation and only upper-case English.

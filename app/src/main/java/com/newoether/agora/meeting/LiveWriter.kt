@@ -34,6 +34,8 @@ internal class LiveWriter(
     private val known: () -> List<KnownVoice>,
     private val fix: (String) -> String,
     private val encode: (WavAudio, File, Long, Long, () -> Unit) -> Unit,
+    /** Whether anybody speaks. If given, parts without a voice are skipped, which saves battery over hours. */
+    private val voiced: ((FloatArray) -> Boolean)? = null,
 ) : AutoCloseable {
     private class Voice(var print: FloatArray, var heardMs: Long)
 
@@ -58,6 +60,11 @@ internal class LiveWriter(
             if (waiting <= 0 || !last && waiting < PART_MS + SEARCH_MS) return false
             val end = if (waiting <= PART_MS + SEARCH_MS && last) audio.durationMs else cut(audio, minOf(waiting, if (waiting > LATE_MS) LATE_MS else PART_MS + SEARCH_MS))
             val part = audio.between(done, end)
+            if (voiced?.invoke(part) == false) {
+                done = end
+                files.progress(id, Progress(live = done))
+                return true
+            }
             if (!prepared) { ear.prepare(part); (tools as? VoiceSeparator)?.measureOnce(part); prepared = true }
             context.ensureActive()
             learnNewPeople(audio)

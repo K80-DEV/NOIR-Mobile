@@ -557,7 +557,9 @@ nav:
       - Memory & Cache: memory.md
       - Skills: skills.md
   - Local Models: local-model.md
-  - Phone Assistant: assistant.md
+  - Phone Assistant:
+      - Phone Assistant: assistant.md
+      - Listen for the Name: ears.md
   - PDF Import: pdf-import.md
   - Data Portability: import-export.md
   - Network Proxy: proxy.md

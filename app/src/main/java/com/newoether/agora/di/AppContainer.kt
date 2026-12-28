@@ -504,7 +504,7 @@ class AppContainer(
                 com.newoether.agora.service.NoirForegroundService.isWorking || automationExecutionGate.busy ||
                     com.newoether.agora.service.ImportSession.get(appContext).running.value != null ||
                     com.newoether.agora.service.AppForegroundTracker.assistantConversation != null ||
-                    com.newoether.agora.speech.VoiceCallService.isCallActive || phoneControlHeld.value != null ||
+                    com.newoether.agora.speech.VoiceCallService.isCallActive || com.newoether.agora.ears.EarsService.running || phoneControlHeld.value != null ||
                     com.newoether.agora.service.WorkInProgress.any || longTasks.holdsUpdates || groupWiring.answering
             },
             waiting = { longTasks.updateWaitsSince = System.currentTimeMillis() },
@@ -521,6 +521,7 @@ class AppContainer(
     internal val assistantPreferences by lazy {
         com.newoether.agora.assistant.AssistantPreferences(appContext.dataStore, appScope)
     }
+    internal val ears by lazy { com.newoether.agora.ears.Ears(this, appContext, kotlinx.coroutines.MainScope()).also { com.newoether.agora.ears.EarsGate.ears = it } }
     /** Created when the assistant panel is first used. Main thread only. */
     internal val assistantChat: com.newoether.agora.assistant.AssistantChat by lazy {
         com.newoether.agora.assistant.ViewModelAssistantChat(
@@ -563,7 +564,7 @@ class AppContainer(
                             appContext, contacts, question, apps = { assistantPreferences.settings.value.replyApps },
                         ),
                     ),
-                    enabled = { com.newoether.agora.assistant.AssistantOption.ACTIONS in assistantPreferences.settings.value },
+                    enabled = { com.newoether.agora.assistant.AssistantOption.ACTIONS in assistantPreferences.settings.value }, ears = { ears }, keep = { com.newoether.agora.tool.ToolImageStore(appContext).persistBitmap(it, "look") },
                 )
                 return@run {
                     listOfNotNull(

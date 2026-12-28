@@ -2,6 +2,8 @@
 
 NOIR can be the assistant of your phone. The assistant button or gesture then opens a small panel over the app you are using. You can talk or type.
 
+NOIR can also wait for you to say the name of your assistant: see [Listen for the Name](ears.md).
+
 ## Set up
 
 1. Open **Settings → Phone assistant** and tap **Choose**. Select NOIR under **Digital assistant app**.

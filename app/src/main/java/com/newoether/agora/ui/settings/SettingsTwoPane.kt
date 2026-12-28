@@ -372,7 +372,8 @@ internal fun SettingsDestination(
         "voice", "speechrecognition" -> SettingsVoicePage(viewModel, onBack)
         "assistant" -> {
             val app = LocalContext.current.applicationContext as com.newoether.agora.NoirApplication
-            SettingsAssistantPage(app.requireContainer().assistantPreferences, viewModel.settings, onBack)
+            val container = app.requireContainer()
+            SettingsAssistantPage(container.assistantPreferences, viewModel.settings, { container.ears to container.chatRuntime.speechInput.localModels }, onBack)
         }
         "phoneuse" -> SettingsPhoneUsePage(viewModel.settings, onBack)
         "shell" -> SettingsShellPage(viewModel, onBack)

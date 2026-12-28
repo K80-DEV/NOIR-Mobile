@@ -232,6 +232,7 @@ class VoiceCallService : Service() {
         }
 
         private fun startService(context: Context) {
+            if (com.newoether.agora.ears.EarsService.running) return
             runCatching {
                 context.startForegroundService(Intent(context, VoiceCallService::class.java))
             }.onFailure { DebugLog.w(TAG, "Failed to start voice call service", it) }

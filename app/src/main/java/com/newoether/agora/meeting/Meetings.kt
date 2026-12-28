@@ -151,11 +151,11 @@ internal class Meetings(
     private var live: Job? = null
 
     /** Writes along as long as this recording runs. If that fails, the text is written afterwards. */
-    private fun follow(id: String) {
-        if (!options.value.live || !ready(recognizer())) return
+    private fun follow(id: String, always: Boolean) {
+        if (!options.value.live && !always || !ready(recognizer())) return
         live = scope.launch(Dispatchers.IO) {
             try {
-                liveWriter(id).use { writer -> while (true) if (!writer.step(last = false)) delay(1_000) }
+                liveWriter(id).use { writer -> while (true) if (!writer.step(last = recording.value?.paused == true)) delay(1_000) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -174,12 +174,18 @@ internal class Meetings(
     }
 
     private fun liveWriter(id: String): LiveWriter {
+        // Skips silence, so that nothing is computed or sent while nobody speaks.
+        val voice = if (files.find(id)?.textOnly == true) com.newoether.agora.ears.SileroSense(context) else null
         val now = options.value
         val ear = ear()
         val tools = if (now.voices != VoicesBy.NOBODY && canSeparate) VoiceSeparator(context, models) else null
         return LiveWriter(
             files, id, ear, now.voices, tools, if (now.clean && models.isInstalled(LocalSpeechModels.noise)) NoiseFilter(models) else null,
             { book.voices.value }, ::corrected, MeetingSound::encode,
+            voice?.let { sense -> { part ->
+                sense.forget()
+                (0..part.size - VOICE_STEP step VOICE_STEP).any { sense.speaking(part.copyOfRange(it, it + VOICE_STEP)) }
+            } },
         )
     }
 
@@ -188,10 +194,10 @@ internal class Meetings(
 
     /** The caller has the permission for the microphone. */
     @Synchronized
-    fun record() {
+    fun record(textOnly: Boolean = false) {
         if (recording.value != null) return
         val now = System.currentTimeMillis()
-        val meeting = Meeting(newMeetingId(), context.getString(R.string.meeting_default_title, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(now))), now, state = MeetingState.RECORDING)
+        val meeting = Meeting(newMeetingId(), titleAt(now), now, state = MeetingState.RECORDING, textOnly = textOnly)
         files.save(meeting)
         try {
             writer = WavWriter(files.wav(meeting.id))
@@ -202,8 +208,9 @@ internal class Meetings(
             throw e
         }
         mutableRecording.value = Recording(meeting.id)
+        com.newoether.agora.ears.MeetingsNow.recording = true
         wake(context)
-        follow(meeting.id)
+        follow(meeting.id, always = textOnly)
         scope.launch { WorkInProgress.during { recording.first { it == null } } }
     }
 
@@ -213,6 +220,7 @@ internal class Meetings(
             context, speech.value.inputDevice,
             sink = { samples, count ->
                 target.write(samples, count)
+                com.newoether.agora.ears.MeetingsNow.tap?.invoke(samples, count)
                 mutableRecording.update { it?.copy(ms = target.samples / PER_MS) }
             },
             onLost = { scope.launch { DebugLog.w("Meetings", "The microphone stopped by itself"); lost(id) } },
@@ -221,10 +229,16 @@ internal class Meetings(
     }
 
     /** What is recorded so far is safe. The user can go on or stop. */
-    private fun lost(id: String) { if (recording.value?.id == id) pause() }
+    private fun lost(id: String) { if (recording.value?.id == id) { pause(); lostMicrophone = true } }
+
+    /** It pauses because the microphone was taken away, not because the user wanted that. */
+    @Volatile
+    var lostMicrophone = false
+        private set
 
     @Synchronized
     fun pause() {
+        lostMicrophone = false
         val now = recording.value?.takeIf { !it.paused } ?: return
         recorder?.cancel()
         recorder = null
@@ -235,6 +249,7 @@ internal class Meetings(
     fun goOn() {
         val now = recording.value?.takeIf { it.paused } ?: return
         capture(now.id)
+        lostMicrophone = false
         mutableRecording.value = now.copy(paused = false)
     }
 
@@ -245,8 +260,44 @@ internal class Meetings(
         mutableRecording.update { it?.copy(marks = it.marks + 1) }
     }
 
+    /** A video without sound gets a place in the list. There is nothing to write down. */
+    fun silent(): String {
+        val now = System.currentTimeMillis()
+        return Meeting(newMeetingId(), titleAt(now), now, state = MeetingState.RECORDING).also(files::save).id
+    }
+
+    /** The video is complete. [offset] says where in the sound it begins, or null if there is no sound. */
+    fun finish(id: String, offset: Long?) {
+        if (offset != null) scope.launch {
+            // It may be written down right now, and that ends with throwing the large sound away.
+            jobs[id]?.join()
+            val before = files.find(id)?.state ?: return@launch
+            work(id) { join(id, offset); files.change(id) { it.copy(state = before) } }
+        } else files.change(id) {
+            files.filming(id).renameTo(files.film(id))
+            it.copy(state = MeetingState.DONE, durationMs = maxOf(0, files.film(id).lastModified() - it.created))
+        }
+    }
+
+    /** If this fails, the video stays without sound, and the sound is there too. */
+    private suspend fun join(id: String, offset: Long) = withContext(Dispatchers.IO) {
+        val caller = currentCoroutineContext()
+        val film = files.filming(id)
+        val part = File(files.folder(id), "joining.m4a")
+        try {
+            val sound = files.compressed(id).takeIf { it.isFile } ?: part.also { out -> WavAudio(files.wav(id)).use { MeetingSound.encode(it, out, alive = { caller.ensureActive() }) } }
+            MeetingVideo.join(film, sound, offset, files.film(id)) { caller.ensureActive() }
+            film.delete()
+        } catch (e: IOException) {
+            DebugLog.w("Meetings", "The video stays without sound", e)
+        } finally {
+            part.delete()
+        }
+    }
+
+    /** With [discard] it goes to the bin. [video] says where in the sound a video begins, if there is one. */
     @Synchronized
-    fun stop() {
+    fun stop(discard: Boolean = false, video: Long? = null) {
         val now = recording.value ?: return
         val length = (writer?.samples ?: 0) / PER_MS
         close()
@@ -254,13 +305,27 @@ internal class Meetings(
         val following = live
         live = null
         following?.cancel()
-        if (length >= 500 && (following != null || options.value.atOnce) && ready(recognizer())) work(now.id) {
+        if (discard) {
+            if (length >= 500) scope.launch { following?.join(); files.throwAway(now.id); laterEmpty() }
+        } else if (video != null && length >= 500) work(now.id) {
+            following?.join()
+            join(now.id, video)
+            if ((following != null || options.value.atOnce) && ready(recognizer())) writeNow(now.id)
+        } else if (length >= 500 && (following != null || options.value.atOnce) && ready(recognizer())) work(now.id) {
             // Two must never write the same text at the same time.
             following?.join()
             writeNow(now.id)
         }
         mutableRecording.value = null
+        com.newoether.agora.ears.MeetingsNow.recording = false
     }
+
+    /** While the app runs. Otherwise it happens at the next start. */
+    private fun laterEmpty() { scope.launch { delay(BIN_MS + 1_000); files.emptyBin() } }
+
+    init { scope.launch(Dispatchers.IO) { files.emptyBin(); if (files.thrownAway.value > 0) laterEmpty() } }
+
+    private fun titleAt(now: Long) = context.getString(R.string.meeting_default_title, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(now)))
 
     private fun close() {
         recorder?.cancel()
@@ -326,6 +391,13 @@ internal class Meetings(
     private fun report(id: String, now: Working) = mutableWorking.update { all -> if (id in all) all + (id to now) else all }
 
     private fun shrink(id: String, alive: () -> Unit) {
+        val meeting = files.find(id)
+        if (meeting?.textOnly == true) {
+            if (meeting.spoken.isEmpty()) return files.delete(id)
+            files.compressed(id).delete()
+            files.wav(id).delete()
+            return
+        }
         if (!options.value.keepSound) {
             files.compressed(id).delete()
         } else if (!files.compressed(id).isFile) {
@@ -382,9 +454,11 @@ internal class Meetings(
         if (id in working.value || recording.value?.id == id) return
         files.wav(id).delete()
         files.compressed(id).delete()
+        files.film(id).delete()
+        files.filming(id).delete()
     }
 
-    fun overdue(rule: Cleanup): List<Meeting> = overdue(files.meetings.value, rule, System.currentTimeMillis()) { files.sound(it.id) != null }
+    fun overdue(rule: Cleanup): List<Meeting> = overdue(files.meetings.value, rule, System.currentTimeMillis()) { (files.sound(it.id) ?: files.video(it.id)) != null }
 
     /** Runs when the list is opened and after every new recording. */
     fun cleanUp() {
@@ -440,5 +514,6 @@ internal class Meetings(
         const val FOLDER = "meetings"
         /** Services allow about a hundred. */
         private const val MOST_HINTS = 80
+        private const val VOICE_STEP = com.newoether.agora.ears.EarsMicrophone.STEP
     }
 }

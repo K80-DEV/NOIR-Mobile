@@ -48,6 +48,8 @@ internal data class Meeting(
     val writtenBy: String? = null,
     /** Never deleted by itself. */
     val keep: Boolean = false,
+    /** The sound is deleted once the text is there. */
+    val textOnly: Boolean = false,
 ) {
     val spoken: List<Turn> get() = turns.filter { !it.text.isNullOrBlank() }
 

@@ -75,7 +75,8 @@ internal class ViewModelAssistantChat(
     init {
         viewModel.voiceChat.turnImage = ::pictureFor
         viewModel.voiceChat.questionOpen = { question != null }
-        viewModel.voiceChat.answerQuestion = { said ->
+        viewModel.voiceChat.answerQuestion = answered@{ said ->
+            if (container.ears.takes(said)) return@answered true
             val open = question
             val answer = open?.let { spokenAnswer(it, said) }
             if (open != null && answer != null) answer(open, answer)

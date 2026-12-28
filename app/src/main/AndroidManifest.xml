@@ -9,6 +9,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <!-- Asked for only if the user chooses a Bluetooth device that starts listening. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Lets the phone-control notice become a Live Update (status bar chip) on Android 16+. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
@@ -388,6 +393,31 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Writes down a recording that the user made or chose, which takes minutes and must not stop when the screen turns off" />
         </service>
+        <!-- Waits for the name of the assistant. Runs only after the user started it, and until they end it. -->
+        <service
+            android:name=".ears.EarsService"
+            android:foregroundServiceType="microphone|camera|specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Only for the moment in which Android refused the microphone: says so and ends" />
+        </service>
+        <!-- One fingerprint, and the assistant may answer on the locked phone until listening ends. -->
+        <activity
+            android:name=".ears.EarsTrustActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- A chosen Bluetooth device connects or leaves. Exported because Bluetooth is not the system itself, but only it can send these. -->
+        <receiver
+            android:name=".ears.EarsCarReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".group.GroupAnswerReceiver"
             android:exported="false" />

@@ -100,6 +100,8 @@ internal fun MeetingPage(meetings: Meetings, tools: MeetingTools, meeting: Meeti
     val recording by meetings.recording.collectAsState()
     val running = recording?.takeIf { it.id == meeting.id }
     val sound = remember(meeting.id, meeting.state, now == null) { if (meeting.state == MeetingState.RECORDING) null else meetings.files.sound(meeting.id) }
+    val video = remember(meeting.id, meeting.state, now == null) { if (meeting.state == MeetingState.RECORDING || now != null) null else meetings.files.video(meeting.id) }
+    var watching by rememberSaveable { mutableStateOf(false) }
     val player = remember(sound) { sound?.let(::SoundPlayer) }
     DisposableEffect(player) { onDispose { player?.release() } }
     LaunchedEffect(player, player?.playing) { while (player?.playing == true) { player.look(); delay(100) } }
@@ -136,6 +138,7 @@ internal fun MeetingPage(meetings: Meetings, tools: MeetingTools, meeting: Meeti
                             item(R.string.meeting_share_text) { tools.share("$fileName.txt", "text/plain", MeetingShare.Text(text.plain())) }
                             item(R.string.meeting_share_subtitles) { tools.share("$fileName.srt", "application/x-subrip", MeetingShare.Text(text.subtitles())) }
                         }
+                        if (video != null) item(R.string.ears_share_video) { tools.share("$fileName.mp4", "video/mp4", MeetingShare.Sound(video)) }
                         if (sound != null && now == null) {
                             item(R.string.meeting_share_sound) { tools.share("$fileName.${sound.extension}", if (sound.extension == "m4a") "audio/mp4" else "audio/wav", MeetingShare.Sound(sound)) }
                             if (written) item(R.string.meeting_again) { dialog = MeetingDialog.Again }
@@ -172,6 +175,7 @@ internal fun MeetingPage(meetings: Meetings, tools: MeetingTools, meeting: Meeti
                     }
                 }
             }
+            if (video != null) OutlinedButton(onClick = { player?.pause(); watching = true }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) { Text(stringResource(R.string.ears_play_video)) }
             if (written && now == null && meeting.state == MeetingState.FAILED) Text(
                 stringResource(R.string.meeting_failed, meeting.problem.orEmpty()), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp),
             )
@@ -183,7 +187,27 @@ internal fun MeetingPage(meetings: Meetings, tools: MeetingTools, meeting: Meeti
             }
         }
     }
+    if (watching && video != null) VideoDialog(video) { watching = false }
     dialog?.let { MeetingDialogs(meetings, meeting, text, it, onDone = { dialog = null }, onGone = onBack) }
+}
+
+/** Inside NOIR, so that no other app gets to see it. */
+@Composable
+private fun VideoDialog(file: java.io.File, onDone: () -> Unit) = androidx.compose.ui.window.Dialog(onDone, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+    androidx.compose.ui.viewinterop.AndroidView(
+        modifier = Modifier.fillMaxSize(),
+        factory = { context ->
+            // The controls belong to a view of their own, or they would lie under the dialog.
+            val frame = android.widget.FrameLayout(context).apply { setBackgroundColor(android.graphics.Color.BLACK) }
+            val view = android.widget.VideoView(context)
+            frame.addView(view, android.widget.FrameLayout.LayoutParams(-1, -1, android.view.Gravity.CENTER))
+            view.setMediaController(android.widget.MediaController(context).apply { setAnchorView(frame) })
+            view.setOnPreparedListener { view.start() }
+            view.setVideoPath(file.path)
+            frame
+        },
+        onRelease = { frame -> (frame.getChildAt(0) as android.widget.VideoView).stopPlayback() },
+    )
 }
 
 @Composable

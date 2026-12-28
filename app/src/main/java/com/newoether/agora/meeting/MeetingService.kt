@@ -80,7 +80,13 @@ class MeetingService : Service() {
             type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         }
         try {
-            ServiceCompat.startForeground(this, ID, notification(now), type)
+            try {
+                ServiceCompat.startForeground(this, ID, notification(now), type)
+            } catch (refused: SecurityException) {
+                // In the background only the ears may have the microphone, and they have it. This still has to show itself.
+                if (type and ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE == 0) throw refused
+                ServiceCompat.startForeground(this, ID, notification(now), type and ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE.inv())
+            }
         } catch (failure: RuntimeException) {
             DebugLog.w("MeetingService", "Android refused the notification", failure)
             stopSelf()

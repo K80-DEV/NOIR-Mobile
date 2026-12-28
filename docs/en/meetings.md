@@ -34,7 +34,7 @@ Recording goes on with the screen off, and a notification shows it. You can paus
 
 The options can keep only the newest recordings, or delete them after some days or months, with or without the text. You can protect a meeting from that.
 
-Tick **Meetings** in an [export](import-export.md) or in the automatic backup to include text and recordings. How remembered voices sound is never in a backup.
+Tick **Meetings** in an [export](import-export.md) or in the automatic backup to include text and recordings. Videos are not included. How remembered voices sound is never in a backup.
 
 ## The same in the browser
 

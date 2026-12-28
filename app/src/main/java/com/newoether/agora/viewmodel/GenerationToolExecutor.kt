@@ -278,6 +278,7 @@ internal class GenerationToolExecutor private constructor(
                 ?: return call.result(
                     ToolExecutionResult(text = "Unknown tool: ${call.name}", isError = true),
                 )
+            com.newoether.agora.ears.EarsGate.refuse(call.context.conversationId, provider)?.let { return call.result(ToolExecutionResult(text = it, isError = true)) }
             SessionToolGroup.of(provider)
                 ?.takeUnless { isGroupEnabled(it, call.context) }
                 ?.let { group ->

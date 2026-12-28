@@ -47,7 +47,9 @@ Messages you and your AI write in a group chat go to the device that hosts the g
 - **Internet**: provider, search, MCP, update, and remote HTTP connections.
 - **Notifications / foreground service**: ongoing generation, automation, user-visible completion behavior, and group chats while your AI is online or this phone hosts a group.
 - **Files and media**: only when you select/import attachments, models, backups, fonts, or shared sandbox storage.
-- **Microphone**: voice input and voice chat, and the phone assistant while its panel listens.
+- **Microphone**: voice input and voice chat, and the phone assistant while its panel listens. If you start listening for the name, NOIR uses the microphone until you or your time limit end it. Until the name is heard, nothing is stored or sent, unless you ask it to write everything down. Then the speech around you goes to the speech recognition you chose for meetings, the text is kept on the phone, and the sound is deleted once the text is complete. The sentence with the name is written down with the speech recognition you chose; if that is an online service, it receives the sentence, also after a false alarm.
+- **Camera**: pictures and video that you take, and the eyes of the assistant after you asked for them. The camera is only on while it takes a picture or a video. A picture goes to the model you use. Videos stay on the phone.
+- **Nearby devices (Bluetooth)**: optional. Only to start listening when a device you chose connects. Its name and address stay on the phone.
 - **Contacts**: optional. The phone assistant looks up a name you ask for and passes the result to the model you use.
 - **Assistant role**: optional. When you open the assistant, Android gives NOIR a picture of the screen. It is kept in memory and only sent to the model you use if you ask about the screen.
 - **Exact alarms**: optional automation scheduling where supported and explicitly enabled.

@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 
 private val ID = Regex("[0-9a-f]{32}")
+private const val VIDEO = "video.mp4"
+private const val THROWN = "thrown-away"
+internal const val BIN_MS = 24 * 3_600_000L
 
 internal fun newMeetingId(): String = ByteArray(16).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
 
@@ -48,6 +51,58 @@ internal class MeetingFiles(private val root: File) {
     /** What is kept, about a tenth of the size. */
     fun compressed(id: String) = File(folder(id), "audio.m4a")
 
+    /** A video that is being recorded, without sound. */
+    fun filming(id: String) = File(folder(id), "video.part.mp4")
+
+    fun video(id: String): File? = File(folder(id), VIDEO).takeIf { it.isFile } ?: filming(id).takeIf { it.isFile && find(id)?.state != MeetingState.RECORDING }
+
+    fun film(id: String) = File(folder(id), VIDEO)
+
+    /** Bytes that are free for a recording. */
+    fun room(): Long = (root.takeIf { it.isDirectory } ?: root.parentFile)?.usableSpace ?: 0
+
+    private val bin = File(root.path + "-bin")
+
+    /** Out of the list, but it can come back for a day. */
+    @Synchronized
+    fun throwAway(id: String, now: Long = System.currentTimeMillis()) {
+        val folder = folder(id)
+        val target = File(bin, id)
+        target.deleteRecursively()
+        bin.mkdirs()
+        if (folder.isDirectory && folder.renameTo(target)) File(target, THROWN).writeText("$now")
+        delete(id)
+        mutableThrown.value = thrown()
+    }
+
+    private val mutableThrown = MutableStateFlow(0)
+    /** How many can come back. */
+    val thrownAway: StateFlow<Int> = mutableThrown.asStateFlow()
+
+    private fun thrown() = bin.listFiles { file -> ID.matches(file.name) }.orEmpty().size
+
+    private fun thrownAt(folder: File) = runCatching { File(folder, THROWN).readText().trim().toLong() }.getOrDefault(0L)
+
+    /** Brings back the one that was thrown away last. */
+    @Synchronized
+    fun bringBack(now: Long = System.currentTimeMillis()): Meeting? {
+        emptyBin(now)
+        val last = bin.listFiles { file -> ID.matches(file.name) }.orEmpty().maxByOrNull(::thrownAt) ?: return null
+        val folder = folder(last.name)
+        root.mkdirs()
+        if (folder.exists() || !last.renameTo(folder)) return null
+        File(folder, THROWN).delete()
+        mutableThrown.value = thrown()
+        return read(folder)?.also { back -> mutable.update { all -> (all + back).sortedByDescending { it.created } } }
+    }
+
+    @Synchronized
+    fun emptyBin(now: Long = System.currentTimeMillis()) {
+        // A clock that was set back must not keep them forever.
+        bin.listFiles().orEmpty().filter { now - thrownAt(it) !in 0 until BIN_MS }.forEach { it.deleteRecursively() }
+        mutableThrown.value = thrown()
+    }
+
     fun sound(id: String): File? = listOf(compressed(id), wav(id)).firstOrNull { it.isFile }
 
     fun size(id: String): Long = folder(id).listFiles().orEmpty().sumOf { it.length() }
@@ -81,6 +136,8 @@ internal class MeetingFiles(private val root: File) {
     fun adopt(id: String, from: File, keepSound: Boolean) {
         val folder = folder(id)
         if (keepSound && from.listFiles().orEmpty().none { it.name.startsWith("audio.") }) sound(id)?.let { it.renameTo(File(from, it.name)) }
+        // Backups have no videos.
+        if (keepSound) video(id)?.let { it.renameTo(File(from, it.name)) }
         folder.deleteRecursively()
         root.mkdirs()
         if (!from.renameTo(folder)) throw IOException("The meeting could not be saved")

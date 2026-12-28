@@ -98,6 +98,17 @@ class MeetingWritingTest {
         assertFalse(files.progress(id).heard.isNotEmpty())
     }
 
+    @Test fun silenceIsSkippedIfNobodySpeaks() = runBlocking {
+        val id = record(1, 2, 2)
+        var asked = 0
+        LiveWriter(files, id, TestEar(), VoicesBy.AUTO, Tools(), null, { emptyList() }, { it }, copy, voiced = { asked++; false }).use { live ->
+            while (live.step(last = true)) Unit
+            assertTrue("it still gets to the end", asked > 0 && live.done == WavAudio(files.wav(id)).use { it.durationMs })
+        }
+        assertEquals(emptyList<Turn>(), files.find(id)!!.turns)
+        assertNull("nothing was even prepared", files.find(id)!!.writtenBy)
+    }
+
     @Test fun peopleAreKnownAgainAndNamedByThemselves() = runBlocking {
         val id = record(2, 2, 6, 6, 3)
         writer().write(id, TestEar(), VoicesBy.AUTO, listOf(KnownVoice("k", "Kim", vector(2)), KnownVoice("x", "Nobody", vector(9))))

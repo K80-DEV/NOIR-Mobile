@@ -57,6 +57,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.newoether.agora.ears.Ears
+import com.newoether.agora.speech.LocalSpeechModelStore
 import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.assistant.AssistantOption
@@ -77,8 +79,16 @@ import kotlinx.coroutines.withContext
 internal fun SettingsAssistantPage(
     preferences: AssistantPreferences,
     settings: SettingsRepository,
+    /** Listening for the name and the store of its model, or null where there is none. */
+    ears: (() -> Pair<Ears, LocalSpeechModelStore>)? = null,
     onBack: () -> Unit,
 ) {
+    var listening by rememberSaveable { mutableStateOf(false) }
+    if (listening && ears != null) {
+        BackHandler { listening = false }
+        ears().let { (all, models) -> SettingsEarsPage(all, models) { listening = false } }
+        return
+    }
     var phoneUse by rememberSaveable { mutableStateOf(false) }
     if (phoneUse) {
         BackHandler { phoneUse = false }
@@ -160,6 +170,12 @@ internal fun SettingsAssistantPage(
                     }
                 },
             )
+            if (ears != null) SettingsGroup(title = stringResource(R.string.ears_title), items = listOf({
+                SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.ears_title)) }, supportingContent = { Text(stringResource(R.string.ears_title_desc, ears().first.name)) },
+                    leadingContent = { Icon(Icons.Rounded.Hearing, null, tint = MaterialTheme.colorScheme.primary) }, modifier = Modifier.clickable { listening = true },
+                )
+            }))
             val chosen by preferences.settings.collectAsState()
             if (replies) ReplyApps(chosen.replyApps, visit, preferences::setReplyApp)
             SettingsGroup(

@@ -10,6 +10,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.viewmodel.GenerationContext
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.resetMain
+import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -121,6 +124,40 @@ class DeviceActionsTest {
     }
 
     @Test
+    fun theAssistantCanStartAndEndListeningForItsName() = runBlocking {
+        val ears = mockk<com.newoether.agora.ears.Ears>(relaxed = true) { every { name } returns "Juno"; every { state } returns kotlinx.coroutines.flow.MutableStateFlow(com.newoether.agora.ears.EarsState()); every { start(any(), any(), any(), any(), any()) } returns null }
+        kotlinx.coroutines.Dispatchers.setMain(kotlinx.coroutines.Dispatchers.Unconfined)
+        try {
+            val provider = DeviceToolProvider(app, actions, mockk(relaxed = true), { true }, { true }, { ears })
+            val chat = mockk<GenerationContext>(relaxed = true) { every { automationCaller } returns false }
+            assertTrue(provider.execute("device_listen", """{"what":"ears","minutes":45}""", chat).contains("Juno"))
+            verify { ears.start(45, true, false, true) }
+            provider.execute("device_listen", """{"what":"eyes_and_ears","minutes":-3}""", chat)
+            verify { ears.start(null, true, true, true) }
+            provider.execute("device_listen", """{"what":"eyes"}""", chat)
+            verify { ears.start(null, false, true, false) }
+            provider.execute("device_listen", """{"what":"standby"}""", chat)
+            verify { ears.start(null, true, false, false) }
+            assertTrue(provider.executeOneShotResult("device_listen", """{"what":"everything"}""", chat).isError)
+            io.mockk.coEvery { ears.heard(any()) } returnsMany listOf(null, "Ann [00:01]\nFriday at nine")
+            assertTrue(provider.execute("device_heard", "{}", chat).startsWith("Nothing"))
+            assertTrue(provider.execute("device_heard", "{}", chat).endsWith("Friday at nine"))
+            provider.execute("device_listen", """{"what":"stop"}""", chat)
+            verify(exactly = 1) { ears.lockUp() }
+            assertTrue("closed eyes see nothing", provider.executeOneShotResult("device_look", "{}", chat).isError)
+            io.mockk.coEvery { ears.order(any()) } returns null
+            provider.execute("device_record", """{"what":"delete"}""", chat)
+            io.mockk.coVerify(exactly = 1) { ears.order(com.newoether.agora.ears.Order.DELETE) }
+            assertTrue(provider.executeOneShotResult("device_record", """{"what":"erase"}""", chat).isError)
+            every { ears.start(any(), any(), any(), any(), any()) } returns com.newoether.agora.R.string.ears_need_teaching
+            val refused = provider.executeOneShotResult("device_listen", """{"what":"ears"}""", chat)
+            assertTrue(refused.isError && "Juno" in refused.text)
+        } finally {
+            kotlinx.coroutines.Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun toolsAreOnlyOfferedToTheChosenAssistant() = runBlocking {
         var chosen = true
         var enabled = true
@@ -130,9 +167,9 @@ class DeviceActionsTest {
         val provider = DeviceToolProvider(app, actions, messages, { chosen }, { enabled })
         val chat = mockk<GenerationContext>(relaxed = true) { every { automationCaller } returns false }
         val task = mockk<GenerationContext>(relaxed = true) { every { automationCaller } returns true }
-        assertEquals(14, provider.definitions(chat).size)
+        assertEquals(18, provider.definitions(chat).size)
         canReply = true
-        assertEquals(16, provider.definitions(chat).size)
+        assertEquals(20, provider.definitions(chat).size)
         assertTrue(provider.definitions(chat).all { provider.handles(it.function.name) })
         assertTrue(provider.definitions(task).isEmpty())
         val timer = """{"seconds":60}"""
