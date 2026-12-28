@@ -556,7 +556,7 @@ class GenerationRequestBuilderProviderDisplayTest {
         val modelId = "custom-provider-00000000-0000-4000-8000-000000000001:model"
         val providerName = "Relay X"
         val settings = mockk<SettingsRepository>().withNotebook()
-        val providerRegistry = mockk<ProviderRegistry>()
+        val providerRegistry = mockk<ProviderRegistry> { every { isOff(any()) } returns false }
         val gate = CompletableDeferred<Unit>()
         val events = mutableListOf<String>()
 
@@ -604,7 +604,7 @@ class GenerationRequestBuilderProviderDisplayTest {
         val providerAlias = "Relay X"
         val modelId = "$providerId:model"
         val settings = mockk<SettingsRepository>().withNotebook()
-        val providerRegistry = mockk<ProviderRegistry>()
+        val providerRegistry = mockk<ProviderRegistry> { every { isOff(any()) } returns false }
         val appContext = mockk<Context>()
         val snackbars = mutableListOf<String>()
 
@@ -657,7 +657,7 @@ internal class RequestBuilderFixture(
     val conversations = mockk<ConversationRepository>()
     val memoryManager = mockk<MemoryManager>()
     val skillManager = mockk<SkillManager>()
-    val providerRegistry = mockk<ProviderRegistry>()
+    val providerRegistry = mockk<ProviderRegistry> { every { isOff(any()) } returns false }
     private val ragManager = mockk<RagManager>()
     private val provider = mockk<com.newoether.agora.api.LlmProvider>()
 

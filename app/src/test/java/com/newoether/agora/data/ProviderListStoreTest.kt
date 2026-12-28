@@ -220,7 +220,7 @@ class ProviderListStoreTest {
             prefs[ENABLED_MODELS] = setOf("$anthropic:claude", "$openAi:gpt-5")
         }
 
-        store.restoreImported(importedList = null, importedHidden = emptyMap(), replace = true)
+        store.restoreImported(importedList = null, importedHidden = emptyMap(), importedOff = emptySet(), knownCustom = emptySet(), replace = true)
 
         val prefs = dataStore.data.first()
         assertEquals(listOf(anthropic), prefs.storedProviderList(testJson))
@@ -235,6 +235,8 @@ class ProviderListStoreTest {
 
         store.restoreImported(
             importedList = listOf(openAi),
+            importedOff = emptySet(),
+            knownCustom = emptySet(),
             importedHidden = mapOf(
                 openAi to setOf("$openAi:gpt-5"),
                 anthropic to setOf("$anthropic:claude"),
@@ -255,9 +257,52 @@ class ProviderListStoreTest {
         val store = ProviderListStore(dataStore, testJson)
         store.addBuiltIn(anthropic)
 
-        store.restoreImported(importedList = listOf(openAi, anthropic), importedHidden = emptyMap(), replace = false)
+        store.restoreImported(listOf(openAi, anthropic), emptyMap(), setOf(openAi, anthropic), emptySet(), replace = false)
 
         assertEquals(listOf(anthropic, openAi), store.providerList.first())
+        assertEquals("what is already in use here stays on", setOf(openAi), store.providersOff.first())
+    }
+
+    @Test
+    fun aProviderThatIsTurnedOffKeepsItsModelsForLater() = runTest {
+        val dataStore = InMemoryPreferencesDataStore()
+        val store = ProviderListStore(dataStore, testJson)
+        store.addBuiltIn(openAi)
+        val models = setOf("$openAi:gpt-5", "relay-id:big", "relay-id:small")
+        dataStore.edit { it[ENABLED_MODELS] = models }
+
+        store.setOn("relay-id", false)
+        store.setOn("relay-id", false)
+        assertEquals(setOf("$openAi:gpt-5"), dataStore.data.first()[ENABLED_MODELS])
+        store.setOn(openAi, false)
+        assertEquals(emptySet<String>(), dataStore.data.first()[ENABLED_MODELS])
+        assertEquals(listOf(openAi), store.providerList.first())
+
+        store.setOn("relay-id", true)
+        assertEquals(models - "$openAi:gpt-5", dataStore.data.first()[ENABLED_MODELS])
+        store.removeBuiltIn(openAi)
+        store.addBuiltIn(openAi)
+        assertEquals("adding it again turns it on", models, dataStore.data.first()[ENABLED_MODELS])
+        assertEquals(emptySet<String>(), store.providersOff.first())
+    }
+
+    @Test
+    fun aBackupBringsBackWhatWasTurnedOff() = runTest {
+        val dataStore = InMemoryPreferencesDataStore()
+        val store = ProviderListStore(dataStore, testJson)
+        val parked = mapOf("relay-id" to setOf("relay-id:big"))
+        store.restoreImported(listOf(openAi), parked, setOf("relay-id"), emptySet(), replace = true)
+        assertEquals(setOf("relay-id"), store.providersOff.first())
+        assertEquals(parked, store.hiddenProviderModels.first())
+
+        store.setOn("relay-id", true)
+        store.restoreImported(null, parked, setOf("relay-id"), setOf("relay-id"), replace = false)
+        assertEquals("it is on here", emptySet<String>(), store.providersOff.first())
+
+        store.setOn("relay-id", false)
+        store.forget("relay-id")
+        assertEquals(emptyMap<String, Set<String>>(), store.hiddenProviderModels.first())
+        assertEquals(emptySet<String>(), store.providersOff.first())
     }
 
     @Test

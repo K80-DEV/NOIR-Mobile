@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_off">Désactivé. Ses réglages sont conservés.</string>
+    <string name="provider_use">Utiliser %1$s</string>
+    <string name="provider_is_off">%1$s est désactivé. Activez-le dans Paramètres, Fournisseurs.</string>
+</resources>

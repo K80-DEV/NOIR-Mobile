@@ -1,5 +1,6 @@
 package com.newoether.agora.sandbox
 
+import com.newoether.agora.data.BlockZip
 import com.newoether.agora.data.NativeBackupArchive
 import com.newoether.agora.data.NativeBackupFormat
 import com.newoether.agora.data.readToEnd
@@ -43,6 +44,7 @@ internal class SandboxBackup(private val filesDir: File) {
     /** Returns how many files could not be read. */
     suspend fun write(
         zip: ZipArchiveOutputStream,
+        scratchDir: File,
         partBytes: Long = PART_BYTES,
         onProgress: (Float) -> Unit = {},
     ): Int {
@@ -51,14 +53,16 @@ internal class SandboxBackup(private val filesDir: File) {
         var done = 0L
         var unreadable = 0
         val trees = installed().map { name ->
-            val output = PartedOutput(zip, name, partBytes)
             val before = done
-            unreadable += writeSandboxTar(directory(name), if (name == HOME) emptySet() else NOT_ON_DISK, output) { count ->
-                done += count
-                onProgress((done.toFloat() / total).coerceAtMost(1f))
+            BlockZip(zip, scratchDir).use { blocks ->
+                val output = PartedOutput(blocks, name, partBytes)
+                unreadable += writeSandboxTar(directory(name), if (name == HOME) emptySet() else NOT_ON_DISK, output) { count ->
+                    done += count
+                    onProgress((done.toFloat() / total).coerceAtMost(1f))
+                }
+                output.finish()
+                SandboxTree(name, output.parts, done - before)
             }
-            output.finish()
-            SandboxTree(name, output.parts, done - before)
         }
         val index = SandboxIndex(
             selected = selection.takeIf(File::isFile)?.readText()?.trim() ?: SandboxDistribution.ALPINE.id,
@@ -172,14 +176,15 @@ internal class SandboxBackup(private val filesDir: File) {
         deleteUnlocked(workDir)
     }
 
-    /** One entry of a backup can hold 4 GB, so a long tar file becomes several entries. */
+    /** A long tar file becomes several entries. Each is packed next to the backup first, so it must not be too big. */
     private class PartedOutput(
-        private val zip: ZipArchiveOutputStream,
+        private val zip: BlockZip,
         private val name: String,
         private val limit: Long,
     ) : OutputStream() {
         val parts = mutableListOf<String>()
         private var left = 0L
+        private var part: OutputStream? = null
 
         override fun write(value: Int) = write(byteArrayOf(value.toByte()), 0, 1)
 
@@ -188,26 +193,26 @@ internal class SandboxBackup(private val filesDir: File) {
             val end = offset + length
             while (from < end) {
                 if (left == 0L) {
-                    if (parts.isNotEmpty()) zip.closeArchiveEntry()
+                    part?.close()
                     parts += "${NativeBackupFormat.SANDBOX_PREFIX}$name/%03d.tar".format(java.util.Locale.ROOT, parts.size)
-                    zip.putArchiveEntry(ZipArchiveEntry(parts.last()))
+                    part = zip.entry(parts.last())
                     left = limit
                 }
                 val count = minOf(left, (end - from).toLong()).toInt()
-                zip.write(bytes, from, count)
+                checkNotNull(part).write(bytes, from, count)
                 left -= count
                 from += count
             }
         }
 
         fun finish() {
-            if (parts.isNotEmpty()) zip.closeArchiveEntry()
+            part?.close()
         }
     }
 
     companion object {
         const val HOME = "home"
-        private const val PART_BYTES = 1L shl 30
+        private const val PART_BYTES = 128L shl 20
         private val NAMES = listOf(HOME) + SandboxDistribution.entries.map { it.id }
         /** Android provides these while the sandbox runs. */
         private val NOT_ON_DISK = setOf("proc", "sys", "dev", "mnt/shared")

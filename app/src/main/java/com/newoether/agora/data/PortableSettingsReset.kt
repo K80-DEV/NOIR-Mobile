@@ -75,6 +75,7 @@ internal fun clearPortableSettings(prefs: MutablePreferences) {
     prefs.remove(CUSTOM_PROVIDERS_JSON)
     prefs.remove(PROVIDER_LIST_JSON)
     prefs.remove(HIDDEN_PROVIDER_MODELS_JSON)
+    prefs.remove(PROVIDERS_OFF)
     prefs.remove(SHELL_ENABLED)
     prefs.remove(AUTOMATION_TOOLS_ENABLED)
     prefs.remove(EXACT_EXECUTION_ENABLED)

@@ -50,7 +50,7 @@ The notebook is part of the compacted message. Backups and [sync](noir-sync.md) 
 ### Speed
 
 - **Compact early, in the background** does it after an answer, a little before the limit, so nobody waits for it later. It is on.
-- **Compact model** can be a smaller, faster one.
+- **Compact model** can be a smaller, faster one. If it fails, the backup models of your chats are tried one after the other.
 - **Shorten old tool results** sends only the beginning of long results that are several messages old. The AI can open them again. The cut moves only every fourth message, because each move makes a server read the chat again from there.
 - **Read ahead while you type** lets Ollama and your own servers read the chat as soon as you start to type. NOIR does that only for servers with **Optimise for this server** on, see [Your own server](provider.md#your-own-server).
 

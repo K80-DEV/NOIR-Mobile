@@ -69,8 +69,8 @@ internal class ProviderModelSyncController(
             val listed = settings.providerList.value.toSet()
             providers.all.forEach { (name, _) ->
                 if (name == Constants.PROVIDER_LOCAL) return@forEach
-                // A removed built-in keeps its cached catalog for re-adding; never fetch or clear it.
-                if (providers.isBuiltIn(name) && name !in listed) return@forEach
+                // A removed built-in and one that is off keep their cached catalog for later; never fetch or clear it.
+                if (providers.isOff(name) || providers.isBuiltIn(name) && name !in listed) return@forEach
 
                 try {
                     if (!providers.isConfigured(name, settings.resolveActiveKey(name) ?: "")) {

@@ -33,6 +33,7 @@ import com.newoether.agora.data.modelApiDisplayName
 import com.newoether.agora.data.modelProviderNameShown
 import com.newoether.agora.data.providerDisplayName
 import com.newoether.agora.data.providerNameShownByDefault
+import com.newoether.agora.data.providerReference
 import com.newoether.agora.model.ModelId
 import com.newoether.agora.ui.components.clearFocusOnTap
 import com.newoether.agora.ui.components.providerIcon
@@ -81,27 +82,32 @@ fun SettingsModelsPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
     val lastFingerprint by viewModel.settings.lastModelsFetchFingerprint.collectAsState()
     val providerList by viewModel.settings.providerList.collectAsState()
-    // Groups and choices follow the user's Provider list order; removed built-ins are hidden.
-    val providerChoices = providerList
-    val manualProviderOrder = remember(customProviders, providerList) {
-        providerList.map { name -> customProviders.firstOrNull { it.name == name }?.providerId ?: name }
+    val providersOff by viewModel.settings.providersOff.collectAsState()
+    // Groups and choices follow the user's Provider list order; what is removed or turned off is hidden.
+    val providerChoices = remember(providerList, customProviders, providersOff) {
+        providerList.filter { providerReference(it, customProviders) !in providersOff }
     }
-    val manualModelGroups = remember(customModels, manualProviderOrder) {
-        customModelGroups(customModels, manualProviderOrder)
+    val manualModelGroups = remember(customModels, customProviders, providerChoices, providersOff) {
+        customModelGroups(
+            customModels.filterTo(linkedSetOf()) { ModelId.parse(it).providerName !in providersOff },
+            providerChoices.map { providerReference(it, customProviders) },
+        )
     }
     val autoFetchedModelGroups = remember(
         availableModels,
         customModels,
         modelAliases,
         modelSearchQuery,
-        providerList,
+        providerChoices,
+        customProviders,
+        providersOff,
     ) {
         fetchedModelGroups(
-            availableModels = availableModels,
+            availableModels = availableModels.filterKeys { providerReference(it, customProviders) !in providersOff },
             customModels = customModels,
             modelAliases = modelAliases,
             query = modelSearchQuery,
-            providerOrder = providerList,
+            providerOrder = providerChoices,
         )
     }
     val normalizedSearchQuery = modelSearchQuery.trim()
@@ -281,7 +287,7 @@ fun SettingsModelsPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 )
             }
 
-            if (Constants.PROVIDER_FEATHERLESS in providerList) item(key = "featherless") {
+            if (Constants.PROVIDER_FEATHERLESS in providerChoices) item(key = "featherless") {
                 CardSurface(shape = MidRounded, addTopGap = true) {
                     SettingsItem(
                         headlineContent = { Text(stringResource(R.string.featherless_browse)) },

@@ -12,6 +12,10 @@ For a remote provider, the Base URL field shows its effective built-in default w
 
 Choose **ChatGPT Account** or **DeepSeek Account** to sign in with the corresponding service. ChatGPT Account always uses the Responses API. Available models, thinking levels and service tiers depend on the provider and model. **Fast** changes the service tier separately from thinking effort.
 
+### Turn a provider off
+
+The switch beside a provider in the list turns it off. Nothing is sent to it any more and its models are not on offer, but its keys, address, models and settings stay. Turn it on again and the models you had enabled are back. A chat, task or title that still uses it says that the provider is turned off; if you have set up backup models, the next one takes over. The switch is part of backups.
+
 ## Custom Providers
 
 A custom endpoint can use an OpenAI-compatible, Google, or Anthropic protocol. Configure its Base URL and protocol to match the server. Model synchronization follows the selected protocol, and models can still be added manually when discovery is unavailable.

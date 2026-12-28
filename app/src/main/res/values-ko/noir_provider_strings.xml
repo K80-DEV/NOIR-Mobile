@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_off">꺼져 있습니다. 설정은 유지됩니다.</string>
+    <string name="provider_use">%1$s 사용</string>
+    <string name="provider_is_off">%1$s이(가) 꺼져 있습니다. 설정의 제공자에서 켜세요.</string>
+</resources>

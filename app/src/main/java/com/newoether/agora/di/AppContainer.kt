@@ -298,6 +298,7 @@ class AppContainer(
             conversationRepository,
             localProvider,
             appScope,
+            off = settingsRepository.providersOff::value,
             accountProviders = mapOf(
                 com.newoether.agora.util.Constants.PROVIDER_CHATGPT to
                     com.newoether.agora.api.openai.ChatGptProvider(chatGptAccount),

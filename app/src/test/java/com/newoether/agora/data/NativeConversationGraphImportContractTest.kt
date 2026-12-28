@@ -419,7 +419,6 @@ class NativeConversationGraphImportContractTest {
     @Test
     fun recoveredImageRebuildsWithoutChangingTheConversationWatermark() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val exporter = DataExporter(context, mockk(), mockk(), mockk())
         val image = File(tempFolder.root, "temporarily-unavailable.png")
         val conversation = NativeExportChatEntity("recover", "Test", 1L)
         val message = NativeExportMessageEntity(
@@ -442,7 +441,7 @@ class NativeConversationGraphImportContractTest {
                 zip.putArchiveEntry(ZipArchiveEntry(NativeBackupFormat.MANIFEST_ENTRY))
                 zip.write(Json.encodeToString(manifest).encodeToByteArray())
                 zip.closeArchiveEntry()
-                exporter.writeConversationArchive(zip, spool, baseline)
+                ConversationArchiveWriter(context, zip, spool, baseline).write()
             }
 
         val first = tempFolder.newFile("partial.agora")
@@ -496,9 +495,8 @@ class NativeConversationGraphImportContractTest {
             writer.finish()
         }
         val archiveFile = tempFolder.newFile("export.zip")
-        val exporter = DataExporter(context, mockk(), mockk(), mockk())
         val result = ZipArchiveOutputStream(archiveFile.outputStream()).use { zip ->
-            exporter.writeConversationArchive(zip, DataExporter.ExportedSpool(spoolFile, index, emptySet(), emptyMap()), null)
+            ConversationArchiveWriter(context, zip, DataExporter.ExportedSpool(spoolFile, index, emptySet(), emptyMap()), null).write()
         }
         assertEquals(3, result.imagesExported)
         assertEquals(5, result.missingResourceCount)

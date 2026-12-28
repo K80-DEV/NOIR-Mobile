@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_off">オフです。設定は残っています。</string>
+    <string name="provider_use">%1$s を使う</string>
+    <string name="provider_is_off">%1$s はオフです。設定のプロバイダーでオンにしてください。</string>
+</resources>

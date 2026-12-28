@@ -239,7 +239,7 @@ class ConversationTitleGenerator(
         val activeKey = settings.awaitActiveKey(providerName)?.takeIf { it.isNotBlank() }
             ?: settings.resolveActiveKey(providerName).orEmpty()
         if (!providers.isConfigured(providerName, activeKey)) {
-            return Result.Failure("Provider not configured: $providerName")
+            return Result.Failure(providers.whyNot(providerName))
         }
 
         val titlePrompt = listOf(

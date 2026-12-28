@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_off">已關閉，設定會保留。</string>
+    <string name="provider_use">使用 %1$s</string>
+    <string name="provider_is_off">%1$s 已關閉。請在設定的服務商中開啟。</string>
+</resources>

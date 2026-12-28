@@ -12,6 +12,10 @@ NOIR bao gồm các cấu hình cho OpenAI, Anthropic, Google Gemini, DeepSeek, 
 
 Chọn **Tài khoản ChatGPT** hoặc **Tài khoản DeepSeek** để đăng nhập bằng dịch vụ tương ứng. Tài khoản ChatGPT luôn sử dụng API phản hồi. Các mô hình có sẵn, mức độ tư duy và cấp dịch vụ phụ thuộc vào nhà cung cấp và mô hình. **Nhanh** Thay đổi cấp dịch vụ riêng biệt với nỗ lực tư duy.
 
+### Tắt một nhà cung cấp { #turn-a-provider-off }
+
+Công tắc bên cạnh nhà cung cấp trong danh sách sẽ tắt nhà cung cấp đó. Không còn gì được gửi đến đó và các mô hình của nó không được đưa ra để chọn, nhưng khóa, địa chỉ, mô hình và cài đặt vẫn được giữ. Khi bật lại, các mô hình bạn đã bật trước đó sẽ trở lại. Cuộc trò chuyện, tác vụ hoặc tiêu đề còn dùng nó sẽ báo rằng nhà cung cấp đang tắt; nếu có mô hình dự phòng, mô hình tiếp theo sẽ làm tiếp. Công tắc này có trong bản sao lưu.
+
 ## Nhà cung cấp tùy chỉnh { #custom-providers }
 
 Điểm cuối tùy chỉnh có thể sử dụng giao thức tương thích với OpenAI, Google hoặc Anthropic. Định cấu hình URL cơ sở và giao thức của nó để phù hợp với máy chủ. Đồng bộ hóa mô hình tuân theo giao thức đã chọn và các mô hình vẫn có thể được thêm theo cách thủ công khi không có phát hiện.

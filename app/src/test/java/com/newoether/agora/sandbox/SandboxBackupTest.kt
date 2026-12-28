@@ -54,7 +54,7 @@ class SandboxBackupTest {
     private fun backup(from: File, partBytes: Long = 100_000): File {
         val file = File(folder.root, "backup-${Random.nextInt()}.agora")
         ZipArchiveOutputStream(file.outputStream()).use { zip ->
-            assertEquals(0, runBlocking { SandboxBackup(from).write(zip, partBytes) })
+            assertEquals(0, runBlocking { SandboxBackup(from).write(zip, folder.root, partBytes) })
         }
         return file
     }

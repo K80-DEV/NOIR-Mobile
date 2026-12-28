@@ -3,8 +3,6 @@ package com.newoether.agora.data
 import android.content.Context
 import android.net.Uri
 import com.newoether.agora.automation.LoopPolicy
-import com.newoether.agora.model.AttachmentMeta
-import com.newoether.agora.model.SelectedAttachment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -13,18 +11,14 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToStream
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.IOException
-import java.io.InputStream
 import java.time.Instant
 import java.time.format.DateTimeFormatter
-import java.util.UUID
-import java.util.zip.CRC32
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream
 
@@ -43,7 +37,6 @@ class DataExporter(
         private const val SNAPSHOT_MESSAGE = "M"
         private const val SNAPSHOT_TASK = "T"
         private const val SNAPSHOT_LOOP = "L"
-        private const val MEDIA_BUFFER_BYTES = 256 * 1024
         private const val OUTPUT_BUFFER_BYTES = 256 * 1024
     }
 
@@ -74,7 +67,7 @@ class DataExporter(
     )
 
     @Serializable
-    private data class ExportChatEntity(
+    internal data class ExportChatEntity(
         val id: String,
         val title: String,
         val lastUpdated: Long,
@@ -164,76 +157,184 @@ class DataExporter(
         }
     }
 
-    private fun openImageStream(imgUri: String): java.io.InputStream? {
-        val uri = Uri.parse(imgUri)
-        // Handle content:// and file:// URIs
-        if (uri.scheme == "content" || uri.scheme == "file") {
-            return try { context.contentResolver.openInputStream(uri) } catch (_: Exception) { null }
-        }
-        // Handle bare file paths (from processImages)
-        val file = java.io.File(imgUri)
-        if (file.exists()) return try { file.inputStream() } catch (_: Exception) { null }
-        return null
-    }
-
-    private fun mediaSourceKey(source: String): String {
-        val raw = source.removePrefix("file://")
-        return when {
-            source.startsWith("content://") -> source
-            source.startsWith("file://") || File(raw).exists() ->
-                runCatching { File(raw).canonicalPath }.getOrElse { File(raw).absolutePath }
-            else -> source
-        }
-    }
-
-    private fun archiveMediaEntry(prefix: String, source: String): String {
-        val extension = runCatching {
-            val withoutQuery = source.substringBefore('?').substringBefore('#')
-            withoutQuery.substringAfterLast('.', "")
-                .lowercase()
-                .takeIf { it.length in 1..10 && it.all(Char::isLetterOrDigit) }
-        }.getOrNull()
-        return buildString {
-            append(prefix)
-            append(UUID.randomUUID())
-            if (extension != null) {
-                append('.')
-                append(extension)
-            }
-        }
-    }
-
-    private class SourceChecksum(val size: Long, val crc: Long)
-
-    /** Reads [input] to its end once to learn the size and CRC a stored entry must declare. */
-    private fun checksumOf(input: InputStream): SourceChecksum = input.use { stream ->
-        val crc = CRC32()
-        val buffer = ByteArray(MEDIA_BUFFER_BYTES)
-        var total = 0L
-        while (true) {
-            val count = stream.read(buffer)
-            if (count < 0) break
-            crc.update(buffer, 0, count)
-            total += count
-        }
-        SourceChecksum(total, crc.value)
-    }
-
-    /**
-     * Messages without any of these keys reference no media, so the media pass can skip decoding
-     * them. Tool image metadata sits inside the escaped toolCallJson string, hence the bare name.
-     */
-    private fun mayReferenceMedia(rawMessage: String): Boolean =
-        rawMessage.contains("\"images\":") ||
-            rawMessage.contains("\"attachmentMeta\":") ||
-            rawMessage.contains("toolImages")
-
     /** Drops spools a killed export left behind; anything over an hour old is orphaned. */
     private fun deleteStaleSpools() {
         val cutoff = System.currentTimeMillis() - STALE_SPOOL_AGE_MS
-        context.cacheDir.listFiles { file -> file.isFile && file.name.startsWith(SNAPSHOT_PREFIX) &&
-            file.name.endsWith(SNAPSHOT_SUFFIX) && file.lastModified() < cutoff }
+        context.cacheDir.listFiles { file -> file.isFile &&
+            (file.name.startsWith(SNAPSHOT_PREFIX) || file.name.startsWith(ScratchOutput.SCRATCH_PREFIX)) && file.lastModified() < cutoff }
             ?.forEach { runCatching { it.delete() } }
+    }
+
+    /** Encodes the records next to the thread that reads the database, and writes them in the order of [add]. */
+    private class RecordEncoding(
+        private val writer: ExportSpoolWriter,
+        private val conversationSettings: Map<String, ConversationSettings>,
+    ) : java.io.Closeable {
+        private class Encoded(val writes: List<ExportSpoolWriter.() -> Unit>) : java.io.Closeable {
+            override fun close() = Unit
+        }
+
+        private val workers = ExportWorkers<Encoded>(threads = 2) { batch -> batch.writes.forEach { writer.it() } }
+        private var batch = mutableListOf<SnapshotRecord>()
+        private var characters = 0
+
+        fun add(record: SnapshotRecord) {
+            batch += record
+            if (record is SnapshotRecord.Message) {
+                characters += record.entity.run { text.length + (thoughts?.length ?: 0) + (toolCallJson?.length ?: 0) }
+            }
+            if (batch.size >= BATCH_RECORDS || characters >= BATCH_CHARACTERS) send()
+        }
+
+        private fun send() {
+            val records = batch
+            batch = mutableListOf()
+            characters = 0
+            workers.add { Encoded(records.map(::encode)) }
+        }
+
+        fun finish() {
+            send()
+            workers.finish()
+        }
+
+        override fun close() = workers.close()
+
+        private fun encoded(write: ExportSpoolWriter.(String) -> Unit, json: String): ExportSpoolWriter.() -> Unit = { write(json) }
+
+        private fun encode(record: SnapshotRecord): ExportSpoolWriter.() -> Unit {
+        return when (record) {
+            is SnapshotRecord.Conversation -> {
+                val conversation = record.entity
+                encoded(
+                    { writeConversation(conversation.id, conversation.dataChangedAt, it) },
+                    Json.encodeToString(
+                        ExportChatEntity(
+                            id = conversation.id,
+                            title = conversation.title,
+                            lastUpdated = conversation.lastUpdated,
+                            createdAt = conversation.createdAt,
+                            dataChangedAt = conversation.dataChangedAt,
+                            isPinned = conversation.isPinned,
+                            parentConversationId = conversation.parentConversationId,
+                            subagentResultJson = conversation.subagentResultJson,
+                            subagentResultId = conversation.subagentResultId,
+                            subagentResultStatus = conversation.subagentResultStatus,
+                            subagentDeliveredResultId = conversation.subagentDeliveredResultId,
+                            todoJson = conversation.todoJson,
+                            goalJson = conversation.goalJson,
+                            selectedBranchesJson = conversation.selectedBranchesJson,
+                            systemPromptId = conversation.systemPromptId,
+                            modelId = conversation.modelId,
+                            taskId = conversation.taskId,
+                            origin = conversation.origin,
+                            graduated = conversation.graduated,
+                            selectedRunBranchesJson = conversation.selectedRunBranchesJson,
+                            draftText = conversation.draftText,
+                            draftAttachments = conversation.draftAttachments,
+                            conversationSettings = conversationSettings[conversation.id],
+                        ),
+                    ),
+                )
+            }
+            is SnapshotRecord.Run -> {
+                val run = record.entity
+                encoded(ExportSpoolWriter::writeRun,
+                    Json.encodeToString(
+                        ExportRunEntity(
+                            id = run.id,
+                            conversationId = run.conversationId,
+                            parentRunId = run.parentRunId,
+                            status = run.status.name,
+                            startedAt = run.startedAt,
+                            lastCheckpointAt = run.lastCheckpointAt,
+                            stopRequestedAt = run.stopRequestedAt,
+                            endedAt = run.endedAt,
+                            endReason = run.endReason?.name,
+                            currentPass = run.currentPass,
+                            legacyAmbiguous = run.legacyAmbiguous,
+                        ),
+                    ),
+                )
+            }
+            is SnapshotRecord.Message -> {
+                val message = record.entity
+                encoded(ExportSpoolWriter::writeMessage,
+                    Json.encodeToString(
+                        NativeExportMessageEntity(
+                            id = message.id,
+                            conversationId = message.conversationId,
+                            parentId = message.parentId,
+                            text = message.text,
+                            images = message.images,
+                            thoughts = message.thoughts,
+                            thoughtTitle = message.thoughtTitle,
+                            tokenCount = message.tokenCount,
+                            inputTokenCount = message.inputTokenCount,
+                            cachedInputTokenCount = message.cachedInputTokenCount,
+                            cacheWriteInputTokenCount = message.cacheWriteInputTokenCount,
+                            uncachedInputTokenCount = message.uncachedInputTokenCount,
+                            outputTokenCount = message.outputTokenCount,
+                            reasoningTokenCount = message.reasoningTokenCount,
+                            generationDurationMs = message.generationDurationMs,
+                            responseDetailsJson = message.responseDetailsJson,
+                            status = message.status.name,
+                            participant = message.participant.name,
+                            timestamp = message.timestamp,
+                            thoughtTimeMs = message.thoughtTimeMs,
+                            modelName = message.modelName,
+                            toolCallJson = message.toolCallJson,
+                            attachmentMeta = message.attachmentMeta,
+                            runId = message.runId,
+                            runSequence = message.runSequence,
+                            consumedAtPass = message.consumedAtPass,
+                            sourceJson = message.sourceJson,
+                            planSnapshotJson = message.planSnapshotJson,
+                        ),
+                    ),
+                )
+            }
+            is SnapshotRecord.Loop -> {
+                val sanitized = sanitizeImportedLoop(record.entity)
+                encoded(ExportSpoolWriter::writeLoop,
+                    Json.encodeToString(
+                        ExportLoopEntity(
+                            conversationId = sanitized.conversationId,
+                            intervalMs = sanitized.intervalMs,
+                            prompt = sanitized.prompt,
+                            cycleCount = sanitized.cycleCount,
+                            maxCycles = sanitized.maxCycles,
+                        ),
+                    ),
+                )
+            }
+            is SnapshotRecord.Task -> {
+                val task = record.entity
+                encoded(ExportSpoolWriter::writeTask,
+                    Json.encodeToString(
+                        ExportTaskEntity(
+                            id = task.id,
+                            name = task.name,
+                            prompt = task.prompt,
+                            systemPrompt = task.systemPrompt,
+                            systemPromptId = task.systemPromptId,
+                            modelId = task.modelId,
+                            cronExpr = task.cronExpr,
+                            runAt = task.runAt,
+                            createdAt = task.createdAt,
+                            lastRunAt = task.lastRunAt,
+                            backupModels = task.backupModels,
+                        ),
+                    ),
+                )
+            }
+        }
+        }
+
+        private companion object {
+            const val BATCH_RECORDS = 64
+            const val BATCH_CHARACTERS = 512 * 1024
+        }
     }
 
     private suspend fun captureConversationSnapshot(
@@ -250,6 +351,8 @@ class DataExporter(
         val reused = mutableSetOf<String>()
         try {
             val index = ExportSpoolWriter(spool).use { writer ->
+                val encoding = RecordEncoding(writer, conversationSettings)
+                encoding.use {
                 // A conversation whose intact baseline item matches its dataChangedAt is copied from
                 // the baseline, so its runs, messages and loops are not read from the database.
                 ConversationExportSnapshotReader(context).readSnapshot(
@@ -262,133 +365,9 @@ class DataExporter(
                         !reuse
                     },
                 ) { record ->
-                    when (record) {
-                        is SnapshotRecord.Conversation -> {
-                            val conversation = record.entity
-                            writer.writeConversation(
-                                id = conversation.id,
-                                dataChangedAt = conversation.dataChangedAt,
-                                json = Json.encodeToString(
-                                    ExportChatEntity(
-                                        id = conversation.id,
-                                        title = conversation.title,
-                                        lastUpdated = conversation.lastUpdated,
-                                        createdAt = conversation.createdAt,
-                                        dataChangedAt = conversation.dataChangedAt,
-                                        isPinned = conversation.isPinned,
-                                        parentConversationId = conversation.parentConversationId,
-                                        subagentResultJson = conversation.subagentResultJson,
-                                        subagentResultId = conversation.subagentResultId,
-                                        subagentResultStatus = conversation.subagentResultStatus,
-                                        subagentDeliveredResultId = conversation.subagentDeliveredResultId,
-                                        todoJson = conversation.todoJson,
-                                        goalJson = conversation.goalJson,
-                                        selectedBranchesJson = conversation.selectedBranchesJson,
-                                        systemPromptId = conversation.systemPromptId,
-                                        modelId = conversation.modelId,
-                                        taskId = conversation.taskId,
-                                        origin = conversation.origin,
-                                        graduated = conversation.graduated,
-                                        selectedRunBranchesJson = conversation.selectedRunBranchesJson,
-                                        draftText = conversation.draftText,
-                                        draftAttachments = conversation.draftAttachments,
-                                        conversationSettings = conversationSettings[conversation.id],
-                                    ),
-                                ),
-                            )
-                        }
-                        is SnapshotRecord.Run -> {
-                            val run = record.entity
-                            writer.writeRun(
-                                Json.encodeToString(
-                                    ExportRunEntity(
-                                        id = run.id,
-                                        conversationId = run.conversationId,
-                                        parentRunId = run.parentRunId,
-                                        status = run.status.name,
-                                        startedAt = run.startedAt,
-                                        lastCheckpointAt = run.lastCheckpointAt,
-                                        stopRequestedAt = run.stopRequestedAt,
-                                        endedAt = run.endedAt,
-                                        endReason = run.endReason?.name,
-                                        currentPass = run.currentPass,
-                                        legacyAmbiguous = run.legacyAmbiguous,
-                                    ),
-                                ),
-                            )
-                        }
-                        is SnapshotRecord.Message -> {
-                            val message = record.entity
-                            writer.writeMessage(
-                                Json.encodeToString(
-                                    NativeExportMessageEntity(
-                                        id = message.id,
-                                        conversationId = message.conversationId,
-                                        parentId = message.parentId,
-                                        text = message.text,
-                                        images = message.images,
-                                        thoughts = message.thoughts,
-                                        thoughtTitle = message.thoughtTitle,
-                                        tokenCount = message.tokenCount,
-                                        inputTokenCount = message.inputTokenCount,
-                                        cachedInputTokenCount = message.cachedInputTokenCount,
-                                        cacheWriteInputTokenCount = message.cacheWriteInputTokenCount,
-                                        uncachedInputTokenCount = message.uncachedInputTokenCount,
-                                        outputTokenCount = message.outputTokenCount,
-                                        reasoningTokenCount = message.reasoningTokenCount,
-                                        generationDurationMs = message.generationDurationMs,
-                                        responseDetailsJson = message.responseDetailsJson,
-                                        status = message.status.name,
-                                        participant = message.participant.name,
-                                        timestamp = message.timestamp,
-                                        thoughtTimeMs = message.thoughtTimeMs,
-                                        modelName = message.modelName,
-                                        toolCallJson = message.toolCallJson,
-                                        attachmentMeta = message.attachmentMeta,
-                                        runId = message.runId,
-                                        runSequence = message.runSequence,
-                                        consumedAtPass = message.consumedAtPass,
-                                        sourceJson = message.sourceJson,
-                                        planSnapshotJson = message.planSnapshotJson,
-                                    ),
-                                ),
-                            )
-                        }
-                        is SnapshotRecord.Loop -> {
-                            val sanitized = sanitizeImportedLoop(record.entity)
-                            writer.writeLoop(
-                                Json.encodeToString(
-                                    ExportLoopEntity(
-                                        conversationId = sanitized.conversationId,
-                                        intervalMs = sanitized.intervalMs,
-                                        prompt = sanitized.prompt,
-                                        cycleCount = sanitized.cycleCount,
-                                        maxCycles = sanitized.maxCycles,
-                                    ),
-                                ),
-                            )
-                        }
-                        is SnapshotRecord.Task -> {
-                            val task = record.entity
-                            writer.writeTask(
-                                Json.encodeToString(
-                                    ExportTaskEntity(
-                                        id = task.id,
-                                        name = task.name,
-                                        prompt = task.prompt,
-                                        systemPrompt = task.systemPrompt,
-                                        systemPromptId = task.systemPromptId,
-                                        modelId = task.modelId,
-                                        cronExpr = task.cronExpr,
-                                        runAt = task.runAt,
-                                        createdAt = task.createdAt,
-                                        lastRunAt = task.lastRunAt,
-                                        backupModels = task.backupModels,
-                                    ),
-                                ),
-                            )
-                        }
-                    }
+                    encoding.add(record)
+                }
+                encoding.finish()
                 }
                 writer.finish()
             }
@@ -397,242 +376,6 @@ class DataExporter(
             spool.delete()
             throw error
         }
-    }
-
-    /**
-     * Writes the captured spool to the archive one conversation slice at a time. Media for a
-     * conversation is copied while its slice streams, the entry payload is assembled record by
-     * record, and only dedup maps plus the index remain resident across conversations.
-     */
-    internal suspend fun writeConversationArchive(
-        zip: ZipArchiveOutputStream,
-        spool: ExportedSpool,
-        baseline: NativeBackupV5Baseline?,
-        onConversationWritten: () -> Unit = {},
-    ): ExportResult {
-        val spoolReader = ExportSpoolReader(spool.file)
-        val sourceToArchiveEntry = mutableMapOf<String, String>()
-        val copiedBaselineMedia = linkedSetOf<String>()
-        val rawChecksums = mutableMapOf<String, Long>()
-        val scratchDir = context.cacheDir
-        val indexEntries = mutableListOf<NativeConversationIndexEntry>()
-        var imagesExported = 0
-        var missingResourceCount = 0
-        var sourceUnavailable = false
-
-        fun copySource(
-            source: String,
-            prefix: String,
-            referenced: MutableSet<String>?,
-        ): String? {
-            if (source.isBlank()) return null
-            val sourceKey = mediaSourceKey(source)
-            sourceToArchiveEntry[sourceKey]?.let { entry ->
-                referenced?.add(entry)
-                return entry
-            }
-            val entry = archiveMediaEntry(prefix, source)
-            // Only a source that cannot be opened is a missing resource. Media is already
-            // compressed, so it is stored as is; the first read supplies the declared size and CRC.
-            // A read failure after opening still fails the export.
-            val checksum = try {
-                openImageStream(source)
-            } catch (_: Exception) {
-                null
-            }?.let(::checksumOf) ?: return null.also { sourceUnavailable = true }
-            val input = try {
-                openImageStream(source)
-            } catch (_: Exception) {
-                null
-            } ?: return null.also { sourceUnavailable = true }
-            NativeBackupV5Writer.writeStoredEntry(
-                zip = zip,
-                name = entry,
-                input = input,
-                size = checksum.size,
-                crc = checksum.crc,
-                checksums = rawChecksums,
-            )
-            sourceToArchiveEntry[sourceKey] = entry
-            referenced?.add(entry)
-            return entry
-        }
-
-        fun trackedEntry(prefix: String, referenced: MutableSet<String>): (String) -> String? =
-            { source -> copySource(source, prefix, referenced) }
-
-        fun trackedLookup(referenced: MutableSet<String>): (String) -> String? =
-            { source ->
-                sourceToArchiveEntry[mediaSourceKey(source)]?.also { referenced.add(it) }
-            }
-
-        for (conversation in spool.index.conversations) {
-            currentCoroutineContext().ensureActive()
-            val baselineEntry = baseline?.indexEntry(conversation.id)
-                ?.takeIf { conversation.id in spool.reusedConversationIds }
-            if (baselineEntry != null) {
-                indexEntries += NativeBackupV5Writer.copyConversationFromBaseline(
-                    zip = zip,
-                    baseline = baseline,
-                    baselineEntry = baselineEntry,
-                    copiedMedia = copiedBaselineMedia,
-                    checksums = rawChecksums,
-                )
-                onConversationWritten()
-                continue
-            }
-
-            sourceUnavailable = false
-            val beforeMissing = missingResourceCount
-            val referencedMedia = linkedSetOf<String>()
-            val archivedImagesByMessage = mutableMapOf<String, List<String>>()
-            val attachmentMetaByMessage = mutableMapOf<String, String?>()
-            var archivedDraftAttachments: String? = null
-
-            // First pass over the slice: stream this conversation's media into the archive.
-            spoolReader.readRecords(conversation.slice) { type, raw ->
-                when (type) {
-                    SNAPSHOT_CONVERSATION -> {
-                        val attachments = Json.decodeFromString<ExportChatEntity>(raw)
-                            .draftAttachments?.let { encoded ->
-                                runCatching {
-                                    Json.decodeFromString<List<SelectedAttachment>>(encoded)
-                                }.getOrNull()
-                            } ?: return@readRecords
-                        val archived = NativeBackupMediaPolicy.rewriteDraftAttachmentsForExport(
-                            attachments = attachments,
-                            archiveEntryForSource = trackedEntry(
-                                NativeBackupFormat.DRAFT_MEDIA_PREFIX,
-                                referencedMedia,
-                            ),
-                            onMissingResource = { missingResourceCount++ },
-                        )
-                        archivedDraftAttachments = archived
-                            .takeIf(List<SelectedAttachment>::isNotEmpty)
-                            ?.let { Json.encodeToString(it) }
-                    }
-                    SNAPSHOT_MESSAGE -> {
-                        if (!mayReferenceMedia(raw)) return@readRecords
-                        val message = Json.decodeFromString<NativeExportMessageEntity>(raw)
-                        val meta = message.attachmentMeta?.let {
-                            runCatching { Json.decodeFromString<AttachmentMeta>(it) }.getOrNull()
-                        }
-                        meta?.items
-                            ?.asSequence()
-                            ?.filter { it.type == "video" && !it.unavailable }
-                            ?.mapNotNull { it.originalUri }
-                            ?.forEach { source ->
-                                copySource(source, NativeBackupFormat.VIDEO_MEDIA_PREFIX, null)
-                            }
-                        NativeBackupMediaPolicy.fileSources(meta)
-                            .forEach { copySource(it, NativeBackupFormat.FILE_MEDIA_PREFIX, null) }
-                        if (message.images.isNotEmpty()) {
-                            val oldToNewImageIndex = mutableMapOf<Int, Int>()
-                            archivedImagesByMessage[message.id] = message.images.mapIndexed { index, source ->
-                                oldToNewImageIndex[index] = index
-                                copySource(
-                                    source,
-                                    NativeBackupFormat.IMAGE_MEDIA_PREFIX,
-                                    referencedMedia,
-                                )?.also { imagesExported++ }.orEmpty()
-                            }
-                            attachmentMetaByMessage[message.id] =
-                                NativeBackupMediaPolicy.rewriteAttachmentMetaForExport(
-                                    raw = message.attachmentMeta,
-                                    originalImageSources = message.images,
-                                    oldToNewImageIndex = oldToNewImageIndex,
-                                    archiveEntryForSource = trackedLookup(referencedMedia),
-                                    onMissingResource = { missingResourceCount++ },
-                                )
-                        } else if (message.attachmentMeta != null) {
-                            attachmentMetaByMessage[message.id] =
-                                NativeBackupMediaPolicy.rewriteAttachmentMetaForExport(
-                                    raw = message.attachmentMeta,
-                                    originalImageSources = emptyList(),
-                                    oldToNewImageIndex = emptyMap(),
-                                    archiveEntryForSource = trackedLookup(referencedMedia),
-                                    onMissingResource = { missingResourceCount++ },
-                                )
-                        }
-
-                        NativeBackupMediaPolicy.toolImagePaths(message.toolCallJson).forEach { source ->
-                            if (copySource(source, NativeBackupFormat.IMAGE_MEDIA_PREFIX, null) != null) {
-                                imagesExported++
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Second pass: assemble the entry from streamed, rewritten records.
-            var conversationJson: String? = null
-            val runs = mutableListOf<String>()
-            val loops = mutableListOf<String>()
-            spoolReader.readRecords(conversation.slice) { type, raw ->
-                when (type) {
-                    SNAPSHOT_CONVERSATION -> {
-                        val entity = Json.decodeFromString<ExportChatEntity>(raw)
-                        conversationJson = Json.encodeToString(
-                            entity.copy(
-                                draftAttachments = archivedDraftAttachments
-                                    ?: entity.draftAttachments,
-                            ),
-                        )
-                    }
-                    SNAPSHOT_RUN -> runs += raw
-                    SNAPSHOT_LOOP -> loops += raw
-                }
-            }
-            val messages = spoolReader.recordIterator(conversation.slice, SNAPSHOT_MESSAGE)
-                .asSequence()
-                .map { raw ->
-                    val message = Json.decodeFromString<NativeExportMessageEntity>(raw)
-                    Json.encodeToString(
-                        message.copy(
-                            images = archivedImagesByMessage[message.id] ?: emptyList(),
-                            toolCallJson = NativeBackupMediaPolicy.rewriteToolImagePathsForExport(
-                                raw = message.toolCallJson,
-                                archiveEntryForSource = trackedLookup(referencedMedia),
-                                onMissingResource = { missingResourceCount++ },
-                            ),
-                            attachmentMeta = if (message.id in attachmentMetaByMessage) {
-                                attachmentMetaByMessage[message.id]
-                            } else {
-                                message.attachmentMeta
-                            },
-                        ),
-                    )
-                }
-                .iterator()
-            indexEntries += NativeBackupV5Writer.writeConversationEntry(
-                zip = zip,
-                conversationId = conversation.id,
-                dataChangedAt = conversation.dataChangedAt,
-                conversationJson = requireNotNull(conversationJson),
-                runs = runs.iterator(),
-                messages = messages,
-                loops = loops.iterator(),
-                mediaEntries = referencedMedia,
-                scratchDir = scratchDir,
-                checksums = rawChecksums,
-            ).copy(
-                missingMedia = sourceUnavailable || missingResourceCount != beforeMissing,
-                settingsDigest = spool.settingsDigests[conversation.id],
-            )
-            if (sourceUnavailable && missingResourceCount == beforeMissing) missingResourceCount++
-            onConversationWritten()
-        }
-
-        NativeBackupV5Writer.writeTasksEntry(
-            zip = zip,
-            tasks = spoolReader.recordIterator(spool.index.taskSlices),
-        )
-        NativeBackupV5Writer.writeConversationIndex(zip, indexEntries)
-        NativeBackupV5Writer.writeRawChecksums(zip, rawChecksums)
-        return ExportResult(
-            imagesExported = imagesExported,
-            missingResourceCount = missingResourceCount,
-        )
     }
 
     @OptIn(ExperimentalSerializationApi::class)
@@ -692,8 +435,9 @@ class DataExporter(
         onProgress(0f)
         var sandboxBusy = false
         try {
-            val rawOutput = context.contentResolver.openOutputStream(uri)
-                ?: throw IOException("Could not open the selected backup destination")
+            // Over a longer file, "w" alone would leave its old end behind the new backup.
+            val rawOutput = runCatching { context.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
+                ?: context.contentResolver.openOutputStream(uri) ?: throw IOException("Could not open the selected backup destination")
             rawOutput.use { raw ->
                 val encrypted = password?.let { EncryptingOutputStream(raw, it) }
                 val zip = ZipArchiveOutputStream(BufferedOutputStream(encrypted ?: raw, OUTPUT_BUFFER_BYTES))
@@ -706,12 +450,13 @@ class DataExporter(
 
                 // Conversations
                 if (conversationSpool != null) {
-                    val archiveResult = writeConversationArchive(
+                    val archiveResult = ConversationArchiveWriter(
+                        context = context,
                         zip = zip,
                         spool = conversationSpool,
                         baseline = baseline,
                         onConversationWritten = { advance() },
-                    )
+                    ).write()
                     imagesExportedTotal += archiveResult.imagesExported
                     missingResourceCount += archiveResult.missingResourceCount
                     if (conversationSpool.index.conversations.isEmpty()) advance()

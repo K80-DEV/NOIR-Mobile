@@ -27,6 +27,7 @@ import com.newoether.agora.data.ProviderEditorCommitResult
 import com.newoether.agora.data.ProviderEditorDraft
 import com.newoether.agora.data.canonicalCustomModelId
 import com.newoether.agora.data.providerDisplayName
+import com.newoether.agora.data.providerReference
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.ModelId
@@ -139,6 +140,8 @@ class ProviderRegistry(
     localProvider: LocalProvider,
     private val scope: CoroutineScope,
     accountProviders: Map<String, LlmProvider> = emptyMap(),
+    /** What the user turned off: built-in names and custom Provider IDs. */
+    private val off: () -> Set<String> = { emptySet() },
 ) {
     private val builtInProviders: Map<String, LlmProvider> = accountProviders + mapOf(
         Constants.PROVIDER_GOOGLE to GeminiProvider(),
@@ -213,8 +216,17 @@ class ProviderRegistry(
         return resolution?.effectiveBaseUrl ?: configuredBaseUrl
     }
 
+    /** Turned off by the user. Its key, address and models are kept, but nothing is sent to it. */
+    fun isOff(providerName: String): Boolean = off().let { off ->
+        off.isNotEmpty() && providerReference(providerName, settings.customProviders.value) in off
+    }
+
+    /** For a log or an error that has no translation. */
+    fun whyNot(providerName: String): String =
+        (if (isOff(providerName)) "Provider is turned off: " else "Provider not configured: ") + providerName
+
     fun isConfigured(providerName: String, activeKey: String): Boolean =
-        providerConfigurationIsValid(
+        !isOff(providerName) && providerConfigurationIsValid(
             providerName = providerName,
             activeKey = activeKey,
             registered = getInstanceOrNull(providerName) != null,
@@ -536,8 +548,8 @@ class ProviderRegistry(
                 val current = mutableMapOf<String, Boolean>()
                 val listed = settings.providerList.value.toSet()
                 providers.toMap().forEach { (name, _) ->
-                    // Removed built-ins keep their catalog; their configured state is not tracked.
-                    if (isBuiltIn(name) && name != Constants.PROVIDER_LOCAL && name !in listed) {
+                    // Removed built-ins and what is turned off keep their catalog; their configured state is not tracked.
+                    if (isOff(name) || isBuiltIn(name) && name != Constants.PROVIDER_LOCAL && name !in listed) {
                         return@forEach
                     }
                     val activeKey = keys.find { it.id == activeIds[name] }?.key ?: ""

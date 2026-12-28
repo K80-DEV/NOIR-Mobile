@@ -20,7 +20,7 @@ class NativeBackupV5WriterTest {
         val checksums = mutableMapOf<String, Long>()
         val bytes = ByteArrayOutputStream().also { sink ->
             ZipArchiveOutputStream(sink).use { zip ->
-                val one = NativeBackupV5Writer.writeConversationEntry(
+                val one = writeConversationEntry(
                     zip = zip,
                     conversationId = "one",
                     dataChangedAt = 11L,
@@ -35,7 +35,7 @@ class NativeBackupV5WriterTest {
                     scratchDir = scratchDir,
                     checksums = checksums,
                 )
-                val two = NativeBackupV5Writer.writeConversationEntry(
+                val two = writeConversationEntry(
                     zip = zip,
                     conversationId = "two",
                     dataChangedAt = 22L,

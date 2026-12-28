@@ -21,7 +21,7 @@ internal data class MeetingsIndex(val version: Int = 1, val meetings: List<Item>
 }
 
 /** The meetings in a backup: text and sound. How voices sound is never in it, because the user agreed to that only for this phone. */
-internal class MeetingsBackup(context: Context, private val live: Meetings? = (context.applicationContext as? NoirApplication)?.requireContainer()?.meetings) {
+internal class MeetingsBackup(private val context: Context, private val live: Meetings? = (context.applicationContext as? NoirApplication)?.requireContainer()?.meetings) {
     private val files = live?.files ?: MeetingFiles(File(context.filesDir, Meetings.FOLDER))
     private val workDir = File(context.filesDir, "meetings-restore")
 
@@ -30,7 +30,7 @@ internal class MeetingsBackup(context: Context, private val live: Meetings? = (c
     fun count(): Int = finished().size
     fun bytes(): Long = finished().sumOf { files.sound(it.id)?.length() ?: 0L }
 
-    fun export(zip: ZipArchiveOutputStream, onProgress: (Float) -> Unit) {
+    fun export(zip: ZipArchiveOutputStream, onProgress: (Float) -> Unit) = BlockZip(zip, context.cacheDir).use { blocks ->
         val total = bytes().coerceAtLeast(1)
         var done = 0L
         val items = finished().map { meeting ->
@@ -40,15 +40,15 @@ internal class MeetingsBackup(context: Context, private val live: Meetings? = (c
             zip.write(meetingJson.encodeToString(Meeting.serializer(), meeting).toByteArray())
             zip.closeArchiveEntry()
             sound?.inputStream()?.use { input ->
-                zip.putArchiveEntry(ZipArchiveEntry(entry(meeting.id, sound.name)))
+                val output = blocks.entry(entry(meeting.id, sound.name))
                 val buffer = ByteArray(256 * 1024)
                 while (true) {
                     val count = input.read(buffer).takeIf { it > 0 } ?: break
-                    zip.write(buffer, 0, count)
+                    output.write(buffer, 0, count)
                     done += count
                     onProgress((done.toFloat() / total).coerceAtMost(1f))
                 }
-                zip.closeArchiveEntry()
+                output.close()
             }
             MeetingsIndex.Item(meeting.id, changed, sound?.name, sound?.length() ?: 0L)
         }

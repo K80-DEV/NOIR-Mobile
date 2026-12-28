@@ -12,6 +12,10 @@ Für einen Remote-Anbieter zeigt das Feld Basis-URL seine effektive integrierte 
 
 Wählen Sie **ChatGPT-Konto** oder **DeepSeek-Konto**, um sich mit dem entsprechenden Service anzumelden. Das ChatGPT-Konto verwendet immer die Antwort-API. Verfügbare Modelle, Denkstufen und Serviceebenen hängen vom Anbieter und Modell ab. **Schnell** Ändert die Servicestufe getrennt vom Denkaufwand.
 
+### Einen Anbieter ausschalten { #turn-a-provider-off }
+
+Der Schalter neben einem Anbieter in der Liste schaltet ihn aus. Es wird nichts mehr an ihn gesendet, und seine Modelle stehen nicht zur Wahl, aber Schlüssel, Adresse, Modelle und Einstellungen bleiben. Beim Einschalten sind die zuvor aktivierten Modelle wieder da. Ein Chat, eine Aufgabe oder ein Titel, der ihn noch verwendet, meldet, dass der Anbieter ausgeschaltet ist; sind Ersatzmodelle eingerichtet, übernimmt das nächste. Der Schalter ist Teil von Sicherungen.
+
 ## Benutzerdefinierte Anbieter { #custom-providers }
 
 Ein benutzerdefinierter Endpunkt kann ein OpenAI-kompatibles, Google- oder Anthropic-Protokoll verwenden. Konfigurieren Sie die Basis-URL und das Protokoll so, dass sie zum Server passen. Die Modellsynchronisierung folgt dem ausgewählten Protokoll, und Modelle können weiterhin manuell hinzugefügt werden, wenn die Erkennung nicht verfügbar ist.

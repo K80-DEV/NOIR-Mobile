@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_off">Выключен. Его настройки сохранены.</string>
+    <string name="provider_use">Использовать %1$s</string>
+    <string name="provider_is_off">%1$s выключен. Включите его в разделе «Настройки», «Провайдеры».</string>
+</resources>

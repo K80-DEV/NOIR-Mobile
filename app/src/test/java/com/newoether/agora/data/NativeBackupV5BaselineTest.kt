@@ -63,7 +63,7 @@ class NativeBackupV5BaselineTest {
                         copiedMedia = copiedMedia,
                         checksums = checksums,
                     )
-                    indexEntries += NativeBackupV5Writer.writeConversationEntry(
+                    indexEntries += writeConversationEntry(
                         zip = output,
                         conversationId = "changed",
                         dataChangedAt = 3L,
@@ -75,7 +75,7 @@ class NativeBackupV5BaselineTest {
                         scratchDir = directory,
                         checksums = checksums,
                     )
-                    indexEntries += NativeBackupV5Writer.writeConversationEntry(
+                    indexEntries += writeConversationEntry(
                         zip = output,
                         conversationId = "new",
                         dataChangedAt = 4L,

@@ -100,6 +100,8 @@ class SettingsRepository(
     fun addBuiltInProvider(name: String) = scope.launch { settingsManager.providerListStore.addBuiltIn(name) }
     fun removeBuiltInProvider(name: String) =
         scope.launch { settingsManager.providerListStore.removeBuiltIn(name) }
+    val providersOff: StateFlow<Set<String>> = publication.hot(settingsManager.providerListStore.providersOff, emptySet())
+    fun setProviderOn(reference: String, on: Boolean) = scope.launch { settingsManager.providerListStore.setOn(reference, on) }
     fun reorderProviders(order: List<String>) = scope.launch { settingsManager.providerListStore.reorder(order) }
     suspend fun materializeProviderList() = settingsManager.providerListStore.materialize()
     /** Atomic Provider detail save. Custom live-map upkeep goes through ProviderRegistry.commitEditor. */
@@ -494,6 +496,7 @@ class SettingsRepository(
                 enabledModels.value.filter { !it.startsWith("$providerId:") }.toSet(),
             )
             settingsManager.removeModelAliasesForProvider(providerId)
+            settingsManager.providerListStore.forget(providerId)
             settingsManager.saveProviderBaseUrl(name, "")
             settingsManager.saveApiKeys(apiKeys.value.filter { it.provider != name })
             settingsManager.setActiveApiKeyId(name, null)

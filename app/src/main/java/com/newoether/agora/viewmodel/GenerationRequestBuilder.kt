@@ -68,7 +68,7 @@ class GenerationRequestBuilder(
             )
             report(
                 appContext.getString(
-                    R.string.no_api_key_for_provider,
+                    if (providerRegistry.isOff(providerName)) R.string.provider_is_off else R.string.no_api_key_for_provider,
                     displayProviderName,
                 )
             )
@@ -161,6 +161,8 @@ class GenerationRequestBuilder(
         providerRegistry.awaitInitialSync()
         return resolveProviderKey(modelId, report)
     }
+
+    private fun isOff(model: String) = providerRegistry.isOff(providerRegistry.providerForModel(model))
 
     private fun resolveTranscriptionProviderName(model: String?): String =
         model?.let { providerRegistry.providerForModel(it) } ?: ""
@@ -268,7 +270,7 @@ class GenerationRequestBuilder(
         }
         val frozenKey = settings.awaitActiveKey(providerName).orEmpty()
         check(providerRegistry.isConfigured(providerName, frozenKey)) {
-            "Provider is no longer configured: $providerName"
+            providerRegistry.whyNot(providerName)
         }
         val (baseConfig, context) = buildGenerationPair(
             providerName = providerName,
@@ -510,9 +512,9 @@ class GenerationRequestBuilder(
             applyLowContextMode &&
                 providerName == Constants.PROVIDER_LOCAL &&
                 effectiveSettings.lowContextModeEnabled == true
-        val imageGenModel = settings.imageGenModel.value
+        val imageGenModel = settings.imageGenModel.value?.takeUnless(::isOff)
         val imageGenProvider = imageGenModel?.let { providerRegistry.providerForModel(it) }.orEmpty()
-        val transcriptionModel = settings.imageTranscriptionModel.value
+        val transcriptionModel = settings.imageTranscriptionModel.value?.takeUnless(::isOff)
         val cacheProviders = settings.customProviders.value
         val cacheEnabled = settings.anthropicCacheEnabled.value
         val cacheTtl = settings.anthropicCacheTtl.value

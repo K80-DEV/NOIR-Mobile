@@ -12,6 +12,10 @@ Pour un fournisseur distant, le champ URL de base affiche sa valeur par défaut 
 
 Choisissez **Compte ChatGPT** ou **Compte DeepSeek** pour vous connecter avec le service correspondant. ChatGPT Le compte utilise toujours l'API des réponses. Les modèles disponibles, les niveaux de réflexion et les niveaux de service dépendent du fournisseur et du modèle. **Rapide** Change le niveau de service séparément de l'effort de réflexion.
 
+### Désactiver un fournisseur { #turn-a-provider-off }
+
+L’interrupteur à côté d’un fournisseur dans la liste le désactive. Plus rien ne lui est envoyé et ses modèles ne sont plus proposés, mais ses clés, son adresse, ses modèles et ses réglages sont conservés. Quand vous le réactivez, les modèles activés auparavant reviennent. Une discussion, une tâche ou un titre qui l’utilise encore indique que le fournisseur est désactivé ; si des modèles de secours sont définis, le suivant prend le relais. L’interrupteur fait partie des sauvegardes.
+
 ## Fournisseurs personnalisés { #custom-providers }
 
 Un point de terminaison personnalisé peut utiliser un protocole compatible OpenAI, Google ou Anthropic. Configurez son URL et son protocole de base pour qu'ils correspondent au serveur. La synchronisation des modèles suit le protocole sélectionné et les modèles peuvent toujours être ajoutés manuellement lorsque la découverte n'est pas disponible.

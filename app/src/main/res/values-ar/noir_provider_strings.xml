@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_off">متوقف. تبقى إعداداته محفوظة.</string>
+    <string name="provider_use">استخدام %1$s</string>
+    <string name="provider_is_off">%1$s متوقف. شغّله من الإعدادات، قسم المزوّدون.</string>
+</resources>

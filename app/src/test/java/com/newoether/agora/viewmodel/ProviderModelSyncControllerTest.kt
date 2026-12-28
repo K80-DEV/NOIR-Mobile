@@ -177,13 +177,15 @@ class ProviderModelSyncControllerTest {
     }
 
     @Test
-    fun `built-in removed from the provider list is neither fetched nor cleared`() = runTest {
-        val providers = registry(builtIns = setOf("Listed", "Hidden"))
-        val settings = settings(listed = listOf("Listed"))
+    fun `built-in that is removed or turned off is neither fetched nor cleared`() = runTest {
+        val providers = registry(builtIns = setOf("Listed", "Hidden", "Off"))
+        val settings = settings(listed = listOf("Listed", "Off"))
         every { providers.all } returns linkedMapOf(
             "Listed" to mockk<LlmProvider>(),
             "Hidden" to mockk<LlmProvider>(),
+            "Off" to mockk<LlmProvider>(),
         )
+        every { providers.isOff("Off") } returns true
         every { providers.ensureCustomProvidersRegistered() } just Runs
         every { settings.resolveActiveKey("Listed") } returns "key"
         every { providers.isConfigured("Listed", "key") } returns true
@@ -197,13 +199,14 @@ class ProviderModelSyncControllerTest {
 
         assertEquals(1, outcome.successfulProviderCount)
         assertEquals(0, outcome.skippedProviderCount)
-        coVerify(exactly = 0) { providers.fetchModelsForProvider("Hidden") }
-        coVerify(exactly = 0) { settings.saveAvailableModels("Hidden", any()) }
-        verify(exactly = 0) { settings.resolveActiveKey("Hidden") }
+        coVerify(exactly = 0) { providers.fetchModelsForProvider(neq("Listed")) }
+        coVerify(exactly = 0) { settings.saveAvailableModels(any(), any()) }
+        verify(exactly = 0) { settings.resolveActiveKey(neq("Listed")) }
     }
 
     private fun registry(builtIns: Set<String> = emptySet()): ProviderRegistry =
         mockk<ProviderRegistry>().also { providers ->
+            every { providers.isOff(any()) } returns false
             every { providers.isBuiltIn(any()) } answers { firstArg<String>() in builtIns }
         }
 

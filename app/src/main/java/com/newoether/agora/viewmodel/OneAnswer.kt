@@ -23,7 +23,7 @@ internal suspend fun oneAnswer(settings: SettingsRepository, providers: Provider
     val name = providers.providerForModel(model)
     val key = settings.awaitActiveKey(name)?.takeIf { it.isNotBlank() } ?: settings.resolveActiveKey(name).orEmpty()
     val provider = providers.getInstanceOrNull(name)
-    if (provider == null || !providers.isConfigured(name, key)) throw IOException("Provider not configured: $name")
+    if (provider == null || !providers.isConfigured(name, key)) throw IOException(providers.whyNot(name))
     val id = ModelId.parse(providers.canonicalModelId(model)).modelName
     val custom = settings.customProviders.value
     val config = ProviderConfig(

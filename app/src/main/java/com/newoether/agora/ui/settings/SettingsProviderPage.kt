@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.ApiKeyEntry
@@ -187,6 +189,7 @@ private fun ProviderListPage(
     val providerBaseUrls by viewModel.settings.providerBaseUrls.collectAsState()
     val customProviders by viewModel.settings.customProviders.collectAsState()
     val localChatModels by viewModel.settings.localChatModels.collectAsState()
+    val providersOff by viewModel.settings.providersOff.collectAsState()
 
     var renameTarget by remember { mutableStateOf<String?>(null) }
     var deleteTarget by remember { mutableStateOf<String?>(null) }
@@ -230,12 +233,14 @@ private fun ProviderListPage(
                     val custom = customProviders.firstOrNull { it.name == name }
                     val isBuiltIn = name in BUILT_IN_REMOTE_PROVIDERS
                     val status = providerStatus(name, isUrlConfigured = custom != null, apiKeys, providerBaseUrls)
-                    val configured = status.configured
+                    val reference = custom?.providerId ?: name
+                    val isOn = reference !in providersOff
+                    val configured = status.configured && isOn
                     var menuExpanded by remember { mutableStateOf(false) }
                     Box {
                         SettingsItem(
                             headlineContent = { Text(name) },
-                            supportingContent = { Text(status.summary) },
+                            supportingContent = { Text(if (isOn) status.summary else stringResource(R.string.provider_off)) },
                             leadingContent = {
                                 val tint = if (configured) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                                 val iconRes = if (isBuiltIn) providerIcon(name) else 0
@@ -250,6 +255,13 @@ private fun ProviderListPage(
                                         }
                                         Spacer(Modifier.width(12.dp))
                                     }
+                                    val use = stringResource(R.string.provider_use, name)
+                                    Switch(
+                                        checked = isOn,
+                                        onCheckedChange = { viewModel.settings.setProviderOn(reference, it) },
+                                        modifier = Modifier.semantics { contentDescription = use },
+                                    )
+                                    Spacer(Modifier.width(12.dp))
                                     Icon(
                                         Icons.Rounded.DragHandle,
                                         contentDescription = stringResource(R.string.provider_reorder),

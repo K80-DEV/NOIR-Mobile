@@ -40,6 +40,14 @@ class SandboxExportTest {
         Uri.fromFile(file)
     }
 
+    @Test fun anExportOverALongerFileLeavesNothingOfIt() = runBlocking {
+        File(home, "notes.md").writeText("hello")
+        val file = File(context.cacheDir, "longer.noir").apply { writeBytes(ByteArray(300_000) { 1 }) }
+        exporter.export(Uri.fromFile(file), setOf(ExportCategory.SANDBOX), false, password = "a long password") { }
+        assertTrue("${file.length()}", file.length() < 100_000)
+        assertEquals(5L, importer.preview(Uri.fromFile(file), "a long password").sandboxBytes)
+    }
+
     @Test fun theBoxInAnExportBringsTheSandboxBack() = runBlocking {
         File(home, "notes.md").writeText("hello")
         val backup = export(ExportCategory.SANDBOX)

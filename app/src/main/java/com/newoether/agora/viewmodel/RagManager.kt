@@ -5,6 +5,7 @@ import androidx.work.WorkManager
 import com.newoether.agora.R
 import com.newoether.agora.api.ProviderDefaults
 import com.newoether.agora.data.EmbeddingCacheLocks
+import com.newoether.agora.data.providerReference
 import com.newoether.agora.data.EmbeddingModelConfig
 import com.newoether.agora.data.EmbeddingModelType
 import com.newoether.agora.data.local.SemanticIndexLedgerEntity
@@ -688,7 +689,9 @@ class RagManager(
     // -- Embedding key / base-URL resolution ------------------------------------------------
 
     fun resolveEmbeddingApiKey(): String? {
-        val keys = settings.apiKeys.value
+        val off = settings.providersOff.value
+        val customs = settings.customProviders.value
+        val keys = settings.apiKeys.value.filter { providerReference(it.provider, customs) !in off }
         for (entry in keys) {
             if (ProviderDefaults.isOpenAiCompatibleEmbedding(entry.provider)) return entry.key
         }

@@ -12,6 +12,10 @@ NOIR 包含 OpenAI、Anthropic、Google Gemini、DeepSeek、DashScope/通義千�
 
 選擇 **ChatGPT Account** 或 **DeepSeek Account**，按提示登入相應服務。ChatGPT Account 始終使用 Responses API。可用模型、思考強度和服務檔位取決於服務商和模型。**Fast** 調整服務檔位，思考強度單獨設定。
 
+### 關閉服務商 { #turn-a-provider-off }
+
+清單中服務商旁邊的開關可以將其關閉。之後不再向它傳送任何內容，也不再提供它的模型，但金鑰、位址、模型和設定都會保留。重新開啟後，之前啟用的模型會恢復。仍在使用它的對話、任務或標題會提示該服務商已關閉；如果設定了備用模型，則由下一個接手。開關狀態包含在備份中。
+
 ## 自訂服務商 { #custom-providers }
 
 自訂端點可選擇 OpenAI 相容、Google 或 Anthropic 協定。請設定與伺服器符合的 Base URL 和協定。模型同步按所選協定執行；無法發現時仍可手動新增模型。

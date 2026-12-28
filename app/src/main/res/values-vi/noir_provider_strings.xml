@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_off">Đã tắt. Các cài đặt vẫn được giữ.</string>
+    <string name="provider_use">Dùng %1$s</string>
+    <string name="provider_is_off">%1$s đang tắt. Hãy bật trong Cài đặt, Nhà cung cấp.</string>
+</resources>

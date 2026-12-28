@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.newoether.agora.model.ModelId
 import com.newoether.agora.util.Constants
 import com.newoether.agora.util.SecretCrypto
@@ -16,7 +17,10 @@ import kotlinx.serialization.json.Json
 /** Ordered user Provider list: built-in remote names and custom Provider names. */
 internal val PROVIDER_LIST_JSON = stringPreferencesKey("provider_list_json")
 
-/** Enabled model IDs parked while their built-in Provider is removed from the list. */
+/** Providers that are turned off: built-in names and custom Provider IDs. Everything about them is kept. */
+internal val PROVIDERS_OFF = stringSetPreferencesKey("providers_off")
+
+/** Enabled model IDs parked while their Provider is turned off or removed from the list. */
 internal val HIDDEN_PROVIDER_MODELS_JSON = stringPreferencesKey("hidden_provider_models_json")
 
 /** Remote built-in Provider catalog in canonical order. Local is managed outside the list. */
@@ -68,11 +72,9 @@ internal fun legacyConfiguredBuiltIns(
     if (name == Constants.PROVIDER_OLLAMA) !baseUrls[name].isNullOrBlank() else name in apiKeyProviders
 }
 
-/** Built-in Provider that owns a prefixed model ID; custom IDs use immutable custom IDs. */
-internal fun builtInProviderOfModel(modelId: String): String? =
-    modelId.takeIf { ':' in it }
-        ?.let { ModelId.parse(it).providerName }
-        ?.takeIf { it in BUILT_IN_REMOTE_PROVIDERS }
+/** How model IDs and the switch name a Provider: a built-in by its name, a custom one by its ID. */
+internal fun providerReference(name: String, customs: List<CustomProviderConfig>): String =
+    customs.firstOrNull { it.name == name }?.providerId ?: name
 
 internal class ProviderListStore(
     private val dataStore: DataStore<Preferences>,
@@ -82,6 +84,26 @@ internal class ProviderListStore(
 
     val hiddenProviderModels: Flow<Map<String, Set<String>>> =
         dataStore.data.map { it.hiddenProviderModels(json) }
+
+    val providersOff: Flow<Set<String>> = dataStore.data.map { it[PROVIDERS_OFF].orEmpty() }
+
+    /** Turns a Provider off or on. [reference] is a built-in name or a custom Provider ID. */
+    suspend fun setOn(reference: String, on: Boolean) {
+        dataStore.edit { prefs ->
+            val off = prefs[PROVIDERS_OFF].orEmpty()
+            if (on == reference !in off) return@edit
+            prefs.writeProvidersOff(if (on) off - reference else off + reference)
+            if (on) prefs.unpark(prefs.resolvedProviderList(json), json) else prefs.park(prefs.resolvedProviderList(json), json)
+        }
+    }
+
+    /** A deleted custom Provider leaves nothing behind. */
+    suspend fun forget(reference: String) {
+        dataStore.edit { prefs ->
+            prefs.writeProvidersOff(prefs[PROVIDERS_OFF].orEmpty() - reference)
+            prefs.writeHiddenProviderModels(prefs.hiddenProviderModels(json) - reference, json)
+        }
+    }
 
     /** Appends a built-in and restores its parked enabled models in the same edit. */
     suspend fun addBuiltIn(name: String) {
@@ -98,10 +120,8 @@ internal class ProviderListStore(
         val list = prefs.resolvedProviderList(json)
         if (name in list) return
         prefs[PROVIDER_LIST_JSON] = json.encodeToString(list + name)
-        val parked = prefs.hiddenProviderModels(json).toMutableMap()
-        val restored = parked.remove(name).orEmpty()
-        if (restored.isNotEmpty()) prefs[ENABLED_MODELS] = prefs[ENABLED_MODELS].orEmpty() + restored
-        prefs.writeHiddenProviderModels(parked, json)
+        prefs.writeProvidersOff(prefs[PROVIDERS_OFF].orEmpty() - name)
+        prefs.unpark(list + name, json)
     }
 
     /** Removes a built-in from the list. Credentials, URLs and catalogs are retained. */
@@ -111,7 +131,7 @@ internal class ProviderListStore(
             val list = prefs.resolvedProviderList(json)
             if (name !in list) return@edit
             prefs[PROVIDER_LIST_JSON] = json.encodeToString(list - name)
-            prefs.parkEnabledModelsOfUnlistedBuiltIns(list - name, json)
+            prefs.park(list - name, json)
         }
     }
 
@@ -137,11 +157,13 @@ internal class ProviderListStore(
      * Import boundary, run after custom Providers, URLs and enabled models are restored. A null
      * [importedList] is an archive without the field: the current list is kept, or derived by the
      * legacy rule after a REPLACE reset, and then persisted. Every built-in the result omits has
-     * its enabled models parked.
+     * its enabled models parked, like a Provider that is off. A merge turns off only what is new here.
      */
     suspend fun restoreImported(
         importedList: List<String>?,
         importedHidden: Map<String, Set<String>>,
+        importedOff: Set<String>,
+        knownCustom: Set<String>,
         replace: Boolean,
     ) {
         dataStore.edit { prefs ->
@@ -153,16 +175,19 @@ internal class ProviderListStore(
             }
             prefs[PROVIDER_LIST_JSON] = json.encodeToString(list.distinct())
             val parked = if (replace) linkedMapOf() else prefs.hiddenProviderModels(json).toMutableMap()
+            prefs.writeProvidersOff(
+                if (replace) importedOff
+                else prefs[PROVIDERS_OFF].orEmpty() + importedOff.filter { it !in current && it !in knownCustom },
+            )
+            val off = prefs[PROVIDERS_OFF].orEmpty()
             importedHidden.forEach { (provider, models) ->
-                if (provider in BUILT_IN_REMOTE_PROVIDERS) parked[provider] = parked[provider].orEmpty() + models
-            }
-            val resolved = prefs.resolvedProviderList(json)
-            // A parked set whose Provider ends up listed belongs back in the enabled models.
-            resolved.forEach { provider ->
-                parked.remove(provider)?.let { prefs[ENABLED_MODELS] = prefs[ENABLED_MODELS].orEmpty() + it }
+                if (provider in BUILT_IN_REMOTE_PROVIDERS || provider in off) parked[provider] = parked[provider].orEmpty() + models
             }
             prefs.writeHiddenProviderModels(parked, json)
-            prefs.parkEnabledModelsOfUnlistedBuiltIns(resolved, json)
+            val resolved = prefs.resolvedProviderList(json)
+            // A parked set whose Provider ends up listed and on belongs back in the enabled models.
+            prefs.unpark(resolved, json)
+            prefs.park(resolved, json)
         }
     }
 
@@ -214,16 +239,29 @@ private fun MutablePreferences.writeHiddenProviderModels(parked: Map<String, Set
     else this[HIDDEN_PROVIDER_MODELS_JSON] = json.encodeToString(nonEmpty)
 }
 
-/** Moves enabled models owned by unlisted built-ins into the parked map. */
-private fun MutablePreferences.parkEnabledModelsOfUnlistedBuiltIns(list: List<String>, json: Json) {
+private fun MutablePreferences.writeProvidersOff(off: Set<String>) {
+    if (off.isEmpty()) remove(PROVIDERS_OFF) else this[PROVIDERS_OFF] = off
+}
+
+/** A Provider whose models are not on offer: it is turned off, or a built-in that is not in [list]. */
+private fun Preferences.isParked(provider: String, list: List<String>): Boolean =
+    provider in this[PROVIDERS_OFF].orEmpty() || provider in BUILT_IN_REMOTE_PROVIDERS && provider !in list
+
+private fun MutablePreferences.unpark(list: List<String>, json: Json) {
+    val (parked, back) = hiddenProviderModels(json).entries.partition { isParked(it.key, list) }
+    if (back.isEmpty()) return
+    this[ENABLED_MODELS] = this[ENABLED_MODELS].orEmpty() + back.flatMap { it.value }
+    writeHiddenProviderModels(parked.associate { it.key to it.value }, json)
+}
+
+private fun MutablePreferences.park(list: List<String>, json: Json) {
     val enabled = this[ENABLED_MODELS].orEmpty()
-    val moved = enabled.filter { model ->
-        builtInProviderOfModel(model)?.let { it !in list } == true
-    }
+    fun owner(model: String) = model.takeIf { ':' in it }?.let { ModelId.parse(it).providerName }
+    val moved = enabled.filter { model -> owner(model)?.let { isParked(it, list) } == true }
     if (moved.isEmpty()) return
     this[ENABLED_MODELS] = enabled - moved.toSet()
     val parked = hiddenProviderModels(json).toMutableMap()
-    moved.groupBy { builtInProviderOfModel(it)!! }.forEach { (provider, models) ->
+    moved.groupBy { owner(it)!! }.forEach { (provider, models) ->
         parked[provider] = parked[provider].orEmpty() + models
     }
     writeHiddenProviderModels(parked, json)

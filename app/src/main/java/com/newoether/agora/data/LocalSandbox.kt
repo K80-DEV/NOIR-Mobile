@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream
 
 /** The sandbox of this phone, as exports and imports see it. */
-internal class LocalSandbox(context: Context) {
+internal class LocalSandbox(private val context: Context) {
     private val backup = SandboxBackup(context.filesDir)
     private val manager: SandboxManager? =
         (context.applicationContext as? NoirApplication)?.requireContainer()?.sandboxManagerFactory?.create()
@@ -23,7 +23,7 @@ internal class LocalSandbox(context: Context) {
 
     /** Returns how many files could not be read, or null if a command still runs in the sandbox. */
     suspend fun export(zip: ZipArchiveOutputStream, onProgress: (Float) -> Unit): Int? =
-        if (!backup.exists()) 0 else whileUnused(false) { backup.write(zip, onProgress = onProgress) }
+        if (!backup.exists()) 0 else whileUnused(false) { backup.write(zip, context.cacheDir, onProgress = onProgress) }
 
     fun bytesToUnpack(index: SandboxIndex, replace: Boolean): Long = backup.wanted(index, replace).sumOf { it.bytes }
 

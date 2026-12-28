@@ -15,6 +15,7 @@ import com.newoether.agora.api.EmbeddingClient
 import com.newoether.agora.api.LlamaEngine
 import com.newoether.agora.api.ProviderDefaults
 import com.newoether.agora.data.EmbeddingIndexer
+import com.newoether.agora.data.providerReference
 import com.newoether.agora.data.EmbeddingModelConfig
 import com.newoether.agora.data.EmbeddingModelType
 import com.newoether.agora.data.SettingsManager
@@ -627,7 +628,9 @@ class EmbeddingCacheWorker(
     }
 
     private suspend fun resolveApiKey(settingsManager: SettingsManager): String? {
-        val keys = settingsManager.apiKeys.first()
+        val off = settingsManager.providerListStore.providersOff.first()
+        val customs = settingsManager.customProviders.first()
+        val keys = settingsManager.apiKeys.first().filter { providerReference(it.provider, customs) !in off }
         return keys.firstOrNull { ProviderDefaults.isOpenAiCompatibleEmbedding(it.provider) }?.key
             ?: keys.firstOrNull()?.key
     }

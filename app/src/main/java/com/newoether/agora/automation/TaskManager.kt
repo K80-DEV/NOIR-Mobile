@@ -712,6 +712,7 @@ class TaskManager(
     private fun isRetryableFailure(reason: String): Boolean =
         !reason.startsWith("No model selected") &&
             !reason.startsWith("Provider not configured") &&
+            !reason.startsWith("Provider is turned off") &&
             !reason.startsWith("Conversation not found") &&
             !reason.startsWith("Execution cancelled")
 

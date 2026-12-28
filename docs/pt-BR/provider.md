@@ -12,6 +12,10 @@ Para um provedor remoto, o campo URL base mostra seu padrão integrado eficaz qu
 
 Escolha **Conta ChatGPT** ou **Conta DeepSeek** para fazer login com o serviço correspondente. ChatGPT A conta sempre usa a API de respostas. Modelos disponíveis, níveis de pensamento e níveis de serviço dependem do provedor e do modelo. **Rápido** Altera a camada de serviço separadamente do esforço de pensamento.
 
+### Desativar um provedor { #turn-a-provider-off }
+
+A chave ao lado de um provedor na lista o desativa. Nada mais é enviado a ele e seus modelos não são oferecidos, mas as chaves, o endereço, os modelos e as configurações são mantidos. Ao ativá-lo de novo, os modelos que estavam habilitados voltam. Uma conversa, tarefa ou título que ainda o use informa que o provedor está desativado; se houver modelos de reserva, o próximo assume. A chave faz parte dos backups.
+
 ## Provedores personalizados { #custom-providers }
 
 Um terminal personalizado pode usar um protocolo OpenAI compatível, Google ou Anthropic. Configure sua URL base e protocolo para corresponder ao servidor. A sincronização do modelo segue o protocolo selecionado e os modelos ainda podem ser adicionados manualmente quando a descoberta não estiver disponível.

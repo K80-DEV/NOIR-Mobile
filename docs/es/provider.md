@@ -12,6 +12,10 @@ Para un proveedor remoto, el campo URL base muestra su valor predeterminado inco
 
 Elija **Cuenta de ChatGPT** o **Cuenta de DeepSeek** para iniciar sesión con el servicio correspondiente. La cuenta ChatGPT siempre usa la API de respuestas. Los modelos disponibles, los niveles de pensamiento y los niveles de servicio dependen del proveedor y modelo. **Rápido** Cambia el nivel de servicio por separado del esfuerzo de pensamiento.
 
+### Desactivar un proveedor { #turn-a-provider-off }
+
+El interruptor junto a un proveedor de la lista lo desactiva. Ya no se le envía nada y sus modelos no se ofrecen, pero se conservan sus claves, dirección, modelos y ajustes. Al activarlo de nuevo vuelven los modelos que tenías habilitados. Un chat, una tarea o un título que todavía lo use indica que el proveedor está desactivado; si hay modelos de respaldo, continúa el siguiente. El interruptor se incluye en las copias de seguridad.
+
 ## Proveedores personalizados { #custom-providers }
 
 Un punto final personalizado puede utilizar un protocolo compatible con OpenAI Google o Anthropic. Configure su URL y protocolo base para que coincida con el servidor. La sincronización del modelo sigue el protocolo seleccionado, y los modelos aún se pueden agregar manualmente cuando el descubrimiento no está disponible.

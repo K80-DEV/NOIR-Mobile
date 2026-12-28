@@ -2,9 +2,8 @@ package com.newoether.agora.data
 
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
+import java.io.Closeable
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -35,6 +34,7 @@ internal object NativeBackupV5Writer {
     private val TASKS_OPEN = "{\"tasks\":[".encodeToByteArray()
     private val RECORD_SEPARATOR = ','.code
     private const val BUFFER_BYTES = 256 * 1024
+    private const val ENTRY_BUFFER_BYTES = 64 * 1024
     /** Level 3 deflates JSON about twice as fast as the default level for roughly 12% more bytes. */
     internal const val ENTRY_DEFLATE_LEVEL = 3
 
@@ -53,14 +53,28 @@ internal object NativeBackupV5Writer {
         return baselineEntry
     }
 
+    /** One finished `conv/items/<hex-id>.json` entry that waits for its place in the archive. */
+    class PackedConversation(
+        val index: NativeConversationIndexEntry,
+        private val size: Long,
+        private val crc: Long,
+        private val deflated: ScratchOutput,
+    ) : Closeable {
+        fun writeTo(zip: ZipArchiveOutputStream, checksums: MutableMap<String, Long>): NativeConversationIndexEntry {
+            zip.addDeflated(index.entry, size, crc, deflated)
+            checksums[index.entry] = deflated.checksum
+            return index
+        }
+
+        override fun close() = deflated.close()
+    }
+
     /**
-     * Writes one `conv/items/<hex-id>.json` entry from streamed records. The callers supply
+     * Builds one conversation entry from streamed records, on any thread. The callers supply
      * already archive-rewritten JSON, and [mediaEntries] lists the media entries this payload
-     * references so an incremental baseline can raw-copy them later. The payload is deflated into
-     * a scratch file in [scratchDir] first, which yields the sizes and both CRCs up front.
+     * references so an incremental baseline can raw-copy them later. It is read when the records are through.
      */
-    fun writeConversationEntry(
-        zip: ZipArchiveOutputStream,
+    fun packConversation(
         conversationId: String,
         dataChangedAt: Long,
         conversationJson: String,
@@ -68,27 +82,75 @@ internal object NativeBackupV5Writer {
         messages: Iterator<String>,
         loops: Iterator<String>,
         mediaEntries: Set<String>,
+        settingsDigest: String?,
         scratchDir: File,
-        checksums: MutableMap<String, Long>,
-    ): NativeConversationIndexEntry {
-        val entry = NativeBackupFormat.conversationEntry(conversationId)
-        writeDeflatedEntry(zip, entry, scratchDir, checksums) { output ->
-            output.write(CONVERSATION_OPEN)
-            output.writeJson(conversationJson)
-            output.write(RUNS_SEPARATOR)
-            output.writeRecords(runs)
-            output.write(MESSAGES_SEPARATOR)
-            output.writeRecords(messages)
-            output.write(LOOPS_SEPARATOR)
-            output.writeRecords(loops)
-            output.write(ARRAY_CLOSE)
+    ): PackedConversation {
+        val scratch = ScratchOutput(scratchDir)
+        val deflater = Deflater(ENTRY_DEFLATE_LEVEL, true)
+        try {
+            val deflating = DeflaterOutputStream(scratch, deflater, ENTRY_BUFFER_BYTES)
+            val plain = CountingCrcOutputStream(deflating)
+            val output = BufferedOutputStream(plain, ENTRY_BUFFER_BYTES)
+            output.writeConversation(conversationJson, runs, messages, loops)
+            output.flush()
+            deflating.finish()
+            val index = indexEntry(conversationId, dataChangedAt, mediaEntries, settingsDigest)
+            return PackedConversation(index, plain.count, plain.crc.value, scratch)
+        } catch (failure: Throwable) {
+            scratch.close()
+            throw failure
+        } finally {
+            deflater.end()
         }
-        return NativeConversationIndexEntry(
-            id = conversationId,
+    }
+
+    /** The same entry as [packConversation] makes, for a conversation so long that several cores should share it. */
+    fun writeLongConversation(
+        blocks: BlockZip,
+        checksums: MutableMap<String, Long>,
+        conversationId: String,
+        dataChangedAt: Long,
+        conversationJson: String,
+        runs: Iterator<String>,
+        messages: Iterator<String>,
+        loops: Iterator<String>,
+        mediaEntries: Set<String>,
+        settingsDigest: String?,
+    ): NativeConversationIndexEntry {
+        val name = NativeBackupFormat.conversationEntry(conversationId)
+        val entry = blocks.entry(name) { checksums[name] = it }
+        BufferedOutputStream(entry, ENTRY_BUFFER_BYTES).run {
+            writeConversation(conversationJson, runs, messages, loops)
+            // Not closed after a failure: half a conversation must not look like a whole one.
+            close()
+        }
+        return indexEntry(conversationId, dataChangedAt, mediaEntries, settingsDigest)
+    }
+
+    private fun indexEntry(id: String, dataChangedAt: Long, media: Set<String>, settingsDigest: String?) =
+        NativeConversationIndexEntry(
+            id = id,
             dataChangedAt = dataChangedAt,
-            entry = entry,
-            mediaEntries = mediaEntries.sorted(),
+            entry = NativeBackupFormat.conversationEntry(id),
+            mediaEntries = media.sorted(),
+            settingsDigest = settingsDigest,
         )
+
+    private fun OutputStream.writeConversation(
+        conversation: String,
+        runs: Iterator<String>,
+        messages: Iterator<String>,
+        loops: Iterator<String>,
+    ) {
+        write(CONVERSATION_OPEN)
+        writeJson(conversation)
+        write(RUNS_SEPARATOR)
+        writeRecords(runs)
+        write(MESSAGES_SEPARATOR)
+        writeRecords(messages)
+        write(LOOPS_SEPARATOR)
+        writeRecords(loops)
+        write(ARRAY_CLOSE)
     }
 
     /**
@@ -139,45 +201,6 @@ internal object NativeBackupV5Writer {
         zip.putArchiveEntry(ZipArchiveEntry(NativeBackupFormat.RAW_CHECKSUMS_ENTRY))
         zip.writeJson(Json.encodeToString(NativeBackupRawChecksums(checksums.toSortedMap())))
         zip.closeArchiveEntry()
-    }
-
-    private fun writeDeflatedEntry(
-        zip: ZipArchiveOutputStream,
-        name: String,
-        scratchDir: File,
-        checksums: MutableMap<String, Long>,
-        writePayload: (OutputStream) -> Unit,
-    ) {
-        val scratch = File.createTempFile("agora-backup-entry-", ".deflate", scratchDir)
-        try {
-            val deflater = Deflater(ENTRY_DEFLATE_LEVEL, true)
-            val file = FileOutputStream(scratch)
-            val compressed = CountingCrcOutputStream(BufferedOutputStream(file, BUFFER_BYTES))
-            val deflating = DeflaterOutputStream(compressed, deflater, BUFFER_BYTES)
-            val plain = CountingCrcOutputStream(deflating)
-            try {
-                val buffered = BufferedOutputStream(plain, BUFFER_BYTES)
-                writePayload(buffered)
-                buffered.flush()
-                deflating.finish()
-                compressed.flush()
-            } finally {
-                file.close()
-                deflater.end()
-            }
-            val entry = ZipArchiveEntry(name).apply {
-                method = ZipEntry.DEFLATED
-                size = plain.count
-                compressedSize = compressed.count
-                crc = plain.crc.value
-            }
-            BufferedInputStream(FileInputStream(scratch), BUFFER_BYTES).use { input ->
-                zip.addRawArchiveEntry(entry, input)
-            }
-            checksums[name] = compressed.crc.value
-        } finally {
-            scratch.delete()
-        }
     }
 
     private fun OutputStream.writeRecords(records: Iterator<String>) {

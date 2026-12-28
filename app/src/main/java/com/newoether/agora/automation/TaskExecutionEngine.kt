@@ -337,7 +337,7 @@ class TaskExecutionEngine(
             val activeKey = settings.awaitActiveKey(providerName)?.takeIf { it.isNotBlank() }
                 ?: settings.resolveActiveKey(providerName) ?: ""
             if (!providerRegistry.isConfigured(providerName, activeKey)) {
-                return Result.Failure("Provider not configured: $providerName")
+                return Result.Failure(providerRegistry.whyNot(providerName))
             }
 
             val builder = GenerationRequestBuilder(

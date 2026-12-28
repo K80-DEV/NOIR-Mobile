@@ -87,6 +87,7 @@ internal object PortableSettingsArchive {
         putEncoded("customProviders", sm.customProviders.first())
         putEncoded("providerList", sm.providerListStore.providerList.first())
         putEncoded("hiddenProviderModels", sm.providerListStore.hiddenProviderModels.first())
+        putEncoded("providersOff", sm.providerListStore.providersOff.first())
         put("mcpToolsEnabled", JsonPrimitive(sm.mcpToolsEnabled.first()))
         put("uiFontScalePercent", JsonPrimitive(sm.uiFontScalePercent.first()))
         put("chatFontScalePercent", JsonPrimitive(sm.chatFontScalePercent.first()))
@@ -171,6 +172,7 @@ internal object PortableSettingsArchive {
         fun remapModel(modelId: String): String = modelId.remapProviderReference(
             importedProviderIdentities.modelReferenceRemap,
         )
+        fun remapProvider(reference: String): String = remapModel("$reference:model").removeSuffix(":model")
 
         if (replace) sm.resetPortableSettingsForImport()
         with(SettingsImport(obj, sm, replace, ::remapModel)) {
@@ -367,7 +369,9 @@ internal object PortableSettingsArchive {
                 ?.map { importedProviderIdentities.providerNameRemap[it] ?: it },
             importedHidden = obj.decode<Map<String, Set<String>>>("hiddenProviderModels")
                 .orEmpty()
-                .mapValues { (_, models) -> models.mapTo(linkedSetOf(), ::remapModel) },
+                .entries.associate { (provider, models) -> remapProvider(provider) to models.mapTo(linkedSetOf(), ::remapModel) },
+            importedOff = obj.decode<Set<String>>("providersOff").orEmpty().mapTo(linkedSetOf(), ::remapProvider),
+            knownCustom = previousCustomProviders.mapTo(hashSetOf()) { it.providerId },
             replace = replace,
         )
 

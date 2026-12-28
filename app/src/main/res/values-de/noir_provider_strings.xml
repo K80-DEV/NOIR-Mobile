@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_off">Ausgeschaltet. Die Einstellungen bleiben.</string>
+    <string name="provider_use">%1$s verwenden</string>
+    <string name="provider_is_off">%1$s ist ausgeschaltet. Schalten Sie den Anbieter in den Einstellungen unter Anbieter ein.</string>
+</resources>
