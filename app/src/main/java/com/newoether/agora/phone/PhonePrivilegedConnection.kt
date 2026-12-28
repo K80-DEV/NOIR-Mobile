@@ -254,6 +254,6 @@ internal suspend fun readPhonePipe(
                     } else error
                     if (continuation.isActive) continuation.resumeWithException(failure)
                 }
-            }.apply { isDaemon = true; name = "AgoraPhone-pipe"; start() }
+            }.apply { isDaemon = true; name = "NoirPhone-pipe"; start() }
         }
     } ?: throw PhoneFailure("device_timeout", "Shizuku command output timed out")

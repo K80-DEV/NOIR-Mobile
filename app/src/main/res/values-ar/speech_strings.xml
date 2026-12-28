@@ -77,7 +77,6 @@
     <string name="tts_options">التشغيل</string>
     <string name="tts_voice">الصوت</string>
     <string name="tts_voice_desc">صوت المتحدث المستخدم في توليد الكلام</string>
-    <string name="tts_voice_presets">أصوات مسبقة</string>
     <string name="tts_voice_system_default">افتراضي النظام</string>
     <string name="tts_speed">السرعة</string>
     <string name="tts_speed_desc">سرعة تشغيل الكلام المُولّد</string>

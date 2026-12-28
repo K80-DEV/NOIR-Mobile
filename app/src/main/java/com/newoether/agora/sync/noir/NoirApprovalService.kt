@@ -12,7 +12,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.CoroutineScope
@@ -50,7 +50,7 @@ class NoirApprovalService : Service() {
                 .build(),
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
         scope.launch {
-            val noir = (application as AgoraApplication).awaitContainer()?.noir
+            val noir = (application as NoirApplication).awaitContainer()?.noir
             noir?.awaitRestored()
             if (noir != null) combine(noir.account, noir.background, noir.mayApprove, noir.pushReady) { account, on, may, push ->
                 account != null && on && may && !push
@@ -61,7 +61,7 @@ class NoirApprovalService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) scope.launch {
-            (application as AgoraApplication).awaitContainer()?.noir?.setBackground(false) ?: stopSelf()
+            (application as NoirApplication).awaitContainer()?.noir?.setBackground(false) ?: stopSelf()
         }
         return START_STICKY
     }

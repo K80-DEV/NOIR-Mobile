@@ -24,8 +24,8 @@ import com.newoether.agora.remote.RemoteDevice
 import com.newoether.agora.remote.RemoteSession
 import com.newoether.agora.remote.RemoteState
 import com.newoether.agora.remote.RemoteViewModel
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +54,7 @@ class RemoteSessionSkeletonTest {
         every { vm.state } returns state
         compose.setContent {
             // reduceMotion keeps the shimmer static so the composition still reaches idle.
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true)) {
                 MaterialTheme {
                     RemoteScreen(vm, settings, true, {}, { _, _ -> })
                 }

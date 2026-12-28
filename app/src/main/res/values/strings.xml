@@ -8,15 +8,13 @@
     <string name="menu">Menu</string>
     <string name="options">Options</string>
     <!-- Queued messages banner -->
-    <string name="queue_clear_all">Clear all</string>
     <string name="video_thumbnail">Video thumbnail</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="video_preview">Video preview</string>
     <string name="video_playback_failed">This video can\'t be played. The file may be missing or damaged.</string>
     <string name="audio_playback_failed">This audio can\'t be played. The file may be missing or damaged.</string>
-    <string name="total_tokens">Total: %1$d tokens</string>
-    <string name="welcome_to_agora">Welcome to NOIR.</string>
+    <string name="welcome_to_noir">Welcome to NOIR.</string>
     <string name="database_incompatible">Database Incompatible</string>
     <string name="database_incompatible_desc">The database is incompatible with this version of NOIR. Please clear the database and restart the app.</string>
     <string name="quit">Quit</string>
@@ -34,12 +32,10 @@
     <string name="delete_compact_message_title">Delete compact message?</string>
     <string name="delete_compact_message_confirm">Only this compact message will be deleted.</string>
     <string name="recompact">Recompact</string>
-    <string name="conversation_prompt">Conversation Prompt</string>
     <string name="global_default_format">Global Default (%1$s)</string>
     <string name="save">Save</string>
 
     <!-- Local Chat Provider -->
-    <string name="local_chat_models">Local Chat Models</string>
     <string name="local_models_title">Local Models</string>
     <string name="low_context_mode">Low Context Mode</string>
     <string name="low_context_mode_default_desc">Enable Low Context Mode by default: only Shell and Web Search tools remain, each following its own switch</string>
@@ -51,7 +47,6 @@
     <string name="local_model_idle_retention_desc">How long to keep an idle local model in memory before unloading it</string>
     <string name="local_model_idle_retention_immediate">Immediate</string>
     <string name="local_model_idle_retention_minutes">%1$d min</string>
-    <string name="local_chat_models_count">%1$d model(s) imported</string>
     <string name="local_title">Local</string>
     <string name="not_configured">Not configured</string>
     <string name="provider_built_in">Built-in Providers</string>
@@ -67,9 +62,6 @@
     <string name="local_temperature">Temperature</string>
     <string name="local_top_p">Top P</string>
     <string name="local_max_tokens">Max Tokens</string>
-    <string name="local_mmproj_path">Vision Projector Path (optional)</string>
-    <string name="local_mmproj_path_hint">Path to mmproj .gguf file for vision</string>
-    <string name="local_mmproj_path_label">Vision projector (.mmproj)</string>
     <string name="local_chat_delete_title">Delete Local Model?</string>
     <string name="local_chat_delete_text">Are you sure you want to delete \'%1$s\'? This will also delete the model file.</string>
     <string name="model_id_label">Model ID</string>
@@ -90,19 +82,15 @@
     <string name="about_info">Info</string>
     <string name="about_links">Links</string>
     <string name="about_developer">Developer</string>
-    <string name="about_website">Website</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">Sponsor</string>
     <string name="about_sponsor_unavailable">GitHub Sponsors is not available yet.</string>
     <string name="about_issue_tracker">Issue Tracker</string>
-    <string name="about_contribute">Contribute</string>
     <string name="about_privacy_policy">Privacy Policy</string>
-    <string name="about_source_code">Source Code</string>
     <string name="about_license">License</string>
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">Versions up to v2.1.0 were released under the MIT License.</string>
     <string name="about_version">Version</string>
-    <string name="about_updates">Updates</string>
     <string name="about_check_updates">Check for Updates</string>
     <string name="about_check_updates_desc">Check GitHub for the latest release</string>
     <string name="about_auto_update">Auto-Check for Updates</string>
@@ -120,7 +108,7 @@
     <string name="data_export_title">Export Data</string>
     <string name="data_export_subtitle">Save conversations, memories, prompts, and settings to a file.</string>
     <string name="data_import_title">Import Data</string>
-    <string name="data_import_subtitle">Restore a NOIR (.cairn) or Agora (.agora) backup.</string>
+    <string name="data_import_subtitle">Restore a backup of NOIR (.noir, .cairn) or Agora (.agora).</string>
     <string name="export_category_conversations">Conversations &amp; Messages</string>
     <string name="export_category_memories">Memories</string>
     <string name="export_category_system_prompts">System Prompts</string>
@@ -150,30 +138,20 @@
     <string name="loading_label">Loading…</string>
     <string name="import_success">Import complete: %1$s</string>
     <string name="import_failed">Import failed: %1$s</string>
-    <string name="import_invalid_file">Could not read this backup. Choose a .cairn or .agora export.</string>
+    <string name="import_invalid_file">Could not read this backup. Choose a .noir, .cairn or .agora file.</string>
     <string name="import_no_data">This export file contains no importable data.</string>
 
     <!-- Claude Chat Import -->
     <string name="third_party_import">Third-Party Import</string>
     <string name="claude_import_title">Import from Claude</string>
     <string name="claude_import_subtitle">Import conversations from a Claude export .zip file.</string>
-    <string name="claude_import_select_file">Select Claude Export File</string>
-    <string name="claude_import_no_file">No file selected</string>
     <string name="claude_import_conversations">Conversations</string>
     <string name="claude_import_messages">Messages</string>
-    <string name="claude_import_human">From You</string>
-    <string name="claude_import_assistant">From Claude</string>
-    <string name="claude_import_has_attachments">Has attachments</string>
-    <string name="claude_import_no_attachments">No attachments</string>
     <string name="claude_import_strategy">Import Strategy</string>
-    <string name="claude_import_replace">Replace</string>
-    <string name="claude_import_merge">Merge</string>
     <string name="claude_import_error_detail">Failed to import: %1$s</string>
     <string name="claude_import_success">Import Successful</string>
     <string name="claude_import_success_detail">Imported %1$d conversations (%2$d messages).</string>
     <string name="claude_import_import">Import</string>
-    <string name="claude_import_progress">Importing…</string>
-    <string name="claude_import_preview_title">Import Preview</string>
     <string name="claude_import_no_data">This file contains no importable data.</string>
     <string name="gpt_import_title">Import from ChatGPT</string>
     <string name="gpt_import_subtitle">Import conversations from a ChatGPT export .zip file.</string>
@@ -183,7 +161,6 @@
     <string name="gpt_import_success">Import Successful</string>
     <string name="gpt_import_success_detail">Imported %1$d conversations (%2$d messages).</string>
     <string name="gpt_import_import">Import</string>
-    <string name="gpt_import_progress">Importing…</string>
     <string name="gpt_import_no_data">This file contains no importable data.</string>
     <string name="select_all">Select All</string>
     <string name="deselect_all">Deselect All</string>
@@ -204,21 +181,13 @@
     <string name="file_too_large">File too large (max 100 MiB)</string>
     <string name="file_sandbox_required">Install and enable Local Sandbox to attach this file.</string>
     <string name="attachment_copy_failed_image">Failed to load image</string>
-    <string name="attachment_copy_failed_file">Failed to load file</string>
-    <string name="pdf_render_failed">Failed to render PDF</string>
     <string name="pdf_selected">Selected</string>
 
     <!-- Caching & Sync -->
-    <string name="messages_not_cached">%1$d of %2$d messages not cached.</string>
     <string name="cache_now">Cache Now</string>
-    <string name="no_messages_to_cache">No messages to cache.</string>
-    <string name="all_messages_already_cached">All %1$d messages already cached.</string>
-    <string name="no_api_key_configured">No API key configured.</string>
     <string name="no_api_key_for_provider">No credentials configured for %s. Please add API key or base URL in Settings.</string>
     <string name="local_model_not_found">Local model file not found. Please re-import the model.</string>
     <string name="local_context_exceeded">This conversation needs %1$d prompt tokens, but the local model context is %2$d tokens. Reduce the context window or increase the model context size.</string>
-    <string name="all_messages_cached">All %1$d messages cached.</string>
-    <string name="cached_partial_failed">Cached %1$d of %2$d. %3$d failed.</string>
     <string name="retry">Retry</string>
     <string name="composer_clear_failed">Message sent, but the draft could not be cleared.</string>
     <string name="text_preview_truncated">File is too large to preview. Showing the first %1$s characters.</string>
@@ -273,7 +242,6 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_get_started">Get Started</string>
-    <string name="onboarding_skip_for_now">Skip for now</string>
     <string name="onboarding_api_key_hint">Enter your API key…</string>
     <string name="onboarding_ollama_hint">http://localhost:11434</string>
     <string name="onboarding_import_gguf">Import GGUF Model</string>
@@ -319,8 +287,6 @@
     <string name="shell_ssh_verify_title">Verify SSH Host Key</string>
     <string name="shell_ssh_verify_message">Confirm this fingerprint matches your server before trusting it. Pinning protects against man-in-the-middle attacks.</string>
     <string name="shell_ssh_trust">Trust &amp; Pin</string>
-    <string name="shell_ssh_verify_failed">Could not reach host: %1$s</string>
-    <string name="shell_ssh_verifying">Connecting…</string>
     <string name="shell_ssh_unpin">Remove Pinned Key</string>
     <!-- Remote shell confirmation gate -->
     <string name="shell_confirm_title">Allow action on \"%1$s\"?</string>
@@ -381,7 +347,7 @@
     <string name="context_part_free">Free</string>
     <string name="context_part_reserved">Reserved</string>
     <string name="context_part_used">Used</string>
-    <string name="ask_agora_action">Ask NOIR</string>
+    <string name="ask_noir_action">Ask NOIR</string>
     <string name="context_compact_streaming">Context compacting…</string>
     <string name="context_compact_error">Compact error</string>
     <string name="context_compact_stopped">Compact stopped</string>
@@ -393,13 +359,10 @@
     <string name="context_compact_generation_not_started">Compact generation did not start</string>
     <string name="context_compact_message_disappeared">Compact message disappeared</string>
     <string name="context_compact_open_conversation">Open a conversation first</string>
-    <string name="context_boundary_active">Compact boundary active</string>
-    <string name="context_boundary_none">No compact boundary</string>
     <string name="thinking_segment_display_mode">Thinking Segments</string>
     <string name="thinking_segment_display_mode_desc">Choose where thinking segments open</string>
     <string name="thinking_segment_display_card">Card</string>
     <string name="thinking_segment_display_bottom_sheet">Bottom Sheet</string>
-    <string name="thinking_segments_title">Thinking segments</string>
 
     <!-- Developer Options -->
     <string name="settings_group_developer">Developer</string>
@@ -514,7 +477,6 @@
     <string name="local_model_limitations_body">Local models are limited by the memory available on mobile devices. Context size is one of the main constraints. Context often includes the system prompt, tool or function definitions, and skills. To reduce initial context use, open the three-dot menu beside the model selector and enable Low Context Mode.</string>
     <string name="models_show_provider_name">Show Provider name</string>
     <string name="models_show_provider_name_desc">Append the Provider name to the model name.</string>
-    <string name="remote_resume_history">Continue this conversation</string>
     <string name="thought_for_a_while">Thought for a while</string>
     <string name="thought_for_a_while_called_tools">Thought for a while, called %1$d tools</string>
     <string name="remote_device">Device</string>
@@ -637,7 +599,6 @@
     <string name="usage_cached">Cached Input</string>
     <string name="usage_cache_hit">Cache Hit Rate</string>
             <string name="usage_chart_daily">Tokens per Day</string>
-            <string name="usage_chart_weekly">Tokens per Week</string>
             <string name="usage_by_model">Tokens per Model</string>
         <string name="usage_other">Other</string>
     <string name="session_tools_header">%1$d / %2$d (%3$d tokens)</string>

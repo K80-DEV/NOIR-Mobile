@@ -8,7 +8,6 @@ import com.newoether.agora.api.ProviderConfig
 import com.newoether.agora.api.StreamEvent
 import com.newoether.agora.connectors.ConnectorToolProvider
 import com.newoether.agora.data.ConversationSettings
-import com.newoether.agora.data.local.ChatEntity
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
@@ -87,7 +86,7 @@ internal object GroupTools {
     /** The user saw this one address, so a redirect stays on its site. */
     val sameSite = LinkCheck { address, _ ->
         val site = linkHost(address)
-        LinkGuard.Verdict.Open { target -> linkHost(target).let { it != null && (it == site || it in LinkGuard.REFERENCE_SITES) } }
+        LinkGuard.Verdict.Open(mayFollow = { target -> linkHost(target).let { it != null && (it == site || it in LinkGuard.REFERENCE_SITES) } })
     }
 }
 

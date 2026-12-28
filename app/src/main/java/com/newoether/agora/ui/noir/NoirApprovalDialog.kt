@@ -91,7 +91,8 @@ internal fun NoirApprovalDialog(
             val view = LocalView.current
             SideEffect { view.rootView.filterTouchesWhenObscured = true }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (request.isLink) stringResource(R.string.noir_link_from)
+                Text(if (request.inside != null) stringResource(R.string.noir_link_inside, request.inside)
+                    else if (request.isLink) stringResource(R.string.noir_link_from)
                     else stringResource(R.string.noir_command_from, request.service ?: request.tool, request.user),
                     style = MaterialTheme.typography.bodyMedium)
                 Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {

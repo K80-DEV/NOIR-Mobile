@@ -390,7 +390,7 @@ Explicit local image reads use the existing sandbox path/mount resolver and shar
 processing, with the same byte bounds, image attachments, and cancellation behavior as remote reads.
 Ordinary sandbox attachments remain path projections until explicitly read as images.
 
-Local Sandbox supports Alpine, Debian and Ubuntu arm64 userlands in both Google Play and F-Droid builds, with
+Local Sandbox supports Alpine, Debian and Ubuntu arm64 userlands, with
 one device-local selected distribution and independent root filesystems. Missing selection means
 legacy Alpine; its existing rootfs and shared home are preserved. Downloads use pinned SHA-256
 archives and stage the complete filesystem before publication. Failure/cancellation must not

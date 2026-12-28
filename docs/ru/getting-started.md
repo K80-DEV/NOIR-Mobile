@@ -4,7 +4,7 @@ NOIR требует Android 8.0 или более поздней версии. �
 
 ## Устанавливать { #install }
 
-Установите NOIR из F-Droid, Google Play или страницы релизов на GitHub. Набор функций зависит от сборки. В версию из F-Droid встроена песочница Alpine.
+Скачайте NOIR со [страницы релизов на GitHub](https://github.com/K80-DEV/noir-mobile/releases). В приложении есть [песочница Linux](sandbox.md), которую можно включить.
 
 ## Первоначальная настройка { #first-setup }
 

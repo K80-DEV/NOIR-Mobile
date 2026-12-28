@@ -13,8 +13,8 @@ import com.newoether.agora.sandbox.RootfsInstallPhase
 import com.newoether.agora.sandbox.SandboxDistribution
 import com.newoether.agora.sandbox.SandboxManager
 import com.newoether.agora.sandbox.SandboxMirror
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -212,7 +212,7 @@ class SettingsSandboxPresentationTest {
 
     private fun showPage() {
         compose.setContent {
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true)) {
                 MaterialTheme {
                     SettingsSandboxPage(
                         sandboxManager = manager,

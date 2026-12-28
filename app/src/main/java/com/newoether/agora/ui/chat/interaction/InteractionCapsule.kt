@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.newoether.agora.R
 import com.newoether.agora.phone.PhoneUseIcon
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlin.math.roundToInt
 
 private val CardCorner = 24.dp
@@ -89,7 +89,7 @@ internal fun MorphingInteractionCard(
     onExpansionChanged: (Float) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val spec = if (motion.allowContinuousMotion) {
         tween<Float>(MorphDurationMs, easing = FastOutSlowInEasing)
     } else {

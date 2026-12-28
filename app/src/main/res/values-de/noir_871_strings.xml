@@ -118,8 +118,6 @@
     <string name="own_model_unsafe">Das Archiv enthält unsichere Pfade, deshalb hat NOIR es nicht entpackt.</string>
     <string name="own_model_no_run">Das Modell lief auf diesem Handy nicht: %1$s</string>
     <string name="server_group">Eigener Server</string>
-    <string name="server_auto">Für diesen Server optimieren</string>
-    <string name="server_auto_desc">Hält den Anfang eines Chats gleich, damit der Server nicht alles neu liest: Die Uhrzeit wandert vom System-Prompt zu jeder Nachricht, und Titel warten auf die Antwort. Nach einem Test wählt NOIR auch die Einstellungen für das Vorauslesen und alte Werkzeug-Ergebnisse. Bei Adressen zu Hause oder im VPN von selbst an. Bei bezahlten Diensten aus lassen.</string>
     <string name="server_model">Modell für den Test</string>
     <string name="server_model_desc">Jede Engine und jedes Modell verhält sich anders.</string>
     <string name="server_test">Meinen Server testen</string>
@@ -144,6 +142,5 @@
     <string name="server_together">Beantwortet mehrere Anfragen gleichzeitig.</string>
     <string name="server_single">Beantwortet eine Anfrage nach der anderen.</string>
     <string name="server_single_on">Beantwortet eine Anfrage nach der anderen, deshalb warten Titel auf deine Antwort.</string>
-    <string name="server_switch_on">Ist das dein eigener Server? Dann schalte oben die Optimierung ein.</string>
     <string name="server_sometimes">Merkt sich den Chat nur manchmal. Er hat mehrere Slots, zum Beispiel einen pro Grafikkarte, und nimmt nicht immer den, der den Chat kennt. Starte ihn mit einem einzigen Slot (parallel 1), damit beide Karten am selben Chat arbeiten.</string>
 </resources>

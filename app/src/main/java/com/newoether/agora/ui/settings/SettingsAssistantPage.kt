@@ -57,8 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.newoether.agora.AgoraApplication
-import com.newoether.agora.PHONE_USE_SUPPORTED
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.assistant.AssistantOption
 import com.newoether.agora.assistant.AssistantPreferences
@@ -67,7 +66,7 @@ import com.newoether.agora.assistant.NoirAssistantService
 import com.newoether.agora.assistant.NoirNotificationService
 import com.newoether.agora.data.modelDisplayName
 import com.newoether.agora.data.repository.SettingsRepository
-import com.newoether.agora.ui.icons.AgoraMicFilledIcon
+import com.newoether.agora.ui.icons.NoirMicFilledIcon
 import com.newoether.agora.phone.PhoneUseIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -114,7 +113,7 @@ internal fun SettingsAssistantPage(
                     }
                     add {
                         PermissionStep(
-                            AgoraMicFilledIcon, R.string.voice_audio_input, R.string.assistant_microphone_desc,
+                            NoirMicFilledIcon, R.string.voice_audio_input, R.string.assistant_microphone_desc,
                             Manifest.permission.RECORD_AUDIO, visit,
                         ) { visit++ }
                     }
@@ -137,8 +136,7 @@ internal fun SettingsAssistantPage(
                                 Manifest.permission.CALL_PHONE, visit,
                             ) { visit++ }
                         }
-                        // Google Play keeps this permission for messaging apps, so its build has none.
-                        if (PHONE_USE_SUPPORTED) add {
+                        add {
                             PermissionStep(
                                 Icons.Rounded.Sms, R.string.assistant_sms, R.string.assistant_sms_desc,
                                 Manifest.permission.SEND_SMS, visit,
@@ -157,7 +155,7 @@ internal fun SettingsAssistantPage(
                             R.string.assistant_allow, replies,
                         ) { openNotificationAccess(context) }
                     }
-                    if (PHONE_USE_SUPPORTED) add {
+                    add {
                         PhoneUseStep(settings, visit) { phoneUse = true }
                     }
                 },
@@ -170,7 +168,7 @@ internal fun SettingsAssistantPage(
                     add { AssistantModel(chosen.model, preferences::setModel, settings) }
                     AssistantOption.entries.forEach { option ->
                         add { OptionSwitch(option, option in chosen) { preferences.set(option, it) } }
-                        if (option == AssistantOption.ASK && PHONE_USE_SUPPORTED) add { ControlSwitch(settings) }
+                        if (option == AssistantOption.ASK) add { ControlSwitch(settings) }
                     }
                 },
             )
@@ -249,7 +247,7 @@ private fun PhoneUseStep(settings: SettingsRepository, visit: Int, onOpen: () ->
     val context = LocalContext.current
     val config by settings.phoneUse.collectAsState()
     val ready by produceState(false, config, visit) {
-        value = config.enabled && (context.applicationContext as? AgoraApplication)?.awaitContainer()?.phoneUse?.readiness(config.mode) == true
+        value = config.enabled && (context.applicationContext as? NoirApplication)?.awaitContainer()?.phoneUse?.readiness(config.mode) == true
     }
     SetupStep(PhoneUseIcon, R.string.phone_title, R.string.assistant_phone_use_desc, R.string.assistant_setup_group, ready, onOpen)
 }

@@ -21,15 +21,10 @@
     <string name="mcp_headers">Cabeçalhos personalizados</string>
     <string name="mcp_headers_desc">Adicione apenas os cabeçalhos exigidos pelo servidor. Os valores são armazenados com criptografia.</string>
     <string name="mcp_no_headers">Nenhum cabeçalho personalizado</string>
-    <string name="mcp_headers_error">Cada linha deve usar Nome: Valor</string>
     <string name="mcp_header_name">Nome do cabeçalho</string>
     <string name="mcp_header_value">Valor do cabeçalho</string>
-    <string name="mcp_header_name_error">Use um nome de cabeçalho HTTP único e não reservado</string>
-    <string name="mcp_header_value_error">Insira um valor sem caracteres de controle</string>
     <string name="mcp_add_header">Adicionar cabeçalho</string>
     <string name="mcp_delete_header">Excluir cabeçalho</string>
-    <string name="mcp_timeout">Tempo limite (segundos)</string>
-    <string name="mcp_timeout_desc">5–300 segundos</string>
     <string name="mcp_status">Status</string>
     <string name="mcp_status_idle">Inativo</string>
     <string name="mcp_status_connecting">Conectando…</string>
@@ -38,5 +33,4 @@
     <string name="mcp_status_error">Erro de conexão</string>
     <string name="mcp_refresh">Reconectar</string>
     <string name="mcp_tools_count">Ferramentas (%1$d)</string>
-    <string name="mcp_tool_no_description">Sem descrição</string>
 </resources>

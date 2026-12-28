@@ -21,7 +21,6 @@
     <string name="tool_creating_skill_subject">Создание %1$s…</string>
     <string name="tool_editing_skill_subject">Изменение %1$s…</string>
     <string name="tool_deleting_skill_subject">Удаление %1$s…</string>
-    <string name="tool_listed_skills">Перечислено навыков: %1$d</string>
     <string name="tool_listed_skills_default">Навыки перечислены</string>
     <string name="tool_read_skill_done">Прочитано: %1$s</string>
     <string name="tool_read_skill_done_default">Навык прочитан</string>
@@ -32,7 +31,6 @@
     <string name="tool_deleted_skill">Удалено: %1$s</string>
     <string name="tool_deleted_skill_default">Навык удалён</string>
     <string name="tool_created_task_subject">Создано: %1$s</string>
-    <string name="tool_listed_task_count">Перечислено задач: %1$d</string>
     <string name="tool_deleted_task_subject">Удалено: %1$s</string>
     <string name="tool_failed_to_read">Не удалось прочитать %1$s</string>
     <string name="tool_read_failed_default">Не удалось прочитать</string>
@@ -57,8 +55,6 @@
     <string name="tool_list_failed_default">Не удалось перечислить элементы</string>
     <string name="tool_loop_start_failed">Не удалось запустить цикл</string>
     <string name="tool_loop_stop_failed">Не удалось остановить цикл</string>
-    <string name="tool_reading_files_count">Чтение файлов: %1$d…</string>
-    <string name="tool_read_files_count">Прочитано файлов: %1$d</string>
     <string name="tool_read_content_empty">Содержимое файлов не возвращено</string>
     <string name="tool_read_conversation_empty">Сообщения беседы не возвращены</string>
     <string name="tool_ask_user">Спросить Пользователя</string>

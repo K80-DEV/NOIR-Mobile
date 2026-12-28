@@ -62,8 +62,8 @@ import kotlinx.coroutines.runBlocking
 import androidx.test.core.app.ApplicationProvider
 import com.mikepenz.markdown.compose.LocalMarkdownColors
 import com.newoether.agora.R
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.theme.ChatType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -614,7 +614,7 @@ class HtmlPreviewCodeContentTest {
         compose.setContent {
             drawingView = LocalView.current
             MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme(surface = Color.Black)) {
-                CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true)) {
+                CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true)) {
                     Box(Modifier.width(180.dp).height(180.dp).background(Color.Red).testTag("canvas")) {
                         Box(Modifier.matchParentSize().clickable { clicks++ })
                         HtmlPreviewLoadingOverlay(loading.value)
@@ -673,7 +673,7 @@ class HtmlPreviewCodeContentTest {
     ) = compose.setContent {
         drawingView = LocalView.current
         clipboard = LocalClipboardManager.current
-        CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true)) {
+        CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true)) {
             MaterialTheme {
                 val assets = rememberChatMarkdownAssets(MaterialTheme.colorScheme.onSurface)
                 val mediaScope = androidx.compose.runtime.rememberCoroutineScope()

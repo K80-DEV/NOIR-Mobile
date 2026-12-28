@@ -32,9 +32,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
+import com.newoether.agora.ui.theme.NoirTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -62,7 +62,7 @@ class PhoneControlStripTest {
         compose.setContent {
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 CompositionLocalProvider(
-                    LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduced),
+                    LocalNoirMotionPolicy provides NoirMotionPolicy(reduced),
                     LocalLayoutDirection provides direction,
                 ) {
                     baseColor = MaterialTheme.colorScheme.primaryContainer
@@ -198,7 +198,7 @@ class PhoneControlStripTest {
     fun longMcpStatusLeavesStopTouchableAtLargeUiFontSize() {
         val longStatus = "Search Archived Documents Across All Shared Workspaces"
         compose.setContent {
-            AgoraTheme(uiFontScalePercent = 150) {
+            NoirTheme(uiFontScalePercent = 150) {
                 Box(Modifier.fillMaxWidth().testTag("viewport").padding(horizontal = 12.dp)) {
                     PhoneControlStrip(0, status, { stops++ }, onDrag = { movement += it })
                 }

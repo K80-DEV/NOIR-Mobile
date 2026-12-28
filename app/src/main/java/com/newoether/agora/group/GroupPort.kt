@@ -1,6 +1,7 @@
 package com.newoether.agora.group
 
 import com.newoether.agora.util.DebugLog
+import com.newoether.agora.util.PeerPlaces
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -16,7 +17,6 @@ import java.security.spec.ECGenParameterSpec
 import java.util.Date
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
-import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
@@ -35,8 +35,7 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 internal class GroupPort(private val home: GroupHome, private val now: () -> Long) {
     private var socket: ServerSocket? = null
     private var guard: ScheduledExecutorService? = null
-    private val places = mutableMapOf<InetAddress, Int>()
-    private val workers = Semaphore(MOST_WORKERS)
+    private val places = PeerPlaces(MOST_WORKERS, MOST_PER_ADDRESS)
     private val limiter = GroupLimiter(now)
 
     val isOpen @Synchronized get() = socket?.isClosed == false
@@ -76,12 +75,7 @@ internal class GroupPort(private val home: GroupHome, private val now: () -> Lon
     private fun take(guest: Socket, context: SSLContext, watch: ScheduledExecutorService) {
         val ip = guest.inetAddress
         val near = isNear(ip)
-        val room = synchronized(places) {
-            val free = places.getOrDefault(ip, 0) < MOST_PER_ADDRESS && (near || home.anyInternet) && workers.tryAcquire()
-            if (free) places[ip] = places.getOrDefault(ip, 0) + 1
-            free
-        }
-        if (!room) return shut(guest)
+        if (!near && !home.anyInternet || !places.take(ip)) return shut(guest)
         thread(name = "group-guest", isDaemon = true) {
             try {
                 work(guest, context, watch, ip, near)
@@ -89,8 +83,7 @@ internal class GroupPort(private val home: GroupHome, private val now: () -> Lon
                 DebugLog.d("GroupPort", "refused: ${error.javaClass.simpleName}")
             } finally {
                 shut(guest)
-                synchronized(places) { places[ip]?.let { if (it > 1) places[ip] = it - 1 else places.remove(ip) } }
-                workers.release()
+                places.leave(ip)
             }
         }
     }
@@ -107,10 +100,11 @@ internal class GroupPort(private val home: GroupHome, private val now: () -> Lon
         tls.startHandshake()
         val request = read(tls.inputStream)
         limit.cancel(false)
-        val answer = request?.takeIf { limiter.allow("ask|$ip", 600, 600) }?.let { (path, body) ->
+        val peer = PeerPlaces.nameOf(ip)
+        val answer = request?.takeIf { limiter.allow("ask|$peer", 600, 600) }?.let { (path, body) ->
             runCatching {
                 when (path) {
-                    "/h" -> if (limiter.allow("hello|$ip", 30, 60)) home.welcome(body, near) else null
+                    "/h" -> if (limiter.allow("hello|$peer", 30, 60)) home.welcome(body, near) else null
                     "/m" -> runBlocking { home.receive(body, near) }
                     else -> null
                 }

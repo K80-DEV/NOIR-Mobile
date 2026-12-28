@@ -3,7 +3,6 @@
     <string name="lib_local">Solo en este dispositivo</string>
     <string name="lib_wait">Esperando la aprobación del otro dispositivo</string>
     <string name="lib_active">Compartido con el dispositivo vinculado</string>
-    <string name="lib_review">Elige la versión para ambos dispositivos. Al confirmar la eliminación se borran ambas copias.</string>
     <string name="lib_grant">¿Compartir %2$d elementos locales (%3$d bytes) con %1$s tras la aprobación de ambos dispositivos? Se incluyen cambios futuros tuyos y de las herramientas, incluso en chats privados, y eliminaciones confirmadas. Las instrucciones seleccionadas y la memoria activa pueden afectar a futuras consultas al modelo. Actualiza ambas aplicaciones.</string>
     <string name="lib_stop">Ambos dispositivos conservarán sus copias.</string>
     <string name="lib_new_title">Nuevo título (opcional)</string>
@@ -12,7 +11,6 @@
     <string name="lib_clear">Borrar memoria activa en ambos dispositivos</string>
     <string name="lib_grant_title">¿Sincronizar %1$s?</string>
     <string name="lib_stop_title">¿Dejar de sincronizar %1$s?</string>
-    <string name="lib_review_title">¿Aplicar los cambios a %1$s?</string>
     <string name="lib_sync">Sincronizar</string>
     <string name="lib_compare">Comparar versiones</string>
     <string name="lib_pending">Revisar cambios pendientes</string>

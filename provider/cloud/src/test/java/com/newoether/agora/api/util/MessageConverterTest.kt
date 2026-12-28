@@ -1,9 +1,6 @@
 package com.newoether.agora.api.util
 
 import android.app.Application
-import com.newoether.agora.api.OpenAiContentPart
-import com.newoether.agora.api.OpenAiImageUrl
-import com.newoether.agora.api.OpenAiMessage
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.ImageArtifact
 import com.newoether.agora.model.MessageSegment

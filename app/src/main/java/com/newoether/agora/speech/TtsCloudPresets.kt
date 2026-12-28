@@ -9,7 +9,7 @@ internal data class TtsVoicePreset(val id: String, val label: String = id)
 /**
  * A cloud synthesizer preset. [savedKeyProvider] names the chat Provider whose saved key can be
  * reused (case-insensitive match against the API key list); null means the vendor has no chat
- * Provider in Agora and always needs its own key.
+ * Provider in NOIR and always needs its own key.
  */
 internal data class TtsCloudPreset(
     val id: String,

@@ -40,7 +40,7 @@ import com.newoether.agora.ui.chat.message.assistantErrorContent
 import com.newoether.agora.ui.chat.message.isVisibleAnswerSegment
 import com.newoether.agora.ui.chat.message.withAskUserDisplayText
 import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
@@ -58,7 +58,7 @@ internal fun BoxScope.MessageNavigator(
     terminalAnswerIds: Set<String>? = null,
 ) {
     val list = scroll.listState
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val turns = nav.turns

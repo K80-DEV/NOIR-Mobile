@@ -8,7 +8,6 @@
     <string name="peer_purge">Supprimer définitivement</string>
     <string name="peer_purge_question">Supprimer définitivement ?</string>
     <string name="peer_purge_desc">Cette discussion partagée sera définitivement supprimée sur les deux appareils. Cette action est irréversible.\n\n%1$s</string>
-    <string name="peer_purged">Suppression définitive</string>
     <string name="peer_recovery">Modifications récupérées</string>
     <string name="peer_removed">Retirées de cet appareil</string>
     <string name="peer_remove">Retirer de cet appareil</string>
@@ -25,6 +24,5 @@
     <string name="peer_other_title">Utiliser l’autre titre</string>
     <string name="peer_branch_desc">Cette modification sera synchronisée sur les deux appareils.\n\n%1$s</string>
     <string name="peer_local_delete_desc">Seule la copie sur cet appareil sera supprimée.</string>
-    <string name="peer_forget_retained">Enregistrez les modifications récupérées et videz la corbeille partagée avant d’oublier cet appareil.</string>
     <string name="peer_trash_clock_hold">Suppression automatique suspendue. Vérifiez l’heure des deux appareils.</string>
 </resources>

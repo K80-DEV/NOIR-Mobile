@@ -4,7 +4,7 @@ NOIR 支持 Android 8.0 及更高版本。首次使用时可选择在线提供�
 
 ## 安装
 
-可从 F-Droid、Google Play 或 GitHub Releases 安装。Google Play 和 F-Droid 版均提供可选的[本地 Linux 沙箱](sandbox.md)。
+从 [GitHub 的发布页面](https://github.com/K80-DEV/noir-mobile/releases)下载并安装 NOIR。应用内含可选的[本地 Linux 沙箱](sandbox.md)。
 
 ## 首次配置
 

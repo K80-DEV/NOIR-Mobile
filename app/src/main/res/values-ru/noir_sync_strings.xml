@@ -195,6 +195,8 @@
     <string name="noir_link_title">Открыть этот адрес?</string>
     <string name="noir_link_from">NOIR составил этот адрес сам. Проверьте, что в нём нет ничего личного: сайт увидит его целиком.</string>
     <string name="link_question">Открыть этот адрес?\n\n%1$s\n\nАссистент составил его сам. Проверьте, что в нём нет ничего личного: %2$s увидит его целиком.</string>
+    <string name="link_question_inside">Открыть это устройство в вашей сети?\n\n%1$s\n\nАдрес ведёт на %2$s. Вы не называли его в этом чате. Веб-страница может направить туда ассистента, например на ваш роутер. Открывайте, только если вы этого ожидаете.</string>
+    <string name="noir_link_inside">Адрес ведёт на устройство в сети вашего сервера NOIR (%1$s), и вы не называли его в чате. Веб-страница может направить туда ИИ. Открывайте, только если вы этого ожидаете.</string>
     <string name="link_open_once">Открыть один раз</string>
     <string name="link_open_always">Всегда открывать %1$s</string>
     <string name="link_no">Нет</string>
@@ -205,7 +207,7 @@
     <string name="links_remove">Снова спрашивать о %1$s</string>
     <string name="noir_keys_title">Ключи API и подключения</string>
     <string name="noir_keys_sync">Синхронизировать ключи API и подключения</string>
-    <string name="noir_keys_sync_info">Ключи провайдеров и поиска, GitHub, Home Assistant, Nextcloud и OPNsense. В Google и Microsoft нужно входить на каждом устройстве. Удалённый ключ остаётся на другой стороне.</string>
+    <string name="noir_keys_sync_info">Ключи провайдеров и поиска, ваш собственный провайдер, подключения и серверы MCP. В Google и Microsoft нужно входить на каждом устройстве. Удалённое остаётся на другой стороне.</string>
     <string name="noir_keys_again">Ввести пароль ещё раз</string>
     <string name="noir_keys_again_info">Синхронизация ключей прекратилась вместе с прошлым входом.</string>
     <string name="noir_keys_ask">Введите пароль учётной записи NOIR. После этого телефон сможет читать и менять сохранённые в ней ключи. Сайт по-прежнему их не показывает.</string>

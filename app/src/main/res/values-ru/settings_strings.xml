@@ -21,14 +21,10 @@
     <string name="search_desc">Доступ к истории бесед и метод поиска</string>
 
     <!-- Settings - Provider Page -->
-    <string name="provider_api_provider">Провайдер ИИ</string>
     <string name="provider_base_url">Базовый URL</string>
     <string name="provider_api_keys">API-ключи</string>
-    <string name="provider_api_keys_optional">API-ключи (необязательно)</string>
     <string name="provider_no_keys">Нет ключей, настроенных для %1$s</string>
-    <string name="provider_keys_count">Настроено ключей: %1$d</string>
     <string name="provider_add_key">Добавить новый ключ</string>
-    <string name="provider_select_provider">Выбрать провайдера ИИ</string>
     <string name="provider_edit_key">Изменить API-ключ</string>
     <string name="provider_add_key_title">Добавить API-ключ</string>
     <string name="provider_key_name_hint">Название (напр. Рабочий)</string>
@@ -40,10 +36,7 @@
     <string name="provider_delete">Удалить</string>
     <string name="provider_edit">Изменить</string>
     <string name="provider_cancel">Отмена</string>
-    <string name="custom_provider_badge">Свой</string>
-    <string name="custom_provider_add">Добавить</string>
     <string name="custom_provider_add_title">Добавить провайдера</string>
-    <string name="custom_provider_empty">Пользовательские провайдеры не добавлены</string>
     <string name="settings_group_multimodal">Мультимодальность</string>
     <string name="settings_image_gen">Генерация изображений</string>
     <string name="settings_image_gen_desc">Создание изображений по текстовому запросу</string>
@@ -53,10 +46,8 @@
     <string name="image_gen_no_model">Модель не выбрана</string>
     <string name="image_gen_select_model">Выбрать модель изображений</string>
     <string name="image_gen_size">Размер по умолчанию</string>
-    <string name="image_gen_size_hint">1024x1024</string>
     <string name="image_gen_show_all">Показать все модели</string>
     <string name="tool_generate_image">Создать изображение</string>
-    <string name="tool_generating_image">Создание изображения…</string>
     <string name="tool_generated_image">Изображение создано</string>
     <string name="img_action_save">Сохранить в галерею</string>
     <string name="img_action_share">Поделиться</string>
@@ -78,8 +69,6 @@
 
     <!-- Settings - Prompts Page -->
     <string name="prompts_title">Системные промпты</string>
-    <string name="prompts_default">Системный промпт по умолчанию</string>
-    <string name="prompts_default_desc">Определите глобальные роли или правила</string>
     <string name="prompts_add">Добавить новый промпт</string>
     <string name="prompts_edit_title">Изменить системный промпт</string>
     <string name="prompts_add_title">Добавить системный промпт</string>
@@ -103,18 +92,12 @@
     <string name="template_tab_system_desc">Определяет системное сообщение, отправляемое модели.</string>
     <string name="template_tab_user_desc">Определяет структуру вокруг каждого обычного сообщения пользователя.</string>
     <string name="template_tab_assistant_desc">Определяет структуру вокруг каждого обычного сообщения ассистента.</string>
-    <string name="template_empty_hint">Нет элементов. Добавьте текст или переменные ниже.</string>
-    <string name="template_add_text">Добавить текст</string>
     <string name="template_add_variable">Добавить переменную</string>
     <string name="template_user_message">Сообщение пользователя</string>
     <string name="template_assistant_reply">Ответ ассистента</string>
     <string name="template_preview">Предпросмотр</string>
     <string name="template_preview_empty">(Пусто)</string>
     <string name="template_variable_picker_title">Выбрать переменную</string>
-    <string name="template_custom_text_label">Текст</string>
-    <string name="template_insert_title">Вставить элемент</string>
-    <string name="template_move_up">Вверх</string>
-    <string name="template_move_down">Вниз</string>
 
     <!-- Settings - Models Page -->
     <string name="models_title">Модели</string>
@@ -129,10 +112,8 @@
     <string name="models_search_empty">Подходящие модели не найдены</string>
     <string name="models_clear_search">Очистить поиск моделей</string>
     <string name="models_custom_exists">Эта модель уже существует</string>
-    <string name="models_available">Доступные модели</string>
     <string name="models_sync">Синхронизировать со всеми провайдерами</string>
     <string name="models_sync_desc">Получить последний список моделей для всех настроенных API</string>
-    <string name="models_count">Доступно моделей: %1$d</string>
     <string name="models_count_status">%1$d включено · всего %2$d</string>
     <string name="models_search_count_status">%1$d включено · совпадений: %2$d</string>
     <string name="models_delete_custom_title">Удалить пользовательскую модель?</string>
@@ -149,8 +130,6 @@
     <string name="context_window">Окно контекста</string>
     <string name="context_window_desc">Максимальный контекст, доступный для одной генерации</string>
     <string name="context_window_default">Окно контекста по умолчанию</string>
-    <string name="context_token_budget_value">Примерно %1$s токенов</string>
-    <string name="context_retain">Сохранять %1$d последних сообщений</string>
     <string name="context_visualize">Визуализировать заполнение контекста</string>
     <string name="context_visualize_desc">Затемнять сообщения вне окна контекста</string>
     <string name="gen_temperature">Температура</string>
@@ -164,19 +143,13 @@
     <string name="gen_frequency_penalty_desc">Штрафует повторение токенов (от -2.0 до 2.0)</string>
     <string name="gen_presence_penalty">Штраф за присутствие</string>
     <string name="gen_presence_penalty_desc">Поощряет разнообразие тем (от -2.0 до 2.0)</string>
-    <string name="gen_default_value">По умолчанию</string>
     <string name="gen_reset">Сбросить</string>
     <string name="generation_params">Параметры генерации по умолчанию</string>
     <string name="default_thinking">Размышление по умолчанию</string>
     <string name="gen_thinking_enabled">Размышление</string>
-    <string name="gen_thinking_enabled_desc">Включить способность модели к размышлению/рассуждению</string>
     <string name="replay_reasoning_in_history">Повторять рассуждения в истории</string>
     <string name="replay_reasoning_in_history_desc">Отправлять reasoning_content в каждом сообщении ассистента; модели, требующие это поле, принимают пустое значение</string>
     <string name="attachments_group_title">Вложения</string>
-    <string name="attachment_sandbox_link">Ссылки на файлы в песочнице</string>
-    <string name="attachment_sandbox_link_desc">Прикреплять файлы ссылками на песочницу, когда она доступна, иначе встраивать содержимое; выкл.: всегда встраивать</string>
-    <string name="gen_thinking_level">Уровень размышления</string>
-    <string name="gen_thinking_level_desc">Управляет глубиной размышления; выше = более тщательное рассуждение</string>
     <string name="gen_thinking_level_low">Низкий</string>
     <string name="gen_thinking_level_medium">Средний</string>
     <string name="gen_thinking_level_high">Высокий</string>
@@ -190,21 +163,11 @@
     <string name="thinking_budget_input_label">Бюджет (токены)</string>
     <string name="thinking_control_on">Включено</string>
     <string name="thinking_control_off">Выкл.</string>
-    <string name="thinking_control_auto">Авто</string>
-    <string name="thinking_control_quick">Быстро</string>
-    <string name="thinking_control_balanced">Сбалансировано</string>
-    <string name="thinking_control_deep">Глубоко</string>
-    <string name="thinking_control_extreme">Экстремально</string>
-    <string name="thinking_control_effort">Сила</string>
-    <string name="thinking_control_budget">Бюджет токенов</string>
     <string name="thinking_advanced_hide">Скрыть дополнительно</string>
-    <string name="thinking_budget_dynamic">Динамически</string>
     <string name="thinking_budget_tokens">Токенов: %1$d</string>
-    <string name="thinking_budget_custom">Пользовательский</string>
     <string name="thinking_budget_note">Бюджет размышления использует скрытые выходные токены перед видимым ответом. Более высокие значения могут улучшить сложные задачи, но могут быть медленнее и дороже.</string>
     <string name="advanced_settings">Дополнительно</string>
     <string name="advanced_generation_title">Дополнительные настройки</string>
-    <string name="advanced_per_conversation">Переопределения для отдельной беседы</string>
     <string name="appearance_interface">Интерфейс</string>
     <string name="sidebar_width">Ширина боковой панели</string>
     <string name="sidebar_width_desc">Настройте ширину боковой панели чата.</string>
@@ -213,7 +176,6 @@
     <string name="appearance_theme_color">Тема и цвета</string>
     <string name="appearance_motion_feedback">Движение и обратная связь</string>
     <string name="appearance_chat_display">Отображение чата</string>
-    <string name="message_display">Отображение сообщений</string>
     <string name="tool_call_display_mode">Блоки размышлений и инструментов</string>
     <string name="tool_call_display_mode_timeline">Хронология</string>
     <string name="tool_call_display_mode_grouped_timeline">Сгруппировано</string>
@@ -221,7 +183,6 @@
     <string name="tool_call_display_mode_grouped_timeline_desc">Сохранять хронологию, но объединять соседние блоки размышлений, инструментов и изображений</string>
     <string name="auto_expand_active_group">Автоматически раскрывать активную группу</string>
     <string name="auto_expand_active_group_desc">Автоматически раскрывает текущую группу размышлений и инструментов и сворачивает её, когда модель продолжает.</string>
-    <string name="interaction_feedback">Обратная связь взаимодействия</string>
     <string name="stick_to_bottom">Оставаться внизу</string>
     <string name="stick_to_bottom_desc">Автоматически следить за новым содержимым во время создания ответа.</string>
     <string name="haptic_feedback">Тактильная отдача</string>
@@ -273,8 +234,6 @@
     <string name="shell_device_url_hint">http://192.168.1.100:14216</string>
     <string name="shell_device_key">API-ключ</string>
     <string name="shell_device_key_hint">Необязательный bearer-токен</string>
-    <string name="shell_device_timeout">Тайм-аут (секунды)</string>
-    <string name="shell_timeout_value">%d с</string>
     <string name="shell_devices">Устройства</string>
     <string name="shell_add_device">Добавить устройство</string>
     <string name="shell_remove_device">Удалить</string>
@@ -309,13 +268,10 @@
     <!-- Settings - Sandbox Management -->
     <string name="sandbox_mgmt_title">Управление песочницей</string>
     <string name="sandbox_env">Окружение</string>
-    <string name="sandbox_alpine_version">Alpine Linux</string>
-    <string name="sandbox_disk_usage">Использование диска</string>
     <string name="sandbox_install">Установить</string>
     <string name="sandbox_install_packages">Установить пакеты</string>
     <string name="sandbox_package_name">Имя пакета</string>
     <string name="sandbox_quick_install">Быстрая установка</string>
-    <string name="sandbox_installed">Установленные пакеты</string>
     <string name="sandbox_no_packages">Нет установленных пакетов для отображения.</string>
     <string name="sandbox_danger_zone">Опасная зона</string>
     <string name="sandbox_reset">Сбросить окружение</string>
@@ -343,9 +299,6 @@
     <string name="sandbox_preparing_rootfs">Подготовка…</string>
     <string name="sandbox_mirror_desc">Загружать систему Linux и пакеты из этого источника</string>
     <string name="sandbox_mirror_official">Официальный</string>
-    <string name="sandbox_mirror_applied">Источники пакетов обновлены</string>
-    <string name="sandbox_mirror_failed">Не удалось обновить источники пакетов</string>
-    <string name="sandbox_install_failed">Не удалось установить</string>
     <string name="sandbox_installed_label">Установлено</string>
     <string name="sandbox_failed_label">Ошибка</string>
     <string name="sandbox_dashboard_summary">Установлено пакетов: %d · aarch64</string>
@@ -409,7 +362,6 @@
     <string name="memory_active_empty">Активная память не задана. Модель будет помнить это во всех беседах.</string>
     <string name="memory_saved_title">Сохранённая память</string>
     <string name="memory_add">Добавить в память</string>
-    <string name="memory_add_desc">Добавить новую запись в сохранённую память</string>
     <string name="memory_no_files">Пока нет записей памяти</string>
     <string name="memory_create_hint">Создайте запись памяти или позвольте модели создать её через вызов инструмента</string>
     <string name="memory_edit_active">Изменить активную память</string>
@@ -466,7 +418,6 @@
     <string name="font_invalid_file">Неверный файл шрифта</string>
     <string name="dynamic_color">Динамические цвета</string>
     <string name="dynamic_color_desc">Использовать цвета, создаваемые системой по обоям (Android 12+)</string>
-    <string name="visual_effects">Визуальные эффекты</string>
     <string name="blur_effects">Эффекты размытия</string>
     <string name="blur_effects_desc">Размывать верхнюю часть списка чата под панелью инструментов. Отключите, чтобы сэкономить производительность.</string>
     <string name="parse_inline_dollar_math">Анализировать $…$ как встроенные формулы</string>
@@ -488,8 +439,6 @@
 
     <!-- Sync -->
     <string name="sync_success_providers">Успешно синхронизировано провайдеров: %1$d</string>
-    <string name="sync_partial">Синхронизировано: %1$s; Ошибки: %2$s</string>
-    <string name="sync_failed_providers">Не удалось синхронизировать: %1$s</string>
     <string name="sync_no_providers">Нет провайдеров для синхронизации</string>
     <string name="sync_completed">Синхронизация завершена</string>
     <string name="sync_error_no_models">Модели не возвращены</string>
@@ -534,8 +483,6 @@
     <string name="openai_service_tier_auto">Авто</string>
     <string name="openai_service_tier_default">По умолчанию</string>
     <string name="openai_service_tier_flex">Гибкий</string>
-    <string name="openai_service_tier_scale">Масштаб</string>
-    <string name="openai_service_tier_priority">Приоритет</string>
     <string name="openai_service_tier_fast">Быстрый</string>
     <string name="openai_service_tier_ultrafast">Ультрабыстрый</string>
     <string name="settings_interaction">Взаимодействие</string>
@@ -557,10 +504,6 @@
     <string name="install_guide_install">Установка</string>
     <string name="install_guide_connect">Подключение в NOIR</string>
     <string name="install_guide_platform">Целевая система</string>
-    <string name="install_guide_copy_command">Копировать команду</string>
-    <string name="install_guide_run_on_target">Скопируйте команду и выполните её на целевом компьютере или в Termux на целевом устройстве.</string>
-    <string name="install_guide_source">Исходный код</string>
-    <string name="install_guide_name_mapping">Выберите уникальное имя устройства и сохраните его на экране добавления устройства.</string>
     <string name="install_guide_windows">Windows</string>
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
@@ -574,14 +517,11 @@
     <string name="conch_guide_user_mode">Новые установки по умолчанию используют пользовательский режим. Выбирайте системный режим только для общесистемной службы.</string>
     <string name="conch_guide_linger">В Linux для работы до входа в систему нужно явно включить linger. Включайте его только при необходимости.</string>
     <string name="conch_guide_mode_preserved">Для существующей установки сохраняйте текущий режим, если вы явно не намерены его изменить.</string>
-    <string name="conch_guide_address_mapping">Введите доступный адрес службы из вывода установщика в поле URL сервера.</string>
-    <string name="conch_guide_key_mapping">Скопируйте ключ API из вывода установщика в поле ключа API. Храните ключ в тайне.</string>
     <string name="filo_guide_title">Что такое Filo?</string>
     <string name="filo_guide_description">Filo подключает NOIR к поддерживаемым нативным сеансам программирования на вашем компьютере.</string>
     <string name="filo_guide_windows_terminal">На целевом компьютере с Windows x64 откройте PowerShell от имени администратора.</string>
     <string name="filo_guide_selected_user">Выберите учётную запись Windows, запускающую нативный клиент. Для доступа к Codex Desktop он должен быть установлен и настроен для этой записи.</string>
     <string name="filo_guide_address_mapping">Введите доступный URL службы через IPv4-адрес целевого компьютера в tailnet. localhost работает только на самом целевом компьютере.</string>
-    <string name="filo_guide_token_mapping">Скопируйте токен доступа из вывода установщика в поле токена доступа. Храните токен в тайне.</string>
     <string name="filo_guide_scope">Источники и управление зависят от установленных клиентов и заявленных возможностей. Claude Code требует явного включения Mod. Chat и Cowork не поддерживаются.</string>
     <string name="install_guide_help">Справка</string>
     <string name="install_guide_open_terminal">Откройте терминал</string>

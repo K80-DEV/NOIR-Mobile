@@ -15,7 +15,6 @@ import com.newoether.agora.data.local.EmbeddingCacheCounts
 import com.newoether.agora.data.local.HistorySearchFilter
 import com.newoether.agora.data.local.MaintenanceDebtDao
 import com.newoether.agora.data.local.MaintenanceDebtEntity
-import com.newoether.agora.data.local.MessageAttachmentReference
 import com.newoether.agora.data.local.MessageContextTopology
 import com.newoether.agora.data.local.MessageEntity
 import com.newoether.agora.data.local.NewChatPersistEntity
@@ -43,7 +42,6 @@ import com.newoether.agora.service.MaintenanceDebtWorker
 import com.newoether.agora.util.AttachmentFiles
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 

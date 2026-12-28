@@ -41,7 +41,7 @@ import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
 import com.newoether.agora.data.PredefinedVariables
 import com.newoether.agora.data.PromptTemplateItem
 import com.newoether.agora.data.SystemPromptEntry
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareModalBottomSheet as ModalBottomSheet
 import com.newoether.agora.ui.components.rememberUnsavedChangesBack
 import com.newoether.agora.ui.components.sheetOptionClickable
@@ -98,7 +98,7 @@ fun SystemPromptEditorPage(
     onBack: () -> Unit,
     showDocFab: Boolean = true
 ) {
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val isEdit = entry != null && !isNew
     var title by remember { mutableStateOf(entry?.title ?: "") }
     var selectedTab by remember { mutableIntStateOf(0) }

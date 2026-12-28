@@ -30,7 +30,6 @@ import androidx.compose.foundation.text.input.*
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,13 +56,12 @@ import com.newoether.agora.model.ThinkingSegmentDisplayModes
 import com.newoether.agora.ui.chat.ConversationSearchMatch
 import com.newoether.agora.ui.chat.conversationSearchMatchRanges
 import com.newoether.agora.ui.chat.deletionRemovesEntireConversation
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.ui.components.*
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
-import com.mikepenz.markdown.compose.components.markdownComponents
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlinx.coroutines.flow.StateFlow
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 
 
 
@@ -191,8 +189,8 @@ internal fun MessageItem(
         )
     }
     var showCompactDetail by remember(message.id) { mutableStateOf(false) }
-    val haptics = LocalAgoraHaptics.current
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val haptics = LocalNoirHaptics.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val compactPresentation = contextCompactPillPresentation(message.status)
     val compactInProgress =
         message.isContextCompact() &&
@@ -549,7 +547,7 @@ internal fun ContextCompactPill(
     onDelete: () -> Unit = {},
 ) {
     var actionsExpanded by remember { mutableStateOf(false) }
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val pillShape = RoundedCornerShape(100.dp)
     val presentationTransition = updateTransition(
         targetState = presentation,
@@ -682,13 +680,13 @@ internal fun ContextCompactPill(
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     expanded = actionsExpanded,
                     onDismissRequest = { actionsExpanded = false },
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     tonalElevation = 16.dp,
                 ) {
-                    AgoraDropdownMenuItem(
+                    NoirDropdownMenuItem(
                         text = {
                             Text(
                                 text = stringResource(com.newoether.agora.R.string.recompact),
@@ -706,7 +704,7 @@ internal fun ContextCompactPill(
                             onRecompact()
                         },
                     )
-                    AgoraDropdownMenuItem(
+                    NoirDropdownMenuItem(
                         text = {
                             Text(
                                 text = stringResource(com.newoether.agora.R.string.delete),

@@ -13,7 +13,7 @@ Tùy thuộc vào cài đặt, xây dựng và hỗ trợ nhà cung cấp, các 
 - Máy chủ MCP
 - Nhiệm vụ và vòng lặp tự động hóa
 - Điều khiển từ xa Conch/SSH, quản lý công việc lâu bền, hoạt động tập tin và `file_view_image`
-- Môi trường cách ly F-Droid Alpine
+- Môi trường Linux cách ly
 
 ## Sử dụng điện thoại { #phone-use }
 

@@ -4,7 +4,7 @@ NOIR 支援 Android 8.0 及更高版本。首次使用時可選擇線上服務�
 
 ## 安裝 { #install }
 
-可從 F-Droid、Google Play 或 GitHub Releases 安裝。不同分發渠道的功能可能不同；整合 Alpine 沙盒只在 F-Droid 建置中提供。
+從 [GitHub 的發行頁面](https://github.com/K80-DEV/noir-mobile/releases)下載並安裝 NOIR。應用內含可選的[本機 Linux 沙盒](sandbox.md)。
 
 ## 首次設定 { #first-setup }
 

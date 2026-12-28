@@ -7,8 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.AskUserController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -44,7 +44,7 @@ class UserInteractionBarExitTest {
         var inset = 0f
         val gone = mutableListOf<String>()
         compose.setContent {
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(true)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(true)) {
                 UserInteractionBar(
                     conversationId = "c", interactions = interactions, autoWrapCodeBlocks = false,
                     onSubmitQuestions = {}, onSkipQuestion = {}, onShellDecision = { _, _, _ -> },

@@ -118,8 +118,6 @@
     <string name="own_model_unsafe">يحتوي الأرشيف على مسارات غير آمنة، لذا لم يفك NOIR ضغطه.</string>
     <string name="own_model_no_run">لم يعمل النموذج على هذا الهاتف: %1$s</string>
     <string name="server_group">خادم خاص</string>
-    <string name="server_auto">تحسين لهذا الخادم</string>
-    <string name="server_auto_desc">يُبقي بداية المحادثة كما هي حتى لا يعيد الخادم قراءة كل شيء: ينتقل الوقت من موجّه النظام إلى كل رسالة، وتنتظر العناوين انتهاء الإجابة. بعد الاختبار يختار NOIR أيضًا إعدادات القراءة المسبقة ونتائج الأدوات القديمة. يعمل تلقائيًا مع العناوين المنزلية أو عبر VPN. اتركه مغلقًا للخدمات المدفوعة.</string>
     <string name="server_model">النموذج المستخدم في الاختبار</string>
     <string name="server_model_desc">يختلف السلوك بحسب المحرّك والنموذج.</string>
     <string name="server_test">اختبار خادمي</string>
@@ -144,6 +142,5 @@
     <string name="server_together">يجيب عن عدة طلبات في الوقت نفسه.</string>
     <string name="server_single">يجيب عن الطلبات واحدًا تلو الآخر.</string>
     <string name="server_single_on">يجيب عن الطلبات واحدًا تلو الآخر، لذلك تنتظر العناوين إجابتك.</string>
-    <string name="server_switch_on">هل هذا خادمك الخاص؟ إذن فعّل التحسين أعلاه.</string>
     <string name="server_sometimes">يتذكر المحادثة أحيانًا فقط. لديه عدة خانات، مثل خانة لكل بطاقة رسومات، ولا يختار دائمًا التي تعرف المحادثة. شغّله بخانة واحدة (parallel 1) لتعمل البطاقتان على المحادثة نفسها.</string>
 </resources>

@@ -10,7 +10,7 @@ class MarkdownGlyphProjectionTest {
     @Test
     fun inlineSyntaxDoesNotLendAgesToLinkLabelsOrEmphasis() {
         val source = "**甲**和[乙](https://example.org/丙)丙"
-        val node = MarkdownParser(AgoraMarkdownFlavour()).buildMarkdownTreeFromString(source).children.first()
+        val node = MarkdownParser(NoirMarkdownFlavour()).buildMarkdownTreeFromString(source).children.first()
         val spec = StreamingGlyphFadeSpec(source.length, LongArray(source.length) { it.toLong() })
         val fade = checkNotNull(spec.inlineFade(source, node, "甲和乙丙"))
         assertArrayEquals(longArrayOf(2, 5, 7, source.lastIndex.toLong()), fade.birthTimesMs)
@@ -19,7 +19,7 @@ class MarkdownGlyphProjectionTest {
     @Test
     fun appendAndCloseFence_preservesVisibleGlyphAges() {
         val tracker = StreamingTailFadeTracker()
-        val parser = MarkdownParser(AgoraMarkdownFlavour())
+        val parser = MarkdownParser(NoirMarkdownFlavour())
         var source = "~~~kt\n"
         val chunks = listOf("val a = 1", "\n", "val b = 2", "\n", "~", "~", "~", "\n")
         chunks.forEachIndexed { index, chunk ->

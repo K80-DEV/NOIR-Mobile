@@ -3,7 +3,6 @@
     <string name="lib_local">Cet appareil uniquement</string>
     <string name="lib_wait">En attente de l’accord de l’autre appareil</string>
     <string name="lib_active">Partagé avec l’appareil associé</string>
-    <string name="lib_review">Choisissez la version à conserver sur les deux appareils. La suppression confirmée efface les deux copies.</string>
     <string name="lib_grant">Partager %2$d éléments locaux (%3$d octets) avec %1$s après accord des deux appareils ? Cela inclut les modifications futures de votre part et des outils, même dans les discussions privées, et les suppressions confirmées. Les instructions choisies et la mémoire active peuvent affecter les futures requêtes au modèle. Mettez à jour les deux applications.</string>
     <string name="lib_stop">Les deux appareils conserveront leurs copies.</string>
     <string name="lib_new_title">Nouveau titre (facultatif)</string>
@@ -12,7 +11,6 @@
     <string name="lib_clear">Effacer la mémoire active sur les deux appareils</string>
     <string name="lib_grant_title">Synchroniser %1$s ?</string>
     <string name="lib_stop_title">Arrêter la synchronisation de %1$s ?</string>
-    <string name="lib_review_title">Appliquer les modifications à %1$s ?</string>
     <string name="lib_sync">Synchroniser</string>
     <string name="lib_compare">Comparer les versions</string>
     <string name="lib_pending">Examiner les modifications en attente</string>

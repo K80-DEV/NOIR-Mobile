@@ -4,7 +4,7 @@
 
 ## تثبيت { #install }
 
-قم بتثبيت NOIR من F-Droid أو Google Play أو صفحة الإصدارات على GitHub. تختلف الميزات حسب مصدر التطبيق. يتضمّن إصدار F-Droid بيئة Alpine المعزولة.
+نزّل NOIR من [صفحة الإصدارات على GitHub](https://github.com/K80-DEV/noir-mobile/releases). يتضمّن التطبيق [بيئة Linux معزولة](sandbox.md) اختيارية.
 
 ## الإعداد الأولي { #first-setup }
 

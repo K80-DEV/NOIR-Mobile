@@ -30,10 +30,18 @@ class ServerTuningStore(private val store: DataStore<Preferences>) {
         stored[SERVER_TUNING]?.let { runCatching { json.decodeFromString<Map<String, ServerTuning>>(it) }.getOrNull() }.orEmpty()
 
     companion object {
-        private val json = Json { ignoreUnknownKeys = true }
+        private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
         /** An address at home or in a VPN belongs to oneself. Everything else might cost something. */
-        fun planOf(tuning: ServerTuning?, address: String?) =
-            ServerPlan(tuning?.auto ?: (address != null && isLocalAddress(address)), tuning?.check)
+        fun planOf(tuning: ServerTuning?, address: String?): ServerPlan {
+            val server = tuning ?: ServerTuning()
+            val on = when (server.choice) {
+                ServerEngine.AUTO -> server.auto ?: (address != null && isLocalAddress(address))
+                ServerEngine.STRATA, ServerEngine.LLAMA -> true
+                ServerEngine.API, ServerEngine.OFF -> false
+                ServerEngine.OWN -> ServerPick.STEADY in server.picks
+            }
+            return ServerPlan(on, server.check, server.choice, server.picks)
+        }
     }
 }

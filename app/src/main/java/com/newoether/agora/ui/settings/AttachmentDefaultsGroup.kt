@@ -12,8 +12,8 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.AttachmentModes
 import com.newoether.agora.data.VideoDefault
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 
 internal fun embedLabel(type: String) = when (type) {
     "image" -> R.string.delivery_image
@@ -65,12 +65,12 @@ internal fun AttachmentDefaultsGroup(
                                 color = if (canChoose) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.widthIn(max = 150.dp))
-                            if (canChoose) AgoraDropdownMenu(
+                            if (canChoose) NoirDropdownMenu(
                                 expanded = expanded, onDismissRequest = { expanded = false },
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 16.dp,
                             ) {
                                 choices.forEach { option ->
-                                    AgoraDropdownMenuItem(
+                                    NoirDropdownMenuItem(
                                         text = { Text(stringResource(option.label)) },
                                         leadingIcon = {
                                             if (link == option.link && (link || option.label == current)) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)

@@ -7,7 +7,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.await
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.data.local.ChatDatabase
 import com.newoether.agora.data.local.SemanticIndexLedgerEntity
@@ -28,7 +28,7 @@ class SemanticMetadataWorker(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            val container = (applicationContext as AgoraApplication).awaitContainer()
+            val container = (applicationContext as NoirApplication).awaitContainer()
                 ?: return@withContext Result.retry()
             backfillMetadata(container.database)
             wakeActiveCache(container.database, container.settingsManager)

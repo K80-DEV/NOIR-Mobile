@@ -60,7 +60,7 @@ import com.newoether.agora.ui.chat.ChatDeleteConfirmDialog
 import com.newoether.agora.ui.chat.ChatDeleteDialogPhase
 import com.newoether.agora.ui.chat.bottombar.LegendRow
 import com.newoether.agora.ui.chat.bottombar.SegmentedBar
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.settings.CollapsingSettingsLazyScaffold
 import com.newoether.agora.ui.settings.PillTabSwitcher
 import com.newoether.agora.ui.settings.SettingsGroup
@@ -405,7 +405,7 @@ private fun ConversationStorageRow(
             leadingContent = {
                 // The check appears with the selection, so a normal tap never shifts the title. The gap
                 // after it animates inside this block; a slot-level spacer would indent every row.
-                val motion = LocalAgoraMotionPolicy.current
+                val motion = LocalNoirMotionPolicy.current
                 AnimatedVisibility(
                     visible = selecting,
                     enter = if (motion.allowSpatialTransitions) {
@@ -434,7 +434,7 @@ private fun ConversationStorageRow(
                     )
                     if (!selecting) {
                         Spacer(Modifier.width(4.dp))
-                        val motion = LocalAgoraMotionPolicy.current
+                        val motion = LocalNoirMotionPolicy.current
                         val rotation by animateFloatAsState(
                             targetValue = if (isExpanded) 180f else 0f,
                             animationSpec = if (motion.allowSpatialTransitions) tween(200) else snap(),

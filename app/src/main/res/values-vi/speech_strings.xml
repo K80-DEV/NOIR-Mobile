@@ -77,7 +77,6 @@
     <string name="tts_options">Phát Lại</string>
     <string name="tts_voice">Giọng Đọc</string>
     <string name="tts_voice_desc">Giọng người đọc dùng để tổng hợp giọng nói</string>
-    <string name="tts_voice_presets">Giọng Đọc Có Sẵn</string>
     <string name="tts_voice_system_default">Mặc Định Hệ Thống</string>
     <string name="tts_speed">Tốc Độ</string>
     <string name="tts_speed_desc">Tốc độ phát giọng nói được tạo</string>

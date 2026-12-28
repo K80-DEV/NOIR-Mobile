@@ -36,5 +36,4 @@
     <string name="tool_read_file_empty_default">Read file · empty</string>
     <string name="tool_web_search_no_result_default">No web results found</string>
     <string name="tool_conversation_search_no_result_default">No matching conversations found</string>
-    <string name="tool_conversation_search_done_default">Found %1$d conversations</string>
 </resources>

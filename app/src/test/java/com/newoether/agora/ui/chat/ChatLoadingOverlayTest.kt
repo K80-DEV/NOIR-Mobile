@@ -23,8 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
@@ -103,7 +103,7 @@ class ChatLoadingOverlayTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             MaterialTheme(colorScheme = lightColorScheme(background = Color.Red, primary = Color.Red)) {
-                CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reducedMotion)) {
+                CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reducedMotion)) {
                     drawingView = LocalView.current
                     Box(Modifier.size(300.dp, 600.dp).background(Color.White).testTag("fade-host")) {
                         Box(Modifier.fillMaxSize().testTag("click-target").clickable { clicks++ })

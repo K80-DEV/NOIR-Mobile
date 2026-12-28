@@ -62,7 +62,7 @@ internal class NoirSyncCoordinator(
     private val archive = NoirArchiveHistory(context, repository, settings, memory, skills, transfers)
     private val transfer = NoirTransfer(context, archive)
     private val legacy = NoirLocalHistory(repository)
-    private val library = NoirSyncLibrary(memory, settings)
+    private val library = NoirSyncLibrary(memory, settings, skills)
     private val metadata = context.getSharedPreferences("noir_sync_links", Context.MODE_PRIVATE)
     private val lock = Mutex()
 

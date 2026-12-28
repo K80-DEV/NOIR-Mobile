@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
+import com.newoether.agora.ui.theme.NoirTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -40,8 +40,8 @@ class PhoneOverlayLabelsTest {
 
     private fun start(reduced: Boolean = false) {
         compose.setContent {
-            AgoraTheme {
-                CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = reduced)) {
+            NoirTheme {
+                CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = reduced)) {
                     val measurer = rememberTextMeasurer()
                     val style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum")
                     zeroWidth = measurer.measure(AnnotatedString("0:00"), style, maxLines = 1, softWrap = false).size.width
@@ -151,7 +151,7 @@ class PhoneOverlayLabelsTest {
         var movement = Offset.Zero
         var stops = 0
         compose.setContent {
-            AgoraTheme {
+            NoirTheme {
                 Box(Modifier.size(360.dp, 200.dp)) {
                     PhoneControlStrip(0, "Thinking", { stops++ }, Modifier.testTag("strip"),
                         onDrag = { movement += it })

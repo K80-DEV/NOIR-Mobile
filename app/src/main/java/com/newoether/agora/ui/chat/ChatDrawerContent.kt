@@ -35,13 +35,12 @@ import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.Surface
@@ -90,8 +89,8 @@ import com.newoether.agora.ui.chat.search.DrawerSearchBar
 import com.newoether.agora.ui.chat.search.SearchResultItem
 import com.newoether.agora.ui.chat.search.rememberDrawerSearchState
 import com.newoether.agora.ui.components.clearFocusOnTap
-import com.newoether.agora.ui.common.LocalAgoraHaptics
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.common.LocalNoirHaptics
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.theme.ChatType
 import com.newoether.agora.util.verticalEdgeFade
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -174,8 +173,8 @@ internal fun ChatDrawerContent(
     onRequestRename: (String, String) -> Unit,
     onRequestDelete: (String) -> Unit,
 ) {
-    val haptics = LocalAgoraHaptics.current
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val haptics = LocalNoirHaptics.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -549,7 +548,7 @@ internal fun ChatDrawerContent(
                                             }
                                         }
 
-                                        AgoraDropdownMenu(
+                                        NoirDropdownMenu(
                                             containerColor =
                                                 MaterialTheme.colorScheme.surfaceContainer,
                                             tonalElevation = 16.dp,
@@ -564,7 +563,7 @@ internal fun ChatDrawerContent(
                                                 details = { peerDetails = conversation.id },
                                                 dismiss = { showMenu = false },
                                             )
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = { Text(stringResource(if (conversation.isPinned) {
                                                     R.string.unpin_conversation
                                                 } else {
@@ -588,7 +587,7 @@ internal fun ChatDrawerContent(
                                                     )
                                                 },
                                             )
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = {
                                                     Text(stringResource(R.string.generate_title))
                                                 },
@@ -604,7 +603,7 @@ internal fun ChatDrawerContent(
                                                     viewModel.generateTitle(conversation.id)
                                                 }
                                             )
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = { Text(stringResource(R.string.rename)) },
                                                 leadingIcon = {
                                                     Icon(
@@ -621,7 +620,7 @@ internal fun ChatDrawerContent(
                                                     )
                                                 }
                                             )
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = {
                                                     Text(
                                                         stringResource(

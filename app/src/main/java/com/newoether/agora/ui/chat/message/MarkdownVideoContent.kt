@@ -41,8 +41,8 @@ import com.newoether.agora.ui.chat.VideoPlayer
 import com.newoether.agora.ui.chat.rememberVideoPoster
 import com.newoether.agora.ui.common.DialogSnackbarHost
 import com.newoether.agora.ui.common.LocalSnackbarMessage
-import com.newoether.agora.ui.common.LocalAgoraHaptics
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.common.LocalNoirHaptics
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -83,8 +83,8 @@ internal fun MarkdownVideoCard(link: String, modifier: Modifier = Modifier) {
     val notify = LocalSnackbarMessage.current
     // Remote sessions have no media owner, so a Conch video stays an inert card there.
     val media = LocalShellMarkdownMedia.current
-    val haptics = LocalAgoraHaptics.current
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val haptics = LocalNoirHaptics.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val source = remember(link) { markdownVideoSource(link) }
     val managedDownload = (source is MarkdownVideoSource.Conch || source is MarkdownVideoSource.Remote) && media != null
     val download = if (managedDownload) media.videos.peek(link) else null

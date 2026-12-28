@@ -83,15 +83,15 @@ import com.newoether.agora.diagnostics.DiagnosticEventPayload
 import com.newoether.agora.diagnostics.DiagnosticExportFormat
 import com.newoether.agora.diagnostics.DiagnosticRequestContext
 import com.newoether.agora.diagnostics.DiagnosticSnapshot
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 
 private const val CaptureCrossfadeDurationMillis = 250
 private val CaptureEdgeTolerance = 2.dp
@@ -109,7 +109,7 @@ internal fun SettingsDeveloperCapturePage(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val scope = rememberCoroutineScope()
     val listState = rememberSettingsLazyListState()
     val snapshot by DeveloperDiagnostics.snapshots.collectAsState()
@@ -245,13 +245,13 @@ internal fun SettingsDeveloperCapturePage(
                         )
                     }
                 }
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     expanded = showActionsMenu,
                     onDismissRequest = { showActionsMenu = false },
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     tonalElevation = 16.dp,
                 ) {
-                    AgoraDropdownMenuItem(
+                    NoirDropdownMenuItem(
                         text = {
                             Text(
                                 stringResource(
@@ -478,7 +478,7 @@ private fun CaptureExportMenuItem(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         text = { Text(label) },
         leadingIcon = { Icon(Icons.Rounded.FileUpload, contentDescription = null) },
         enabled = enabled,
@@ -564,7 +564,7 @@ private fun CaptureEventCard(
     viewMode: CaptureViewMode,
     onClick: () -> Unit,
 ) {
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
     Surface(
         modifier = Modifier
             .fillMaxWidth()

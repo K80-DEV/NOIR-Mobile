@@ -13,8 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.newoether.agora.model.SelectedAttachment
-import com.newoether.agora.ui.common.AgoraHaptics
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.NoirHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.util.AttachmentFiles
 import com.newoether.agora.util.Constants
 import com.newoether.agora.util.DebugLog
@@ -37,7 +37,7 @@ data class CameraCaptureTarget(
 /** UI-only coordination for attachment dialogs, camera capture, and rejection feedback. */
 class ChatComposerState(
     private val context: Context,
-    private val haptics: AgoraHaptics,
+    private val haptics: NoirHaptics,
     private val scope: CoroutineScope,
     private val sandboxEnabled: () -> Boolean = { false },
     private val isSandboxFlavor: Boolean = false,
@@ -79,7 +79,7 @@ class ChatComposerState(
     }
 
     /**
-     * Creates the camera output inside Agora's private files directory and exposes only that path
+     * Creates the camera output inside NOIR's private files directory and exposes only that path
      * through FileProvider. The system camera writes the full-resolution image directly.
      */
     suspend fun createCameraCaptureTarget(): CameraCaptureTarget? =
@@ -195,8 +195,6 @@ class ChatComposerState(
         }
     }.getOrNull()
 
-    fun sandboxAvailable(): Boolean = isSandboxFlavor && sandboxEnabled()
-
     fun acceptsLocalSandboxAttachments(): Boolean =
         isSandboxFlavor && sandboxEnabled() &&
             attachmentMode() == Constants.ATTACHMENT_MODE_SANDBOX_LINK
@@ -245,7 +243,7 @@ fun rememberChatComposerState(
     attachmentMode: () -> String = { Constants.ATTACHMENT_MODE_SANDBOX_LINK },
 ): ChatComposerState {
     val context = LocalContext.current
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val scope = rememberCoroutineScope()
     val latestSandboxEnabled = rememberUpdatedState(sandboxEnabled)
     val latestAttachmentMode = rememberUpdatedState(attachmentMode)

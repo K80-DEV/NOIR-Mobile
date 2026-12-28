@@ -54,7 +54,7 @@ import com.newoether.agora.R
 import com.newoether.agora.ui.chat.interaction.InteractionDeck
 import com.newoether.agora.ui.chat.interaction.QuestionDrafts
 import com.newoether.agora.ui.chat.interaction.UserInteraction
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.AskUserController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -99,7 +99,7 @@ internal fun PhoneControls(
             delay(1000)
         }
     }
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val reveal = remember(epoch) { Animatable(0f) }
     LaunchedEffect(active, motion.systemAnimationsDisabled) {
         if (motion.systemAnimationsDisabled) reveal.snapTo(if (active) 1f else 0f)
@@ -192,7 +192,7 @@ internal fun PhoneControlStrip(
     val latestDrag by rememberUpdatedState(onDrag)
     val latestDragEnd by rememberUpdatedState(onDragEnd)
     var pressed by remember { mutableStateOf(false) }
-    val allowScale = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowScale = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val scale by animateFloatAsState(
         if (pressed && allowScale) 1.05f else 1f,
         tween(if (allowScale) 120 else 0, easing = FastOutSlowInEasing),

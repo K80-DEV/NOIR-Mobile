@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import com.newoether.agora.ui.icons.AgoraMicFilledIcon
-import com.newoether.agora.ui.icons.AgoraMicIcon
+import com.newoether.agora.ui.icons.NoirMicFilledIcon
+import com.newoether.agora.ui.icons.NoirMicIcon
 import com.newoether.agora.ui.icons.LocalModelIcon
 import androidx.compose.material.icons.rounded.Api
 import androidx.compose.material.icons.rounded.Delete
@@ -47,11 +47,11 @@ import com.newoether.agora.data.SpeechInputDevices
 import com.newoether.agora.data.SpeechRecognitionConfig
 import com.newoether.agora.speech.LocalSpeechModels
 import com.newoether.agora.speech.SpeechCloudPresets
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
 import com.newoether.agora.ui.components.sheetOptionClickable
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareModalBottomSheet as ModalBottomSheet
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlinx.coroutines.launch
@@ -68,7 +68,7 @@ fun SettingsSpeechRecognitionPage(viewModel: ChatViewModel, onBack: () -> Unit) 
     var typeActionInFlight by remember { mutableStateOf(false) }
     var typeActionGeneration by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val typeSheetState = rememberModalBottomSheetState()
 
     // Same contract as the embedding type picker: the route changes on tap while the sheet
@@ -238,7 +238,7 @@ private fun SpeechRecognitionList(
                         SettingsItem(
                             headlineContent = { Text(stringResource(R.string.speech_enable)) },
                             supportingContent = { Text(stringResource(R.string.speech_enable_desc)) },
-                            leadingContent = { Icon(AgoraMicFilledIcon, null, tint = MaterialTheme.colorScheme.primary) },
+                            leadingContent = { Icon(NoirMicFilledIcon, null, tint = MaterialTheme.colorScheme.primary) },
                             trailingContent = {
                                 Switch(checked = settings.enabled, onCheckedChange = viewModel.speechInput::setEnabled)
                             },
@@ -286,7 +286,7 @@ private fun SpeechRecognitionList(
                                 },
                                 leadingContent = {
                                     Icon(
-                                        AgoraMicIcon,
+                                        NoirMicIcon,
                                         null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                                     )
@@ -311,13 +311,13 @@ private fun SpeechRecognitionList(
                                         IconButton(onClick = { menuFor = config.id }) {
                                             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.options))
                                         }
-                                        AgoraDropdownMenu(
+                                        NoirDropdownMenu(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                             tonalElevation = 16.dp,
                                             expanded = menuFor == config.id,
                                             onDismissRequest = { menuFor = null },
                                         ) {
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = { Text(stringResource(R.string.edit)) },
                                                 leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                                                 onClick = {
@@ -325,7 +325,7 @@ private fun SpeechRecognitionList(
                                                     onEdit(config)
                                                 },
                                             )
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = {
                                                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                                                 },

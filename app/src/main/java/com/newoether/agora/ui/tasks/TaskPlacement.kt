@@ -29,8 +29,8 @@ import com.newoether.agora.data.modelAliasDisplayName
 import com.newoether.agora.data.modelDisplayName
 import com.newoether.agora.data.modelProviderNameShown
 import com.newoether.agora.sync.noir.NoirTaskProvider
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.settings.SettingsGroup
 import com.newoether.agora.ui.settings.SettingsItem
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -84,9 +84,9 @@ internal fun TaskPlacementGroup(viewModel: ChatViewModel, session: TaskEditorSes
                     places[place],
                     if (place == TaskPlace.SERVER_PHONE) stringResource(R.string.task_server_phone_desc, onServer.waitMinutes) else null,
                 ).joinToString("\n")) { menu = true }
-                AgoraDropdownMenu(menu, { menu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                NoirDropdownMenu(menu, { menu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     places.forEach { (id, name) ->
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = { Text(name) },
                             leadingIcon = { if (id == place) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary) },
                             onClick = { menu = false; session.updateRunsOn(id) },
@@ -99,9 +99,9 @@ internal fun TaskPlacementGroup(viewModel: ChatViewModel, session: TaskEditorSes
             Box {
                 PlacementRow(Icons.Rounded.HourglassEmpty, stringResource(R.string.task_wait_minutes),
                     stringResource(R.string.task_minutes, onServer.waitMinutes)) { waitMenu = true }
-                AgoraDropdownMenu(waitMenu, { waitMenu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                NoirDropdownMenu(waitMenu, { waitMenu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     (WAITS + onServer.waitMinutes).distinct().sorted().forEach { minutes ->
-                        AgoraDropdownMenuItem(text = { Text(stringResource(R.string.task_minutes, minutes)) }, onClick = {
+                        NoirDropdownMenuItem(text = { Text(stringResource(R.string.task_minutes, minutes)) }, onClick = {
                             waitMenu = false
                             session.updateOnServer(onServer.copy(waitMinutes = minutes))
                         })

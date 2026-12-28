@@ -508,12 +508,12 @@ class RagToolProvider(
     ): List<Pair<MessageEntity, Float>> = withContext(Dispatchers.IO) {
         val config = ctx.activeEmbeddingConfig
         if (config == null) {
-            DebugLog.w("AgoraVM", "GM RAG: no active embedding config")
+            DebugLog.w("NoirVM", "GM RAG: no active embedding config")
             return@withContext emptyList()
         }
         val queryEmbedding = if (config.type == com.newoether.agora.data.EmbeddingModelType.LOCAL) {
             if (!LlamaEngine.isModelReady(config.localFilePath)) {
-                DebugLog.w("AgoraVM", "GM RAG: local model not ready")
+                DebugLog.w("NoirVM", "GM RAG: local model not ready")
                 return@withContext emptyList()
             }
             LlamaEngine.computeEmbedding(query, config.localFilePath)
@@ -521,7 +521,7 @@ class RagToolProvider(
             // Use the same credential precedence as the worker that built this model's cache.
             val apiKey = config.remoteApiKey.ifBlank { ctx.embeddingApiKey }
             if (apiKey.isBlank()) {
-                DebugLog.w("AgoraVM", "GM RAG: no API key")
+                DebugLog.w("NoirVM", "GM RAG: no API key")
                 return@withContext emptyList()
             }
             EmbeddingClient.computeEmbedding(
@@ -532,7 +532,7 @@ class RagToolProvider(
             )
         }
         if (queryEmbedding == null) {
-            DebugLog.w("AgoraVM", "GM RAG: failed to compute query embedding")
+            DebugLog.w("NoirVM", "GM RAG: failed to compute query embedding")
             return@withContext emptyList()
         }
 
@@ -550,7 +550,7 @@ class RagToolProvider(
             )
         }
         DebugLog.d(
-            "AgoraVM",
+            "NoirVM",
             "GM RAG: scanned=${selection.scannedRows}, invalid=${selection.skippedInvalidRows}, " +
                 "query dim=${queryEmbedding.size}, best cosine=${"%.4f".format(selection.bestScore)}",
         )

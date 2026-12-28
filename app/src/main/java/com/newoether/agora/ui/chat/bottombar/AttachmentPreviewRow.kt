@@ -67,7 +67,7 @@ import com.newoether.agora.ui.chat.MediaLoadPresentation
 import com.newoether.agora.ui.chat.VideoPosterThumbnail
 import com.newoether.agora.ui.chat.rememberMediaLoadingVisible
 import com.newoether.agora.ui.chat.toMediaLoadPresentation
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.ui.settings.embedLabel
 import com.newoether.agora.viewmodel.canReconfigure
 
@@ -134,7 +134,7 @@ internal fun AttachmentPreviewRow(
     edgeFade: Boolean = false,
     delivery: DeliveryOwner? = null,
 ) {
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val policy = delivery?.policy
     var editing by remember(delivery?.ownerId) { mutableStateOf<String?>(null) }
     if (delivery != null && policy != null) {

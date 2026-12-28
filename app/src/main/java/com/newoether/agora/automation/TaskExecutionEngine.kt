@@ -34,7 +34,6 @@ import com.newoether.agora.viewmodel.ProviderRegistry
 import com.newoether.agora.viewmodel.RagManager
 import com.newoether.agora.viewmodel.RunFinalizationEffectCoordinator
 import com.newoether.agora.viewmodel.ShellConfirmationController
-import com.newoether.agora.viewmodel.fallbackConversationTitle
 import com.newoether.agora.viewmodel.toUiChatMessage
 import com.newoether.agora.tool.AskUserToolProvider
 import com.newoether.agora.tool.McpToolProvider

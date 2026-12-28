@@ -21,7 +21,7 @@ import kotlin.concurrent.withLock
  * A stand-in for a model server such as Strata or llama.cpp. It has no model. It keeps count of what a real
  * one would have to read again and takes as long. The kinds follow what people reported about real engines.
  */
-class PretendServer(private val kind: Kind, private val tells: Boolean = true) : AutoCloseable {
+class PretendServer(private val kind: Kind, private val tells: Boolean = true, private val props: String? = null) : AutoCloseable {
     enum class Kind {
         /** One model across two cards: one request at a time, reuses the common beginning. */
         SPLIT,
@@ -42,10 +42,18 @@ class PretendServer(private val kind: Kind, private val tells: Boolean = true) :
 
     private val slots = List(if (kind == Kind.SLOTS || kind == Kind.BEST) 2 else 1) { Slot() }
     private val turn = AtomicInteger()
+    /** Everything that was asked. */
+    val asked = java.util.concurrent.CopyOnWriteArrayList<JsonObject>()
     private val workers = Executors.newCachedThreadPool()
     private val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0).apply {
         executor = workers
         createContext("/v1/chat/completions", ::answer)
+        createContext("/props") { exchange ->
+            exchange.use {
+                it.sendResponseHeaders(if (props == null) 404 else 200, 0)
+                it.responseBody.write(props.orEmpty().toByteArray())
+            }
+        }
         start()
     }
     val url = "http://127.0.0.1:${server.address.port}/v1"
@@ -61,7 +69,7 @@ class PretendServer(private val kind: Kind, private val tells: Boolean = true) :
     private fun Slot.known(words: List<String>) = chats.maxOfOrNull { chat -> chat.zip(words).takeWhile { (a, b) -> a == b }.size } ?: 0
 
     private fun answer(exchange: HttpExchange) = exchange.use {
-        val body = Json.parseToJsonElement(exchange.requestBody.reader().readText()).jsonObject
+        val body = Json.parseToJsonElement(exchange.requestBody.reader().readText()).jsonObject.also(asked::add)
         val messages = body.getValue("messages").jsonArray.map { it.jsonObject }
         val words = body["tools"]?.toString()?.split(' ', ',').orEmpty() + messages.flatMap(::words) + "<assistant>"
         val slot = slotFor(words)

@@ -30,9 +30,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.newoether.agora.R
-import com.newoether.agora.model.AttachmentImportState
-import com.newoether.agora.ui.common.LocalAgoraHaptics
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.common.LocalNoirHaptics
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.theme.chatCompactWidth
 import com.newoether.agora.viewmodel.ConversationComposerController
 import com.newoether.agora.viewmodel.ConversationComposerSnapshot
@@ -52,8 +51,8 @@ import com.newoether.agora.util.Constants
 import com.newoether.agora.data.providerDisplayName
 import com.newoether.agora.data.modelDisplayName
 import com.newoether.agora.data.modelProviderNameShown
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
-import com.newoether.agora.ui.components.AgoraExposedDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
+import com.newoether.agora.ui.components.NoirExposedDropdownMenu
 internal val CHAT_BOTTOM_BAR_OUTER_RADIUS = 28.dp
 internal val CHAT_BOTTOM_BAR_OUTER_SHAPE = RoundedCornerShape(CHAT_BOTTOM_BAR_OUTER_RADIUS)
 // Non-expanded bar geometry, measured from the bar's outer edge.
@@ -167,7 +166,7 @@ internal fun ChatBottomBar(
     attachmentIngress: ComposerAttachmentIngress? = null,
     voiceChatEntry: ComposerVoiceChatEntry? = null,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val scrollState = rememberScrollState()
     BackHandler(enabled = isExpanded) { onCollapse() }
     val isModelValid = selectedModel.isNotBlank() && enabledModels.contains(selectedModel)
@@ -206,7 +205,7 @@ internal fun ChatBottomBar(
     val composer = composerState
     val context = LocalContext.current
     val resources = LocalResources.current
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val activityLaunchScope = rememberCoroutineScope()
     suspend fun withOwner(ownerId: String, action: suspend () -> Unit): Boolean {
         if (submissionController.snapshot(ownerId).isFrozen) return false
@@ -378,7 +377,7 @@ internal fun ChatBottomBar(
                     },
                 ) {
                     if (enabledModels.isEmpty()) {
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = { Text(stringResource(R.string.models_no_models)) },
                             onClick = {
                                 activeMenu = null
@@ -466,7 +465,7 @@ internal fun ChatBottomBar(
                         Icon(Icons.Rounded.MoreVert, stringResource(R.string.tools), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     
-                    AgoraExposedDropdownMenu(
+                    NoirExposedDropdownMenu(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         expanded = activeMenu == "tools",
                         onDismissRequest = {

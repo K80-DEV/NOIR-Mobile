@@ -79,7 +79,7 @@ import com.newoether.agora.data.UsageStats
 import com.newoether.agora.data.modelAliasDisplayName
 import com.newoether.agora.ui.chat.bottombar.LegendRow
 import com.newoether.agora.ui.chat.bottombar.SegmentedBar
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.util.horizontalEdgeFade
 import com.newoether.agora.viewmodel.ChatViewModel
 import java.time.DayOfWeek
@@ -142,7 +142,7 @@ fun SettingsUsagePage(viewModel: ChatViewModel, onBack: () -> Unit) {
     }
     val stale = countingVisible && current != null
     val staleAlpha = statsStaleAlpha(stale)
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
 
     CollapsingSettingsScaffold(title = stringResource(R.string.settings_usage), onBack = onBack) {
         SettingsGroupColumn {
@@ -409,7 +409,7 @@ private fun UsageBarChart(
         withFrameNanos { }
         scroll.scrollTo(scroll.maxValue)
     }
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val fadeSpec: AnimationSpec<Float> =
         if (motion.allowSpatialTransitions) tween(200) else snap()
     val leftFade by animateFloatAsState(
@@ -638,7 +638,7 @@ private fun UsageHeatmap(
     val density = LocalDensity.current
     val scroll = rememberScrollState()
     LaunchedEffect(scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     // Waiting for the count to finish keeps the fade off a grid that still shows the previous
     // figures: the dots take their new colours only once the new numbers are in, then blend over.
     LaunchedEffect(metric, refreshing) {

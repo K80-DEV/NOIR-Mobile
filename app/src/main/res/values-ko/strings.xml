@@ -13,8 +13,7 @@
     <string name="video_preview">동영상 미리보기</string>
     <string name="video_playback_failed">이 동영상을 재생할 수 없습니다. 파일이 없거나 손상되었을 수 있습니다.</string>
     <string name="audio_playback_failed">이 오디오를 재생할 수 없습니다. 파일이 없거나 손상되었을 수 있습니다.</string>
-    <string name="total_tokens">합계: %1$d 토큰</string>
-    <string name="welcome_to_agora">NOIR에 오신 것을 환영합니다.</string>
+    <string name="welcome_to_noir">NOIR에 오신 것을 환영합니다.</string>
     <string name="database_incompatible">데이터베이스 비호환</string>
     <string name="database_incompatible_desc">데이터베이스가 이 버전의 NOIR와 호환되지 않습니다. 데이터베이스를 지우고 앱을 다시 시작하세요.</string>
     <string name="quit">종료</string>
@@ -30,18 +29,15 @@
     <string name="delete_compact_message_confirm">이 압축 메시지만 삭제됩니다.</string>
     <string name="recompact">다시 압축</string>
     <string name="delete_message_confirm">이 메시지와 이후의 모든 답글이 영구적으로 제거됩니다.</string>
-    <string name="conversation_prompt">대화 프롬프트</string>
     <string name="global_default_format">전역 기본값(%1$s)</string>
     <string name="save">저장</string>
 
     <!-- Local Chat Provider -->
-    <string name="local_chat_models">로컬 채팅 모델</string>
     <string name="local_models_title">로컬 모델</string>
     <string name="local_model_idle_retention">모델 유휴 유지 시간</string>
     <string name="local_model_idle_retention_desc">사용하지 않는 로컬 모델을 언로드하기 전까지 메모리에 유지하는 시간</string>
     <string name="local_model_idle_retention_immediate">즉시</string>
     <string name="local_model_idle_retention_minutes">%1$d분</string>
-    <string name="local_chat_models_count">%1$d개의 모델 가져옴</string>
     <string name="local_title">로컬</string>
     <string name="not_configured">구성되지 않음</string>
     <string name="provider_built_in">기본 제공자</string>
@@ -57,9 +53,6 @@
     <string name="local_temperature">온도</string>
     <string name="local_top_p">Top P</string>
     <string name="local_max_tokens">최대 토큰</string>
-    <string name="local_mmproj_path">비전 프로젝터 경로(선택 사항)</string>
-    <string name="local_mmproj_path_hint">비전용 mmproj .gguf 파일 경로</string>
-    <string name="local_mmproj_path_label">비전 프로젝터(.mmproj)</string>
     <string name="local_chat_delete_title">로컬 모델을 삭제하시겠습니까?</string>
     <string name="local_chat_delete_text">\'%1$s\'을(를) 삭제하시겠습니까? 모델 파일도 삭제됩니다.</string>
     <string name="model_id_label">모델 ID</string>
@@ -80,19 +73,15 @@
     <string name="about_info">정보</string>
     <string name="about_links">링크</string>
     <string name="about_developer">개발자</string>
-    <string name="about_website">공식 웹사이트</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">후원하기</string>
     <string name="about_sponsor_unavailable">아직 GitHub Sponsors를 이용할 수 없습니다.</string>
     <string name="about_issue_tracker">이슈 트래커</string>
-    <string name="about_contribute">기여하기</string>
     <string name="about_privacy_policy">개인정보 처리방침</string>
-    <string name="about_source_code">소스 코드</string>
     <string name="about_license">라이선스</string>
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">v2.1.0까지의 버전은 MIT 라이선스로 배포되었습니다.</string>
     <string name="about_version">버전</string>
-    <string name="about_updates">업데이트</string>
     <string name="about_check_updates">업데이트 확인</string>
     <string name="about_check_updates_desc">GitHub에서 최신 릴리스 확인</string>
     <string name="about_auto_update">자동으로 업데이트 확인</string>
@@ -110,7 +99,7 @@
     <string name="data_export_title">데이터 내보내기</string>
     <string name="data_export_subtitle">대화, 메모리, 프롬프트 및 설정을 파일로 저장합니다.</string>
     <string name="data_import_title">데이터 가져오기</string>
-    <string name="data_import_subtitle">이전 .agora/.cairn 내보내기 파일에서 복원합니다.</string>
+    <string name="data_import_subtitle">이전 .noir/.cairn/.agora 내보내기 파일에서 복원합니다.</string>
     <string name="export_category_conversations">대화 및 메시지</string>
     <string name="export_category_memories">메모리</string>
     <string name="export_category_system_prompts">시스템 프롬프트</string>
@@ -140,30 +129,20 @@
     <string name="loading_label">불러오는 중…</string>
     <string name="import_success">가져오기 완료: %1$s</string>
     <string name="import_failed">가져오기 실패: %1$s</string>
-    <string name="import_invalid_file">잘못된 .agora/.cairn 파일입니다. 유효한 내보내기를 선택하세요.</string>
+    <string name="import_invalid_file">잘못된 .noir/.cairn/.agora 파일입니다. 유효한 내보내기를 선택하세요.</string>
     <string name="import_no_data">이 내보내기 파일에는 가져올 수 있는 데이터가 없습니다.</string>
 
     <!-- Claude Chat Import -->
     <string name="third_party_import">서드파티</string>
     <string name="claude_import_title">Claude에서 가져오기</string>
     <string name="claude_import_subtitle">Claude 내보내기 .zip 파일에서 대화를 가져옵니다.</string>
-    <string name="claude_import_select_file">Claude 내보내기 파일 선택</string>
-    <string name="claude_import_no_file">선택된 파일 없음</string>
     <string name="claude_import_conversations">대화</string>
     <string name="claude_import_messages">메시지</string>
-    <string name="claude_import_human">나로부터</string>
-    <string name="claude_import_assistant">Claude로부터</string>
-    <string name="claude_import_has_attachments">첨부 있음</string>
-    <string name="claude_import_no_attachments">첨부 없음</string>
     <string name="claude_import_strategy">가져오기 전략</string>
-    <string name="claude_import_replace">교체</string>
-    <string name="claude_import_merge">병합</string>
     <string name="claude_import_error_detail">가져오기 실패: %1$s</string>
     <string name="claude_import_success">가져오기 성공</string>
     <string name="claude_import_success_detail">%1$d개의 대화를 가져왔습니다(%2$d개의 메시지).</string>
     <string name="claude_import_import">가져오기</string>
-    <string name="claude_import_progress">가져오는 중…</string>
-    <string name="claude_import_preview_title">가져오기 미리보기</string>
     <string name="claude_import_no_data">이 파일에는 가져올 수 있는 데이터가 없습니다.</string>
     <string name="gpt_import_title">ChatGPT에서 가져오기</string>
     <string name="gpt_import_subtitle">ChatGPT 내보내기 .zip 파일에서 대화를 가져옵니다.</string>
@@ -173,7 +152,6 @@
     <string name="gpt_import_success">가져오기 성공</string>
     <string name="gpt_import_success_detail">%1$d개의 대화를 가져왔습니다(%2$d개의 메시지).</string>
     <string name="gpt_import_import">가져오기</string>
-    <string name="gpt_import_progress">가져오는 중…</string>
     <string name="gpt_import_no_data">이 파일에는 가져올 수 있는 데이터가 없습니다.</string>
     <string name="select_all">모두 선택</string>
     <string name="deselect_all">모두 선택 해제</string>
@@ -194,20 +172,12 @@
     <string name="file_too_large">파일이 너무 큽니다(최대 100 MiB)</string>
     <string name="file_sandbox_required">이 파일을 첨부하려면 Local Sandbox를 설치하고 활성화하세요.</string>
     <string name="attachment_copy_failed_image">이미지를 불러오지 못했습니다</string>
-    <string name="attachment_copy_failed_file">파일을 불러오지 못했습니다</string>
-    <string name="pdf_render_failed">PDF 렌더링에 실패했습니다</string>
     <string name="pdf_selected">선택됨</string>
 
     <!-- Caching & Sync -->
-    <string name="messages_not_cached">%2$d개 중 %1$d개의 메시지가 캐시되지 않았습니다.</string>
     <string name="cache_now">지금 캐시</string>
-    <string name="no_messages_to_cache">캐시할 메시지가 없습니다.</string>
-    <string name="all_messages_already_cached">%1$d개의 메시지가 모두 이미 캐시되었습니다.</string>
-    <string name="no_api_key_configured">구성된 API 키가 없습니다.</string>
     <string name="no_api_key_for_provider">%s에 대한 자격 증명이 구성되지 않았습니다. 설정에서 API 키 또는 기본 URL을 추가하세요.</string>
     <string name="local_model_not_found">로컬 모델 파일을 찾을 수 없습니다. 모델을 다시 가져오세요.</string>
-    <string name="all_messages_cached">%1$d개의 메시지를 모두 캐시했습니다.</string>
-    <string name="cached_partial_failed">%2$d개 중 %1$d개를 캐시했습니다. %3$d개 실패.</string>
     <string name="retry">다시 시도</string>
     <string name="parse_error">구문 분석 오류</string>
     <string name="unknown_error">알 수 없는 오류</string>
@@ -246,7 +216,6 @@
     <string name="onboarding_skip">건너뛰기</string>
     <string name="onboarding_continue">계속</string>
     <string name="onboarding_get_started">시작하기</string>
-    <string name="onboarding_skip_for_now">지금은 건너뛰기</string>
     <string name="onboarding_api_key_hint">API 키를 입력하세요…</string>
     <string name="onboarding_ollama_hint">http://localhost:11434</string>
     <string name="onboarding_import_gguf">GGUF 모델 가져오기</string>
@@ -292,8 +261,6 @@
     <string name="shell_ssh_verify_title">SSH 호스트 키 확인</string>
     <string name="shell_ssh_verify_message">신뢰하기 전에 이 지문이 서버와 일치하는지 확인하세요. 고정하면 중간자 공격으로부터 보호됩니다.</string>
     <string name="shell_ssh_trust">신뢰 및 고정</string>
-    <string name="shell_ssh_verify_failed">호스트에 연결할 수 없습니다: %1$s</string>
-    <string name="shell_ssh_verifying">연결 중…</string>
     <string name="shell_ssh_unpin">고정된 키 제거</string>
     <!-- Remote shell confirmation gate -->
     <string name="shell_confirm_title">\"%1$s\"에서 작업을 허용하시겠습니까?</string>
@@ -341,15 +308,10 @@
     <string name="import_file_too_large">파일이 너무 큽니다(%1$d MB). 더 작은 내보내기 파일을 선택하세요.</string>
     <string name="import_out_of_memory">이 파일을 가져올 메모리가 부족합니다. 더 작은 내보내기 파일을 선택하세요.</string>
     <string name="local_context_exceeded">이 대화에는 %1$d개의 프롬프트 토큰이 필요하지만 로컬 모델 컨텍스트는 %2$d 토큰입니다. 컨텍스트 창을 줄이거나 모델 컨텍스트 크기를 늘리세요.</string>
-    <string name="queue_clear_all">모두 지우기</string>
-    <string name="tool_background_job_running">백그라운드 작업 %1$s 실행 중</string>
     <string name="tool_execution_stopped">도구 실행 중지됨</string>
-    <string name="tool_exit_code">종료 %1$d</string>
-    <string name="tool_exit">종료</string>
     <string name="tool_shell_returned_code">명령이 %1$d을(를) 반환했습니다</string>
     <string name="tool_shell_detail_executed">실행됨</string>
     <string name="tool_shell_detail_returned_code">반환값 %1$d</string>
-    <string name="tool_shell_returned">반환</string>
     <string name="tool_found_no_matches">일치하는 항목이 없습니다</string>
     <string name="tool_line_count">%1$d줄</string>
     <string name="tool_listing_shell_jobs">셸 작업 목록 가져오는 중…</string>
@@ -359,21 +321,15 @@
     <string name="tool_reading_shell_job">셸 작업 %1$s 읽는 중…</string>
     <string name="tool_waiting_shell_job">셸 작업 %1$s 대기 중…</string>
     <string name="tool_waited_shell_job">셸 작업 %1$s 대기 완료</string>
-    <string name="tool_shell_executed_successfully">명령을 성공적으로 실행했습니다</string>
     <string name="tool_shell_execution_completed">명령 실행이 완료되었습니다</string>
-    <string name="tool_shell_exit_summary">종료 %1$d · %2$d바이트</string>
     <string name="tool_shell_job">셸 작업 가져오기</string>
     <string name="tool_wait_for_job">셸 작업 대기</string>
-    <string name="tool_shell_job_count">셸 작업 %1$d개를 표시했습니다</string>
     <string name="tool_shell_job_status">셸 작업 %1$s 읽음</string>
     <string name="tool_shell_jobs">셸 작업 목록 보기</string>
-    <string name="tool_shell_returned_exit_code">명령이 종료 코드 %1$d을(를) 반환했습니다</string>
     <string name="tool_state_executing">실행 중</string>
     <string name="tool_state_failed">실패</string>
     <string name="tool_state_timeout">시간 초과</string>
-    <string name="tool_state_running">실행 중</string>
     <string name="tool_state_stopped">중지됨</string>
-    <string name="tool_state_succeeded">성공</string>
     <string name="tool_stop_shell_job">셸 작업 중지</string>
     <string name="tool_stopped_shell_job">셸 작업 %1$s 중지됨</string>
     <string name="tool_stopping_shell_job">셸 작업 %1$s 중지 중…</string>
@@ -408,7 +364,6 @@
     <string name="thinking_segment_display_mode_desc">사고 세그먼트를 열 위치 선택</string>
     <string name="thinking_segment_display_card">카드</string>
     <string name="thinking_segment_display_bottom_sheet">하단 시트</string>
-    <string name="thinking_segments_title">사고 세그먼트</string>
     <string name="context_usage_messages">약 %1$s / %2$s tokens</string>
 
     <string name="context_part_system">시스템 프롬프트</string>
@@ -417,7 +372,7 @@
     <string name="context_part_free">여유</string>
     <string name="context_part_reserved">예약됨</string>
     <string name="context_part_used">사용됨</string>
-    <string name="ask_agora_action">NOIR에 질문</string>
+    <string name="ask_noir_action">NOIR에 질문</string>
     <string name="context_compact_streaming">컨텍스트 압축 중…</string>
     <string name="context_compact_error">압축 오류</string>
     <string name="context_compact_stopped">압축 중지됨</string>
@@ -429,8 +384,6 @@
     <string name="context_compact_generation_not_started">압축 생성을 시작하지 못했습니다</string>
     <string name="context_compact_message_disappeared">압축 메시지가 사라졌습니다</string>
     <string name="context_compact_open_conversation">먼저 대화를 여세요</string>
-    <string name="context_boundary_active">컴팩트 경계 활성화됨</string>
-    <string name="context_boundary_none">컴팩트 경계 없음</string>
 
     <!-- Developer Options -->
     <string name="settings_group_developer">개발자</string>
@@ -561,7 +514,6 @@
     <string name="provider_account_sign_out">로그아웃</string>
     <string name="models_show_provider_name">제공업체 이름 표시</string>
     <string name="models_show_provider_name_desc">모델 이름 뒤에 제공업체 이름을 추가합니다.</string>
-    <string name="remote_resume_history">이 대화 계속하기</string>
     <string name="thought_for_a_while">잠시 생각했습니다</string>
     <string name="thought_for_a_while_called_tools">잠시 생각하고 도구 %1$d개를 호출했습니다</string>
     <string name="remote_device">기기</string>
@@ -689,7 +641,6 @@
     <string name="usage_cached">캐시된 입력</string>
     <string name="usage_cache_hit">캐시 적중률</string>
             <string name="usage_chart_daily">일별 토큰</string>
-            <string name="usage_chart_weekly">주별 토큰</string>
             <string name="usage_by_model">모델별 토큰</string>
         <string name="usage_other">기타</string>
     <string name="session_tools_header">%1$d / %2$d (%3$d 토큰)</string>

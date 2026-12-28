@@ -29,8 +29,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.data.repository.SettingsRepository
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
-import com.newoether.agora.ui.motion.ProvideAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
+import com.newoether.agora.ui.motion.ProvideNoirMotionPolicy
 import com.newoether.agora.ui.theme.*
 import kotlin.math.*
 
@@ -46,7 +46,7 @@ internal fun PhoneOverlayTheme(settings: SettingsRepository, content: @Composabl
     val uiFontScalePercent by settings.fontScales.uiFontScalePercent.collectAsState()
     val codeBlockFontSizeSp by settings.codeBlockFontSizeSp.collectAsState()
     val reduce by settings.reduceMotion.collectAsState()
-    AgoraTheme(
+    NoirTheme(
         themeMode = runCatching { ThemeMode.valueOf(mode) }.getOrDefault(ThemeMode.FOLLOW_DEVICE),
         colorSchemePreset = runCatching { ColorSchemePreset.valueOf(preset) }.getOrDefault(ColorSchemePreset.NOIR_NEON),
         schemeStyle = runCatching { SchemeStyle.valueOf(style) }.getOrDefault(SchemeStyle.TONAL_SPOT),
@@ -56,7 +56,7 @@ internal fun PhoneOverlayTheme(settings: SettingsRepository, content: @Composabl
     ) {
         // Match the activity root Surface without painting over the underlying application.
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-            ProvideAgoraMotionPolicy(reduce) { content() }
+            ProvideNoirMotionPolicy(reduce) { content() }
         }
     }
 }
@@ -67,7 +67,7 @@ internal fun PhoneEffect(runtime: PhoneUseRuntime, overlay: PhoneOverlay) {
     val tertiary = MaterialTheme.colorScheme.tertiary
     val secondary = MaterialTheme.colorScheme.secondary
     val noise = remember { phoneNoiseBrush() }
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val reduce = motion.reduceMotion
     val reveal = remember { Animatable(0f) }
     val visible = overlay.visible.value

@@ -53,11 +53,6 @@ object SearchResultFormatter {
         }
     }
 
-    fun getFirstLine(text: String, context: Context): String {
-        val formatted = format(text, context)
-        return formatted.lines().first().take(100)
-    }
-
     private fun formatError(json: JsonObject, error: String, context: Context): String {
         val query = json["query"]?.let { (it as? JsonPrimitive)?.content } ?: ""
         return when (error) {

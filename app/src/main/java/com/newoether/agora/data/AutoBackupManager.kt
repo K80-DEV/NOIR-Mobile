@@ -171,7 +171,7 @@ class AutoBackupManager(
             skillManager,
         )
         val sdf = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
-        val filename = "$prefix${sdf.format(Date())}.agora"
+        val filename = "$prefix${sdf.format(Date())}$BACKUP_SUFFIX"
 
         var result: DataExporter.ExportResult? = null
         suspend fun writeWith(baselineFile: File?): Boolean = target.write(filename) { uri ->

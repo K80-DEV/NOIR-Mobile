@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.model.SelectedAttachment
 import com.newoether.agora.ui.chat.message.COMPOSER_ICON_CROSSFADE_DURATION_MS
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.ui.fold.LocalChatActions
 import com.newoether.agora.ui.fold.Shortcut
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
@@ -92,7 +92,7 @@ internal fun ComposerSendButton(
     /** Replaces the idle disabled send button with an active Voice Chat button when configured. */
     voiceChatEntry: ComposerVoiceChatEntry? = null,
 ) {
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
 
     val textIsEmpty = textFieldState.text.isBlank()
     val attachmentsIsEmpty = snapshot.attachments.isEmpty()

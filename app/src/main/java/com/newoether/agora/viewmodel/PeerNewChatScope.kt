@@ -2,7 +2,7 @@ package com.newoether.agora.viewmodel
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.data.local.NewChatPersistEntity
 import java.security.MessageDigest
 import java.util.Base64
@@ -66,7 +66,7 @@ internal fun restoredAudience(fingerprint: String, marker: String?): DraftAudien
 }
 
 /** One scope per client, shared across composer cache eviction but never between browser sessions. */
-internal class PeerNewChatScope(private val app: AgoraApplication?, scope: CoroutineScope) {
+internal class PeerNewChatScope(private val app: NoirApplication?, scope: CoroutineScope) {
     private val choice = DraftSyncChoice()
     private val local = DraftAudience(null)
     private val mutable = MutableStateFlow<NewChatSync?>(null)

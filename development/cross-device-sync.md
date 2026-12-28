@@ -1,18 +1,18 @@
 # Cross-device conversation history
 
 The cross-project product, transport and acceptance contracts are maintained
-under AgoraDesktop development in crdt-sync.md, e2e-transport.md and
+under NoirDesktop development in crdt-sync.md, e2e-transport.md and
 sync-implementation-plan.md. The repository-local contract here owns Android
 integration. External agent sessions remain separate.
 
 ## Library integration
 
 The shared L1 design and logical cases live in the sibling checkout under
-`AgoraDesktop/development/sync-libraries.md` and
-`AgoraDesktop/development/sync-library-cases.json`. Consult those files
+`NoirDesktop/development/sync-libraries.md` and
+`NoirDesktop/development/sync-library-cases.json`. Consult those files
 at the matching review revision in paired checkouts. They own grants,
 state joins, field boundaries, deletion, receipts and rollout. The companion
-`AgoraDesktop/development/sync-library-implementation.md` describes the
+`NoirDesktop/development/sync-library-implementation.md` describes the
 implemented wire format, test coverage and remaining gaps. This section
 defines Android integration. v5 remains conversation-only. A phone that
 has enabled a library for this pairing requests a signed v6 session. It
@@ -79,7 +79,7 @@ hidden facts for recovery classification. Sorted IDs give a stable sibling
 order. They imply no timeline order across different parents. No projection
 writes Room, changes the selected path or triggers any execution.
 
-Test resources include the same sync-graph-v1.json as AgoraDesktop development.
+Test resources include the same sync-graph-v1.json as NoirDesktop development.
 Its short numeric aliases expand to fixed-width hexadecimal IDs. Test bodies
 are committed as UTF-8 SHA-256. These aliases and bodies are test notation
 only. Verify fixture bytes and expected partitions together before integration.
@@ -95,7 +95,7 @@ credential store or schema dependency belongs in the pure projection.
 
 ## Conversation families
 
-The shared design is in AgoraDesktop development/sync-conversation-family.md.
+The shared design is in NoirDesktop development/sync-conversation-family.md.
 Only a main conversation may control synchronization. Every owned subagent
 conversation inherits every sync property, including when created offline.
 Validate ownership and scope in Room as well as native and WebUI actions.
@@ -113,7 +113,7 @@ witnesses covering descendants and Plan clocks for recovery.
 
 ## Current two-device profile
 
-Version 5 uses the mappings introduced in Room schema 58 for member and Plan mappings and the shared generation inventory in AgoraDesktop
+Version 5 uses the mappings introduced in Room schema 58 for member and Plan mappings and the shared generation inventory in NoirDesktop
 development/sync-text-prototype.md. Keep the pairing on upgrade, refuse
 incompatible sessions before writing and rebuild the frontier from Room
 after a restart. Persist independent title and pin candidates and retain
@@ -190,7 +190,7 @@ busy and malformed input, peer isolation and explicit re-sharing.
 
 ## Full conversation history
 
-The native agent trace invariant in AgoraDesktop development/crdt-sync.md
+The native agent trace invariant in NoirDesktop development/crdt-sync.md
 section 4 is normative here. Write the same Room rows and structured segments
 as local generation. Preserve literal tool arguments, results, thoughts,
 citations and files across import and replay. Do not redact paths or sensitive

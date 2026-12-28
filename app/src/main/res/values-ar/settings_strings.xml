@@ -21,14 +21,10 @@
     <string name="search_desc">الوصول إلى سجل المحادثات وطريقة البحث</string>
 
     <!-- Settings - Provider Page -->
-    <string name="provider_api_provider">مزوّد الذكاء الاصطناعي</string>
     <string name="provider_base_url">عنوان URL الأساسي</string>
     <string name="provider_api_keys">مفاتيح API</string>
-    <string name="provider_api_keys_optional">مفاتيح API (اختياري)</string>
     <string name="provider_no_keys">لا توجد مفاتيح مهيأة لـ %1$s</string>
-    <string name="provider_keys_count">تمت تهيئة %1$d مفتاح</string>
     <string name="provider_add_key">إضافة مفتاح جديد</string>
-    <string name="provider_select_provider">اختيار مزوّد الذكاء الاصطناعي</string>
     <string name="provider_edit_key">تعديل مفتاح API</string>
     <string name="provider_add_key_title">إضافة مفتاح API</string>
     <string name="provider_key_name_hint">الاسم (مثل: العمل)</string>
@@ -40,10 +36,7 @@
     <string name="provider_delete">حذف</string>
     <string name="provider_edit">تعديل</string>
     <string name="provider_cancel">إلغاء</string>
-    <string name="custom_provider_badge">مخصص</string>
-    <string name="custom_provider_add">إضافة</string>
     <string name="custom_provider_add_title">إضافة مزوّد</string>
-    <string name="custom_provider_empty">لم تتم إضافة أي مزوّد مخصص</string>
     <string name="settings_group_multimodal">متعدد الوسائط</string>
     <string name="settings_image_gen">توليد الصور</string>
     <string name="settings_image_gen_desc">توليد صور من وصف نصي</string>
@@ -53,10 +46,8 @@
     <string name="image_gen_no_model">لم يتم اختيار نموذج</string>
     <string name="image_gen_select_model">اختر نموذج الصور</string>
     <string name="image_gen_size">الحجم الافتراضي</string>
-    <string name="image_gen_size_hint">1024x1024</string>
     <string name="image_gen_show_all">عرض كل النماذج</string>
     <string name="tool_generate_image">توليد صورة</string>
-    <string name="tool_generating_image">جارٍ توليد الصورة…</string>
     <string name="tool_generated_image">تم توليد الصورة</string>
     <string name="img_action_save">حفظ في المعرض</string>
     <string name="img_action_share">مشاركة</string>
@@ -78,8 +69,6 @@
 
     <!-- Settings - Prompts Page -->
     <string name="prompts_title">موجّهات النظام</string>
-    <string name="prompts_default">موجّه النظام الافتراضي</string>
-    <string name="prompts_default_desc">تحديد شخصيات أو قواعد عامة</string>
     <string name="prompts_add">إضافة موجّه جديد</string>
     <string name="prompts_edit_title">تعديل موجّه النظام</string>
     <string name="prompts_add_title">إضافة موجّه النظام</string>
@@ -103,18 +92,12 @@
     <string name="template_tab_system_desc">تحدد رسالة النظام المرسلة إلى النموذج.</string>
     <string name="template_tab_user_desc">تحدد البنية المحيطة بكل رسالة مستخدم عادية.</string>
     <string name="template_tab_assistant_desc">تحدد البنية المحيطة بكل رسالة مساعد عادية.</string>
-    <string name="template_empty_hint">لا توجد عناصر. أضف نصًا أو متغيرات أدناه.</string>
-    <string name="template_add_text">إضافة نص</string>
     <string name="template_add_variable">إضافة متغير</string>
     <string name="template_user_message">رسالة المستخدم</string>
     <string name="template_assistant_reply">رد المساعد</string>
     <string name="template_preview">معاينة</string>
     <string name="template_preview_empty">(فارغ)</string>
     <string name="template_variable_picker_title">اختيار متغير</string>
-    <string name="template_custom_text_label">نص</string>
-    <string name="template_insert_title">إدراج عنصر</string>
-    <string name="template_move_up">تحريك لأعلى</string>
-    <string name="template_move_down">تحريك لأسفل</string>
 
     <!-- Settings - Models Page -->
     <string name="models_title">النماذج</string>
@@ -129,10 +112,8 @@
     <string name="models_search_empty">لا توجد نماذج مطابقة</string>
     <string name="models_clear_search">مسح بحث النماذج</string>
     <string name="models_custom_exists">هذا النموذج موجود بالفعل</string>
-    <string name="models_available">النماذج المتاحة</string>
     <string name="models_sync">المزامنة من جميع المزوّدين</string>
     <string name="models_sync_desc">جلب أحدث قائمة نماذج لجميع واجهات API المهيأة</string>
-    <string name="models_count">%1$d نموذج متاح</string>
     <string name="models_count_status">تم تمكين %1$d · المجموع %2$d</string>
     <string name="models_search_count_status">تم تمكين %1$d · %2$d نتائج مطابقة</string>
     <string name="models_delete_custom_title">حذف النموذج المخصص؟</string>
@@ -149,8 +130,6 @@
     <string name="context_window">نافذة السياق</string>
     <string name="context_window_desc">الحد الأقصى للسياق المتاح لعملية التوليد</string>
     <string name="context_window_default">نافذة السياق الافتراضية</string>
-    <string name="context_token_budget_value">حوالي %1$s من الرموز</string>
-    <string name="context_retain">الاحتفاظ بـ %1$d رسالة حديثة</string>
     <string name="context_visualize">تصوّر امتداد السياق</string>
     <string name="context_visualize_desc">تعتيم الرسائل خارج نافذة السياق</string>
     <string name="gen_temperature">درجة الحرارة</string>
@@ -164,19 +143,13 @@
     <string name="gen_frequency_penalty_desc">معاقبة تكرار الرموز (-2.0 إلى 2.0)</string>
     <string name="gen_presence_penalty">عقوبة الحضور</string>
     <string name="gen_presence_penalty_desc">تشجيع تنوّع المواضيع (-2.0 إلى 2.0)</string>
-    <string name="gen_default_value">افتراضي</string>
     <string name="gen_reset">إعادة تعيين</string>
     <string name="generation_params">معاملات التوليد الافتراضية</string>
     <string name="default_thinking">التفكير الافتراضي</string>
     <string name="gen_thinking_enabled">التفكير</string>
-    <string name="gen_thinking_enabled_desc">تفعيل قدرة النموذج على التفكير/الاستدلال</string>
     <string name="replay_reasoning_in_history">إعادة التفكير في السجل</string>
     <string name="replay_reasoning_in_history_desc">إرسال reasoning_content مع كل رسالة مساعد؛ النماذج التي تتطلب الحقل تقبل قيمة فارغة</string>
     <string name="attachments_group_title">المرفقات</string>
-    <string name="attachment_sandbox_link">روابط ملفات وضع الحماية</string>
-    <string name="attachment_sandbox_link_desc">أرفق الملفات كروابط وضع الحماية عند توفره، وإلا فضمّن محتواها؛ عند الإيقاف: ضمّن دائمًا</string>
-    <string name="gen_thinking_level">مستوى التفكير</string>
-    <string name="gen_thinking_level_desc">يتحكم في عمق التفكير؛ أعلى = استدلال أكثر دقة</string>
     <string name="gen_thinking_level_low">منخفض</string>
     <string name="gen_thinking_level_medium">متوسط</string>
     <string name="gen_thinking_level_high">عالٍ</string>
@@ -190,21 +163,11 @@
     <string name="thinking_budget_input_label">الميزانية (رموز)</string>
     <string name="thinking_control_on">مفعّل</string>
     <string name="thinking_control_off">إيقاف</string>
-    <string name="thinking_control_auto">تلقائي</string>
-    <string name="thinking_control_quick">سريع</string>
-    <string name="thinking_control_balanced">متوازن</string>
-    <string name="thinking_control_deep">عميق</string>
-    <string name="thinking_control_extreme">أقصى</string>
-    <string name="thinking_control_effort">الشدة</string>
-    <string name="thinking_control_budget">ميزانية الرموز</string>
     <string name="thinking_advanced_hide">إخفاء المتقدم</string>
-    <string name="thinking_budget_dynamic">ديناميكي</string>
     <string name="thinking_budget_tokens">%1$d رمز</string>
-    <string name="thinking_budget_custom">مخصص</string>
     <string name="thinking_budget_note">تستخدم ميزانية التفكير رموز الإخراج المخفية قبل الرد الظاهر. قد تحسن القيم الأعلى المهام الصعبة لكنها قد تكون أبطأ وأكثر تكلفة.</string>
     <string name="advanced_settings">متقدم</string>
     <string name="advanced_generation_title">الإعدادات المتقدمة</string>
-    <string name="advanced_per_conversation">تجاوزات لكل محادثة</string>
     <string name="appearance_interface">الواجهة</string>
     <string name="sidebar_width">عرض الشريط الجانبي</string>
     <string name="sidebar_width_desc">اضبط عرض الشريط الجانبي للدردشة.</string>
@@ -213,7 +176,6 @@
     <string name="appearance_theme_color">المظهر والألوان</string>
     <string name="appearance_motion_feedback">الحركة وردود الفعل</string>
     <string name="appearance_chat_display">عرض المحادثة</string>
-    <string name="message_display">عرض الرسائل</string>
     <string name="tool_call_display_mode">كتل التفكير والأدوات</string>
     <string name="tool_call_display_mode_timeline">المخطط الزمني</string>
     <string name="tool_call_display_mode_grouped_timeline">مجمّع</string>
@@ -221,7 +183,6 @@
     <string name="tool_call_display_mode_grouped_timeline_desc">الحفاظ على ترتيب المخطط الزمني مع دمج كتل التفكير والأدوات والصور المتتالية</string>
     <string name="auto_expand_active_group">توسيع المجموعة النشطة تلقائيًا</string>
     <string name="auto_expand_active_group_desc">وسّع مجموعة التفكير والأدوات الحالية تلقائيًا، ثم اطوها عندما ينتقل النموذج إلى المرحلة التالية.</string>
-    <string name="interaction_feedback">تعليقات التفاعل</string>
     <string name="stick_to_bottom">التثبيت في الأسفل</string>
     <string name="stick_to_bottom_desc">متابعة المحتوى الجديد تلقائيًا أثناء إنشاء الرد.</string>
     <string name="haptic_feedback">الاهتزاز اللمسي</string>
@@ -273,8 +234,6 @@
     <string name="shell_device_url_hint">http://192.168.1.100:14216</string>
     <string name="shell_device_key">مفتاح API</string>
     <string name="shell_device_key_hint">رمز bearer اختياري</string>
-    <string name="shell_device_timeout">المهلة (ثوانٍ)</string>
-    <string name="shell_timeout_value">%d ث</string>
     <string name="shell_devices">الأجهزة</string>
     <string name="shell_add_device">إضافة جهاز</string>
     <string name="shell_remove_device">إزالة</string>
@@ -309,13 +268,10 @@
     <!-- Settings - Sandbox Management -->
     <string name="sandbox_mgmt_title">إدارة الصندوق الرملي</string>
     <string name="sandbox_env">البيئة</string>
-    <string name="sandbox_alpine_version">Alpine Linux</string>
-    <string name="sandbox_disk_usage">استخدام القرص</string>
     <string name="sandbox_install">تثبيت</string>
     <string name="sandbox_install_packages">تثبيت الحزم</string>
     <string name="sandbox_package_name">اسم الحزمة</string>
     <string name="sandbox_quick_install">تثبيت سريع</string>
-    <string name="sandbox_installed">الحزم المثبتة</string>
     <string name="sandbox_no_packages">لا توجد حزم مثبتة لعرضها.</string>
     <string name="sandbox_danger_zone">منطقة الخطر</string>
     <string name="sandbox_reset">إعادة تعيين البيئة</string>
@@ -343,9 +299,6 @@
     <string name="sandbox_preparing_rootfs">جارٍ التحضير…</string>
     <string name="sandbox_mirror_desc">تنزيل نظام Linux والحزم من هذا المصدر</string>
     <string name="sandbox_mirror_official">المصدر الرسمي</string>
-    <string name="sandbox_mirror_applied">تم تحديث مصادر الحزم</string>
-    <string name="sandbox_mirror_failed">تعذّر تحديث مصادر الحزم</string>
-    <string name="sandbox_install_failed">فشل التثبيت</string>
     <string name="sandbox_installed_label">مثبت</string>
     <string name="sandbox_failed_label">فشل</string>
     <string name="sandbox_dashboard_summary">%d حزمة مثبتة · aarch64</string>
@@ -409,7 +362,6 @@
     <string name="memory_active_empty">لم يتم تعيين ذاكرة نشطة. سيتذكر النموذج هذا في جميع المحادثات.</string>
     <string name="memory_saved_title">الذكريات المحفوظة</string>
     <string name="memory_add">إضافة ذاكرة</string>
-    <string name="memory_add_desc">إضافة ذاكرة جديدة إلى الذكريات المحفوظة</string>
     <string name="memory_no_files">لا توجد ذكريات بعد</string>
     <string name="memory_create_hint">أنشئ ذاكرة أو دع النموذج ينشئ واحدة عبر استدعاء الأداة</string>
     <string name="memory_edit_active">تعديل الذاكرة النشطة</string>
@@ -466,7 +418,6 @@
     <string name="font_invalid_file">ملف خط غير صالح</string>
     <string name="dynamic_color">اللون الديناميكي</string>
     <string name="dynamic_color_desc">استخدام ألوان يولّدها النظام بناءً على الخلفية (Android 12 وأحدث)</string>
-    <string name="visual_effects">المؤثرات البصرية</string>
     <string name="blur_effects">تأثيرات التمويه</string>
     <string name="blur_effects_desc">تمويه أعلى قائمة الدردشة أسفل شريط الأدوات. عطّله لتوفير الأداء.</string>
     <string name="parse_inline_dollar_math">تحليل $…$ كمعادلات مضمّنة</string>
@@ -488,8 +439,6 @@
 
     <!-- Sync -->
     <string name="sync_success_providers">تمت مزامنة %1$d مزوّد بنجاح</string>
-    <string name="sync_partial">تمت المزامنة: %1$s؛ فشل: %2$s</string>
-    <string name="sync_failed_providers">فشلت المزامنة: %1$s</string>
     <string name="sync_no_providers">لا يوجد مزوّدون مهيأون للمزامنة</string>
     <string name="sync_completed">اكتملت المزامنة</string>
     <string name="sync_error_no_models">لم يتم إرجاع أي نماذج</string>
@@ -534,8 +483,6 @@
     <string name="openai_service_tier_auto">تلقائي</string>
     <string name="openai_service_tier_default">افتراضي</string>
     <string name="openai_service_tier_flex">مرن</string>
-    <string name="openai_service_tier_scale">التوسّع</string>
-    <string name="openai_service_tier_priority">الأولوية</string>
     <string name="openai_service_tier_fast">سريع</string>
     <string name="openai_service_tier_ultrafast">فائق السرعة</string>
     <string name="settings_interaction">التفاعل</string>
@@ -557,10 +504,6 @@
     <string name="install_guide_install">التثبيت</string>
     <string name="install_guide_connect">الاتصال في NOIR</string>
     <string name="install_guide_platform">النظام المستهدف</string>
-    <string name="install_guide_copy_command">نسخ الأمر</string>
-    <string name="install_guide_run_on_target">انسخ الأمر وشغّله على الكمبيوتر المستهدف أو في جلسة Termux على الجهاز المستهدف.</string>
-    <string name="install_guide_source">عرض الشفرة المصدرية</string>
-    <string name="install_guide_name_mapping">اختر اسمًا فريدًا لهذا الجهاز، ثم احفظه في إضافة جهاز.</string>
     <string name="install_guide_windows">Windows</string>
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
@@ -574,14 +517,11 @@
     <string name="conch_guide_user_mode">تستخدم التثبيتات الجديدة وضع المستخدم افتراضيًا. اختر وضع النظام فقط إذا كنت تحتاج إلى خدمة على مستوى النظام.</string>
     <string name="conch_guide_linger">على Linux، يتطلب التشغيل قبل تسجيل الدخول تفعيل linger صراحةً. فعّله فقط إذا كنت تريد هذا السلوك.</string>
     <string name="conch_guide_mode_preserved">إذا كان هناك تثبيت حالي، احتفظ بوضعه ما لم تكن تنوي تغييره صراحةً.</string>
-    <string name="conch_guide_address_mapping">أدخل عنوان الخدمة القابل للوصول الذي يعرضه المثبّت في عنوان URL للخادم.</string>
-    <string name="conch_guide_key_mapping">انسخ مفتاح API الذي يقدمه المثبّت إلى حقل مفتاح API. احتفظ بالمفتاح سرًا.</string>
     <string name="filo_guide_title">ما هو Filo؟</string>
     <string name="filo_guide_description">يربط Filo تطبيق NOIR بجلسات البرمجة الأصلية المدعومة على الكمبيوتر.</string>
     <string name="filo_guide_windows_terminal">على كمبيوتر Windows x64 المستهدف، افتح PowerShell بصلاحيات المسؤول.</string>
     <string name="filo_guide_selected_user">اختر حساب Windows الذي يشغّل العميل الأصلي. يتطلب الوصول إلى Codex Desktop تثبيته وتهيئته لهذا الحساب.</string>
     <string name="filo_guide_address_mapping">أدخل عنوان URL لخدمة الجهاز المستهدف باستخدام عنوان IPv4 قابل للوصول في tailnet. يعمل localhost على الكمبيوتر المستهدف فقط.</string>
-    <string name="filo_guide_token_mapping">انسخ رمز الوصول الذي يقدمه المثبّت إلى حقل رمز الوصول. احتفظ بالرمز سرًا.</string>
     <string name="filo_guide_scope">تعتمد المصادر وعناصر التحكم على العملاء المثبّتين والقدرات المعلنة. يتطلب Claude Code تفعيل Mod صراحةً. لا يدعم Chat وCowork.</string>
     <string name="install_guide_help">مساعدة</string>
     <string name="install_guide_open_terminal">افتح الطرفية</string>

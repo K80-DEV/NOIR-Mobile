@@ -2,7 +2,6 @@ package com.newoether.agora.data.local
 
 import androidx.room.*
 import com.newoether.agora.model.ChatConversation
-import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.RunEndReason
 import com.newoether.agora.model.RunStatus
 import kotlinx.coroutines.flow.Flow

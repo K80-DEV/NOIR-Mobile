@@ -3,6 +3,10 @@ package com.newoether.agora.sync.noir
 import com.newoether.agora.connectors.ConnectorEntry
 import com.newoether.agora.connectors.Connectors
 import com.newoether.agora.data.ApiKeyEntry
+import com.newoether.agora.data.CustomEndpointProtocol
+import com.newoether.agora.data.CustomProviderConfig
+import com.newoether.agora.data.McpServerConfig
+import com.newoether.agora.data.McpTransportType
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.util.Constants
 import java.security.MessageDigest
@@ -43,6 +47,17 @@ internal data class NoirSecretConnection(
     @SerialName("user") val user: String,
 ) {
     override fun toString() = "NoirSecretConnection(address=$address)"
+}
+
+/** The provider with an address of its own. NOIR has room for one. */
+@Serializable
+internal data class NoirSecretProvider(val key: String, val url: String) {
+    override fun toString() = "NoirSecretProvider(url=$url)"
+}
+
+@Serializable
+internal data class NoirSecretMcp(val headers: Map<String, String> = emptyMap(), val transport: String? = null, val url: String) {
+    override fun toString() = "NoirSecretMcp(url=$url)"
 }
 
 /** [refused] holds what NOIR did not accept, with its reason. */
@@ -182,7 +197,8 @@ internal class NoirSecrets(
             "openrouter" to Constants.PROVIDER_OPEN_ROUTER, "gemini" to Constants.PROVIDER_GOOGLE,
             "anthropic" to Constants.PROVIDER_ANTHROPIC, "groq" to Constants.PROVIDER_GROQ,
             "mistral" to Constants.PROVIDER_MISTRAL, "together" to Constants.PROVIDER_TOGETHER,
-            "chutes" to Constants.PROVIDER_CHUTES,
+            "chutes" to Constants.PROVIDER_CHUTES, "deepseek" to Constants.PROVIDER_DEEPSEEK,
+            "qwen" to Constants.PROVIDER_QWEN, "opencode" to Constants.PROVIDER_OPENCODE_GO,
         )
         val search = mapOf("brave" to "Brave", "serper" to "Serper", "tavily" to "Tavily")
 
@@ -195,6 +211,8 @@ internal class NoirSecrets(
         fun title(name: String): String? = when (name.substringBefore(':')) {
             "model" -> models[name.substringAfter(':')]
             "search" -> search[name.substringAfter(':')]
+            "provider" -> NoirSecretsSettings.CUSTOM.takeIf { name == "provider:custom" }
+            "mcp" -> name.substringAfter(':').takeIf(String::isNotEmpty)
             else -> null
         }
     }
@@ -213,6 +231,15 @@ internal class NoirSecretsSettings(
         }
         val search = settings.webSearchApiKeys.first()
         for (id in NoirSecrets.search.keys) search[id]?.trim()?.takeIf { it.isNotEmpty() }?.let { put("search:$id", it) }
+        customProvider()?.let { (config, url) ->
+            put("provider:custom", Json.encodeToString(NoirSecretProvider(current(keys, active, config.name)?.key?.trim().orEmpty(), url)))
+        }
+        for (server in settings.mcpServers.first()) {
+            val name = "mcp:" + (mcpName(server.name) ?: continue)
+            if (server.url.isNotBlank() && name !in this) put(name, mcpWire.encodeToString(NoirSecretMcp(
+                headers = server.headers.entries.associate { it.key.trim() to it.value.trim() }.toSortedMap(),
+                transport = "sse".takeIf { server.transport == McpTransportType.SSE }, url = server.url.trim())))
+        }
         for ((id, entry) in connectors().entries.value) if (title("connect:$id") != null) {
             put("connect:$id", Json.encodeToString(NoirSecretConnection(
                 address = entry.address.trimEnd('/'), label = entry.label.ifEmpty { null }, secret = entry.secret, user = entry.user)))
@@ -227,8 +254,14 @@ internal class NoirSecretsSettings(
     }
 
     override fun travels(name: String, value: String): Boolean {
-        if (!name.startsWith("connect:")) return true
-        val address = try { Json.decodeFromString<NoirSecretConnection>(value).address } catch (_: IllegalArgumentException) { return false }
+        val address = try {
+            when (name.substringBefore(':')) {
+                "connect" -> Json.decodeFromString<NoirSecretConnection>(value).address
+                "provider" -> Json.decodeFromString<NoirSecretProvider>(value).url
+                "mcp" -> Json.decodeFromString<NoirSecretMcp>(value).url
+                else -> return true
+            }
+        } catch (_: IllegalArgumentException) { return false }
         return address.lowercase().split(',').none { LOOPBACK.containsMatchIn(it.trim()) }
     }
 
@@ -245,6 +278,15 @@ internal class NoirSecretsSettings(
                 settings.providerListStore.addBuiltIn(provider)
             }
             "search" -> settings.saveWebSearchApiKey(id, value)
+            "provider" -> writeCustom(Json.decodeFromString<NoirSecretProvider>(value), replace)
+            "mcp" -> {
+                val fields = Json.decodeFromString<NoirSecretMcp>(value)
+                val servers = settings.mcpServers.first()
+                val old = servers.firstOrNull { mcpName(it.name) == id }
+                val server = (old ?: McpServerConfig(name = id)).copy(url = fields.url, headers = fields.headers,
+                    transport = if (fields.transport == "sse") McpTransportType.SSE else McpTransportType.STREAMABLE_HTTP)
+                settings.saveMcpServers(if (old == null) servers + server else servers.map { if (it === old) server else it })
+            }
             "connect" -> {
                 val fields = Json.decodeFromString<NoirSecretConnection>(value)
                 connectors().receive(id, ConnectorEntry(service = NoirSecrets.service(name)!!,
@@ -253,10 +295,40 @@ internal class NoirSecretsSettings(
         }
     }
 
+    /** The one that came from NOIR, or else the only one there is. With several, nobody could tell which one is meant. */
+    private suspend fun customProvider(): Pair<CustomProviderConfig, String>? {
+        val urls = settings.providerBaseUrls.first()
+        val own = settings.customProviders.first().filter { it.protocol == CustomEndpointProtocol.OPENAI && !urls[it.name].isNullOrBlank() }
+        return (own.find { it.name == CUSTOM } ?: own.singleOrNull())?.let { it to urls.getValue(it.name).trim() }
+    }
+
+    private suspend fun writeCustom(value: NoirSecretProvider, replace: Boolean) {
+        val (config, url) = customProvider() ?: (null to null)
+        // Another provider of the user is not turned into the one on NOIR.
+        val name = config?.name?.takeIf { it == CUSTOM || replace || url == value.url } ?: CUSTOM
+        if (name != config?.name || url != value.url) settings.saveCustomEndpointResolution(name, null)
+        settings.saveProviderBaseUrl(name, value.url)
+        val known = settings.customProviders.first()
+        if (known.none { it.name == name }) settings.saveCustomProviders(known + CustomProviderConfig(name))
+        val keys = settings.apiKeys.first()
+        val old = current(keys, settings.activeApiKeyIds.first(), name)
+        if (value.key.isEmpty()) return
+        val entry = old?.copy(key = value.key) ?: ApiKeyEntry(name = "NOIR", key = value.key, provider = name)
+        settings.saveApiKeys(if (old == null) keys + entry else keys.map { if (it.id == old.id) entry else it })
+        settings.setActiveApiKeyId(name, entry.id)
+    }
+
     private fun current(keys: List<ApiKeyEntry>, active: Map<String, String>, provider: String): ApiKeyEntry? =
         keys.filter { it.provider == provider }.let { own -> own.find { it.id == active[provider] } ?: own.firstOrNull() }
 
-    private companion object {
-        val LOOPBACK = Regex("""^([a-z]+://)?(localhost|[a-z0-9.-]+\.localhost|127\.[0-9.]+|0\.0\.0\.0|\[?::1\]?|\[::\]|\[::ffff:[^\]]*\])\.?(:\d+)?(/|$)""")
+    companion object {
+        const val CUSTOM = "Custom (NOIR)"
+        private val mcpWire = Json { encodeDefaults = true; explicitNulls = false }
+
+        /** The name that NOIR uses for an MCP server, or null if nothing of [name] can be used. */
+        fun mcpName(name: String): String? = name.lowercase().replace(Regex("[^a-z0-9_-]+"), "-").replace(Regex("_{2,}"), "_")
+            .trimStart('-', '_').take(32).trimEnd('-').takeIf(String::isNotEmpty)
+
+        private val LOOPBACK = Regex("""^([a-z]+://)?(localhost|[a-z0-9.-]+\.localhost|127\.[0-9.]+|0\.0\.0\.0|\[?::1\]?|\[::\]|\[::ffff:[^\]]*\])\.?(:\d+)?(/|$)""")
     }
 }

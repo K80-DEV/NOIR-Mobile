@@ -168,12 +168,6 @@ internal class StreamingTtsPipeline(
         rampTo(DUCK_GAIN, DUCK_RAMP_MS)
     }
 
-    /** Fades full playback volume back in after a false alarm or backchannel acknowledgement. */
-    fun unduck() {
-        ducked = false
-        rampTo(1.0f, UNDUCK_RAMP_MS)
-    }
-
     /**
      * Steps the gain toward [target] so the voice never jumps between levels. A newer ramp replaces
      * the running one and starts from wherever that one reached.

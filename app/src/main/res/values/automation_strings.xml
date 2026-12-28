@@ -17,7 +17,6 @@
     <string name="task_enabled_needs_schedule">Pick a schedule first.</string>
     <string name="task_section_details">Details</string>
     <string name="task_schedule_not_set">Not Set</string>
-    <string name="task_schedule_pick">Choose schedule</string>
     <string name="task_last_run_at">Last run %1$s</string>
     <string name="task_never_run">Never run</string>
     <string name="task_empty">No tasks yet</string>
@@ -27,14 +26,10 @@
     <string name="task_no_executions">No runs yet</string>
     <string name="task_no_executions_desc">Run this task to create execution history.</string>
     <string name="task_running">Running…</string>
-    <string name="task_last_run">Last run %1$s</string>
-    <string name="task_from_banner">From task: %1$s</string>
     <string name="task_schedule">Schedule</string>
     <string name="task_schedule_manual">Manual Only</string>
     <string name="task_schedule_custom">Custom (cron)</string>
     <string name="task_select_month_day">Select Month and Day</string>
-    <string name="task_switch_to_date_input">Switch to Date Input</string>
-    <string name="task_switch_to_calendar">Switch to Calendar</string>
     <string name="task_repeat_once">Once</string>
     <string name="task_repeat_daily">Daily</string>
     <string name="task_repeat_weekly">Weekly</string>
@@ -83,16 +78,11 @@
     <string name="tool_delete_task">Delete task</string>
     <string name="tool_start_loop">Start loop</string>
     <string name="tool_stop_loop">Stop loop</string>
-    <string name="tool_automation_failed">Automation action failed</string>
-    <string name="tool_creating_task">Creating task…</string>
     <string name="tool_created_task">Created task</string>
     <string name="tool_listing_tasks">Listing tasks…</string>
     <string name="tool_listed_tasks">Listed tasks</string>
-    <string name="tool_deleting_task">Deleting task…</string>
     <string name="tool_deleted_task">Deleted task</string>
-    <string name="tool_starting_loop">Starting loop…</string>
     <string name="tool_started_loop">Started loop</string>
-    <string name="tool_stopping_loop">Stopping loop…</string>
     <string name="tool_stopped_loop">Stopped loop</string>
     <string name="task_runs_on">Runs on</string>
     <string name="task_place_phone">This phone</string>
@@ -123,7 +113,6 @@
     <string name="task_server_last">Last run on the server</string>
     <string name="task_remove_from_list">Remove from list</string>
     <string name="task_continue_prompt">The previous model stopped before it was done (%1$s). Go on where it left off. Everything above has already happened, so do not do it again.</string>
-    <string name="task_started_on_server">Started on the server</string>
     <string name="task_move_up">Move up</string>
     <string name="task_repeat_hourly">Hourly</string>
     <string name="task_minute">Minutes Past the Hour</string>

@@ -31,8 +31,8 @@ import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
 import com.newoether.agora.model.isContextCompact
 import com.newoether.agora.ui.chat.message.hasActiveAnswerSegment
-import com.newoether.agora.ui.common.AgoraHaptics
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
+import com.newoether.agora.ui.common.NoirHaptics
+import com.newoether.agora.ui.motion.NoirMotionPolicy
 import com.newoether.agora.util.DebugLog
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlinx.coroutines.Dispatchers
@@ -203,7 +203,7 @@ internal suspend fun launchConversationShare(
             }
         } else {
             val shareDirectory = File(context.cacheDir, "shared").apply { mkdirs() }
-            val file = File.createTempFile("agora_conversation_", ".md", shareDirectory).apply {
+            val file = File.createTempFile("noir_conversation_", ".md", shareDirectory).apply {
                 writeBytes(utf8)
             }
             val uri = FileProvider.getUriForFile(
@@ -285,7 +285,7 @@ internal fun ChatNavigationEffects(
     drawerState: ChatDrawerState,
     focusManager: FocusManager,
     scope: CoroutineScope,
-    motionPolicy: AgoraMotionPolicy,
+    motionPolicy: NoirMotionPolicy,
     onNavigateBack: (() -> Unit)?,
     conversationInteraction: ConversationInteractionProjection,
     onCollapseComposer: () -> Unit,
@@ -322,7 +322,7 @@ internal fun ChatNavigationEffects(
 @Composable
 internal fun SendAcceptedHapticBindingEffect(
     viewModel: ChatViewModel,
-    haptics: AgoraHaptics,
+    haptics: NoirHaptics,
     chatHapticActive: Boolean,
 ) {
     val latestChatHapticActive by rememberUpdatedState(chatHapticActive)
@@ -408,7 +408,7 @@ internal fun AnsweringHapticEffect(
     generationSnapshot: com.newoether.agora.viewmodel.ConversationGenerationSnapshot,
     topLevelPresentation: com.newoether.agora.TopLevelPresentation,
     hapticsEnabled: Boolean,
-    haptics: com.newoether.agora.ui.common.AgoraHaptics,
+    haptics: com.newoether.agora.ui.common.NoirHaptics,
 ) {
     val answeringHapticActive = answeringHapticEligible(
         generationSnapshot,

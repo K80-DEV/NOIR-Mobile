@@ -50,8 +50,8 @@ import com.newoether.agora.connectors.Connectors
 import com.newoether.agora.connectors.MailProvider
 import com.newoether.agora.connectors.ServiceInfo
 import com.newoether.agora.sync.noir.NoirSyncApi
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.SecretVisibilityToggle
 import com.newoether.agora.ui.components.rememberSecretVisible
 import com.newoether.agora.ui.components.secretVisualTransformation
@@ -276,12 +276,12 @@ private fun ChoiceRow(
         trailingContent = {
             Box {
                 TextButton({ expanded = true }) { Text(stringResource(choices.first { it.first == selected }.second)) }
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 16.dp,
                     expanded = expanded, onDismissRequest = { expanded = false },
                 ) {
                     choices.forEach { (key, label) ->
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = { Text(stringResource(label)) },
                             leadingIcon = { if (selected == key) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary) },
                             onClick = { onSelect(key); expanded = false },

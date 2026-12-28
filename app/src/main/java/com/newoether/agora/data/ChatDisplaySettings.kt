@@ -69,8 +69,6 @@ interface ChatDisplaySetters {
     fun setStickToBottom(enabled: Boolean) = scope.launch { settingsManager.saveStickToBottom(enabled) }
     fun setParseInlineDollarMath(enabled: Boolean) = scope.launch { settingsManager.saveParseInlineDollarMath(enabled) }
     fun setAutoWrapCodeBlocks(enabled: Boolean) = scope.launch { settingsManager.saveAutoWrapCodeBlocks(enabled) }
-    fun setDetailedTokenUsage(enabled: Boolean) =
-        scope.launch { settingsManager.saveDetailedTokenUsage(enabled) }
     fun setToolCallDisplayMode(mode: String) = scope.launch { settingsManager.saveToolCallDisplayMode(mode) }
     fun setThinkingSegmentDisplayMode(mode: String) =
         scope.launch { settingsManager.saveThinkingSegmentDisplayMode(mode) }

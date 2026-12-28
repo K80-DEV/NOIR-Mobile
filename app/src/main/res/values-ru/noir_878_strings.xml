@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_engine">Оптимизировать для</string>
+    <string name="server_engine_auto">Автоматически</string>
+    <string name="server_engine_api">API (платный сервис)</string>
+    <string name="server_engine_own">Свой выбор</string>
+    <string name="server_engine_off">Выключено</string>
+    <string name="server_is">Это %1$s.</string>
+    <string name="server_auto_home">NOIR решает по адресу и по проверке. Сейчас: ваш собственный сервер.</string>
+    <string name="server_auto_paid">NOIR решает по адресу и по проверке. Сейчас: платный сервис.</string>
+    <string name="server_strata_desc">Читает заранее, пока вы печатаете, заголовки ждут ответа, а побочные задачи не попадают в память Strata.</string>
+    <string name="server_llama_desc">Читает заранее, пока вы печатаете, а заголовки ждут ответа. Подходит и для LM Studio и других программ на основе llama.cpp.</string>
+    <string name="server_api_desc">Не делает ничего, что стоит дополнительных денег, например чтения заранее.</string>
+    <string name="server_own_desc">Выберите каждую ниже.</string>
+    <string name="server_off_desc">NOIR не делает для этого сервера ничего особенного.</string>
+    <string name="server_steady">Не менять начало</string>
+    <string name="server_steady_desc">Время стоит у каждого сообщения, а не в системном промпте, поэтому сервер не читает всё заново.</string>
+    <string name="server_back">Отправлять прежние размышления</string>
+    <string name="server_back_desc">Для движков, которые не могут вернуться назад в прочитанном. Занимает больше контекста.</string>
+    <string name="server_ahead">Читать заранее, пока я печатаю</string>
+    <string name="server_ahead_desc">У платного сервиса это стоит денег.</string>
+    <string name="server_wait">Заголовки ждут ответа</string>
+    <string name="server_wait_desc">Для серверов, которые делают одно дело за раз.</string>
+    <string name="server_side">Не запоминать побочные задачи (Strata)</string>
+    <string name="server_side_desc">Заголовки, сводки и переводы не вытесняют чат из памяти сервера.</string>
+    <string name="server_switch_on">Это ваш собственный сервер? Тогда выберите его движок выше.</string>
+</resources>

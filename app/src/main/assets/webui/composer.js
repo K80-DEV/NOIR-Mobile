@@ -616,7 +616,7 @@ export function Composer({ state, MoreMenu, expanded = false, onExpandedChange }
           event.currentTarget.value = "";
         }} />
         <div class="composer-field">
-          <textarea ref=${field} rows="1" placeholder=${t.askAgora} aria-label=${t.askAgora}
+          <textarea ref=${field} rows="1" placeholder=${t.askNoir} aria-label=${t.askNoir}
             value=${state.text} onInput=${(event) => sync.edit(event.currentTarget.value)}
             onPaste=${(event) => {
               if (!editable) return;

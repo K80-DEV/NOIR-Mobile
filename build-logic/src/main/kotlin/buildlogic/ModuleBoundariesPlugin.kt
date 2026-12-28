@@ -77,7 +77,7 @@ abstract class VerifyModuleBoundariesTask : DefaultTask() {
             throw GradleException(buildString {
                 appendLine("Module boundary verification failed:")
                 violations.forEach { appendLine(" - $it") }
-                append("Review ownership in development/modularization-plan.md before changing the allowed graph.")
+                append("Review ownership in ARCHITECTURE.md before changing the allowed graph.")
             })
         }
         val edges = declarations.flatMap { (origin, targets) ->

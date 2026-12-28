@@ -176,7 +176,7 @@ class LocalProvider(
                 )))
                 return@runChat
             }
-            // Agora always offers some tools (todo/ask_user/memory). A model whose template cannot
+            // NOIR always offers some tools (todo/ask_user/memory). A model whose template cannot
             // express them should still answer a plain chat instead of failing every message (#218).
             // The model is remembered so the composer greys its tool switches from now on.
             DebugLog.w(TAG, "Chat template of ${config.modelId} cannot express tools; answering without them")

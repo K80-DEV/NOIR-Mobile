@@ -93,6 +93,7 @@ internal fun shareIntentPayload(intent: Intent?): ShareIntentPayload? {
     // Senders disagree about where the payload lives; the chooser sometimes uses only ClipData.
     val data = intent.data?.takeIf { it.scheme == "content" || it.scheme == "file" }
     val uris = (streams + intent.clipData.itemUris() + listOfNotNull(data)).distinct()
+        .filter(::fromAnotherApp)
     if (text == null && uris.isEmpty()) return null
     return ShareIntentPayload(text = text, uris = uris)
 }
@@ -124,12 +125,28 @@ internal fun sharedAttachment(
     allowLocalSandbox = allowLocalSandbox,
 )
 
+/**
+ * NOIR opens what it is given with its own rights. Another app must not name a file that only NOIR can read
+ * and so have it end up in a chat. A file:// address can lead anywhere through a link, so none is taken.
+ */
+private fun fromAnotherApp(uri: Uri): Boolean = uri.scheme == "content"
+
+private fun Context.isOwn(uri: Uri): Boolean =
+    uri.scheme != "content" || uri.authority.orEmpty().substringAfterLast('@').let { it == packageName || it.startsWith("$packageName.") }
+
+/** A request arrives as text, and MainActivity can be started by anyone. Only files that were staged here count. */
+internal fun ShareRequest.onlyStaged(cache: File): ShareRequest {
+    val staged = File(cache, SHARE_STAGING_DIRECTORY).canonicalFile
+    return copy(attachments = attachments.filter { runCatching { File(it.path).canonicalFile.startsWith(staged) }.getOrDefault(false) })
+}
+
 private fun stageSharedAttachment(
     context: Context,
     uri: Uri,
     directory: File,
     rejected: MutableList<String?>,
 ): SharedAttachmentSource? {
+    if (context.isOwn(uri)) return null
     val mimeType = FileValidator.resolveMimeType(context, uri.toString())
     val fileName = FileValidator.resolveFileName(context, uri) ?: uri.lastPathSegment
     val size = FileValidator.resolveFileSize(context, uri)

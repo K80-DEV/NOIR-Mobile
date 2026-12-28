@@ -46,7 +46,7 @@ import androidx.core.content.FileProvider
 import com.newoether.agora.R
 import com.newoether.agora.api.HttpClient
 import com.newoether.agora.util.executeWithNetworkRetry
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareModalBottomSheet as ModalBottomSheet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -218,7 +218,7 @@ private suspend fun shareMedia(
             val (mime, extension) = resolveType(context, source)
             actionContext.ensureActive()
             val dir = File(context.cacheDir, "shared").apply { mkdirs() }
-            val file = File.createTempFile("agora_${System.currentTimeMillis()}_", ".$extension", dir)
+            val file = File.createTempFile("noir_${System.currentTimeMillis()}_", ".$extension", dir)
             destination = file
             file.outputStream().use { sink ->
                 copyImageBytes(source.input, sink, actionContext::ensureActive)
@@ -405,7 +405,7 @@ private fun MediaActionsSheet(
     var mediaInfoLoading by remember(url, kind) { mutableStateOf(false) }
     var sheetVisible by remember(url) { mutableStateOf(true) }
     var actionInFlight by remember(url) { mutableStateOf(false) }
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val sheetState = rememberModalBottomSheetState()
 
     // Dispose the sheet window before opening another modal. Keeping a hidden sheet Dialog alive
@@ -517,7 +517,7 @@ private fun StableImageInfoDialog(
     loading: Boolean,
     onDismissed: () -> Unit,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val currentOnDismissed by rememberUpdatedState(onDismissed)
     var visible by remember { mutableStateOf(false) }
     val transition = updateTransition(visible, label = "imageInfoDialog")

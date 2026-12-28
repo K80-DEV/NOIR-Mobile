@@ -27,7 +27,7 @@ import com.newoether.agora.R
 import com.newoether.agora.model.ResolvedThinking
 import com.newoether.agora.ui.common.openAiServiceTierShortLabel
 import com.newoether.agora.ui.common.thinkingControlShortLabel
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 
 @Composable
 internal fun ThinkingMenuItem(
@@ -37,7 +37,7 @@ internal fun ThinkingMenuItem(
 ) {
     val hasEfforts = thinking.capability.supportsEffort
     val canToggle = thinking.capability.canDisableThinking || !thinking.enabled
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         enabled = hasEfforts || canToggle,
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -116,7 +116,7 @@ internal fun ComposerToolsMenuContent(
     var showThinkingSheet by showThinkingSheetState
     var showOpenAiServiceTierSheet by showOpenAiServiceTierSheetState
     if (showLowContextMode) {
-        AgoraDropdownMenuItem(
+        NoirDropdownMenuItem(
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -144,7 +144,7 @@ internal fun ComposerToolsMenuContent(
     }
     val isGemini = selectedProvider.equals("google", ignoreCase = true) && isModelValid
     if (isGemini) {
-        AgoraDropdownMenuItem(
+        NoirDropdownMenuItem(
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Terminal, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
@@ -165,7 +165,7 @@ internal fun ComposerToolsMenuContent(
             enabled = capabilityControlsEnabled,
             onClick = { onCodeExecutionToggle(!codeExecutionEnabled) }
         )
-        AgoraDropdownMenuItem(
+        NoirDropdownMenuItem(
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
@@ -193,7 +193,7 @@ internal fun ComposerToolsMenuContent(
         )
     }
     if (openAiServiceTierAvailable && isModelValid) {
-        AgoraDropdownMenuItem(
+        NoirDropdownMenuItem(
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -241,7 +241,7 @@ internal fun ComposerToolsMenuContent(
         )
     }
     if (showWebSearch) {
-        AgoraDropdownMenuItem(
+        NoirDropdownMenuItem(
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Language, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
@@ -262,7 +262,7 @@ internal fun ComposerToolsMenuContent(
         )
     }
     if (showShell) {
-        AgoraDropdownMenuItem(
+        NoirDropdownMenuItem(
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Terminal, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
@@ -284,7 +284,7 @@ internal fun ComposerToolsMenuContent(
     }
     // Tools sits with the other session controls, above Context Compact: it edits what the next
     // request sends, while compacting only cuts down what was already sent.
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Build, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
@@ -294,7 +294,7 @@ internal fun ComposerToolsMenuContent(
         },
         onClick = { activeMenu = null; onToolsClick() }
     )
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.TaskAlt, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
@@ -304,7 +304,7 @@ internal fun ComposerToolsMenuContent(
         },
         onClick = { activeMenu = null; onLongTaskClick() }
     )
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Compress, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
@@ -315,7 +315,7 @@ internal fun ComposerToolsMenuContent(
         enabled = canCompact && !isCompacting,
         onClick = { activeMenu = null; onCompactClick() },
     )
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Tune, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))

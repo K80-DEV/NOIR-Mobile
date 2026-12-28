@@ -63,14 +63,13 @@ those instances instead of building competing stacks.
 | `app/src/main/java/.../service` | Foreground generation and WorkManager entry points |
 | `app/src/main/java/.../sandbox` | Shared PRoot runtime, storage and attachment access |
 | `app/src/fdroid` | Phone Use implementation and device-control permissions |
-| `app/src/play` | Play distribution without Phone Use |
 | `app/src/main/cpp` | llama.cpp chat/embedding JNI and PRoot bridge |
 | `thirdparty` | Vendored/submodule native dependencies |
 | `build-logic` | Android bytecode compatibility transform and repository source-size policy |
-| `server` | Optional NOIR-related server components; not part of the APK runtime |
 | `docs` | User-facing MkDocs documentation |
 
-There are two store flavors, `fdroid` and `play`. The application currently targets
+There is one build of the app. Its Gradle flavor is called `fdroid` for historical reasons and holds
+Phone Use and the permissions that belong to it. The application currently targets
 Android API 36, supports API 26 and newer, and builds arm64 native artifacts.
 
 ## 3. State ownership
@@ -92,8 +91,7 @@ single global mutable slot:
 The pure reducer is the single authority for in-process Run state. The controller, generation
 manager, Stop finalizer, task engine, and Room transactions execute identified effect bodies but
 cannot release or retarget a Run without returning the exact result command. A few graph-building
-and guidance-storage adapters remain outside the pure core; their bounded ownership is recorded in
-`development/baselines/conversation-runtime-refactor-baseline.md`.
+and guidance-storage adapters remain outside the pure core.
 
 Room remains the durable source of truth. The live message is an overlay for the
 currently selected branch; it does not become a second durable message graph.
@@ -497,9 +495,9 @@ The native layer exposes:
 
 - on-device chat generation;
 - local embeddings;
-- the F-Droid PRoot bridge.
+- the PRoot bridge of the sandbox.
 
-The shared Play and F-Droid sandbox runs commands with concurrent output collection and an actual
+The sandbox runs commands with concurrent output collection and an actual
 wall-clock timeout.
 
 Remote shell supports Conch HTTP jobs and direct SSH with host-key trust. Conch requests use signed ephemeral-key/AES-GCM application-layer protection when an API key is configured; blank-key servers receive plain JSON and rely on HTTPS for transport confidentiality. Commands start as durable jobs: foreground execution is a bounded wait
@@ -511,7 +509,7 @@ SDK.
 
 ## 10. Data portability and recovery
 
-`.agora` export/import supports selective categories. Third-party importers support
+`.noir` export/import supports selective categories. Importers read Agora, Kai, Kate,
 ChatGPT and Claude exports. Auto backup uses WorkManager and configurable retention.
 
 Recovery rules:
@@ -531,7 +529,7 @@ Use the repository scripts from the project root:
 ```
 
 `build.ps1` configures the Android SDK and runs the local test and build workflow.
-For reproducible GitHub releases, use the signed `agora-fdroid-release` artifact
+For reproducible GitHub releases, use the signed `noir-release-apk` artifact
 from [Build APK](.github/workflows/build.yml) at the release tag's exact commit.
 Check package, version, signing certificate and file digest before distribution.
 Deploy the same bytes to test a published release.

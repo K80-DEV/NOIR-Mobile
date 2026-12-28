@@ -16,7 +16,7 @@ import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.data.chatFontScalePercent
 import com.newoether.agora.data.codeBlockFontSizeSp
 import com.newoether.agora.data.uiFontScalePercent
-import com.newoether.agora.ui.motion.ProvideAgoraMotionPolicy
+import com.newoether.agora.ui.motion.ProvideNoirMotionPolicy
 
 @Composable
 internal fun MainActivityTheme(
@@ -51,7 +51,7 @@ internal fun MainActivityTheme(
         insetsController.isAppearanceLightNavigationBars = !isDark
     }
 
-    AgoraTheme(
+    NoirTheme(
         themeMode = themeMode,
         amoledEnabled = amoledEnabled,
         colorSchemePreset = colorSchemePreset,
@@ -63,7 +63,7 @@ internal fun MainActivityTheme(
         uiFontScalePercent = uiFontScalePercent,
         chatFontScalePercent = chatFontScalePercent,
     ) {
-        ProvideAgoraMotionPolicy(appReduceMotion = reduceMotion) {
+        ProvideNoirMotionPolicy(appReduceMotion = reduceMotion) {
             content(isDark, fontPreference, customFontPath)
         }
     }

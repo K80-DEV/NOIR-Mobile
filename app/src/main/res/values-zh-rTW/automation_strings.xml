@@ -18,7 +18,6 @@
     <string name="task_enabled_needs_schedule">請先選擇排程。</string>
     <string name="task_section_details">詳細資料</string>
     <string name="task_schedule_not_set">未設定</string>
-    <string name="task_schedule_pick">選擇排程</string>
     <string name="task_last_run_at">上次執行：%1$s</string>
     <string name="task_never_run">從未執行</string>
     <string name="task_empty">尚無任務</string>
@@ -28,14 +27,10 @@
     <string name="task_no_executions">尚無執行記錄</string>
     <string name="task_no_executions_desc">執行此任務後，執行記錄會顯示在這裡。</string>
     <string name="task_running">執行中…</string>
-    <string name="task_last_run">上次執行：%1$s</string>
-    <string name="task_from_banner">來自任務：%1$s</string>
     <string name="task_schedule">排程</string>
     <string name="task_schedule_manual">僅手動</string>
     <string name="task_schedule_custom">自訂（cron）</string>
     <string name="task_select_month_day">選擇月份和日期</string>
-    <string name="task_switch_to_date_input">切換到日期輸入</string>
-    <string name="task_switch_to_calendar">切換到日曆</string>
     <string name="task_repeat_once">僅一次</string>
     <string name="task_repeat_daily">每天</string>
     <string name="task_repeat_weekly">每週</string>
@@ -105,7 +100,6 @@
     <string name="task_server_last">上次在伺服器上的執行</string>
     <string name="task_remove_from_list">從清單中移除</string>
     <string name="task_continue_prompt">前一個模型在完成前停止了（%1$s）。請從中斷處繼續。以上內容都已執行，不要重複。</string>
-    <string name="task_started_on_server">已在伺服器上啟動</string>
     <string name="task_move_up">上移</string>
     <string name="task_repeat_hourly">每小時</string>
     <string name="task_minute">整點後的分鐘數</string>

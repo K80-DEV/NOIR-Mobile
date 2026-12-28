@@ -4,7 +4,7 @@ NOIR nécessite Android 8.0 ou une version ultérieure. Choisissez un fournisseu
 
 ## Installer { #install }
 
-Installez NOIR à partir de F-Droid, Google Play ou la page des versions sur GitHub. Les fonctionnalités varient selon la distribution. La version F-Droid inclut le bac à sable Alpine.
+Téléchargez NOIR depuis la [page des versions sur GitHub](https://github.com/K80-DEV/noir-mobile/releases). L’application comprend un [bac à sable Linux](sandbox.md) facultatif.
 
 ## Configuration initiale { #first-setup }
 

@@ -2,18 +2,12 @@
 <resources>
     <string name="remote_title">À distance</string>
     <string name="remote_devices">Appareils</string>
-    <string name="remote_connect">Connecter</string>
     <string name="remote_address">URL du service</string>
     <string name="remote_token">Jeton d’accès</string>
     <string name="remote_connection_hint">Installez Filo sur l’appareil cible, puis saisissez son adresse IP ou son URL.</string>
     <string name="remote_sessions">Sessions</string>
     <string name="remote_empty">Aucune session existante trouvée</string>
     <string name="remote_empty_hint">Les sessions de cette source apparaîtront ici.</string>
-    <string name="remote_sync_hint">Gardez cette session ouverte dans Codex. Les réponses sont synchronisées après leur enregistrement.</string>
-    <string name="remote_refresh">Actualiser</string>
-    <string name="remote_load_more">Charger Plus</string>
-    <string name="remote_confirm">Continuer à Envoyer ?</string>
-    <string name="remote_remove">Supprimer la connexion</string>
     <string name="remote_add_device">Ajouter un appareil</string>
     <string name="remote_no_devices">Aucun appareil</string>
     <string name="remote_no_devices_desc">Ajoutez un ordinateur exécutant Filo pour accéder à ses sessions Codex.</string>
@@ -21,7 +15,6 @@
     <string name="remote_edit_device">Modifier cet appareil</string>
     <string name="remote_delete_title">Supprimer cet appareil ?</string>
     <string name="remote_delete_message">Supprimer la connexion enregistrée à %1$s ? Les sessions Codex seront conservées.</string>
-    <string name="remote_new_session_unavailable">Nouvelle session — indisponible sur cet appareil</string>
     <string name="remote_model_unavailable">Modèle indisponible</string>
     <string name="remote_address_placeholder">http://192.168.1.100:7435</string>
     <string name="remote_token_placeholder">0123456789abcdef…</string>
@@ -40,12 +33,6 @@
     <string name="remote_source_codex_cli">Codex CLI</string>
     <string name="remote_source_claude_code">Claude Code</string>
     <string name="remote_source_claude_desktop">Claude Desktop</string>
-    <string name="remote_source_read_only">Cette conversation est en lecture seule via cette source.</string>
-    <string name="remote_history_bounded">Cette source fournit uniquement un instantané de l’historique récent.</string>
     <string name="remote_source_unavailable">Cette source est indisponible. Vérifiez son client natif sur l’ordinateur cible.</string>
     <string name="remote_source_no_session">Aucune session %1$s active</string>
-    <string name="remote_history_observed">Affiche uniquement le texte capturé après l’enregistrement de Claude Mod. L’historique antérieur, l’activité des outils, les médias et le raisonnement ne sont pas inclus.</string>
-    <string name="remote_settings_pending_request">Réglages en attente de la prochaine requête native</string>
-    <string name="remote_settings_confirmed_request">Réglages confirmés par une requête native</string>
-    <string name="remote_settings_failed_request">Réglages différents · modèle réel : %1$s · réflexion : %2$s</string>
 </resources>

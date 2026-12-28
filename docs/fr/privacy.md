@@ -25,7 +25,7 @@ Les rapports de plantage ne sont jamais téléchargés automatiquement et ne con
 
 ## Sauvegardes et secrets { #backups-and-secrets }
 
-Une exportation `.agora` est une archive ZIP. Si vous incluez explicitement des clés/secrets API, ces valeurs ne sont pas chiffrées dans l'archive. Gardez ce fichier privé et supprimez les copies dont vous n'avez plus besoin.
+Une exportation `.noir` est une archive ZIP. Si vous incluez explicitement des clés/secrets API, ces valeurs ne sont pas chiffrées dans l'archive. Gardez ce fichier privé et supprimez les copies dont vous n'avez plus besoin.
 
 ## Proxy et transport { #proxy-and-transport }
 

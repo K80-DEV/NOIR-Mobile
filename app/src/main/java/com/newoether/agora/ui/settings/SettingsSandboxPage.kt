@@ -1,6 +1,5 @@
 package com.newoether.agora.ui.settings
 
-import com.newoether.agora.SHARED_STORAGE_SUPPORTED
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,13 +23,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -64,7 +62,7 @@ fun SettingsSandboxPage(
     onMirrorChange: (SandboxMirror) -> Unit = {},
     onSnackbar: (String) -> Unit,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val scope = rememberCoroutineScope()
     val listState = rememberSettingsLazyListState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -297,7 +295,6 @@ fun SettingsSandboxPage(
                                         },
                                     )
                                 }
-                                if (!SHARED_STORAGE_SUPPORTED) return@buildList
                                 add {
                                     SettingsItem(
                                         headlineContent = {

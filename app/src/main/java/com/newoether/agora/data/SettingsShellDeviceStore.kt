@@ -3,8 +3,6 @@ package com.newoether.agora.data
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import com.newoether.agora.util.SecretCrypto
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /** Device names are the case-insensitive addresses exposed to shell tools. */

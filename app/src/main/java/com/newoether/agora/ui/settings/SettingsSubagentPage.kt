@@ -52,8 +52,8 @@ import com.newoether.agora.data.SubagentCapsuleDisplayModes
 import com.newoether.agora.data.modelAliasDisplayName
 import com.newoether.agora.data.providerDisplayName
 import com.newoether.agora.model.ModelId
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.optionClickable
 import com.newoether.agora.ui.components.providerIcon
 import com.newoether.agora.util.Constants
@@ -277,13 +277,13 @@ internal fun SettingsSubagentContent(
                                                     modifier = Modifier.size(18.dp),
                                                 )
                                             }
-                                            AgoraDropdownMenu(
+                                            NoirDropdownMenu(
                                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                                 tonalElevation = 16.dp,
                                                 expanded = showMenuForModel == model,
                                                 onDismissRequest = { showMenuForModel = null },
                                             ) {
-                                                AgoraDropdownMenuItem(
+                                                NoirDropdownMenuItem(
                                                     text = {
                                                         Text(
                                                             stringResource(R.string.delete),
@@ -342,14 +342,14 @@ internal fun SettingsSubagentContent(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                AgoraDropdownMenu(
+                                NoirDropdownMenu(
                                     expanded = showDisplayMenu,
                                     onDismissRequest = { showDisplayMenu = false },
                                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                     tonalElevation = 16.dp,
                                 ) {
                                     displayOptions.forEach { (mode, label) ->
-                                        AgoraDropdownMenuItem(
+                                        NoirDropdownMenuItem(
                                             text = { Text(stringResource(label)) },
                                             leadingIcon = {
                                                 if (mode == displayMode) {

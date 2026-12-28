@@ -38,8 +38,8 @@ import com.newoether.agora.R
 import com.newoether.agora.automation.ServerModel
 import com.newoether.agora.automation.TaskServerException
 import com.newoether.agora.sync.noir.NoirTaskProvider
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import kotlinx.coroutines.delay
 
 /** An ordered list of backup models. With [ownable], null stands for the list that all tasks use. */
@@ -135,9 +135,9 @@ internal fun ServerModelDialog(
                         Text("${stringResource(R.string.task_server_provider)}: ${providers.firstOrNull { it.id == provider }?.name ?: own}")
                         Icon(Icons.Rounded.ArrowDropDown, null)
                     }
-                    AgoraDropdownMenu(menu, { menu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    NoirDropdownMenu(menu, { menu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                         (listOf(NoirTaskProvider("", own)) + providers).forEach { choice ->
-                            AgoraDropdownMenuItem(text = { Text(choice.name) }, onClick = { provider = choice.id; menu = false })
+                            NoirDropdownMenuItem(text = { Text(choice.name) }, onClick = { provider = choice.id; menu = false })
                         }
                     }
                 }

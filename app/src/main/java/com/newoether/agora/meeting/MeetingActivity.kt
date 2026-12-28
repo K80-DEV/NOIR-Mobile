@@ -12,7 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.newoether.agora.ActivityLanguage
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.ShareRequest
 import com.newoether.agora.SharedAttachmentSource
@@ -44,7 +44,7 @@ class MeetingActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         lifecycleScope.launch {
-            val container = (application as AgoraApplication).awaitContainer()
+            val container = (application as NoirApplication).awaitContainer()
             if (container == null) {
                 finish()
                 return@launch

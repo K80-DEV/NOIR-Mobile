@@ -72,11 +72,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.newoether.agora.R
 import com.newoether.agora.ui.chat.shareAudio
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.ui.common.LocalSnackbarMessage
 import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
 import com.newoether.agora.ui.components.DialogWindowNoSystemDim
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareModalBottomSheet as ModalBottomSheet
 import com.newoether.agora.ui.theme.chatCompactWidth
 import kotlinx.coroutines.delay
@@ -114,7 +114,7 @@ internal fun BoxScope.MarkdownAudioOverlayHost(
     val download = if (track?.source is MarkdownAudioSource.Conch && playback.isDownloading) {
         media.audio.peek(track.link) as? MarkdownVideoDownload.Downloading
     } else null
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val topCapsuleHeight = if (chatCompactWidth) 48.dp else 52.dp
 
     // Coalesce brief track-switch loading states (local files ready in ~20ms) and retain the last
@@ -374,8 +374,8 @@ private fun MarkdownAudioPlayerSheet(
     val context = LocalContext.current
     val resources = LocalResources.current
     val notify = LocalSnackbarMessage.current
-    val haptics = LocalAgoraHaptics.current
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val haptics = LocalNoirHaptics.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var dragFraction by remember(track.key) { mutableStateOf<Float?>(null) }

@@ -113,6 +113,8 @@ internal data class NoirApproval(
     val left: Int = (300 - age).coerceAtLeast(0),
     /** For an address that the assistant wants to open: who gets the request. */
     val site: String? = null,
+    /** The address of that site if it is a device in the server's own network. */
+    val inside: String? = null,
     /** For a connected service: it can also be allowed for some minutes. */
     val lasting: Boolean = false,
     /** The name of that service. */
@@ -334,10 +336,11 @@ internal class NoirSyncApi private constructor(
             call("$syncPath/thread", "id" to id, json.encodeToString(NoirAppend(base, title, messages))),
         ).count
 
-    suspend fun library(): NoirLibrarySnapshot = json.decodeFromString(call("$syncPath/library"))
+    suspend fun library(): NoirLibrarySnapshot = json.decodeFromString(call("$syncPath/library", "skills" to "1"))
 
-    suspend fun patchLibrary(patch: NoirLibraryPatch) {
-        call("$syncPath/library", body = json.encodeToString(patch))
+    /** [skills] as in the snapshot that the patch is for. */
+    suspend fun patchLibrary(patch: NoirLibraryPatch, skills: Boolean) {
+        call("$syncPath/library", if (skills) "skills" to "1" else null, json.encodeToString(patch))
     }
 
     suspend fun secrets(): NoirSecretsReply = json.decodeFromString(call("$syncPath/secrets"))

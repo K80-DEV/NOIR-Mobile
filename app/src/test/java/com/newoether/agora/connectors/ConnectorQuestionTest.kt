@@ -143,6 +143,8 @@ class ConnectorQuestionTest {
         // On the phone, the server's own address would lead to any app that listens there.
         for (own in listOf("http://127.0.0.1:8989", "http://localhost", "https://LOCALHOST:1/x", "http://[::1]:80", "127.0.0.1:1143, 127.0.0.1:1025", "http://a.localhost", "http://0.0.0.0:1")) assertFalse(own, travels(own))
         for (other in listOf("http://192.168.1.5:8989", "https://localhost.example.org", "", "imap.example.org:993, smtp.example.org:465")) assertTrue(other, travels(other))
+        assertFalse(keys.travels("mcp:home", """{"headers":{},"url":"http://127.0.0.1:3000/mcp"}""") || keys.travels("provider:custom", """{"key":"","url":"http://localhost:1/v1"}"""))
+        assertTrue(keys.travels("mcp:home", """{"headers":{},"url":"http://192.168.1.5:3000/mcp"}"""))
         keys.write("connect:gitea_2", """{"address":"https://git.example.org","label":"Work","secret":"s","user":""}""", true)
         assertEquals("Gitea and Forgejo (Work)".substringBefore(' '), connectors.title("gitea_2").substringBefore(' '))
         assertEquals("gitea", connectors.entries.value.getValue("gitea_2").service)

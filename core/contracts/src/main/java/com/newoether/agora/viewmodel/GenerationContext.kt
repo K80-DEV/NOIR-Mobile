@@ -77,6 +77,7 @@ data class GenerationContext(
     val transcriptionBaseUrl: String? = null,
     val transcriptionAnthropicCacheEnabled: Boolean = true,
     val transcriptionAnthropicCacheTtl: String = "1h",
+    val transcriptionEngine: com.newoether.agora.api.EngineFields? = null,
     /** Wall-clock budget for a single tool execution; downgrades a blocking tool from a
      *  permanent generation hang to a recoverable tool error (#49). */
     val toolTimeoutMs: Long = GenerationDefaults.TOOL_EXECUTION_TIMEOUT_MS

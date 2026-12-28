@@ -118,8 +118,6 @@
     <string name="own_model_unsafe">アーカイブに安全でないパスがあるため、展開しませんでした。</string>
     <string name="own_model_no_run">このスマートフォンでは動きませんでした: %1$s</string>
     <string name="server_group">自分のサーバー</string>
-    <string name="server_auto">このサーバー向けに最適化</string>
-    <string name="server_auto_desc">チャットの冒頭を変えずに保ち、サーバーが全体を読み直さないようにします。時刻はシステムプロンプトから各メッセージに移り、タイトルは回答の後に作られます。テスト後は、先読みと古いツール結果の設定も NOIR が選びます。自宅や VPN のアドレスでは自動でオンになります。有料サービスではオフのままにしてください。</string>
     <string name="server_model">テストに使うモデル</string>
     <string name="server_model_desc">エンジンやモデルごとに動作が異なります。</string>
     <string name="server_test">サーバーをテスト</string>
@@ -144,6 +142,5 @@
     <string name="server_together">複数のリクエストに同時に答えます。</string>
     <string name="server_single">リクエストに1つずつ順番に答えます。</string>
     <string name="server_single_on">リクエストに1つずつ答えるため、タイトルは回答の後になります。</string>
-    <string name="server_switch_on">自分のサーバーですか？それなら上の最適化をオンにしてください。</string>
     <string name="server_sometimes">ときどきしかチャットを覚えていません。グラフィックカードごとなど複数のスロットがあり、チャットを知っているスロットがいつも選ばれるとは限りません。スロットを1つ（parallel 1）にして起動すると、両方のカードが同じチャットを処理します。</string>
 </resources>

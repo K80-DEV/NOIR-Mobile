@@ -26,8 +26,8 @@ Nur wenn das Conch-Gerät einen API-Schlüssel hat. Authentifizierte Conch-Anfor
 
 ## Ist die Alpine-Sandbox in allen Versionen verfügbar? { #are-local-models-available-in-every-build }
 
-Die Verfügbarkeit der Alpine Sandbox hängt von der Version der App ab. Die über F-Droid verteilte Version enthält die Sandbox-Funktionen in diesem Handbuch. Die Google Play-Version enthält sie nicht.
+Ja. Jede Version von NOIR enthält die [Linux-Sandbox](sandbox.md). Sie ist aus, bis du sie einschaltest.
 
 ## Wie sichere ich Daten? { #how-do-i-back-up-data }
 
-Verwenden Sie **Einstellungen → Import und Export**. Die `.agora`-Datei ist ein Zip-Archiv mit auswählbaren Kategorien und optionalen Geheimnissen. Siehe [Import und Export](import-export.md).
+Verwenden Sie **Einstellungen → Import und Export**. Die `.noir`-Datei ist ein Zip-Archiv mit auswählbaren Kategorien und optionalen Geheimnissen. Siehe [Import und Export](import-export.md).

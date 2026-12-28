@@ -25,7 +25,7 @@ Los informes de bloqueo nunca se cargan automáticamente y no contienen texto de
 
 ## Copias de seguridad y secretos { #backups-and-secrets }
 
-Una exportación `.agora` es un archivo zip. Si incluye explícitamente claves/secretos de API, esos valores no están cifrados dentro del archivo. Mantenga ese archivo privado y elimine las copias que ya no necesita.
+Una exportación `.noir` es un archivo zip. Si incluye explícitamente claves/secretos de API, esos valores no están cifrados dentro del archivo. Mantenga ese archivo privado y elimine las copias que ya no necesita.
 
 ## Proxy y transporte { #proxy-and-transport }
 

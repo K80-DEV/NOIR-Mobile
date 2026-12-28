@@ -115,8 +115,6 @@ interface GenerationSetters {
     fun setOpenAiServiceTierEnabled(enabled: Boolean) = scope.launch { settingsManager.saveOpenAiServiceTierEnabled(enabled) }
     fun setOpenAiServiceTier(tier: String) =
         scope.launch { settingsManager.saveOpenAiServiceTier(tier) }
-    fun setOpenAiResponsesApiEnabled(enabled: Boolean) =
-        scope.launch { settingsManager.saveOpenAiResponsesApiEnabled(enabled) }
     fun setDefaultTemperature(v: Float?) = scope.launch { settingsManager.saveDefaultTemperature(v) }
     fun setDefaultMaxTokens(v: Int?) = scope.launch { settingsManager.saveDefaultMaxTokens(v) }
     fun setDefaultTopP(v: Float?) = scope.launch { settingsManager.saveDefaultTopP(v) }

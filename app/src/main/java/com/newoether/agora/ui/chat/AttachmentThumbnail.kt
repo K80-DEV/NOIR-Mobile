@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -54,7 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.model.AttachmentItem
 import com.newoether.agora.model.AttachmentMeta
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.ui.common.LocalSnackbarMessage
 import com.newoether.agora.util.AttachmentSourceReader
 import com.newoether.agora.util.Constants
@@ -165,7 +164,7 @@ fun AttachmentThumbnailItem(
     handlers: ThumbnailClickHandlers = ThumbnailClickHandlers(),
     modifier: Modifier = Modifier
 ) {
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val shape = RoundedCornerShape(USER_BUBBLE_ATTACHMENT_CORNER)

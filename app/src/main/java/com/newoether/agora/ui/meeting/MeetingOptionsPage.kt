@@ -62,8 +62,8 @@ import com.newoether.agora.speech.SpeechCloudPresets
 import com.newoether.agora.speech.SpeechHardware
 import com.newoether.agora.speech.SpeechProcessor
 import com.newoether.agora.speech.formatSize
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.group.Choice
 import com.newoether.agora.ui.group.Hint
 import com.newoether.agora.ui.group.SwitchItem
@@ -358,8 +358,8 @@ private fun <T> PickItem(title: Int, desc: Int, value: T, choices: List<T>, labe
             headlineContent = { Text(stringResource(title)) }, supportingContent = { Text(stringResource(desc)) },
             trailingContent = { Text(label(value), color = MaterialTheme.colorScheme.primary) }, modifier = Modifier.clickable { open = true },
         )
-        AgoraDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            choices.forEach { one -> AgoraDropdownMenuItem(text = { Text(label(one)) }, onClick = { open = false; onChoose(one) }) }
+        NoirDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            choices.forEach { one -> NoirDropdownMenuItem(text = { Text(label(one)) }, onClick = { open = false; onChoose(one) }) }
         }
     }
 }
@@ -377,10 +377,10 @@ private fun ProcessorGroup() {
                     trailingContent = { Text(state.choice?.label ?: stringResource(R.string.hw_auto), color = MaterialTheme.colorScheme.primary) },
                     modifier = Modifier.clickable { open = true },
                 )
-                AgoraDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    AgoraDropdownMenuItem(text = { Text(stringResource(R.string.hw_auto)) }, onClick = { SpeechHardware.choose(null); open = false })
+                NoirDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    NoirDropdownMenuItem(text = { Text(stringResource(R.string.hw_auto)) }, onClick = { SpeechHardware.choose(null); open = false })
                     // The TPU has files of its own, which run nowhere else.
-                    SpeechProcessor.entries.filter { it != SpeechProcessor.TPU }.forEach { one -> AgoraDropdownMenuItem(text = { Text(one.label) }, onClick = { SpeechHardware.choose(one); open = false }) }
+                    SpeechProcessor.entries.filter { it != SpeechProcessor.TPU }.forEach { one -> NoirDropdownMenuItem(text = { Text(one.label) }, onClick = { SpeechHardware.choose(one); open = false }) }
                 }
             }
         }

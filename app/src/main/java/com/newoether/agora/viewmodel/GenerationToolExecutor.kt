@@ -200,39 +200,6 @@ internal class GenerationToolExecutor private constructor(
         return groups
     }
 
-    fun imageDefinitions(context: GenerationContext): List<ToolDefinition> =
-        imageGenProvider
-            ?.takeIf { isGroupEnabled(SessionToolGroup.IMAGE, context) }
-            ?.definitions(context)
-            .orEmpty()
-
-    fun memoryDefinitions(context: GenerationContext): List<ToolDefinition> =
-        providers.filterIsInstance<MemoryToolProvider>()
-            .filter { isGroupEnabled(SessionToolGroup.MEMORY, context) }
-            .flatMap { it.definitions(context) }
-
-    fun webSearchDefinitions(context: GenerationContext): List<ToolDefinition> =
-        providers.filterIsInstance<WebSearchToolProvider>()
-            .filter { isGroupEnabled(SessionToolGroup.WEB, context) }
-            .flatMap { it.definitions(context) }
-
-    fun ragDefinitions(context: GenerationContext): List<ToolDefinition> =
-        providers.filterIsInstance<RagToolProvider>()
-            .filter { isGroupEnabled(SessionToolGroup.PAST_CONVERSATIONS, context) }
-            .flatMap { it.definitions(context) }
-
-    fun shellDefinitions(context: GenerationContext): List<ToolDefinition> =
-        providers.filterIsInstance<ShellToolProvider>()
-            .filter { isGroupEnabled(SessionToolGroup.TERMINAL, context) }
-            .flatMap { it.definitions(context) }
-            .filter { it.function.name !in FILE_TOOL_NAMES }
-
-    fun fileDefinitions(context: GenerationContext): List<ToolDefinition> =
-        providers.filterIsInstance<ShellToolProvider>()
-            .filter { isGroupEnabled(SessionToolGroup.TERMINAL, context) }
-            .flatMap { it.definitions(context) }
-            .filter { it.function.name in FILE_TOOL_NAMES }
-
     override fun presentationMetadata(name: String, arguments: String?): ToolPresentationMetadata? {
         if (name.isBlank()) return null
         val canonicalName = BuiltInToolNames.canonical(name)

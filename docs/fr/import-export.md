@@ -4,7 +4,7 @@ Ouvrez **Paramètres → Importation et exportation** pour déplacer ou sauvegar
 
 ## NOIR Archives { #agora-archives }
 
-Un fichier `.agora` est une archive zip versionnée (actuellement formater la version 4). Selon les catégories sélectionnées, il peut contenir :
+Un fichier `.noir` est une archive zip versionnée (actuellement formater la version 4). Selon les catégories sélectionnées, il peut contenir :
 
 - conversations, exécutions, messages, tâches, boucles et données de graphes associées ;
 - pièces jointes, médias d'outils et brouillon de médias ;

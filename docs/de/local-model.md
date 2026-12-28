@@ -41,4 +41,4 @@ Lässt sich ein Modell nicht laden, nutzt NOIR die CPU. Bringt der Treiber die A
 
 Durch das Löschen eines importierten lokalen Modells werden die verwaltete GGUF von NOIR und die zugehörige Projektionsdatei entfernt. Es löscht keine nicht verwandte Quelldatei außerhalb des verwalteten Speichers von NOIR.
 
-Überprüfen Sie [Modelle](models.md), [Generierungsparameter](generation.md) und [Datenschutz und Sicherheit](privacy.md). Nur die F-Droid-Version enthält die separate Alpen-Sandbox. Sie brauchen es nicht, um Modelle mit llama.cpp auszuführen.
+Überprüfen Sie [Modelle](models.md), [Generierungsparameter](generation.md) und [Datenschutz und Sicherheit](privacy.md). Lokale Modelle brauchen die Linux-Sandbox nicht.

@@ -26,8 +26,8 @@ Conch 장치에 API 키가 있는 경우에만. 인증된 Conch 요청은 서명
 
 ## 모든 빌드에서 Alpine 샌드박스를 사용할 수 있나요? { #are-local-models-available-in-every-build }
 
-Alpine Sandbox의 가용성은 앱 버전에 따라 다릅니다. F-Droid를 통해 배포된 버전에는 이 설명서의 샌드박스 기능이 포함되어 있습니다. Google Play 버전에는 포함되지 않습니다.
+예. 모든 NOIR 버전에 [Linux 샌드박스](sandbox.md)가 포함되어 있습니다. 직접 켜기 전에는 꺼져 있습니다.
 
 ## 데이터를 어떻게 백업합니까? { #how-do-i-back-up-data }
 
-**설정 → 가져오기 및 내보내기**을 사용합니다. `.agora` 파일은 선택 가능한 카테고리와 선택적 비밀이 있는 ZIP 아카이브입니다. [가져오기 및 내보내기](import-export.md) 참조.
+**설정 → 가져오기 및 내보내기**을 사용합니다. `.noir` 파일은 선택 가능한 카테고리와 선택적 비밀이 있는 ZIP 아카이브입니다. [가져오기 및 내보내기](import-export.md) 참조.

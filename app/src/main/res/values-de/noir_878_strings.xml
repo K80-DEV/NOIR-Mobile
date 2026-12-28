@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_engine">Optimieren für</string>
+    <string name="server_engine_auto">Automatisch</string>
+    <string name="server_engine_api">API (bezahlter Dienst)</string>
+    <string name="server_engine_own">Eigene Auswahl</string>
+    <string name="server_engine_off">Aus</string>
+    <string name="server_is">Das ist %1$s.</string>
+    <string name="server_auto_home">NOIR entscheidet nach der Adresse und dem Test. Jetzt: dein eigener Server.</string>
+    <string name="server_auto_paid">NOIR entscheidet nach der Adresse und dem Test. Jetzt: ein bezahlter Dienst.</string>
+    <string name="server_strata_desc">Liest voraus, während du tippst, Titel warten auf die Antwort, und Nebenaufgaben bleiben aus dem Gedächtnis von Strata.</string>
+    <string name="server_llama_desc">Liest voraus, während du tippst, und Titel warten auf die Antwort. Auch für LM Studio und andere, die auf llama.cpp aufbauen.</string>
+    <string name="server_api_desc">Macht nichts, was extra kostet, zum Beispiel Vorauslesen.</string>
+    <string name="server_own_desc">Du wählst unten jede einzeln.</string>
+    <string name="server_off_desc">NOIR macht für diesen Server nichts Besonderes.</string>
+    <string name="server_steady">Anfang gleich halten</string>
+    <string name="server_steady_desc">Die Uhrzeit steht bei jeder Nachricht statt im System-Prompt, damit der Server nicht alles neu liest.</string>
+    <string name="server_back">Früheres Denken zurückschicken</string>
+    <string name="server_back_desc">Für Engines, die in Gelesenem nicht zurückgehen können. Braucht mehr vom Kontext.</string>
+    <string name="server_ahead">Vorauslesen, während ich tippe</string>
+    <string name="server_ahead_desc">Kostet bei einem bezahlten Dienst Geld.</string>
+    <string name="server_wait">Titel warten auf die Antwort</string>
+    <string name="server_wait_desc">Für Server, die eins nach dem anderen machen.</string>
+    <string name="server_side">Nebenaufgaben nicht merken (Strata)</string>
+    <string name="server_side_desc">Titel, Zusammenfassungen und Übersetzungen verdrängen den Chat nicht aus dem Gedächtnis des Servers.</string>
+    <string name="server_switch_on">Ist das dein eigener Server? Dann wähle oben seine Engine.</string>
+</resources>

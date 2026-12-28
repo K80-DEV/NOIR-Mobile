@@ -92,8 +92,6 @@ data class ContextWindowUsage(
     /** Raw image estimates retain rule provenance independently of the final safety margin. */
     val imageEstimates: List<ImageTokenEstimate> = emptyList(),
 ) {
-    val hasHeuristicImages: Boolean
-        get() = imageEstimates.any { it.basis == ImageEstimateBasis.HEURISTIC }
     val hasMissingImageDimensions: Boolean
         get() = imageEstimates.any { it.basis == ImageEstimateBasis.MISSING_DIMENSIONS }
 

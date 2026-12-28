@@ -13,8 +13,7 @@
     <string name="video_preview">Xem trước video</string>
     <string name="video_playback_failed">Không thể phát video này. Tệp có thể bị thiếu hoặc hỏng.</string>
     <string name="audio_playback_failed">Không thể phát âm thanh này. Tệp có thể bị thiếu hoặc hỏng.</string>
-    <string name="total_tokens">Tổng cộng: %1$d token</string>
-    <string name="welcome_to_agora">Chào mừng đến với NOIR.</string>
+    <string name="welcome_to_noir">Chào mừng đến với NOIR.</string>
     <string name="database_incompatible">Cơ sở dữ liệu không tương thích</string>
     <string name="database_incompatible_desc">Cơ sở dữ liệu không tương thích với phiên bản NOIR này. Vui lòng xóa cơ sở dữ liệu và khởi động lại ứng dụng.</string>
     <string name="quit">Thoát</string>
@@ -30,18 +29,15 @@
     <string name="delete_compact_message_confirm">Chỉ tin nhắn thu gọn này sẽ bị xóa.</string>
     <string name="recompact">Thu gọn lại</string>
     <string name="delete_message_confirm">Tin nhắn này và tất cả các phản hồi tiếp theo sẽ bị xóa vĩnh viễn.</string>
-    <string name="conversation_prompt">Gợi ý cuộc trò chuyện</string>
     <string name="global_default_format">Mặc định toàn cục (%1$s)</string>
     <string name="save">Lưu</string>
 
     <!-- Local Chat Provider -->
-    <string name="local_chat_models">Mô hình trò chuyện cục bộ</string>
     <string name="local_models_title">Mô hình cục bộ</string>
     <string name="local_model_idle_retention">Thời gian giữ mô hình khi rảnh</string>
     <string name="local_model_idle_retention_desc">Khoảng thời gian giữ mô hình cục bộ không hoạt động trong bộ nhớ trước khi dỡ tải</string>
     <string name="local_model_idle_retention_immediate">Ngay lập tức</string>
     <string name="local_model_idle_retention_minutes">%1$d phút</string>
-    <string name="local_chat_models_count">Đã nhập %1$d mô hình</string>
     <string name="local_title">Cục bộ</string>
     <string name="not_configured">Chưa được cấu hình</string>
     <string name="provider_built_in">Nhà cung cấp tích hợp sẵn</string>
@@ -57,9 +53,6 @@
     <string name="local_temperature">Nhiệt độ (Temperature)</string>
     <string name="local_top_p">Top P</string>
     <string name="local_max_tokens">Số token tối đa</string>
-    <string name="local_mmproj_path">Đường dẫn Vision Projector (tùy chọn)</string>
-    <string name="local_mmproj_path_hint">Đường dẫn tới tệp mmproj .gguf cho thị giác</string>
-    <string name="local_mmproj_path_label">Bộ chiếu thị giác (.mmproj)</string>
     <string name="local_chat_delete_title">Xóa mô hình cục bộ?</string>
     <string name="local_chat_delete_text">Bạn có chắc chắn muốn xóa \'%1$s\'? Thao tác này cũng sẽ xóa tệp mô hình.</string>
     <string name="model_id_label">ID mô hình</string>
@@ -80,19 +73,15 @@
     <string name="about_info">Thông tin</string>
     <string name="about_links">Liên kết</string>
     <string name="about_developer">Nhà phát triển</string>
-    <string name="about_website">Trang web</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">Tài trợ</string>
     <string name="about_sponsor_unavailable">GitHub Sponsors hiện chưa khả dụng.</string>
     <string name="about_issue_tracker">Theo dõi lỗi</string>
-    <string name="about_contribute">Đóng góp</string>
     <string name="about_privacy_policy">Chính sách quyền riêng tư</string>
-    <string name="about_source_code">Mã nguồn</string>
     <string name="about_license">Giấy phép</string>
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">Các phiên bản đến v2.1.0 được phát hành theo giấy phép MIT.</string>
     <string name="about_version">Phiên bản</string>
-    <string name="about_updates">Cập nhật</string>
     <string name="about_check_updates">Kiểm tra cập nhật</string>
     <string name="about_check_updates_desc">Kiểm tra bản phát hành mới nhất trên GitHub</string>
     <string name="about_auto_update">Tự động kiểm tra cập nhật</string>
@@ -110,7 +99,7 @@
     <string name="data_export_title">Xuất dữ liệu</string>
     <string name="data_export_subtitle">Lưu cuộc trò chuyện, ký ức, gợi ý hệ thống và cài đặt vào một tệp.</string>
     <string name="data_import_title">Nhập dữ liệu</string>
-    <string name="data_import_subtitle">Khôi phục từ tệp xuất .agora/.cairn trước đó.</string>
+    <string name="data_import_subtitle">Khôi phục từ tệp xuất .noir/.cairn/.agora trước đó.</string>
     <string name="export_category_conversations">Cuộc trò chuyện &amp; tin nhắn</string>
     <string name="export_category_memories">Ký ức</string>
     <string name="export_category_system_prompts">Gợi ý hệ thống</string>
@@ -139,30 +128,20 @@
     <string name="loading_label">Đang tải…</string>
     <string name="import_success">Nhập hoàn tất: %1$s</string>
     <string name="import_failed">Nhập thất bại: %1$s</string>
-    <string name="import_invalid_file">Tệp .agora/.cairn không hợp lệ. Vui lòng chọn bản xuất hợp lệ.</string>
+    <string name="import_invalid_file">Tệp .noir/.cairn/.agora không hợp lệ. Vui lòng chọn bản xuất hợp lệ.</string>
     <string name="import_no_data">Tệp xuất này không chứa dữ liệu có thể nhập.</string>
 
     <!-- Claude Chat Import -->
     <string name="third_party_import">Bên thứ ba</string>
     <string name="claude_import_title">Nhập từ Claude</string>
     <string name="claude_import_subtitle">Nhập cuộc trò chuyện từ tệp xuất Claude (.zip).</string>
-    <string name="claude_import_select_file">Chọn tệp xuất Claude</string>
-    <string name="claude_import_no_file">Chưa chọn tệp</string>
     <string name="claude_import_conversations">Cuộc trò chuyện</string>
     <string name="claude_import_messages">Tin nhắn</string>
-    <string name="claude_import_human">Từ bạn</string>
-    <string name="claude_import_assistant">Từ Claude</string>
-    <string name="claude_import_has_attachments">Có tệp đính kèm</string>
-    <string name="claude_import_no_attachments">Không có tệp đính kèm</string>
     <string name="claude_import_strategy">Chiến lược nhập</string>
-    <string name="claude_import_replace">Thay thế</string>
-    <string name="claude_import_merge">Gộp</string>
     <string name="claude_import_error_detail">Nhập thất bại: %1$s</string>
     <string name="claude_import_success">Nhập thành công</string>
     <string name="claude_import_success_detail">Đã nhập %1$d cuộc trò chuyện (%2$d tin nhắn).</string>
     <string name="claude_import_import">Nhập</string>
-    <string name="claude_import_progress">Đang nhập…</string>
-    <string name="claude_import_preview_title">Xem trước nhập</string>
     <string name="claude_import_no_data">Tệp này không chứa dữ liệu có thể nhập.</string>
     <string name="gpt_import_title">Nhập từ ChatGPT</string>
     <string name="gpt_import_subtitle">Nhập cuộc trò chuyện từ tệp xuất ChatGPT (.zip).</string>
@@ -172,7 +151,6 @@
     <string name="gpt_import_success">Nhập thành công</string>
     <string name="gpt_import_success_detail">Đã nhập %1$d cuộc trò chuyện (%2$d tin nhắn).</string>
     <string name="gpt_import_import">Nhập</string>
-    <string name="gpt_import_progress">Đang nhập…</string>
     <string name="gpt_import_no_data">Tệp này không chứa dữ liệu có thể nhập.</string>
     <string name="select_all">Chọn tất cả</string>
     <string name="deselect_all">Bỏ chọn tất cả</string>
@@ -193,21 +171,13 @@
     <string name="file_too_large">Tệp quá lớn (tối đa 100 MiB)</string>
     <string name="file_sandbox_required">Hãy cài đặt và bật Local Sandbox để đính kèm tệp này.</string>
     <string name="attachment_copy_failed_image">Không thể tải hình ảnh</string>
-    <string name="attachment_copy_failed_file">Không thể tải tệp</string>
-    <string name="pdf_render_failed">Hiển thị PDF thất bại</string>
     <string name="pdf_selected">Đã chọn</string>
 
     <!-- Caching & Sync -->
-    <string name="messages_not_cached">%1$d trên %2$d tin nhắn chưa được lưu bộ đệm.</string>
     <string name="cache_now">Lưu bộ đệm ngay</string>
-    <string name="no_messages_to_cache">Không có tin nhắn nào để lưu bộ đệm.</string>
-    <string name="all_messages_already_cached">Tất cả %1$d tin nhắn đã được lưu bộ đệm.</string>
-    <string name="no_api_key_configured">Chưa cấu hình khóa API.</string>
     <string name="no_api_key_for_provider">Chưa cấu hình thông tin xác thực cho %s. Vui lòng thêm khóa API hoặc URL gốc trong phần Cài đặt.</string>
     <string name="local_model_not_found">Không tìm thấy tệp mô hình cục bộ. Vui lòng nhập lại mô hình.</string>
     <string name="local_context_exceeded">Cuộc trò chuyện này cần %1$d token prompt, nhưng ngữ cảnh của mô hình cục bộ là %2$d token. Hãy giảm cửa sổ ngữ cảnh hoặc tăng kích thước ngữ cảnh của mô hình.</string>
-    <string name="all_messages_cached">Tất cả %1$d tin nhắn đã được lưu bộ đệm.</string>
-    <string name="cached_partial_failed">Đã lưu bộ đệm %1$d trên %2$d. %3$d thất bại.</string>
     <string name="retry">Thử lại</string>
     <string name="parse_error">Lỗi phân tích cú pháp</string>
     <string name="unknown_error">Lỗi không xác định</string>
@@ -248,7 +218,6 @@
     <string name="onboarding_skip">Bỏ qua</string>
     <string name="onboarding_continue">Tiếp tục</string>
     <string name="onboarding_get_started">Bắt đầu</string>
-    <string name="onboarding_skip_for_now">Bỏ qua lúc này</string>
     <string name="onboarding_api_key_hint">Nhập khóa API của bạn…</string>
     <string name="onboarding_ollama_hint">http://localhost:11434</string>
     <string name="onboarding_import_gguf">Nhập mô hình GGUF</string>
@@ -297,8 +266,6 @@
     <string name="shell_ssh_verify_title">Xác minh khóa máy chủ SSH</string>
     <string name="shell_ssh_verify_message">Xác nhận xem dấu vân tay này có khớp với máy chủ của bạn trước khi tin cậy hay không. Ghim giúp bảo vệ chống lại tấn công giả mạo (man-in-the-middle).</string>
     <string name="shell_ssh_trust">Tin cậy &amp; ghim</string>
-    <string name="shell_ssh_verify_failed">Không thể kết nối tới máy chủ: %1$s</string>
-    <string name="shell_ssh_verifying">Đang kết nối…</string>
     <string name="shell_ssh_unpin">Gỡ bỏ khóa đã ghim</string>
 
     <!-- Remote shell confirmation gate -->
@@ -344,15 +311,10 @@
     <string name="conversation_deleted_elsewhere">Cuộc trò chuyện này đã bị xóa trên thiết bị khác.</string>
     <string name="custom_provider_protocol_label">Định dạng API</string>
     <string name="file_path_unknown">Tệp không xác định</string>
-    <string name="queue_clear_all">Xóa tất cả</string>
-    <string name="tool_background_job_running">Tác vụ nền %1$s đang chạy</string>
     <string name="tool_execution_stopped">Đã dừng thực thi công cụ</string>
-    <string name="tool_exit_code">Thoát %1$d</string>
-    <string name="tool_exit">Thoát</string>
     <string name="tool_shell_returned_code">Lệnh trả về %1$d</string>
     <string name="tool_shell_detail_executed">Đã thực thi</string>
     <string name="tool_shell_detail_returned_code">Trả về %1$d</string>
-    <string name="tool_shell_returned">Trả về</string>
     <string name="tool_found_no_matches">Không tìm thấy kết quả phù hợp</string>
     <string name="tool_line_count">%1$d dòng</string>
     <string name="tool_listing_shell_jobs">Đang liệt kê tác vụ shell…</string>
@@ -362,21 +324,15 @@
     <string name="tool_reading_shell_job">Đang đọc tác vụ shell %1$s…</string>
     <string name="tool_waiting_shell_job">Đang chờ tác vụ shell %1$s…</string>
     <string name="tool_waited_shell_job">Đã chờ tác vụ shell %1$s</string>
-    <string name="tool_shell_executed_successfully">Đã thực thi lệnh thành công</string>
     <string name="tool_shell_execution_completed">Đã hoàn tất thực thi lệnh</string>
-    <string name="tool_shell_exit_summary">Thoát %1$d · %2$d byte</string>
     <string name="tool_shell_job">Lấy tác vụ shell</string>
     <string name="tool_wait_for_job">Chờ tác vụ shell</string>
-    <string name="tool_shell_job_count">Đã liệt kê %1$d tác vụ shell</string>
     <string name="tool_shell_job_status">Đã đọc tác vụ shell %1$s</string>
     <string name="tool_shell_jobs">Liệt kê tác vụ shell</string>
-    <string name="tool_shell_returned_exit_code">Lệnh trả về mã thoát %1$d</string>
     <string name="tool_state_executing">Đang thực thi</string>
     <string name="tool_state_failed">Thất bại</string>
     <string name="tool_state_timeout">Hết thời gian</string>
-    <string name="tool_state_running">Đang chạy</string>
     <string name="tool_state_stopped">Đã dừng</string>
-    <string name="tool_state_succeeded">Thành công</string>
     <string name="tool_stop_shell_job">Dừng tác vụ shell</string>
     <string name="tool_stopped_shell_job">Đã dừng tác vụ shell %1$s</string>
     <string name="tool_stopping_shell_job">Đang dừng tác vụ shell %1$s…</string>
@@ -411,7 +367,6 @@
     <string name="thinking_segment_display_mode_desc">Chọn nơi mở các phân đoạn suy luận</string>
     <string name="thinking_segment_display_card">Thẻ</string>
     <string name="thinking_segment_display_bottom_sheet">Bảng dưới</string>
-    <string name="thinking_segments_title">Phân đoạn suy luận</string>
     <string name="context_usage_messages">~%1$s / %2$s token</string>
 
     <string name="context_part_system">Lời nhắc hệ thống</string>
@@ -420,7 +375,7 @@
     <string name="context_part_free">Còn trống</string>
     <string name="context_part_reserved">Dự trữ</string>
     <string name="context_part_used">Đã dùng</string>
-    <string name="ask_agora_action">Hỏi NOIR</string>
+    <string name="ask_noir_action">Hỏi NOIR</string>
     <string name="context_compact_streaming">Đang thu gọn ngữ cảnh…</string>
     <string name="context_compact_error">Lỗi thu gọn</string>
     <string name="context_compact_stopped">Đã dừng thu gọn</string>
@@ -432,8 +387,6 @@
     <string name="context_compact_generation_not_started">Quá trình tạo bản thu gọn chưa bắt đầu</string>
     <string name="context_compact_message_disappeared">Tin nhắn thu gọn đã biến mất</string>
     <string name="context_compact_open_conversation">Hãy mở một cuộc trò chuyện trước</string>
-    <string name="context_boundary_active">Ranh giới thu gọn đang hoạt động</string>
-    <string name="context_boundary_none">Không có ranh giới thu gọn</string>
 
     <!-- Developer Options -->
     <string name="settings_group_developer">Nhà phát triển</string>
@@ -564,7 +517,6 @@
     <string name="provider_account_sign_out">Đăng xuất</string>
     <string name="models_show_provider_name">Hiện tên nhà cung cấp</string>
     <string name="models_show_provider_name_desc">Thêm tên nhà cung cấp sau tên mô hình.</string>
-    <string name="remote_resume_history">Tiếp tục cuộc trò chuyện</string>
     <string name="thought_for_a_while">Đã suy nghĩ một lúc</string>
     <string name="thought_for_a_while_called_tools">Đã suy nghĩ một lúc, đã gọi %1$d công cụ</string>
     <string name="remote_device">Thiết bị</string>
@@ -692,7 +644,6 @@
     <string name="usage_cached">Đầu vào từ cache</string>
     <string name="usage_cache_hit">Tỷ lệ trúng cache</string>
             <string name="usage_chart_daily">Token mỗi ngày</string>
-            <string name="usage_chart_weekly">Token mỗi tuần</string>
             <string name="usage_by_model">Token theo mô hình</string>
         <string name="usage_other">Khác</string>
     <string name="session_tools_header">%1$d / %2$d (%3$d token)</string>

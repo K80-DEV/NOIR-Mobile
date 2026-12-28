@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_engine">Optimise for</string>
+    <string name="server_engine_auto">Automatic</string>
+    <string name="server_engine_api">API (paid service)</string>
+    <string name="server_engine_own">Custom</string>
+    <string name="server_engine_off">Off</string>
+    <string name="server_is">This is %1$s.</string>
+    <string name="server_auto_home">NOIR decides by the address and by the test. Now: your own server.</string>
+    <string name="server_auto_paid">NOIR decides by the address and by the test. Now: a paid service.</string>
+    <string name="server_strata_desc">Reads ahead while you type, titles wait for the answer, and side jobs stay out of the memory of Strata.</string>
+    <string name="server_llama_desc">Reads ahead while you type, and titles wait for the answer. Also for LM Studio and others built on llama.cpp.</string>
+    <string name="server_api_desc">Does nothing that would cost extra, such as reading ahead.</string>
+    <string name="server_own_desc">You choose each one below.</string>
+    <string name="server_off_desc">NOIR does nothing special for this server.</string>
+    <string name="server_steady">Keep the beginning the same</string>
+    <string name="server_steady_desc">The time stands at each message instead of in the system prompt, so the server does not read everything again.</string>
+    <string name="server_back">Send earlier thinking back</string>
+    <string name="server_back_desc">For engines that cannot go back within what they have read. Uses more of the context.</string>
+    <string name="server_ahead">Read ahead while I type</string>
+    <string name="server_ahead_desc">Costs money at a paid service.</string>
+    <string name="server_wait">Titles wait for the answer</string>
+    <string name="server_wait_desc">For servers that do one thing at a time.</string>
+    <string name="server_side">Side jobs are not remembered (Strata)</string>
+    <string name="server_side_desc">Titles, summaries and translations do not push the chat out of the memory of the server.</string>
+    <string name="server_switch_on">Is this your own server? Then choose its engine above.</string>
+</resources>

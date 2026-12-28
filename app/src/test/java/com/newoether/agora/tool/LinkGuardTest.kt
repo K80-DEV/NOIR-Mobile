@@ -3,6 +3,7 @@ package com.newoether.agora.tool
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.api.HttpClient
+import com.newoether.agora.api.OwnNetwork
 import com.newoether.agora.data.local.ChatEntity
 import com.newoether.agora.data.local.MessageEntity
 import com.newoether.agora.data.local.RunEntity
@@ -45,7 +46,8 @@ class LinkGuardTest {
         }
         coEvery { repository.getMessagesForRuns(any()) } answers { firstArg<List<String>>().flatMap { chats[it].orEmpty() } }
     }
-    private val guard = LinkGuard(conversations, askUser, sites) { id, arguments -> app.getString(id, *arguments) }
+    private val devices = mutableMapOf<String, String>()
+    private val guard = LinkGuard(conversations, askUser, sites, devices::get) { id, arguments -> app.getString(id, *arguments) }
 
     @Before fun clean() = app.getSharedPreferences("links", 0).edit().clear().commit().let { }
 
@@ -130,6 +132,31 @@ class LinkGuardTest {
         assertNull(check(secret).second)
     }
 
+    @Test fun devicesInTheOwnNetworkNeedTheUser() = runTest {
+        chats["chat"] = listOf(message(Participant.USER, "go to my router at router.example, or 192.168.1.1.", 1))
+        devices += mapOf("router.example" to "192.168.1.1", "192.168.1.1" to "192.168.1.1", "192.168.1.10" to "192.168.1.10", "evil.example" to "192.168.1.1")
+        // What the user named is not questioned.
+        for (host in listOf("router.example", "192.168.1.1")) {
+            assertEquals(LinkGuard.Verdict.Open(agreed = setOf(host)) to null, check("http://$host/x"))
+        }
+        // Everything else is, also in a chat without outside content and with the other questions turned off.
+        sites.setAsk(false)
+        for (host in listOf("192.168.1.10", "evil.example")) {
+            val (verdict, asked) = check("http://$host/x")
+            assertTrue(host, verdict is LinkGuard.Verdict.Refused)
+            assertTrue(host, asked!!.question.contains(devices.getValue(host)))
+        }
+        assertEquals(LinkGuard.Verdict.Open(agreed = setOf("192.168.1.10")), check("http://192.168.1.10/x", option = 1).first)
+        assertNull(check("http://192.168.1.10/y").second)
+        assertNull(check("https://public.example/").second)
+    }
+
+    @Test fun theAssistantIsToldAboutAnotherSite() {
+        assertNull(redirectNotice("http://a.example/x", "https://www.a.example/y"))
+        val notice = redirectNotice("https://short.example/x", "https://other.example/y")!!
+        assertTrue(notice.startsWith("short.example sent this request on to another site, other.example."))
+    }
+
     @Test fun whatASubagentIsToldDoesNotCountAsTheUser() = runTest {
         chat()
         chats["parent"] = chats.getValue("chat")
@@ -158,11 +185,18 @@ class LinkGuardTest {
         try {
             val base = "http://127.0.0.1:${server.address.port}"
             val trusted = { url: String -> linkHost(url) == "127.0.0.1" }
-            assertEquals("text", HttpClient.fetchPage("$base/in", emptyMap(), 5_000, trusted))
-            val refused = runCatching { HttpClient.fetchPage("$base/out", emptyMap(), 5_000, trusted) }.exceptionOrNull()
+            val here = setOf("127.0.0.1")
+            assertEquals(HttpClient.Page("text", "$base/page"), HttpClient.fetchPage("$base/in", emptyMap(), 5_000, trusted, here))
+            val refused = runCatching { HttpClient.fetchPage("$base/out", emptyMap(), 5_000, trusted, here) }.exceptionOrNull()
             assertTrue("$refused", refused is HttpClient.RedirectRefused)
             assertFalse(refused!!.message!!.contains("secret"))
             assertEquals(listOf("/in", "/page", "/out"), visited)
+            // Nobody agreed: nothing is sent at all.
+            val stopped = runCatching { HttpClient.fetchPage("$base/in", emptyMap(), 5_000) }.exceptionOrNull()
+            assertTrue("$stopped", stopped is OwnNetwork.Stopped)
+            // This device under its other name is still the same device.
+            assertEquals("text", HttpClient.fetchPage("$base/out", emptyMap(), 5_000, agreed = here)?.text)
+            assertEquals(listOf("/in", "/page", "/out", "/out", "/?d=secret"), visited)
         } finally {
             server.stop(0)
         }

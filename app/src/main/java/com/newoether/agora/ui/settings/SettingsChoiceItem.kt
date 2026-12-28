@@ -16,8 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.settings.SettingsItem
 
 /** Shared with search-method rows; owns the existing selected-value/menu layout. */
@@ -49,14 +49,14 @@ internal fun SettingsChoiceItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     tonalElevation = 16.dp, expanded = expanded, onDismissRequest = { expanded = false },
                 ) {
                     choices.forEach { (key, label) ->
                         val available = enabled(key)
                         val disabled = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = { Text(stringResource(label), color = if (available)
                                 MaterialTheme.colorScheme.onSurface else disabled) },
                             leadingIcon = {

@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.newoether.agora.model.ContextBudget
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -60,8 +59,8 @@ import com.newoether.agora.ui.motion.rememberIdentityClipWidth
 import com.newoether.agora.R
 import com.newoether.agora.ui.theme.ChatType
 import com.newoether.agora.ui.theme.chatCompactWidth
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
-import com.newoether.agora.ui.components.AgoraExposedDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
+import com.newoether.agora.ui.components.NoirExposedDropdownMenu
 import kotlin.math.roundToInt
 
 internal const val CHAT_DROPDOWN_MENU_ICON_SIZE_DP = 24
@@ -211,7 +210,7 @@ internal fun RowScope.ComposerModelSelector(
         val clipWidth = rememberIdentityClipWidth(
             identity = displayText,
             targetWidth = targetWidth,
-            allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions,
+            allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions,
         )
         ExposedDropdownMenuBox(expanded = expanded && enabled, onExpandedChange = {}) {
             // The slot takes the clip width, so the controls after it follow the visible edge, and one
@@ -248,7 +247,7 @@ internal fun RowScope.ComposerModelSelector(
                     }
                 }
             }
-            AgoraExposedDropdownMenu(
+            NoirExposedDropdownMenu(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 expanded = expanded && enabled,
                 onDismissRequest = onDismissRequest,
@@ -261,7 +260,7 @@ internal fun RowScope.ComposerModelSelector(
 
 @Composable
 internal fun ComposerModelMenuItem(displayText: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         enabled = enabled,
         text = { Text(displayText) },
         leadingIcon = {
@@ -286,7 +285,7 @@ internal fun ComposerContextIndicator(
     onClick: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val available = estimatedTokens != null && tokenBudget != null
     val overCompactThreshold = showBreakdown && estimatedTokens != null && tokenBudget != null &&
         contextUsageExceedsCompactThreshold(estimatedTokens, tokenBudget, compactThresholdPercent)
@@ -328,7 +327,7 @@ internal fun ComposerContextIndicator(
                 color = contextProgressColor,
             )
         }
-        AgoraExposedDropdownMenu(
+        NoirExposedDropdownMenu(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
             expanded = expanded && available,
             onDismissRequest = onDismissRequest,
@@ -391,7 +390,7 @@ internal fun NativeSearchMenuItem(
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(

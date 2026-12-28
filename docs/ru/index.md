@@ -6,7 +6,7 @@ hide:
 
 <div class="manual" lang="ru" dir="ltr" markdown="1">
 
-# Руководство пользователя { #agora-user-manual }
+# Руководство пользователя { #noir-user-manual }
 
 <div class="actions" markdown="1">
 
@@ -17,47 +17,47 @@ hide:
 
 ## С чего начать { #start-here }
 
-- [:agora-api: Провайдеры API](provider.md)
-- [:agora-layers: Модели](models.md)
-- [:agora-chat: Диалоги](conversations.md)
-- [:agora-memory: Контекст и Compact](context.md)
-- [:agora-verified-user: Конфиденциальность и безопасность](privacy.md)
+- [:noir-api: Провайдеры API](provider.md)
+- [:noir-layers: Модели](models.md)
+- [:noir-chat: Диалоги](conversations.md)
+- [:noir-memory: Контекст и Compact](context.md)
+- [:noir-verified-user: Конфиденциальность и безопасность](privacy.md)
 
 ## Настройка генерации { #configure-generation }
 
-- [:agora-tune: Параметры генерации](generation.md)
-- [:agora-psychology: Системные инструкции](system-prompts.md)
-- [:agora-edit: Генерация заголовков](title-generation.md)
-- [:agora-image-search: Распознавание текста на изображениях](transcription.md)
-- [:agora-add-photo-alternate: Генерация изображений](image-generation.md)
+- [:noir-tune: Параметры генерации](generation.md)
+- [:noir-psychology: Системные инструкции](system-prompts.md)
+- [:noir-edit: Генерация заголовков](title-generation.md)
+- [:noir-image-search: Распознавание текста на изображениях](transcription.md)
+- [:noir-add-photo-alternate: Генерация изображений](image-generation.md)
 
-## Расширение возможностей NOIR { #extend-agora }
+## Расширение возможностей NOIR { #extend-noir }
 
-- [:agora-build: Вызовы инструментов](tools.md)
-- [:agora-mcp: Серверы MCP](mcp.md)
-- [:agora-repeat: Автоматизация](automation.md)
-- [:agora-language: Поиск в интернете](web-search.md)
-- [:agora-terminal: Удалённая оболочка (Conch)](shell.md)
-- [:agora-terminal: Песочница](sandbox.md)
-- [:agora-devices: Удалённые сеансы с Filo](conversations.md#remote)
+- [:noir-build: Вызовы инструментов](tools.md)
+- [:noir-mcp: Серверы MCP](mcp.md)
+- [:noir-repeat: Автоматизация](automation.md)
+- [:noir-language: Поиск в интернете](web-search.md)
+- [:noir-terminal: Удалённая оболочка (Conch)](shell.md)
+- [:noir-terminal: Песочница](sandbox.md)
+- [:noir-devices: Удалённые сеансы с Filo](conversations.md#remote)
 
 ## Знания и данные { #knowledge-and-data }
 
-- [:agora-search: Поиск по диалогам](search.md)
-- [:agora-layers: Эмбеддинги и RAG](embedding.md)
-- [:agora-description: Память и кеш](memory.md)
-- [:agora-extension: Навыки](skills.md)
-- [:agora-attach-file: Импорт PDF](pdf-import.md)
-- [:agora-storage: Импорт и экспорт](import-export.md)
+- [:noir-search: Поиск по диалогам](search.md)
+- [:noir-layers: Эмбеддинги и RAG](embedding.md)
+- [:noir-description: Память и кеш](memory.md)
+- [:noir-extension: Навыки](skills.md)
+- [:noir-attach-file: Импорт PDF](pdf-import.md)
+- [:noir-storage: Импорт и экспорт](import-export.md)
 
 ## Устройство и приложение { #device }
 
-- [:agora-local-model: Локальные модели](local-model.md)
-- [:agora-devices: Ассистент телефона](assistant.md)
-- [:agora-palette: Оформление](appearance.md)
-- [:agora-translate: Язык](language.md)
-- [:agora-lan: Сетевой прокси](proxy.md)
-- [:agora-info: Об NOIR](about.md)
+- [:noir-local-model: Локальные модели](local-model.md)
+- [:noir-devices: Ассистент телефона](assistant.md)
+- [:noir-palette: Оформление](appearance.md)
+- [:noir-translate: Язык](language.md)
+- [:noir-lan: Сетевой прокси](proxy.md)
+- [:noir-info: Об NOIR](about.md)
 
 Обычные диалоги хранятся на вашем устройстве. [Удалённые сеансы](conversations.md#remote) подключаются к компьютеру, на котором запущен Filo.
 

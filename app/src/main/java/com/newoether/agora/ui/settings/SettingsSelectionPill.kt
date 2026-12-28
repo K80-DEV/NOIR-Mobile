@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 
 @Composable
 internal fun SettingsSelectionPill(
@@ -49,7 +49,7 @@ internal fun SettingsSelectionPill(
     val outline by selection.animateColor({ tween(220) }, label = "outline") {
         colors.outline.copy(alpha = if (it) 0f else 1f)
     }
-    val spatial = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val spatial = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val progress by selection.animateFloat(
         { tween(270, easing = LinearEasing) },
         label = "check",

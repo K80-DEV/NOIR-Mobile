@@ -6,8 +6,7 @@
     <!-- Assistant, optional: sends the text messages the user dictates. -->
     <uses-permission android:name="android.permission.SEND_SMS" />
 
-    <!-- Phone Use only ships in this flavor: the Play build is not allowed the accessibility,
-         overlay, screen-timeout and package-inspection surface it needs. -->
+    <!-- Phone Use: accessibility, overlay, screen timeout and the list of installed apps. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <!-- Phone Use access lists must include installed apps without launcher activities. -->
@@ -62,14 +61,14 @@
         </service>
         <!-- The background screen grows out of its floating card. An empty affinity with the new
              task flag keeps it in its own task, so the translucent window shows the user's app
-             underneath instead of Agora's own list. -->
+             underneath instead of NOIR's own list. -->
         <activity
             android:name=".phone.PhoneBackgroundActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=""
-            android:theme="@style/Theme.Agora.Translucent"
+            android:theme="@style/Theme.Noir.Translucent"
             android:configChanges="uiMode|density|fontScale|orientation|screenSize|screenLayout|smallestScreenSize|locale|layoutDirection|keyboardHidden|navigation" />
         <!-- The home screen of the background screen. Only the shell can start something on that
              screen, so it is exported, but behind a permission that the shell has and apps cannot get. -->
@@ -79,7 +78,7 @@
             android:exported="true"
             android:permission="android.permission.DUMP"
             android:taskAffinity=""
-            android:theme="@style/Theme.Agora"
+            android:theme="@style/Theme.Noir"
             android:configChanges="uiMode|density|fontScale|orientation|screenSize|screenLayout|smallestScreenSize|locale|layoutDirection|keyboardHidden|navigation" />
     </application>
 </manifest>

@@ -19,7 +19,7 @@ import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
 import com.newoether.agora.model.ToolImageAttachment
-import com.newoether.agora.service.AgoraForegroundService
+import com.newoether.agora.service.NoirForegroundService
 import com.newoether.agora.util.Constants
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -289,6 +289,7 @@ class TranscriptionManager(
             baseUrl = ctx.transcriptionBaseUrl,
             anthropicCacheEnabled = ctx.transcriptionAnthropicCacheEnabled,
             anthropicCacheTtl = ctx.transcriptionAnthropicCacheTtl,
+            engine = ctx.transcriptionEngine,
             sessionId = conversationId.takeIf {
                 ctx.transcriptionProviderName == Constants.PROVIDER_OPENCODE_GO ||
                     ctx.transcriptionProviderName == Constants.PROVIDER_OPENCODE_ACCOUNT
@@ -404,6 +405,7 @@ class TranscriptionManager(
         startTime: Long,
         anthropicCacheEnabled: Boolean = true,
         anthropicCacheTtl: String = "1h",
+        engine: com.newoether.agora.api.EngineFields? = null,
         onProgress: suspend (ChatMessage) -> Unit
     ): Pair<List<MessageSegment>, String?> {
         if (generationJob?.isCancelled == true || !currentCoroutineContext().isActive) {
@@ -426,6 +428,7 @@ class TranscriptionManager(
             baseUrl = baseUrl,
             anthropicCacheEnabled = anthropicCacheEnabled,
             anthropicCacheTtl = anthropicCacheTtl,
+            engine = engine,
             sessionId = conversationId.takeIf {
                 providerName == Constants.PROVIDER_OPENCODE_GO ||
                     providerName == Constants.PROVIDER_OPENCODE_ACCOUNT
@@ -443,7 +446,7 @@ class TranscriptionManager(
             if (!currentCoroutineContext().isActive) throw CancellationException("Transcription cancelled")
 
             withContext(Dispatchers.Main) {
-                AgoraForegroundService.updateText(context.getString(R.string.transcription_progress, processed + 1, total))
+                NoirForegroundService.updateText(context.getString(R.string.transcription_progress, processed + 1, total))
             }
 
             val currentSegment = MessageSegment(

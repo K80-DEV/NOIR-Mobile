@@ -9,7 +9,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.MainActivity
 import com.newoether.agora.R
 import com.newoether.agora.service.AppForegroundTracker
@@ -148,7 +148,7 @@ class NoirApprovalReceiver : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val answer = withTimeoutOrNull(ANSWER_MS) {
-                    (context.applicationContext as? AgoraApplication)?.awaitContainer()?.noir?.answer(id, approve)
+                    (context.applicationContext as? NoirApplication)?.awaitContainer()?.noir?.answer(id, approve)
                 }
                 if (answer == null || answer == NoirAnswer.FAILED) {
                     NoirApprovalNotifier.post(context, NoirApproval(id, "", "", ""), failed = true)

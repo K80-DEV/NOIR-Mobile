@@ -28,9 +28,9 @@ import com.newoether.agora.R
 import com.newoether.agora.speech.VoiceCallInputRoute
 import com.newoether.agora.speech.VoiceCallOutputRoute
 import com.newoether.agora.ui.chat.bottombar.CHAT_DROPDOWN_MENU_ICON_SIZE_DP
-import com.newoether.agora.ui.common.LocalAgoraHaptics
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.common.LocalNoirHaptics
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.viewmodel.VoiceAudioDeviceState
 
 /**
@@ -46,7 +46,7 @@ internal fun VoiceAudioDeviceControl(
     onInputRoute: (VoiceCallInputRoute) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
 
     // AUTO follows the system: Bluetooth when connected, otherwise the loudspeaker.
     val effectiveOutput = when {
@@ -79,7 +79,7 @@ internal fun VoiceAudioDeviceControl(
                 modifier = Modifier.size(26.dp),
             )
         }
-        AgoraDropdownMenu(
+        NoirDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -164,7 +164,7 @@ private fun AudioDeviceRow(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         text = { Text(label) },
         onClick = onClick,
         enabled = enabled,

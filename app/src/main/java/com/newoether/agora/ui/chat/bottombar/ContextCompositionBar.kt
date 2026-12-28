@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.model.ContextBudget
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 
 private val BarHeight = 12.dp
 private val LegendDotSize = 10.dp
@@ -138,7 +138,7 @@ internal fun SegmentedBar(
     reservedFraction: Float = 0f,
     reservedColor: Color = Color.Transparent,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val animated = fractions.mapIndexed { index, fraction ->
         val value by animateFloatAsState(
             targetValue = fraction.coerceIn(0f, 1f),

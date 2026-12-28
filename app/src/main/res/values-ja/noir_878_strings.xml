@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_engine">最適化の対象</string>
+    <string name="server_engine_auto">自動</string>
+    <string name="server_engine_api">API（有料サービス）</string>
+    <string name="server_engine_own">カスタム</string>
+    <string name="server_engine_off">オフ</string>
+    <string name="server_is">%1$s です。</string>
+    <string name="server_auto_home">アドレスとテストをもとに NOIR が判断します。現在：自分のサーバー。</string>
+    <string name="server_auto_paid">アドレスとテストをもとに NOIR が判断します。現在：有料サービス。</string>
+    <string name="server_strata_desc">入力中に先読みし、タイトルは回答の後に作り、補助的な作業は Strata の記憶に残しません。</string>
+    <string name="server_llama_desc">入力中に先読みし、タイトルは回答の後に作ります。LM Studio など llama.cpp ベースのものにも使えます。</string>
+    <string name="server_api_desc">先読みなど、追加料金がかかることはしません。</string>
+    <string name="server_own_desc">下で1つずつ選びます。</string>
+    <string name="server_off_desc">このサーバーには特別なことをしません。</string>
+    <string name="server_steady">冒頭を変えない</string>
+    <string name="server_steady_desc">時刻をシステムプロンプトではなく各メッセージに入れるので、サーバーは全体を読み直しません。</string>
+    <string name="server_back">以前の思考を送り返す</string>
+    <string name="server_back_desc">読んだ内容の途中に戻れないエンジン向けです。コンテキストを多く使います。</string>
+    <string name="server_ahead">入力中に先読みする</string>
+    <string name="server_ahead_desc">有料サービスでは料金がかかります。</string>
+    <string name="server_wait">タイトルは回答を待つ</string>
+    <string name="server_wait_desc">一度に1つの処理しかできないサーバー向けです。</string>
+    <string name="server_side">補助的な作業を記憶しない（Strata）</string>
+    <string name="server_side_desc">タイトル、要約、翻訳がチャットをサーバーの記憶から追い出しません。</string>
+    <string name="server_switch_on">自分のサーバーですか？それなら上でエンジンを選んでください。</string>
+</resources>

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: December 22, 2026**
+**Last updated: December 28, 2026**
 
 NOIR is a BYOK Android client. It does not operate a relay for chat completions: model requests go from your device to the provider or endpoint you configure.
 
@@ -19,23 +19,24 @@ Data leaves the device only through features you use:
 - search queries go to the selected web-search service;
 - NOIR Sync exchanges chats, account data and command approvals with the NOIR server you sign in to;
 - MCP calls go to enabled MCP servers;
+- connections go to the services you connected, and only when the assistant uses their tools;
 - Conch and SSH operations go to configured remote devices;
 - Remote sends session requests, answers and selected uploads to the configured Filo computer. History and requested images travel back to the device;
 - OpenAI and ChatGPT Account receive the conversation ID as a prompt cache key. Custom OpenAI-compatible endpoints receive it when their cache switch is on;
-- release information of the original Agora project is checked only when you ask or turn on automatic checks, at most once per day;
+- new versions of NOIR are looked up on GitHub when you ask. While security updates (on from the start) or automatic updates are on, NOIR also looks every few hours on Wi-Fi and downloads them from there;
 - after a crash, NOIR keeps one report on the phone and asks about it at the next start. If you agree, your email app opens with a draft addressed to `Kat@K80.DEV`. Nothing leaves the phone until you send that email, which also shows your email address. The report contains the stack trace, app and Android versions, device manufacturer and model, time and limited diagnostic tags. It contains no conversation text or credentials.
 
 Crash reports are never submitted automatically. NOIR does not include a general analytics path. Third-party endpoints have their own privacy and retention policies.
 
 ## Backups and exports
 
-A `.agora` export is a ZIP archive. If you protect it with a password, all of it is encrypted, and nobody can open it without the password. If you do not, everything in it can be read, also API keys and other secrets that you include. Protect and delete exported copies as appropriate.
+A `.noir` export is a ZIP archive. If you protect it with a password, all of it is encrypted, and nobody can open it without the password. If you do not, everything in it can be read, also API keys and other secrets that you include. Protect and delete exported copies as appropriate.
 
 If you connect your own Nextcloud, NOIR also sends the automatic backups there. Only encrypted backups are sent. That server sees when a backup was made, how large it is, and the model name of your phone.
 
 ## Transport and proxy
 
-The configured proxy applies to NOIR's shared HTTP-client traffic, not direct SSH, local inference, or processes inside the Alpine sandbox. Conch application-layer encryption requires an API key; a blank-key endpoint uses plain JSON and relies on HTTPS for transport confidentiality.
+The configured proxy applies to NOIR's shared HTTP-client traffic, not direct SSH, local inference, or processes inside the Linux sandbox. Conch application-layer encryption requires an API key; a blank-key endpoint uses plain JSON and relies on HTTPS for transport confidentiality.
 
 ## Group chats
 

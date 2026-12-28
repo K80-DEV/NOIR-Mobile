@@ -39,8 +39,8 @@ import com.newoether.agora.R
 import com.newoether.agora.data.ShellDeviceConfig
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.sandbox.SandboxMirror
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.ChatViewModel
 import io.mockk.every
 import io.mockk.mockk
@@ -116,7 +116,7 @@ class SettingsShellDeviceCreationTest {
                 R.string.shell_ssh_import_private_key, R.string.shell_ssh_private_key_read_failed,
             ).associateWith { resources.getString(it) }
             CompositionLocalProvider(
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = reducedMotion),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = reducedMotion),
                 LocalSettingsScrollRetention provides retention,
                 LocalActivityResultRegistryOwner provides object : ActivityResultRegistryOwner {
                     override val activityResultRegistry = pickerRegistry

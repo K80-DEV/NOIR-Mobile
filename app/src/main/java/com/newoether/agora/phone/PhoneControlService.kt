@@ -11,7 +11,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.util.appLanguageResources
 import kotlinx.coroutines.CoroutineScope
@@ -43,7 +43,7 @@ class PhoneControlService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         observation?.cancel()
         observation = scope.launch {
-            val control = (application as AgoraApplication).awaitContainer()?.phoneUse
+            val control = (application as NoirApplication).awaitContainer()?.phoneUse
                 ?: run { stopSelfResult(startId); return@launch }
             runtime = control
             if (intent?.action == STOP) {

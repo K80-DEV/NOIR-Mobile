@@ -117,11 +117,11 @@ internal data class ToolPresentation(
 internal object ToolPresentationResolver {
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** What Agora's malformed-call stand-in carried: the tool name and arguments the model sent. */
+    /** What NOIR's malformed-call stand-in carried: the tool name and arguments the model sent. */
     internal data class MalformedCallOriginals(val name: String?, val arguments: String?)
 
     /**
-     * Agora replaces a call it cannot execute with a stand-in under [MALFORMED_TOOL_CALL_NAME], and
+     * NOIR replaces a call it cannot execute with a stand-in under [MALFORMED_TOOL_CALL_NAME], and
      * keeps what the model actually sent inside the argument envelope so the round stays pairable.
      * That envelope is transport bookkeeping, not what the user asked to see: the card should show
      * the tool the model named and the arguments it streamed.

@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -36,7 +36,7 @@ class DocumentationFabTest {
 
     private fun layoutAt150Percent(widthDp: Int): TextLayoutResult {
         compose.setContent {
-            AgoraTheme(uiFontScalePercent = 150) {
+            NoirTheme(uiFontScalePercent = 150) {
                 Box(Modifier.width(widthDp.dp)) {
                     DocumentationFab("appearance.md")
                 }

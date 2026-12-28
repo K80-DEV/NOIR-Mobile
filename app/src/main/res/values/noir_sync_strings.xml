@@ -205,6 +205,8 @@
     <string name="noir_link_title">Open this address?</string>
     <string name="noir_link_from">NOIR put this address together itself. Check that nothing private is in it, because the site can read all of it.</string>
     <string name="link_question">Open this address?\n\n%1$s\n\nThe assistant put it together itself. Check that nothing private is in it, because %2$s can read all of it.</string>
+    <string name="link_question_inside">Open this device in your own network?\n\n%1$s\n\nIt leads to %2$s. You did not name it in this chat. A web page can send the assistant there, for example to your router. Only open it if you expect this.</string>
+    <string name="noir_link_inside">This leads to a device in the own network of your NOIR server (%1$s), and you did not name it in the chat. A web page can send the AI there. Only open it if you expect this.</string>
     <string name="link_open_once">Open once</string>
     <string name="link_open_always">Always open %1$s</string>
     <string name="link_no">No</string>
@@ -215,7 +217,7 @@
     <string name="links_remove">Ask about %1$s again</string>
     <string name="noir_keys_title">API keys and connections</string>
     <string name="noir_keys_sync">Sync API keys and connections</string>
-    <string name="noir_keys_sync_info">Provider and search keys, GitHub, Home Assistant, Nextcloud and OPNsense. Google and Microsoft need a sign-in on each device. Deleting a key only deletes it on one side.</string>
+    <string name="noir_keys_sync_info">Keys for providers and search, your custom provider, connections and MCP servers. Google and Microsoft need a sign-in on each device. Deleting one only deletes it on one side.</string>
     <string name="noir_keys_again">Enter password again</string>
     <string name="noir_keys_again_info">Key sync stopped with the last sign-in.</string>
     <string name="noir_keys_ask">Enter the password of your NOIR account. After that, this phone can read and change the keys saved in it. The website still does not show them.</string>

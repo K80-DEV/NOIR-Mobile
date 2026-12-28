@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.theme.WithUiFontSize
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -118,7 +118,7 @@ internal fun smoothSheetBottomPadding(extra: Dp = SMOOTH_SHEET_CONTENT_BOTTOM): 
 internal val SMOOTH_SHEET_CONTENT_BOTTOM = 32.dp
 
 /**
- * Agora's interruptible spring sheet shell.
+ * NOIR's interruptible spring sheet shell.
  *
  * The caller owns only navigation, title, and content. This shell owns the dialog, dimming,
  * established anchors, drag interruption, nested-scroll handoff, and reduced-motion behavior.
@@ -132,7 +132,7 @@ internal fun SmoothBottomSheet(
     header: @Composable ColumnScope.() -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val screenHeightPx =
         LocalWindowInfo.current.containerSize.height.toFloat().coerceAtLeast(1f)
     val coroutineScope = rememberCoroutineScope()

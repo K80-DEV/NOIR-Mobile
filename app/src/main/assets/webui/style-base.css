@@ -1,5 +1,5 @@
 /*
- * Agora WebUI styles. Colors and font come from /theme.css, which the app writes from its
+ * NOIR WebUI styles. Colors and font come from /theme.css, which the app writes from its
  * current Material color scheme and font. The values below only apply until the app has
  * published its theme (they approximate the default Forest tonal-spot scheme).
  * Sizes follow the app's type scale and Material 3 component metrics.
@@ -281,32 +281,32 @@ p {
   --shadow-3: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
   --shadow-4: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
   --shadow-8: 0 2px 3px rgb(0 0 0 / 0.3), 0 6px 10px 4px rgb(0 0 0 / 0.15);
-  --mono-font: "AgoraMono", ui-monospace, monospace;
+  --mono-font: "NoirMono", ui-monospace, monospace;
 }
 /* The app's code font (MonoFamily, JetBrains Mono), served by the phone. */
 @font-face {
-  font-family: "AgoraMono";
+  font-family: "NoirMono";
   src: url("/fonts/mono/regular") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "AgoraMono";
+  font-family: "NoirMono";
   src: url("/fonts/mono/bold") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "AgoraMono";
+  font-family: "NoirMono";
   src: url("/fonts/mono/italic") format("truetype");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
-  font-family: "AgoraMono";
+  font-family: "NoirMono";
   src: url("/fonts/mono/bolditalic") format("truetype");
   font-weight: 700;
   font-style: italic;

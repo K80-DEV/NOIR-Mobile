@@ -48,8 +48,8 @@ import com.newoether.agora.model.Participant
 import com.newoether.agora.model.SelectedAttachment
 import com.newoether.agora.model.ToolExecutionStates
 import com.newoether.agora.ui.chat.bottombar.AttachmentPreviewRow
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 import org.junit.After
@@ -116,7 +116,7 @@ class NativeImageAvailabilityTest {
         compose.setContent {
             CompositionLocalProvider(
                 LocalImageLoader provides loader,
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
             ) {
                 MaterialTheme { Box(Modifier.fillMaxSize()) { Box(Modifier.width(width.dp)) { body() } } }
             }

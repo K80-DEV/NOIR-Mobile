@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.remote.RemoteAdapter
 import com.newoether.agora.remote.RemoteDeviceStatus
-import com.newoether.agora.ui.settings.McpStatusDot
 
 /**
  * Same alpha mask as the drawer list, turned sideways. Each edge fades only once the row is

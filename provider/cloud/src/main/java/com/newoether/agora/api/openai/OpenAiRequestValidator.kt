@@ -241,9 +241,6 @@ private fun JsonObject.stringField(name: String): String? =
 private fun JsonObject.hasNonNull(name: String): Boolean =
     this[name]?.let { it !is JsonNull } == true
 
-private fun JsonObject.hasAnyNonNull(vararg names: String): Boolean =
-    names.any(::hasNonNull)
-
 internal fun List<ToolDefinition>.toResponsesTools(): List<OpenAiResponseTool> = map { tool ->
     val parameters = tool.function.parameters
     val schema = parameters.strictResponsesSchema()

@@ -21,14 +21,10 @@
     <string name="search_desc">会話履歴へのアクセスと検索方法</string>
 
     <!-- Settings - Provider Page -->
-    <string name="provider_api_provider">AI プロバイダー</string>
     <string name="provider_base_url">ベース URL</string>
     <string name="provider_api_keys">API キー</string>
-    <string name="provider_api_keys_optional">API キー（任意）</string>
     <string name="provider_no_keys">%1$s 用のキーが設定されていません</string>
-    <string name="provider_keys_count">%1$d 個のキーを設定済み</string>
     <string name="provider_add_key">新しいキーを追加</string>
-    <string name="provider_select_provider">AI プロバイダーを選択</string>
     <string name="provider_edit_key">API キーを編集</string>
     <string name="provider_add_key_title">API キーを追加</string>
     <string name="provider_key_name_hint">名前（例: 仕事用）</string>
@@ -40,10 +36,7 @@
     <string name="provider_delete">削除</string>
     <string name="provider_edit">編集</string>
     <string name="provider_cancel">キャンセル</string>
-    <string name="custom_provider_badge">カスタム</string>
-    <string name="custom_provider_add">追加</string>
     <string name="custom_provider_add_title">プロバイダーを追加</string>
-    <string name="custom_provider_empty">カスタムプロバイダーが追加されていません</string>
     <string name="settings_group_multimodal">マルチモーダル</string>
     <string name="settings_image_gen">画像生成</string>
     <string name="settings_image_gen_desc">テキストプロンプトから画像を生成</string>
@@ -53,10 +46,8 @@
     <string name="image_gen_no_model">モデル未選択</string>
     <string name="image_gen_select_model">画像モデルを選択</string>
     <string name="image_gen_size">デフォルトサイズ</string>
-    <string name="image_gen_size_hint">1024x1024</string>
     <string name="image_gen_show_all">すべてのモデルを表示</string>
     <string name="tool_generate_image">画像を生成</string>
-    <string name="tool_generating_image">画像を生成中…</string>
     <string name="tool_generated_image">画像を生成しました</string>
     <string name="img_action_save">ギャラリーに保存</string>
     <string name="img_action_share">共有</string>
@@ -78,8 +69,6 @@
 
     <!-- Settings - Prompts Page -->
     <string name="prompts_title">システムプロンプト</string>
-    <string name="prompts_default">デフォルトのシステムプロンプト</string>
-    <string name="prompts_default_desc">グローバルなペルソナやルールを定義</string>
     <string name="prompts_add">新しいプロンプトを追加</string>
     <string name="prompts_edit_title">システムプロンプトを編集</string>
     <string name="prompts_add_title">システムプロンプトを追加</string>
@@ -103,18 +92,12 @@
     <string name="template_tab_system_desc">モデルに送信するシステムメッセージを定義します。</string>
     <string name="template_tab_user_desc">通常の各ユーザーメッセージを囲む構造を定義します。</string>
     <string name="template_tab_assistant_desc">通常の各アシスタントメッセージを囲む構造を定義します。</string>
-    <string name="template_empty_hint">項目がありません。下にテキストまたは変数を追加してください。</string>
-    <string name="template_add_text">テキストを追加</string>
     <string name="template_add_variable">変数を追加</string>
     <string name="template_user_message">ユーザーのメッセージ</string>
     <string name="template_assistant_reply">アシスタントの返信</string>
     <string name="template_preview">プレビュー</string>
     <string name="template_preview_empty">(空)</string>
     <string name="template_variable_picker_title">変数を選択</string>
-    <string name="template_custom_text_label">テキスト</string>
-    <string name="template_insert_title">項目を挿入</string>
-    <string name="template_move_up">上へ移動</string>
-    <string name="template_move_down">下へ移動</string>
 
     <!-- Settings - Models Page -->
     <string name="models_title">モデル</string>
@@ -129,10 +112,8 @@
     <string name="models_search_empty">一致するモデルはありません</string>
     <string name="models_clear_search">モデル検索をクリア</string>
     <string name="models_custom_exists">このモデルは既に存在します</string>
-    <string name="models_available">利用可能なモデル</string>
     <string name="models_sync">すべてのプロバイダーから同期</string>
     <string name="models_sync_desc">設定済みのすべての API の最新モデル一覧を取得</string>
-    <string name="models_count">%1$d 個のモデルが利用可能</string>
     <string name="models_count_status">%1$d 件有効 · 全 %2$d 件</string>
     <string name="models_search_count_status">%1$d 件有効 · %2$d 件一致</string>
     <string name="models_delete_custom_title">カスタムモデルを削除しますか？</string>
@@ -149,8 +130,6 @@
     <string name="context_window">コンテキストウィンドウ</string>
     <string name="context_window_desc">1 回の生成で利用できる最大コンテキスト</string>
     <string name="context_window_default">デフォルトのコンテキストウィンドウ</string>
-    <string name="context_token_budget_value">推定 %1$s トークン</string>
-    <string name="context_retain">直近 %1$d 件のメッセージを保持</string>
     <string name="context_visualize">コンテキストの展開を可視化</string>
     <string name="context_visualize_desc">コンテキストウィンドウ外のメッセージを暗くする</string>
     <string name="gen_temperature">温度</string>
@@ -164,19 +143,13 @@
     <string name="gen_frequency_penalty_desc">トークンの繰り返しにペナルティ（-2.0〜2.0）</string>
     <string name="gen_presence_penalty">出現ペナルティ</string>
     <string name="gen_presence_penalty_desc">話題の多様性を促進（-2.0〜2.0）</string>
-    <string name="gen_default_value">デフォルト</string>
     <string name="gen_reset">リセット</string>
     <string name="generation_params">デフォルトの生成パラメーター</string>
     <string name="default_thinking">デフォルトの思考</string>
     <string name="gen_thinking_enabled">思考</string>
-    <string name="gen_thinking_enabled_desc">モデルの思考・推論機能を有効にする</string>
     <string name="replay_reasoning_in_history">履歴で推論を再生</string>
     <string name="replay_reasoning_in_history_desc">すべてのアシスタントメッセージに reasoning_content を送信します。このフィールドを必須とするモデルは空値も受け付けます</string>
     <string name="attachments_group_title">添付ファイル</string>
-    <string name="attachment_sandbox_link">サンドボックスのファイルリンク</string>
-    <string name="attachment_sandbox_link_desc">利用可能な場合はファイルをサンドボックスリンクとして添付し、利用できない場合は内容を埋め込みます。オフの場合は常に埋め込みます</string>
-    <string name="gen_thinking_level">思考レベル</string>
-    <string name="gen_thinking_level_desc">思考の深さを制御。高いほど徹底的な推論</string>
     <string name="gen_thinking_level_low">低</string>
     <string name="gen_thinking_level_medium">中</string>
     <string name="gen_thinking_level_high">高</string>
@@ -190,21 +163,11 @@
     <string name="thinking_budget_input_label">予算（トークン）</string>
     <string name="thinking_control_on">オン</string>
     <string name="thinking_control_off">オフ</string>
-    <string name="thinking_control_auto">自動</string>
-    <string name="thinking_control_quick">高速</string>
-    <string name="thinking_control_balanced">バランス</string>
-    <string name="thinking_control_deep">深い</string>
-    <string name="thinking_control_extreme">極限</string>
-    <string name="thinking_control_effort">強度</string>
-    <string name="thinking_control_budget">トークン予算</string>
     <string name="thinking_advanced_hide">詳細を隠す</string>
-    <string name="thinking_budget_dynamic">動的</string>
     <string name="thinking_budget_tokens">%1$d トークン</string>
-    <string name="thinking_budget_custom">カスタム</string>
     <string name="thinking_budget_note">思考予算は、表示される回答の前に隠れた出力トークンを使用します。値を高くすると難しいタスクで安定する場合がありますが、遅くなったり高額になったりすることがあります。</string>
     <string name="advanced_settings">詳細</string>
     <string name="advanced_generation_title">詳細設定</string>
-    <string name="advanced_per_conversation">会話ごとの上書き</string>
     <string name="appearance_interface">インターフェース</string>
     <string name="sidebar_width">サイドバーの幅</string>
     <string name="sidebar_width_desc">チャットのサイドバーの幅を設定します。</string>
@@ -213,7 +176,6 @@
     <string name="appearance_theme_color">テーマと色</string>
     <string name="appearance_motion_feedback">モーションとフィードバック</string>
     <string name="appearance_chat_display">チャット表示</string>
-    <string name="message_display">メッセージ表示</string>
     <string name="tool_call_display_mode">思考とツールブロック</string>
     <string name="tool_call_display_mode_timeline">タイムライン</string>
     <string name="tool_call_display_mode_grouped_timeline">グループ</string>
@@ -221,7 +183,6 @@
     <string name="tool_call_display_mode_grouped_timeline_desc">時系列を保ちながら、連続する思考、ツール、画像ブロックを結合します</string>
     <string name="auto_expand_active_group">アクティブなグループを自動展開</string>
     <string name="auto_expand_active_group_desc">現在の思考・ツールグループを自動で展開し、モデルが次へ進むと折りたたみます。</string>
-    <string name="interaction_feedback">操作フィードバック</string>
     <string name="stick_to_bottom">下端に固定</string>
     <string name="stick_to_bottom_desc">応答の生成中、新しい内容を自動的に追従します。</string>
     <string name="haptic_feedback">触覚フィードバック</string>
@@ -273,8 +234,6 @@
     <string name="shell_device_url_hint">http://192.168.1.100:14216</string>
     <string name="shell_device_key">API キー</string>
     <string name="shell_device_key_hint">任意の bearer トークン</string>
-    <string name="shell_device_timeout">タイムアウト（秒）</string>
-    <string name="shell_timeout_value">%d 秒</string>
     <string name="shell_devices">デバイス</string>
     <string name="shell_add_device">デバイスを追加</string>
     <string name="shell_remove_device">削除</string>
@@ -309,13 +268,10 @@
     <!-- Settings - Sandbox Management -->
     <string name="sandbox_mgmt_title">サンドボックス管理</string>
     <string name="sandbox_env">環境</string>
-    <string name="sandbox_alpine_version">Alpine Linux</string>
-    <string name="sandbox_disk_usage">ディスク使用量</string>
     <string name="sandbox_install">インストール</string>
     <string name="sandbox_install_packages">パッケージをインストール</string>
     <string name="sandbox_package_name">パッケージ名</string>
     <string name="sandbox_quick_install">クイックインストール</string>
-    <string name="sandbox_installed">インストール済みパッケージ</string>
     <string name="sandbox_no_packages">表示できるインストール済みパッケージがありません。</string>
     <string name="sandbox_danger_zone">危険ゾーン</string>
     <string name="sandbox_reset">環境をリセット</string>
@@ -343,9 +299,6 @@
     <string name="sandbox_preparing_rootfs">準備中…</string>
     <string name="sandbox_mirror_desc">このソースから Linux システムとパッケージをダウンロードします</string>
     <string name="sandbox_mirror_official">公式</string>
-    <string name="sandbox_mirror_applied">パッケージソースを更新しました</string>
-    <string name="sandbox_mirror_failed">パッケージソースを更新できませんでした</string>
-    <string name="sandbox_install_failed">インストールに失敗しました</string>
     <string name="sandbox_installed_label">インストール済み</string>
     <string name="sandbox_failed_label">失敗</string>
     <string name="sandbox_dashboard_summary">%d 個のパッケージをインストール済み · aarch64</string>
@@ -409,7 +362,6 @@
     <string name="memory_active_empty">アクティブメモリが設定されていません。モデルはこれをすべての会話で記憶します。</string>
     <string name="memory_saved_title">保存されたメモリ</string>
     <string name="memory_add">メモリを追加</string>
-    <string name="memory_add_desc">保存されたメモリに新しいメモリを追加</string>
     <string name="memory_no_files">まだメモリがありません</string>
     <string name="memory_create_hint">メモリを作成するか、ツール呼び出しでモデルに作成させてください</string>
     <string name="memory_edit_active">アクティブメモリを編集</string>
@@ -466,7 +418,6 @@
     <string name="font_invalid_file">無効なフォントファイル</string>
     <string name="dynamic_color">ダイナミックカラー</string>
     <string name="dynamic_color_desc">壁紙に基づいてシステムが生成した色を使用（Android 12 以上）</string>
-    <string name="visual_effects">視覚効果</string>
     <string name="blur_effects">ぼかし効果</string>
     <string name="blur_effects_desc">ツールバー下のチャット一覧上部をぼかします。オフにするとパフォーマンスを節約できます。</string>
     <string name="parse_inline_dollar_math">$…$をインライン数式として解析</string>
@@ -488,8 +439,6 @@
 
     <!-- Sync -->
     <string name="sync_success_providers">%1$d 個のプロバイダーを正常に同期しました</string>
-    <string name="sync_partial">同期成功: %1$s、失敗: %2$s</string>
-    <string name="sync_failed_providers">同期に失敗しました: %1$s</string>
     <string name="sync_no_providers">同期するプロバイダーが設定されていません</string>
     <string name="sync_completed">同期が完了しました</string>
     <string name="sync_error_no_models">モデルが返されませんでした</string>
@@ -534,8 +483,6 @@
     <string name="openai_service_tier_auto">自動</string>
     <string name="openai_service_tier_default">デフォルト</string>
     <string name="openai_service_tier_flex">フレックス</string>
-    <string name="openai_service_tier_scale">スケール</string>
-    <string name="openai_service_tier_priority">優先</string>
     <string name="openai_service_tier_fast">高速</string>
     <string name="openai_service_tier_ultrafast">超高速</string>
     <string name="settings_interaction">インタラクション</string>
@@ -557,10 +504,6 @@
     <string name="install_guide_install">インストール</string>
     <string name="install_guide_connect">NOIR で接続</string>
     <string name="install_guide_platform">対象システム</string>
-    <string name="install_guide_copy_command">コマンドをコピー</string>
-    <string name="install_guide_run_on_target">コマンドをコピーし、接続先のパソコンまたは対象デバイスの Termux で実行してください。</string>
-    <string name="install_guide_source">ソースコードを表示</string>
-    <string name="install_guide_name_mapping">このデバイスに一意の名前を付け、デバイスを追加画面で保存してください。</string>
     <string name="install_guide_windows">Windows</string>
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
@@ -574,14 +517,11 @@
     <string name="conch_guide_user_mode">新規インストールは既定でユーザーモードです。システム全体のサービスが必要な場合のみシステムモードを選択してください。</string>
     <string name="conch_guide_linger">Linux でログイン前に実行するには、linger を明示的に有効にする必要があります。必要な場合のみ有効にしてください。</string>
     <string name="conch_guide_mode_preserved">既存のインストールでは、明示的に変更する場合を除き、現在のモードを維持してください。</string>
-    <string name="conch_guide_address_mapping">インストーラーに表示された接続可能なサービスアドレスをサーバー URL に入力してください。</string>
-    <string name="conch_guide_key_mapping">インストーラーの API キーを API キー欄にコピーしてください。キーは秘密にしてください。</string>
     <string name="filo_guide_title">Filo とは？</string>
     <string name="filo_guide_description">Filo は、パソコン上の対応するネイティブコーディングセッションに NOIR を接続します。</string>
     <string name="filo_guide_windows_terminal">接続先の Windows x64 パソコンで PowerShell を管理者として開いてください。</string>
     <string name="filo_guide_selected_user">ネイティブクライアントを実行する Windows アカウントを選択してください。Codex Desktop を使うには、そのアカウントでインストールと初期設定を完了してください。</string>
     <string name="filo_guide_address_mapping">接続先の tailnet IPv4 を使った接続可能なサービス URL を入力してください。localhost は接続先のパソコン内でのみ使用できます。</string>
-    <string name="filo_guide_token_mapping">インストーラーのアクセストークンをアクセストークン欄にコピーしてください。トークンは秘密にしてください。</string>
     <string name="filo_guide_scope">利用できる接続元と操作は、インストール済みクライアントと通知された機能によって決まります。Claude Code は Mod の明示的な有効化が必要です。Chat と Cowork は非対応です。</string>
     <string name="install_guide_help">ヘルプ</string>
     <string name="install_guide_open_terminal">ターミナルを開く</string>

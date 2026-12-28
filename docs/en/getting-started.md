@@ -4,7 +4,7 @@ NOIR runs on Android 8.0 or later. Choose a hosted provider or a local model dur
 
 ## Install
 
-Install from F-Droid, Google Play, or a GitHub release. Both Play and F-Droid builds include the optional [local Linux sandbox](sandbox.md).
+Download NOIR from its [releases on GitHub](https://github.com/K80-DEV/noir-mobile/releases). It includes an optional [local Linux sandbox](sandbox.md).
 
 ## First setup
 

@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.sync.noir.NoirChatStatus
 import com.newoether.agora.ui.motion.IdentityLabelCrossfade
@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun rememberDrawerPeer(visible: Boolean): com.newoether.agora.sync.PeerSyncService? {
-    val application = LocalContext.current.applicationContext as? AgoraApplication
+    val application = LocalContext.current.applicationContext as? NoirApplication
     return produceState<com.newoether.agora.sync.PeerSyncService?>(null, visible, application) {
         value = if (visible && application != null) {
             withContext(Dispatchers.IO) { application.requireContainer().peerSync }
@@ -34,7 +34,7 @@ internal fun rememberDrawerPeer(visible: Boolean): com.newoether.agora.sync.Peer
 /** Only read while the list is visible. */
 @Composable
 internal fun rememberNoirStatuses(visible: Boolean): Map<String, NoirChatStatus> {
-    val application = LocalContext.current.applicationContext as? AgoraApplication
+    val application = LocalContext.current.applicationContext as? NoirApplication
     return produceState(emptyMap<String, NoirChatStatus>(), visible, application) {
         if (visible && application != null) {
             withContext(Dispatchers.IO) { application.requireContainer().noir }.chatStatus.collect { value = it }

@@ -4,7 +4,7 @@ Môi trường PRoot tích hợp chạy các lệnh Linux trên thiết bị c�
 
 ## Sẵn có { #availability }
 
-Cả bản Google Play và F-Droid đều có môi trường Linux cục bộ cách ly. Bạn có thể chọn tệp đính kèm mà không cần cấp quyền truy cập tất cả tệp.
+NOIR có môi trường Linux cục bộ cách ly. Bạn có thể chọn tệp đính kèm mà không cần cấp quyền truy cập tất cả tệp.
 
 ## Chọn và cài đặt một bản phân phối { #choose-and-install-a-distribution }
 
@@ -20,7 +20,7 @@ Tất cả các bản phân phối chia sẻ `/home/agora`, bao gồm các tệp
 
 Bảng điều khiển hiển thị mức sử dụng tệp riêng tư gần đúng cho hệ thống Linux đã chọn và thư mục nhà chung, bao gồm các tệp đính kèm. Bộ nhớ dùng chung bị loại trừ. Không có hạn ngạch môi trường cách ly 2 GB được thực thi; Dung lượng khả dụng phụ thuộc vào dung lượng còn lại của thiết bị.
 
-**Duyệt tệp** mở môi trường cách ly trong trình quản lý tệp hệ thống. Chỉ bản F-Droid cho phép bật **Bộ nhớ dùng chung** và cấp quyền để các lệnh đọc và sửa tệp trong `/mnt/shared`.
+**Duyệt tệp** mở môi trường cách ly trong trình quản lý tệp hệ thống. Bạn có thể bật **Bộ nhớ dùng chung** và cấp quyền để các lệnh đọc và sửa tệp trong `/mnt/shared`.
 
 ## Đặt lại môi trường { #reset-an-environment }
 

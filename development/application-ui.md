@@ -522,7 +522,7 @@ The copy states that WorkManager already keeps normal scheduled work awake and t
 increase battery use.
 
 Battery Optimization remains a status-bearing action row rather than an app-owned switch. It reads
-`PowerManager.isIgnoringBatteryOptimizations` on entry and resume. The F-Droid flavor alone may
+`PowerManager.isIgnoringBatteryOptimizations` on entry and resume. The app may
 declare `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` and, while not exempt, launch the package-specific
 system confirmation after verifying the permission and resolvable intent. Play, unavailable direct
 confirmation, launch failure, and already-exempt state use the general management screen. Neither
@@ -961,8 +961,8 @@ search indicator shows exactly while the newest search runs: a cancelled search 
 The conversation switching overlay keeps its full-body background and centers its indicator between
 the top bar and the measured bottom bar, so it follows the IME like the welcome text.
 ## 30. Dropdown shape
-Every dropdown and exposed dropdown goes through `AgoraDropdownMenu`, `AgoraExposedDropdownMenu`, and
-`AgoraDropdownMenuItem` (`ui/components/AgoraDropdownMenu.kt`); raw Material menu calls are not used
+Every dropdown and exposed dropdown goes through `NoirDropdownMenu`, `NoirExposedDropdownMenu`, and
+`NoirDropdownMenuItem` (`ui/components/NoirDropdownMenu.kt`); raw Material menu calls are not used
 elsewhere. The wrappers own the geometry and take no shape parameter: every menu has a `24 dp`
 corner, and every item's press and hover highlight is clipped to a `24 dp` corner, which is a
 capsule at the `48 dp` item height. The highlight is inset `8 dp` from the menu sides, matching the
@@ -970,7 +970,7 @@ capsule at the `48 dp` item height. The highlight is inset `8 dp` from the menu 
 from `12 dp` to `4 dp` so item text stays where it was.
 ## 31. Dialog and sheet option highlight
 Option rows in dialogs and bottom sheets use the dropdown item highlight: `Modifier.optionClickable`
-(`ui/components/AgoraOptionHighlight.kt`) clips the press and hover ripple to the same `24 dp`
+(`ui/components/NoirOptionHighlight.kt`) clips the press and hover ripple to the same `24 dp`
 corner, for one- and two-line rows alike. Dialog rows use it directly because dialog content is
 already inset from the container. Checkbox-list dialog rows follow this same rule, including
 export and automatic-backup categories through the shared `CheckRow`; checkbox state/callbacks
@@ -1087,7 +1087,7 @@ added. The persistent HttpOnly/SameSite=Strict cookie is renewed on authenticate
 browser retention ceiling; browser-cleared/expired cookies require sign-in again. Service stop or
 port/HTTPS changes do not revoke sessions. Changing the password signs out every browser. A port edit is saved
 only after typing pauses for `800 ms` (`PORT_COMMIT_DELAY_MILLIS`); an out-of-range value is not saved.
-The browser pages follow the app's look. Inside `AgoraTheme`, `PublishWebUiTheme` hands the resolved
+The browser pages follow the app's look. Inside `NoirTheme`, `PublishWebUiTheme` hands the resolved
 Material color scheme (preset or wallpaper colors, light or dark, AMOLED) and the Appearance font to
 the controller; `GET /theme.css` serves them as `--md-<role>` variables and `--app-font`, and
 `GET /fonts/app` serves the bundled Mi Outfit or the imported font (none for the system font). The
@@ -1200,7 +1200,7 @@ the app but disabled. Tonal surfaces use Compose's `surfaceColorAtElevation` mix
 `12 dp` at the sides and `8 dp` above and below over the fading background, a title capsule
 (`4 dp` tonal, `4 dp` shadow, at most `260 dp`) with the `44 dp` Menu button (`26 dp` icon),
 which is a menu-only `52 dp` circle in New Chat, and a `98 dp` actions capsule with New Chat (`30 dp` icon) and More (`26 dp`).
-More opens an `AgoraDropdownMenu`-shaped menu (Search and System Prompt disabled, plus a web-only
+More opens an `NoirDropdownMenu`-shaped menu (Search and System Prompt disabled, plus a web-only
 Sign Out). The drawer is `ChatDrawerContent`: `min(width, 360 dp)`, `1 dp` tonal, `24 dp` end
 corners, `16 x 20 dp` padding, the NOIR title (`25/32` bold) and trailing expandable search
 in the same first row as defined in section 16, the `42 dp` New Chat button and the list below. The

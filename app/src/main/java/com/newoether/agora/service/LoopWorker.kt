@@ -10,7 +10,7 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.data.CustomProviderConfig
 import com.newoether.agora.data.replaceCustomProviderIdsForDisplay
 import com.newoether.agora.util.DebugLog
@@ -38,7 +38,7 @@ class LoopWorker(
 
         return try {
             setForeground(getForegroundInfo())
-            val container = (applicationContext as AgoraApplication)
+            val container = (applicationContext as NoirApplication)
                 .awaitContainer()
                 ?: return Result.failure(workDataOf(KEY_ERROR to "Database unavailable"))
             customProviders = container.settingsRepository.customProviders.value
@@ -75,7 +75,7 @@ class LoopWorker(
                 Result.retry()
             } else {
                 runCatching {
-                    val container = (applicationContext as AgoraApplication).awaitContainer()
+                    val container = (applicationContext as NoirApplication).awaitContainer()
                         ?: return@runCatching
                     customProviders = container.settingsRepository.customProviders.value
                     container.loopManager.deferAfterInfrastructureFailure(conversationId)

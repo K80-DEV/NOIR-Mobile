@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_engine">最佳化對象</string>
+    <string name="server_engine_auto">自動</string>
+    <string name="server_engine_api">API（付費服務）</string>
+    <string name="server_engine_own">自訂</string>
+    <string name="server_engine_off">關閉</string>
+    <string name="server_is">這是 %1$s。</string>
+    <string name="server_auto_home">NOIR 依位址和測試判斷。目前：你自己的伺服器。</string>
+    <string name="server_auto_paid">NOIR 依位址和測試判斷。目前：付費服務。</string>
+    <string name="server_strata_desc">在你輸入時預先讀取，標題等待回答完成，附帶工作不會占用 Strata 的記憶。</string>
+    <string name="server_llama_desc">在你輸入時預先讀取，標題等待回答完成。也適用於 LM Studio 等以 llama.cpp 為基礎的軟體。</string>
+    <string name="server_api_desc">不做任何會額外花錢的事，例如預先讀取。</string>
+    <string name="server_own_desc">在下方逐項選擇。</string>
+    <string name="server_off_desc">NOIR 不為此伺服器做特別處理。</string>
+    <string name="server_steady">保持開頭不變</string>
+    <string name="server_steady_desc">時間放在每則訊息中，而不是系統提示詞中，這樣伺服器不必重新讀取全部內容。</string>
+    <string name="server_back">送回先前的思考</string>
+    <string name="server_back_desc">適用於無法在已讀內容中回退的引擎。會占用更多上下文。</string>
+    <string name="server_ahead">在我輸入時預先讀取</string>
+    <string name="server_ahead_desc">使用付費服務時會產生費用。</string>
+    <string name="server_wait">標題等待回答</string>
+    <string name="server_wait_desc">適用於一次只做一件事的伺服器。</string>
+    <string name="server_side">不記住附帶工作（Strata）</string>
+    <string name="server_side_desc">標題、摘要和翻譯不會把聊天擠出伺服器的記憶。</string>
+    <string name="server_switch_on">這是你自己的伺服器嗎？那就在上方選擇它的引擎。</string>
+</resources>

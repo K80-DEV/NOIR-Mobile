@@ -194,6 +194,8 @@
     <string name="noir_link_title">Abrir este endereço?</string>
     <string name="noir_link_from">O NOIR montou este endereço. Verifique se não há nada privado nele, pois o site pode ler tudo.</string>
     <string name="link_question">Abrir este endereço?\n\n%1$s\n\nO assistente montou este endereço. Verifique se não há nada privado nele, pois %2$s pode ler tudo.</string>
+    <string name="link_question_inside">Abrir este dispositivo na sua própria rede?\n\n%1$s\n\nEle leva a %2$s. Você não o mencionou nesta conversa. Uma página da web pode enviar o assistente para lá, por exemplo, para o seu roteador. Abra somente se você esperava isso.</string>
+    <string name="noir_link_inside">Isto leva a um dispositivo na rede do seu servidor NOIR (%1$s), e você não o mencionou na conversa. Uma página da web pode enviar a IA para lá. Abra somente se você esperava isso.</string>
     <string name="link_open_once">Abrir uma vez</string>
     <string name="link_open_always">Sempre abrir %1$s</string>
     <string name="link_no">Não</string>
@@ -204,7 +206,7 @@
     <string name="links_remove">Voltar a perguntar sobre %1$s</string>
     <string name="noir_keys_title">Chaves de API e conexões</string>
     <string name="noir_keys_sync">Sincronizar chaves de API e conexões</string>
-    <string name="noir_keys_sync_info">Chaves de provedores e de busca, GitHub, Home Assistant, Nextcloud e OPNsense. Google e Microsoft exigem login em cada dispositivo. Uma chave excluída continua do outro lado.</string>
+    <string name="noir_keys_sync_info">Chaves de provedores e de busca, seu provedor personalizado, conexões e servidores MCP. Google e Microsoft exigem login em cada dispositivo. O que você exclui continua do outro lado.</string>
     <string name="noir_keys_again">Digitar a senha novamente</string>
     <string name="noir_keys_again_info">A sincronização de chaves parou com o último login.</string>
     <string name="noir_keys_ask">Digite a senha da sua conta NOIR. Depois disso, este telefone poderá ler e alterar as chaves salvas nela. O site continua sem mostrá-las.</string>

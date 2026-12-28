@@ -34,9 +34,9 @@ import com.newoether.agora.model.Participant
 import com.newoether.agora.model.ThinkingSegmentDisplayModes
 import com.newoether.agora.model.ToolCallDisplayModes
 import com.newoether.agora.ui.chat.bottombar.ChatComposerLayout
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
+import com.newoether.agora.ui.theme.NoirTheme
 import com.newoether.agora.ui.theme.WithChatFontSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -63,7 +63,7 @@ class AssistantMessageLayoutRegressionTest {
                     sandbox = { null }, scope = mediaScope)
             }
             CompositionLocalProvider(
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
                 LocalShellMarkdownMedia provides media,
             ) {
                 MaterialTheme {
@@ -109,13 +109,13 @@ class AssistantMessageLayoutRegressionTest {
         var codeSize by mutableIntStateOf(14)
         val assistant = ChatMessage(id = "answer", text = "Answer prose\n\n```\ncode line\n```", participant = Participant.MODEL)
         val user = ChatMessage(id = "question", text = "Question prose", participant = Participant.USER)
-        val placeholder = resources.getString(R.string.ask_agora)
+        val placeholder = resources.getString(R.string.ask_noir)
         compose.setContent {
             CompositionLocalProvider(
                 LocalDensity provides Density(1f, fontScale = 1.2f),
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
             ) {
-                AgoraTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale, codeBlockFontSizeSp = codeSize) {
+                NoirTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale, codeBlockFontSizeSp = codeSize) {
                     val registry = remember { SegmentAppearanceRegistry() }
                     Column {
                         Text("App label")
@@ -188,8 +188,8 @@ class AssistantMessageLayoutRegressionTest {
             segments = listOf(MessageSegment("transcription"), MessageSegment("answer", "Answer after transcription")),
         )
         compose.setContent {
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true)) {
-                AgoraTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true)) {
+                NoirTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale) {
                     Column(Modifier.width(360.dp)) {
                         for (mode in modes) {
                             Box(Modifier.testTag(mode)) {
@@ -238,7 +238,7 @@ class AssistantMessageLayoutRegressionTest {
         var chatScale by mutableIntStateOf(100)
         val message = ChatMessage(id = "edit", text = "Edit this", participant = Participant.USER)
         compose.setContent {
-            AgoraTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale) {
+            NoirTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale) {
                 MessageItem(
                     message = message,
                     onEdit = { _, _ -> },
@@ -271,7 +271,7 @@ class AssistantMessageLayoutRegressionTest {
         var chatScale by mutableIntStateOf(100)
         val message = ChatMessage(id = "delete", text = "Delete this", participant = Participant.USER)
         compose.setContent {
-            AgoraTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale) {
+            NoirTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale) {
                 MessageItem(message, { _, _ -> }, remember { SegmentAppearanceRegistry() })
             }
         }

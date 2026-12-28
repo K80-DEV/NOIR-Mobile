@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newoether.agora.data.repository.SettingsRepository
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import com.newoether.agora.ui.theme.ChatType
 import com.newoether.agora.ui.theme.ColorSchemePreset
 import com.newoether.agora.ui.theme.ThemeMode
@@ -71,7 +71,7 @@ class PhoneOverlayThemeTest {
             val themeMode by mode.collectAsState()
             val colorPreset by preset.collectAsState()
             Column {
-                AgoraTheme(
+                NoirTheme(
                     themeMode = ThemeMode.valueOf(themeMode),
                     colorSchemePreset = ColorSchemePreset.valueOf(colorPreset),
                 ) {
@@ -124,7 +124,7 @@ class PhoneOverlayThemeTest {
             CompositionLocalProvider(LocalDensity provides unitDensity) {
                 Column {
                     CompositionLocalProvider(LocalWindowInfo provides mainWindow) {
-                        AgoraTheme {
+                        NoirTheme {
                             activityCompact = chatCompactWidth
                             activityBodyLineHeight = ChatType.body.lineHeight
                             Box(Modifier.size(32.dp))

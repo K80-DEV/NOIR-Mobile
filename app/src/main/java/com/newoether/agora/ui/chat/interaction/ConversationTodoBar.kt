@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.model.ConversationTodoItem
 import com.newoether.agora.ui.components.SmoothBottomSheet
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.theme.ChatType
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
@@ -83,7 +83,7 @@ internal fun ConversationTodoBar(
     val desired = (conversationId to (items to goal)).takeIf { conversationId != null && items.isNotEmpty() }
     var shown by remember { mutableStateOf(desired) }
     val progress = remember { Animatable(0f) }
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val latestDesired by rememberUpdatedState(desired)
     val latestHeightChanged by rememberUpdatedState(onHeightChanged)
     val latestMessageInsetChanged by rememberUpdatedState(onMessageInsetChanged)

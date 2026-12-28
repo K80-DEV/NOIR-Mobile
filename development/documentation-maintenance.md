@@ -5,8 +5,7 @@ Status: repository maintenance baseline, 2026-08-10.
 ## Directory ownership
 
 - `docs/` is exclusively the MkDocs public user-manual source. Its direct children are locale directories.
-- `development/` contains internal engineering contracts, maintenance policy, and historical
-  baselines under `development/baselines/`. It is not published by MkDocs.
+- `development/` contains internal engineering contracts and the maintenance policy. It is not published by MkDocs.
 - `README.md`, `ARCHITECTURE.md`, and `PRIVACY.md` remain root repository documents.
 
 Do not reintroduce non-locale folders under `docs/`.

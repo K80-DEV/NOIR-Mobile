@@ -77,7 +77,6 @@
     <string name="tts_options">播放</string>
     <string name="tts_voice">音色</string>
     <string name="tts_voice_desc">合成语音使用的说话人音色</string>
-    <string name="tts_voice_presets">预设音色</string>
     <string name="tts_voice_system_default">系统默认</string>
     <string name="tts_speed">语速</string>
     <string name="tts_speed_desc">朗读音频的播放速度</string>

@@ -40,8 +40,8 @@ import com.newoether.agora.data.modelAliasDisplayName
 import com.newoether.agora.data.providerDisplayName
 import com.newoether.agora.data.providerRule
 import com.newoether.agora.model.ModelId
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.util.Constants
 import com.newoether.agora.viewmodel.ChatViewModel
 
@@ -121,9 +121,9 @@ private fun PickField(label: String, choices: List<String>, picked: String?, nam
         )
         // The field itself would take the tap to place a cursor.
         Box(Modifier.matchParentSize().clickable(role = Role.DropdownList, onClickLabel = label) { open = true })
-        AgoraDropdownMenu(open, { open = false }, Modifier.heightIn(max = 360.dp), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        NoirDropdownMenu(open, { open = false }, Modifier.heightIn(max = 360.dp), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
             choices.forEach { choice ->
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = { Text(name(choice)) },
                     leadingIcon = { if (choice == picked) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary) },
                     onClick = { onPick(choice); open = false },

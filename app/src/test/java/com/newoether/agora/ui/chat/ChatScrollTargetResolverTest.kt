@@ -23,8 +23,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.model.ChatConversation
-import com.newoether.agora.ui.common.NoOpAgoraHaptics
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
+import com.newoether.agora.ui.common.NoOpNoirHaptics
+import com.newoether.agora.ui.motion.NoirMotionPolicy
 import com.newoether.agora.viewmodel.ChatViewModel
 import com.newoether.agora.viewmodel.ScrollRequestCoordinator
 import com.newoether.agora.viewmodel.AnimatedScrollDestination
@@ -149,12 +149,12 @@ class ChatScrollTargetResolverTest {
                     loadedMessagesConversationId = id,
                     messages = rows,
                     density = Density(1f),
-                    motionPolicy = AgoraMotionPolicy.Default,
+                    motionPolicy = NoirMotionPolicy.Default,
                     bottomBarHeight = 0.dp,
                     shareSelectionBarSpace = 0.dp,
                     imeBottomPx = 0,
                     viewModel = viewModel,
-                    haptics = NoOpAgoraHaptics,
+                    haptics = NoOpNoirHaptics,
                     chatPresented = true,
                 )
             }
@@ -251,7 +251,7 @@ class ChatScrollTargetResolverTest {
                     isLoading = true, isStopping = false, isSwitching = false,
                     conversationSearchActive = false, shareSelectionActive = false,
                     regenerationTransition = null, animatedScrollRequest = request.value,
-                    messages = rows, density = Density(1f), motionPolicy = AgoraMotionPolicy.Default,
+                    messages = rows, density = Density(1f), motionPolicy = NoirMotionPolicy.Default,
                     bottomBarHeight = 0.dp, shareSelectionBarSpace = 0.dp,
                     onAnimatedScrollFinished = viewModel.scrollRequests::complete,
                 )

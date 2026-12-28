@@ -193,6 +193,8 @@
     <string name="noir_link_title">Diese Adresse öffnen?</string>
     <string name="noir_link_from">NOIR hat diese Adresse selbst zusammengesetzt. Prüfe, dass nichts Privates darin steht, denn die Website kann alles davon lesen.</string>
     <string name="link_question">Diese Adresse öffnen?\n\n%1$s\n\nDer Assistent hat sie selbst zusammengesetzt. Prüfe, dass nichts Privates darin steht, denn %2$s kann alles davon lesen.</string>
+    <string name="link_question_inside">Dieses Gerät in deinem eigenen Netzwerk öffnen?\n\n%1$s\n\nEs führt zu %2$s. Du hast es in diesem Chat nicht genannt. Eine Webseite kann den Assistenten dorthin schicken, zum Beispiel zu deinem Router. Öffne es nur, wenn du das erwartest.</string>
+    <string name="noir_link_inside">Das führt zu einem Gerät im eigenen Netzwerk deines NOIR-Servers (%1$s), und du hast es im Chat nicht genannt. Eine Webseite kann die KI dorthin schicken. Öffne es nur, wenn du das erwartest.</string>
     <string name="link_open_once">Einmal öffnen</string>
     <string name="link_open_always">%1$s immer öffnen</string>
     <string name="link_no">Nein</string>
@@ -203,7 +205,7 @@
     <string name="links_remove">Bei %1$s wieder fragen</string>
     <string name="noir_keys_title">API-Schlüssel und Verbindungen</string>
     <string name="noir_keys_sync">API-Schlüssel und Verbindungen synchronisieren</string>
-    <string name="noir_keys_sync_info">Schlüssel für Anbieter und Suche, GitHub, Home Assistant, Nextcloud und OPNsense. Bei Google und Microsoft musst du dich auf jedem Gerät anmelden. Ein gelöschter Schlüssel bleibt auf der anderen Seite erhalten.</string>
+    <string name="noir_keys_sync_info">Schlüssel für Anbieter und Suche, dein eigener Anbieter, Verbindungen und MCP-Server. Bei Google und Microsoft musst du dich auf jedem Gerät anmelden. Was du löschst, bleibt auf der anderen Seite erhalten.</string>
     <string name="noir_keys_again">Passwort erneut eingeben</string>
     <string name="noir_keys_again_info">Die Synchronisierung der Schlüssel endete mit der letzten Anmeldung.</string>
     <string name="noir_keys_ask">Gib das Passwort deines NOIR-Kontos ein. Danach kann dieses Telefon die dort gespeicherten Schlüssel lesen und ändern. Die Website zeigt sie weiterhin nicht an.</string>

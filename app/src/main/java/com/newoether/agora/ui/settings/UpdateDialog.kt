@@ -17,9 +17,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
-import com.newoether.agora.SELF_UPDATE_SUPPORTED
 import com.newoether.agora.update.UpdateMethod
 import com.newoether.agora.update.UpdateStep
 import com.newoether.agora.util.UpdateInfo
@@ -28,9 +27,9 @@ import com.newoether.agora.util.UpdateInfo
 @Composable
 internal fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val container = remember { (context.applicationContext as AgoraApplication).requireContainer() }
+    val container = remember { (context.applicationContext as NoirApplication).requireContainer() }
     val settings by container.updatePreferences.settings.collectAsState()
-    val installs = SELF_UPDATE_SUPPORTED && info.apk != null && settings.method != UpdateMethod.BROWSER
+    val installs = info.apk != null && settings.method != UpdateMethod.BROWSER
     val step = if (installs) container.appUpdater.step.collectAsState().value else null
     UpdateDialogContent(
         info, installs, step,

@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.theme.ChatType
 import com.newoether.agora.ui.theme.WithUiFontSize
 import kotlin.math.roundToInt
@@ -119,7 +119,7 @@ internal fun CollapsibleMessageBody(
 ) {
     var expanded by rememberSaveable(messageKey) { mutableStateOf(false) }
     var overflows by rememberSaveable(messageKey) { mutableStateOf(false) }
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val mutationKey = "user-disclosure:$messageKey"
     val currentOnStarted by rememberUpdatedState(onLayoutMutationStarted)
     val currentOnSettled by rememberUpdatedState(onLayoutMutationSettled)

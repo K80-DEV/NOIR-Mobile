@@ -1,11 +1,8 @@
 package com.newoether.agora.model
 
 import com.newoether.agora.model.ConversationRuntimeReducerTestFixture.CONVERSATION_ID
-import com.newoether.agora.model.ConversationRuntimeReducerTestFixture.active
-import com.newoether.agora.model.ConversationRuntimeReducerTestFixture.sendCommand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

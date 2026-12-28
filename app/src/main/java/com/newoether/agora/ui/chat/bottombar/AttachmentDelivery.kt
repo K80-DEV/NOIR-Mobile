@@ -26,7 +26,7 @@ import com.newoether.agora.ui.chat.PdfPageSelectDialog
 import com.newoether.agora.ui.chat.VideoSliceDefaults
 import com.newoether.agora.ui.chat.VideoSliceDialog
 import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareModalBottomSheet
 import com.newoether.agora.ui.settings.PillTabSwitcher
 import com.newoether.agora.ui.settings.embedLabel
@@ -80,7 +80,7 @@ internal fun DeliverySheet(
     var failed by remember { mutableStateOf(false) }
     var closing by remember { mutableStateOf(false) }
     val busy = applying || closing
-    val spatial = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val spatial = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true,
         confirmValueChange = { it != SheetValue.Hidden || !applying },
@@ -213,7 +213,7 @@ private data class DeliveryDetails(val picker: String?, val explanation: String?
 
 @Composable
 private fun DeliveryDetailsContent(details: DeliveryDetails, enabled: Boolean, onPick: () -> Unit) {
-    val spatial = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val spatial = LocalNoirMotionPolicy.current.allowSpatialTransitions
     // As in Thinking Advanced, fade and resize together. Only this region drives the sheet height.
     AnimatedContent(
         targetState = details,

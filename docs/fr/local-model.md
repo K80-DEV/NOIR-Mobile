@@ -41,4 +41,4 @@ Si un modèle ne peut pas être chargé, NOIR utilise le CPU. Si le pilote fait 
 
 La suppression d'un modèle local importé supprime le GGUF géré par NOIR et le fichier de projection associé. Il ne supprime pas un fichier source non lié en dehors du stockage géré de NOIR.
 
-Révisez [Modèles](models.md), [Paramètres de génération](generation.md) et [Confidentialité et sécurité](privacy.md). Seule la version F-Droid inclut le bac à sable Alpine séparé. Vous n'en avez pas besoin pour exécuter des modèles avec lama.cpp.
+Révisez [Modèles](models.md), [Paramètres de génération](generation.md) et [Confidentialité et sécurité](privacy.md). Les modèles locaux n’ont pas besoin du bac à sable Linux.

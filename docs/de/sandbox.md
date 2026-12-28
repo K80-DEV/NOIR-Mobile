@@ -4,7 +4,7 @@ Die integrierte PRoot-Umgebung führt Linux-Befehle auf Ihrem Gerät aus. Wähle
 
 ## Lieferbarkeit { #availability }
 
-Google Play und F-Droid bieten die lokale Linux-Sandbox. Für ausgewählte Anhänge ist kein Zugriff auf alle Dateien erforderlich.
+NOIR enthält eine lokale Linux-Sandbox. Für ausgewählte Anhänge ist kein Zugriff auf alle Dateien erforderlich.
 
 ## Wählen und installieren Sie eine Distribution { #choose-and-install-a-distribution }
 
@@ -20,7 +20,7 @@ Alle Distributionen teilen sich `/home/agora`, einschließlich Anhänge und Ihre
 
 Das Dashboard zeigt die ungefähre private Dateinutzung für das ausgewählte Linux-System und das gemeinsam genutzte Home-Verzeichnis einschließlich Anhänge. Geteilte Speicherung ist ausgeschlossen. Es gibt kein erzwungenes 2-GB-Sandbox-Kontingent. Der verfügbare Speicherplatz hängt vom verbleibenden Speicher des Geräts ab.
 
-**Dateien durchsuchen** öffnet die Sandbox im Dateimanager. Nur in der F-Droid-Version kannst du **Gemeinsamer Speicher** aktivieren und den Zugriff erlauben. Dann können Befehle Dateien unter `/mnt/shared` lesen und ändern.
+**Dateien durchsuchen** öffnet die Sandbox im Dateimanager. Du kannst **Gemeinsamer Speicher** aktivieren und den Zugriff erlauben. Dann können Befehle Dateien unter `/mnt/shared` lesen und ändern.
 
 ## Eine Umgebung zurücksetzen { #reset-an-environment }
 

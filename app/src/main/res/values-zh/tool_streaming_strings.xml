@@ -32,5 +32,4 @@
     <string name="tool_read_file_empty_default">已读取文件 · 内容为空</string>
     <string name="tool_web_search_no_result_default">未找到网页结果</string>
     <string name="tool_conversation_search_no_result_default">未找到匹配的对话</string>
-    <string name="tool_conversation_search_done_default">找到 %1$d 个对话</string>
 </resources>

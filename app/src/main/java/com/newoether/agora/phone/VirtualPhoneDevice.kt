@@ -18,7 +18,7 @@ internal class VirtualPhoneDevice(
     private val main = AndroidPhoneDevice(context, MODE, privileged)
     private suspend fun command(value: String) = privileged.command(MODE, value)
 
-    // An empty display shows nothing to protect; Agora's own package is always admitted.
+    // An empty display shows nothing to protect; NOIR's own package is always admitted.
     override suspend fun foreground(): String {
         screen.ensureOpen()
         return privileged.displayForeground() ?: context.packageName

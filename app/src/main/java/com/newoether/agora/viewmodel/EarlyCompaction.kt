@@ -26,7 +26,7 @@ internal class EarlyCompaction(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                DebugLog.e("AgoraVM", "No early compaction errorType=${error.javaClass.simpleName}")
+                DebugLog.e("NoirVM", "No early compaction errorType=${error.javaClass.simpleName}")
             }
         }
     }

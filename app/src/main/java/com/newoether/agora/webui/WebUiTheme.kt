@@ -32,7 +32,7 @@ internal data class WebUiTheme(
             // variable font's wght axis is clamped to that face's single weight, so the browser
             // never draws a weight the phone cannot.
             for (weight in COMPOSE_FAMILY_WEIGHTS) {
-                append("@font-face{font-family:\"AgoraApp\";src:url(\"$FONT_PATH?v=")
+                append("@font-face{font-family:\"NoirApp\";src:url(\"$FONT_PATH?v=")
                 append(fontVersion())
                 append("\");font-weight:").append(weight).append(";font-display:swap}\n")
             }
@@ -44,7 +44,7 @@ internal data class WebUiTheme(
             append("--md-").append(role.toKebabCase()).append(':').append(argb.toCssHex()).append(';')
         }
         append("--app-font:")
-        append(if (font == WebUiFont.System) SYSTEM_STACK else "\"AgoraApp\",$SYSTEM_STACK")
+        append(if (font == WebUiFont.System) SYSTEM_STACK else "\"NoirApp\",$SYSTEM_STACK")
         append("}\n")
     }
 

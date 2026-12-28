@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_engine">Tối ưu cho</string>
+    <string name="server_engine_auto">Tự động</string>
+    <string name="server_engine_api">API (dịch vụ trả phí)</string>
+    <string name="server_engine_own">Tùy chỉnh</string>
+    <string name="server_engine_off">Tắt</string>
+    <string name="server_is">Đây là %1$s.</string>
+    <string name="server_auto_home">NOIR quyết định theo địa chỉ và bài kiểm tra. Hiện tại: máy chủ của bạn.</string>
+    <string name="server_auto_paid">NOIR quyết định theo địa chỉ và bài kiểm tra. Hiện tại: dịch vụ trả phí.</string>
+    <string name="server_strata_desc">Đọc trước khi bạn gõ, tiêu đề chờ câu trả lời, và việc phụ không nằm trong bộ nhớ của Strata.</string>
+    <string name="server_llama_desc">Đọc trước khi bạn gõ, và tiêu đề chờ câu trả lời. Cũng dùng cho LM Studio và các phần mềm khác dựa trên llama.cpp.</string>
+    <string name="server_api_desc">Không làm gì tốn thêm tiền, chẳng hạn đọc trước.</string>
+    <string name="server_own_desc">Bạn chọn từng mục bên dưới.</string>
+    <string name="server_off_desc">NOIR không làm gì đặc biệt cho máy chủ này.</string>
+    <string name="server_steady">Giữ nguyên phần đầu</string>
+    <string name="server_steady_desc">Thời gian nằm ở từng tin nhắn thay vì trong prompt hệ thống, nên máy chủ không phải đọc lại tất cả.</string>
+    <string name="server_back">Gửi lại suy nghĩ trước đó</string>
+    <string name="server_back_desc">Dành cho engine không thể quay lại trong phần đã đọc. Dùng nhiều ngữ cảnh hơn.</string>
+    <string name="server_ahead">Đọc trước khi tôi gõ</string>
+    <string name="server_ahead_desc">Tốn tiền với dịch vụ trả phí.</string>
+    <string name="server_wait">Tiêu đề chờ câu trả lời</string>
+    <string name="server_wait_desc">Dành cho máy chủ chỉ làm một việc mỗi lần.</string>
+    <string name="server_side">Không ghi nhớ việc phụ (Strata)</string>
+    <string name="server_side_desc">Tiêu đề, bản tóm tắt và bản dịch không đẩy cuộc trò chuyện ra khỏi bộ nhớ của máy chủ.</string>
+    <string name="server_switch_on">Đây có phải máy chủ của bạn không? Vậy hãy chọn engine của nó ở trên.</string>
+</resources>

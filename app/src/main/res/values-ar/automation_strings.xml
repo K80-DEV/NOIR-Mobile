@@ -18,7 +18,6 @@
     <string name="task_enabled_needs_schedule">اختر جدولًا أولًا.</string>
     <string name="task_section_details">التفاصيل</string>
     <string name="task_schedule_not_set">غير مضبوط</string>
-    <string name="task_schedule_pick">اختيار جدول</string>
     <string name="task_last_run_at">آخر تشغيل: %1$s</string>
     <string name="task_never_run">لم تُشغَّل قط</string>
     <string name="task_empty">لا توجد مهام بعد</string>
@@ -28,14 +27,10 @@
     <string name="task_no_executions">لا توجد عمليات تشغيل بعد</string>
     <string name="task_no_executions_desc">شغّل هذه المهمة لإنشاء سجل تنفيذ.</string>
     <string name="task_running">قيد التشغيل…</string>
-    <string name="task_last_run">آخر تشغيل: %1$s</string>
-    <string name="task_from_banner">من المهمة: %1$s</string>
     <string name="task_schedule">الجدول</string>
     <string name="task_schedule_manual">يدوي فقط</string>
     <string name="task_schedule_custom">مخصص (cron)</string>
     <string name="task_select_month_day">اختر الشهر واليوم</string>
-    <string name="task_switch_to_date_input">التبديل إلى إدخال التاريخ</string>
-    <string name="task_switch_to_calendar">التبديل إلى التقويم</string>
     <string name="task_repeat_once">مرة واحدة</string>
     <string name="task_repeat_daily">يوميًا</string>
     <string name="task_repeat_weekly">أسبوعيًا</string>
@@ -105,7 +100,6 @@
     <string name="task_server_last">آخر تشغيل على الخادم</string>
     <string name="task_remove_from_list">إزالة من القائمة</string>
     <string name="task_continue_prompt">توقف النموذج السابق قبل أن ينتهي (%1$s). أكمل من حيث توقف. كل ما سبق قد حدث بالفعل، فلا تكرره.</string>
-    <string name="task_started_on_server">بدأت على الخادم</string>
     <string name="task_move_up">نقل لأعلى</string>
     <string name="task_repeat_hourly">كل ساعة</string>
     <string name="task_minute">الدقائق بعد رأس الساعة</string>

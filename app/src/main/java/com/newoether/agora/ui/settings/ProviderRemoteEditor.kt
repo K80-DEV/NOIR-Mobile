@@ -38,7 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,8 +56,8 @@ import com.newoether.agora.data.isAnthropicProtocolProvider
 import com.newoether.agora.data.isPromptCacheSettingEnabledForProvider
 import com.newoether.agora.data.newProviderEditorDraft
 import com.newoether.agora.data.supportsPromptCacheSetting
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.CustomEndpointProtocolSelector
 import com.newoether.agora.ui.components.SecretVisibilityToggle
 import com.newoether.agora.ui.components.clearFocusOnTap
@@ -112,7 +112,7 @@ internal fun ProviderRemoteEditor(
     val providerInstance = if (creating) null else viewModel.getProviderInstanceOrNull(providerName)
     // Account Providers sign in through the browser: no URL, Responses switch or API keys.
     val context = LocalContext.current
-    val container = remember { (context.applicationContext as AgoraApplication).requireContainer() }
+    val container = remember { (context.applicationContext as NoirApplication).requireContainer() }
     val oauthAccount = remember(providerName) {
         if (creating || !isBuiltIn) null else container.oauthAccount(providerName)
     }
@@ -434,14 +434,14 @@ private fun CacheTtlRow(selected: String, onSelected: (String) -> Unit) {
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(end = 4.dp),
                 )
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     tonalElevation = 16.dp,
                 ) {
                     CACHE_TTLS.forEach { ttl ->
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = { Text(ttl) },
                             leadingIcon = {
                                 if (selected == ttl) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)

@@ -27,15 +27,6 @@ fun buildToolCallId(toolName: String, arguments: String, prefix: String = Consta
     return "$prefix${safeName}_$shortHash"
 }
 
-/** Maps an image file path to its MIME type. Providers reject a mislabeled payload
- *  (e.g. a webp sent as image/jpeg), so cover every format the pickers accept. */
-fun imageMimeType(imagePath: String): String = when {
-    imagePath.endsWith(".png", ignoreCase = true) -> "image/png"
-    imagePath.endsWith(".webp", ignoreCase = true) -> "image/webp"
-    imagePath.endsWith(".gif", ignoreCase = true) -> "image/gif"
-    else -> "image/jpeg"
-}
-
 
 /**
  * [forwardAssistantReasoning] replays each assistant turn's stored chain of thought as

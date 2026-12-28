@@ -2,7 +2,6 @@ package com.newoether.agora.viewmodel
 
 import android.app.Application
 import android.media.MediaMetadataRetriever
-import android.net.Uri
 import com.newoether.agora.model.AttachmentImportState
 import com.newoether.agora.model.AttachmentItem
 import com.newoether.agora.model.AttachmentMeta

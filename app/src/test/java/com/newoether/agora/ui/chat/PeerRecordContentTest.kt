@@ -12,7 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.sync.PeerRecord
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import com.newoether.agora.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -35,7 +35,7 @@ class PeerRecordContentTest {
 
     private fun show(record: PeerRecord, narrow: Boolean = false) {
         compose.setContent {
-            AgoraTheme(themeMode = if (narrow) ThemeMode.LIGHT else ThemeMode.DARK) {
+            NoirTheme(themeMode = if (narrow) ThemeMode.LIGHT else ThemeMode.DARK) {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, if (narrow) 1.6f else 1f)) {
                     Surface(

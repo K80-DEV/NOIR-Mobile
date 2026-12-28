@@ -13,7 +13,7 @@ Dependendo das configurações, construção e suporte ao provedor, as ferrament
 - MCP Servidores
 - Automação de tarefas e loops
 - Comandos remotos Conch/SSH, gerenciamento de trabalho durável, operações de arquivos e `file_view_image`
-- O F-Droid Alpine Sandbox
+- O sandbox Linux
 
 ## Uso do telefone { #phone-use }
 

@@ -5,14 +5,9 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -22,14 +17,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.ui.chat.message.AssistantMessageHorizontalInset
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 
 internal val StreamingTailAnchorHeight = 24.dp
 internal val StreamingTailVisualLift = 56.dp
@@ -200,72 +191,10 @@ internal fun coalescedScrollStep(
     return (errorPx * fraction).coerceIn(-maximumStep, maximumStep)
 }
 
-/**
- * A fixed-height answer-tail anchor. The direct dot owns draw-only alpha/scale inside this stable
- * layout slot, so its exit cannot clip against a disappearing visibility wrapper or move the turn.
- */
-@Composable
-internal fun StreamingTailIndicator(
-    visible: Boolean,
-    retainLayout: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
-    val density = LocalDensity.current
-    val visualLiftPx = with(density) { StreamingTailVisualLift.toPx() }
-    val visibilityTransition = updateTransition(
-        targetState = visible,
-        label = "StreamingTailDotVisibility",
-    )
-    val opacity by visibilityTransition.animateFloat(
-        transitionSpec = {
-            if (targetState) {
-                tween(durationMillis = 400, easing = FastOutSlowInEasing)
-            } else {
-                snap()
-            }
-        },
-        label = "StreamingTailDotOpacity",
-    ) { shown ->
-        if (shown) 1f else 0f
-    }
-    val appearanceScale by visibilityTransition.animateFloat(
-        transitionSpec = {
-            tween(
-                durationMillis = if (targetState) 400 else 320,
-                easing = FastOutSlowInEasing,
-            )
-        },
-        label = "StreamingTailDotAppearanceScale",
-    ) { shown ->
-        if (!allowSpatialTransitions || shown) 1f else 0.55f
-    }
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(if (visible || retainLayout) StreamingTailAnchorHeight else 0.dp)
-            .padding(start = AssistantMessageHorizontalInset),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        if (visibilityTransition.currentState || visibilityTransition.targetState) {
-            GenerationActivityDot(
-                modifier = Modifier.graphicsLayer {
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
-                    translationY = -visualLiftPx
-                    alpha = opacity
-                    scaleX = appearanceScale
-                    scaleY = appearanceScale
-                    clip = false
-                },
-            )
-        }
-    }
-}
-
 /** One breathing-scale sample used by every direct generation-dot source. */
 @Composable
 internal fun rememberGenerationActivityDotBreathingScale(): Float {
-    val allowContinuousMotion = LocalAgoraMotionPolicy.current.allowContinuousMotion
+    val allowContinuousMotion = LocalNoirMotionPolicy.current.allowContinuousMotion
     return if (allowContinuousMotion) {
         val breathing = rememberInfiniteTransition(label = "GenerationActivityBreathing")
         val animatedScale by breathing.animateFloat(

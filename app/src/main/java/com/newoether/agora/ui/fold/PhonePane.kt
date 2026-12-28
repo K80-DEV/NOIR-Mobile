@@ -66,7 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.phone.FullScreenMode
 import com.newoether.agora.phone.PhoneBackgroundTouches
@@ -81,7 +81,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun rememberPhoneScreen(panes: SidePanes, inFront: Boolean): Pair<PhoneUseRuntime, PhoneVirtualScreen>? {
     val context = LocalContext.current.applicationContext
-    val runtime by produceState<PhoneUseRuntime?>(null) { value = (context as? AgoraApplication)?.awaitContainer()?.phoneUse }
+    val runtime by produceState<PhoneUseRuntime?>(null) { value = (context as? NoirApplication)?.awaitContainer()?.phoneUse }
     val phone = runtime ?: return null
     val screen by phone.background.collectAsState()
     val closed by phone.previewClosed.collectAsState()

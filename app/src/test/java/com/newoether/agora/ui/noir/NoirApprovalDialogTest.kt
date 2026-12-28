@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.newoether.agora.sync.noir.NoirAnswer
 import com.newoether.agora.sync.noir.NoirApproval
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -30,7 +30,7 @@ class NoirApprovalDialogTest {
         var later by mutableStateOf(0)
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            AgoraTheme {
+            NoirTheme {
                 NoirApprovalDialog(NoirApproval("a", "run_shell", "owner", "command: uptime"), { later++ }) { approve, _ ->
                     answers += approve
                     NoirAnswer.FAILED
@@ -56,7 +56,7 @@ class NoirApprovalDialogTest {
         val answers = mutableListOf<Pair<Boolean, Boolean>>()
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            AgoraTheme {
+            NoirTheme {
                 NoirApprovalDialog(NoirApproval("a", "web_fetch", "owner", "https://shop.example/?q=1", site = "shop.example"), {}) { approve, always ->
                     answers += approve to always
                     NoirAnswer.SENT

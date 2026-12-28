@@ -12,7 +12,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.model.ChatConversation
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -32,7 +32,7 @@ internal fun rememberDrawerPinScroll(
     searchActive: Boolean,
 ): (String) -> Unit {
     val density = LocalDensity.current
-    val motionPolicy by rememberUpdatedState(LocalAgoraMotionPolicy.current)
+    val motionPolicy by rememberUpdatedState(LocalNoirMotionPolicy.current)
     val latestConversations by rememberUpdatedState(conversations)
     val latestItemCount by rememberUpdatedState(itemCount)
     val latestSearchActive by rememberUpdatedState(searchActive)

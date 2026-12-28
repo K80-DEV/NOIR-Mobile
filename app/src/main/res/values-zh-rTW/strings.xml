@@ -15,8 +15,6 @@
     <string name="audio_playback_failed">無法播放此音訊。檔案可能已遺失或損毀。</string>
 
     <!-- Local Chat Provider -->
-    <string name="local_chat_models">本機聊天模型</string>
-    <string name="local_chat_models_count">已匯入 %1$d 個模型</string>
     <string name="import_model_chat">匯入 GGUF 模型</string>
     <string name="add_local_chat_model">新增本機模型</string>
     <string name="local_ctx_size">上下文大小</string>
@@ -41,9 +39,6 @@
     <string name="local_model_idle_retention_desc">本機模型閒置後在卸載前繼續保留於記憶體的時間</string>
     <string name="local_model_idle_retention_immediate">立即</string>
     <string name="local_model_idle_retention_minutes">%1$d 分鐘</string>
-    <string name="local_mmproj_path">Vision Projector 路徑（選用）</string>
-    <string name="local_mmproj_path_hint">選擇 vision 的 mmproj .gguf 檔案</string>
-    <string name="local_mmproj_path_label">Vision projector (.mmproj)</string>
 
     <!-- Video Slicing -->
     <string name="video_slice_title">影片幀擷取</string>
@@ -61,8 +56,6 @@
     <string name="file_too_large">檔案過大（最大 100 MiB）</string>
     <string name="file_sandbox_required">請安裝並開啟 Local Sandbox 後再試一次。</string>
     <string name="attachment_copy_failed_image">圖片載入失敗</string>
-    <string name="attachment_copy_failed_file">檔案載入失敗</string>
-    <string name="pdf_render_failed">PDF 渲染失敗</string>
     <string name="pdf_selected">已選擇</string>
 
     <!-- Settings - Group Labels -->
@@ -80,19 +73,15 @@
     <string name="about_info">資訊</string>
     <string name="about_links">連結</string>
     <string name="about_developer">開發者</string>
-    <string name="about_website">官方網站</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">贊助</string>
     <string name="about_sponsor_unavailable">GitHub Sponsors 暫未開放。</string>
     <string name="about_issue_tracker">問題追蹤</string>
-    <string name="about_contribute">參與貢獻</string>
     <string name="about_privacy_policy">隱私政策</string>
-    <string name="about_source_code">原始碼</string>
     <string name="about_license">授權條款</string>
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">v2.1.0 及更早版本以 MIT 授權條款發布。</string>
     <string name="about_version">版本</string>
-    <string name="about_updates">更新</string>
     <string name="about_check_updates">檢查更新</string>
     <string name="about_check_updates_desc">檢查 GitHub 上的最新版本</string>
     <string name="about_auto_update">自動檢查更新</string>
@@ -110,7 +99,7 @@
     <string name="data_export_title">匯出資料</string>
     <string name="data_export_subtitle">將對話、記憶、提示詞和設定儲存到檔案。</string>
     <string name="data_import_title">匯入資料</string>
-    <string name="data_import_subtitle">從之前的 .agora/.cairn 匯出檔案還原。</string>
+    <string name="data_import_subtitle">從之前的 .noir/.cairn/.agora 匯出檔案還原。</string>
     <string name="export_category_conversations">對話與訊息</string>
     <string name="export_category_memories">記憶</string>
     <string name="export_category_system_prompts">系統提示詞</string>
@@ -132,7 +121,7 @@
     <string name="loading_label">載入中…</string>
     <string name="import_success">匯入完成: %1$s</string>
     <string name="import_failed">匯入失敗: %1$s</string>
-    <string name="import_invalid_file">無效的 .agora/.cairn 檔案。請選擇有效的匯出檔案。</string>
+    <string name="import_invalid_file">無效的 .noir/.cairn/.agora 檔案。請選擇有效的匯出檔案。</string>
     <string name="import_no_data">此匯出檔案不包含可匯入資料。</string>
     <string name="import_strategy_merge">合併</string>
     <string name="import_strategy_replace">取代</string>
@@ -144,23 +133,13 @@
     <string name="third_party_import">第三方</string>
     <string name="claude_import_title">從 Claude 匯入</string>
     <string name="claude_import_subtitle">從 Claude 匯出的 .zip 檔案中匯入對話。</string>
-    <string name="claude_import_select_file">選擇 Claude 匯出檔案</string>
-    <string name="claude_import_no_file">未選擇檔案</string>
     <string name="claude_import_conversations">對話</string>
     <string name="claude_import_messages">訊息</string>
-    <string name="claude_import_human">使用者訊息</string>
-    <string name="claude_import_assistant">Claude 訊息</string>
-    <string name="claude_import_has_attachments">包含附件</string>
-    <string name="claude_import_no_attachments">無附件</string>
     <string name="claude_import_strategy">匯入策略</string>
-    <string name="claude_import_replace">取代</string>
-    <string name="claude_import_merge">合併</string>
     <string name="claude_import_error_detail">匯入失敗: %1$s</string>
     <string name="claude_import_success">匯入成功</string>
     <string name="claude_import_success_detail">已匯入 %1$d 個對話 (%2$d 則訊息)。</string>
     <string name="claude_import_import">匯入</string>
-    <string name="claude_import_progress">匯入中…</string>
-    <string name="claude_import_preview_title">匯入預覽</string>
     <string name="claude_import_no_data">此檔案中沒有可匯入的資料。</string>
     <string name="gpt_import_title">從 ChatGPT 匯入</string>
     <string name="gpt_import_subtitle">從 ChatGPT 匯出的 .zip 檔案中匯入對話。</string>
@@ -170,22 +149,15 @@
     <string name="gpt_import_success">匯入成功</string>
     <string name="gpt_import_success_detail">已匯入 %1$d 個對話 (%2$d 則訊息)。</string>
     <string name="gpt_import_import">匯入</string>
-    <string name="gpt_import_progress">匯入中…</string>
     <string name="gpt_import_no_data">此檔案中沒有可匯入的資料。</string>
     <string name="select_all">全選</string>
     <string name="deselect_all">取消全選</string>
 
     <!-- Caching & Sync -->
-    <string name="messages_not_cached">%1$d / %2$d 則訊息尚未快取。</string>
     <string name="cache_now">立即快取</string>
-    <string name="no_messages_to_cache">沒有需要快取的訊息。</string>
-    <string name="all_messages_already_cached">所有 %1$d 則訊息均已快取。</string>
-    <string name="no_api_key_configured">未設定 API 金鑰。</string>
     <string name="no_api_key_for_provider">未設定 %s 的憑證，請在設定中新增 API 金鑰或 Base URL。</string>
     <string name="local_model_not_found">本機模型檔案不存在，請重新匯入模型。</string>
     <string name="local_context_exceeded">這段對話需要 %1$d 個提示詞元，但本機模型上下文只有 %2$d 個詞元。請減少上下文視窗，或調高模型上下文大小。</string>
-    <string name="all_messages_cached">已快取全部 %1$d 則訊息。</string>
-    <string name="cached_partial_failed">已快取 %1$d / %2$d 則，%3$d 則失敗。</string>
     <string name="retry">重試</string>
     <string name="parse_error">解析錯誤</string>
     <string name="unknown_error">未知錯誤</string>
@@ -226,7 +198,6 @@
     <string name="onboarding_skip">略過</string>
     <string name="onboarding_continue">繼續</string>
     <string name="onboarding_get_started">開始使用</string>
-    <string name="onboarding_skip_for_now">以後再說</string>
     <string name="onboarding_api_key_hint">輸入 API 金鑰…</string>
     <string name="onboarding_ollama_hint">http://localhost:11434</string>
     <string name="onboarding_import_gguf">匯入 GGUF 模型</string>
@@ -272,8 +243,6 @@
     <string name="shell_ssh_verify_title">驗證 SSH 主機金鑰</string>
     <string name="shell_ssh_verify_message">信任前請確認此指紋與您的伺服器一致。固定主機金鑰可防範中間人攻擊。</string>
     <string name="shell_ssh_trust">信任並固定</string>
-    <string name="shell_ssh_verify_failed">無法連線主機：%1$s</string>
-    <string name="shell_ssh_verifying">正在連線…</string>
     <string name="shell_ssh_unpin">移除已固定的金鑰</string>
     <!-- Remote shell confirmation gate -->
     <string name="shell_confirm_title">允許在 \"%1$s\" 上執行操作？</string>
@@ -316,7 +285,6 @@
     <string name="conversation_share">分享</string>
     <string name="conversation_share_failed">無法分享對話：%1$s</string>
     <string name="conversation_deleted_elsewhere">此對話已在另一台裝置上刪除。</string>
-    <string name="queue_clear_all">全部清除</string>
     <string name="more">更多</string>
     <string name="delete_message_title">刪除訊息？</string>
     <string name="delete_message_confirm">此訊息及其後的所有回覆都將永久刪除。</string>
@@ -348,7 +316,6 @@
     <string name="thinking_segment_display_mode_desc">選擇思考片段的開啟位置</string>
     <string name="thinking_segment_display_card">卡片</string>
     <string name="thinking_segment_display_bottom_sheet">底部面板</string>
-    <string name="thinking_segments_title">思考片段</string>
     <string name="context_usage_messages">約 %1$s / %2$s tokens</string>
 
     <string name="context_part_system">系統提示</string>
@@ -357,7 +324,7 @@
     <string name="context_part_free">空閒</string>
     <string name="context_part_reserved">預留</string>
     <string name="context_part_used">已用</string>
-    <string name="ask_agora_action">詢問 NOIR</string>
+    <string name="ask_noir_action">詢問 NOIR</string>
     <string name="context_compact_streaming">正在壓縮內容…</string>
     <string name="context_compact_error">壓縮出錯</string>
     <string name="context_compact_stopped">壓縮已停止</string>
@@ -369,8 +336,6 @@
     <string name="context_compact_generation_not_started">壓縮生成未能啟動</string>
     <string name="context_compact_message_disappeared">壓縮訊息已消失</string>
     <string name="context_compact_open_conversation">請先開啟一個對話</string>
-    <string name="context_boundary_active">壓縮邊界已啟用</string>
-    <string name="context_boundary_none">無壓縮邊界</string>
 
     <!-- Developer Options -->
     <string name="settings_group_developer">開發人員</string>
@@ -501,7 +466,6 @@
     <string name="provider_account_sign_out">登出</string>
     <string name="models_show_provider_name">顯示 Provider 名稱</string>
     <string name="models_show_provider_name_desc">在模型名稱後附加服務供應商名稱。</string>
-    <string name="remote_resume_history">繼續此會話</string>
     <string name="thought_for_a_while">思考了一會兒</string>
     <string name="thought_for_a_while_called_tools">思考了一會兒，呼叫 %1$d 個工具</string>
     <string name="remote_device">裝置</string>
@@ -629,7 +593,6 @@
     <string name="usage_cached">快取輸入</string>
     <string name="usage_cache_hit">快取命中率</string>
             <string name="usage_chart_daily">每日 Token</string>
-            <string name="usage_chart_weekly">每週 Token</string>
             <string name="usage_by_model">各模型 Token</string>
         <string name="usage_other">其他</string>
     <string name="session_tools_header">%1$d / %2$d（%3$d tokens）</string>

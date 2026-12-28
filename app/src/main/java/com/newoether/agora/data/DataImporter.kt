@@ -95,7 +95,7 @@ internal fun embeddingModelSemanticsChanged(
 }
 
 private suspend fun retireLibraryGrants(context: Context, categories: IntRange) {
-    val app = context.applicationContext as? com.newoether.agora.AgoraApplication ?: return
+    val app = context.applicationContext as? com.newoether.agora.NoirApplication ?: return
     val service = app.requireContainer().peerSync
     val pair = service.pairId ?: return
     for (kind in categories) service.libraries.invalidate(pair, kind)

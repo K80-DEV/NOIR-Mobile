@@ -1,16 +1,16 @@
-NOIR is an open-source BYOK Android LLM client. Conversations are stored on your device and model requests go directly to the provider or endpoint you configure.
+NOIR is your AI on your phone, with your own keys, your own models or your own server. Your chats stay on the device, and requests go directly to the provider or server you choose.
 
-Features:
-* Nine provider types: OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen/DashScope, OpenRouter, Groq, Ollama, and local GGUF models; custom OpenAI-compatible, Google, and Anthropic endpoints
-* Tree-structured conversations with editing, regeneration, and alternative branches
-* Token-budget context management and non-destructive Compact capsules
-* Agentic tools for web search, memory, conversation RAG, image generation, MCP servers, Tasks/Loops, and remote shell/file operations
-* Durable Conch jobs plus SSH devices; Conch uses application-layer encryption when an API key is configured
-* On-device llama.cpp inference and local embeddings
-* Optional Linux sandbox with PRoot for local commands, package installation and file operations. Pick individual attachments or enable shared storage and grant all-files access to work across folders.
-* Versioned .agora ZIP import/export, ChatGPT/Claude import, and automatic backups
-* Material 3 UI with configurable thinking/tool presentation, fonts, haptics, and 12 interface languages
+* Providers: OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen, OpenRouter, Groq, Chutes, Featherless, Ollama, custom endpoints and models that run on the phone
+* Two-way sync with your own NOIR server: chats, memories, skills, prompts and settings
+* Chats with branches, a visible context budget and summaries that keep the original
+* Tools: web search, memory, search in old chats, image generation, connections, MCP servers, tasks and loops, shell and files
+* Phone assistant and Phone Use, with an app list that you control
+* Voice chat, translator and meeting notes, also without an online service
+* Group chats with other people and their AIs
+* Optional Linux sandbox on the phone
+* Backups with a password, and imports from Agora, Kai, Kate, ChatGPT and Claude
+* App lock, themes, foldables and tablets, 12 languages
 
-External providers and tools receive data only when you use their feature. After a crash, an anonymous diagnostic report is stored locally and sent only if you explicitly confirm on the next launch. See the in-app/user-manual privacy documentation for exact destinations and backup security.
+Services receive data only when you use the feature. After a crash, a report stays on the phone and is sent only if you agree.
 
 NOIR is a modified version of Agora by Newo Ether, licensed under GPL-3.0. It is not an official Agora release and is not endorsed by its author.

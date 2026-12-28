@@ -1,7 +1,6 @@
 <resources>
     <string name="settings_connectors">Kết nối</string>
     <string name="settings_connectors_desc">GitHub, Google, Microsoft 365, Home Assistant và nhiều dịch vụ khác</string>
-    <string name="connector_off">Chưa kết nối</string>
     <string name="connector_paused">Đã tắt</string>
     <string name="connector_use">Cho phép trợ lý sử dụng</string>
     <string name="connector_address">Địa chỉ</string>

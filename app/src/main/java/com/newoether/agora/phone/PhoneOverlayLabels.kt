@@ -29,7 +29,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.ui.motion.IdentityLabelCrossfade
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.rememberIdentityClipWidth
 import kotlin.math.PI
 import kotlin.math.roundToInt
@@ -102,7 +102,7 @@ internal fun PhoneStatusCapsule(
     val alpha = when {
         !active -> retainedAlpha
         !thinking -> 1f
-        !animateThinking || !LocalAgoraMotionPolicy.current.allowContinuousMotion -> 0.8f
+        !animateThinking || !LocalNoirMotionPolicy.current.allowContinuousMotion -> 0.8f
         else -> {
             val transition = rememberInfiniteTransition(label = "phoneThinking")
             val value by transition.animateFloat(
@@ -140,7 +140,7 @@ private fun PhoneLabelCapsule(
     val clipWidth = rememberIdentityClipWidth(
         identity = widthIdentity,
         targetWidth = targetWidth,
-        allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions,
+        allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions,
     )
     val shape = remember(duration) {
         if (duration) RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 5.dp, bottomEnd = 5.dp)

@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -37,7 +37,7 @@ class TextFileViewerMarkdownTest {
         val content = "$prose\n\n```kotlin\n$fenced\n```\n\n    $indented"
 
         compose.setContent {
-            AgoraTheme(uiFontScalePercent = uiScale, codeBlockFontSizeSp = codeSize) {
+            NoirTheme(uiFontScalePercent = uiScale, codeBlockFontSizeSp = codeSize) {
                 TextFileViewer(content = content, fileName = "attachment.md", onClose = {})
             }
         }

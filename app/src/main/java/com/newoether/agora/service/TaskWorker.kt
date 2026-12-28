@@ -10,7 +10,7 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.automation.TaskManager
 import com.newoether.agora.data.replaceCustomProviderIdsForDisplay
@@ -43,7 +43,7 @@ class TaskWorker(
         val taskId = inputData.getString(KEY_TASK_ID) ?: return Result.failure()
         val executionId = inputData.getString(KEY_EXECUTION_ID) ?: return Result.failure()
         val scheduledAt = inputData.getLong(KEY_SCHEDULED_AT, 0L)
-        val container = (applicationContext as AgoraApplication)
+        val container = (applicationContext as NoirApplication)
             .awaitContainer()
             ?: return Result.failure(workDataOf(KEY_ERROR to "Database unavailable"))
         fun displayError(text: String): String = replaceCustomProviderIdsForDisplay(

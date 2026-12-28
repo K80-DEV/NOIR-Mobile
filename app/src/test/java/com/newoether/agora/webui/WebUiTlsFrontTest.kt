@@ -22,7 +22,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 class WebUiTlsFrontTest {
@@ -99,6 +98,30 @@ class WebUiTlsFrontTest {
         doOutput = true
         setRequestProperty("Content-Type", "application/json")
         outputStream.use { it.write("""{"password":"correct horse"}""".toByteArray()) }
+    }
+
+    @Test
+    fun onePeerCannotHoldEveryConnection() {
+        val port = front().localPort
+        val held = List(100) { Socket(WebUiTlsFront.LOOPBACK, port) }
+        try {
+            // The ones over the limit are closed at once, the others wait for a first byte.
+            val open = held.count { socket ->
+                socket.soTimeout = 60
+                try { socket.getInputStream().read() != -1 } catch (_: java.net.SocketTimeoutException) { true } catch (_: java.io.IOException) { false }
+            }
+            assertEquals(64, open)
+        } finally {
+            held.forEach(Socket::close)
+        }
+        // Afterwards there is room again.
+        val end = System.currentTimeMillis() + 5_000
+        while (true) {
+            val code = runCatching { openTls(fronts.single(), "/").responseCode }.getOrNull()
+            if (code == 200) break
+            assertTrue("no room", System.currentTimeMillis() < end)
+            Thread.sleep(50)
+        }
     }
 
     @Test

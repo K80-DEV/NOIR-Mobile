@@ -1,5 +1,6 @@
 package com.newoether.agora.viewmodel
 
+import com.newoether.agora.api.EngineFields
 import com.newoether.agora.api.LlmProvider
 import com.newoether.agora.api.ProviderConfig
 import com.newoether.agora.api.StreamEvent
@@ -8,6 +9,7 @@ import com.newoether.agora.api.ToolFunction
 import com.newoether.agora.api.ToolParameters
 import com.newoether.agora.api.ToolProperty
 import com.newoether.agora.data.ServerCheck
+import com.newoether.agora.data.ServerEngine
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.Participant
@@ -25,6 +27,7 @@ internal class ServerChecker(
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
     private val now: () -> Long = System::currentTimeMillis,
     private val random: Random = Random.Default,
+    private val engine: ServerEngine? = null,
 ) {
     enum class Step { WAKE, READ, AGAIN, REASON, OTHER, TOGETHER }
 
@@ -66,7 +69,7 @@ internal class ServerChecker(
             tokens = normal.first.usage?.inputTokenCount ?: (book(lines).length / 4),
             firstMs = normal.first.firstMs, nextMs = normal.next.firstMs,
             keeps = normal.keeps, keepsWithThinking = withThinking?.keeps == true, keepsWithoutTools = withoutTools?.keeps == true,
-            keepsSometimes = sometimes, keepsAfterOther = afterOther ?: false, together = together,
+            keepsSometimes = sometimes, keepsAfterOther = afterOther ?: false, together = together, engine = engine,
             writesPerSecond = normal.first.run {
                 val words = usage?.outputTokenCount ?: chunks
                 if (words >= 8 && writeMs > 0) (words - 1) * 1000f / writeMs else null
@@ -125,6 +128,7 @@ internal class ServerChecker(
     ): Reply = withTimeout(MOST_MS) {
         val using = config.copy(
             systemPrompt = "You are a helpful assistant.", maxTokens = tokens, tools = if (tools) TOOLS else null,
+            engine = EngineFields(keepThinking = true).takeIf { thinking && engine != null },
             includeAssistantReasoning = thinking, replayReasoningInHistory = thinking, requestResolver = null, userPrepend = null, userPostpend = null,
         )
         val start = clock()

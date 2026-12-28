@@ -8,7 +8,6 @@
     <string name="peer_purge">Eliminar definitivamente</string>
     <string name="peer_purge_question">¿Eliminar definitivamente?</string>
     <string name="peer_purge_desc">Este chat compartido se eliminará de ambos dispositivos. La acción no se puede deshacer.\n\n%1$s</string>
-    <string name="peer_purged">Eliminado definitivamente</string>
     <string name="peer_recovery">Cambios recuperados</string>
     <string name="peer_removed">Eliminados de este dispositivo</string>
     <string name="peer_remove">Quitar de este dispositivo</string>
@@ -25,6 +24,5 @@
     <string name="peer_other_title">Usar el otro título</string>
     <string name="peer_branch_desc">Este cambio se sincronizará en ambos dispositivos.\n\n%1$s</string>
     <string name="peer_local_delete_desc">Solo se eliminará la copia de este dispositivo.</string>
-    <string name="peer_forget_retained">Guarda los cambios recuperados y vacía la papelera compartida antes de olvidar este dispositivo.</string>
     <string name="peer_trash_clock_hold">Eliminación automática en pausa. Revisa la hora de ambos dispositivos.</string>
 </resources>

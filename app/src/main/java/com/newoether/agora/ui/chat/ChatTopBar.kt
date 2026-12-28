@@ -62,13 +62,13 @@ import androidx.compose.ui.res.stringResource
 import com.newoether.agora.R
 import com.newoether.agora.model.ChatConversation
 import com.newoether.agora.model.ContextBudget
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.rememberIdentityClipWidth
 import com.newoether.agora.ui.theme.ChatType
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.data.replaceCustomProviderIdsForDisplay
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.viewmodel.ChatViewModel
 
 private const val TITLE_CAPSULE_MAX_WIDTH_DP = 260
@@ -111,7 +111,7 @@ internal fun ChatTopBar(
     val voiceCallActive by audioCoordinator.isActive.collectAsState()
     val voiceAudioDevices by audioCoordinator.devices.collectAsState()
     val focusManager = LocalFocusManager.current
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val metadataEnabled = !isNewChatMode && currentConversationId != null &&
         currentConversation?.id == currentConversationId && loadedOwnerId == currentConversationId &&
         !isSwitching && !isTransitioningToNewChat && !conversationInteraction.shareSelectionActive
@@ -261,7 +261,7 @@ internal fun ChatTopBar(
     val latestMenuOpen by rememberUpdatedState(moreMenuOpen)
     val latestDeleteEnabled by rememberUpdatedState(deleteEnabled)
     val deleteColor = MaterialTheme.colorScheme.error.copy(alpha = if (deleteEnabled) 1f else 0.5f)
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val searchFocusRequester = remember { FocusRequester() }
     LaunchedEffect(searchActive) {
         if (searchActive) {
@@ -632,7 +632,7 @@ internal fun ChatTopBar(
                                     modifier = Modifier.size(26.dp),
                                 )
                             }
-                            AgoraDropdownMenu(
+                            NoirDropdownMenu(
                                 expanded = moreMenuOpen,
                                 onDismissRequest = {
                                     moreMenuOpen = false
@@ -641,7 +641,7 @@ internal fun ChatTopBar(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                 tonalElevation = 16.dp,
                             ) {
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.message_navigation)) },
                                     leadingIcon = { Icon(MessageRouteIcon, null) },
                                     enabled = navigationEnabled,
@@ -664,7 +664,7 @@ internal fun ChatTopBar(
                                 }
                                 com.newoether.agora.ui.fold.SideMenuItems { moreMenuOpen = false }
                                 NotebookMenuItem(conversationActionsEnabled) { moreMenuOpen = false; onNotebookClick() }
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.conversation_search)) },
                                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                                     enabled = conversationActionsEnabled,
@@ -673,7 +673,7 @@ internal fun ChatTopBar(
                                         onSearchClick()
                                     },
                                 )
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.system_prompt)) },
                                     leadingIcon = {
                                         Icon(Icons.Rounded.Psychology, contentDescription = null)
@@ -684,7 +684,7 @@ internal fun ChatTopBar(
                                         onSystemPromptClick()
                                     },
                                 )
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.conversation_fork_menu)) },
                                     leadingIcon = {
                                         Icon(Icons.Rounded.CallSplit, contentDescription = null)
@@ -695,7 +695,7 @@ internal fun ChatTopBar(
                                         onForkConversation()
                                     },
                                 )
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.conversation_share)) },
                                     leadingIcon = {
                                         Icon(Icons.Rounded.Share, contentDescription = null)
@@ -706,7 +706,7 @@ internal fun ChatTopBar(
                                         onShareConversation()
                                     },
                                 )
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.rename)) },
                                     leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
                                     enabled = renameEnabled,
@@ -720,7 +720,7 @@ internal fun ChatTopBar(
                                         }
                                     },
                                 )
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = {
                                         val shared = peerChat?.shared == true && peerChat.id == menuConversationId
                                         val label = if (shared) R.string.peer_trash_action else R.string.delete

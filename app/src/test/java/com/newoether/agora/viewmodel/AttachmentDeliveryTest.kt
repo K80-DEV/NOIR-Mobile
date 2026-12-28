@@ -3,7 +3,6 @@ package com.newoether.agora.viewmodel
 import android.app.Application
 import com.newoether.agora.data.AttachmentModes
 import com.newoether.agora.model.AttachmentImportState
-import com.newoether.agora.model.AttachmentStorage
 import com.newoether.agora.model.SelectedAttachment
 import com.newoether.agora.util.AttachmentFiles
 import io.mockk.every

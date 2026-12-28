@@ -21,7 +21,6 @@
     <string name="tool_creating_skill_subject">%1$s 만드는 중…</string>
     <string name="tool_editing_skill_subject">%1$s 편집 중…</string>
     <string name="tool_deleting_skill_subject">%1$s 삭제 중…</string>
-    <string name="tool_listed_skills">스킬 %1$d개를 나열함</string>
     <string name="tool_listed_skills_default">스킬을 나열함</string>
     <string name="tool_read_skill_done">%1$s 읽음</string>
     <string name="tool_read_skill_done_default">스킬을 읽음</string>
@@ -32,7 +31,6 @@
     <string name="tool_deleted_skill">%1$s 삭제함</string>
     <string name="tool_deleted_skill_default">스킬을 삭제함</string>
     <string name="tool_created_task_subject">%1$s 만듦</string>
-    <string name="tool_listed_task_count">작업 %1$d개를 나열함</string>
     <string name="tool_deleted_task_subject">%1$s 삭제함</string>
     <string name="tool_failed_to_read">%1$s 읽기 실패</string>
     <string name="tool_read_failed_default">읽기 실패</string>
@@ -57,8 +55,6 @@
     <string name="tool_list_failed_default">항목 나열 실패</string>
     <string name="tool_loop_start_failed">루프 시작 실패</string>
     <string name="tool_loop_stop_failed">루프 중지 실패</string>
-    <string name="tool_reading_files_count">파일 %1$d개 읽는 중…</string>
-    <string name="tool_read_files_count">파일 %1$d개 읽음</string>
     <string name="tool_read_content_empty">반환된 파일 내용 없음</string>
     <string name="tool_read_conversation_empty">반환된 대화 메시지 없음</string>
     <string name="tool_ask_user">사용자에게 질문</string>

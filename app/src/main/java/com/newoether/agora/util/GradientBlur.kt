@@ -1,10 +1,7 @@
 package com.newoether.agora.util
 
-import android.graphics.RenderEffect
-import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -15,9 +12,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,51 +37,6 @@ fun Modifier.gradientBlur(
 
     // The same transparent destination isolates both the top blend and the bottom mask.
     Modifier.verticalBottomOverlayFade(fadeHeightDp, bottomOverlayHeight, enabled).then(blur)
-}
-
-/**
- * Gradient blur with edge fade at both top and bottom.
- * Blur ramps from 0 at the edge to [maxBlurDp] over [edgeFadeDp] distance.
- */
-fun Modifier.gradientBlurEdges(maxBlurDp: Float, edgeFadeDp: Float = 20f, topWeight: Float = 1f, bottomWeight: Float = 1f): Modifier = composed {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@composed this
-    if (topWeight <= 0f && bottomWeight <= 0f) return@composed this
-
-    val density = LocalDensity.current.density
-    val maxBlurPx = maxBlurDp.coerceAtMost(MAX_EDGE_BLUR_DP) * density
-    if (maxBlurPx <= 0f) return@composed this
-
-    val fadePx = edgeFadeDp * density
-    var composableHPx by remember { mutableFloatStateOf(2400f) }
-
-    val horizontalShader = remember(maxBlurPx, fadePx, topWeight, bottomWeight, composableHPx) {
-        RuntimeShader(EDGE_BLUR_SHADER).apply {
-            setFloatUniform("uMaxBlur", maxBlurPx)
-            setFloatUniform("uFade", fadePx)
-            setFloatUniform("uH", composableHPx)
-            setFloatUniform("uWeights", topWeight, bottomWeight)
-            setFloatUniform("uDirection", 1f, 0f)
-        }
-    }
-    val verticalShader = remember(maxBlurPx, fadePx, topWeight, bottomWeight, composableHPx) {
-        RuntimeShader(EDGE_BLUR_SHADER).apply {
-            setFloatUniform("uMaxBlur", maxBlurPx)
-            setFloatUniform("uFade", fadePx)
-            setFloatUniform("uH", composableHPx)
-            setFloatUniform("uWeights", topWeight, bottomWeight)
-            setFloatUniform("uDirection", 0f, 1f)
-        }
-    }
-
-    val renderEffect = remember(horizontalShader, verticalShader) {
-        val horizontal = RenderEffect.createRuntimeShaderEffect(horizontalShader, "content")
-        val vertical = RenderEffect.createRuntimeShaderEffect(verticalShader, "content")
-        RenderEffect.createChainEffect(vertical, horizontal).asComposeRenderEffect()
-    }
-
-    Modifier
-        .onSizeChanged { composableHPx = it.height.toFloat() }
-        .graphicsLayer { this.renderEffect = renderEffect }
 }
 
 /**

@@ -83,7 +83,7 @@ internal suspend fun ChatViewModel.checkServer(providerName: String, model: Stri
         anthropicCacheEnabled = isAnthropicCacheEnabledForProvider(providerName, settings.anthropicCacheEnabled.value, customs),
     )
     val found = withContext(Dispatchers.IO) {
-        HttpClient.withStreamScope(scope = null) { ServerChecker(provider, config).check { step -> onStep(step) } }
+        HttpClient.withStreamScope(scope = null) { ServerChecker(provider, config, engine = findEngine(config.baseUrl.orEmpty(), config.apiKey)).check { step -> onStep(step) } }
     }
     settings.settingsManager.servers.change(settings.serverId(providerName)) { it.copy(check = found) }
 }

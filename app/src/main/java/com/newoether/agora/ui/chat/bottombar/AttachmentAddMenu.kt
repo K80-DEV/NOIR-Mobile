@@ -32,8 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
-import com.newoether.agora.ui.components.AgoraExposedDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
+import com.newoether.agora.ui.components.NoirExposedDropdownMenu
 
 @androidx.compose.material3.ExperimentalMaterial3Api
 @Composable
@@ -105,7 +105,7 @@ internal fun AttachmentAddMenu(
                 )
             }
         }
-        AgoraExposedDropdownMenu(
+        NoirExposedDropdownMenu(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
             expanded = enabled && showAddMenu,
             onDismissRequest = {
@@ -131,7 +131,7 @@ private fun AttachmentMenuItem(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))

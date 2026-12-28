@@ -21,15 +21,10 @@
     <string name="mcp_headers">カスタムヘッダー</string>
     <string name="mcp_headers_desc">サーバーに必要なヘッダーのみ追加してください。値は暗号化して保存されます。</string>
     <string name="mcp_no_headers">カスタムヘッダーなし</string>
-    <string name="mcp_headers_error">各行を「名前: 値」の形式にしてください</string>
     <string name="mcp_header_name">ヘッダー名</string>
     <string name="mcp_header_value">ヘッダー値</string>
-    <string name="mcp_header_name_error">重複せず予約されていない HTTP ヘッダー名を入力してください</string>
-    <string name="mcp_header_value_error">制御文字を含まない値を入力してください</string>
     <string name="mcp_add_header">ヘッダーを追加</string>
     <string name="mcp_delete_header">ヘッダーを削除</string>
-    <string name="mcp_timeout">タイムアウト（秒）</string>
-    <string name="mcp_timeout_desc">5～300 秒</string>
     <string name="mcp_status">状態</string>
     <string name="mcp_status_idle">待機中</string>
     <string name="mcp_status_connecting">接続中…</string>
@@ -38,5 +33,4 @@
     <string name="mcp_status_error">接続エラー</string>
     <string name="mcp_refresh">再接続</string>
     <string name="mcp_tools_count">ツール（%1$d）</string>
-    <string name="mcp_tool_no_description">説明なし</string>
 </resources>

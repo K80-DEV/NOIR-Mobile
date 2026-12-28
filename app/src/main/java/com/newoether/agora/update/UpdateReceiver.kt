@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import androidx.core.content.IntentCompat
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -20,7 +20,7 @@ class UpdateReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.Main).launch {
             try {
-                val updater = (context.applicationContext as AgoraApplication).awaitContainer()?.appUpdater ?: return@launch
+                val updater = (context.applicationContext as NoirApplication).awaitContainer()?.appUpdater ?: return@launch
                 val question = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                 if (status == PackageInstaller.STATUS_PENDING_USER_ACTION && question != null) updater.confirm(question)
                 else updater.refused(intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "$status")

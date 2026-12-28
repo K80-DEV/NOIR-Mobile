@@ -43,7 +43,7 @@ internal sealed interface MarkdownImageDownload {
 }
 
 /**
- * Display-only loader for shell and HTTP(S) Markdown images in Agora-owned conversations.
+ * Display-only loader for shell and HTTP(S) Markdown images in NOIR-owned conversations.
  *
  * Bytes are inspected without model preparation and land in immutable first-read snapshots in
  * app-private files. The receipt retains an occurrence identity and content hash across process

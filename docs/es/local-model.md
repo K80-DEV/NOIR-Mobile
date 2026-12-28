@@ -41,4 +41,4 @@ Si un modelo no se puede cargar, NOIR usa la CPU. Si el controlador cierra la ap
 
 Al eliminar un modelo local importado, se elimina el GGUF administrado de NOIR y el archivo de proyección asociado. No elimina un archivo de origen no relacionado fuera del almacenamiento administrado de NOIR.
 
-Revise [Modelos](models.md), [Parámetros de generación](generation.md) y [Privacidad y seguridad](privacy.md). Solo la versión F-Droid incluye el Sandbox Alpine separado. No lo necesita para ejecutar modelos con llama.cpp.
+Revise [Modelos](models.md), [Parámetros de generación](generation.md) y [Privacidad y seguridad](privacy.md). Los modelos locales no necesitan el entorno Linux aislado.

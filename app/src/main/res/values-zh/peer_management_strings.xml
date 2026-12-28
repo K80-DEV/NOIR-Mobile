@@ -8,7 +8,6 @@
     <string name="peer_purge">永久删除</string>
     <string name="peer_purge_question">永久删除？</string>
     <string name="peer_purge_desc">两台设备上的这条共享对话都将永久删除。此操作无法撤销。\n\n%1$s</string>
-    <string name="peer_purged">已永久删除</string>
     <string name="peer_recovery">找回的更改</string>
     <string name="peer_removed">已从本机移除</string>
     <string name="peer_remove">从本机移除</string>
@@ -25,6 +24,5 @@
     <string name="peer_other_title">使用另一标题</string>
     <string name="peer_branch_desc">此更改将同步到两台设备。\n\n%1$s</string>
     <string name="peer_local_delete_desc">仅删除本机上的副本。</string>
-    <string name="peer_forget_retained">请先保存找回的更改并清空共享回收站，再忘记此设备。</string>
     <string name="peer_trash_clock_hold">已暂停自动清理，请检查两台设备的时间。</string>
 </resources>

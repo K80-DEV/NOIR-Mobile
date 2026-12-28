@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.newoether.agora.R
-import com.newoether.agora.ui.icons.AgoraMicFilledIcon
+import com.newoether.agora.ui.icons.NoirMicFilledIcon
 import com.newoether.agora.ui.icons.VoiceWaveformIcon
 import com.newoether.agora.viewmodel.ChatViewModel
 
@@ -110,7 +110,7 @@ private fun VoiceOverview(
                             headlineContent = { Text(stringResource(R.string.settings_stt_title)) },
                             supportingContent = { Text(sttStatus) },
                             leadingContent = {
-                                Icon(AgoraMicFilledIcon, null, tint = voiceEntryTint(sttSettings.enabled))
+                                Icon(NoirMicFilledIcon, null, tint = voiceEntryTint(sttSettings.enabled))
                             },
                             modifier = Modifier.clickable(onClick = onOpenStt),
                         )

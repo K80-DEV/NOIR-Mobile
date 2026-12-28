@@ -43,7 +43,7 @@ internal class PhoneVirtualScreen(
     val width: Int = spec.width
     val height: Int = spec.height
     private val dpi: Int = spec.dpi
-    private val thread = HandlerThread("AgoraBackgroundScreen").apply { start() }
+    private val thread = HandlerThread("NoirBackgroundScreen").apply { start() }
     private val handler = Handler(thread.looper)
     private val lock = Mutex()
     private var reader: ImageReader? = null
@@ -65,7 +65,7 @@ internal class PhoneVirtualScreen(
     private val displays = context.getSystemService(DisplayManager::class.java)
     // The CPU must keep running for the display to draw while the phone's own screen is off.
     private val wake = context.getSystemService(PowerManager::class.java)
-        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Agora:backgroundScreen").apply { setReferenceCounted(false) }
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NOIR:backgroundScreen").apply { setReferenceCounted(false) }
 
     /** Returns the live display id, creating a fresh empty display when none exists. */
     suspend fun ensureOpen(): Int = lock.withLock {

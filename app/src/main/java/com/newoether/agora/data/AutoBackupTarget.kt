@@ -46,40 +46,43 @@ internal const val NOIR_BACKUP_PREFIX = "NOIR_backup_"
 /** Made before an update. Kept by number, so the rules for the regular backups leave them alone. */
 internal const val UPDATE_BACKUP_PREFIX = "NOIR_before_update_"
 private const val LEGACY_BACKUP_PREFIX = "Agora_backup_"
-private const val BACKUP_SUFFIX = ".agora"
-private const val TEMPORARY_SUFFIX = ".agora.tmp"
+internal const val BACKUP_SUFFIX = ".noir"
+/** What backups were called up to 0.8.7.8. They are still found, kept and deleted by the same rules. */
+private const val LEGACY_BACKUP_SUFFIX = ".agora"
+private const val TEMPORARY = ".tmp"
 
 private val backupTimestamp = DateTimeFormatter.ofPattern("uuuu-MM-dd_HH-mm-ss", Locale.ROOT)
     .withResolverStyle(ResolverStyle.STRICT)
 
 private fun generatedName(
     name: String,
-    suffix: String,
     prefixes: List<String> = listOf(NOIR_BACKUP_PREFIX, LEGACY_BACKUP_PREFIX),
+    more: String = "",
 ): Boolean {
+    val suffix = listOf(BACKUP_SUFFIX, LEGACY_BACKUP_SUFFIX).map { it + more }.firstOrNull(name::endsWith) ?: return false
     val prefix = prefixes.firstOrNull(name::startsWith) ?: return false
-    if (name.length != prefix.length + 19 + suffix.length || !name.endsWith(suffix)) return false
+    if (name.length != prefix.length + 19 + suffix.length) return false
     val stamp = name.substring(prefix.length, name.length - suffix.length)
     return runCatching { LocalDateTime.parse(stamp, backupTimestamp).year > 0 }.getOrDefault(false)
 }
 
 internal fun isCompleteBackupName(name: String): Boolean =
-    generatedName(name, BACKUP_SUFFIX)
+    generatedName(name)
 
 internal fun isTemporaryBackupName(name: String): Boolean =
-    generatedName(name, TEMPORARY_SUFFIX)
+    generatedName(name, more = TEMPORARY)
 
-internal fun isUpdateBackupName(name: String, suffix: String = BACKUP_SUFFIX): Boolean =
-    generatedName(name, suffix, listOf(UPDATE_BACKUP_PREFIX))
+internal fun isUpdateBackupName(name: String, more: String = ""): Boolean =
+    generatedName(name, listOf(UPDATE_BACKUP_PREFIX), more)
 
 internal fun isBackupArtifactName(name: String): Boolean =
     isCompleteBackupName(name) || isTemporaryBackupName(name) ||
-        isUpdateBackupName(name) || isUpdateBackupName(name, TEMPORARY_SUFFIX)
+        isUpdateBackupName(name) || isUpdateBackupName(name, TEMPORARY)
 
 /** What to delete so that the last [keep] backups made before updates stay. */
 internal fun surplusUpdateBackups(entries: List<BackupEntry>, keep: Int): List<BackupEntry> =
     entries.filter { isUpdateBackupName(it.name) }.sortedByDescending { it.name }.drop(keep.coerceAtLeast(1)) +
-        entries.filter { isUpdateBackupName(it.name, TEMPORARY_SUFFIX) }
+        entries.filter { isUpdateBackupName(it.name, TEMPORARY) }
 
 internal fun newestCompleteBackup(entries: List<BackupEntry>): BackupEntry? =
     entries.filter { isCompleteBackupName(it.name) }.maxByOrNull { it.name.substringAfter("_backup_") }
@@ -202,7 +205,7 @@ internal class SafBackupTarget(
     }
 
     private companion object {
-        const val BASELINE_CACHE_NAME = "auto_backup_baseline.agora"
+        const val BASELINE_CACHE_NAME = "auto_backup_baseline.noir"
         const val BACKUP_MIME_TYPE = "application/octet-stream"
         val PROJECTION = arrayOf(
             DocumentsContract.Document.COLUMN_DOCUMENT_ID,

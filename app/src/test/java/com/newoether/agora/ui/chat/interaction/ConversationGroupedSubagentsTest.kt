@@ -31,8 +31,8 @@ import com.newoether.agora.model.ConversationTodoItem
 import com.newoether.agora.R
 import com.newoether.agora.data.SubagentCapsuleDisplayModes
 import com.newoether.agora.model.SubagentSummary
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -142,7 +142,7 @@ class ConversationGroupedSubagentsTest {
             idle = androidx.compose.ui.res.stringResource(R.string.subagent_idle)
             failed = androidx.compose.ui.res.stringResource(R.string.subagent_failed)
             stopped = androidx.compose.ui.res.stringResource(R.string.subagent_stopped)
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(true)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(true)) {
                 MaterialTheme {
                     ConversationToolsRow("parent", emptyList(), agents, {}, {},
                         subagentCapsuleDisplayMode = SubagentCapsuleDisplayModes.GROUPED)
@@ -301,7 +301,7 @@ class ConversationGroupedSubagentsTest {
         compose.setContent {
             two = androidx.compose.ui.res.pluralStringResource(R.plurals.subagents_count, 2, 2)
             three = androidx.compose.ui.res.pluralStringResource(R.plurals.subagents_count, 3, 3)
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduced)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduced)) {
                 MaterialTheme {
                     ConversationToolsRow("parent", emptyList(), agents, { selections++ }, {},
                         subagentCapsuleDisplayMode = SubagentCapsuleDisplayModes.GROUPED)
@@ -353,7 +353,7 @@ class ConversationGroupedSubagentsTest {
         val agents = listOf(agent("a"), agent("b"))
         compose.setContent {
             density = LocalDensity.current.density
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduced)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduced)) {
                 MaterialTheme {
                     ConversationToolsRow(selected,
                         if (selected == "parent") listOf(ConversationTodoItem("Keep this item")) else emptyList(),

@@ -8,8 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -26,7 +26,7 @@ class McpHeadersGroupTest {
     @Test fun reducedMotionSkipsTravelAndEditingDoesNotReplayTheTransition() {
         var rows by mutableStateOf(listOf(McpHeaderDraft(name = "X-Existing")))
         compose.setContent {
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(true)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(true)) {
                 MaterialTheme { McpHeadersGroup(rows) { rows = it } }
             }
         }

@@ -118,8 +118,6 @@
     <string name="own_model_unsafe">L\'archive contient des chemins dangereux, NOIR ne l\'a donc pas extraite.</string>
     <string name="own_model_no_run">Le modèle n\'a pas fonctionné sur ce téléphone : %1$s</string>
     <string name="server_group">Serveur personnel</string>
-    <string name="server_auto">Optimiser pour ce serveur</string>
-    <string name="server_auto_desc">Garde le début du chat identique pour que le serveur ne relise pas tout : l\'heure passe du prompt système à chaque message, et les titres attendent la réponse. Après un test, NOIR choisit aussi les réglages de lecture anticipée et des anciens résultats d\'outils. Activé de lui-même pour les adresses à la maison ou dans un VPN. À laisser désactivé pour les services payants.</string>
     <string name="server_model">Modèle pour le test</string>
     <string name="server_model_desc">Chaque moteur et chaque modèle se comporte différemment.</string>
     <string name="server_test">Tester mon serveur</string>
@@ -144,6 +142,5 @@
     <string name="server_together">Répond à plusieurs demandes à la fois.</string>
     <string name="server_single">Répond aux demandes l\'une après l\'autre.</string>
     <string name="server_single_on">Répond aux demandes l\'une après l\'autre, donc les titres attendent votre réponse.</string>
-    <string name="server_switch_on">C\'est votre propre serveur ? Alors activez l\'optimisation ci-dessus.</string>
     <string name="server_sometimes">Ne se souvient du chat que de temps en temps. Il a plusieurs slots, par exemple un par carte graphique, et ne choisit pas toujours celui qui connaît le chat. Démarrez-le avec un seul slot (parallel 1) pour que les deux cartes travaillent sur le même chat.</string>
 </resources>

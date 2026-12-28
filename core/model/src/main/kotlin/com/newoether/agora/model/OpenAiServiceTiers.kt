@@ -70,8 +70,6 @@ object OpenAiServiceTiers {
 
     fun indexForTier(value: String?): Int = values.indexOf(normalize(value))
 
-    fun tierForIndex(index: Int): String = values[index.coerceIn(values.indices)]
-
     fun requestValue(
         enabled: Boolean,
         value: String?,

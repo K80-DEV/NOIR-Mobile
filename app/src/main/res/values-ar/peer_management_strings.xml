@@ -8,7 +8,6 @@
     <string name="peer_purge">حذف نهائي</string>
     <string name="peer_purge_question">هل تريد الحذف نهائيًا؟</string>
     <string name="peer_purge_desc">ستُحذف هذه المحادثة المشتركة نهائيًا من كلا الجهازين. لا يمكن التراجع عن هذا الإجراء.\n\n%1$s</string>
-    <string name="peer_purged">تم الحذف نهائيًا</string>
     <string name="peer_recovery">التغييرات المستردة</string>
     <string name="peer_removed">تمت الإزالة من هذا الجهاز</string>
     <string name="peer_remove">إزالة من هذا الجهاز</string>
@@ -25,6 +24,5 @@
     <string name="peer_other_title">استخدام العنوان الآخر</string>
     <string name="peer_branch_desc">ستتم مزامنة هذا التغيير على كلا الجهازين.\n\n%1$s</string>
     <string name="peer_local_delete_desc">سيتم حذف النسخة الموجودة على هذا الجهاز فقط.</string>
-    <string name="peer_forget_retained">احفظ التغييرات المستردة وأفرغ المهملات المشتركة قبل نسيان هذا الجهاز.</string>
     <string name="peer_trash_clock_hold">توقّف الحذف التلقائي مؤقتًا. تحقّق من الوقت على الجهازين.</string>
 </resources>

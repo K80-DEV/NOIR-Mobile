@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.newoether.agora.R
+import com.newoether.agora.viewmodel.FaceMarks
 import com.newoether.agora.group.AiState
 import com.newoether.agora.group.GroupAsk
 import com.newoether.agora.group.GroupChats
@@ -159,7 +160,7 @@ private fun GroupMessages(messages: List<GroupMessage>, member: String, modifier
                         Text("$who \u00b7 $at", style = MaterialTheme.typography.labelMedium,
                             color = if (message.kind == "ai") MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary)
                         // Plain text on purpose: a stranger's formatting could hide where a link leads or load a picture.
-                        SelectionContainer { Text(message.text, style = MaterialTheme.typography.bodyLarge) }
+                        SelectionContainer { Text(if (message.kind == "ai") FaceMarks.clean(message.text) else message.text, style = MaterialTheme.typography.bodyLarge) }
                     }
                 }
             }

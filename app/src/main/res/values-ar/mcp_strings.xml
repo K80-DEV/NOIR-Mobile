@@ -21,15 +21,10 @@
     <string name="mcp_headers">رؤوس مخصصة</string>
     <string name="mcp_headers_desc">أضف فقط الرؤوس التي يتطلبها الخادم. تُخزّن القيم مشفرة.</string>
     <string name="mcp_no_headers">لا توجد رؤوس مخصصة</string>
-    <string name="mcp_headers_error">يجب أن يستخدم كل سطر صيغة الاسم: القيمة</string>
     <string name="mcp_header_name">اسم الرأس</string>
     <string name="mcp_header_value">قيمة الرأس</string>
-    <string name="mcp_header_name_error">استخدم اسم رأس HTTP فريدًا وغير محجوز</string>
-    <string name="mcp_header_value_error">أدخل قيمة بلا محارف تحكم</string>
     <string name="mcp_add_header">إضافة رأس</string>
     <string name="mcp_delete_header">حذف الرأس</string>
-    <string name="mcp_timeout">المهلة (بالثواني)</string>
-    <string name="mcp_timeout_desc">5–300 ثانية</string>
     <string name="mcp_status">الحالة</string>
     <string name="mcp_status_idle">خامل</string>
     <string name="mcp_status_connecting">جارٍ الاتصال…</string>
@@ -38,5 +33,4 @@
     <string name="mcp_status_error">خطأ في الاتصال</string>
     <string name="mcp_refresh">إعادة الاتصال</string>
     <string name="mcp_tools_count">الأدوات (%1$d)</string>
-    <string name="mcp_tool_no_description">لا يوجد وصف</string>
 </resources>

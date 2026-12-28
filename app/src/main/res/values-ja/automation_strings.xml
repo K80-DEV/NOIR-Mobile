@@ -18,7 +18,6 @@
     <string name="task_enabled_needs_schedule">先にスケジュールを選択してください。</string>
     <string name="task_section_details">詳細</string>
     <string name="task_schedule_not_set">未設定</string>
-    <string name="task_schedule_pick">スケジュールを選択</string>
     <string name="task_last_run_at">前回の実行：%1$s</string>
     <string name="task_never_run">未実行</string>
     <string name="task_empty">タスクはまだありません</string>
@@ -28,14 +27,10 @@
     <string name="task_no_executions">実行履歴はまだありません</string>
     <string name="task_no_executions_desc">このタスクを実行すると、実行履歴が作成されます。</string>
     <string name="task_running">実行中…</string>
-    <string name="task_last_run">前回の実行：%1$s</string>
-    <string name="task_from_banner">タスクから：%1$s</string>
     <string name="task_schedule">スケジュール</string>
     <string name="task_schedule_manual">手動のみ</string>
     <string name="task_schedule_custom">カスタム（cron）</string>
     <string name="task_select_month_day">月と日を選択</string>
-    <string name="task_switch_to_date_input">日付入力に切り替え</string>
-    <string name="task_switch_to_calendar">カレンダーに切り替え</string>
     <string name="task_repeat_once">1回</string>
     <string name="task_repeat_daily">毎日</string>
     <string name="task_repeat_weekly">毎週</string>
@@ -105,7 +100,6 @@
     <string name="task_server_last">サーバーでの前回の実行</string>
     <string name="task_remove_from_list">リストから削除</string>
     <string name="task_continue_prompt">前のモデルは完了前に停止しました（%1$s）。続きから進めてください。上の内容はすべて実行済みなので、繰り返さないでください。</string>
-    <string name="task_started_on_server">サーバーで開始しました</string>
     <string name="task_move_up">上へ移動</string>
     <string name="task_repeat_hourly">毎時</string>
     <string name="task_minute">毎時の分</string>

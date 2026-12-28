@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.data.SubagentCapsuleDisplayModes
 import com.newoether.agora.model.ConversationTodoItem
 import com.newoether.agora.model.SubagentSummary
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.util.horizontalEdgeFade
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlinx.coroutines.flow.first
@@ -117,7 +117,7 @@ internal fun ConversationToolsRow(
         Modifier, (Float) -> Unit, (Float) -> Unit, Boolean, Boolean, (String?, Boolean) -> Unit,
     ) -> Unit = { _, _, _, _, _, _ -> },
 ) {
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val latestHeightChanged by rememberUpdatedState(onHeightChanged)
     val latestMessageInsetChanged by rememberUpdatedState(onMessageInsetChanged)
     val clearance = with(LocalDensity.current) { 8.dp.toPx() }
@@ -567,7 +567,7 @@ internal fun SharedToolSlot(
     followContentWidth: Boolean = false,
     content: @Composable (Modifier) -> Unit,
 ) {
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     var targetWidth by remember { mutableStateOf(0) }
     var naturalWidth by remember { mutableStateOf(0) }
     // Rebase the existing animator while invisible; it must not replay a stale tween on release.

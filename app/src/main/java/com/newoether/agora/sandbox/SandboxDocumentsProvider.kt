@@ -16,7 +16,7 @@ import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
 import android.provider.DocumentsProvider
 import android.webkit.MimeTypeMap
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.applock.AppLock
 import java.io.File
@@ -68,7 +68,7 @@ class SandboxDocumentsProvider : DocumentsProvider() {
 
     private fun managerOrNull(): SandboxManager? {
         managerProvider?.let { return it() }
-        val application = context?.applicationContext as? AgoraApplication ?: return null
+        val application = context?.applicationContext as? NoirApplication ?: return null
         // Other apps, such as the file manager, must not be a way around the lock.
         if (Binder.getCallingPid() != Process.myPid() && AppLock.get(application).locked) return null
         val factory = runBlocking { application.awaitContainer() }?.sandboxManagerFactory ?: return null
@@ -306,7 +306,7 @@ fun Context.openSandboxRoot(authority: String = "$packageName.${SandboxDocuments
 
 private fun Context.openSandboxRootPicker(authority: String) {
     val distribution = runCatching {
-        (applicationContext as? AgoraApplication)?.requireContainer()
+        (applicationContext as? NoirApplication)?.requireContainer()
             ?.sandboxManagerFactory?.create()?.distribution?.value
     }.getOrNull()
     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {

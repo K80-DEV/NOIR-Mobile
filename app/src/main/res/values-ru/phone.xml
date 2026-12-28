@@ -39,9 +39,6 @@
     <string name="phone_background_close">Закрыть</string>
     <string name="phone_background_show">Показать превью</string>
     <string name="phone_thinking">Думает</string>
-    <string name="phone_waiting">Ожидает вашего ответа</string>
-    <string name="phone_answer">Ваш ответ</string>
-    <string name="phone_send">Отправить</string>
     <string name="phone_claim">Получить управление</string>
     <string name="phone_release">Освободить управление</string>
     <string name="phone_screenshot">Снимок экрана</string>
@@ -90,7 +87,6 @@
     <string name="phone_background_tablet">Планшет</string>
     <string name="phone_background_dpi">Плотность (dpi)</string>
     <string name="phone_background_custom">Свой</string>
-    <string name="phone_background_resolution">Разрешение</string>
     <string name="phone_background_resolution_value">%1$d × %2$d px при %3$d dpi, %4$d × %5$d dp</string>
     <string name="phone_background_short_side">Короткая сторона (px)</string>
     <string name="phone_background_long_side">Длинная сторона (px)</string>

@@ -374,10 +374,6 @@ class ImportExportManager internal constructor(
         )
     }
 
-    fun setClaudeImportPreview(preview: ClaudeChatImporter.ImportPreview) {
-        _claudeImportPreview.value = preview
-    }
-
     /** Hard ceiling on import file size; beyond this we refuse rather than risk OOM. */
     private val maxImportBytes = 256L * 1024 * 1024
 
@@ -423,11 +419,6 @@ class ImportExportManager internal constructor(
                 _claudeImportPreview.value = null
             }
         }
-    }
-
-    fun setClaudeImportError(error: String) {
-        scope.launch { emitSnackbar(SnackbarEvent(error)) }
-        _claudeImportPreview.value = null
     }
 
     /** [importing] when the import of the same file comes next. */
@@ -531,11 +522,6 @@ class ImportExportManager internal constructor(
                 _gptImportPreview.value = null
             }
         }
-    }
-
-    fun setGptImportError(error: String) {
-        scope.launch { emitSnackbar(SnackbarEvent(error)) }
-        _gptImportPreview.value = null
     }
 
     /** [importing] when the import of the same file comes next. */

@@ -77,7 +77,6 @@
     <string name="tts_options">Воспроизведение</string>
     <string name="tts_voice">Голос</string>
     <string name="tts_voice_desc">Голос диктора для синтеза речи</string>
-    <string name="tts_voice_presets">Шаблоны Голосов</string>
     <string name="tts_voice_system_default">По Умолчанию Системы</string>
     <string name="tts_speed">Скорость</string>
     <string name="tts_speed_desc">Скорость воспроизведения речи</string>

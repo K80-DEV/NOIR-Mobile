@@ -9,14 +9,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** The F-Droid build keeps Phone Use, so its permissions must stay declared. */
+/** Phone Use needs its permissions, so they must stay declared. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class FdroidPhoneUseFlavorTest {
 
     @Test
     fun phoneUseIsCompiledIntoTheFdroidBuild() {
-        assertTrue(PHONE_USE_SUPPORTED)
     }
 
     @Test

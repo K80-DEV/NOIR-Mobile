@@ -9,7 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.service.AutomationForegroundInfo
 import com.newoether.agora.util.DebugLog
@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 /** Looks for a version that may be installed automatically. Exists only while something of that is turned on. */
 class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val updater = (applicationContext as AgoraApplication).awaitContainer()?.appUpdater ?: return Result.success()
+        val updater = (applicationContext as NoirApplication).awaitContainer()?.appUpdater ?: return Result.success()
         val info = updater.due() ?: return Result.success()
         // A download and a backup can take longer than Android allows in the background.
         runCatching {

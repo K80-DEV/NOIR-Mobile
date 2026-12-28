@@ -6,9 +6,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.*
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
@@ -20,7 +18,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PlayArrow
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Checkbox
@@ -32,39 +29,23 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChanged
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.newoether.agora.R
-import com.newoether.agora.ui.common.AgoraHaptics
-import com.newoether.agora.ui.common.NoOpAgoraHaptics
-import com.newoether.agora.ui.common.rememberAgoraHaptics
+import com.newoether.agora.ui.common.NoirHaptics
+import com.newoether.agora.ui.common.NoOpNoirHaptics
+import com.newoether.agora.ui.common.rememberNoirHaptics
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.abs
 
 private fun hasVideoExtension(url: String): Boolean {
     val normalized = url.substringBefore('?').substringBefore('#').lowercase()
@@ -103,7 +84,7 @@ fun FullScreenMediaViewer(
     hapticsEnabled: Boolean = true
 ) {
     val url = urls.getOrNull(initialIndex) ?: return
-    val haptics = rememberAgoraHaptics(hapticsEnabled)
+    val haptics = rememberNoirHaptics(hapticsEnabled)
     if (pdfPages.isNotEmpty()) {
         PdfPager(pdfPages, initialIndex, pdfSelectedPages, onTogglePdfPage, onClose, onNavigate)
         return
@@ -286,7 +267,7 @@ private fun MediaPager(
     onClose: () -> Unit,
     onNavigate: (Int) -> Unit,
     onMessage: (String) -> Unit = {},
-    haptics: AgoraHaptics = NoOpAgoraHaptics
+    haptics: NoirHaptics = NoOpNoirHaptics
 ) {
     var currentScale by remember { mutableFloatStateOf(1f) }
     var showOverlay by remember { mutableStateOf(true) }
@@ -409,7 +390,7 @@ private fun SingleImage(
     url: String,
     onClose: () -> Unit,
     onMessage: (String) -> Unit = {},
-    haptics: AgoraHaptics = NoOpAgoraHaptics
+    haptics: NoirHaptics = NoOpNoirHaptics
 ) {
     var showOverlay by remember { mutableStateOf(true) }
     var showActions by remember { mutableStateOf(false) }

@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.ui.settings.CollapsingSettingsScaffold
 import com.newoether.agora.ui.settings.DocumentationFab
@@ -166,7 +166,7 @@ internal fun DataControlRootPage(
     val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
     // The desktop app of Agora. Only who has paired it before still needs a way to manage it.
     val paired by produceState(false) {
-        val peer = withContext(Dispatchers.IO) { (context.applicationContext as AgoraApplication).requireContainer().peerSync }
+        val peer = withContext(Dispatchers.IO) { (context.applicationContext as NoirApplication).requireContainer().peerSync }
         peer.state.collect { value = it.paired }
     }
     Box(modifier = Modifier.fillMaxSize()) {
@@ -308,7 +308,7 @@ internal fun DataControlRootPage(
                 pendingExportCategories = categories
                 pendingExportIncludeApiKeys = includeApiKeys
                 pendingExportPassword = password
-                val filename = "NOIR_export_${java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())}.agora"
+                val filename = "NOIR_export_${java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())}.noir"
                 exportLauncher.launch(filename)
             }
         )

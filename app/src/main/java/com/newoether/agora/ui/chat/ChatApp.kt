@@ -1,40 +1,29 @@
 package com.newoether.agora.ui.chat
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.ui.theme.LocalAmoled
-import com.newoether.agora.R
 import com.newoether.agora.TopLevelPresentation
 import com.newoether.agora.api.DebugProvider
 import com.newoether.agora.data.forDisplay
@@ -42,16 +31,15 @@ import com.newoether.agora.util.Constants
 import com.newoether.agora.util.gradientBlur
 import com.newoether.agora.ui.chat.message.MarkdownAudioOverlayHost
 import com.newoether.agora.ui.chat.message.chatMediaGallery
-import com.newoether.agora.ui.chat.bottombar.CHAT_BOTTOM_BAR_OUTER_SHAPE
 import com.newoether.agora.ui.chat.bottombar.ChatBottomBar
 import com.newoether.agora.ui.chat.bottombar.CurrentLoopBackdrop
 import com.newoether.agora.ui.chat.interaction.ChatConversationToolsOverlay
 import com.newoether.agora.ui.components.AnimatedBlobBackground
 import com.newoether.agora.ui.components.clearFocusOnTap
-import com.newoether.agora.ui.common.LocalAgoraHaptics
-import com.newoether.agora.ui.common.rememberAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
+import com.newoether.agora.ui.common.rememberNoirHaptics
 import com.newoether.agora.ui.fold.*
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.model.StableMessageList
 import com.newoether.agora.model.StableModelAliases
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -90,7 +78,7 @@ fun ChatApp(
     val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     ConversationShareEffect(viewModel, context)
     val drawerState = rememberChatDrawerState()
     LaunchedEffect(openDrawerOnStart, drawerEnabled) {
@@ -193,7 +181,7 @@ fun ChatApp(
     val stickToBottom by viewModel.settings.stickToBottom.collectAsState()
     val reduceMotion = motionPolicy.reduceMotion
     val hapticsEnabled by viewModel.settings.hapticsEnabled.collectAsState()
-    val haptics = rememberAgoraHaptics(hapticsEnabled && topLevelPresentation == TopLevelPresentation.CHAT)
+    val haptics = rememberNoirHaptics(hapticsEnabled && topLevelPresentation == TopLevelPresentation.CHAT)
     val chatWindow = LocalWindowInfo.current
     val chatHapticActive = topLevelPresentation == TopLevelPresentation.CHAT &&
         chatWindow.isWindowFocused && !drawerState.shouldHandleBack
@@ -376,7 +364,7 @@ fun ChatApp(
 
     val sidebarWidthDp by viewModel.settings.sidebarWidthDp.collectAsState()
     var attachDropped by remember { mutableStateOf<(List<android.net.Uri>) -> Unit>({}) }
-    CompositionLocalProvider(LocalAgoraHaptics provides haptics, com.newoether.agora.ui.chat.message.LocalVideoFallback provides viewModel) {
+    CompositionLocalProvider(LocalNoirHaptics provides haptics, com.newoether.agora.ui.chat.message.LocalVideoFallback provides viewModel) {
     ChatDrawerHost(
         state = drawerState,
         preferredWidth = sidebarWidthDp.dp, wideList = rememberWideChatList(viewModel.settings.settingsManager.chatList),

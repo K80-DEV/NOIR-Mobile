@@ -21,14 +21,10 @@
     <string name="search_desc">對話歷史的存取控制和搜尋方式</string>
 
     <!-- Settings - Provider Page -->
-    <string name="provider_api_provider">AI 服務商</string>
     <string name="provider_base_url">基礎 URL</string>
     <string name="provider_api_keys">API 金鑰</string>
-    <string name="provider_api_keys_optional">API 金鑰（選用）</string>
     <string name="provider_no_keys">尚未為 %1$s 設定金鑰</string>
-    <string name="provider_keys_count">已設定 %1$d 個金鑰</string>
     <string name="provider_add_key">新增金鑰</string>
-    <string name="provider_select_provider">選擇 AI 服務商</string>
     <string name="provider_edit_key">編輯 API 金鑰</string>
     <string name="provider_add_key_title">新增 API 金鑰</string>
     <string name="provider_key_name_hint">名稱（例如：工作區）</string>
@@ -40,11 +36,8 @@
     <string name="provider_delete">刪除</string>
     <string name="provider_edit">編輯</string>
     <string name="provider_cancel">取消</string>
-    <string name="custom_provider_badge">自訂</string>
-    <string name="custom_provider_add">新增</string>
     <string name="custom_provider_add_title">新增服務商</string>
     <string name="custom_provider_protocol_label">API 格式</string>
-    <string name="custom_provider_empty">尚未新增自訂服務商</string>
     <string name="settings_group_multimodal">多模態</string>
     <string name="settings_image_gen">圖片生成</string>
     <string name="settings_image_gen_desc">根據文字提示生成圖片</string>
@@ -54,10 +47,8 @@
     <string name="image_gen_no_model">未選擇模型</string>
     <string name="image_gen_select_model">選擇圖片模型</string>
     <string name="image_gen_size">預設尺寸</string>
-    <string name="image_gen_size_hint">1024x1024</string>
     <string name="image_gen_show_all">顯示全部模型</string>
     <string name="tool_generate_image">生成圖片</string>
-    <string name="tool_generating_image">正在生成圖片…</string>
     <string name="tool_generated_image">已生成圖片</string>
     <string name="img_action_save">儲存到相簿</string>
     <string name="img_action_share">分享</string>
@@ -79,8 +70,6 @@
 
     <!-- Settings - Prompts Page -->
     <string name="prompts_title">系統指令</string>
-    <string name="prompts_default">預設系統指令</string>
-    <string name="prompts_default_desc">定義全域角色或規則</string>
     <string name="prompts_add">新增指令</string>
     <string name="prompts_edit_title">編輯系統指令</string>
     <string name="prompts_add_title">新增系統指令</string>
@@ -104,18 +93,12 @@
     <string name="template_tab_system_desc">定義傳送給模型的系統訊息。</string>
     <string name="template_tab_user_desc">定義每則一般使用者訊息周圍的結構。</string>
     <string name="template_tab_assistant_desc">定義每則一般助理訊息周圍的結構。</string>
-    <string name="template_empty_hint">暫無項目。請在下方新增文字或變數。</string>
-    <string name="template_add_text">新增文字</string>
     <string name="template_add_variable">新增變數</string>
     <string name="template_user_message">使用者訊息內文</string>
     <string name="template_assistant_reply">助理回覆內文</string>
     <string name="template_preview">預覽</string>
     <string name="template_preview_empty">（空）</string>
     <string name="template_variable_picker_title">選擇變數</string>
-    <string name="template_custom_text_label">文字</string>
-    <string name="template_insert_title">插入項目</string>
-    <string name="template_move_up">上移</string>
-    <string name="template_move_down">下移</string>
 
     <!-- Settings - Models Page -->
     <string name="models_title">模型</string>
@@ -130,10 +113,8 @@
     <string name="models_search_empty">沒有符合的模型</string>
     <string name="models_clear_search">清除模型搜尋</string>
     <string name="models_custom_exists">此模型已存在</string>
-    <string name="models_available">可用模型</string>
     <string name="models_sync">從所有服務商同步</string>
     <string name="models_sync_desc">取得所有已設定 API 的最新模型列表</string>
-    <string name="models_count">%1$d 個模型可用</string>
     <string name="models_count_status">已啟用 %1$d 個 · 共 %2$d 個</string>
     <string name="models_search_count_status">已啟用 %1$d 個 · %2$d 個符合項目</string>
     <string name="models_delete_custom_title">刪除自訂模型？</string>
@@ -150,8 +131,6 @@
     <string name="context_window">上下文視窗</string>
     <string name="context_window_desc">單次生成可使用的最大上下文</string>
     <string name="context_window_default">預設上下文視窗</string>
-    <string name="context_retain">保留最近 %1$d 則訊息</string>
-    <string name="context_token_budget_value">約 %1$s tokens</string>
     <string name="context_visualize">視覺化上下文捲動</string>
     <string name="context_visualize_desc">將上下文視窗外的訊息變暗</string>
     <string name="gen_temperature">溫度</string>
@@ -165,19 +144,13 @@
     <string name="gen_frequency_penalty_desc">懲罰 token 重複（-2.0 至 2.0）</string>
     <string name="gen_presence_penalty">存在懲罰</string>
     <string name="gen_presence_penalty_desc">鼓勵話題多樣性（-2.0 至 2.0）</string>
-    <string name="gen_default_value">預設</string>
     <string name="gen_reset">重設</string>
     <string name="generation_params">預設生成參數</string>
     <string name="default_thinking">預設思考</string>
     <string name="gen_thinking_enabled">思考</string>
-    <string name="gen_thinking_enabled_desc">啟用模型思考/推理能力</string>
     <string name="replay_reasoning_in_history">歷史中回放思考</string>
     <string name="replay_reasoning_in_history_desc">每則助理訊息都傳送 reasoning_content；要求該欄位的模型可接受空值</string>
     <string name="attachments_group_title">附件</string>
-    <string name="attachment_sandbox_link">沙箱檔案連結</string>
-    <string name="attachment_sandbox_link_desc">可用時將檔案以沙箱連結附加，不可用時自動改為內嵌內容；關閉則一律內嵌</string>
-    <string name="gen_thinking_level">思考深度</string>
-    <string name="gen_thinking_level_desc">控制思考深度；越高推理越深入</string>
     <string name="gen_thinking_level_low">低</string>
     <string name="gen_thinking_level_medium">中</string>
     <string name="gen_thinking_level_high">高</string>
@@ -191,21 +164,11 @@
     <string name="thinking_budget_input_label">預算（tokens）</string>
     <string name="thinking_control_on">開啟</string>
     <string name="thinking_control_off">關閉</string>
-    <string name="thinking_control_auto">自動</string>
-    <string name="thinking_control_quick">快速</string>
-    <string name="thinking_control_balanced">平衡</string>
-    <string name="thinking_control_deep">深入</string>
-    <string name="thinking_control_extreme">極限</string>
-    <string name="thinking_control_effort">強度</string>
-    <string name="thinking_control_budget">Token 預算</string>
     <string name="thinking_advanced_hide">收合進階</string>
-    <string name="thinking_budget_dynamic">動態</string>
     <string name="thinking_budget_tokens">%1$d tokens</string>
-    <string name="thinking_budget_custom">自訂</string>
     <string name="thinking_budget_note">思考預算會先占用隱藏輸出 token。數值越高，複雜任務可能更穩，但也可能更慢、更貴。</string>
     <string name="advanced_settings">進階</string>
     <string name="advanced_generation_title">進階設定</string>
-    <string name="advanced_per_conversation">逐對話覆蓋</string>
 
     <!-- Settings - Web Search Page -->
     <string name="web_search_title">網頁搜尋</string>
@@ -257,8 +220,6 @@
     <string name="shell_device_url_hint">http://192.168.1.100:14216</string>
     <string name="shell_device_key">API 金鑰</string>
     <string name="shell_device_key_hint">選用 Bearer Token</string>
-    <string name="shell_device_timeout">逾時（秒）</string>
-    <string name="shell_timeout_value">%d 秒</string>
     <string name="shell_devices">裝置</string>
     <string name="shell_add_device">新增裝置</string>
     <string name="shell_remove_device">移除</string>
@@ -293,13 +254,10 @@
     <!-- Settings - Sandbox Management -->
     <string name="sandbox_mgmt_title">沙箱管理</string>
     <string name="sandbox_env">環境資訊</string>
-    <string name="sandbox_alpine_version">Alpine Linux</string>
-    <string name="sandbox_disk_usage">磁碟使用</string>
     <string name="sandbox_install">安裝</string>
     <string name="sandbox_install_packages">安裝套件</string>
     <string name="sandbox_package_name">套件名稱</string>
     <string name="sandbox_quick_install">快速安裝</string>
-    <string name="sandbox_installed">已安裝套件</string>
     <string name="sandbox_no_packages">沒有可顯示的已安裝套件。</string>
     <string name="sandbox_danger_zone">危險區域</string>
     <string name="sandbox_reset">重設環境</string>
@@ -327,9 +285,6 @@
     <string name="sandbox_preparing_rootfs">正在準備…</string>
     <string name="sandbox_mirror_desc">從此來源下載 Linux 系統和套件</string>
     <string name="sandbox_mirror_official">官方來源</string>
-    <string name="sandbox_mirror_applied">套件來源已更新</string>
-    <string name="sandbox_mirror_failed">無法更新套件來源</string>
-    <string name="sandbox_install_failed">安裝失敗</string>
     <string name="sandbox_installed_label">已安裝</string>
     <string name="sandbox_failed_label">失敗</string>
     <string name="sandbox_dashboard_summary">已安裝 %d 個套件 · aarch64</string>
@@ -393,7 +348,6 @@
     <string name="memory_active_empty">未設定活躍記憶。模型將在所有對話中記住此內容。</string>
     <string name="memory_saved_title">已儲存的記憶</string>
     <string name="memory_add">新增記憶</string>
-    <string name="memory_add_desc">向已儲存的記憶中新增記憶</string>
     <string name="memory_no_files">暫無記憶</string>
     <string name="memory_create_hint">建立一個記憶或讓模型透過工具呼叫來建立</string>
     <string name="memory_edit_active">編輯活躍記憶</string>
@@ -458,7 +412,6 @@
     <string name="appearance_theme_color">主題與色彩</string>
     <string name="appearance_motion_feedback">動效與回饋</string>
     <string name="appearance_chat_display">聊天顯示</string>
-    <string name="visual_effects">視覺效果</string>
     <string name="blur_effects">模糊效果</string>
     <string name="blur_effects_desc">對聊天列表頂部工具列下方套用模糊。關閉可節省效能。</string>
     <string name="parse_inline_dollar_math">解析 $…$ 行內公式</string>
@@ -470,7 +423,6 @@
     <string name="code_block_font_size_value">%1$d sp</string>
     <string name="reduce_motion">減少動態效果</string>
     <string name="reduce_motion_desc">減少持續運動和大範圍空間位移，同時保留淡入淡出、直接手勢和必要的狀態回饋。</string>
-    <string name="message_display">訊息顯示</string>
     <string name="tool_call_display_mode">思考與工具區塊</string>
     <string name="tool_call_display_mode_timeline">時間軸</string>
     <string name="tool_call_display_mode_grouped_timeline">分組</string>
@@ -478,7 +430,6 @@
     <string name="tool_call_display_mode_grouped_timeline_desc">保留時間順序，但合併連續的思考、工具和圖片區塊</string>
     <string name="auto_expand_active_group">自動展開目前群組</string>
     <string name="auto_expand_active_group_desc">自動展開目前的思考與工具群組，並在模型進入下一階段時收合。</string>
-    <string name="interaction_feedback">互動回饋</string>
     <string name="stick_to_bottom">始終貼底</string>
     <string name="stick_to_bottom_desc">回覆生成期間自動跟隨新增內容。</string>
     <string name="haptic_feedback">觸覺回饋</string>
@@ -493,8 +444,6 @@
 
     <!-- Sync -->
     <string name="sync_success_providers">成功同步了 %1$d 個服務商</string>
-    <string name="sync_partial">已同步：%1$s；失敗：%2$s</string>
-    <string name="sync_failed_providers">同步失敗：%1$s</string>
     <string name="sync_no_providers">沒有設定的服務商可供同步</string>
     <string name="sync_completed">同步完成</string>
     <string name="sync_error_no_models">未傳回任何模型</string>
@@ -539,8 +488,6 @@
     <string name="openai_service_tier_auto">自動</string>
     <string name="openai_service_tier_default">預設</string>
     <string name="openai_service_tier_flex">彈性</string>
-    <string name="openai_service_tier_scale">規模</string>
-    <string name="openai_service_tier_priority">優先</string>
     <string name="openai_service_tier_fast">快速</string>
     <string name="openai_service_tier_ultrafast">超高速</string>
     <string name="settings_interaction">互動</string>
@@ -562,10 +509,6 @@
     <string name="install_guide_install">安裝</string>
     <string name="install_guide_connect">在 NOIR 中連線</string>
     <string name="install_guide_platform">目標系統</string>
-    <string name="install_guide_copy_command">複製命令</string>
-    <string name="install_guide_run_on_target">複製命令，在目標電腦或目標裝置的 Termux 中執行。</string>
-    <string name="install_guide_source">檢視原始碼</string>
-    <string name="install_guide_name_mapping">為此裝置取一個唯一名稱，然後在新增裝置中儲存。</string>
     <string name="install_guide_windows">Windows</string>
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
@@ -579,14 +522,11 @@
     <string name="conch_guide_user_mode">新安裝預設使用使用者模式，只有需要系統層級服務時才選擇系統模式。</string>
     <string name="conch_guide_linger">Linux 若要在登入前執行，必須明確選擇啟用 linger。只有需要此行為時才開啟。</string>
     <string name="conch_guide_mode_preserved">已有安裝請保留目前模式，除非你明確打算變更。</string>
-    <string name="conch_guide_address_mapping">將安裝程式顯示的可連線服務位址填入伺服器 URL。</string>
-    <string name="conch_guide_key_mapping">將安裝程式提供的 API 金鑰填入 API Key，請妥善保管。</string>
     <string name="filo_guide_title">什麼是 Filo？</string>
     <string name="filo_guide_description">Filo 將 NOIR 連線至電腦上受支援的原生程式設計對話。</string>
     <string name="filo_guide_windows_terminal">在目標 Windows x64 電腦上，以系統管理員身分開啟 PowerShell。</string>
     <string name="filo_guide_selected_user">選擇執行原生用戶端的 Windows 帳戶。使用 Codex Desktop 時，需先為該帳戶安裝並完成初始化。</string>
     <string name="filo_guide_address_mapping">填入目標電腦可連線的 tailnet IPv4 服務 URL，localhost 僅能在目標電腦本機存取。</string>
-    <string name="filo_guide_token_mapping">將安裝程式提供的存取權杖填入存取權杖欄位，請妥善保管。</string>
     <string name="filo_guide_scope">可用來源與操作取決於已安裝的用戶端及其公布的能力。Claude Code 需主動啟用 Mod，不支援 Chat 與 Cowork。</string>
     <string name="install_guide_help">說明</string>
     <string name="install_guide_open_terminal">開啟終端機</string>

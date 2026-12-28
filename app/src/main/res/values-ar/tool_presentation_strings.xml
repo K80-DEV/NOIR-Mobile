@@ -21,7 +21,6 @@
     <string name="tool_creating_skill_subject">جارٍ إنشاء %1$s…</string>
     <string name="tool_editing_skill_subject">جارٍ تعديل %1$s…</string>
     <string name="tool_deleting_skill_subject">جارٍ حذف %1$s…</string>
-    <string name="tool_listed_skills">تم سرد %1$d من المهارات</string>
     <string name="tool_listed_skills_default">تم سرد المهارات</string>
     <string name="tool_read_skill_done">تمت قراءة %1$s</string>
     <string name="tool_read_skill_done_default">تمت قراءة المهارة</string>
@@ -32,7 +31,6 @@
     <string name="tool_deleted_skill">تم حذف %1$s</string>
     <string name="tool_deleted_skill_default">تم حذف المهارة</string>
     <string name="tool_created_task_subject">تم إنشاء %1$s</string>
-    <string name="tool_listed_task_count">تم سرد %1$d من المهام</string>
     <string name="tool_deleted_task_subject">تم حذف %1$s</string>
     <string name="tool_failed_to_read">تعذرت قراءة %1$s</string>
     <string name="tool_read_failed_default">تعذرت القراءة</string>
@@ -57,8 +55,6 @@
     <string name="tool_list_failed_default">تعذر سرد العناصر</string>
     <string name="tool_loop_start_failed">تعذر بدء الحلقة</string>
     <string name="tool_loop_stop_failed">تعذر إيقاف الحلقة</string>
-    <string name="tool_reading_files_count">جارٍ قراءة %1$d ملفات…</string>
-    <string name="tool_read_files_count">تمت قراءة %1$d ملفات</string>
     <string name="tool_read_content_empty">لم يتم إرجاع محتوى ملفات</string>
     <string name="tool_read_conversation_empty">لم يتم إرجاع رسائل محادثة</string>
     <string name="tool_ask_user">سؤال المستخدم</string>

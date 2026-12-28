@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.phone.PhoneApp
 import com.newoether.agora.phone.PhonePermissions
@@ -58,7 +58,7 @@ internal fun SettingsPhoneUsePage(settings: SettingsRepository, onBack: () -> Un
     val config by settings.phoneUse.collectAsState()
     val scope = rememberCoroutineScope()
     var runtime by remember { mutableStateOf<PhoneUseRuntime?>(null) }
-    LaunchedEffect(Unit) { runtime = (context.applicationContext as AgoraApplication).awaitContainer()?.phoneUse }
+    LaunchedEffect(Unit) { runtime = (context.applicationContext as NoirApplication).awaitContainer()?.phoneUse }
     var revision by remember { mutableIntStateOf(0) }
     val lifecycle = LocalLifecycleOwner.current
     DisposableEffect(lifecycle) {

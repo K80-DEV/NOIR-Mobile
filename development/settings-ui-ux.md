@@ -108,7 +108,7 @@ layout, states, density, or interaction design has been approved.
 
 ## Sandbox distributions
 
-Both Play and F-Droid support Alpine, Debian and Ubuntu arm64 userlands. Existing installations
+The sandbox supports Alpine, Debian and Ubuntu arm64 userlands. Existing installations
 remain on Alpine by default without moving or deleting their root filesystem. Each distribution
 retains its own root filesystem and installed packages; the existing `/home/agora` directory and
 optional `/mnt/shared` mount remain shared. Exactly one distribution is selected globally.
@@ -116,7 +116,7 @@ Selection is device-local sandbox state and is not included in portable settings
 
 Before the selected system is available, Environment shows Distribution and Install as whole-row
 SettingsItems with the same headline, supporting text and primary trailing-label hierarchy. Reuse
-Appearance's end-aligned value treatment, AgoraDropdownMenu and selected checkmark. The selector
+Appearance's end-aligned value treatment, NoirDropdownMenu and selected checkmark. The selector
 uses a list icon; the version row uses the selected distribution's brand mark. Selection
 applies immediately and does not start a download. Once the selected system is ready, show only
 its installed dashboard, with its own version, packages and quick-install suggestions. A completed
@@ -162,10 +162,8 @@ monospace body and bottom-following scroll inside a 20 dp rounded surface.
 
 ## Sandbox storage usage
 
-Both variants keep the private sandbox, Browse Files and picker-based attachments. Only F-Droid
-offers the optional shared volume and Android permission action. Play omits the mount, legacy
-and all-files grants, and settings queries. Treat any saved shared-volume preference as off in
-Play without overwriting it, even if a previous installation had permission.
+Pick files with Browse Files or the attachment picker, or offer the optional shared volume and its
+Android permission action.
 
 The Sandbox dashboard displays approximate private regular-file usage from the root filesystem
 and the separate home directory, including attachments. It does not follow symbolic links or count

@@ -65,13 +65,13 @@ import com.newoether.agora.automation.ScheduleType
 import com.newoether.agora.automation.TaskSchedule
 import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.ModelId
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.settings.SettingsItem
 import java.text.DateFormatSymbols
 import java.util.Calendar
 import java.util.TimeZone
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.optionClickable
 
 internal fun daysInYearlyMonth(month: Int): Int = when (month) {
@@ -94,7 +94,7 @@ internal fun TaskMonthDayPickerDialog(
         mutableIntStateOf(schedule.dayOfMonth.coerceIn(1, daysInYearlyMonth(selectedMonth)))
     }
     var showMonthMenu by remember { mutableStateOf(false) }
-    val allowSelectionAnimation = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSelectionAnimation = LocalNoirMotionPolicy.current.allowSpatialTransitions
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -118,14 +118,14 @@ internal fun TaskMonthDayPickerDialog(
                         )
                         Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
                     }
-                    AgoraDropdownMenu(
+                    NoirDropdownMenu(
                         expanded = showMonthMenu,
                         onDismissRequest = { showMonthMenu = false },
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ) {
                         monthNames.forEachIndexed { index, monthName ->
                             val month = index + 1
-                            AgoraDropdownMenuItem(
+                            NoirDropdownMenuItem(
                                 text = { Text(monthName) },
                                 leadingIcon = {
                                     if (month == selectedMonth) {
@@ -499,13 +499,13 @@ internal fun ExecutionRow(
                             contentDescription = stringResource(R.string.options),
                         )
                     }
-                    AgoraDropdownMenu(
+                    NoirDropdownMenu(
                         expanded = menuOpen,
                         onDismissRequest = { menuOpen = false },
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         tonalElevation = 16.dp,
                     ) {
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = {
                                 Text(
                                     stringResource(R.string.delete),

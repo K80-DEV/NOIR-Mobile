@@ -79,9 +79,9 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.ui.chat.AudioActionsSheet
 import com.newoether.agora.ui.chat.MEDIA_LOADING_INDICATOR_STROKE_WIDTH
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.ui.common.LocalSnackbarMessage
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -162,8 +162,8 @@ private fun MarkdownAudioCardContent(
     val notify = LocalSnackbarMessage.current
     val media = LocalShellMarkdownMedia.current
     val controller = media?.audioPlayer
-    val haptics = LocalAgoraHaptics.current
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val haptics = LocalNoirHaptics.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val scope = rememberCoroutineScope()
     val track = remember(link, title) { buildMarkdownAudioTrack(link, title) }
     val playbackState = if (controller != null) controller.state.collectAsState().value else null
@@ -478,7 +478,7 @@ internal fun AudioPlayButtonGlyph(
     iconSizeDp: Int,
     tint: Color,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val kind = when {
         download != null && download.total > 0 -> AudioGlyphKind.DOWNLOADING
         isBusy -> AudioGlyphKind.BUSY
@@ -551,7 +551,7 @@ private fun AudioPlayingWaveform(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val phase: State<Float> = if (motionPolicy.allowContinuousMotion) {
         rememberInfiniteTransition(label = "audioPlayingWave").animateFloat(
             initialValue = 0f,
@@ -596,7 +596,7 @@ internal fun AudioRoundedProgressBar(
     horizontalInset: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val animatedProgress by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = if (motionPolicy.allowContinuousMotion) AUDIO_PROGRESS_SPRING else snap(),

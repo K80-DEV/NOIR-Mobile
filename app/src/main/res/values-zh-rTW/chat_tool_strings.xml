@@ -18,7 +18,7 @@
     <string name="openai_search">OpenAI 搜尋</string>
     <string name="thinking">思考</string>
     <string name="web_search">網頁搜尋</string>
-    <string name="ask_agora">向 NOIR 提問…</string>
+    <string name="ask_noir">向 NOIR 提問…</string>
     <string name="send">傳送</string>
 
     <!-- Tool Display -->
@@ -32,26 +32,15 @@
     <string name="tool_web_fetch">網頁擷取</string>
     <string name="tool_web_fetching">正在擷取 %1$s…</string>
     <string name="tool_web_fetch_done">已擷取 %1$s</string>
-    <string name="tool_web_fetch_default">正在擷取網頁</string>
     <string name="tool_web_fetch_failed">擷取失敗</string>
     <string name="tool_search_conversations">搜尋對話</string>
     <string name="tool_searching_web">正在網路搜尋 \'%1$s\'</string>
-    <string name="tool_searching_conversations">正在對話中搜尋 \'%1$s\'</string>
     <string name="tool_search_failed">搜尋失敗</string>
     <string name="tool_web_search_no_result">未找到 \'%1$s\' 的搜尋結果</string>
-    <string name="tool_web_search_error">搜尋 \'%1$s\' 時發生錯誤</string>
     <string name="tool_conversation_search_no_result">未找到 \'%1$s\' 的對話匹配</string>
-    <string name="tool_conversation_search_error">搜尋對話 \'%1$s\' 時發生錯誤</string>
-    <string name="tool_web_search_done">搜尋 \"%2$s\" 找到 %1$d 筆結果</string>
     <string name="tool_web_search_done_default">已搜尋網頁</string>
-    <string name="tool_conversation_search_done_for">搜尋 \"%2$s\" 找到 %1$d 則對話</string>
     <string name="tool_list_shells">列出終端機</string>
-    <string name="tool_shell_listing">正在列出可用終端機</string>
-    <string name="tool_shell_list_done">終端機列表完成</string>
-    <string name="tool_shell_list_count">列出了 %1$d 個終端機</string>
     <string name="tool_execute_shell">終端機</string>
-    <string name="tool_shell_executing">已執行: %1$s</string>
-    <string name="tool_shell_done">終端機命令完成</string>
     <string name="tool_shell_failed">終端機命令失敗</string>
     <string name="tool_thinking">思考</string>
 
@@ -70,10 +59,7 @@
     <string name="thinking_for_seconds_ellipsis">已思考 %1$d 秒…</string>
     <string name="thinking_for_minutes_ellipsis">已思考 %1$d 分 %2$d 秒…</string>
     <string name="thinking_for_hours_ellipsis">已思考 %1$d 小時 %2$d 分 %3$d 秒…</string>
-    <string name="answering_ellipsis">回覆中…</string>
-    <string name="sending_ellipsis">傳送中…</string>
     <string name="tool_calling_ellipsis">呼叫工具中…</string>
-    <string name="thinking_complete">思考完成</string>
     <string name="thought_for_seconds">思考了 %1$d 秒</string>
     <string name="thought_for_minutes">思考了 %1$d 分 %2$d 秒</string>
     <string name="thought_for_hours">思考了 %1$d 小時 %2$d 分 %3$d 秒</string>
@@ -81,7 +67,7 @@
     <string name="thought_for_minutes_called_tools">思考了 %1$d 分 %2$d 秒，呼叫 %3$d 個工具</string>
     <string name="thought_for_hours_called_tools">思考了 %1$d 小時 %2$d 分 %3$d 秒，呼叫 %4$d 個工具</string>
     <string name="called_n_tools">呼叫 %1$d 個工具</string>
-    <string name="welcome_to_agora">歡迎使用 NOIR。</string>
+    <string name="welcome_to_noir">歡迎使用 NOIR。</string>
     <string name="failed_to_generate">生成失敗。</string>
     <string name="generation_stopped">生成已停止</string>
     <string name="import_invalid_gguf_title">無效的 GGUF 檔案</string>
@@ -108,13 +94,7 @@
     <string name="embedding_base_url_label">基礎 URL</string>
     <string name="embedding_provider_label">服務商</string>
     <string name="embedding_api_key">API 金鑰</string>
-    <string name="embedding_using_key">使用 %1$s 的金鑰</string>
-    <string name="embedding_using_fallback_key">使用 %1$s 的金鑰（無 %2$s 金鑰）</string>
-    <string name="embedding_key_autofill_hint">留空則自動使用已設定的對話金鑰</string>
     <string name="embedding_api_key_hint">輸入 API 金鑰</string>
-    <string name="embedding_no_key">未設定 API 金鑰</string>
-    <string name="embedding_custom">自訂…</string>
-    <string name="embedding_custom_model_desc">輸入服務商支援的任意模型名稱</string>
     <string name="embedding_batch_size">批次大小</string>
     <string name="embedding_batch_size_desc">每次請求快取的訊息數（1-100）</string>
     <string name="embedding_add_model">新增模型</string>
@@ -131,17 +111,12 @@
     <string name="embedding_model_id_hint">模型 ID，例如 text-embedding-3-small</string>
     <string name="embedding_model_locked_desc">已快取的向量屬於此模型。要換模型請新增一個。</string>
     <string name="embedding_model_file">模型檔案</string>
-    <string name="embedding_replace_file">取代</string>
     <string name="embedding_test_failed">連線測試失敗：%1$s</string>
-    <string name="local_model_ready">模型已匯入。</string>
-    <string name="import_model">匯入模型 (.gguf)</string>
-    <string name="importing_model">匯入中…</string>
     <string name="no_embedding_models">未設定嵌入模型</string>
     <string name="embedding_type_remote">遠端</string>
     <string name="embedding_type_local">本機</string>
     <string name="cached">已快取</string>
     <string name="not_cached">未快取</string>
-    <string name="cache_work_remaining">剩餘 %1$d（%2$d/%3$d）</string>
     <string name="advanced_title">進階</string>
     <string name="search_context_label">每筆搜尋結果的上下文字數</string>
     <string name="search_context_desc">%1$d 則訊息</string>
@@ -157,8 +132,6 @@
     <string name="recache_action">重新快取</string>
     <string name="recache_confirm_title">重新快取所有訊息</string>
     <string name="recache_confirm_message">這將刪除所有已快取的嵌入並重新處理每則訊息。此操作無法復原。</string>
-    <string name="add_remote_model">新增遠端模型</string>
-    <string name="add_local_model">新增本機模型</string>
     <string name="model_name_label">名稱</string>
     <string name="add">新增</string>
     <string name="delete_model_title">刪除嵌入模型？</string>
@@ -196,37 +169,24 @@
 
     <!-- Tool Details -->
     <string name="tool_read_memory_success">讀取記憶</string>
-    <string name="tool_read_memory_failed">讀取記憶失敗</string>
     <string name="scroll_to_bottom">捲動到底部</string>
-    <string name="tool_read_memory_count">讀取了 %1$d 筆記憶</string>
     <string name="tool_read_memory_name">讀取 %1$s</string>
-    <string name="tool_save_memory_failed">儲存記憶失敗</string>
     <string name="tool_save_memory_name">已儲存 %1$s</string>
     <string name="tool_save_memory_default">已儲存一筆記憶</string>
-    <string name="tool_edit_memory_failed">編輯記憶失敗</string>
     <string name="tool_edit_memory_name">已更新 %1$s</string>
     <string name="tool_edit_memory_default">已更新一筆記憶</string>
-    <string name="tool_delete_memory_failed">刪除記憶失敗</string>
     <string name="tool_delete_memory_name">已刪除 %1$s</string>
     <string name="tool_delete_memory_default">已刪除一筆記憶</string>
-    <string name="tool_lookup_failed">尋找記憶失敗</string>
-    <string name="tool_lookup_count">檢視了 %1$d 筆已儲存的記憶</string>
-    <string name="tool_lookup_default">檢視了已儲存的記憶</string>
-    <string name="tool_update_active_failed">更新活躍記憶失敗</string>
     <string name="tool_update_active_default">已更新活躍記憶</string>
-    <string name="tool_searching_conversations_default">正在搜尋對話</string>
     <string name="tool_done">完成</string>
     <string name="tool_context">工具</string>
     <string name="tool_execution_stopped">工具執行已停止</string>
     <string name="tool_state_executing">執行中</string>
-    <string name="tool_state_running">執行中</string>
-    <string name="tool_state_succeeded">已完成</string>
     <string name="tool_state_failed">呼叫失敗</string>
     <string name="tool_state_timeout">逾時</string>
     <string name="tool_state_stopped">已停止</string>
     <string name="tool_unknown_device">未知裝置</string>
     <string name="tool_no_output">（無輸出）</string>
-    <string name="tool_background_job_running">背景工作 %1$s 正在執行</string>
     <string name="tool_shell_jobs">列出 Shell 工作</string>
     <string name="tool_shell_job">取得 Shell 工作</string>
     <string name="tool_wait_for_job">等待 Shell 工作</string>
@@ -237,22 +197,15 @@
     <string name="tool_waited_shell_job">已等待 Shell 工作 %1$s</string>
     <string name="tool_stopping_shell_job">正在停止 Shell 工作 %1$s…</string>
     <string name="tool_no_shell_jobs">沒有 Shell 工作</string>
-    <string name="tool_shell_job_count">列出了 %1$d 個 Shell 工作</string>
     <string name="tool_shell_job_status">已讀取 Shell 工作 %1$s</string>
     <string name="tool_stopped_shell_job">已停止 Shell 工作 %1$s</string>
-    <string name="tool_shell_exit_summary">結束碼 %1$d · %2$d 位元組</string>
-    <string name="tool_shell_executed_successfully">命令執行成功</string>
     <string name="tool_shell_execution_completed">命令執行完畢</string>
-    <string name="tool_shell_returned_exit_code">命令傳回結束碼 %1$d</string>
     <string name="tool_read_file_empty">已讀取 %1$s · 空檔案</string>
     <string name="tool_found_no_matches">找不到符合項目</string>
     <string name="file_path_unknown">未知檔案</string>
-    <string name="tool_exit_code">結束碼 %1$d</string>
-    <string name="tool_exit">結束</string>
     <string name="tool_shell_returned_code">命令傳回 %1$d</string>
     <string name="tool_shell_detail_executed">已執行</string>
     <string name="tool_shell_detail_returned_code">傳回 %1$d</string>
-    <string name="tool_shell_returned">傳回</string>
     <string name="tool_line_count">%1$d 行</string>
     <string name="tool_web_result">結果 %1$d</string>
     <!-- New tool display names (P0) -->
@@ -265,7 +218,6 @@
     <string name="tool_file_grep">搜尋內容</string>
     <!-- Tool in-progress states (doing) -->
     <string name="tool_listing_conversations">列出對話中…</string>
-    <string name="tool_reading_conversation">閱讀對話中…</string>
     <string name="tool_reading_file">讀取 %1$s…</string>
     <string name="tool_writing_file">寫入 %1$s…</string>
     <string name="tool_editing_file">編輯 %1$s…</string>
@@ -281,18 +233,12 @@
     <string name="tool_listing_shells">列出Shell中…</string>
     <string name="tool_searching_for">搜尋 \'%1$s\'…</string>
     <!-- Tool done states (P0 + P1) -->
-    <string name="tool_listed_conversations">已列出 %1$d 個對話</string>
     <string name="tool_listed_no_conversations">未找到對話</string>
     <string name="tool_read_conversation_done">已閱讀對話: %1$s</string>
     <string name="tool_read_file_done">已讀取 %1$s</string>
     <string name="tool_wrote_file">已寫入 %1$s</string>
     <string name="tool_edited_file">已編輯 %1$s</string>
-    <string name="tool_found_files">找到 %1$d 個檔案</string>
     <string name="tool_found_no_files">無符合檔案</string>
-    <string name="tool_searched_file">找到 %1$d 處符合</string>
-    <string name="tool_executed_shell">已執行: %1$s (%2$d 位元組)</string>
-    <string name="tool_executed_no_output">已執行: %1$s (無輸出)</string>
-    <string name="tool_read_file_failed">讀取檔案失敗</string>
     <string name="crash_log_label">報告詳情</string>
 
     <!-- Message Info -->
@@ -304,17 +250,9 @@
     <string name="result_label">結果：</string>
 
     <!-- Cost & Tokens -->
-    <string name="cost_tokens">消耗 %1$d tokens</string>
-    <string name="token_usage_with_label">Token 用量：%1$d</string>
     <string name="input_tokens_with_label">輸入：%1$s</string>
     <string name="output_tokens_with_label">輸出：%1$s</string>
     <string name="token_count">%1$d tokens</string>
-    <string name="token_count_with_cached">%1$d tokens（%2$d 已快取）</string>
-    <string name="detailed_token_usage">詳細 Token 用量</string>
-    <string name="detailed_token_usage_desc">在已完成的回覆中顯示輸入和輸出 Token 數量</string>
-    <string name="token_usage_detail">輸入 %1$s · 輸出 %2$s</string>
-    <string name="token_usage_detail_cached">輸入 %1$s（%2$s 已快取）· 輸出 %3$s</string>
-    <string name="total_tokens">總計：%1$d tokens</string>
 
     <!-- General Actions -->
     <string name="action">操作</string>
@@ -334,7 +272,6 @@
     <string name="delete_chat">刪除對話</string>
     <string name="delete_chat_confirm">確定要刪除此對話嗎？此操作無法復原。</string>
     <string name="clear_database">清除資料庫</string>
-    <string name="conversation_prompt">對話指令</string>
     <string name="global_default_format">全域預設（%1$s）</string>
 
     <string name="cache_not_reported">來自快取：供應商未回報</string>

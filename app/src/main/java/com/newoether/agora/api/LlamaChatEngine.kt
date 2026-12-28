@@ -127,7 +127,6 @@ class LlamaChatEngine(
     private val lock = ReentrantReadWriteLock()
 
     private external fun nativeChatLoadModel(path: String, nCtx: Int, nThreads: Int, kvCacheType: String, processor: Int): Long
-    private external fun nativeChatGetTemplate(handle: Long): String?
     private external fun nativeChatApplyTemplate(
         handle: Long,
         request: LlamaChatTemplateRequest,
@@ -148,8 +147,6 @@ class LlamaChatEngine(
     private external fun nativeChatCountTokens(handle: Long, text: String): Int
     private external fun nativeChatFreeModel(handle: Long)
     private external fun nativeChatCancel(handle: Long)
-
-    fun isLoaded(): Boolean = nativeHandle != 0L
 
     fun matches(path: String, contextSize: Int, threads: Int, kvType: String): Boolean =
         nativeHandle != 0L && modelPath == path && nCtx == contextSize &&
@@ -189,16 +186,6 @@ class LlamaChatEngine(
             return nativeChatCountTokens(nativeHandle, text).takeIf { it >= 0 }
         } catch (_: UnsatisfiedLinkError) {
             return null
-        } finally {
-            lock.readLock().unlock()
-        }
-    }
-
-    fun getChatTemplate(): String? {
-        lock.readLock().lock()
-        try {
-            if (nativeHandle == 0L) return null
-            return nativeChatGetTemplate(nativeHandle)
         } finally {
             lock.readLock().unlock()
         }
@@ -364,15 +351,6 @@ class LlamaChatEngine(
             return loaded
         } finally {
             lock.writeLock().unlock()
-        }
-    }
-
-    fun hasMmproj(): Boolean {
-        lock.readLock().lock()
-        try {
-            return nativeHandle != 0L && nativeChatHasMmproj(nativeHandle)
-        } finally {
-            lock.readLock().unlock()
         }
     }
 

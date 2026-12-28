@@ -77,7 +77,6 @@
     <string name="tts_options">Reprodução</string>
     <string name="tts_voice">Voz</string>
     <string name="tts_voice_desc">Voz usada para a síntese de fala</string>
-    <string name="tts_voice_presets">Vozes Predefinidas</string>
     <string name="tts_voice_system_default">Padrão do Sistema</string>
     <string name="tts_speed">Velocidade</string>
     <string name="tts_speed_desc">Velocidade de reprodução da fala gerada</string>

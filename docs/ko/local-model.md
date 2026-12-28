@@ -41,4 +41,4 @@ Pixel에서는 **내 Pixel용 모델**을 열면 칩에 맞는 `.litertlm` 모�
 
 가져온 로컬 모델을 삭제하면 NOIR의 관리되는 GGUF 및 관련 프로젝션 파일이 제거됩니다. NOIR의 관리 저장소 외부에 있는 관련 없는 소스 파일은 삭제하지 않습니다.
 
-[모델](models.md), [생성 매개변수](generation.md), [개인정보 보호 및 보안](privacy.md)을 검토한다. F-Droid 버전에만 별도의 Alpine Sandbox가 포함됩니다. Llama.cpp로 모델을 실행하는 데 필요하지 않습니다.
+[모델](models.md), [생성 매개변수](generation.md), [개인정보 보호 및 보안](privacy.md)을 검토한다. 로컬 모델에는 Linux 샌드박스가 필요하지 않습니다.

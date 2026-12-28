@@ -142,7 +142,7 @@ internal class ConversationBranchMutationService(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                DebugLog.e("AgoraVM", "Failed to delete message branch $messageId", error)
+                DebugLog.e("NoirVM", "Failed to delete message branch $messageId", error)
             } finally {
                 timedDeleteStage("main-callback", messageId) {
                     withContext(NonCancellable + resultDispatcher) {
@@ -163,7 +163,7 @@ internal class ConversationBranchMutationService(
         } finally {
             val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000L
             runCatching {
-                DebugLog.d("AgoraVM", "delete stage=$stage message=$messageId elapsedMs=$elapsedMs")
+                DebugLog.d("NoirVM", "delete stage=$stage message=$messageId elapsedMs=$elapsedMs")
             }
         }
     }

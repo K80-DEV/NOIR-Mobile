@@ -8,7 +8,6 @@ import com.newoether.agora.data.repository.updateConversationModel
 import com.newoether.agora.data.modelDisplayName
 import com.newoether.agora.data.ConversationSettings
 import com.newoether.agora.data.thinkingCapabilityForSelectedModel
-import com.newoether.agora.presentation.EffectiveConversationControls
 import com.newoether.agora.presentation.withGenerationParameters
 import com.newoether.agora.presentation.validGenerationParameters
 import com.newoether.agora.viewmodel.CompactRequest

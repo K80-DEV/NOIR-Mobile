@@ -18,7 +18,6 @@
     <string name="task_enabled_needs_schedule">Choisissez d’abord un planning.</string>
     <string name="task_section_details">Détails</string>
     <string name="task_schedule_not_set">Non défini</string>
-    <string name="task_schedule_pick">Choisir un planning</string>
     <string name="task_last_run_at">Dernière exécution : %1$s</string>
     <string name="task_never_run">Jamais exécutée</string>
     <string name="task_empty">Aucune tâche pour le moment</string>
@@ -28,14 +27,10 @@
     <string name="task_no_executions">Aucune exécution pour le moment</string>
     <string name="task_no_executions_desc">Exécutez cette tâche pour créer un historique d’exécution.</string>
     <string name="task_running">Exécution en cours…</string>
-    <string name="task_last_run">Dernière exécution : %1$s</string>
-    <string name="task_from_banner">Depuis la tâche : %1$s</string>
     <string name="task_schedule">Planning</string>
     <string name="task_schedule_manual">Manuel uniquement</string>
     <string name="task_schedule_custom">Personnalisé (cron)</string>
     <string name="task_select_month_day">Sélectionner le mois et le jour</string>
-    <string name="task_switch_to_date_input">Passer à la saisie de date</string>
-    <string name="task_switch_to_calendar">Passer au calendrier</string>
     <string name="task_repeat_once">Une fois</string>
     <string name="task_repeat_daily">Tous les jours</string>
     <string name="task_repeat_weekly">Toutes les semaines</string>
@@ -105,7 +100,6 @@
     <string name="task_server_last">Dernière exécution sur le serveur</string>
     <string name="task_remove_from_list">Retirer de la liste</string>
     <string name="task_continue_prompt">Le modèle précédent s’est arrêté avant la fin (%1$s). Reprends là où il s’est arrêté. Tout ce qui précède a déjà eu lieu, ne le refais pas.</string>
-    <string name="task_started_on_server">Lancée sur le serveur</string>
     <string name="task_move_up">Monter</string>
     <string name="task_repeat_hourly">Toutes les heures</string>
     <string name="task_minute">Minutes après l\'heure</string>

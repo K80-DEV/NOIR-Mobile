@@ -13,8 +13,7 @@
     <string name="video_preview">Предпросмотр видео</string>
     <string name="video_playback_failed">Не удаётся воспроизвести это видео. Возможно, файл отсутствует или повреждён.</string>
     <string name="audio_playback_failed">Не удаётся воспроизвести это аудио. Возможно, файл отсутствует или повреждён.</string>
-    <string name="total_tokens">Всего: %1$d токенов</string>
-    <string name="welcome_to_agora">Добро пожаловать в NOIR.</string>
+    <string name="welcome_to_noir">Добро пожаловать в NOIR.</string>
     <string name="database_incompatible">Несовместимая база данных</string>
     <string name="database_incompatible_desc">База данных несовместима с этой версией NOIR. Очистите базу данных и перезапустите приложение.</string>
     <string name="quit">Выйти</string>
@@ -30,18 +29,15 @@
     <string name="delete_compact_message_confirm">Будет удалено только это сообщение сжатия.</string>
     <string name="recompact">Сжать повторно</string>
     <string name="delete_message_confirm">Это сообщение и все последующие ответы будут безвозвратно удалены.</string>
-    <string name="conversation_prompt">Промпт беседы</string>
     <string name="global_default_format">Глобальное значение по умолчанию (%1$s)</string>
     <string name="save">Сохранить</string>
 
     <!-- Local Chat Provider -->
-    <string name="local_chat_models">Локальные модели чата</string>
     <string name="local_models_title">Локальные модели</string>
     <string name="local_model_idle_retention">Хранение модели в простое</string>
     <string name="local_model_idle_retention_desc">Как долго неактивная локальная модель остаётся в памяти перед выгрузкой</string>
     <string name="local_model_idle_retention_immediate">Сразу</string>
     <string name="local_model_idle_retention_minutes">%1$d мин</string>
-    <string name="local_chat_models_count">Импортировано моделей: %1$d</string>
     <string name="local_title">Локальная</string>
     <string name="not_configured">Не настроено</string>
     <string name="provider_built_in">Встроенные провайдеры</string>
@@ -57,9 +53,6 @@
     <string name="local_temperature">Температура</string>
     <string name="local_top_p">Top P</string>
     <string name="local_max_tokens">Макс. токенов</string>
-    <string name="local_mmproj_path">Путь к проектору зрения (необязательно)</string>
-    <string name="local_mmproj_path_hint">Путь к файлу mmproj .gguf для зрения</string>
-    <string name="local_mmproj_path_label">Проектор зрения (.mmproj)</string>
     <string name="local_chat_delete_title">Удалить локальную модель?</string>
     <string name="local_chat_delete_text">Вы уверены, что хотите удалить \'%1$s\'? Это также удалит файл модели.</string>
     <string name="model_id_label">ID модели</string>
@@ -80,19 +73,15 @@
     <string name="about_info">Сведения</string>
     <string name="about_links">Ссылки</string>
     <string name="about_developer">Разработчик</string>
-    <string name="about_website">Веб-сайт</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">Поддержать</string>
     <string name="about_sponsor_unavailable">GitHub Sponsors пока недоступен.</string>
     <string name="about_issue_tracker">Трекер задач</string>
-    <string name="about_contribute">Внести вклад</string>
     <string name="about_privacy_policy">Политика конфиденциальности</string>
-    <string name="about_source_code">Исходный код</string>
     <string name="about_license">Лицензия</string>
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">Версии до v2.1.0 выпускались по лицензии MIT.</string>
     <string name="about_version">Версия</string>
-    <string name="about_updates">Обновления</string>
     <string name="about_check_updates">Проверить обновления</string>
     <string name="about_check_updates_desc">Проверить последнюю версию на GitHub</string>
     <string name="about_auto_update">Автоматически проверять обновления</string>
@@ -110,7 +99,7 @@
     <string name="data_export_title">Экспорт данных</string>
     <string name="data_export_subtitle">Сохраните беседы, память, промпты и настройки в файл.</string>
     <string name="data_import_title">Импорт данных</string>
-    <string name="data_import_subtitle">Восстановить из предыдущего файла экспорта .agora/.cairn.</string>
+    <string name="data_import_subtitle">Восстановить из предыдущего файла экспорта .noir/.cairn/.agora.</string>
     <string name="export_category_conversations">Беседы и сообщения</string>
     <string name="export_category_memories">Память</string>
     <string name="export_category_system_prompts">Системные промпты</string>
@@ -140,30 +129,20 @@
     <string name="loading_label">Загрузка…</string>
     <string name="import_success">Импорт завершён: %1$s</string>
     <string name="import_failed">Не удалось импортировать: %1$s</string>
-    <string name="import_invalid_file">Недопустимый файл .agora/.cairn. Выберите корректный экспорт.</string>
+    <string name="import_invalid_file">Недопустимый файл .noir/.cairn/.agora. Выберите корректный экспорт.</string>
     <string name="import_no_data">Этот файл экспорта не содержит данных для импорта.</string>
 
     <!-- Claude Chat Import -->
     <string name="third_party_import">Сторонние</string>
     <string name="claude_import_title">Импорт из Claude</string>
     <string name="claude_import_subtitle">Импорт бесед из файла экспорта Claude .zip.</string>
-    <string name="claude_import_select_file">Выбрать файл экспорта Claude</string>
-    <string name="claude_import_no_file">Файл не выбран</string>
     <string name="claude_import_conversations">Беседы</string>
     <string name="claude_import_messages">Сообщения</string>
-    <string name="claude_import_human">От вас</string>
-    <string name="claude_import_assistant">От Claude</string>
-    <string name="claude_import_has_attachments">Есть вложения</string>
-    <string name="claude_import_no_attachments">Нет вложений</string>
     <string name="claude_import_strategy">Стратегия импорта</string>
-    <string name="claude_import_replace">Заменить</string>
-    <string name="claude_import_merge">Объединить</string>
     <string name="claude_import_error_detail">Не удалось импортировать: %1$s</string>
     <string name="claude_import_success">Импорт выполнен</string>
     <string name="claude_import_success_detail">Импортировано %1$d бесед (%2$d сообщений).</string>
     <string name="claude_import_import">Импорт</string>
-    <string name="claude_import_progress">Импорт…</string>
-    <string name="claude_import_preview_title">Предпросмотр импорта</string>
     <string name="claude_import_no_data">Этот файл не содержит данных для импорта.</string>
     <string name="gpt_import_title">Импорт из ChatGPT</string>
     <string name="gpt_import_subtitle">Импорт бесед из файла экспорта ChatGPT .zip.</string>
@@ -173,7 +152,6 @@
     <string name="gpt_import_success">Импорт выполнен</string>
     <string name="gpt_import_success_detail">Импортировано %1$d бесед (%2$d сообщений).</string>
     <string name="gpt_import_import">Импорт</string>
-    <string name="gpt_import_progress">Импорт…</string>
     <string name="gpt_import_no_data">Этот файл не содержит данных для импорта.</string>
     <string name="select_all">Выбрать всё</string>
     <string name="deselect_all">Снять выбор</string>
@@ -194,20 +172,12 @@
     <string name="file_too_large">Файл слишком большой (макс. 100 МиБ)</string>
     <string name="file_sandbox_required">Установите и включите Local Sandbox, чтобы прикрепить этот файл.</string>
     <string name="attachment_copy_failed_image">Не удалось загрузить изображение</string>
-    <string name="attachment_copy_failed_file">Не удалось загрузить файл</string>
-    <string name="pdf_render_failed">Не удалось отрисовать PDF</string>
     <string name="pdf_selected">Выбрано</string>
 
     <!-- Caching & Sync -->
-    <string name="messages_not_cached">%1$d из %2$d сообщений не кэшированы.</string>
     <string name="cache_now">Кэшировать сейчас</string>
-    <string name="no_messages_to_cache">Нет сообщений для кэширования.</string>
-    <string name="all_messages_already_cached">Все %1$d сообщений уже кэшированы.</string>
-    <string name="no_api_key_configured">API-ключ не настроен.</string>
     <string name="no_api_key_for_provider">Учётные данные для %s не настроены. Добавьте API-ключ или базовый URL в настройках.</string>
     <string name="local_model_not_found">Файл локальной модели не найден. Импортируйте модель повторно.</string>
-    <string name="all_messages_cached">Все %1$d сообщений кэшированы.</string>
-    <string name="cached_partial_failed">Кэшировано %1$d из %2$d. Ошибок: %3$d.</string>
     <string name="retry">Повторить</string>
     <string name="parse_error">Ошибка разбора</string>
     <string name="unknown_error">Неизвестная ошибка</string>
@@ -246,7 +216,6 @@
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_continue">Продолжить</string>
     <string name="onboarding_get_started">Начать</string>
-    <string name="onboarding_skip_for_now">Пропустить пока</string>
     <string name="onboarding_api_key_hint">Введите API-ключ…</string>
     <string name="onboarding_ollama_hint">http://localhost:11434</string>
     <string name="onboarding_import_gguf">Импортировать модель GGUF</string>
@@ -292,8 +261,6 @@
     <string name="shell_ssh_verify_title">Проверить ключ хоста SSH</string>
     <string name="shell_ssh_verify_message">Прежде чем доверять, убедитесь, что этот отпечаток совпадает с вашим сервером. Закрепление защищает от атак «человек посередине».</string>
     <string name="shell_ssh_trust">Доверять и закрепить</string>
-    <string name="shell_ssh_verify_failed">Не удалось связаться с хостом: %1$s</string>
-    <string name="shell_ssh_verifying">Подключение…</string>
     <string name="shell_ssh_unpin">Удалить закреплённый ключ</string>
     <!-- Remote shell confirmation gate -->
     <string name="shell_confirm_title">Разрешить действие на \"%1$s\"?</string>
@@ -341,15 +308,10 @@
     <string name="import_file_too_large">Файл слишком большой (%1$d МБ). Выберите файл экспорта меньшего размера.</string>
     <string name="import_out_of_memory">Недостаточно памяти для импорта этого файла. Выберите экспорт меньшего размера.</string>
     <string name="local_context_exceeded">Для этого диалога требуется %1$d токенов запроса, но контекст локальной модели составляет %2$d токенов. Уменьшите окно контекста или увеличьте размер контекста модели.</string>
-    <string name="queue_clear_all">Очистить всё</string>
-    <string name="tool_background_job_running">Фоновая задача %1$s выполняется</string>
     <string name="tool_execution_stopped">Выполнение инструмента остановлено</string>
-    <string name="tool_exit_code">Код выхода %1$d</string>
-    <string name="tool_exit">Завершение</string>
     <string name="tool_shell_returned_code">Команда вернула %1$d</string>
     <string name="tool_shell_detail_executed">Выполнено</string>
     <string name="tool_shell_detail_returned_code">Возвращено %1$d</string>
-    <string name="tool_shell_returned">Возврат</string>
     <string name="tool_found_no_matches">Совпадений не найдено</string>
     <string name="tool_line_count">%1$d строк</string>
     <string name="tool_listing_shell_jobs">Получение списка задач оболочки…</string>
@@ -359,21 +321,15 @@
     <string name="tool_reading_shell_job">Чтение задачи оболочки %1$s…</string>
     <string name="tool_waiting_shell_job">Ожидание задачи оболочки %1$s…</string>
     <string name="tool_waited_shell_job">Ожидание задачи оболочки %1$s завершено</string>
-    <string name="tool_shell_executed_successfully">Команда успешно выполнена</string>
     <string name="tool_shell_execution_completed">Выполнение команды завершено</string>
-    <string name="tool_shell_exit_summary">Код выхода %1$d · %2$d байт</string>
     <string name="tool_shell_job">Получить задачу оболочки</string>
     <string name="tool_wait_for_job">Ожидать задачу оболочки</string>
-    <string name="tool_shell_job_count">Показано задач оболочки: %1$d</string>
     <string name="tool_shell_job_status">Задача оболочки %1$s прочитана</string>
     <string name="tool_shell_jobs">Показать задачи оболочки</string>
-    <string name="tool_shell_returned_exit_code">Команда вернула код выхода %1$d</string>
     <string name="tool_state_executing">Выполнение</string>
     <string name="tool_state_failed">Ошибка</string>
     <string name="tool_state_timeout">Время вышло</string>
-    <string name="tool_state_running">Выполняется</string>
     <string name="tool_state_stopped">Остановлено</string>
-    <string name="tool_state_succeeded">Успешно</string>
     <string name="tool_stop_shell_job">Остановить задачу оболочки</string>
     <string name="tool_stopped_shell_job">Задача оболочки %1$s остановлена</string>
     <string name="tool_stopping_shell_job">Остановка задачи оболочки %1$s…</string>
@@ -408,7 +364,6 @@
     <string name="thinking_segment_display_mode_desc">Выберите, где открывать сегменты рассуждений</string>
     <string name="thinking_segment_display_card">Карточка</string>
     <string name="thinking_segment_display_bottom_sheet">Нижняя панель</string>
-    <string name="thinking_segments_title">Сегменты рассуждений</string>
     <string name="context_usage_messages">~%1$s / %2$s токенов</string>
 
     <string name="context_part_system">Системный промпт</string>
@@ -417,7 +372,7 @@
     <string name="context_part_free">Свободно</string>
     <string name="context_part_reserved">Резерв</string>
     <string name="context_part_used">Использовано</string>
-    <string name="ask_agora_action">Спросить NOIR</string>
+    <string name="ask_noir_action">Спросить NOIR</string>
     <string name="context_compact_streaming">Сжатие контекста…</string>
     <string name="context_compact_error">Ошибка сжатия</string>
     <string name="context_compact_stopped">Сжатие остановлено</string>
@@ -429,8 +384,6 @@
     <string name="context_compact_generation_not_started">Генерация сжатия не запустилась</string>
     <string name="context_compact_message_disappeared">Сообщение сжатия исчезло</string>
     <string name="context_compact_open_conversation">Сначала откройте разговор</string>
-    <string name="context_boundary_active">Граница сжатия активна</string>
-    <string name="context_boundary_none">Граница сжатия отсутствует</string>
 
     <!-- Developer Options -->
     <string name="settings_group_developer">Для разработчиков</string>
@@ -561,7 +514,6 @@
     <string name="provider_account_sign_out">Выйти</string>
     <string name="models_show_provider_name">Показывать имя провайдера</string>
     <string name="models_show_provider_name_desc">Добавлять имя провайдера после имени модели.</string>
-    <string name="remote_resume_history">Продолжить разговор</string>
     <string name="thought_for_a_while">Размышлял некоторое время</string>
     <string name="thought_for_a_while_called_tools">Размышлял некоторое время, вызвано инструментов: %1$d</string>
     <string name="remote_device">Устройство</string>
@@ -698,7 +650,6 @@
     <string name="usage_cached">Ввод из кэша</string>
     <string name="usage_cache_hit">Попадания в кэш</string>
             <string name="usage_chart_daily">Токены по дням</string>
-            <string name="usage_chart_weekly">Токены по неделям</string>
             <string name="usage_by_model">Токены по моделям</string>
         <string name="usage_other">Другое</string>
     <string name="session_tools_header">%1$d / %2$d (токенов: %3$d)</string>

@@ -31,8 +31,8 @@ import com.newoether.agora.data.CustomProviderConfig
 import com.newoether.agora.data.modelDisplayName
 import com.newoether.agora.data.modelProviderNameShown
 import com.newoether.agora.ui.components.clearFocusOnTap
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
-import com.newoether.agora.ui.components.AgoraExposedDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
+import com.newoether.agora.ui.components.NoirExposedDropdownMenu
 
 /** Manual Compact uses the same Material alert-dialog treatment as the other chat editors. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,12 +105,12 @@ internal fun ChatManualCompactDialog(
                                 enabled = !busy && !preserveContext,
                             ),
                     )
-                    AgoraExposedDropdownMenu(
+                    NoirExposedDropdownMenu(
                         expanded = modelMenu,
                         onDismissRequest = { modelMenu = false },
                     ) {
                         enabledModels.sorted().forEach { candidate ->
-                            AgoraDropdownMenuItem(
+                            NoirDropdownMenuItem(
                                 text = {
                                     Text(modelDisplayName(candidate, modelAliases, customProviders, modelProviderNameShown(candidate, modelProviderNames)))
                                 },

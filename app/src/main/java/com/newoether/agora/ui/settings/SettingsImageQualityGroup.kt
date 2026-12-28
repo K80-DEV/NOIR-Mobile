@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.ImageQualitySettings
 import com.newoether.agora.ui.common.PersistedSliderFeedbackGate
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import kotlin.math.roundToInt
 
 /** The seven selected UI stops; the processing policy still accepts legacy integer values. */
@@ -73,14 +73,14 @@ internal fun SettingsImageQualityGroup(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            AgoraDropdownMenu(
+                            NoirDropdownMenu(
                                 expanded = expanded,
                                 onDismissRequest = { expanded = false },
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                 tonalElevation = 16.dp,
                             ) {
                                 modes.forEach { (mode, title) ->
-                                    AgoraDropdownMenuItem(
+                                    NoirDropdownMenuItem(
                                         text = { Text(title) },
                                         leadingIcon = {
                                             if (quality.mode == mode) {

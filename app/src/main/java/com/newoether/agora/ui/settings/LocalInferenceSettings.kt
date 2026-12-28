@@ -17,8 +17,8 @@ import com.newoether.agora.R
 import com.newoether.agora.data.LOCAL_INFERENCE_THREAD_PRESETS
 import com.newoether.agora.data.LOCAL_KV_CACHE_TYPES
 import com.newoether.agora.ui.common.PersistedSliderFeedbackGate
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -138,14 +138,14 @@ internal fun LocalKvCacheTypeItem(
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                 )
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     expanded = showMenu,
                     onDismissRequest = { showMenu = false },
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     tonalElevation = 16.dp,
                 ) {
                     LOCAL_KV_CACHE_TYPES.forEach { type ->
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = { Text(type.uppercase()) },
                             leadingIcon = {
                                 if (type == value) {

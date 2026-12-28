@@ -77,7 +77,6 @@
     <string name="tts_options">Lecture</string>
     <string name="tts_voice">Voix</string>
     <string name="tts_voice_desc">Voix utilisée pour la synthèse vocale</string>
-    <string name="tts_voice_presets">Voix Prédéfinies</string>
     <string name="tts_voice_system_default">Par Défaut du Système</string>
     <string name="tts_speed">Vitesse</string>
     <string name="tts_speed_desc">Vitesse de lecture de la voix générée</string>

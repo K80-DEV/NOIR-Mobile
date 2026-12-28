@@ -192,6 +192,8 @@
     <string name="noir_link_title">打开此地址？</string>
     <string name="noir_link_from">此地址由 NOIR 自行拼成。请确认其中没有隐私内容，因为网站可以读取全部内容。</string>
     <string name="link_question">打开此地址？\n\n%1$s\n\n此地址由助手自行拼成。请确认其中没有隐私内容，因为 %2$s 可以读取全部内容。</string>
+    <string name="link_question_inside">打开你自己网络中的这台设备？\n\n%1$s\n\n它指向 %2$s。你没有在此聊天中提到它。网页可能会把助手引到那里，例如你的路由器。仅在符合你的预期时打开。</string>
+    <string name="noir_link_inside">这会指向你的 NOIR 服务器所在网络中的一台设备（%1$s），而你没有在聊天中提到它。网页可能会把 AI 引到那里。仅在符合你的预期时打开。</string>
     <string name="link_open_once">仅打开一次</string>
     <string name="link_open_always">始终打开 %1$s</string>
     <string name="link_no">不打开</string>
@@ -202,7 +204,7 @@
     <string name="links_remove">重新询问 %1$s</string>
     <string name="noir_keys_title">API 密钥和连接</string>
     <string name="noir_keys_sync">同步 API 密钥和连接</string>
-    <string name="noir_keys_sync_info">提供商和搜索密钥、GitHub、Home Assistant、Nextcloud 和 OPNsense。Google 和 Microsoft 需要在每台设备上登录。删除密钥只会删除一侧的密钥。</string>
+    <string name="noir_keys_sync_info">提供商和搜索密钥、您的自定义提供商、连接和 MCP 服务器。Google 和 Microsoft 需要在每台设备上登录。删除只会影响一侧。</string>
     <string name="noir_keys_again">重新输入密码</string>
     <string name="noir_keys_again_info">密钥同步已随上次登录结束而停止。</string>
     <string name="noir_keys_ask">请输入你的 NOIR 账户密码。之后，这部手机可以读取和更改其中保存的密钥。网站仍不会显示它们。</string>

@@ -1,6 +1,6 @@
 package com.newoether.agora.sandbox
 
-/** Supported arm64 userlands; the selected environment shares Agora's separate home mount. */
+/** Supported arm64 userlands; the selected environment shares NOIR's separate home mount. */
 enum class SandboxDistribution(
     val id: String,
     val displayName: String,

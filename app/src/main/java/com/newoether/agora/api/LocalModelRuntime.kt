@@ -128,9 +128,6 @@ internal object LocalModelRuntime {
     @Volatile
     private var nativeBackendDirectory: String? = null
 
-    @Volatile
-    private var activeChatEngine: LlamaChatEngine? = null
-
     internal fun initialize(nativeLibraryDir: String) {
         require(nativeLibraryDir.isNotBlank()) { "Native library directory must not be blank" }
         val canonicalDirectory = canonicalize(nativeLibraryDir)
@@ -173,14 +170,12 @@ internal object LocalModelRuntime {
             loaded
         }
 
-        activeChatEngine = engine
         val accelerated = engine.processor != LocalProcessor.CPU
         if (accelerated) HardwareAcceleration.begin(engine.processor)
         try {
             block(engine)
             true
         } finally {
-            activeChatEngine = null
             if (accelerated) HardwareAcceleration.end()
         }
     }
@@ -241,10 +236,6 @@ internal object LocalModelRuntime {
             resident = Resident.Embedding(identity)
         }
         block()
-    }
-
-    fun cancelActiveChat() {
-        activeChatEngine?.cancel()
     }
 
     /**

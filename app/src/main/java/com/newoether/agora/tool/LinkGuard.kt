@@ -3,6 +3,7 @@ package com.newoether.agora.tool
 import android.content.Context
 import androidx.core.content.edit
 import com.newoether.agora.R
+import com.newoether.agora.api.OwnNetwork
 import com.newoether.agora.data.local.MessageEntity
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.data.repository.decodeAttachmentMeta
@@ -13,11 +14,13 @@ import com.newoether.agora.viewmodel.AskUserController
 import com.newoether.agora.viewmodel.GenerationContext
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -71,11 +74,12 @@ internal class LinkGuard(
     private val conversations: ConversationRepository,
     private val askUser: AskUserController,
     private val sites: LinkSites,
+    private val ownNetwork: (String) -> String? = OwnNetwork::of,
     private val text: (Int, Array<out Any>) -> String,
 ) : LinkCheck {
     sealed interface Verdict {
-        /** [mayFollow] is null if a redirect may lead anywhere. */
-        data class Open(val mayFollow: ((String) -> Boolean)? = null) : Verdict
+        /** [mayFollow] is null if a redirect may lead anywhere. [agreed] are hosts in the own network that may be opened. */
+        data class Open(val mayFollow: ((String) -> Boolean)? = null, val agreed: Set<String> = emptySet()) : Verdict
         data class Refused(val reason: String) : Verdict
     }
 
@@ -89,8 +93,9 @@ internal class LinkGuard(
 
     private suspend fun decide(address: String, ctx: GenerationContext): Verdict {
         val conversationId = ctx.conversationId ?: return Verdict.Open()
-        if (!sites.ask.value) return Verdict.Open()
         val url = address.toHttpUrlOrNull() ?: return Verdict.Open()  // The request itself reports it.
+        val device = withContext(Dispatchers.IO) { ownNetwork(url.host) }
+        if (device == null && !sites.ask.value) return Verdict.Open()
         val history = try {
             LinkHistory().apply { chain(conversationId).forEach { (messages, child) -> add(messages, child) } }
         } catch (cancelled: CancellationException) {
@@ -98,24 +103,27 @@ internal class LinkGuard(
         } catch (_: Exception) {
             LinkHistory(outside = true)
         }
-        if (!history.outside || plainLink(address) in history.links) return Verdict.Open()
+        val site = linkHost(address) ?: url.host
+        if (device != null && (history.names(site) || site in sites.sites.value)) return Verdict.Open(agreed = setOf(url.host))
+        if (device == null && (!history.outside || plainLink(address) in history.links)) return Verdict.Open()
         val trusted = { target: String ->
             val host = linkHost(target)
             host != null && (host in history.sites || host in REFERENCE_SITES ||
                 host.endsWith(".wikipedia.org") || host in sites.sites.value)
         }
-        if (trusted(address)) return Verdict.Open(trusted)
+        if (device == null && trusted(address)) return Verdict.Open(trusted)
         val run = ctx.toolEffectIdentity?.runId
         if (run != null && run == refusedRun) {
             return Verdict.Refused("The user did not allow an earlier address in this turn. Go on without it.")
         }
-        val site = linkHost(address) ?: url.host
+        val open = if (device == null) Verdict.Open() else Verdict.Open(agreed = setOf(url.host))
         val once = text(R.string.link_open_once, emptyArray())
         val always = text(R.string.link_open_always, arrayOf(site))
         val request = askUser.open(
             conversationId = conversationId,
             // The parsed form has no characters that could disguise where the address leads.
-            question = text(R.string.link_question, arrayOf(url.toString(), site)),
+            question = if (device == null) text(R.string.link_question, arrayOf(url.toString(), site))
+                else text(R.string.link_question_inside, arrayOf(url.toString(), device)),
             options = listOf(once, always, text(R.string.link_no, emptyArray())),
             allowMultiple = false,
             blocking = true,
@@ -129,10 +137,10 @@ internal class LinkGuard(
         }
         // Only the two buttons allow it. Typed text goes to the model, but does not open anything.
         when (answer.choices.singleOrNull()) {
-            once -> return Verdict.Open()
+            once -> return open
             always -> {
                 sites.allow(site)
-                return Verdict.Open()
+                return open
             }
         }
         refusedRun = run
@@ -182,6 +190,9 @@ internal class LinkHistory(var outside: Boolean = false) {
             wrote(message.text)
         }
     }
+
+    /** Whether the user named [host], which can also be an IP address, in their own words. */
+    fun names(host: String) = Regex("(?<![\\w.-])" + Regex.escape(host) + "(?![\\w-]|\\.\\w)", RegexOption.IGNORE_CASE).containsMatchIn(typed)
 
     private fun typed(text: String) {
         typed.append(text).append('\n')

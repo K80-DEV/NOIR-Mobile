@@ -1,7 +1,6 @@
 package com.newoether.agora.assistant
 
 import android.app.Application
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent

@@ -27,7 +27,6 @@ interface AppSettings {
     }
     val firstLaunchTime: Flow<Long?> get() = dataStore.data.map { it[FIRST_LAUNCH_TIME] }
     val onboardingCompleted: Flow<Boolean> get() = dataStore.data.map { it[ONBOARDING_COMPLETED] ?: false }
-    val totalMessagesSent: Flow<Int> get() = dataStore.data.map { it[TOTAL_MESSAGES_SENT] ?: 0 }
 
     suspend fun saveAutoUpdateCheck(enabled: Boolean) {
         dataStore.edit { it[AUTO_UPDATE_CHECK] = enabled }
@@ -64,7 +63,6 @@ interface AppSetters {
     val scope: CoroutineScope
 
     fun setAutoUpdateCheck(enabled: Boolean) = scope.launch { settingsManager.saveAutoUpdateCheck(enabled) }
-    fun setLastUpdateCheckTime(time: Long) = scope.launch { settingsManager.saveLastUpdateCheckTime(time) }
     fun setShowDocumentationFab(enabled: Boolean) = scope.launch { settingsManager.saveShowDocumentationFab(enabled) }
     fun setDeveloperOptionsEnabled(enabled: Boolean) =
         scope.launch { settingsManager.saveDeveloperOptionsEnabled(enabled) }

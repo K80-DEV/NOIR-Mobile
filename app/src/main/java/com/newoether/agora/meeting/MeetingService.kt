@@ -15,7 +15,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.CoroutineScope
@@ -116,7 +116,7 @@ class MeetingService : Service() {
     }
 
     companion object {
-        internal var source: (Context) -> Meetings? = { runCatching { (it.applicationContext as AgoraApplication).requireContainer().meetings }.getOrNull() }
+        internal var source: (Context) -> Meetings? = { runCatching { (it.applicationContext as NoirApplication).requireContainer().meetings }.getOrNull() }
         private const val ID = 7_353
         private const val CHANNEL = "meetings"
         private const val LONGEST_MS = 16 * 3_600_000L

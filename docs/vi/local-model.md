@@ -41,4 +41,4 @@ Nếu không tải được mô hình, NOIR dùng CPU. Nếu trình điều khi�
 
 Xóa một mô hình cục bộ đã nhập sẽ loại bỏ GGUF được quản lý của NOIR và tệp chiếu liên quan. Nó không xóa một tệp nguồn không liên quan bên ngoài bộ nhớ được quản lý của NOIR.
 
-Xem lại [Mô hình](models.md), [Tham số tạo nội dung](generation.md), và [Quyền riêng tư và bảo mật](privacy.md). Chỉ có phiên bản F-Droid bao gồm môi trường cách ly Alpine riêng biệt. Bạn không cần nó để chạy các mô hình với llama.cpp.
+Xem lại [Mô hình](models.md), [Tham số tạo nội dung](generation.md), và [Quyền riêng tư và bảo mật](privacy.md). Mô hình cục bộ không cần môi trường Linux cách ly.

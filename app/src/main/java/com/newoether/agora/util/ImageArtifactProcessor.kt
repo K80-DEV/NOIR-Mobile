@@ -15,7 +15,7 @@ import java.io.IOException
 import java.util.UUID
 import kotlin.math.roundToInt
 
-/** The sole pixel and encoding boundary for images that Agora previews and sends to a model. */
+/** The sole pixel and encoding boundary for images that NOIR previews and sends to a model. */
 class ImageArtifactProcessor(
     context: Context,
     val maxLongEdge: Int = DEFAULT_LONG_EDGE,

@@ -77,7 +77,6 @@
     <string name="tts_options">Wiedergabe</string>
     <string name="tts_voice">Stimme</string>
     <string name="tts_voice_desc">Sprecherstimme für die Sprachausgabe</string>
-    <string name="tts_voice_presets">Stimmvorlagen</string>
     <string name="tts_voice_system_default">Systemstandard</string>
     <string name="tts_speed">Geschwindigkeit</string>
     <string name="tts_speed_desc">Wiedergabegeschwindigkeit der erzeugten Sprache</string>

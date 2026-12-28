@@ -7,7 +7,7 @@ import { sync } from "./sync.js";
 
 export function ConversationEditor({ editor, state, focusReturn, onClose, MoreMenu }) {
   const dialog = useRef(null);
-  // ExposedDropdownMenuBox + AgoraExposedDropdownMenu: a read-only outlined field anchors the app's
+  // ExposedDropdownMenuBox + NoirExposedDropdownMenu: a read-only outlined field anchors the app's
   // own dropdown at the field's width, never the browser's native option list.
   const modelField = useRef(null);
   const [modelMenu, setModelMenu] = useState(false);

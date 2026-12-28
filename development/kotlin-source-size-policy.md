@@ -16,7 +16,7 @@ build. Every maintained Kotlin source is checked directly against the 800-line l
 
 The root convention plugin wires the verification into Gradle `check`, the aggregate `test` task
 used by the local `build.ps1`, and Android `preBuild`. GitHub Actions also invokes the task
-explicitly before assembling the F-Droid APK.
+explicitly before assembling the APK.
 
 `verifyWebUiFileSize` checks `.js`, `.mjs` and `.css` under `app/src/main/assets/webui`, including
 maintained Material modules and newly added files. The third-party `vendor` subtree is excluded.

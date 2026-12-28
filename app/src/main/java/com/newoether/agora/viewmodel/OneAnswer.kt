@@ -30,6 +30,7 @@ internal suspend fun oneAnswer(settings: SettingsRepository, providers: Provider
         apiKey = key, modelId = id, systemPrompt = rules, maxContextWindow = ContextBudget.MIN_TOKENS, thinkingEnabled = false, baseUrl = providers.getEffectiveBaseUrl(name),
         anthropicCacheEnabled = isAnthropicCacheEnabledForProvider(name, settings.anthropicCacheEnabled.value, custom),
         anthropicCacheTtl = anthropicCacheTtlForProvider(name, settings.anthropicCacheTtl.value, custom),
+        engine = settings.serverPlan(name, providers.getEffectiveBaseUrl(name)).copy(aside = true).fields(),
     )
     val answer = StringBuilder()
     var problem: String? = null

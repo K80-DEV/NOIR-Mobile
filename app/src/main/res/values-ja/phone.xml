@@ -39,9 +39,6 @@
     <string name="phone_background_close">閉じる</string>
     <string name="phone_background_show">プレビューを表示</string>
     <string name="phone_thinking">思考中</string>
-    <string name="phone_waiting">回答を待っています</string>
-    <string name="phone_answer">回答</string>
-    <string name="phone_send">送信</string>
     <string name="phone_claim">操作権を取得</string>
     <string name="phone_release">操作権を解放</string>
     <string name="phone_screenshot">スクリーンショット</string>
@@ -90,7 +87,6 @@
     <string name="phone_background_tablet">タブレット</string>
     <string name="phone_background_dpi">密度（dpi）</string>
     <string name="phone_background_custom">カスタム</string>
-    <string name="phone_background_resolution">解像度</string>
     <string name="phone_background_resolution_value">%1$d × %2$d px、%3$d dpi、%4$d × %5$d dp</string>
     <string name="phone_background_short_side">短辺（px）</string>
     <string name="phone_background_long_side">長辺（px）</string>

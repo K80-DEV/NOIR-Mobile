@@ -47,8 +47,8 @@ import com.newoether.agora.R
 import com.newoether.agora.api.ProviderDefaults
 import com.newoether.agora.data.EmbeddingModelConfig
 import com.newoether.agora.data.EmbeddingModelType
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.rememberUnsavedChangesBack
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
 import com.newoether.agora.util.Constants
@@ -329,14 +329,14 @@ internal fun EmbeddingModelEditor(
                                                 modifier = Modifier.width(80.dp),
                                                 textAlign = TextAlign.Center,
                                             )
-                                            AgoraDropdownMenu(
+                                            NoirDropdownMenu(
                                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                                 tonalElevation = 16.dp,
                                                 expanded = providerExpanded,
                                                 onDismissRequest = { providerExpanded = false },
                                             ) {
                                                 presets.forEachIndexed { index, p ->
-                                                    AgoraDropdownMenuItem(
+                                                    NoirDropdownMenuItem(
                                                         text = {
                                                             Text(
                                                                 if (p.custom) {

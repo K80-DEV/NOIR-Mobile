@@ -47,7 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 
 /**
@@ -78,7 +78,7 @@ internal fun StatsRefreshStatus(visible: Boolean, modifier: Modifier = Modifier)
 internal fun statsShimmerBrush(
     base: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ): Brush {
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     if (!motion.allowContinuousMotion) return SolidColor(base)
     val highlight = lerp(base, MaterialTheme.colorScheme.onSurface, 0.09f)
     val transition = rememberInfiniteTransition(label = "statsShimmer")
@@ -102,7 +102,7 @@ internal fun statsShimmerBrush(
 /** Alpha for figures that are shown while a newer count is still running. */
 @Composable
 internal fun statsStaleAlpha(stale: Boolean): Float {
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val alpha by animateFloatAsState(
         targetValue = if (stale) STALE_ALPHA else 1f,
         animationSpec = if (motion.allowContinuousMotion) tween(250) else snap(),
@@ -148,7 +148,7 @@ internal fun StatsLoadingValue(
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     fontWeight: FontWeight? = null,
 ) {
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val spec: AnimationSpec<Float> = if (motion.allowSpatialTransitions) tween(200) else snap()
     val textAlpha by animateFloatAsState(if (loading) 0f else 1f, spec, label = "statsValueText")
     val blockAlpha by animateFloatAsState(if (loading) 1f else 0f, spec, label = "statsValueBlock")

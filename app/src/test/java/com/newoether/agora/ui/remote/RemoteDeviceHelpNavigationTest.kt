@@ -10,8 +10,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import com.newoether.agora.R
 import com.newoether.agora.remote.RemoteState
 import com.newoether.agora.remote.RemoteViewModel
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -37,7 +37,7 @@ class RemoteDeviceHelpNavigationTest {
             val resources = LocalResources.current
             strings = listOf(R.string.back, R.string.save, R.string.shell_device_name,
                 R.string.remote_address, R.string.remote_token).associateWith { resources.getString(it) }
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true)) {
                 MaterialTheme { RemoteAddDevice(state, vm, active, { backs++ }, {}) }
             }
         }

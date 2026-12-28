@@ -184,12 +184,12 @@ val Typography = Typography(
 internal var chatFontFamily: FontFamily = OutfitFamily
 
 /** Windows narrower than this (a large system display size on a typical phone) use the compact
- *  tier: AgoraTheme scales every sp by [COMPACT_FONT_SCALE] (16 sp body -> 15 sp) and a few composer
+ *  tier: NoirTheme scales every sp by [COMPACT_FONT_SCALE] (16 sp body -> 15 sp) and a few composer
  *  insets tighten. Pixel-class phones at the default display size are ~411 dp and stay regular. */
 internal const val CHAT_COMPACT_WIDTH_DP = 400
 internal const val COMPACT_FONT_SCALE = 15f / 16f
 
-/** Window-local compact width tier, provided by [AgoraTheme] for its own composition tree so
+/** Window-local compact width tier, provided by [NoirTheme] for its own composition tree so
  *  narrow secondary windows (such as floating overlays or virtual-display surfaces) never
  *  overwrite the main activity's layout tier. */
 internal val LocalChatCompactWidth = compositionLocalOf { false }

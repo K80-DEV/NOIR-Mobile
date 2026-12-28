@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # build-sherpa-aar.sh - Build the sherpa-onnx Android AAR from source.
 #
-# F-Droid does not accept the prebuilt sherpa-onnx static-link AAR (it embeds
+# NOIR does not ship the prebuilt sherpa-onnx static-link AAR (it embeds
 # a prebuilt static ONNX Runtime), so the release APK build compiles
 # sherpa-onnx from a pinned commit here. The result links dynamically against
 # libonnxruntime.so, which the app already ships via the Maven Central
@@ -15,7 +15,7 @@
 #                      ANDROID_NDK for the sherpa build scripts)
 #   ANDROID_HOME       Android SDK, used by the AAR gradle build
 #   SHERPA_ONNX_SRC    Optional existing sherpa-onnx checkout at the pinned
-#                      commit (the F-Droid recipe passes its srclibs checkout).
+#                      commit (optional).
 #                      When unset, the pinned commit is fetched from GitHub.
 #
 # Output: app/libs/sherpa-onnx-<version>.aar (app/libs is git-ignored;
@@ -76,7 +76,7 @@ fi
 # ── Build libsherpa-onnx-jni.so per ABI against the Maven ORT ──────────────
 # kaldi/kaldifst asserts embed absolute __FILE__ paths in .rodata (they stay
 # enabled in Release), so the .so bytes depend on the checkout location and
-# GitHub CI and the F-Droid buildserver would produce different files. The NDK
+# two build machines would produce different files. The NDK
 # legacy toolchain overrides env CXXFLAGS, so inject -ffile-prefix-map into
 # the sherpa build scripts' cmake invocation instead (the commit is pinned,
 # the pattern is stable). --build-id=none drops the .note.gnu.build-id section:
@@ -111,7 +111,7 @@ done
 # Always use the project's pinned wrapper (gradle 8.6): system gradle on CI
 # runners is far newer and incompatible with the SherpaOnnxAar AGP, and using
 # the same gradle version everywhere keeps the AAR reproducible between
-# GitHub CI and the F-Droid buildserver (both have network access).
+# two build machines (both have network access).
 AAR_PROJ="$SRC/android/SherpaOnnxAar"
 chmod +x "$AAR_PROJ/gradlew"
 (cd "$AAR_PROJ" && ./gradlew :sherpa_onnx:assembleRelease --no-daemon)

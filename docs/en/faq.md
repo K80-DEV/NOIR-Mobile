@@ -26,7 +26,7 @@ Only when the Conch device has an API key. Authenticated Conch requests use its 
 
 ## Is the Alpine sandbox available in every build? { #are-local-models-available-in-every-build }
 
-Yes. Both Google Play and F-Droid builds support local models and the optional [Linux sandbox](sandbox.md).
+Yes. NOIR runs [local models](local-model.md) and has an optional [Linux sandbox](sandbox.md).
 
 ## How do I close NOIR completely?
 
@@ -34,4 +34,4 @@ Yes. Both Google Play and F-Droid builds support local models and the optional [
 
 ## How do I back up data?
 
-Use **Settings → Import & Export**. The `.agora` file is a ZIP archive, with selectable categories and optional secrets. See [Import & Export](import-export.md).
+Use **Settings → Import & Export**. The `.noir` file is a ZIP archive, with selectable categories and optional secrets. See [Import & Export](import-export.md).

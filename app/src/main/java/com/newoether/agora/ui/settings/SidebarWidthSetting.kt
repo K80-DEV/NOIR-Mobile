@@ -31,8 +31,8 @@ import com.newoether.agora.data.DEFAULT_SIDEBAR_WIDTH_DP
 import com.newoether.agora.data.SIDEBAR_WIDTH_PRESETS
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.data.repository.setSidebarWidthDp
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import kotlinx.coroutines.launch
 
 @Composable
@@ -67,7 +67,7 @@ private fun SidebarWidthSetting(settings: SettingsRepository) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -80,7 +80,7 @@ private fun SidebarWidthSetting(settings: SettingsRepository) {
                         } else {
                             R.string.sidebar_width_value
                         }
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = { Text(stringResource(labelRes, widthDp)) },
                             modifier = Modifier.semantics { selected = isSelected },
                             leadingIcon = {

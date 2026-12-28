@@ -54,7 +54,7 @@ import com.newoether.agora.R
 import com.newoether.agora.automation.LongTask
 import com.newoether.agora.data.local.LoopEntity
 import com.newoether.agora.service.LongTaskNotifier
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.LoopControls
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -86,7 +86,7 @@ internal fun LoopStatusBackdrop(
     longTask: LongTask? = null,
     onGoOn: () -> Unit = {},
 ) {
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
 
     AnimatedContent(
         targetState = loop,

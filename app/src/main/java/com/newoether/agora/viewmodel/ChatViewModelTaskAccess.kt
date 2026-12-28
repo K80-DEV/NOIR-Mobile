@@ -1,7 +1,7 @@
 package com.newoether.agora.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.automation.TaskServerException
 import com.newoether.agora.data.local.TaskEntity
 import kotlinx.coroutines.flow.StateFlow
@@ -25,10 +25,10 @@ internal suspend fun ChatViewModel.getTask(taskId: String) = taskManager.getTask
 
 /** The NOIR server that shares its tasks with this phone. */
 internal val ChatViewModel.noirTasks
-    get() = getApplication<AgoraApplication>().requireContainer().noirTasks
+    get() = getApplication<NoirApplication>().requireContainer().noirTasks
 
 internal val ChatViewModel.taskModels
-    get() = getApplication<AgoraApplication>().requireContainer().taskModels
+    get() = getApplication<NoirApplication>().requireContainer().taskModels
 
 /** [onDone] gets null when the task was saved. */
 internal fun ChatViewModel.saveTask(

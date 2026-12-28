@@ -17,8 +17,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,7 +45,7 @@ class PhoneBorderMotionTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Color.Red)) {
-                CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduced || disabled, disabled)) {
+                CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduced || disabled, disabled)) {
                     Box(Modifier.size(300.dp, 500.dp).background(Color.White).testTag("border")) {
                         PhoneEffect(runtime, overlay)
                     }

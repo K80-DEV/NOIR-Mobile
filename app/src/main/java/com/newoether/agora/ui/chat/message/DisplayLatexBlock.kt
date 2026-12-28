@@ -25,7 +25,6 @@ import com.mikepenz.markdown.compose.LocalImageTransformer
 import com.mikepenz.markdown.model.ImageWidth
 import com.newoether.agora.ui.components.formulaAlternateText
 import com.newoether.agora.ui.components.isDisplayLatexLink
-import com.newoether.agora.ui.components.latexSourceForLink
 import com.newoether.agora.util.horizontalEdgeFade
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes

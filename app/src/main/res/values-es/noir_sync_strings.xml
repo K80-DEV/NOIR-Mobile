@@ -194,6 +194,8 @@
     <string name="noir_link_title">¿Abrir esta dirección?</string>
     <string name="noir_link_from">NOIR ha compuesto esta dirección. Comprueba que no contenga nada privado, porque el sitio puede leerla entera.</string>
     <string name="link_question">¿Abrir esta dirección?\n\n%1$s\n\nLa ha compuesto el asistente. Comprueba que no contenga nada privado, porque %2$s puede leerla entera.</string>
+    <string name="link_question_inside">¿Abrir este dispositivo de tu propia red?\n\n%1$s\n\nLleva a %2$s. No lo has mencionado en este chat. Una página web puede enviar allí al asistente, por ejemplo a tu router. Ábrelo solo si lo esperas.</string>
+    <string name="noir_link_inside">Esto lleva a un dispositivo de la red de tu servidor NOIR (%1$s) que no has mencionado en el chat. Una página web puede enviar allí a la IA. Ábrelo solo si lo esperas.</string>
     <string name="link_open_once">Abrir una vez</string>
     <string name="link_open_always">Abrir siempre %1$s</string>
     <string name="link_no">No</string>
@@ -204,7 +206,7 @@
     <string name="links_remove">Volver a preguntar por %1$s</string>
     <string name="noir_keys_title">Claves de API y conexiones</string>
     <string name="noir_keys_sync">Sincronizar claves de API y conexiones</string>
-    <string name="noir_keys_sync_info">Claves de proveedores y búsqueda, GitHub, Home Assistant, Nextcloud y OPNsense. Google y Microsoft requieren iniciar sesión en cada dispositivo. Si borras una clave, solo se borra en un lado.</string>
+    <string name="noir_keys_sync_info">Claves de proveedores y búsqueda, tu proveedor personalizado, conexiones y servidores MCP. Google y Microsoft requieren iniciar sesión en cada dispositivo. Lo que borras solo se borra en un lado.</string>
     <string name="noir_keys_again">Introducir la contraseña de nuevo</string>
     <string name="noir_keys_again_info">La sincronización de claves terminó con el último inicio de sesión.</string>
     <string name="noir_keys_ask">Introduce la contraseña de tu cuenta de NOIR. Después, este teléfono podrá leer y cambiar las claves guardadas en ella. El sitio web sigue sin mostrarlas.</string>

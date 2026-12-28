@@ -55,8 +55,8 @@ import com.newoether.agora.api.local.wantsQualcommLibrary
 import com.newoether.agora.api.measureLocalSpeed
 import com.newoether.agora.data.LocalChatModelConfig
 import com.newoether.agora.data.isPixelTpuModelPath
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.viewmodel.ChatViewModel
 import java.io.File
 import java.util.Locale
@@ -305,9 +305,9 @@ private fun TestModelPicker(
             leadingContent = { Icon(Icons.Rounded.Memory, null, tint = MaterialTheme.colorScheme.primary) },
             trailingContent = { Icon(Icons.Rounded.ArrowDropDown, null) },
         )
-        AgoraDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        NoirDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             models.forEach { model ->
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = { Text(model.alias) },
                     onClick = { expanded = false; onSelect(model) },
                     leadingIcon = {

@@ -1,7 +1,6 @@
 package com.newoether.agora.viewmodel
 
 import android.content.Context
-import com.newoether.agora.PHONE_USE_SUPPORTED
 import com.newoether.agora.R
 import com.newoether.agora.api.ProviderRequestInput
 import com.newoether.agora.api.ProviderRequestResolver
@@ -27,7 +26,6 @@ import com.newoether.agora.data.local.NewChatPersistEntity
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.ModelId
-import com.newoether.agora.model.ModelThinkingCapabilities
 import com.newoether.agora.model.OpenAiServiceTiers
 import com.newoether.agora.model.apiModelName
 import com.newoether.agora.util.Constants
@@ -581,10 +579,10 @@ class GenerationRequestBuilder(
         val subagentModelIds = settings.subagentEnabledModels.value.orEmpty()
             .intersect(enabledModelIds).sorted()
         val genCtx = GenerationContext(
-            phoneEnabled = PHONE_USE_SUPPORTED && phoneToolsEnabled && phoneConfig.enabled,
+            phoneEnabled = phoneToolsEnabled && phoneConfig.enabled,
             phoneMode = phoneConfig.mode,
             phoneAllowAutomation = phoneConfig.allowAutomation,
-            phoneReady = PHONE_USE_SUPPORTED && phoneToolsEnabled && phoneConfig.enabled && !lowContextModeEnabled &&
+            phoneReady = phoneToolsEnabled && phoneConfig.enabled && !lowContextModeEnabled &&
                 (!automationCaller || phoneConfig.allowAutomation) && phoneReady(phoneConfig.mode),
             automationCaller = automationCaller,
             conversationId = currentId,
@@ -654,6 +652,7 @@ class GenerationRequestBuilder(
             transcriptionAnthropicCacheTtl = anthropicCacheTtlForProvider(
                 transcriptionProviderName, cacheTtl, cacheProviders,
             ),
+            transcriptionEngine = settings.serverPlan(transcriptionProviderName, providerRegistry.getEffectiveBaseUrl(transcriptionProviderName)).copy(aside = true).fields(),
             transcriptionModelId = resolveTranscriptionModelId(transcriptionModel),
             transcriptionApiKey = resolveTranscriptionApiKey(transcriptionModel),
             transcriptionBaseUrl = resolveTranscriptionBaseUrl(transcriptionModel)

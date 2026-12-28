@@ -5,7 +5,7 @@ import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import androidx.savedstate.findViewTreeSavedStateRegistryOwner
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.api.LocalModelRuntime
 import com.newoether.agora.data.local.NewChatPersistEntity
 import com.newoether.agora.service.AppForegroundTracker
@@ -34,7 +34,7 @@ import org.robolectric.shadows.ShadowVoiceInteractionSession
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
-    sdk = [35], application = AgoraApplication::class,
+    sdk = [35], application = NoirApplication::class,
     // Robolectric then skips the loading of native libraries there.
     instrumentedPackages = ["com.newoether.agora.api"],
 )
@@ -45,7 +45,7 @@ class AssistantSessionTest {
 
     @Test
     fun thePanelOpensInAWindowWithoutAnActivity() {
-        val app = RuntimeEnvironment.getApplication() as AgoraApplication
+        val app = RuntimeEnvironment.getApplication() as NoirApplication
         runBlocking {
             // There are no native libraries here, so the first start of the app fails.
             mockkObject(LocalModelRuntime)

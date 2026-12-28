@@ -41,8 +41,8 @@ import com.newoether.agora.data.ModelDownloadSource
 import com.newoether.agora.speech.SpeechCloudPreset
 import com.newoether.agora.speech.SpeechCloudPresets
 import com.newoether.agora.speech.SpeechLanguages
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.rememberUnsavedChangesBack
 import com.newoether.agora.viewmodel.ChatViewModel
 
@@ -270,14 +270,14 @@ internal fun SpeechRecognitionEditor(
                                                 IconButton(onClick = { modelMenu = true }) {
                                                     Icon(Icons.Rounded.ArrowDropDown, stringResource(R.string.speech_model_presets))
                                                 }
-                                                AgoraDropdownMenu(
+                                                NoirDropdownMenu(
                                                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                                     tonalElevation = 16.dp,
                                                     expanded = modelMenu,
                                                     onDismissRequest = { modelMenu = false },
                                                 ) {
                                                     preset.models.forEach { model ->
-                                                        AgoraDropdownMenuItem(
+                                                        NoirDropdownMenuItem(
                                                             text = { Text(model) },
                                                             onClick = {
                                                                 draft = draft.copy(model = model)
@@ -398,14 +398,14 @@ internal fun SpeechDropdownItem(
                     textAlign = TextAlign.End,
                     modifier = Modifier.widthIn(max = 120.dp),
                 )
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     tonalElevation = 16.dp,
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
                 ) {
                     options.forEach { (key, label) ->
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = { Text(label) },
                             enabled = enabled,
                             leadingIcon = {

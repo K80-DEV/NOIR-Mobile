@@ -39,9 +39,6 @@
     <string name="phone_background_close">Đóng</string>
     <string name="phone_background_show">Hiện bản xem trước</string>
     <string name="phone_thinking">Đang suy nghĩ</string>
-    <string name="phone_waiting">Đang chờ bạn trả lời</string>
-    <string name="phone_answer">Câu trả lời của bạn</string>
-    <string name="phone_send">Gửi</string>
     <string name="phone_claim">Nhận quyền điều khiển</string>
     <string name="phone_release">Nhả quyền điều khiển</string>
     <string name="phone_screenshot">Ảnh chụp màn hình</string>
@@ -90,7 +87,6 @@
     <string name="phone_background_tablet">Máy tính bảng</string>
     <string name="phone_background_dpi">Mật độ (dpi)</string>
     <string name="phone_background_custom">Tùy chỉnh</string>
-    <string name="phone_background_resolution">Độ phân giải</string>
     <string name="phone_background_resolution_value">%1$d × %2$d px ở %3$d dpi, %4$d × %5$d dp</string>
     <string name="phone_background_short_side">Cạnh ngắn (px)</string>
     <string name="phone_background_long_side">Cạnh dài (px)</string>

@@ -19,7 +19,7 @@ import androidx.lifecycle.viewModelScope
 import com.newoether.agora.R
 import com.newoether.agora.model.ChatConversation
 import com.newoether.agora.sync.PeerSyncService
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.icons.SyncDesktopIcon
 import com.newoether.agora.viewmodel.ChatViewModel
 import com.newoether.agora.viewmodel.PeerNewChatScope
@@ -47,7 +47,7 @@ internal fun ChatSyncItem(
     label: Int = R.string.peer_start,
     onClick: () -> Unit,
 ) {
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         modifier = Modifier.semantics { toggleableState = ToggleableState(checked) },
         text = {
             Column {
@@ -107,13 +107,13 @@ internal fun DrawerPeerActions(
 ) {
     val error = stringResource(R.string.peer_unsupported)
     val audience = peer.pairId
-    AgoraDropdownMenuItem(
+    NoirDropdownMenuItem(
         text = { Text(stringResource(if (shared) R.string.peer_stop else R.string.peer_start)) },
         leadingIcon = { Icon(if (shared) Icons.Rounded.SyncDisabled else SyncDesktopIcon, null) },
         enabled = enabled,
         onClick = { changeChatSync(viewModel, peer, id, shared, audience, error, stop = shared) },
     )
-    if (shared) AgoraDropdownMenuItem(
+    if (shared) NoirDropdownMenuItem(
         text = { Text(stringResource(R.string.peer_details)) },
         leadingIcon = { Icon(Icons.Rounded.Info, null) },
         onClick = { dismiss(); details() },

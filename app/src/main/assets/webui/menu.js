@@ -1,4 +1,4 @@
-// AgoraDropdownMenu: the one popup menu the whole browser frame opens its items from.
+// NoirDropdownMenu: the one popup menu the whole browser frame opens its items from.
 import { useLayoutEffect, useRef } from "./vendor/preact-hooks.mjs";
 import { html, runSpring } from "./html.js";
 import { t } from "./i18n.js";

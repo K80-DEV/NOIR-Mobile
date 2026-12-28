@@ -18,8 +18,8 @@ import com.newoether.agora.R
 import com.newoether.agora.data.ShellDeviceConfig
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.sandbox.SandboxMirror
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.ChatViewModel
 import io.mockk.every
 import io.mockk.mockk
@@ -70,7 +70,7 @@ class SettingsShellGuideNavigationTest {
                 R.string.documentation, R.string.shell_add_device,
             ).associateWith { resources.getString(it) }
             CompositionLocalProvider(
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
                 LocalSettingsScrollRetention provides retention,
                 LocalSettingsScrollRetentionActive provides active,
             ) {

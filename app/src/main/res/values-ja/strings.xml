@@ -13,8 +13,7 @@
     <string name="video_preview">動画のプレビュー</string>
     <string name="video_playback_failed">この動画を再生できません。ファイルが見つからないか、破損している可能性があります。</string>
     <string name="audio_playback_failed">この音声を再生できません。ファイルが見つからないか、破損している可能性があります。</string>
-    <string name="total_tokens">合計: %1$d トークン</string>
-    <string name="welcome_to_agora">NOIR へようこそ。</string>
+    <string name="welcome_to_noir">NOIR へようこそ。</string>
     <string name="database_incompatible">データベースが非互換です</string>
     <string name="database_incompatible_desc">データベースはこのバージョンの NOIR と互換性がありません。データベースを消去してアプリを再起動してください。</string>
     <string name="quit">終了</string>
@@ -30,18 +29,15 @@
     <string name="delete_compact_message_confirm">このコンパクト メッセージだけが削除されます。</string>
     <string name="recompact">再コンパクト</string>
     <string name="delete_message_confirm">このメッセージとそれに続くすべての返信が完全に削除されます。</string>
-    <string name="conversation_prompt">会話プロンプト</string>
     <string name="global_default_format">グローバルデフォルト（%1$s）</string>
     <string name="save">保存</string>
 
     <!-- Local Chat Provider -->
-    <string name="local_chat_models">ローカルチャットモデル</string>
     <string name="local_models_title">ローカルモデル</string>
     <string name="local_model_idle_retention">モデルのアイドル保持時間</string>
     <string name="local_model_idle_retention_desc">未使用のローカルモデルをアンロードするまでメモリに保持する時間</string>
     <string name="local_model_idle_retention_immediate">即時</string>
     <string name="local_model_idle_retention_minutes">%1$d 分</string>
-    <string name="local_chat_models_count">%1$d 個のモデルをインポート済み</string>
     <string name="local_title">ローカル</string>
     <string name="not_configured">未設定</string>
     <string name="provider_built_in">組み込みプロバイダー</string>
@@ -57,9 +53,6 @@
     <string name="local_temperature">温度</string>
     <string name="local_top_p">Top P</string>
     <string name="local_max_tokens">最大トークン</string>
-    <string name="local_mmproj_path">ビジョンプロジェクターのパス（任意）</string>
-    <string name="local_mmproj_path_hint">ビジョン用 mmproj .gguf ファイルのパス</string>
-    <string name="local_mmproj_path_label">ビジョンプロジェクター（.mmproj）</string>
     <string name="local_chat_delete_title">ローカルモデルを削除しますか?</string>
     <string name="local_chat_delete_text">\'%1$s\' を削除してもよろしいですか? モデルファイルも削除されます。</string>
     <string name="model_id_label">モデル ID</string>
@@ -80,19 +73,15 @@
     <string name="about_info">情報</string>
     <string name="about_links">リンク</string>
     <string name="about_developer">開発者</string>
-    <string name="about_website">公式サイト</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">スポンサーになる</string>
     <string name="about_sponsor_unavailable">GitHub Sponsors はまだご利用いただけません。</string>
     <string name="about_issue_tracker">課題トラッカー</string>
-    <string name="about_contribute">貢献する</string>
     <string name="about_privacy_policy">プライバシーポリシー</string>
-    <string name="about_source_code">ソースコード</string>
     <string name="about_license">ライセンス</string>
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">v2.1.0 までのバージョンは MIT ライセンスで公開されていました。</string>
     <string name="about_version">バージョン</string>
-    <string name="about_updates">アップデート</string>
     <string name="about_check_updates">アップデートを確認</string>
     <string name="about_check_updates_desc">GitHub で最新リリースを確認</string>
     <string name="about_auto_update">アップデートを自動確認</string>
@@ -110,7 +99,7 @@
     <string name="data_export_title">データをエクスポート</string>
     <string name="data_export_subtitle">会話、メモリ、プロンプト、設定をファイルに保存します。</string>
     <string name="data_import_title">データをインポート</string>
-    <string name="data_import_subtitle">以前の .agora/.cairn エクスポートファイルから復元します。</string>
+    <string name="data_import_subtitle">以前の .noir/.cairn/.agora エクスポートファイルから復元します。</string>
     <string name="export_category_conversations">会話とメッセージ</string>
     <string name="export_category_memories">メモリ</string>
     <string name="export_category_system_prompts">システムプロンプト</string>
@@ -140,30 +129,20 @@
     <string name="loading_label">読み込み中…</string>
     <string name="import_success">インポートが完了しました: %1$s</string>
     <string name="import_failed">インポートに失敗しました: %1$s</string>
-    <string name="import_invalid_file">無効な .agora/.cairn ファイルです。有効なエクスポートを選択してください。</string>
+    <string name="import_invalid_file">無効な .noir/.cairn/.agora ファイルです。有効なエクスポートを選択してください。</string>
     <string name="import_no_data">このエクスポートファイルにはインポート可能なデータがありません。</string>
 
     <!-- Claude Chat Import -->
     <string name="third_party_import">サードパーティ</string>
     <string name="claude_import_title">Claude からインポート</string>
     <string name="claude_import_subtitle">Claude のエクスポート .zip ファイルから会話をインポートします。</string>
-    <string name="claude_import_select_file">Claude のエクスポートファイルを選択</string>
-    <string name="claude_import_no_file">ファイルが選択されていません</string>
     <string name="claude_import_conversations">会話</string>
     <string name="claude_import_messages">メッセージ</string>
-    <string name="claude_import_human">あなたから</string>
-    <string name="claude_import_assistant">Claude から</string>
-    <string name="claude_import_has_attachments">添付あり</string>
-    <string name="claude_import_no_attachments">添付なし</string>
     <string name="claude_import_strategy">インポート方法</string>
-    <string name="claude_import_replace">置換</string>
-    <string name="claude_import_merge">マージ</string>
     <string name="claude_import_error_detail">インポートに失敗しました: %1$s</string>
     <string name="claude_import_success">インポートに成功しました</string>
     <string name="claude_import_success_detail">%1$d 件の会話をインポートしました（%2$d 件のメッセージ）。</string>
     <string name="claude_import_import">インポート</string>
-    <string name="claude_import_progress">インポート中…</string>
-    <string name="claude_import_preview_title">インポートのプレビュー</string>
     <string name="claude_import_no_data">このファイルにはインポート可能なデータがありません。</string>
     <string name="gpt_import_title">ChatGPT からインポート</string>
     <string name="gpt_import_subtitle">ChatGPT のエクスポート .zip ファイルから会話をインポートします。</string>
@@ -173,7 +152,6 @@
     <string name="gpt_import_success">インポートに成功しました</string>
     <string name="gpt_import_success_detail">%1$d 件の会話をインポートしました（%2$d 件のメッセージ）。</string>
     <string name="gpt_import_import">インポート</string>
-    <string name="gpt_import_progress">インポート中…</string>
     <string name="gpt_import_no_data">このファイルにはインポート可能なデータがありません。</string>
     <string name="select_all">すべて選択</string>
     <string name="deselect_all">すべて選択解除</string>
@@ -194,20 +172,12 @@
     <string name="file_too_large">ファイルが大きすぎます（最大 100 MiB）</string>
     <string name="file_sandbox_required">このファイルを添付するには Local Sandbox をインストールして有効にしてください。</string>
     <string name="attachment_copy_failed_image">画像の読み込みに失敗しました</string>
-    <string name="attachment_copy_failed_file">ファイルの読み込みに失敗しました</string>
-    <string name="pdf_render_failed">PDF のレンダリングに失敗しました</string>
     <string name="pdf_selected">選択済み</string>
 
     <!-- Caching & Sync -->
-    <string name="messages_not_cached">%2$d 件中 %1$d 件のメッセージが未キャッシュです。</string>
     <string name="cache_now">今すぐキャッシュ</string>
-    <string name="no_messages_to_cache">キャッシュするメッセージがありません。</string>
-    <string name="all_messages_already_cached">%1$d 件すべてのメッセージは既にキャッシュ済みです。</string>
-    <string name="no_api_key_configured">API キーが設定されていません。</string>
     <string name="no_api_key_for_provider">%s の認証情報が設定されていません。設定で API キーまたはベース URL を追加してください。</string>
     <string name="local_model_not_found">ローカルモデルファイルが見つかりません。モデルを再インポートしてください。</string>
-    <string name="all_messages_cached">%1$d 件すべてのメッセージをキャッシュしました。</string>
-    <string name="cached_partial_failed">%2$d 件中 %1$d 件をキャッシュしました。%3$d 件失敗しました。</string>
     <string name="retry">再試行</string>
     <string name="parse_error">解析エラー</string>
     <string name="unknown_error">不明なエラー</string>
@@ -246,7 +216,6 @@
     <string name="onboarding_skip">スキップ</string>
     <string name="onboarding_continue">続行</string>
     <string name="onboarding_get_started">始める</string>
-    <string name="onboarding_skip_for_now">今はスキップ</string>
     <string name="onboarding_api_key_hint">API キーを入力…</string>
     <string name="onboarding_ollama_hint">http://localhost:11434</string>
     <string name="onboarding_import_gguf">GGUF モデルをインポート</string>
@@ -292,8 +261,6 @@
     <string name="shell_ssh_verify_title">SSH ホストキーを検証</string>
     <string name="shell_ssh_verify_message">信頼する前に、このフィンガープリントがサーバーと一致することを確認してください。固定することで中間者攻撃から保護されます。</string>
     <string name="shell_ssh_trust">信頼して固定</string>
-    <string name="shell_ssh_verify_failed">ホストに接続できませんでした: %1$s</string>
-    <string name="shell_ssh_verifying">接続中…</string>
     <string name="shell_ssh_unpin">固定したキーを削除</string>
     <!-- Remote shell confirmation gate -->
     <string name="shell_confirm_title">\"%1$s\" での操作を許可しますか?</string>
@@ -341,15 +308,10 @@
     <string name="import_file_too_large">ファイルが大きすぎます（%1$d MB）。より小さいエクスポートファイルを選択してください。</string>
     <string name="import_out_of_memory">このファイルをインポートするためのメモリが不足しています。より小さいエクスポートを選択してください。</string>
     <string name="local_context_exceeded">この会話には %1$d 個のプロンプトトークンが必要ですが、ローカルモデルのコンテキストは %2$d トークンです。コンテキストウィンドウを減らすか、モデルのコンテキストサイズを増やしてください。</string>
-    <string name="queue_clear_all">すべて消去</string>
-    <string name="tool_background_job_running">バックグラウンドジョブ %1$s を実行中</string>
     <string name="tool_execution_stopped">ツールの実行を停止しました</string>
-    <string name="tool_exit_code">終了 %1$d</string>
-    <string name="tool_exit">終了</string>
     <string name="tool_shell_returned_code">コマンドは %1$d を返しました</string>
     <string name="tool_shell_detail_executed">実行済み</string>
     <string name="tool_shell_detail_returned_code">戻り値 %1$d</string>
-    <string name="tool_shell_returned">戻り値</string>
     <string name="tool_found_no_matches">一致する項目はありません</string>
     <string name="tool_line_count">%1$d 行</string>
     <string name="tool_listing_shell_jobs">シェルジョブを一覧表示中…</string>
@@ -359,21 +321,15 @@
     <string name="tool_reading_shell_job">シェルジョブ %1$s を読み取り中…</string>
     <string name="tool_waiting_shell_job">シェルジョブ %1$s を待機中…</string>
     <string name="tool_waited_shell_job">シェルジョブ %1$s の待機が完了しました</string>
-    <string name="tool_shell_executed_successfully">コマンドを正常に実行しました</string>
     <string name="tool_shell_execution_completed">コマンドの実行が完了しました</string>
-    <string name="tool_shell_exit_summary">終了 %1$d · %2$d バイト</string>
     <string name="tool_shell_job">シェルジョブを取得</string>
     <string name="tool_wait_for_job">シェルジョブを待機</string>
-    <string name="tool_shell_job_count">%1$d 件のシェルジョブを一覧表示</string>
     <string name="tool_shell_job_status">シェルジョブ %1$s を読み取りました</string>
     <string name="tool_shell_jobs">シェルジョブを一覧表示</string>
-    <string name="tool_shell_returned_exit_code">コマンドが終了コード %1$d を返しました</string>
     <string name="tool_state_executing">実行中</string>
     <string name="tool_state_failed">失敗</string>
     <string name="tool_state_timeout">タイムアウト</string>
-    <string name="tool_state_running">実行中</string>
     <string name="tool_state_stopped">停止</string>
-    <string name="tool_state_succeeded">成功</string>
     <string name="tool_stop_shell_job">シェルジョブを停止</string>
     <string name="tool_stopped_shell_job">シェルジョブ %1$s を停止しました</string>
     <string name="tool_stopping_shell_job">シェルジョブ %1$s を停止中…</string>
@@ -408,7 +364,6 @@
     <string name="thinking_segment_display_mode_desc">思考セグメントを開く場所を選択</string>
     <string name="thinking_segment_display_card">カード</string>
     <string name="thinking_segment_display_bottom_sheet">ボトムシート</string>
-    <string name="thinking_segments_title">思考セグメント</string>
     <string name="context_usage_messages">約 %1$s / %2$s tokens</string>
 
     <string name="context_part_system">システムプロンプト</string>
@@ -417,7 +372,7 @@
     <string name="context_part_free">空き</string>
     <string name="context_part_reserved">予約済み</string>
     <string name="context_part_used">使用済み</string>
-    <string name="ask_agora_action">NOIR に質問</string>
+    <string name="ask_noir_action">NOIR に質問</string>
     <string name="context_compact_streaming">コンテキストを圧縮中…</string>
     <string name="context_compact_error">圧縮エラー</string>
     <string name="context_compact_stopped">圧縮を停止しました</string>
@@ -429,8 +384,6 @@
     <string name="context_compact_generation_not_started">圧縮生成を開始できませんでした</string>
     <string name="context_compact_message_disappeared">圧縮メッセージが見つからなくなりました</string>
     <string name="context_compact_open_conversation">先に会話を開いてください</string>
-    <string name="context_boundary_active">コンパクト境界が有効</string>
-    <string name="context_boundary_none">コンパクト境界なし</string>
 
     <!-- Developer Options -->
     <string name="settings_group_developer">開発者</string>
@@ -561,7 +514,6 @@
     <string name="provider_account_sign_out">ログアウト</string>
     <string name="models_show_provider_name">プロバイダー名を表示</string>
     <string name="models_show_provider_name_desc">モデル名の後にプロバイダー名を追加します。</string>
-    <string name="remote_resume_history">この会話を続ける</string>
     <string name="thought_for_a_while">しばらく思考しました</string>
     <string name="thought_for_a_while_called_tools">しばらく思考し、%1$d 個のツールを呼び出しました</string>
     <string name="remote_device">デバイス</string>
@@ -689,7 +641,6 @@
     <string name="usage_cached">キャッシュ入力</string>
     <string name="usage_cache_hit">キャッシュヒット率</string>
             <string name="usage_chart_daily">日別トークン</string>
-            <string name="usage_chart_weekly">週別トークン</string>
             <string name="usage_by_model">モデル別トークン</string>
         <string name="usage_other">その他</string>
     <string name="session_tools_header">%1$d / %2$d（%3$d トークン）</string>

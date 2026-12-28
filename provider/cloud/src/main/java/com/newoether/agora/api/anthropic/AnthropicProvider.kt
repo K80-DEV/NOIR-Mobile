@@ -32,11 +32,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import com.newoether.agora.api.util.ToolSchemaJson
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 
 @Serializable
 internal data class AnthropicRequest(
@@ -393,7 +391,7 @@ class AnthropicProvider(
                     requiredArrayFields = setOf("messages"),
                 )
                 DebugLog.d(
-                    "AgoraAPI",
+                    "NoirAPI",
                     "[$name] request model=$modelName messages=${requestBody.messages.size} " +
                         "thinking=${thinking?.type} tools=${anthropicTools?.size ?: 0}",
                 )
@@ -418,7 +416,7 @@ class AnthropicProvider(
                     val retryable = e.asRetryableTransportError()
                     if (retryable != null && attempt < maxAttempts) {
                         DebugLog.w(
-                            "AgoraAPI",
+                            "NoirAPI",
                             "[$name] Transport failure opening the stream on attempt " +
                                 "$attempt/$maxAttempts (${e.javaClass.simpleName}), retrying",
                         )
@@ -479,7 +477,7 @@ class AnthropicProvider(
                                 }
                             } catch (e: Exception) {
                                 DebugLog.e(
-                                    "AgoraAPI",
+                                    "NoirAPI",
                                     "[$name] malformed stream payload exception=${e.javaClass.simpleName}",
                                 )
                                 eventRouter.captureParseError(
@@ -514,7 +512,7 @@ class AnthropicProvider(
                         alreadyReportedError = eventRouter.reportedError || reportedError,
                         timedOut = timedOut,
                     )
-                    DebugLog.d("AgoraSSE",
+                    DebugLog.d("NoirSSE",
                         "[$name] stream_end ${termination.describe()} " +
                         "tool_use_blocks=${eventRouter.toolUseBlockStarts} " +
                         "attempt=$attempt/$maxAttempts"
@@ -522,7 +520,7 @@ class AnthropicProvider(
 
                     if (termination.isRetryable && attempt < maxAttempts) {
                         // Consumers roll back only this attempt before the retry begins.
-                        DebugLog.w("AgoraAPI",
+                        DebugLog.w("NoirAPI",
                             "[$name] Incomplete stream on attempt $attempt/$maxAttempts, retrying")
                         val retryDelayMs = ProviderRetryPolicy.delayMillis(attempt)
                         emit(
@@ -543,7 +541,7 @@ class AnthropicProvider(
                     val errorRaw = handle.errorBody.orEmpty()
                     val responseBytes = errorRaw.toByteArray(Charsets.UTF_8).size
                     DebugLog.e(
-                        "AgoraAPI",
+                        "NoirAPI",
                         "[$name] HTTP ${handle.code} responseBytes=$responseBytes",
                     )
 
@@ -555,7 +553,7 @@ class AnthropicProvider(
                         ) && attempt < maxAttempts
                     ) {
                         val retryDelayMs = ProviderRetryPolicy.delayMillis(attempt, handle.retryAfter)
-                        DebugLog.w("AgoraAPI", "[$name] Transient error ${handle.code} on attempt $attempt/$maxAttempts, retrying in ${retryDelayMs}ms...")
+                        DebugLog.w("NoirAPI", "[$name] Transient error ${handle.code} on attempt $attempt/$maxAttempts, retrying in ${retryDelayMs}ms...")
                         emit(StreamEvent.Retrying(
                             attempt, ProviderRetryPolicy.MAX_RETRIES,
                             error = providerHttpError(handle.code, errorRaw),
@@ -572,7 +570,7 @@ class AnthropicProvider(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: RequestFormatException) {
-            DebugLog.e("AgoraAPI", "[$name] blocked invalid request: ${e.violations.joinToString()}")
+            DebugLog.e("NoirAPI", "[$name] blocked invalid request: ${e.violations.joinToString()}")
             emit(StreamEvent.Error(GenerationError.RequestFormat(name, e.violations.joinToString())))
         } catch (e: java.net.SocketTimeoutException) {
             emit(StreamEvent.Error(GenerationError.Timeout))

@@ -21,14 +21,10 @@
     <string name="search_desc">Truy cập lịch sử cuộc trò chuyện và phương thức tìm kiếm</string>
 
     <!-- Settings - Provider Page -->
-    <string name="provider_api_provider">Nhà cung cấp AI</string>
     <string name="provider_base_url">URL gốc</string>
     <string name="provider_api_keys">Khóa API</string>
-    <string name="provider_api_keys_optional">Khóa API (Tùy chọn)</string>
     <string name="provider_no_keys">Chưa cấu hình khóa cho %1$s</string>
-    <string name="provider_keys_count">Đã cấu hình %1$d khóa</string>
     <string name="provider_add_key">Thêm khóa mới</string>
-    <string name="provider_select_provider">Chọn nhà cung cấp AI</string>
     <string name="provider_edit_key">Sửa khóa API</string>
     <string name="provider_add_key_title">Thêm khóa API</string>
     <string name="provider_key_name_hint">Tên (ví dụ: Không gian làm việc)</string>
@@ -40,10 +36,7 @@
     <string name="provider_delete">Xóa</string>
     <string name="provider_edit">Sửa</string>
     <string name="provider_cancel">Hủy</string>
-    <string name="custom_provider_badge">Tùy chỉnh</string>
-    <string name="custom_provider_add">Thêm</string>
     <string name="custom_provider_add_title">Thêm nhà cung cấp</string>
-    <string name="custom_provider_empty">Chưa thêm nhà cung cấp tùy chỉnh nào</string>
     <string name="settings_group_multimodal">Đa phương thức</string>
     <string name="settings_image_gen">Tạo hình ảnh</string>
     <string name="settings_image_gen_desc">Tạo hình ảnh từ mô tả văn bản</string>
@@ -53,10 +46,8 @@
     <string name="image_gen_no_model">Chưa chọn mô hình</string>
     <string name="image_gen_select_model">Chọn mô hình hình ảnh</string>
     <string name="image_gen_size">Kích thước mặc định</string>
-    <string name="image_gen_size_hint">1024x1024</string>
     <string name="image_gen_show_all">Hiển thị tất cả mô hình</string>
     <string name="tool_generate_image">Tạo hình ảnh</string>
-    <string name="tool_generating_image">Đang tạo hình ảnh…</string>
     <string name="tool_generated_image">Đã tạo hình ảnh</string>
     <string name="img_action_save">Lưu vào thư viện</string>
     <string name="img_action_share">Chia sẻ</string>
@@ -78,8 +69,6 @@
 
     <!-- Settings - Prompts Page -->
     <string name="prompts_title">Gợi ý hệ thống</string>
-    <string name="prompts_default">Gợi ý hệ thống mặc định</string>
-    <string name="prompts_default_desc">Định nghĩa vai trò hoặc quy tắc toàn cục</string>
     <string name="prompts_add">Thêm gợi ý mới</string>
     <string name="prompts_edit_title">Sửa gợi ý hệ thống</string>
     <string name="prompts_add_title">Thêm gợi ý hệ thống</string>
@@ -103,18 +92,12 @@
     <string name="template_tab_system_desc">Xác định thông điệp hệ thống được gửi tới mô hình.</string>
     <string name="template_tab_user_desc">Xác định cấu trúc bao quanh mỗi tin nhắn thông thường của người dùng.</string>
     <string name="template_tab_assistant_desc">Xác định cấu trúc bao quanh mỗi tin nhắn thông thường của trợ lý.</string>
-    <string name="template_empty_hint">Không có mục nào. Thêm văn bản hoặc biến bên dưới.</string>
-    <string name="template_add_text">Thêm văn bản</string>
     <string name="template_add_variable">Thêm biến</string>
     <string name="template_user_message">Tin nhắn của người dùng</string>
     <string name="template_assistant_reply">Phản hồi của trợ lý</string>
     <string name="template_preview">Xem trước</string>
     <string name="template_preview_empty">(Trống)</string>
     <string name="template_variable_picker_title">Chọn biến</string>
-    <string name="template_custom_text_label">Văn bản</string>
-    <string name="template_insert_title">Chèn mục</string>
-    <string name="template_move_up">Di chuyển lên</string>
-    <string name="template_move_down">Di chuyển xuống</string>
 
     <!-- Settings - Models Page -->
     <string name="models_title">Mô hình</string>
@@ -129,10 +112,8 @@
     <string name="models_search_empty">Không có mô hình phù hợp</string>
     <string name="models_clear_search">Xóa tìm kiếm mô hình</string>
     <string name="models_custom_exists">Mô hình này đã tồn tại</string>
-    <string name="models_available">Mô hình khả dụng</string>
     <string name="models_sync">Đồng bộ từ tất cả nhà cung cấp</string>
     <string name="models_sync_desc">Lấy danh sách mô hình mới nhất từ tất cả các API đã cấu hình</string>
-    <string name="models_count">Có %1$d mô hình khả dụng</string>
     <string name="models_count_status">Đã bật %1$d · tổng cộng %2$d</string>
     <string name="models_search_count_status">Đã bật %1$d · %2$d kết quả</string>
     <string name="models_delete_custom_title">Xóa mô hình tùy chỉnh?</string>
@@ -149,8 +130,6 @@
     <string name="context_window">Cửa sổ ngữ cảnh</string>
     <string name="context_window_desc">Ngữ cảnh tối đa khả dụng cho một lần tạo</string>
     <string name="context_window_default">Cửa sổ ngữ cảnh mặc định</string>
-    <string name="context_token_budget_value">Ước tính %1$s token</string>
-    <string name="context_retain">Giữ lại %1$d tin nhắn gần đây</string>
     <string name="context_visualize">Trực quan hóa ngữ cảnh bị loại bỏ</string>
     <string name="context_visualize_desc">Làm mờ tin nhắn nằm ngoài cửa sổ ngữ cảnh</string>
     <string name="gen_temperature">Nhiệt độ (Temperature)</string>
@@ -164,19 +143,13 @@
     <string name="gen_frequency_penalty_desc">Phạt lặp lại token (-2.0 đến 2.0)</string>
     <string name="gen_presence_penalty">Phạt sự hiện diện (Presence Penalty)</string>
     <string name="gen_presence_penalty_desc">Khuyến khích sự đa dạng chủ đề (-2.0 đến 2.0)</string>
-    <string name="gen_default_value">Mặc định</string>
     <string name="gen_reset">Đặt lại</string>
     <string name="generation_params">Tham số tạo mặc định</string>
     <string name="default_thinking">Suy nghĩ mặc định</string>
     <string name="gen_thinking_enabled">Suy nghĩ</string>
-    <string name="gen_thinking_enabled_desc">Bật khả năng suy nghĩ/suy luận của mô hình</string>
     <string name="replay_reasoning_in_history">Phát lại suy luận trong lịch sử</string>
     <string name="replay_reasoning_in_history_desc">Gửi reasoning_content trong mọi tin nhắn trợ lý; mô hình yêu cầu trường này chấp nhận giá trị rỗng</string>
     <string name="attachments_group_title">Tệp đính kèm</string>
-    <string name="attachment_sandbox_link">Liên kết tệp sandbox</string>
-    <string name="attachment_sandbox_link_desc">Đính kèm tệp dưới dạng liên kết sandbox khi khả dụng, nếu không thì nhúng nội dung; tắt: luôn nhúng</string>
-    <string name="gen_thinking_level">Mức độ suy nghĩ</string>
-    <string name="gen_thinking_level_desc">Điều chỉnh độ sâu suy nghĩ; cao hơn = suy luận kỹ lưỡng hơn</string>
     <string name="gen_thinking_level_minimal">Tối thiểu</string>
     <string name="gen_thinking_level_low">Thấp</string>
     <string name="gen_thinking_level_medium">Trung bình</string>
@@ -190,22 +163,11 @@
     <string name="thinking_budget_input_label">Giới hạn (token)</string>
     <string name="thinking_control_on">Bật</string>
     <string name="thinking_control_off">Tắt</string>
-    <string name="thinking_control_auto">Tự động</string>
-    <string name="thinking_control_quick">Nhanh</string>
-    <string name="thinking_control_balanced">Cân bằng</string>
-    <string name="thinking_control_deep">Sâu</string>
-    <string name="thinking_control_extreme">Cực độ</string>
-    <string name="thinking_control_effort">Cường độ</string>
-    <string name="thinking_control_budget">Giới hạn token</string>
     <string name="thinking_advanced_hide">Ẩn nâng cao</string>
-    <string name="thinking_budget_dynamic">Động</string>
     <string name="thinking_budget_tokens">%1$d token</string>
-    <string name="thinking_budget_custom">Tùy chỉnh</string>
     <string name="thinking_budget_note">Giới hạn suy nghĩ sử dụng các token ẩn trước khi hiển thị câu trả lời. Giá trị cao hơn có thể cải thiện các tác vụ khó nhưng có thể chậm hơn và tốn kém hơn.</string>
     <string name="advanced_settings">Nâng cao</string>
     <string name="advanced_generation_title">Cài đặt nâng cao</string>
-    <string name="advanced_per_conversation">Ghi đè cho từng cuộc trò chuyện</string>
-    <string name="message_display">Hiển thị tin nhắn</string>
     <string name="tool_call_display_mode">Khối suy nghĩ &amp; công cụ</string>
     <string name="tool_call_display_mode_timeline">Dòng thời gian</string>
     <string name="tool_call_display_mode_grouped_timeline">Nhóm lại</string>
@@ -260,8 +222,6 @@
     <string name="shell_device_url_hint">http://192.168.1.100:14216</string>
     <string name="shell_device_key">Khóa API</string>
     <string name="shell_device_key_hint">Mã thông báo mang tùy chọn (bearer token)</string>
-    <string name="shell_device_timeout">Thời gian chờ (giây)</string>
-    <string name="shell_timeout_value">%d giây</string>
     <string name="shell_devices">Thiết bị</string>
     <string name="shell_add_device">Thêm thiết bị</string>
     <string name="shell_remove_device">Gỡ bỏ</string>
@@ -296,14 +256,11 @@
     <!-- Settings - Sandbox Management -->
     <string name="sandbox_mgmt_title">Quản lý hộp cát</string>
     <string name="sandbox_env">Môi trường</string>
-    <string name="sandbox_alpine_version">Alpine Linux</string>
-    <string name="sandbox_disk_usage">Dung lượng ổ đĩa</string>
     <string name="sandbox_install">Cài đặt</string>
     <string name="sandbox_upgrade">Nâng cấp</string>
     <string name="sandbox_install_packages">Cài đặt gói (Package)</string>
     <string name="sandbox_package_name">Tên gói</string>
     <string name="sandbox_quick_install">Cài đặt nhanh</string>
-    <string name="sandbox_installed">Các gói đã cài đặt</string>
     <string name="sandbox_no_packages">Không có gói đã cài đặt để hiển thị.</string>
     <string name="sandbox_danger_zone">Vùng nguy hiểm</string>
     <string name="sandbox_reset">Đặt lại môi trường</string>
@@ -331,9 +288,6 @@
     <string name="sandbox_preparing_rootfs">Đang chuẩn bị…</string>
     <string name="sandbox_mirror_desc">Tải hệ thống Linux và các gói từ nguồn này</string>
     <string name="sandbox_mirror_official">Chính thức</string>
-    <string name="sandbox_mirror_applied">Đã cập nhật nguồn gói</string>
-    <string name="sandbox_mirror_failed">Không thể cập nhật nguồn gói</string>
-    <string name="sandbox_install_failed">Cài đặt thất bại</string>
     <string name="sandbox_installed_label">Đã cài đặt</string>
     <string name="sandbox_failed_label">Thất bại</string>
     <string name="sandbox_dashboard_summary">Đã cài đặt %d gói · aarch64</string>
@@ -396,7 +350,6 @@
     <string name="memory_active_empty">Chưa thiết lập ký ức hoạt động. Mô hình sẽ nhớ thông tin này trong tất cả các cuộc trò chuyện.</string>
     <string name="memory_saved_title">Ký ức đã lưu</string>
     <string name="memory_add">Thêm ký ức</string>
-    <string name="memory_add_desc">Thêm ký ức mới vào các ký ức đã lưu</string>
     <string name="memory_no_files">Chưa có ký ức nào</string>
     <string name="memory_create_hint">Tạo một ký ức hoặc để mô hình tự tạo qua lệnh gọi công cụ</string>
     <string name="memory_edit_active">Sửa ký ức hoạt động</string>
@@ -461,7 +414,6 @@
     <string name="font_invalid_file">Tệp phông chữ không hợp lệ</string>
     <string name="dynamic_color">Màu động (Dynamic Color)</string>
     <string name="dynamic_color_desc">Sử dụng màu sắc do hệ thống tự tạo dựa trên hình nền (Android 12+)</string>
-    <string name="visual_effects">Hiệu ứng thị giác</string>
     <string name="blur_effects">Hiệu ứng làm mờ</string>
     <string name="blur_effects_desc">Làm mờ phần đầu của danh sách trò chuyện dưới thanh công cụ. Tắt đi để tiết kiệm hiệu năng.</string>
     <string name="parse_inline_dollar_math">Phân tích $…$ thành công thức nội dòng</string>
@@ -473,7 +425,6 @@
     <string name="code_block_font_size_value">%1$d sp</string>
     <string name="reduce_motion">Giảm chuyển động</string>
     <string name="reduce_motion_desc">Giảm chuyển động liên tục và dịch chuyển không gian lớn, đồng thời giữ hiệu ứng mờ dần, cử chỉ trực tiếp và phản hồi trạng thái hữu ích.</string>
-    <string name="interaction_feedback">Phản hồi tương tác</string>
     <string name="stick_to_bottom">Bám sát cuối cuộc trò chuyện</string>
     <string name="stick_to_bottom_desc">Tự động theo dõi nội dung mới trong khi phản hồi đang được tạo.</string>
     <string name="haptic_feedback">Phản hồi xúc giác (Haptic)</string>
@@ -488,8 +439,6 @@
 
     <!-- Sync -->
     <string name="sync_success_providers">Đã đồng bộ thành công %1$d nhà cung cấp</string>
-    <string name="sync_partial">Đã đồng bộ: %1$s; Thất bại: %2$s</string>
-    <string name="sync_failed_providers">Đồng bộ thất bại: %1$s</string>
     <string name="sync_no_providers">Không có nhà cung cấp nào được cấu hình để đồng bộ</string>
     <string name="sync_completed">Đồng bộ hoàn tất</string>
     <string name="sync_error_no_models">Không có mô hình nào được trả về</string>
@@ -534,8 +483,6 @@
     <string name="openai_service_tier_auto">Tự động</string>
     <string name="openai_service_tier_default">Mặc định</string>
     <string name="openai_service_tier_flex">Linh hoạt</string>
-    <string name="openai_service_tier_scale">Quy mô</string>
-    <string name="openai_service_tier_priority">Ưu tiên</string>
     <string name="openai_service_tier_fast">Nhanh</string>
     <string name="openai_service_tier_ultrafast">Siêu nhanh</string>
     <string name="settings_interaction">Tương tác</string>
@@ -557,10 +504,6 @@
     <string name="install_guide_install">Cài đặt</string>
     <string name="install_guide_connect">Kết nối trong NOIR</string>
     <string name="install_guide_platform">Hệ thống đích</string>
-    <string name="install_guide_copy_command">Sao chép lệnh</string>
-    <string name="install_guide_run_on_target">Sao chép lệnh và chạy trên máy tính đích hoặc trong phiên Termux của thiết bị đích.</string>
-    <string name="install_guide_source">Xem mã nguồn</string>
-    <string name="install_guide_name_mapping">Chọn tên duy nhất cho thiết bị này, rồi lưu trong Thêm thiết bị.</string>
     <string name="install_guide_windows">Windows</string>
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
@@ -574,14 +517,11 @@
     <string name="conch_guide_user_mode">Cài đặt mới mặc định dùng chế độ người dùng. Chỉ chọn chế độ hệ thống khi cần dịch vụ cho toàn hệ thống.</string>
     <string name="conch_guide_linger">Trên Linux, chạy trước khi đăng nhập cần chủ động bật linger. Chỉ bật nếu bạn cần cách hoạt động này.</string>
     <string name="conch_guide_mode_preserved">Với bản cài đặt hiện có, giữ nguyên chế độ hiện tại trừ khi bạn chủ động muốn thay đổi.</string>
-    <string name="conch_guide_address_mapping">Nhập địa chỉ dịch vụ có thể truy cập do trình cài đặt hiển thị vào URL máy chủ.</string>
-    <string name="conch_guide_key_mapping">Sao chép khóa API của trình cài đặt vào Khóa API. Giữ khóa ở chế độ riêng tư.</string>
     <string name="filo_guide_title">Filo là gì?</string>
     <string name="filo_guide_description">Filo kết nối NOIR với các phiên lập trình gốc được hỗ trợ trên máy tính của bạn.</string>
     <string name="filo_guide_windows_terminal">Trên máy tính Windows x64 đích, mở PowerShell với quyền quản trị.</string>
     <string name="filo_guide_selected_user">Chọn tài khoản Windows chạy ứng dụng gốc. Để truy cập Codex Desktop, ứng dụng phải được cài đặt và khởi tạo cho tài khoản đó.</string>
     <string name="filo_guide_address_mapping">Nhập URL dịch vụ có thể truy cập qua IPv4 tailnet của máy đích. localhost chỉ hoạt động trên máy tính đích.</string>
-    <string name="filo_guide_token_mapping">Sao chép mã truy cập của trình cài đặt vào Mã truy cập. Giữ mã ở chế độ riêng tư.</string>
     <string name="filo_guide_scope">Nguồn và thao tác điều khiển phụ thuộc vào ứng dụng đã cài cùng khả năng được công bố. Claude Code cần chủ động bật Mod. Chat và Cowork không được hỗ trợ.</string>
     <string name="install_guide_help">Trợ giúp</string>
     <string name="install_guide_open_terminal">Mở terminal</string>

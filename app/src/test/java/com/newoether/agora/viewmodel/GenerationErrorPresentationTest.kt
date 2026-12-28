@@ -294,7 +294,7 @@ class GenerationErrorPresentationTest {
             "app/src/main/java/com/newoether/agora/viewmodel/GenerationOutputAccumulator.kt",
         )
         val failureLog =
-            "DebugLog.e(\"AgoraVM\", \"Failed to execute terminal generation effect\", e)"
+            "DebugLog.e(\"NoirVM\", \"Failed to execute terminal generation effect\", e)"
         val afterFailureLog = generation.substringAfter(failureLog, missingDelimiterValue = "")
 
         assertTrue(afterFailureLog.trimStart().startsWith("throw e"))

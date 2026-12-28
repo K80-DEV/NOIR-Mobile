@@ -10,7 +10,6 @@ import com.sun.net.httpserver.HttpServer
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
-import java.io.File
 import java.net.InetSocketAddress
 import java.net.URI
 import java.net.URLEncoder

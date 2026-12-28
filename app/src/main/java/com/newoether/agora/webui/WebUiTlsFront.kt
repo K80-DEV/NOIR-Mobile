@@ -1,14 +1,16 @@
 package com.newoether.agora.webui
 
 import com.newoether.agora.util.DebugLog
+import com.newoether.agora.util.PeerPlaces
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
-import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
 import kotlin.concurrent.thread
@@ -35,6 +37,9 @@ internal class WebUiTlsFront(
     private val serverSocket = ServerSocket()
     private val tlsContext: SSLContext
     private val openSockets: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
+    // Without a limit, anybody in the same network could open connections until the app runs out of memory.
+    private val places = PeerPlaces(MOST_CONNECTIONS, MOST_PER_PEER)
+    private val guard = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "WebUiTlsGuard").apply { isDaemon = true } }
     @Volatile private var closed = false
 
     /** The bound port; equals the requested one unless it was 0. */
@@ -46,7 +51,12 @@ internal class WebUiTlsFront(
             .keyManagers
         tlsContext = SSLContext.getInstance("TLS").apply { init(keyManagers, null, null) }
         serverSocket.reuseAddress = true
-        serverSocket.bind(InetSocketAddress(bindHost, publicPort), BACKLOG)
+        try {
+            serverSocket.bind(InetSocketAddress(bindHost, publicPort), BACKLOG)
+        } catch (error: IOException) {
+            guard.shutdownNow()
+            throw error
+        }
         thread(name = "WebUiTlsAccept", isDaemon = true) { acceptLoop() }
     }
 
@@ -59,7 +69,13 @@ internal class WebUiTlsFront(
                 DebugLog.w(TAG, "WebUI accept failed", error)
                 continue
             }
-            thread(name = "WebUiTlsConnection", isDaemon = true) { serve(client) }
+            if (!places.take(client.inetAddress)) {
+                closeQuietly(client)
+                continue
+            }
+            thread(name = "WebUiTlsConnection", isDaemon = true) {
+                try { serve(client) } finally { places.leave(client.inetAddress) }
+            }
         }
     }
 
@@ -70,11 +86,14 @@ internal class WebUiTlsFront(
         try {
             // A client that sends nothing, or never finishes the handshake, is dropped.
             client.soTimeout = HANDSHAKE_TIMEOUT_MILLIS
+            // The timeout above starts again with every byte; this one does not.
+            val late = guard.schedule({ closeQuietly(client) }, HANDSHAKE_TIMEOUT_MILLIS.toLong(), TimeUnit.MILLISECONDS)
             val first = client.getInputStream().read()
             if (first < 0) return
             if (first == TLS_HANDSHAKE_RECORD) {
                 val tls = WebUiTlsConnection(client, tlsContext, ALLOWED_PROTOCOLS, byteArrayOf(first.toByte()))
                 tls.handshake()
+                late.cancel(false)
                 client.soTimeout = 0
                 backend.connect(InetSocketAddress(LOOPBACK, tlsBackendPort), CONNECT_TIMEOUT_MILLIS)
                 relay(
@@ -84,6 +103,7 @@ internal class WebUiTlsFront(
                     backend = backend,
                 )
             } else {
+                late.cancel(false)
                 client.soTimeout = 0
                 backend.connect(InetSocketAddress(LOOPBACK, plainBackendPort), CONNECT_TIMEOUT_MILLIS)
                 backend.getOutputStream().write(first)
@@ -142,6 +162,7 @@ internal class WebUiTlsFront(
     override fun close() {
         closed = true
         runCatching { serverSocket.close() }
+        guard.shutdownNow()
         openSockets.toList().forEach { runCatching { it.close() } }
         openSockets.clear()
     }
@@ -152,6 +173,8 @@ internal class WebUiTlsFront(
         private const val TLS_HANDSHAKE_RECORD = 0x16
         private val ALLOWED_PROTOCOLS = setOf("TLSv1.2", "TLSv1.3")
         private const val BACKLOG = 50
+        private const val MOST_CONNECTIONS = 160
+        private const val MOST_PER_PEER = 64
         private const val HANDSHAKE_TIMEOUT_MILLIS = 10_000
         private const val CONNECT_TIMEOUT_MILLIS = 5_000
         private const val BUFFER_BYTES = 16 * 1024

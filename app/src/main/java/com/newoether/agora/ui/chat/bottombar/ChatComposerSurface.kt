@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 
 /** Original chat bar surface and inset ownership, shared by both transports. */
 @Composable
@@ -48,7 +48,7 @@ internal fun ChatComposerSurface(
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val expandedGradientTopPaddingPx = with(density) { 20.dp.toPx() }
     val gradientWidthPx = with(density) { 40.dp.toPx() }
     val bgColor = MaterialTheme.colorScheme.background

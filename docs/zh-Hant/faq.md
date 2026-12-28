@@ -26,8 +26,8 @@
 
 ## 所有版本都支援 Alpine 沙盒嗎？ { #are-local-models-available-in-every-build }
 
-F-Droid 版本提供本手冊介紹的本機沙盒功能。Google Play 版本不提供這項功能。
+是。每個 NOIR 版本都包含 [Linux 沙盒](sandbox.md)，預設關閉，需要時再開啟。
 
 ## 如何備份？ { #how-do-i-back-up-data }
 
-使用**設定 → 匯入與匯出**。`.agora` 是 ZIP 歸檔，可選擇類別並可選包含機密。詳見[匯入與匯出](import-export.md)。
+使用**設定 → 匯入與匯出**。`.noir` 是 ZIP 歸檔，可選擇類別並可選包含機密。詳見[匯入與匯出](import-export.md)。

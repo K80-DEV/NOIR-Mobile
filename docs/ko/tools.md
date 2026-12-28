@@ -13,7 +13,7 @@ NOIR는 여러 세대에 걸쳐 모델 호출 도구를 허용할 수 있습니�
 - MCP 서버
 - 작업 및 루프 자동화
 - 원격 Conch/SSH 명령, 내구성 있는 작업 관리, 파일 조작, `file_view_image`
-- F-Droid Alpine 샌드박스
+- Linux 샌드박스
 
 ## 전화 사용 { #phone-use }
 

@@ -4,7 +4,7 @@ Abra **Ajustes → Importar y exportar** para mover o hacer una copia de segurid
 
 ## NOIR Archivos { #agora-archives }
 
-Un archivo `.agora` es un archivo zip versionado (actualmente en formato versión 4). Dependiendo de las categorías seleccionadas, puede contener:
+Un archivo `.noir` es un archivo zip versionado (actualmente en formato versión 4). Dependiendo de las categorías seleccionadas, puede contener:
 
 - conversaciones, ejecuciones, mensajes, tareas, bucles y datos de gráficos relacionados;
 - archivos adjuntos, medios de herramientas y borradores de medios;

@@ -2,7 +2,6 @@ package com.newoether.agora.ui.group
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,7 +41,6 @@ import com.newoether.agora.group.GroupLink
 import com.newoether.agora.group.GroupSeat
 import com.newoether.agora.group.GroupSettings
 import com.newoether.agora.ui.settings.CollapsingSettingsScaffold
-import com.newoether.agora.ui.settings.SettingsAddItem
 import com.newoether.agora.ui.settings.SettingsGroup
 import com.newoether.agora.ui.settings.SettingsGroupColumn
 import com.newoether.agora.ui.settings.SettingsItem

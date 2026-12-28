@@ -19,8 +19,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -54,7 +54,7 @@ class SettingsInteractionTimeoutTest {
         saveTitle = resources.getString(R.string.provider_save)
         CompositionLocalProvider(
             LocalSettingsScrollRetention provides null,
-            LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+            LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
         ) {
             MaterialTheme { Box(Modifier.size(400.dp, 800.dp)) { content() } }
         }

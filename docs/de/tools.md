@@ -13,7 +13,7 @@ Abhängig von Einstellungen, Build und Anbieterunterstützung umfassen die Tools
 - MCP Server
 - Tasks und Loops Automatisierung
 - Remote-Conch-/SSH-Befehle, dauerhafte Auftragsverwaltung, Dateioperationen und `file_view_image`
-- Die F-Droid Alpine Sandbox
+- Die Linux-Sandbox
 
 ## Telefonverwendung { #phone-use }
 

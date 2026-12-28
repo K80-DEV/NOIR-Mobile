@@ -10,13 +10,11 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -62,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.newoether.agora.R
 import com.newoether.agora.ui.chat.message.COMPOSER_ICON_CROSSFADE_DURATION_MS
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
 import com.newoether.agora.viewmodel.SpeechInputController
 import com.newoether.agora.viewmodel.SpeechInputState
@@ -110,7 +108,7 @@ internal fun rememberComposerVoice(
     val settings by controller.settings.collectAsState()
     val state by controller.state.collectAsState()
     val context = LocalContext.current
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val pending by controller.pending.collectAsState()
     fun draft() = SpeechInputController.SendDraft(field.text.toString(), attachments.map { it.localId })
     LaunchedEffect(controller, ownerId, enabled, pending[ownerId]) {

@@ -4,6 +4,7 @@ import com.newoether.agora.data.MemoryManager
 import com.newoether.agora.data.PromptItemType
 import com.newoether.agora.data.PromptTemplateItem
 import com.newoether.agora.data.SettingsManager
+import com.newoether.agora.data.SkillManager
 import com.newoether.agora.data.SystemPromptEntry
 import com.newoether.agora.ui.settings.datacontrol.noirChoices
 import io.mockk.coEvery
@@ -26,14 +27,25 @@ class NoirChoicesTest {
     }
     private val memory = mockk<MemoryManager> { every { listFiles() } returns emptyList() }
     private var server = mapOf<String, NoirLibraryEntry>()
+    private var skillful = true
+    private val files = sortedMapOf<String, Pair<String, String>>()
+    private val skills = mockk<SkillManager> {
+        every { listFiles() } answers { files.map { SkillManager.SkillFileInfo(it.key, it.value.second) } }
+        every { readFile(any()) } answers { files.getValue(firstArg()).first }
+        every { getDescription(any()) } answers { files[firstArg<String>()]?.second.orEmpty() }
+        every { createFile(any(), any(), any()) } answers { files[firstArg()] = secondArg<String>() to thirdArg<String>(); "" }
+        every { editFile(any(), any(), any(), any(), any(), any()) } answers { files[firstArg()] = secondArg<String>() to arg<String>(3); "" }
+        every { deleteFile(any()) } answers { files.remove(firstArg<String>()); "" }
+    }
     private val api = mockk<NoirSyncApi> {
-        coEvery { library() } answers { NoirLibrarySnapshot("r", server) }
-        coEvery { patchLibrary(any()) } answers {
+        coEvery { library() } answers { NoirLibrarySnapshot("r", if (skillful) server else server.filterKeys { !it.startsWith("skill:") }, skillful) }
+        coEvery { patchLibrary(any(), any()) } answers {
+            if (!secondArg<Boolean>()) assertTrue(firstArg<NoirLibraryPatch>().changes.keys.none { it.startsWith("skill:") })
             firstArg<NoirLibraryPatch>().changes.forEach { (key, value) -> server = if (value == null) server - key else server + (key to value) }
             mockk(relaxed = true)
         }
     }
-    private val library = NoirSyncLibrary(memory, settings)
+    private val library = NoirSyncLibrary(memory, settings, skills)
     private var base = emptyMap<String, String>()
 
     private suspend fun sync(keep: NoirKeep? = null) = library.sync(api, base, keep) { base = it }
@@ -95,6 +107,37 @@ class NoirChoicesTest {
         assertEquals("first", prompts.value.single().content)
         assertTrue(prompts.value.single().systemItems.isEmpty())
         assertEquals(0, sync())
+    }
+
+    @Test fun skillsTravelInBothDirections() = runBlocking {
+        files["cook.md"] = "# Cooking" to "How to cook"
+        server = mapOf("skill:web.md" to NoirLibraryEntry("", "From NOIR"))
+        sync()
+        assertEquals(NoirLibraryEntry("How to cook", "# Cooking"), server["skill:cook.md"])
+        assertEquals("From NOIR" to "", files["web.md"])
+        assertEquals(0, sync())
+        server = server + ("skill:cook.md" to NoirLibraryEntry("How to bake", "# Baking")) - "skill:web.md"
+        assertEquals(2, sync())
+        assertEquals(mapOf("cook.md" to ("# Baking" to "How to bake")), files.toMap())
+        files.clear()
+        assertEquals(1, sync())
+        assertTrue(server.keys.none { it.startsWith("skill:") })
+    }
+
+    @Test fun anOlderServerOrALongSkillDeletesNothing() = runBlocking {
+        files["cook.md"] = "# Cooking" to ""
+        sync()
+        skillful = false
+        assertEquals(0, sync())
+        files["cook.md"] = "# Baking" to ""
+        assertEquals(0, sync())
+        skillful = true
+        assertEquals(1, sync())
+        assertEquals("# Baking", server.getValue("skill:cook.md").text)
+        files["cook.md"] = "x".repeat(70_000) to ""
+        assertEquals(0, sync())
+        assertEquals("# Baking", server.getValue("skill:cook.md").text)
+        assertEquals(1, files.size)
     }
 
     @Test fun eachChatIsListedOnce() {

@@ -21,7 +21,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.model.SelectedAttachment
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -147,7 +147,7 @@ class ChatComposerLayoutTest {
     ): ScrollState {
         val scrollState = ScrollState(0)
         compose.setContent {
-            AgoraTheme(chatFontScalePercent = 150) {
+            NoirTheme(chatFontScalePercent = 150) {
                 Box(Modifier.size(400.dp, 234.dp), contentAlignment = Alignment.BottomCenter) {
                     var expanded by remember { mutableStateOf(false) }
                     val state = remember { TextFieldState(draft, TextRange.Zero) }

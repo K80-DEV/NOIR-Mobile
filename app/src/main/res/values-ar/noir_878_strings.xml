@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_engine">التحسين من أجل</string>
+    <string name="server_engine_auto">تلقائي</string>
+    <string name="server_engine_api">API (خدمة مدفوعة)</string>
+    <string name="server_engine_own">مخصص</string>
+    <string name="server_engine_off">إيقاف</string>
+    <string name="server_is">هذا هو %1$s.</string>
+    <string name="server_auto_home">يقرر NOIR حسب العنوان والاختبار. الآن: خادمك الخاص.</string>
+    <string name="server_auto_paid">يقرر NOIR حسب العنوان والاختبار. الآن: خدمة مدفوعة.</string>
+    <string name="server_strata_desc">يقرأ مسبقًا أثناء كتابتك، وتنتظر العناوين الإجابة، وتبقى المهام الجانبية خارج ذاكرة Strata.</string>
+    <string name="server_llama_desc">يقرأ مسبقًا أثناء كتابتك، وتنتظر العناوين الإجابة. يناسب أيضًا LM Studio وغيره من البرامج المبنية على llama.cpp.</string>
+    <string name="server_api_desc">لا يفعل شيئًا يكلف مالًا إضافيًا، مثل القراءة المسبقة.</string>
+    <string name="server_own_desc">اختر كل واحد منها أدناه.</string>
+    <string name="server_off_desc">لا يفعل NOIR شيئًا خاصًا لهذا الخادم.</string>
+    <string name="server_steady">إبقاء البداية كما هي</string>
+    <string name="server_steady_desc">يوضع الوقت عند كل رسالة بدلًا من موجه النظام، فلا يعيد الخادم قراءة كل شيء.</string>
+    <string name="server_back">إعادة إرسال التفكير السابق</string>
+    <string name="server_back_desc">للمحركات التي لا تستطيع الرجوع داخل ما قرأته. يستهلك المزيد من السياق.</string>
+    <string name="server_ahead">القراءة المسبقة أثناء كتابتي</string>
+    <string name="server_ahead_desc">تكلف مالًا في الخدمات المدفوعة.</string>
+    <string name="server_wait">العناوين تنتظر الإجابة</string>
+    <string name="server_wait_desc">للخوادم التي تنفذ شيئًا واحدًا في كل مرة.</string>
+    <string name="server_side">عدم تذكر المهام الجانبية (Strata)</string>
+    <string name="server_side_desc">لا تُخرج العناوين والملخصات والترجمات المحادثةَ من ذاكرة الخادم.</string>
+    <string name="server_switch_on">هل هذا خادمك الخاص؟ إذن اختر محركه أعلاه.</string>
+</resources>

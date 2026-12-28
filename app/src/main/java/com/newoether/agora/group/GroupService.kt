@@ -20,7 +20,7 @@ import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.service.AppForegroundTracker
 import com.newoether.agora.util.DebugLog
@@ -215,7 +215,7 @@ class GroupService : Service() {
 
     companion object {
         /** Tests bring their own groups. */
-        internal var source: suspend (Context) -> GroupChats? = { (it.applicationContext as AgoraApplication).awaitContainer()?.groups }
+        internal var source: suspend (Context) -> GroupChats? = { (it.applicationContext as NoirApplication).awaitContainer()?.groups }
         private const val RUNNING = "group_running"
         private const val ASKS = "group_ask"
         private const val ID = 7_341
@@ -228,7 +228,7 @@ class GroupService : Service() {
 
         /** Works while the app is visible. Android refuses it otherwise, and then nothing keeps running. */
         internal fun startIfNeeded(context: Context) {
-            val groups = (context.applicationContext as? AgoraApplication)?.let { runCatching { it.requireContainer().groups }.getOrNull() } ?: return
+            val groups = (context.applicationContext as? NoirApplication)?.let { runCatching { it.requireContainer().groups }.getOrNull() } ?: return
             if (!groups.needed) return
             runCatching { ContextCompat.startForegroundService(context, Intent(context, GroupService::class.java)) }
                 .onFailure {
@@ -260,7 +260,7 @@ class GroupAnswerReceiver : BroadcastReceiver() {
         }
         val (seat, ask) = intent.data?.pathSegments?.takeIf { it.size == 2 } ?: return
         if (yes && context.getSystemService(KeyguardManager::class.java).isDeviceLocked) return
-        val groups = runCatching { (context.applicationContext as AgoraApplication).requireContainer().groups }.getOrNull()
+        val groups = runCatching { (context.applicationContext as NoirApplication).requireContainer().groups }.getOrNull()
         groups?.find(seat)?.answer(ask, yes)
     }
 }

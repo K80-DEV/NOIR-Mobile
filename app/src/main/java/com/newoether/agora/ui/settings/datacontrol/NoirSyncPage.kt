@@ -52,7 +52,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.sync.noir.NoirAccount
 import com.newoether.agora.sync.noir.NoirApprovalService
@@ -504,7 +504,7 @@ private fun NoirConnectionOptions(noir: NoirConnection, saved: Boolean, onAllowA
         }
         if (background) add {
             Box(Modifier.padding(16.dp)) {
-                NoirPushOptions((context.applicationContext as AgoraApplication).requireContainer().noirPush) {
+                NoirPushOptions((context.applicationContext as NoirApplication).requireContainer().noirPush) {
                     // Android allows the start of the own connection only now, while the app is visible.
                     scope.launch { NoirApprovalService.startIfNeeded(context, noir) }
                 }

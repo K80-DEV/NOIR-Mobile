@@ -31,7 +31,7 @@ internal class PhoneDisplayTree(private val context: Context) {
             UiAutomation::class.java.getConstructor(Context::class.java, connectionType)
                 .newInstance(context, connection)
         } else {
-            val looper = HandlerThread("AgoraDisplayTree").apply { start() }.also { thread = it }.looper
+            val looper = HandlerThread("NoirDisplayTree").apply { start() }.also { thread = it }.looper
             UiAutomation::class.java.getConstructor(android.os.Looper::class.java, connectionType)
                 .newInstance(looper, connection)
         }

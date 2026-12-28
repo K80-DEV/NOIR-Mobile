@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.di.AppContainer
 import com.newoether.agora.data.local.*
 import com.newoether.agora.model.Participant
@@ -90,7 +90,7 @@ class MaintenanceDebtRecoveryTest {
     }
 
     private fun worker(database: ChatDatabase, context: Application): MaintenanceDebtWorker {
-        val app = mockk<AgoraApplication>()
+        val app = mockk<NoirApplication>()
         val container = mockk<AppContainer>()
         every { app.applicationContext } returns app
         every { app.filesDir } returns context.filesDir

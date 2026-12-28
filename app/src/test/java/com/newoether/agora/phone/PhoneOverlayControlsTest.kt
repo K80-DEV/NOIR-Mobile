@@ -21,7 +21,7 @@ import com.newoether.agora.model.ToolExecutionStates
 import com.newoether.agora.ui.chat.interaction.QuestionBody
 import com.newoether.agora.ui.chat.interaction.QuestionDraft
 import com.newoether.agora.ui.chat.message.toolDisplayName
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import com.newoether.agora.viewmodel.AskUserController
 import io.mockk.every
 import io.mockk.mockk
@@ -64,7 +64,7 @@ class PhoneOverlayControlsTest {
         val epoch = requireNotNull(lease.held.value).epoch
         compose.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                AgoraTheme {
+                NoirTheme {
                     Box(Modifier.size(frameWidth, frameHeight)) {
                         PhoneControls(runtime, epoch, {}, { key, rect ->
                             if (rect == null) bounds.remove(key) else bounds[key] = rect
@@ -156,7 +156,7 @@ class PhoneOverlayControlsTest {
         questions.open("a", "Another question", listOf("Yes"), false, true, set, "run")
         var focused = false
         compose.setContent {
-            AgoraTheme {
+            NoirTheme {
                 val waiting by questions.requests.collectAsState()
                 if (waiting.isNotEmpty()) PhoneAskInteraction(waiting, questions, { focused = it },
                     { key, rect -> if (rect == null) bounds.remove(key) else bounds[key] = rect }, true)
@@ -184,7 +184,7 @@ class PhoneOverlayControlsTest {
         var preparations = 0
         var enabled by mutableStateOf(true)
         compose.setContent {
-            AgoraTheme {
+            NoirTheme {
                 QuestionBody(request, draft, prepareTextInput = {
                     preparations++
                     ready.await()
@@ -213,7 +213,7 @@ class PhoneOverlayControlsTest {
     @Test fun sharedMultipleChoiceKeepsTypedAnswerAndOrdersChoicesAsAsked() {
         val request = questions.open("a", "Pick several or type", listOf("X", "Y"), true, false, runId = "run")
         val draft = QuestionDraft(hasOptions = true)
-        compose.setContent { AgoraTheme { QuestionBody(request, draft) } }
+        compose.setContent { NoirTheme { QuestionBody(request, draft) } }
         compose.onNodeWithText("Y").performClick()
         compose.onNodeWithText("X").performClick()
         compose.onNodeWithText(text(R.string.ask_user_custom_answer)).performClick()
@@ -226,7 +226,7 @@ class PhoneOverlayControlsTest {
         val request = questions.open("a", "Outgoing question", listOf("A", "B"), false, true, runId = "run")
         var enabled by mutableStateOf(true)
         compose.setContent {
-            AgoraTheme { PhoneAskInteraction(listOf(request), questions, {}, { _, _ -> }, enabled) }
+            NoirTheme { PhoneAskInteraction(listOf(request), questions, {}, { _, _ -> }, enabled) }
         }
         compose.onNodeWithText("A").performClick()
         compose.runOnIdle { enabled = false }

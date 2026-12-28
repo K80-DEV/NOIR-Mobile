@@ -66,7 +66,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.icons.AgoraMicFilledIcon
+import com.newoether.agora.ui.icons.NoirMicFilledIcon
 
 internal interface AssistantPanelActions {
     fun onClose()
@@ -304,8 +304,8 @@ private fun Input(state: AssistantPanelState, actions: AssistantPanelActions) {
             state.canStop -> Triple(Icons.Rounded.Stop, R.string.phone_stop, actions::onStop)
             state.status == AssistantStatus.MUTED ->
                 Triple(Icons.Rounded.MicOff, R.string.voice_chat_unmute, actions::onMicrophone)
-            state.microphoneOn -> Triple(AgoraMicFilledIcon, R.string.voice_chat_mute, actions::onMicrophone)
-            else -> Triple(AgoraMicFilledIcon, R.string.assistant_talk, actions::onMicrophone)
+            state.microphoneOn -> Triple(NoirMicFilledIcon, R.string.voice_chat_mute, actions::onMicrophone)
+            else -> Triple(NoirMicFilledIcon, R.string.assistant_talk, actions::onMicrophone)
         }
         FilledIconButton(onClick = { action() }, modifier = Modifier.size(52.dp)) {
             Icon(icon, stringResource(label))

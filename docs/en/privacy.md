@@ -10,7 +10,7 @@ Deleting app data or uninstalling the app removes app-managed data unless Androi
 
 ## Linux sandbox and shared storage
 
-Installing the optional sandbox downloads a Linux filesystem. Package managers contact their configured repositories. Selected files can be copied into the sandbox without all-files access. Only F-Droid offers the shared storage mount. If you enable shared storage and grant Android permission, commands can read, change and delete files under `/mnt/shared`. Command output can go to the configured model and networked commands can send files elsewhere. Disable the mount in sandbox settings or revoke the permission in Android settings.
+Installing the optional sandbox downloads a Linux filesystem. Package managers contact their configured repositories. Selected files can be copied into the sandbox without all-files access. If you enable shared storage and grant Android permission, commands can read, change and delete files under `/mnt/shared`. Command output can go to the configured model and networked commands can send files elsewhere. Disable the mount in sandbox settings or revoke the permission in Android settings.
 
 ## When data leaves the device
 
@@ -49,7 +49,7 @@ Recordings, their text and the voices you let NOIR remember stay on the phone. H
 
 ## Backups and secrets
 
-A `.agora` export is a ZIP archive. If you protect it with a password, all of it is encrypted, and nobody can open it without the password. If you do not, everything in it can be read, also API keys and other secrets that you include. Keep such a file private and delete copies you no longer need. See [Protect a Backup with a Password](import-export.md#protect-a-backup-with-a-password).
+A `.noir` export is a ZIP archive. If you protect it with a password, all of it is encrypted, and nobody can open it without the password. If you do not, everything in it can be read, also API keys and other secrets that you include. Keep such a file private and delete copies you no longer need. See [Protect a Backup with a Password](import-export.md#protect-a-backup-with-a-password).
 
 If you turn on [Copy in Nextcloud](import-export.md#keep-a-copy-in-nextcloud), automatic backups are also sent to the Nextcloud that you name, and to nobody else. They are encrypted with your backup password first. That Nextcloud can see when a backup was made, how large it is, and the model name of your phone, which is part of the folder name. The access is stored encrypted on the phone and is never in an export.
 

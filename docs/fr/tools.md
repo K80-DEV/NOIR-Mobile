@@ -13,7 +13,7 @@ Selon les paramètres, la création et la prise en charge du fournisseur, les ou
 - MCP Serveurs
 - Automatisation des tâches et des boucles
 - Commandes à distance Conch/SSH, gestion des tâches durables, opérations de fichiers et `file_view_image`
-- Le bac à sable Alpine F-Droid
+- Le bac à sable Linux
 
 ## Utilisation du téléphone { #phone-use }
 

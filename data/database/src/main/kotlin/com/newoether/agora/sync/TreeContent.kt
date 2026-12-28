@@ -9,7 +9,6 @@ import com.newoether.agora.model.AttachmentStorage
 import com.newoether.agora.model.ImageArtifact
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.ModelConstants
-import com.newoether.agora.model.Participant
 import com.newoether.agora.model.sync.SyncMessage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString

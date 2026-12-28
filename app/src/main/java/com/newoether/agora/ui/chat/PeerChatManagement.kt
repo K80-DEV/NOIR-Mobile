@@ -17,11 +17,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.sync.PeerRecord
 import com.newoether.agora.sync.PeerSyncService
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
 import com.newoether.agora.ui.components.sheetOptionClickable
 import com.newoether.agora.ui.motion.MotionAwareModalBottomSheet
@@ -49,7 +49,7 @@ internal fun List<PeerRecord>.activeRecord(id: String) = singleOrNull {
 
 @Composable
 internal fun rememberDeleteTarget(id: String?, failed: () -> Unit): DeleteTarget? {
-    val application = LocalContext.current.applicationContext as? AgoraApplication
+    val application = LocalContext.current.applicationContext as? NoirApplication
     if (id == null || application == null) return DeleteTarget(null, null, null)
     return key(id) {
         val resolved by produceState<DeleteTarget?>(null) {
@@ -213,7 +213,7 @@ internal fun PeerRecordSheet(
     }
     val last = id?.let { peer.lastConfirmed.collectAsState().value[it] }
     val error = stringResource(R.string.peer_unsupported)
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val devices = remember(audience) { peer.audience }
     MotionAwareModalBottomSheet(
         onDismissRequest = dismiss,

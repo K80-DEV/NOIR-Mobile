@@ -6,7 +6,6 @@ import com.newoether.agora.util.CloudDebugLog as DebugLog
 import com.newoether.agora.api.util.Base64FileRegistry
 import com.newoether.agora.api.util.StreamingJsonRequest
 import com.newoether.agora.api.util.convertToOpenAiMessages
-import com.newoether.agora.api.util.prepareMessages
 import com.newoether.agora.api.util.RequestFormatException
 import com.newoether.agora.api.util.requireValidSerializedRequest
 import com.newoether.agora.api.util.StreamTermination
@@ -133,7 +132,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
             path = if (responses) "responses" else "chat/completions",
             retryMissingV1BaseUrl = retryMissingV1BaseUrl,
         )
-        val recovery = ProviderControlRecovery(config.modelId)
+        val recovery = ProviderControlRecovery(config.modelId, config.engine)
         val caching = ResponsesPromptCaching(this@BaseOpenAiProvider)
         var requestedTier: String? = null
         try {
@@ -227,7 +226,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                         base64Files,
                     )
                     DebugLog.d(
-                        "AgoraAPI",
+                        "NoirAPI",
                         "[$name] request transport=" +
                             "${if (responses) "responses" else "chat"} " +
                             "model=${config.modelId} messages=${apiMessages.size} " +
@@ -255,7 +254,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                         if (retryable != null && attempt < maxAttempts) {
                             val retryDelayMs = retryDelayMillis(attempt)
                             DebugLog.w(
-                                "AgoraAPI",
+                                "NoirAPI",
                                 "[$name] Transport failure opening stream on attempt " +
                                     "$attempt/$maxAttempts (${e.javaClass.simpleName}), " +
                                     "retrying in ${retryDelayMs}ms",
@@ -279,14 +278,14 @@ abstract class BaseOpenAiProvider : LlmProvider {
                                 consumeSuccessfulStream(handle, config) { emit(it) }
                             }
                             DebugLog.d(
-                                "AgoraSSE",
+                                "NoirSSE",
                                 "[$name] stream_end ${termination.describe()} " +
                                     "attempt=$attempt/$maxAttempts",
                             )
                             if (termination.isRetryable && attempt < maxAttempts) {
                                 // Consumers roll back only this attempt before the retry begins.
                                 DebugLog.w(
-                                    "AgoraAPI",
+                                    "NoirAPI",
                                     "[$name] Incomplete stream on attempt $attempt/$maxAttempts, retrying",
                                 )
                                 val retryDelayMs = retryDelayMillis(attempt)
@@ -326,7 +325,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                                 !ProviderRetryPolicy.isPermanentHttpFailure(handle.code, errorRaw)
                             ) {
                                 DebugLog.w(
-                                    "AgoraAPI",
+                                    "NoirAPI",
                                     "[$name] HTTP ${handle.code}; trying endpoint candidate " +
                                         "${endpointIndex + 2}/${endpointUrls.size}",
                                 )
@@ -336,7 +335,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
 
                             val responseBytes = errorRaw.toByteArray(Charsets.UTF_8).size
                             DebugLog.e(
-                                "AgoraAPI",
+                                "NoirAPI",
                                 "[$name] HTTP ${handle.code} responseBytes=$responseBytes",
                             )
 
@@ -351,7 +350,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                                     retryDelayMillis(attempt),
                                     com.newoether.agora.util.NetworkRetryPolicy.retryAfterMillis(handle.retryAfter) ?: 0L,
                                 )
-                                DebugLog.w("AgoraAPI", "[$name] Transient error ${handle.code} on attempt $attempt/$maxAttempts, retrying in ${retryDelayMs}ms...")
+                                DebugLog.w("NoirAPI", "[$name] Transient error ${handle.code} on attempt $attempt/$maxAttempts, retrying in ${retryDelayMs}ms...")
                                 emit(StreamEvent.Retrying(
                                     attempt, ProviderRetryPolicy.MAX_RETRIES,
                                     error = buildGenerationError(handle.code, errorRaw, endpointUrls),
@@ -371,7 +370,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
         } catch (e: CancellationException) {
             throw e
         } catch (e: RequestFormatException) {
-            DebugLog.e("AgoraAPI", "[$name] blocked invalid request: ${e.violations.joinToString()}")
+            DebugLog.e("NoirAPI", "[$name] blocked invalid request: ${e.violations.joinToString()}")
             emit(StreamEvent.Error(GenerationError.RequestFormat(name, e.violations.joinToString())))
         } catch (e: SocketTimeoutException) {
             emit(StreamEvent.Error(GenerationError.Timeout))
@@ -427,7 +426,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                 router.route(json.decodeFromString<OpenAiResponseStreamEvent>(payload))
             } catch (error: Exception) {
                 DebugLog.e(
-                    "AgoraAPI",
+                    "NoirAPI",
                     "[$name] malformed Responses payload exception=${error.javaClass.simpleName}",
                 )
                 streamError = GenerationError.SseParse(
@@ -664,7 +663,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                 }
             } catch (e: Exception) {
                 DebugLog.e(
-                    "AgoraAPI",
+                    "NoirAPI",
                     "[$name] malformed stream payload exception=${e.javaClass.simpleName}",
                 )
                 streamError = GenerationError.SseParse(
@@ -717,7 +716,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
             } catch (error: Exception) {
                 if (pageIndex == 0) throw error
                 DebugLog.w(
-                    "AgoraAPI",
+                    "NoirAPI",
                     "Stopped paginating $name models after $pageIndex completed pages; " +
                         "returning ${modelIds.size} models",
                 )
@@ -731,7 +730,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                 ?: page.data.lastOrNull()?.id?.takeIf(String::isNotBlank)
             if (cursor == null) {
                 DebugLog.w(
-                    "AgoraAPI",
+                    "NoirAPI",
                     "$name model list reported has_more without a usable cursor; " +
                         "returning ${modelIds.size} models",
                 )
@@ -739,7 +738,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
             }
             if (!seenCursors.add(cursor)) {
                 DebugLog.w(
-                    "AgoraAPI",
+                    "NoirAPI",
                     "$name model list repeated a cursor; " +
                         "returning ${modelIds.size} models",
                 )
@@ -750,7 +749,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
         }
 
         DebugLog.w(
-            "AgoraAPI",
+            "NoirAPI",
             "$name model list exceeded $MAX_MODEL_LIST_PAGES pages; " +
                 "returning ${modelIds.size} models",
         )
@@ -778,7 +777,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                 lastFailure = error
                 if (index < endpointUrls.lastIndex) {
                     DebugLog.w(
-                        "AgoraAPI",
+                        "NoirAPI",
                         "Failed to fetch $name models; trying endpoint candidate " +
                             "${index + 2}/${endpointUrls.size}",
                     )
@@ -788,7 +787,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
 
         val failure = lastFailure ?: ModelFetchEmptyResultException()
         DebugLog.e(
-            "AgoraAPI",
+            "NoirAPI",
             "Failed to fetch $name models exception=${failure.javaClass.simpleName}",
         )
         throw failure

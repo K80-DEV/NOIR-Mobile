@@ -26,8 +26,8 @@
 
 ## 所有版本都支持 Alpine 沙盒吗？ { #sandbox-availability }
 
-F-Droid 版本提供本手册介绍的本地沙盒功能。Google Play 版本不提供这项功能。
+是。每个 NOIR 版本都包含 [Linux 沙箱](sandbox.md)，默认关闭，需要时再开启。
 
 ## 如何备份？
 
-使用**设置 → 导入与导出**。`.agora` 是 ZIP 归档，可选择类别并可选包含机密。详见[导入与导出](import-export.md)。
+使用**设置 → 导入与导出**。`.noir` 是 ZIP 归档，可选择类别并可选包含机密。详见[导入与导出](import-export.md)。

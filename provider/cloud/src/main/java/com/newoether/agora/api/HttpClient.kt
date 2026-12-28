@@ -1,10 +1,10 @@
 package com.newoether.agora.api
 
-import com.newoether.agora.api.util.ProviderRetryPolicy
 import com.newoether.agora.api.util.asRetryableResponseBodyReadError
 import com.newoether.agora.util.NetworkRequestProgress
 import com.newoether.agora.util.executeWithNetworkRetry
 import com.newoether.agora.diagnostics.DiagnosticRequestContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import com.newoether.agora.util.CloudDebugLog as DebugLog
 import okhttp3.OkHttpClient
@@ -100,7 +100,7 @@ object HttpClient {
             val elapsedMs = (System.nanoTime() - startedAtNanos) / 1_000_000L
             val suffix = detail.takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty()
             DebugLog.d(
-                "AgoraTTFT",
+                "NoirTTFT",
                 "[req=$requestId origin=$origin] stage=$stage elapsedMs=$elapsedMs$suffix",
             )
             onStage(context, stage, elapsedMs, detail)
@@ -115,7 +115,7 @@ object HttpClient {
     private val JSON = "application/json; charset=utf-8".toMediaType()
 
     // Header names that carry secret credentials across the providers.
-    private val CREDENTIAL_HEADERS = setOf("authorization", "x-api-key", "x-goog-api-key", "api-key")
+    private val CREDENTIAL_HEADERS = setOf("authorization", "x-api-key", "x-goog-api-key", "api-key", "x-subscription-token", "xi-api-key")
 
     /** True for loopback / RFC-1918 / link-local hosts, bare LAN hostnames
      *  (e.g. "ollama", "nas.local"), and Tailscale tailnet addresses. Public FQDNs like
@@ -134,6 +134,8 @@ object HttpClient {
         if (h == "ts.net" || h.endsWith(".ts.net")) return true
         // Tailscale IPv6 ULA range fd7a:115c:a1e0::/48
         if (h.startsWith("fd7a:115c:a1e0")) return true
+        // Any other IPv6 address: only unique local (fc00::/7) and link-local (fe80::/10) ones stay inside.
+        if (':' in h) return Regex("f[cd][0-9a-f]{2}:.*|fe[89ab][0-9a-f]:.*").matches(h)
         // Bare hostname with no dot → LAN name, not a public domain.
         if (!h.contains('.')) return true
         val o = h.split('.')
@@ -235,6 +237,8 @@ object HttpClient {
         val mask = if (bits == 0) 0L else (-1L shl (32 - bits)) and 0xFFFFFFFFL
         return (ipL and mask) == (netL and mask)
     }
+
+    internal fun usesProxy(host: String) = resolveProxy(host) != java.net.Proxy.NO_PROXY
 
     private val proxySelector = object : java.net.ProxySelector() {
         override fun select(uri: java.net.URI?): MutableList<java.net.Proxy> =
@@ -518,15 +522,6 @@ object HttpClient {
 
     fun boundRequestTrace(): RequestTrace? = coroutineRequestTrace.get()
 
-    /** Cancel EVERY in-flight streaming Call in the process — the "stop everything" backstop
-     *  (e.g. ViewModel cleared). Per-conversation Stop should use the conversation's
-     *  [com.newoether.agora.viewmodel.StreamScope] instead, so it doesn't kill another
-     *  conversation's generation. */
-    fun cancelAllStreams() {
-        liveHandles.toList().forEach { runCatching { it.cancel() } }
-        liveHandles.clear()
-    }
-
     internal fun <T> executeBuffered(
         request: Request,
         callTimeoutMillis: Long?,
@@ -608,25 +603,47 @@ object HttpClient {
     class RedirectRefused(host: String) : java.io.IOException(
         "The page sends visitors on to another site, $host, and the user has not allowed that one. Ask the user if it is needed.")
 
-    /** Like [fetchModels], but asks [mayFollow] about every redirect target. */
+    /** [url] is where the text comes from, which is another address than the one asked for after a redirect. */
+    data class Page(val text: String, val url: String)
+
+    /**
+     * Like [fetchModels], but asks [mayFollow] about every redirect target, and contacts a device in the user's own
+     * network only if its host is in [agreed]. Throws [RedirectRefused] or [OwnNetwork.Stopped] otherwise.
+     */
     fun fetchPage(
         url: String,
         headers: Map<String, String>,
         callTimeoutMillis: Long?,
-        mayFollow: (String) -> Boolean,
-    ): String? {
-        val direct = client.newBuilder().followRedirects(false).followSslRedirects(false).build()
+        mayFollow: ((String) -> Boolean)? = null,
+        agreed: Set<String> = emptySet(),
+    ): Page? {
+        val open = agreed.toMutableSet()
+        // Checked again for the connection itself, because a name can lead somewhere else a moment later.
+        val direct = client.newBuilder().followRedirects(false).followSslRedirects(false).dns { host ->
+            okhttp3.Dns.SYSTEM.lookup(host).also { found ->
+                if (host !in open) found.firstOrNull(OwnNetwork::isInside)?.let { throw OwnNetwork.Stopped(host, it.hostAddress.orEmpty(), null) }
+            }
+        }.build()
         var next = url
+        var before = emptySet<String?>()
         repeat(MAX_PAGE_REDIRECTS) {
+            val host = next.toHttpUrlOrNull()?.host ?: throw IOException("This is not a web address.")
+            val devices = OwnNetwork.addresses(host).filter(OwnNetwork::isInside).map { it.hostAddress }.toSet()
+            if (devices.isNotEmpty() && host !in open) {
+                // The same device under another name is fine, such as router.net and then 192.168.1.1.
+                if (!before.containsAll(devices)) throw OwnNetwork.Stopped(next.take(500), devices.first().orEmpty(), url.toHttpUrlOrNull()?.host.takeIf { next != url })
+                open += host
+            }
+            before = devices
             guardCleartextCredentials(next, headers)
             val request = Request.Builder().url(next).get().apply { headers.forEach { (k, v) -> addHeader(k, v) } }.build()
             var body: String? = null
             val target = direct.executeWithNetworkRetry(request, callTimeoutMillis = callTimeoutMillis) { response ->
                 if (response.isSuccessful) body = response.body.string()
                 if (response.isRedirect) response.header("Location")?.let(request.url::resolve) else null
-            } ?: return body
+            } ?: return body?.let { Page(it, next) }
             next = target.toString()
-            if (!mayFollow(next)) throw RedirectRefused(target.host)
+            if (mayFollow?.invoke(next) == false) throw RedirectRefused(target.host)
         }
         return null
     }

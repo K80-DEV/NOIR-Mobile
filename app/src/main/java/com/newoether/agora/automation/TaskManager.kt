@@ -107,9 +107,6 @@ class TaskManager(
         const val MAX_OCCURRENCE_LATENCY_MS = 15L * 60_000L
     }
 
-    fun executionsForTask(taskId: String): Flow<List<ChatConversation>> =
-        conversationRepository.getExecutionsForTask(taskId)
-
     /** Observes both tables so a message status transition refreshes the execution log instantly. */
     fun executionSummariesForTask(taskId: String): Flow<List<ExecutionSummary>> = combine(
         conversationRepository.getExecutionsForTask(taskId),

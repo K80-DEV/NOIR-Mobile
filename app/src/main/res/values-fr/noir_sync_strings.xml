@@ -194,6 +194,8 @@
     <string name="noir_link_title">Ouvrir cette adresse ?</string>
     <string name="noir_link_from">NOIR a composé cette adresse lui-même. Vérifiez qu’elle ne contient rien de privé, car le site peut la lire en entier.</string>
     <string name="link_question">Ouvrir cette adresse ?\n\n%1$s\n\nL’assistant l’a composée lui-même. Vérifiez qu’elle ne contient rien de privé, car %2$s peut la lire en entier.</string>
+    <string name="link_question_inside">Ouvrir cet appareil de votre propre réseau ?\n\n%1$s\n\nIl mène à %2$s. Vous ne l’avez pas mentionné dans cette discussion. Une page web peut y envoyer l’assistant, par exemple vers votre routeur. Ne l’ouvrez que si vous vous y attendez.</string>
+    <string name="noir_link_inside">Cela mène à un appareil du réseau de votre serveur NOIR (%1$s), et vous ne l’avez pas mentionné dans la discussion. Une page web peut y envoyer l’IA. Ne l’ouvrez que si vous vous y attendez.</string>
     <string name="link_open_once">Ouvrir une fois</string>
     <string name="link_open_always">Toujours ouvrir %1$s</string>
     <string name="link_no">Non</string>
@@ -204,7 +206,7 @@
     <string name="links_remove">Demander à nouveau pour %1$s</string>
     <string name="noir_keys_title">Clés API et connexions</string>
     <string name="noir_keys_sync">Synchroniser les clés API et les connexions</string>
-    <string name="noir_keys_sync_info">Clés des fournisseurs et de recherche, GitHub, Home Assistant, Nextcloud et OPNsense. Google et Microsoft demandent une connexion sur chaque appareil. Une clé supprimée ne l’est que d’un côté.</string>
+    <string name="noir_keys_sync_info">Clés des fournisseurs et de recherche, votre fournisseur personnalisé, connexions et serveurs MCP. Google et Microsoft demandent une connexion sur chaque appareil. Une suppression ne vaut que d’un côté.</string>
     <string name="noir_keys_again">Saisir à nouveau le mot de passe</string>
     <string name="noir_keys_again_info">La synchronisation des clés s’est arrêtée avec la dernière connexion.</string>
     <string name="noir_keys_ask">Saisissez le mot de passe de votre compte NOIR. Ce téléphone pourra alors lire et modifier les clés qui y sont enregistrées. Le site web ne les affiche toujours pas.</string>

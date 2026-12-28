@@ -16,8 +16,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.data.ImageQualitySettings
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +35,7 @@ class SettingsImageQualityTest {
     private val jpegs = mutableListOf<Int>()
 
     private fun showGroup(echo: Boolean = true) = compose.setContent {
-        CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true)) {
+        CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true)) {
             MaterialTheme {
                 Column(Modifier.size(400.dp, 800.dp).verticalScroll(rememberScrollState())) {
                     SettingsImageQualityGroup(

@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Edit
@@ -34,8 +33,8 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.ShellDeviceConfig
 import com.newoether.agora.data.repository.setSandboxMirror
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.viewmodel.ChatViewModel
 
 /** A fresh route owns an immutable opening snapshot, independently of persisted list emissions. */
@@ -277,19 +276,19 @@ private fun ShellDeviceRow(
                 ) {
                     Icon(Icons.Rounded.MoreVert, stringResource(R.string.options), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     expanded = active && menuExpanded,
                     onDismissRequest = { menuExpanded = false },
                     modifier = Modifier.testTag("shell-device-dropdown:${device.id}"),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     tonalElevation = 16.dp,
                 ) {
-                    AgoraDropdownMenuItem(
+                    NoirDropdownMenuItem(
                         text = { Text(stringResource(R.string.edit)) },
                         leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                         onClick = { if (active) { menuExpanded = false; onEdit() } },
                     )
-                    AgoraDropdownMenuItem(
+                    NoirDropdownMenuItem(
                         text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                         leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
                         onClick = { if (active) { menuExpanded = false; onDelete() } },

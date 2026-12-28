@@ -49,13 +49,31 @@ internal object FaceMarks {
     private fun readAlone(text: CharSequence): Pair<String, String>? =
         alone.matchEntire(text)?.destructured?.let { (stars, name) -> Feeling.of(name)?.let { it.name.lowercase() to stars } }
 
-    /** A text without its marks, for what was stored before NOIR knew them. */
-    fun clean(text: String): String = if (!maybe.containsMatchIn(text)) text else Filter(null, false).whole(text)
+    /** Whether the AI ever knew about its face here. Only then is `[happy]` surely a mark. */
+    @Volatile
+    var used = false
+        private set
+    private val names = Feeling.entries.joinToString("|", "(?:", ")") { it.name.lowercase() }
+    private val lone = Regex("""(?<![\p{L}\p{N}\[\]!\\`])([*_]{0,3})[\[【［]([\s:：]*)$names(?:[\s,&/]+$names)*[^\p{L}\p{N}\[\]\n]{0,8}[\]】］]\1(?![(\[:])[ \t]?""", RegexOption.IGNORE_CASE)
+    private val code = Regex("""```[\s\S]*?(?:```|$)|`[^`\n]+`""")
+
+    /**
+     * A text without its marks, for thoughts, other people's messages and what was stored before NOIR knew them. `[ happy]` is a
+     * mark too, and if [known] also `[happy]`. Code and links stay as they are.
+     */
+    fun clean(text: String, known: Boolean = used): String {
+        val exact = if (!maybe.containsMatchIn(text)) text else Filter(null, false).whole(text)
+        if (!lone.containsMatchIn(exact)) return exact
+        val codes = code.findAll(exact).map { it.range }.toList()
+        val out = lone.replace(exact) { mark -> if (!known && mark.groupValues[2].isEmpty() || codes.any { mark.range.first in it }) mark.value else "" }
+        return if (out == exact) exact else out.trimStart()
+    }
 
     /** The same for a text that is still being written: what may become a mark is not shown yet. */
-    fun cleanTail(text: String): String = clean(text).replace(begun, "")
+    fun cleanTail(text: String): String = clean(text).replace(begun) { if (it.value.length < 2 || it.groupValues[1].isEmpty() || startsFeeling(it.groupValues[1])) "" else it.value }
 
-    private val begun = Regex("""\[(?:f(?:a(?:c(?:e(?::[^\]\n]{0,30})?)?)?)?)?$""", RegexOption.IGNORE_CASE)
+    private fun startsFeeling(word: String) = Feeling.entries.any { it.name.startsWith(word, ignoreCase = true) }
+    private val begun = Regex("""\[(?:f(?:a(?:c(?:e(?::[^\]\n]{0,30})?)?)?)?|\s*(\p{L}{1,14}))?$""", RegexOption.IGNORE_CASE)
     private val runs = mutableStateMapOf<String, List<Mark>>()
     private val order = ArrayDeque<String>()
     private var file: File? = null
@@ -76,7 +94,7 @@ internal object FaceMarks {
 
     private fun set(runId: String, marks: List<Mark>) = synchronized(order) {
         Snapshot.withMutableSnapshot {
-            if (marks.isEmpty()) runs.remove(runId) else runs[runId] = marks
+            if (marks.isEmpty()) runs.remove(runId) else { runs[runId] = marks; used = true }
             order.remove(runId)
             if (marks.isNotEmpty()) order.addLast(runId)
             while (order.size > REMEMBERED) runs.remove(order.removeFirst())

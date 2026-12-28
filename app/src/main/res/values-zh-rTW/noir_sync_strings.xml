@@ -192,6 +192,8 @@
     <string name="noir_link_title">開啟此網址？</string>
     <string name="noir_link_from">此網址由 NOIR 自行組成。請確認其中沒有私人內容，因為網站可以讀取全部內容。</string>
     <string name="link_question">開啟此網址？\n\n%1$s\n\n此網址由助理自行組成。請確認其中沒有私人內容，因為 %2$s 可以讀取全部內容。</string>
+    <string name="link_question_inside">開啟你自己網路中的這台裝置？\n\n%1$s\n\n它指向 %2$s。你沒有在此聊天中提到它。網頁可能會把助理引導到那裡，例如你的路由器。僅在符合你的預期時開啟。</string>
+    <string name="noir_link_inside">這會指向你的 NOIR 伺服器所在網路中的一台裝置（%1$s），而你沒有在聊天中提到它。網頁可能會把 AI 引導到那裡。僅在符合你的預期時開啟。</string>
     <string name="link_open_once">僅開啟一次</string>
     <string name="link_open_always">一律開啟 %1$s</string>
     <string name="link_no">不開啟</string>
@@ -202,7 +204,7 @@
     <string name="links_remove">重新詢問 %1$s</string>
     <string name="noir_keys_title">API 金鑰和連線</string>
     <string name="noir_keys_sync">同步 API 金鑰和連線</string>
-    <string name="noir_keys_sync_info">供應商和搜尋金鑰、GitHub、Home Assistant、Nextcloud 和 OPNsense。Google 和 Microsoft 需要在每部裝置上登入。刪除金鑰只會刪除其中一側的金鑰。</string>
+    <string name="noir_keys_sync_info">供應商和搜尋金鑰、您的自訂供應商、連線和 MCP 伺服器。Google 和 Microsoft 需要在每部裝置上登入。刪除只會影響其中一側。</string>
     <string name="noir_keys_again">重新輸入密碼</string>
     <string name="noir_keys_again_info">金鑰同步已隨上次登入結束而停止。</string>
     <string name="noir_keys_ask">請輸入你的 NOIR 帳戶密碼。之後，這部手機可以讀取和變更其中儲存的金鑰。網站仍不會顯示它們。</string>

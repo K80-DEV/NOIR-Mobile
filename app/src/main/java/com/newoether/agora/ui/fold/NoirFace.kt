@@ -32,7 +32,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material3.MaterialTheme
 import com.newoether.agora.data.FaceColor
 import com.newoether.agora.data.FaceKind
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.VoiceChatPhase
 import com.newoether.agora.viewmodel.VoiceChatUiState
 import kotlin.math.PI
@@ -99,7 +99,7 @@ private const val BLINK = 0.03f
  */
 @Composable
 internal fun rememberFaceTime(): State<Float> {
-    val moves = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val moves = LocalNoirMotionPolicy.current.allowSpatialTransitions
     return produceState(0f, moves) {
         // 30 pictures a second look just as smooth, and leave the processor to a voice or a model that runs on this phone.
         var last = -FRAME_MILLIS
@@ -142,7 +142,7 @@ internal fun NoirFace(
 ) {
     val colors = faceColors(color)
     val picture = if (kind == FaceKind.PICTURE) rememberFacePicture(LocalFoldSettings.current.facePicture) else null
-    val moves = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val moves = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val change = tween<Float>(if (moves) CHANGE_MILLIS else 0, easing = FastOutSlowInEasing)
     val now = FacePhase.of(voice)
     val listens by animateFloatAsState(now.listens, change, label = "listens")

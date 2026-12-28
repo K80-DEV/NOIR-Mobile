@@ -4,7 +4,7 @@ El entorno PRoot integrado ejecuta comandos de Linux en su dispositivo. Elija Al
 
 ## Disponibilidad { #availability }
 
-Las versiones de Google Play y F-Droid incluyen el entorno Linux local. Puedes seleccionar adjuntos sin dar acceso a todos los archivos.
+NOIR incluye un entorno Linux local. Puedes seleccionar adjuntos sin dar acceso a todos los archivos.
 
 ## Elija e instale una distribución { #choose-and-install-a-distribution }
 
@@ -20,7 +20,7 @@ Todas las distribuciones comparten `/home/agora`, incluidos los archivos adjunto
 
 El panel muestra el uso aproximado de archivos privados para el sistema Linux seleccionado y el directorio de inicio compartido, incluidos los archivos adjuntos. Se excluye el almacenamiento compartido. No hay una cuota de sandbox forzado de 2 GB; El espacio disponible depende del almacenamiento restante del dispositivo.
 
-**Explorar archivos** abre el entorno en el gestor de archivos del sistema. Solo en F-Droid puedes activar **Almacenamiento compartido** y conceder permiso para que los comandos lean y modifiquen archivos en `/mnt/shared`.
+**Explorar archivos** abre el entorno en el gestor de archivos del sistema. Puedes activar **Almacenamiento compartido** y conceder permiso para que los comandos lean y modifiquen archivos en `/mnt/shared`.
 
 ## Restablecer un entorno { #reset-an-environment }
 

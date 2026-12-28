@@ -41,4 +41,4 @@ Se um modelo não puder ser carregado, o NOIR usa a CPU. Se o driver derrubar o 
 
 A exclusão de um modelo local importado remove o GGUF gerenciado e o arquivo de projeção associado da NOIR. Ele não exclui um arquivo de origem não relacionado fora do armazenamento gerenciado do NOIR.
 
-Revise [Modelos](models.md), [Parâmetros de geração](generation.md) e [Privacidade e segurança](privacy.md). Somente a versão F-Droid inclui a caixa de areia Alpine separada. Você não precisa dele para executar modelos com lhama.cpp.
+Revise [Modelos](models.md), [Parâmetros de geração](generation.md) e [Privacidade e segurança](privacy.md). Modelos locais não precisam do sandbox Linux.

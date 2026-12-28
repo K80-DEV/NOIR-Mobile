@@ -17,17 +17,11 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
@@ -38,7 +32,7 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.newoether.agora.data.SettingsManager
-import com.newoether.agora.service.AgoraForegroundService
+import com.newoether.agora.service.NoirForegroundService
 import com.newoether.agora.service.AppForegroundTracker
 import com.newoether.agora.ui.startup.NoirStartupSplash
 import com.newoether.agora.ui.startup.isPlainLauncherStart
@@ -47,11 +41,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.newoether.agora.ui.chat.FullScreenMediaPreviewDialog
 import com.newoether.agora.ui.chat.MediaPreviewTarget
 import com.newoether.agora.ui.onboarding.WelcomeScreen
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.settings.SettingsScreen
 import com.newoether.agora.ui.tasks.TaskEditorSessionViewModel
 import com.newoether.agora.ui.tasks.TaskHistoryPreviewPhase
-import com.newoether.agora.ui.common.AgoraSnackbar
+import com.newoether.agora.ui.common.NoirSnackbar
 import com.newoether.agora.ui.fold.SidePreview
 import com.newoether.agora.ui.theme.MainActivityTheme
 import com.newoether.agora.util.snackbarTimeoutMillis
@@ -98,7 +92,7 @@ class MainActivity : ComponentActivity() {
         com.newoether.agora.util.DebugLog.init(this)
 
         val settingsManager = SettingsManager(applicationContext)
-        val agoraApplication = application as AgoraApplication
+        val agoraApplication = application as NoirApplication
         lifecycleScope.launch {
             if (language.needsReattach(applicationContext, settingsManager.appLanguage)) {
                 startupReady = true
@@ -111,7 +105,7 @@ class MainActivity : ComponentActivity() {
                 intent?.getStringExtra(EXTRA_SCREENSHOT_DESTINATION)?.let { destination ->
                     runCatching {
                         Class.forName("com.newoether.agora.screenshot.ScreenshotFixture")
-                            .getMethod("seed", AgoraApplication::class.java, String::class.java)
+                            .getMethod("seed", NoirApplication::class.java, String::class.java)
                             .invoke(null, agoraApplication, destination)
                     }.onFailure { error ->
                         if (error !is ClassNotFoundException) {
@@ -186,7 +180,7 @@ class MainActivity : ComponentActivity() {
                         showOnboarding = !settingsManager.onboardingCompleted.first()
                     }
 
-                    // Create ViewModel via the process-scoped DI container (owned by AgoraApplication),
+                    // Create ViewModel via the process-scoped DI container (owned by NoirApplication),
                     // so the same shared singletons back both the UI and background task execution.
                     val container = agoraApplication.requireContainer()
                     // The WebUI mirrors the app's resolved colors and font.
@@ -245,7 +239,7 @@ class MainActivity : ComponentActivity() {
         AppForegroundTracker.setInForeground(true)
         // A foreground service may only start from the foreground; restore an enabled WebUI here.
         lifecycleScope.launch {
-            val container = (application as AgoraApplication).awaitContainer() ?: return@launch
+            val container = (application as NoirApplication).awaitContainer() ?: return@launch
             container.webUi.startIfEnabled()
             com.newoether.agora.sync.noir.NoirApprovalService.startIfNeeded(this@MainActivity, container.noir)
             // A group that this phone hosts goes on after the app was ended.
@@ -282,7 +276,7 @@ class MainActivity : ComponentActivity() {
     private fun receiveShare(intent: Intent?) {
         val raw = intent?.getStringExtra(EXTRA_SHARE_REQUEST) ?: return
         intent.removeExtra(EXTRA_SHARE_REQUEST)
-        shareInbox.enqueue(shareRequestFromJson(raw) ?: return)
+        shareInbox.enqueue(shareRequestFromJson(raw)?.onlyStaged(cacheDir)?.takeIf { it.hasContent || it.rejectedMimeTypes.isNotEmpty() } ?: return)
     }
 
     private fun handleNavigationIntent(intent: Intent?) {
@@ -309,7 +303,7 @@ internal fun MainNavigation(
     onShareConsumed: (String) -> Unit = {},
 ) {
     val appContext = LocalContext.current.applicationContext
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val shouldRequestNotificationPermission =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
@@ -323,7 +317,7 @@ internal fun MainNavigation(
         initialComposerFocusReady = true
     }
     LaunchedEffect(Unit) {
-        AgoraForegroundService.createChannels(appContext)
+        NoirForegroundService.createChannels(appContext)
         if (shouldRequestNotificationPermission) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -376,7 +370,7 @@ internal fun MainNavigation(
         val id = notificationTarget ?: return@LaunchedEffect
         try {
             val exists = withContext(Dispatchers.IO) {
-                (appContext as AgoraApplication).requireContainer().conversationRepository
+                (appContext as NoirApplication).requireContainer().conversationRepository
                     .getConversation(id) != null
             }
             if (exists) {
@@ -787,7 +781,7 @@ internal fun MainNavigation(
                 },
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = snackbarBottomPadding + 2.dp)
             ) {
-                content?.let { data -> AgoraSnackbar(data) }
+                content?.let { data -> NoirSnackbar(data) }
             }
         }
     }

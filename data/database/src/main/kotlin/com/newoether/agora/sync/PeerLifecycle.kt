@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.room.withTransaction
 import com.newoether.agora.data.local.ChatDatabase
-import com.newoether.agora.data.local.ChatEntity
 import com.newoether.agora.data.local.ShareStamp
 import com.newoether.agora.data.local.SyncLifecycle
 import com.newoether.agora.data.local.SyncRoot

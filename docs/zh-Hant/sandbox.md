@@ -4,7 +4,7 @@
 
 ## 可用性 { #availability }
 
-Google Play 與 F-Droid 版均提供本機 Linux 沙盒。選取附件不需要所有檔案存取權。
+NOIR 提供本機 Linux 沙盒。選取附件不需要所有檔案存取權。
 
 ## 選擇和安裝發行版 { #choose-and-install-a-distribution }
 
@@ -20,7 +20,7 @@ Google Play 與 F-Droid 版均提供本機 Linux 沙盒。選取附件不需要�
 
 面板顯示目前 Linux 系統與共用 home 目錄的近似檔案大小，包括附件，不計入共用儲存。沙盒沒有強制的 2 GB 配額，實際可用空間取決於裝置剩余儲存。
 
-**瀏覽檔案**可在系統檔案管理員開啟沙盒。只有 F-Droid 版可啟用**共用儲存**。授權後，沙盒指令可讀寫 `/mnt/shared` 下的檔案。
+**瀏覽檔案**可在系統檔案管理員開啟沙盒。可以啟用**共用儲存**。授權後，沙盒指令可讀寫 `/mnt/shared` 下的檔案。
 
 ## 重設環境 { #reset-an-environment }
 

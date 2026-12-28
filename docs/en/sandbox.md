@@ -4,7 +4,7 @@ The integrated PRoot environment runs Linux commands on your device. Choose Alpi
 
 ## Availability
 
-Google Play and F-Droid builds include the same Linux sandbox. Enable Local Sandbox and use sandbox links to share selected attachments under `/home/agora/attachments`. Picking files works without All files access. Only the F-Droid build supports mounting shared storage at `/mnt/shared`.
+NOIR includes a Linux sandbox. Enable Local Sandbox and use sandbox links to share selected attachments under `/home/agora/attachments`. Picking files works without All files access. If you allow it, shared storage of the phone can be mounted at `/mnt/shared`.
 
 ## Choose and install a distribution
 
@@ -20,7 +20,7 @@ All distributions share `/home/agora`, including attachments and your working fi
 
 The dashboard shows approximate private file usage for the selected Linux system and the shared home directory, including attachments. Shared storage is excluded. There is no enforced 2 GB sandbox quota; available space depends on the device’s remaining storage.
 
-**Browse Files** opens the sandbox in the system file manager. On F-Droid, to mount device shared files at `/mnt/shared`, turn on **Shared Storage**, review the warning and tap **Grant Storage Access**. After Android grants access, sandbox commands can read and modify these files.
+**Browse Files** opens the sandbox in the system file manager. To mount device shared files at `/mnt/shared`, turn on **Shared Storage**, review the warning and tap **Grant Storage Access**. After Android grants access, sandbox commands can read and modify these files.
 
 ## Back up the sandbox
 

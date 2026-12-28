@@ -44,7 +44,7 @@ export function RowAction({ path, size, enabled = true, label, onClick }) {
       style=${{ "--row-icon": `${size}px` }} onClick=${onClick}>${icon(path)}</button>`;
 }
 
-/** One AgoraDropdownMenuItem; [destructive] paints it with the phone's error colour. */
+/** One NoirDropdownMenuItem; [destructive] paints it with the phone's error colour. */
 export function RowMenuItem({ path, label, enabled = true, destructive = false, onClick }) {
   return html`
     <button class=${destructive ? "dropdown-item destructive" : "dropdown-item"} role="menuitem"
@@ -52,7 +52,7 @@ export function RowMenuItem({ path, label, enabled = true, destructive = false, 
 }
 
 /**
- * The 32 dp overflow button of a row and the AgoraDropdownMenu it anchors. [items] draws the items
+ * The 32 dp overflow button of a row and the NoirDropdownMenu it anchors. [items] draws the items
  * with the close action; the menu hands focus back to the button when it was holding it.
  */
 export function RowMore({ reduceMotion, items, enabled = true }) {

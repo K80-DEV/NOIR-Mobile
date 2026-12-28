@@ -20,7 +20,6 @@
     <string name="tool_creating_skill_subject">正在创建 %1$s…</string>
     <string name="tool_editing_skill_subject">正在编辑 %1$s…</string>
     <string name="tool_deleting_skill_subject">正在删除 %1$s…</string>
-    <string name="tool_listed_skills">已列出 %1$d 个技能</string>
     <string name="tool_listed_skills_default">已列出技能</string>
     <string name="tool_read_skill_done">已读取 %1$s</string>
     <string name="tool_read_skill_done_default">已读取技能</string>
@@ -31,7 +30,6 @@
     <string name="tool_deleted_skill">已删除 %1$s</string>
     <string name="tool_deleted_skill_default">已删除技能</string>
     <string name="tool_created_task_subject">已创建 %1$s</string>
-    <string name="tool_listed_task_count">已列出 %1$d 个任务</string>
     <string name="tool_deleted_task_subject">已删除 %1$s</string>
     <string name="tool_failed_to_read">无法读取 %1$s</string>
     <string name="tool_read_failed_default">读取失败</string>
@@ -56,8 +54,6 @@
     <string name="tool_list_failed_default">列出项目失败</string>
     <string name="tool_loop_start_failed">启动循环失败</string>
     <string name="tool_loop_stop_failed">停止循环失败</string>
-    <string name="tool_reading_files_count">正在读取 %1$d 个文件…</string>
-    <string name="tool_read_files_count">已读取 %1$d 个文件</string>
     <string name="tool_read_content_empty">未返回文件内容</string>
     <string name="tool_read_conversation_empty">未返回对话消息</string>
     <string name="tool_ask_user">询问用户</string>

@@ -26,7 +26,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.ui.chat.GenerationActivityDot
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.theme.ChatType
 import java.text.BreakIterator
 import kotlin.math.floor
@@ -94,7 +94,7 @@ internal fun RetryActivityIndicator(
     modifier: Modifier = Modifier,
     opacity: Float = 1f,
 ) {
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val textStyle = ChatType.body

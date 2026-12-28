@@ -25,9 +25,9 @@ import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
 import com.newoether.agora.ui.components.LatexBitmapCache
 import com.newoether.agora.ui.components.LatexRenderKey
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
+import com.newoether.agora.ui.theme.NoirTheme
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -65,9 +65,9 @@ class SegmentDetailFormulaScaleTest {
         compose.setContent {
             CompositionLocalProvider(
                 LocalDensity provides Density(1f),
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
             ) {
-                AgoraTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale) {
+                NoirTheme(uiFontScalePercent = uiScale, chatFontScalePercent = chatScale) {
                     val onSurface = MaterialTheme.colorScheme.onSurface.toArgb()
                     SideEffect { color = onSurface }
                     MessageSegmentDetailHost(

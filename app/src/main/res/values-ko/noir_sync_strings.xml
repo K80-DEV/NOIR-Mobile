@@ -192,6 +192,8 @@
     <string name="noir_link_title">이 주소를 열까요?</string>
     <string name="noir_link_from">NOIR가 직접 만든 주소입니다. 사이트에서 주소 전체를 읽을 수 있으므로 개인 정보가 없는지 확인하세요.</string>
     <string name="link_question">이 주소를 열까요?\n\n%1$s\n\n어시스턴트가 직접 만든 주소입니다. %2$s에서 주소 전체를 읽을 수 있으므로 개인 정보가 없는지 확인하세요.</string>
+    <string name="link_question_inside">내 네트워크에 있는 이 기기를 열까요?\n\n%1$s\n\n%2$s(으)로 연결됩니다. 이 채팅에서 직접 언급하지 않은 기기입니다. 웹페이지가 어시스턴트를 공유기 같은 곳으로 보낼 수 있습니다. 예상한 경우에만 여세요.</string>
+    <string name="noir_link_inside">NOIR 서버의 네트워크에 있는 기기(%1$s)로 연결되며, 채팅에서 직접 언급하지 않은 기기입니다. 웹페이지가 AI를 그곳으로 보낼 수 있습니다. 예상한 경우에만 여세요.</string>
     <string name="link_open_once">이번만 열기</string>
     <string name="link_open_always">%1$s 항상 열기</string>
     <string name="link_no">아니요</string>
@@ -202,7 +204,7 @@
     <string name="links_remove">%1$s 다시 묻기</string>
     <string name="noir_keys_title">API 키 및 연결</string>
     <string name="noir_keys_sync">API 키 및 연결 동기화</string>
-    <string name="noir_keys_sync_info">제공업체 및 검색 키, GitHub, Home Assistant, Nextcloud, OPNsense. Google과 Microsoft는 기기마다 로그인해야 합니다. 키를 삭제해도 다른 쪽에는 남아 있습니다.</string>
+    <string name="noir_keys_sync_info">제공업체 및 검색 키, 사용자 지정 제공업체, 연결, MCP 서버. Google과 Microsoft는 기기마다 로그인해야 합니다. 삭제해도 다른 쪽에는 남아 있습니다.</string>
     <string name="noir_keys_again">비밀번호 다시 입력</string>
     <string name="noir_keys_again_info">지난 로그인이 끝나면서 키 동기화가 중지되었습니다.</string>
     <string name="noir_keys_ask">NOIR 계정의 비밀번호를 입력하세요. 이후 이 휴대전화가 저장된 키를 읽고 변경할 수 있습니다. 웹사이트에는 계속 표시되지 않습니다.</string>

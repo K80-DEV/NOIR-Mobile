@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
@@ -42,17 +41,17 @@ import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.remote.*
 import com.newoether.agora.ui.chat.*
 import com.newoether.agora.ui.chat.bottombar.*
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.ui.common.thinkingControlShortLabel
 import com.newoether.agora.ui.common.openAiServiceTierShortLabel
 import com.newoether.agora.ui.components.AnimatedBlobBackground
 import com.newoether.agora.ui.components.clearFocusOnTap
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.util.gradientBlur
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
-import com.newoether.agora.ui.components.AgoraExposedDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
+import com.newoether.agora.ui.components.NoirExposedDropdownMenu
 
 // newSession clears the live message groups immediately. Keep the last displayed rows
 // and their original hydration bindings only for the lifetime of the outgoing list.
@@ -91,8 +90,8 @@ internal fun RemoteConversation(
     val session = state.session ?: return
     val connectionStatus = state.remoteConnectionStatus()
     val density = LocalDensity.current
-    val motion = LocalAgoraMotionPolicy.current
-    val haptics = LocalAgoraHaptics.current
+    val motion = LocalNoirMotionPolicy.current
+    val haptics = LocalNoirHaptics.current
     val chatWindow = androidx.compose.ui.platform.LocalWindowInfo.current
     val blur by settings.blurEffectsEnabled.collectAsState(initial = false)
     val inlineMath by settings.parseInlineDollarMath.collectAsState(initial = false)
@@ -319,7 +318,7 @@ internal fun RemoteConversation(
                 navigationEnabled = active && !switching && messages.isNotEmpty(),
                 onNavigationClick = { navigation.indexOpen = true },
                 moreMenuContent = { dismiss ->
-                    AgoraDropdownMenuItem(
+                    NoirDropdownMenuItem(
                         text = { Text(stringResource(R.string.conversation_search)) },
                         leadingIcon = { Icon(Icons.Rounded.Search, null) },
                         enabled = active && !switching,
@@ -506,11 +505,11 @@ internal fun RemoteConversation(
                                     val sortedModels = remember(state.models, state.capabilities.models) {
                                         if (state.capabilities.models) state.models.sortedBy { it.id.lowercase() } else emptyList()
                                     }
-                                    if (!state.capabilities.models) AgoraDropdownMenuItem(
+                                    if (!state.capabilities.models) NoirDropdownMenuItem(
                                         text = { Text(stringResource(R.string.remote_model_unavailable)) },
                                         enabled = false,
                                         onClick = {},
-                                    ) else if (sortedModels.isEmpty()) AgoraDropdownMenuItem(
+                                    ) else if (sortedModels.isEmpty()) NoirDropdownMenuItem(
                                         text = { Text(stringResource(if (state.modelsLoading) R.string.loading_label else R.string.retry)) },
                                         enabled = !state.modelsLoading,
                                         onClick = vm::refreshModels,
@@ -565,7 +564,7 @@ internal fun RemoteConversation(
                                     Icon(Icons.Rounded.MoreVert, stringResource(R.string.tools), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
 
-                                AgoraExposedDropdownMenu(
+                                NoirExposedDropdownMenu(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                     expanded = activeMenu == "tools",
                                     onDismissRequest = {
@@ -576,7 +575,7 @@ internal fun RemoteConversation(
                                     },
                                     matchAnchorWidth = false,
                                 ) {
-                                    AgoraDropdownMenuItem(
+                                    NoirDropdownMenuItem(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Icon(androidx.compose.ui.res.painterResource(id = com.newoether.agora.R.drawable.neurology_24), null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
@@ -598,7 +597,7 @@ internal fun RemoteConversation(
                                         onClick = { activeMenu = null; showThinkingSheet = true },
                                         enabled = thinkingControlEnabled,
                                     )
-                                    if (tierSupported) AgoraDropdownMenuItem(
+                                    if (tierSupported) NoirDropdownMenuItem(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Icon(

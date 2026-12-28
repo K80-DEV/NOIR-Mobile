@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.data.FoldFeature
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.pow
@@ -51,7 +51,7 @@ internal data class Shape(val foldable: Boolean, val inner: Boolean, val bent: B
 /** A short flash along the hinge when the phone is folded or unfolded. It never takes touches. */
 @Composable
 internal fun FoldFlash(state: FoldState) {
-    if (!foldFeature(FoldFeature.FLASH) || !LocalAgoraMotionPolicy.current.allowSpatialTransitions) return
+    if (!foldFeature(FoldFeature.FLASH) || !LocalNoirMotionPolicy.current.allowSpatialTransitions) return
     val time = remember { Animatable(1f) }
     var last by remember { mutableStateOf<Shape?>(null) }
     var move by remember { mutableStateOf(FoldMove.OPEN) }

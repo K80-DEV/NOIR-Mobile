@@ -8,7 +8,6 @@
     <string name="peer_purge">Endgültig löschen</string>
     <string name="peer_purge_question">Endgültig löschen?</string>
     <string name="peer_purge_desc">Der geteilte Chat wird auf beiden Geräten endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.\n\n%1$s</string>
-    <string name="peer_purged">Endgültig gelöscht</string>
     <string name="peer_recovery">Wiederhergestellte Änderungen</string>
     <string name="peer_removed">Von diesem Gerät entfernt</string>
     <string name="peer_remove">Von diesem Gerät entfernen</string>
@@ -25,6 +24,5 @@
     <string name="peer_other_title">Anderen Titel verwenden</string>
     <string name="peer_branch_desc">Diese Änderung wird auf beiden Geräten synchronisiert.\n\n%1$s</string>
     <string name="peer_local_delete_desc">Nur die Kopie auf diesem Gerät wird gelöscht.</string>
-    <string name="peer_forget_retained">Speichere die wiederhergestellten Änderungen und leere den gemeinsamen Papierkorb, bevor du dieses Gerät vergisst.</string>
     <string name="peer_trash_clock_hold">Automatisches Löschen pausiert. Prüfe die Uhrzeit auf beiden Geräten.</string>
 </resources>

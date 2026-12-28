@@ -1,6 +1,6 @@
 package com.newoether.agora.sync.noir
 
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.service.AppForegroundTracker
 import com.newoether.agora.service.LongTaskNotifier
 import kotlinx.coroutines.CoroutineScope
@@ -50,7 +50,7 @@ internal data class NoirPushMessage(
 /** Gets the messages of the push app. The UnifiedPush library has already decrypted them. */
 class NoirPushReceiver : PushService() {
     private fun withPush(block: suspend (NoirPush, NoirConnection) -> Unit) {
-        val app = application as AgoraApplication
+        val app = application as NoirApplication
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             app.awaitContainer()?.let { block(it.noirPush, it.noir) }
         }

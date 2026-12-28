@@ -48,13 +48,13 @@ import com.newoether.agora.ui.chat.AttachmentThumbnailItem
 import com.newoether.agora.ui.chat.ThumbnailClickHandlers
 import com.newoether.agora.ui.chat.USER_BUBBLE_CONTENT_PADDING
 import com.newoether.agora.ui.chat.resolveAttachmentType
-import com.newoether.agora.ui.common.LocalAgoraHaptics
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.common.LocalNoirHaptics
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.theme.ChatType
 import com.newoether.agora.ui.theme.WithChatFontSize
 import com.newoether.agora.ui.theme.chatCompactWidth
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import java.io.File
 
 /**
@@ -202,8 +202,8 @@ internal fun UserMessageBubble(
 ) {
     @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
-    val haptics = LocalAgoraHaptics.current
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val haptics = LocalNoirHaptics.current
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val showEditor = isEditing && message.source == null
     val editEnabled = isEditingAllowed && message.source == null
     val subagentResult = remember(message.source, message.text) {
@@ -437,14 +437,14 @@ internal fun UserMessageBubble(
             }
         }
 
-            AgoraDropdownMenu(
+            NoirDropdownMenu(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 tonalElevation = 16.dp,
                 expanded = showMenu && showActions && !showEditor,
                 onDismissRequest = { showMenu = false },
             ) {
                 if (!actionCopyText.isNullOrBlank()) {
-                    AgoraDropdownMenuItem(
+                    NoirDropdownMenuItem(
                         text = { Text(stringResource(R.string.copy)) },
                         onClick = {
                             clipboardManager.setText(AnnotatedString(actionCopyText))
@@ -454,7 +454,7 @@ internal fun UserMessageBubble(
                         leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                     )
                 }
-                if (allowMutations) AgoraDropdownMenuItem(
+                if (allowMutations) NoirDropdownMenuItem(
                     text = { Text(stringResource(R.string.edit)) },
                     onClick = {
                         showMenu = false
@@ -464,7 +464,7 @@ internal fun UserMessageBubble(
                     leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                 )
                 if (message.text.isNotBlank()) {
-                    AgoraDropdownMenuItem(
+                    NoirDropdownMenuItem(
                         text = { Text(stringResource(R.string.select_text)) },
                         onClick = {
                             showMenu = false
@@ -473,7 +473,7 @@ internal fun UserMessageBubble(
                         leadingIcon = { Icon(Icons.Rounded.SelectAll, null) },
                     )
                 }
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = { Text(stringResource(R.string.info)) },
                     onClick = {
                         showMenu = false
@@ -481,7 +481,7 @@ internal fun UserMessageBubble(
                     },
                     leadingIcon = { Icon(Icons.Rounded.Info, null) },
                 )
-                if (allowMutations) AgoraDropdownMenuItem(
+                if (allowMutations) NoirDropdownMenuItem(
                     text = {
                         Text(
                             stringResource(R.string.delete),

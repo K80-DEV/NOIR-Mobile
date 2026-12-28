@@ -196,19 +196,6 @@ using agora::chat::make_template_result;
 
 extern "C" {
 
-JNIEXPORT jstring JNICALL
-Java_com_newoether_agora_api_LlamaChatEngine_nativeChatGetTemplate(
-    JNIEnv * env, jclass /*clazz*/, jlong handle_ptr) {
-
-    if (!handle_ptr) return nullptr;
-    ChatHandle * handle = reinterpret_cast<ChatHandle *>(handle_ptr);
-    if (!handle->model) return nullptr;
-
-    const char * tmpl = llama_model_chat_template(handle->model, nullptr);
-    if (!tmpl) return nullptr;
-    return utf8_to_jstring(env, tmpl, strlen(tmpl));
-}
-
 JNIEXPORT jobject JNICALL
 Java_com_newoether_agora_api_LlamaChatEngine_nativeChatApplyTemplate(
     JNIEnv * env, jclass /*clazz*/, jlong handle_ptr, jobject request) {

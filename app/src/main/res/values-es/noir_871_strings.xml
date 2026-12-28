@@ -118,8 +118,6 @@
     <string name="own_model_unsafe">El archivo contiene rutas inseguras, así que NOIR no lo descomprimió.</string>
     <string name="own_model_no_run">El modelo no funcionó en este teléfono: %1$s</string>
     <string name="server_group">Servidor propio</string>
-    <string name="server_auto">Optimizar para este servidor</string>
-    <string name="server_auto_desc">Mantiene igual el comienzo del chat para que el servidor no lo lea todo de nuevo: la hora pasa del prompt del sistema a cada mensaje y los títulos esperan a la respuesta. Tras una prueba, NOIR también elige los ajustes de lectura anticipada y de resultados antiguos de herramientas. Se activa solo con direcciones de casa o de una VPN. Déjalo desactivado con servicios de pago.</string>
     <string name="server_model">Modelo para la prueba</string>
     <string name="server_model_desc">Cada motor y cada modelo se comporta de forma distinta.</string>
     <string name="server_test">Probar mi servidor</string>
@@ -144,6 +142,5 @@
     <string name="server_together">Responde varias peticiones a la vez.</string>
     <string name="server_single">Responde las peticiones una tras otra.</string>
     <string name="server_single_on">Responde las peticiones una tras otra, así que los títulos esperan a tu respuesta.</string>
-    <string name="server_switch_on">¿Es tu propio servidor? Entonces activa arriba la optimización.</string>
     <string name="server_sometimes">Solo recuerda el chat a veces. Tiene varias ranuras, por ejemplo una por tarjeta gráfica, y no siempre elige la que conoce el chat. Inícialo con una sola ranura (parallel 1) para que ambas tarjetas trabajen en el mismo chat.</string>
 </resources>

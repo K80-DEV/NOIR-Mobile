@@ -9,7 +9,6 @@ import com.newoether.agora.model.AttachmentStorage
 import com.newoether.agora.model.ModelId
 import com.newoether.agora.model.SelectedAttachment
 import com.newoether.agora.ui.chat.VideoSliceDefaults
-import com.newoether.agora.util.Constants
 import com.newoether.agora.util.FileValidator
 import kotlinx.coroutines.flow.*
 

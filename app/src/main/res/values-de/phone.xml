@@ -39,9 +39,6 @@
     <string name="phone_background_close">Schließen</string>
     <string name="phone_background_show">Vorschau anzeigen</string>
     <string name="phone_thinking">Denkt nach</string>
-    <string name="phone_waiting">Wartet auf dich</string>
-    <string name="phone_answer">Deine Antwort</string>
-    <string name="phone_send">Senden</string>
     <string name="phone_claim">Steuerung übernehmen</string>
     <string name="phone_release">Steuerung freigeben</string>
     <string name="phone_screenshot">Bildschirmfoto</string>
@@ -90,7 +87,6 @@
     <string name="phone_background_tablet">Tablet</string>
     <string name="phone_background_dpi">Dichte (dpi)</string>
     <string name="phone_background_custom">Benutzerdefiniert</string>
-    <string name="phone_background_resolution">Auflösung</string>
     <string name="phone_background_resolution_value">%1$d × %2$d px bei %3$d dpi, %4$d × %5$d dp</string>
     <string name="phone_background_short_side">Kurze Seite (px)</string>
     <string name="phone_background_long_side">Lange Seite (px)</string>

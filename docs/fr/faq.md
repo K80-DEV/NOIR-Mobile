@@ -26,8 +26,8 @@ Uniquement lorsque le périphérique Conch a une clé API. Les requêtes Conch a
 
 ## Le bac à sable Alpine est-il disponible dans toutes les versions ? { #are-local-models-available-in-every-build }
 
-La disponibilité du bac à sable Alpine dépend de la version de l'application. La version distribuée via F-Droid inclut les fonctions du bac à sable de ce manuel. La version Google Play ne les inclut pas.
+Oui. Chaque version de NOIR contient le [bac à sable Linux](sandbox.md). Il reste désactivé tant que vous ne l’activez pas.
 
 ## Comment sauvegarder des données ? { #how-do-i-back-up-data }
 
-Utilisez **Paramètres → Importation et exportation**. Le fichier `.agora` est une archive zip, avec des catégories sélectionnables et des secrets facultatifs. Voir [Importation et exportation](import-export.md).
+Utilisez **Paramètres → Importation et exportation**. Le fichier `.noir` est une archive zip, avec des catégories sélectionnables et des secrets facultatifs. Voir [Importation et exportation](import-export.md).

@@ -120,7 +120,6 @@ internal class FiloClient(
     /** Scoped clients share the existing transport, but capture one immutable request route. */
     fun scoped(path: RemoteAccessPath): FiloClient = FiloClient(address, token, calls,
         mutationTimeoutMillis, accessPath = path, transportIdentity = transportIdentity)
-    fun sharesTransport(other: FiloClient): Boolean = transportIdentity === other.transportIdentity
     private fun decodeError(text: String): FiloError {
         val error = runCatching { json.decodeFromString<FiloError>(text) }.getOrNull() ?: return FiloError()
         return error.copy(code = error.code?.takeIf { it.matches(Regex("[a-z][a-z0-9_]{0,63}")) }, error = error.error?.replace(token, "[redacted]")

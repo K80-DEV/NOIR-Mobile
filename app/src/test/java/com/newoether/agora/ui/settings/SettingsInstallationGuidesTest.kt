@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -76,7 +76,7 @@ class SettingsInstallationGuidesTest {
                 LocalDensity provides Density(density.density, if (largeFont) 1.6f else density.fontScale),
                 LocalSettingsScrollRetentionActive provides active,
                 LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
                 LocalUriHandler provides object : UriHandler {
                     override fun openUri(uri: String) {
                         openedUrls += uri

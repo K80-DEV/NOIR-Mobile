@@ -34,17 +34,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.common.AgoraHaptics
+import com.newoether.agora.ui.common.NoirHaptics
 import com.newoether.agora.ui.components.TypewriterMode
 import com.newoether.agora.ui.components.TypewriterText
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
 
 internal fun chatContentPivotY(windowHeightDp: Float, topBar: Dp, bottomBar: Dp): Float =
     ((windowHeightDp + topBar.value / 2f - bottomBar.value) / 2f).coerceAtLeast(0f) / windowHeightDp
 
 internal fun AnimatedContentTransitionScope<Pair<Boolean, Boolean>>.chatMainContentTransition(
-    motionPolicy: AgoraMotionPolicy,
+    motionPolicy: NoirMotionPolicy,
     pivotY: Float,
 ): ContentTransform {
     val targetNewChat = targetState.first
@@ -100,7 +100,7 @@ internal fun ChatWelcomeContent(
                 .verticalScroll(rememberScrollState()),
             contentAlignment = Alignment.TopCenter
         ) {
-            val welcomeText = stringResource(R.string.welcome_to_agora)
+            val welcomeText = stringResource(R.string.welcome_to_noir)
             val availableWelcomeHeight =
                 windowHeightDp +
                     topBarH.value / 2f -
@@ -127,12 +127,12 @@ internal fun ChatWelcomeContent(
 @Composable
 internal fun BoxScope.ChatSelectionOverlay(
     shareSelectionActive: Boolean,
-    motionPolicy: AgoraMotionPolicy,
+    motionPolicy: NoirMotionPolicy,
     bottomBarHeight: Dp,
     selectableShareMessageIds: Set<String>,
     selectedShareMessageIds: Set<String>,
     conversationInteraction: ConversationInteractionProjection,
-    haptics: AgoraHaptics,
+    haptics: NoirHaptics,
     onShareMessages: (Set<String>) -> Unit,
 ) {
     AnimatedVisibility(

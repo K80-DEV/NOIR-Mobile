@@ -19,7 +19,7 @@ import com.newoether.agora.model.Participant
 import com.newoether.agora.model.RunEffectIdentity
 import com.newoether.agora.model.ToolCallData
 import com.newoether.agora.R
-import com.newoether.agora.service.AgoraForegroundService
+import com.newoether.agora.service.NoirForegroundService
 import com.newoether.agora.service.AppForegroundTracker
 import com.newoether.agora.speech.VoiceCallService
 import com.newoether.agora.api.util.tokens.FixedContextComposition
@@ -95,7 +95,7 @@ class GenerationManager(
     )
     private val completionEffects = GenerationCompletionEffectsExecutor(
         isAppInForeground = { AppForegroundTracker.isInForeground },
-        releaseForegroundLease = AgoraForegroundService::release,
+        releaseForegroundLease = NoirForegroundService::release,
         notify = ::showTerminalNotification,
         isVoiceCallActive = { VoiceCallService.isCallActive },
     )
@@ -111,7 +111,7 @@ class GenerationManager(
         conversationId: String,
         status: MessageStatus,
     ) {
-        AgoraForegroundService.showTerminalNotification(
+        NoirForegroundService.showTerminalNotification(
             context = app,
             responseText = replaceCustomProviderIdsForDisplay(text, customProviders()),
             conversationId = conversationId,
@@ -189,7 +189,7 @@ class GenerationManager(
                 conversations.updateStreamingMessageCheckpoint(message)
             },
             onFailure = { error ->
-                DebugLog.e("AgoraVM", "Failed to persist streaming checkpoint", error)
+                DebugLog.e("NoirVM", "Failed to persist streaming checkpoint", error)
             },
         )
         var terminalPersisted = false
@@ -237,7 +237,7 @@ class GenerationManager(
                 managedExternally = ctx.foregroundServiceManagedExternally,
                 acquire = {
                     withContext(Dispatchers.Main) {
-                        AgoraForegroundService.acquire(app, modelMessageId, conversationId)
+                        NoirForegroundService.acquire(app, modelMessageId, conversationId)
                     }
                 },
             )
@@ -749,13 +749,13 @@ class GenerationManager(
                                 val message =
                                     "Terminal generation effect failed after ${outcome.durableResult.attempts} attempts: " +
                                         "message=$modelMessageId run=$runId status=${output.currentStatus}"
-                                if (failure != null) DebugLog.e("AgoraVM", message, failure)
-                                else DebugLog.e("AgoraVM", message)
+                                if (failure != null) DebugLog.e("NoirVM", message, failure)
+                                else DebugLog.e("NoirVM", message)
                             }
                         }
                     }
                 } catch (e: Exception) {
-                    DebugLog.e("AgoraVM", "Failed to execute terminal generation effect", e)
+                    DebugLog.e("NoirVM", "Failed to execute terminal generation effect", e)
                     throw e
                 }
             }

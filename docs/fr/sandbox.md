@@ -4,7 +4,7 @@ L'environnement intégré PRoot exécute des commandes Linux sur votre appareil.
 
 ## Disponibilité { #availability }
 
-Les versions Google Play et F-Droid incluent le bac à sable Linux local. La sélection de pièces jointes ne nécessite aucun accès à l’ensemble des fichiers.
+NOIR comprend un bac à sable Linux local. La sélection de pièces jointes ne nécessite aucun accès à l’ensemble des fichiers.
 
 ## Choisissez et installez une distribution { #choose-and-install-a-distribution }
 
@@ -20,7 +20,7 @@ Toutes les distributions partagent `/home/agora`, y compris les pièces jointes 
 
 Le tableau de bord affiche une utilisation approximative des fichiers privés pour le système Linux sélectionné et le répertoire personnel partagé, y compris les pièces jointes. Le stockage partagé est exclu. Il n'y a pas de quota de sandbox de 2 Go appliqué ; L'espace disponible dépend du stockage restant de l'appareil.
 
-**Parcourir les fichiers** ouvre le bac à sable dans le gestionnaire de fichiers. Seule la version F-Droid permet d’activer **Stockage partagé** et d’autoriser les commandes à lire et modifier les fichiers sous `/mnt/shared`.
+**Parcourir les fichiers** ouvre le bac à sable dans le gestionnaire de fichiers. Vous pouvez activer **Stockage partagé** et autoriser les commandes à lire et modifier les fichiers sous `/mnt/shared`.
 
 ## Réinitialiser un environnement { #reset-an-environment }
 

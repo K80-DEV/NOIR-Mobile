@@ -77,7 +77,6 @@
     <string name="tts_options">Playback</string>
     <string name="tts_voice">Voice</string>
     <string name="tts_voice_desc">Speaker voice used for speech synthesis</string>
-    <string name="tts_voice_presets">Voice Presets</string>
     <string name="tts_voice_system_default">System Default</string>
     <string name="tts_speed">Speed</string>
     <string name="tts_speed_desc">Playback rate for generated speech</string>

@@ -57,7 +57,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.lerp
@@ -81,9 +80,9 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
@@ -103,7 +102,7 @@ class PhoneBackgroundActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val control = runCatching { (application as AgoraApplication).requireContainer().phoneUse }.getOrNull()
+        val control = runCatching { (application as NoirApplication).requireContainer().phoneUse }.getOrNull()
         val screen = control?.background?.value
         if (control == null || screen == null) {
             // The card hides while full screen is requested; never leave it hidden behind nothing.
@@ -241,7 +240,7 @@ private fun FullScreen(
         }
     }
     val presence = remember { Animatable(1f) }
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val reduce = motion.reduceMotion || motion.systemAnimationsDisabled
     val controlFade = if (motion.systemAnimationsDisabled) 0 else PHONE_CONTROL_FADE_MS
     val progress = remember { Animatable(0f) }

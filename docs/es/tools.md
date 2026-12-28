@@ -13,7 +13,7 @@ Dependiendo de la configuración, la compilación y el soporte del proveedor, la
 - MCP Servidores
 - Automatización de tareas y bucles
 - Remoto Conch/SSH Comandos, gestión de trabajos duraderos, operaciones de archivo y `file_view_image`
-- La entorno aislado alpina F-Droid
+- El entorno Linux aislado
 
 ## Uso del teléfono { #phone-use }
 

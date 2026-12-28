@@ -13,7 +13,7 @@ NOIR は、複数の世代のパスにまたがるモデル コール ツール�
 - MCPサーバー
 - タスクとループの自動化
 - リモート Conch/SSH コマンド、永続的なジョブ管理、ファイル操作、`file_view_image`
-- F-DroidAlpineサンドボックス
+- Linux サンドボックス
 
 ## 電話の使用 { #phone-use }
 

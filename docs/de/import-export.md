@@ -4,7 +4,7 @@
 
 ## NOIR Archive { #agora-archives }
 
-Eine `.agora`-Datei ist ein versioniertes ZIP-Archiv (derzeit Format 4). Abhängig von den ausgewählten Kategorien kann es enthalten:
+Eine `.noir`-Datei ist ein versioniertes ZIP-Archiv (derzeit Format 4). Abhängig von den ausgewählten Kategorien kann es enthalten:
 
 - Konversationen, Läufe, Nachrichten, Aufgaben, Schleifen und zugehörige Graphdaten;
 - Anhänge, Werkzeugmedien und Entwurfsmedien;

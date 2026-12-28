@@ -22,9 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -66,9 +64,9 @@ import androidx.core.content.ContextCompat
 import com.newoether.agora.R
 import com.newoether.agora.speech.LiveVisionMode
 import com.newoether.agora.speech.VoiceSpectrumAnalyzer
-import com.newoether.agora.ui.common.LocalAgoraHaptics
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
-import com.newoether.agora.ui.components.AgoraExposedDropdownMenu
+import com.newoether.agora.ui.common.LocalNoirHaptics
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
+import com.newoether.agora.ui.components.NoirExposedDropdownMenu
 import com.newoether.agora.ui.theme.chatCompactWidth
 import com.newoether.agora.viewmodel.ConversationComposerController
 import com.newoether.agora.viewmodel.ConversationComposerSubmissionController
@@ -76,7 +74,7 @@ import com.newoether.agora.viewmodel.VoiceChatController
 import com.newoether.agora.viewmodel.VoiceChatPhase
 import com.newoether.agora.viewmodel.VoiceChatUiState
 import com.newoether.agora.viewmodel.VoiceTurnDetail
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -124,7 +122,7 @@ internal fun rememberComposerAttachmentIngress(
     submissionController: ConversationComposerSubmissionController,
 ): ComposerAttachmentIngress {
     val context = LocalContext.current
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val scope = rememberCoroutineScope()
 
     suspend fun withOwner(ownerId: String, action: suspend () -> Unit): Boolean {
@@ -373,7 +371,7 @@ internal fun VoiceSpectrumCapsule(
     val barCount = VoiceSpectrumAnalyzer.DEFAULT_BAR_COUNT
     val isThinking = state.phase == VoiceChatPhase.THINKING && !state.isMuted
     val transcribing = state.turnDetail == VoiceTurnDetail.TRANSCRIBING && !state.isMuted
-    val motion = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val motion = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val phase = if ((isThinking || transcribing) && motion) {
         val transition = rememberInfiniteTransition(label = "voiceStatus")
         val progress by transition.animateFloat(
@@ -482,7 +480,7 @@ internal fun VoiceChatLeadingControls(
     modifier: Modifier = Modifier,
 ) {
     val buttonSize = voiceChatButtonSize
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     var showVisionMenu by remember { mutableStateOf(false) }
     var lastVisionDismissTime by remember { mutableLongStateOf(0L) }
     val visionActive = liveVisionMode != LiveVisionMode.OFF
@@ -556,7 +554,7 @@ internal fun VoiceChatLeadingControls(
                 }
             }
 
-            AgoraExposedDropdownMenu(
+            NoirExposedDropdownMenu(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 expanded = showVisionMenu,
                 onDismissRequest = {
@@ -567,7 +565,7 @@ internal fun VoiceChatLeadingControls(
                 },
                 matchAnchorWidth = false,
             ) {
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Videocam, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
@@ -582,7 +580,7 @@ internal fun VoiceChatLeadingControls(
                         onStartLiveCamera()
                     },
                 )
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.ScreenShare, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
@@ -598,7 +596,7 @@ internal fun VoiceChatLeadingControls(
                     },
                 )
                 if (visionActive) {
-                    AgoraDropdownMenuItem(
+                    NoirDropdownMenuItem(
                         text = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -644,7 +642,7 @@ internal fun VoiceChatTrailingControls(
     modifier: Modifier = Modifier,
 ) {
     val buttonSize = voiceChatButtonSize
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
 
     val muteBg by animateColorAsState(
         targetValue = if (isMuted) {

@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Receives a system share, copies every stream out of the sender's URI grant, then hands the staged
- * request to the existing Agora task. Manifest-declared because only the receiving activity can read
+ * request to the existing NOIR task. Manifest-declared because only the receiving activity can read
  * a grant that isn't persistable, and this activity finishes before the grant expires.
  */
 class ShareIngressActivity : ComponentActivity() {

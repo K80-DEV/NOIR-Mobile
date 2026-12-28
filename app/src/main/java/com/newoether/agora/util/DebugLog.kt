@@ -46,13 +46,13 @@ object DebugLog {
     // Phone release diagnostics contain fixed reason/mode labels and in-memory counters only.
     internal fun phoneRelease(reason: String, epoch: Long, heldMs: Long, mode: String) {
         runCatching {
-            android.util.Log.i("AgoraPhone", "release reason=$reason epoch=$epoch held_ms=$heldMs mode=$mode")
+            android.util.Log.i("NoirPhone", "release reason=$reason epoch=$epoch held_ms=$heldMs mode=$mode")
         }
     }
 
     // Voice call diagnostics carry fixed event labels, VAD probabilities, durations and counts only.
     internal fun voiceStage(event: String) {
-        runCatching { android.util.Log.i("AgoraVoice", event) }
+        runCatching { android.util.Log.i("NoirVoice", event) }
     }
     fun d(tag: String, msg: String) = CloudDebugLog.d(tag, msg)
     fun d(tag: String, msg: String, tr: Throwable) = CloudDebugLog.d(tag, msg, tr)

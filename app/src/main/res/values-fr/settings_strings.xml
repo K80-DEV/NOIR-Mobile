@@ -21,14 +21,10 @@
     <string name="search_desc">Accès à l\'historique des conversations et méthode de recherche</string>
 
     <!-- Settings - Provider Page -->
-    <string name="provider_api_provider">Fournisseur d\'IA</string>
     <string name="provider_base_url">URL de base</string>
     <string name="provider_api_keys">Clés d\'API</string>
-    <string name="provider_api_keys_optional">Clés d\'API (facultatif)</string>
     <string name="provider_no_keys">Aucune clé configurée pour %1$s</string>
-    <string name="provider_keys_count">%1$d clé(s) configurée(s)</string>
     <string name="provider_add_key">Ajouter une nouvelle clé</string>
-    <string name="provider_select_provider">Sélectionner un fournisseur d\'IA</string>
     <string name="provider_edit_key">Modifier la clé d\'API</string>
     <string name="provider_add_key_title">Ajouter une clé d\'API</string>
     <string name="provider_key_name_hint">Nom (p. ex. Travail)</string>
@@ -40,10 +36,7 @@
     <string name="provider_delete">Supprimer</string>
     <string name="provider_edit">Modifier</string>
     <string name="provider_cancel">Annuler</string>
-    <string name="custom_provider_badge">Personnalisé</string>
-    <string name="custom_provider_add">Ajouter</string>
     <string name="custom_provider_add_title">Ajouter un fournisseur</string>
-    <string name="custom_provider_empty">Aucun fournisseur personnalisé ajouté</string>
     <string name="settings_group_multimodal">Multimédia</string>
     <string name="settings_image_gen">Génération d\'images</string>
     <string name="settings_image_gen_desc">Générer des images à partir d\'une invite textuelle</string>
@@ -53,10 +46,8 @@
     <string name="image_gen_no_model">Aucun modèle sélectionné</string>
     <string name="image_gen_select_model">Choisir le modèle d\'image</string>
     <string name="image_gen_size">Taille par défaut</string>
-    <string name="image_gen_size_hint">1024x1024</string>
     <string name="image_gen_show_all">Afficher tous les modèles</string>
     <string name="tool_generate_image">Générer une image</string>
-    <string name="tool_generating_image">Génération de l\'image…</string>
     <string name="tool_generated_image">Image générée</string>
     <string name="img_action_save">Enregistrer dans la galerie</string>
     <string name="img_action_share">Partager</string>
@@ -78,8 +69,6 @@
 
     <!-- Settings - Prompts Page -->
     <string name="prompts_title">Instructions système</string>
-    <string name="prompts_default">Instruction système par défaut</string>
-    <string name="prompts_default_desc">Définir des personas ou des règles globales</string>
     <string name="prompts_add">Ajouter une nouvelle instruction</string>
     <string name="prompts_edit_title">Modifier l\'instruction système</string>
     <string name="prompts_add_title">Ajouter une instruction système</string>
@@ -103,18 +92,12 @@
     <string name="template_tab_system_desc">Définit le message système envoyé au modèle.</string>
     <string name="template_tab_user_desc">Définit la structure autour de chaque message utilisateur ordinaire.</string>
     <string name="template_tab_assistant_desc">Définit la structure autour de chaque message assistant ordinaire.</string>
-    <string name="template_empty_hint">Aucun élément. Ajoutez du texte ou des variables ci-dessous.</string>
-    <string name="template_add_text">Ajouter du texte</string>
     <string name="template_add_variable">Ajouter une variable</string>
     <string name="template_user_message">Message utilisateur</string>
     <string name="template_assistant_reply">Réponse de l’assistant</string>
     <string name="template_preview">Aperçu</string>
     <string name="template_preview_empty">(Vide)</string>
     <string name="template_variable_picker_title">Choisir une variable</string>
-    <string name="template_custom_text_label">Texte</string>
-    <string name="template_insert_title">Insérer un élément</string>
-    <string name="template_move_up">Monter</string>
-    <string name="template_move_down">Descendre</string>
 
     <!-- Settings - Models Page -->
     <string name="models_title">Modèles</string>
@@ -129,10 +112,8 @@
     <string name="models_search_empty">Aucun modèle correspondant</string>
     <string name="models_clear_search">Effacer la recherche de modèles</string>
     <string name="models_custom_exists">Ce modèle existe déjà</string>
-    <string name="models_available">Modèles disponibles</string>
     <string name="models_sync">Synchroniser depuis tous les fournisseurs</string>
     <string name="models_sync_desc">Récupérer la dernière liste de modèles pour toutes les API configurées</string>
-    <string name="models_count">%1$d modèles disponibles</string>
     <string name="models_count_status">%1$d activés · %2$d au total</string>
     <string name="models_search_count_status">%1$d activés · %2$d résultats</string>
     <string name="models_delete_custom_title">Supprimer le modèle personnalisé ?</string>
@@ -149,8 +130,6 @@
     <string name="context_window">Fenêtre de contexte</string>
     <string name="context_window_desc">Contexte maximal disponible pour une génération</string>
     <string name="context_window_default">Fenêtre de contexte par défaut</string>
-    <string name="context_token_budget_value">Environ %1$s jetons</string>
-    <string name="context_retain">Conserver %1$d messages récents</string>
     <string name="context_visualize">Visualiser le déroulement du contexte</string>
     <string name="context_visualize_desc">Atténuer les messages hors de la fenêtre de contexte</string>
     <string name="gen_temperature">Température</string>
@@ -164,19 +143,13 @@
     <string name="gen_frequency_penalty_desc">Pénalise la répétition de tokens (-2.0 à 2.0)</string>
     <string name="gen_presence_penalty">Pénalité de présence</string>
     <string name="gen_presence_penalty_desc">Encourage la diversité des sujets (-2.0 à 2.0)</string>
-    <string name="gen_default_value">Par défaut</string>
     <string name="gen_reset">Réinitialiser</string>
     <string name="generation_params">Paramètres de génération par défaut</string>
     <string name="default_thinking">Réflexion par défaut</string>
     <string name="gen_thinking_enabled">Réflexion</string>
-    <string name="gen_thinking_enabled_desc">Activer la capacité de réflexion/raisonnement du modèle</string>
     <string name="replay_reasoning_in_history">Rejouer le raisonnement dans l\'historique</string>
     <string name="replay_reasoning_in_history_desc">Envoyer reasoning_content à chaque message de l\'assistant ; les modèles qui exigent ce champ acceptent une valeur vide</string>
     <string name="attachments_group_title">Pièces jointes</string>
-    <string name="attachment_sandbox_link">Liens de fichiers sandbox</string>
-    <string name="attachment_sandbox_link_desc">Joint les fichiers sous forme de liens sandbox quand c\'est possible, sinon intègre leur contenu ; désactivé : toujours intégrer</string>
-    <string name="gen_thinking_level">Niveau de réflexion</string>
-    <string name="gen_thinking_level_desc">Contrôle la profondeur de réflexion ; plus élevé = raisonnement plus approfondi</string>
     <string name="gen_thinking_level_low">Faible</string>
     <string name="gen_thinking_level_medium">Moyen</string>
     <string name="gen_thinking_level_high">Élevé</string>
@@ -190,21 +163,11 @@
     <string name="thinking_budget_input_label">Budget (tokens)</string>
     <string name="thinking_control_on">Activé</string>
     <string name="thinking_control_off">Désactivé</string>
-    <string name="thinking_control_auto">Auto</string>
-    <string name="thinking_control_quick">Rapide</string>
-    <string name="thinking_control_balanced">Équilibré</string>
-    <string name="thinking_control_deep">Profond</string>
-    <string name="thinking_control_extreme">Extrême</string>
-    <string name="thinking_control_effort">Intensité</string>
-    <string name="thinking_control_budget">Budget de tokens</string>
     <string name="thinking_advanced_hide">Masquer avancé</string>
-    <string name="thinking_budget_dynamic">Dynamique</string>
     <string name="thinking_budget_tokens">%1$d tokens</string>
-    <string name="thinking_budget_custom">Personnalisé</string>
     <string name="thinking_budget_note">Le budget de réflexion utilise des tokens de sortie masqués avant la réponse visible. Des valeurs plus élevées peuvent améliorer les tâches difficiles, mais peuvent être plus lentes et plus coûteuses.</string>
     <string name="advanced_settings">Avancé</string>
     <string name="advanced_generation_title">Paramètres avancés</string>
-    <string name="advanced_per_conversation">Réglages par conversation</string>
     <string name="appearance_interface">Interface</string>
     <string name="sidebar_width">Largeur de la barre latérale</string>
     <string name="sidebar_width_desc">Réglez la largeur de la barre latérale du chat.</string>
@@ -213,7 +176,6 @@
     <string name="appearance_theme_color">Thème et couleurs</string>
     <string name="appearance_motion_feedback">Mouvement et retour</string>
     <string name="appearance_chat_display">Affichage du chat</string>
-    <string name="message_display">Affichage des messages</string>
     <string name="tool_call_display_mode">Blocs de réflexion et d\'outils</string>
     <string name="tool_call_display_mode_timeline">Chronologie</string>
     <string name="tool_call_display_mode_grouped_timeline">Groupé</string>
@@ -221,7 +183,6 @@
     <string name="tool_call_display_mode_grouped_timeline_desc">Conserver la chronologie mais fusionner les blocs consécutifs de réflexion, d\'outils et d\'images</string>
     <string name="auto_expand_active_group">Développer automatiquement le groupe actif</string>
     <string name="auto_expand_active_group_desc">Développe automatiquement le groupe de réflexion et d’outils actuel, puis le réduit lorsque le modèle poursuit.</string>
-    <string name="interaction_feedback">Retour d\'interaction</string>
     <string name="stick_to_bottom">Rester en bas</string>
     <string name="stick_to_bottom_desc">Suivre automatiquement le nouveau contenu pendant la génération de la réponse.</string>
     <string name="haptic_feedback">Retour haptique</string>
@@ -273,8 +234,6 @@
     <string name="shell_device_url_hint">http://192.168.1.100:14216</string>
     <string name="shell_device_key">Clé d\'API</string>
     <string name="shell_device_key_hint">Jeton bearer facultatif</string>
-    <string name="shell_device_timeout">Délai d\'attente (secondes)</string>
-    <string name="shell_timeout_value">%d s</string>
     <string name="shell_devices">Appareils</string>
     <string name="shell_add_device">Ajouter un appareil</string>
     <string name="shell_remove_device">Retirer</string>
@@ -309,13 +268,10 @@
     <!-- Settings - Sandbox Management -->
     <string name="sandbox_mgmt_title">Gestion du bac à sable</string>
     <string name="sandbox_env">Environnement</string>
-    <string name="sandbox_alpine_version">Alpine Linux</string>
-    <string name="sandbox_disk_usage">Utilisation du disque</string>
     <string name="sandbox_install">Installer</string>
     <string name="sandbox_install_packages">Installer des paquets</string>
     <string name="sandbox_package_name">Nom du paquet</string>
     <string name="sandbox_quick_install">Installation rapide</string>
-    <string name="sandbox_installed">Paquets installés</string>
     <string name="sandbox_no_packages">Aucun paquet installé à afficher.</string>
     <string name="sandbox_danger_zone">Zone de danger</string>
     <string name="sandbox_reset">Réinitialiser l\'environnement</string>
@@ -343,9 +299,6 @@
     <string name="sandbox_preparing_rootfs">Préparation…</string>
     <string name="sandbox_mirror_desc">Télécharger le système Linux et les paquets depuis cette source</string>
     <string name="sandbox_mirror_official">Officielle</string>
-    <string name="sandbox_mirror_applied">Sources de paquets mises à jour</string>
-    <string name="sandbox_mirror_failed">Impossible de mettre à jour les sources de paquets</string>
-    <string name="sandbox_install_failed">Échec de l\'installation</string>
     <string name="sandbox_installed_label">Installé</string>
     <string name="sandbox_failed_label">Échec</string>
     <string name="sandbox_dashboard_summary">%d paquets installés · aarch64</string>
@@ -409,7 +362,6 @@
     <string name="memory_active_empty">Aucune mémoire active définie. Le modèle s\'en souviendra dans toutes les conversations.</string>
     <string name="memory_saved_title">Mémoires enregistrées</string>
     <string name="memory_add">Ajouter une mémoire</string>
-    <string name="memory_add_desc">Ajouter une nouvelle mémoire aux mémoires enregistrées</string>
     <string name="memory_no_files">Aucune mémoire pour l\'instant</string>
     <string name="memory_create_hint">Créez une mémoire ou laissez le modèle en créer une via un appel d\'outil</string>
     <string name="memory_edit_active">Modifier la mémoire active</string>
@@ -466,7 +418,6 @@
     <string name="font_invalid_file">Fichier de police invalide</string>
     <string name="dynamic_color">Couleur dynamique</string>
     <string name="dynamic_color_desc">Utiliser les couleurs générées par le système d\'après le fond d\'écran (Android 12+)</string>
-    <string name="visual_effects">Effets visuels</string>
     <string name="blur_effects">Effets de flou</string>
     <string name="blur_effects_desc">Floute le haut de la liste de discussion sous la barre d’outils. Désactivez cette option pour économiser les performances.</string>
     <string name="parse_inline_dollar_math">Analyser $…$ comme équation en ligne</string>
@@ -488,8 +439,6 @@
 
     <!-- Sync -->
     <string name="sync_success_providers">%1$d fournisseur(s) synchronisé(s) avec succès</string>
-    <string name="sync_partial">Synchronisés : %1$s ; Échoués : %2$s</string>
-    <string name="sync_failed_providers">Échec de la synchronisation : %1$s</string>
     <string name="sync_no_providers">Aucun fournisseur configuré à synchroniser</string>
     <string name="sync_completed">Synchronisation terminée</string>
     <string name="sync_error_no_models">Aucun modèle renvoyé</string>
@@ -534,8 +483,6 @@
     <string name="openai_service_tier_auto">Automatique</string>
     <string name="openai_service_tier_default">Par défaut</string>
     <string name="openai_service_tier_flex">Flexible</string>
-    <string name="openai_service_tier_scale">Échelle</string>
-    <string name="openai_service_tier_priority">Prioritaire</string>
     <string name="openai_service_tier_fast">Rapide</string>
     <string name="openai_service_tier_ultrafast">Ultra-rapide</string>
     <string name="settings_interaction">Interaction</string>
@@ -557,10 +504,6 @@
     <string name="install_guide_install">Installation</string>
     <string name="install_guide_connect">Connexion dans NOIR</string>
     <string name="install_guide_platform">Système cible</string>
-    <string name="install_guide_copy_command">Copier la commande</string>
-    <string name="install_guide_run_on_target">Copiez la commande et exécutez-la sur l’ordinateur cible ou dans Termux sur l’appareil Android cible.</string>
-    <string name="install_guide_source">Voir le code source</string>
-    <string name="install_guide_name_mapping">Choisissez un nom unique pour cet appareil, puis enregistrez-le dans Ajouter un appareil.</string>
     <string name="install_guide_windows">Windows</string>
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
@@ -574,14 +517,11 @@
     <string name="conch_guide_user_mode">Les nouvelles installations utilisent le mode utilisateur par défaut. Choisissez le mode système uniquement pour un service à l’échelle du système.</string>
     <string name="conch_guide_linger">Sous Linux, le fonctionnement avant la connexion nécessite d’activer explicitement linger. Activez-le uniquement si vous le souhaitez.</string>
     <string name="conch_guide_mode_preserved">Pour une installation existante, conservez le mode actuel sauf si vous souhaitez explicitement le modifier.</string>
-    <string name="conch_guide_address_mapping">Saisissez l’adresse accessible du service indiquée par l’installateur dans URL du serveur.</string>
-    <string name="conch_guide_key_mapping">Copiez la clé API de l’installateur dans Clé API. Gardez cette clé confidentielle.</string>
     <string name="filo_guide_title">Qu’est-ce que Filo ?</string>
     <string name="filo_guide_description">Filo relie NOIR aux sessions de programmation natives prises en charge sur votre ordinateur.</string>
     <string name="filo_guide_windows_terminal">Sur l’ordinateur Windows x64 cible, ouvrez PowerShell en tant qu’administrateur.</string>
     <string name="filo_guide_selected_user">Sélectionnez le compte Windows qui exécute le client natif. Pour accéder à Codex Desktop, il doit être installé et initialisé pour ce compte.</string>
     <string name="filo_guide_address_mapping">Saisissez l’URL accessible du service via l’IPv4 tailnet de la cible. localhost fonctionne uniquement sur l’ordinateur cible.</string>
-    <string name="filo_guide_token_mapping">Copiez le jeton d’accès de l’installateur dans Jeton d’accès. Gardez ce jeton confidentiel.</string>
     <string name="filo_guide_scope">Les sources et commandes dépendent des clients installés et des capacités annoncées. Claude Code nécessite d’activer explicitement son Mod. Chat et Cowork ne sont pas pris en charge.</string>
     <string name="install_guide_help">Aide</string>
     <string name="install_guide_open_terminal">Ouvrir le terminal</string>

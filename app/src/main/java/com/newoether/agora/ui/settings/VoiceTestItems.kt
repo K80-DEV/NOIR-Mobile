@@ -32,7 +32,7 @@ import com.newoether.agora.data.SpeechRecognitionConfig
 import com.newoether.agora.data.TextToSpeechConfig
 import com.newoether.agora.speech.LocalTtsModels
 import com.newoether.agora.speech.SpeechLanguages
-import com.newoether.agora.ui.icons.AgoraMicFilledIcon
+import com.newoether.agora.ui.icons.NoirMicFilledIcon
 import com.newoether.agora.ui.icons.VoiceWaveformIcon
 import com.newoether.agora.viewmodel.ChatViewModel
 import com.newoether.agora.viewmodel.SpeechInputState
@@ -154,7 +154,7 @@ internal fun SttTestSettingsItem(
         },
         leadingContent = {
             Icon(
-                imageVector = if (isRecording) VoiceWaveformIcon else AgoraMicFilledIcon,
+                imageVector = if (isRecording) VoiceWaveformIcon else NoirMicFilledIcon,
                 contentDescription = null,
                 tint = accentTint,
             )

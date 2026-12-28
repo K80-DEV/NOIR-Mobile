@@ -173,6 +173,7 @@ internal class ConversationCompactController(
         val generationSnapshot = snapshot.forCompact(request).let { compact ->
             compact.copy(
                 config = compact.config.copy(
+                    server = compact.config.server.copy(aside = true),
                     // The server still has the chat with its media. Without them it would have to read it anew.
                     leftOut = if (request.preserveSystemPrompt && snapshot.config.reads(compact.config)) emptySet() else media().leftOut(request.preserveSystemPrompt),
                     initialUserPrompt = compact.config.initialUserPrompt + if (noted.on) ChatNotebook.ASK else "",

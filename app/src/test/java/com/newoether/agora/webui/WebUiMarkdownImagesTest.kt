@@ -7,7 +7,6 @@ import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
 import com.newoether.agora.model.ToolImageAttachment
 import com.newoether.agora.tool.ToolImageStore
-import java.io.File
 import java.io.RandomAccessFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest

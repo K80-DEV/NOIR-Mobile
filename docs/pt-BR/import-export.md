@@ -4,7 +4,7 @@ Abra **Configurações → Importar e exportar** para mover ou fazer backup dos 
 
 ## NOIR Arquivos { #agora-archives }
 
-Um arquivo `.agora` é um arquivo ZIP com versão (atualmente no formato versão 4). Dependendo das categorias selecionadas, ele pode conter:
+Um arquivo `.noir` é um arquivo ZIP com versão (atualmente no formato versão 4). Dependendo das categorias selecionadas, ele pode conter:
 
 - conversas, corridas, mensagens, tarefas, loops e dados de gráficos relacionados;
 - anexos, mídia de ferramentas e rascunho de mídia;

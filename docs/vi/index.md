@@ -6,7 +6,7 @@ hide:
 
 <div class="manual" lang="vi" dir="ltr" markdown="1">
 
-# Hướng dẫn sử dụng { #agora-user-manual }
+# Hướng dẫn sử dụng { #noir-user-manual }
 
 <div class="actions" markdown="1">
 
@@ -17,47 +17,47 @@ hide:
 
 ## Làm quen với NOIR { #start-here }
 
-- [:agora-api: Nhà cung cấp API](provider.md)
-- [:agora-layers: Mô hình](models.md)
-- [:agora-chat: Cuộc trò chuyện](conversations.md)
-- [:agora-memory: Ngữ cảnh và Compact](context.md)
-- [:agora-verified-user: Quyền riêng tư và bảo mật](privacy.md)
+- [:noir-api: Nhà cung cấp API](provider.md)
+- [:noir-layers: Mô hình](models.md)
+- [:noir-chat: Cuộc trò chuyện](conversations.md)
+- [:noir-memory: Ngữ cảnh và Compact](context.md)
+- [:noir-verified-user: Quyền riêng tư và bảo mật](privacy.md)
 
 ## Cấu hình tạo nội dung { #configure-generation }
 
-- [:agora-tune: Tham số tạo nội dung](generation.md)
-- [:agora-psychology: Lời nhắc hệ thống](system-prompts.md)
-- [:agora-edit: Tạo tiêu đề](title-generation.md)
-- [:agora-image-search: Trích xuất văn bản từ ảnh](transcription.md)
-- [:agora-add-photo-alternate: Tạo ảnh](image-generation.md)
+- [:noir-tune: Tham số tạo nội dung](generation.md)
+- [:noir-psychology: Lời nhắc hệ thống](system-prompts.md)
+- [:noir-edit: Tạo tiêu đề](title-generation.md)
+- [:noir-image-search: Trích xuất văn bản từ ảnh](transcription.md)
+- [:noir-add-photo-alternate: Tạo ảnh](image-generation.md)
 
-## Mở rộng NOIR { #extend-agora }
+## Mở rộng NOIR { #extend-noir }
 
-- [:agora-build: Gọi công cụ](tools.md)
-- [:agora-mcp: Máy chủ MCP](mcp.md)
-- [:agora-repeat: Tự động hóa](automation.md)
-- [:agora-language: Tìm kiếm trên web](web-search.md)
-- [:agora-terminal: Shell từ xa (Conch)](shell.md)
-- [:agora-terminal: Môi trường cách ly](sandbox.md)
-- [:agora-devices: Phiên làm việc từ xa với Filo](conversations.md#remote)
+- [:noir-build: Gọi công cụ](tools.md)
+- [:noir-mcp: Máy chủ MCP](mcp.md)
+- [:noir-repeat: Tự động hóa](automation.md)
+- [:noir-language: Tìm kiếm trên web](web-search.md)
+- [:noir-terminal: Shell từ xa (Conch)](shell.md)
+- [:noir-terminal: Môi trường cách ly](sandbox.md)
+- [:noir-devices: Phiên làm việc từ xa với Filo](conversations.md#remote)
 
 ## Kiến thức và dữ liệu { #knowledge-and-data }
 
-- [:agora-search: Tìm cuộc trò chuyện](search.md)
-- [:agora-layers: Mô hình nhúng và RAG](embedding.md)
-- [:agora-description: Bộ nhớ và bộ nhớ đệm](memory.md)
-- [:agora-extension: Kỹ năng](skills.md)
-- [:agora-attach-file: Nhập PDF](pdf-import.md)
-- [:agora-storage: Nhập và xuất](import-export.md)
+- [:noir-search: Tìm cuộc trò chuyện](search.md)
+- [:noir-layers: Mô hình nhúng và RAG](embedding.md)
+- [:noir-description: Bộ nhớ và bộ nhớ đệm](memory.md)
+- [:noir-extension: Kỹ năng](skills.md)
+- [:noir-attach-file: Nhập PDF](pdf-import.md)
+- [:noir-storage: Nhập và xuất](import-export.md)
 
 ## Thiết bị và ứng dụng { #device }
 
-- [:agora-local-model: Mô hình cục bộ](local-model.md)
-- [:agora-devices: Trợ lý điện thoại](assistant.md)
-- [:agora-palette: Giao diện](appearance.md)
-- [:agora-translate: Ngôn ngữ](language.md)
-- [:agora-lan: Proxy mạng](proxy.md)
-- [:agora-info: Giới thiệu về NOIR](about.md)
+- [:noir-local-model: Mô hình cục bộ](local-model.md)
+- [:noir-devices: Trợ lý điện thoại](assistant.md)
+- [:noir-palette: Giao diện](appearance.md)
+- [:noir-translate: Ngôn ngữ](language.md)
+- [:noir-lan: Proxy mạng](proxy.md)
+- [:noir-info: Giới thiệu về NOIR](about.md)
 
 Các cuộc trò chuyện thông thường được lưu trên thiết bị này. [Phiên làm việc từ xa](conversations.md#remote) kết nối với máy tính đang chạy Filo.
 

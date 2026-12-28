@@ -46,7 +46,7 @@ internal fun rememberHtmlPreviewExport(code: String, onFailure: () -> Unit): (Bo
             if (!shareHtmlPreview(context, code)) failure()
         } else {
             pendingSource = code
-            save.launch("agora-preview.html")
+            save.launch("noir-preview.html")
         }
     }
 }
@@ -56,7 +56,7 @@ private suspend fun shareHtmlPreview(context: Context, code: String): Boolean {
     return try {
         val file = withContext(Dispatchers.IO) {
             val directory = File(context.cacheDir, "shared").apply { mkdirs() }
-            File.createTempFile("agora_preview_", ".html", directory).also {
+            File.createTempFile("noir_preview_", ".html", directory).also {
                 destination = it
                 it.writeText(code, Charsets.UTF_8)
             }

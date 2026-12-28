@@ -55,10 +55,10 @@ import com.newoether.agora.ui.chat.resolveDrawerConversationIndicator
 import com.newoether.agora.ui.components.InfoDialog
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 import com.newoether.agora.ui.motion.MotionAwareLinearProgressIndicator
-import com.newoether.agora.ui.common.LocalAgoraHaptics
-import com.newoether.agora.ui.common.rememberAgoraHaptics
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.common.LocalNoirHaptics
+import com.newoether.agora.ui.common.rememberNoirHaptics
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 
 @Composable
 internal fun RemoteOverlay(
@@ -103,7 +103,7 @@ internal fun RemoteOverlay(
     }
     SettingsOverlayHost(visible, onDismiss, onExitFinished = onExitFinished) {
         val hapticsEnabled by settings.hapticsEnabled.collectAsState(initial = false)
-        CompositionLocalProvider(LocalAgoraHaptics provides rememberAgoraHaptics(hapticsEnabled && hapticsActive)) {
+        CompositionLocalProvider(LocalNoirHaptics provides rememberNoirHaptics(hapticsEnabled && hapticsActive)) {
             RemoteScreen(remote, settings, visible, onDismiss, onMediaClick, onSnackbarOffsetChanged)
         }
     }
@@ -267,23 +267,23 @@ internal fun RemoteScreen(vm: RemoteViewModel, settings: SettingsRepository, act
                                                             IconButton(onClick = { showMenu = true }, enabled = current && active) {
                                                                 Icon(Icons.Rounded.MoreVert, stringResource(R.string.more))
                                                             }
-                                                            AgoraDropdownMenu(
+                                                            NoirDropdownMenu(
                                                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                                                 tonalElevation = 16.dp,
                                                                 expanded = showMenu, onDismissRequest = { showMenu = false },
                                                             ) {
-                                                                if (hasInfo) AgoraDropdownMenuItem(
+                                                                if (hasInfo) NoirDropdownMenuItem(
                                                                     text = { Text(stringResource(R.string.info)) },
                                                                     leadingIcon = { Icon(Icons.Rounded.Info, null) },
                                                                     onClick = { showMenu = false; action = "info" },
                                                                 )
-                                                                if (capabilities.rename) AgoraDropdownMenuItem(
+                                                                if (capabilities.rename) NoirDropdownMenuItem(
                                                                     text = { Text(stringResource(R.string.rename)) },
                                                                     leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                                                                     enabled = actionsEnabled,
                                                                     onClick = { showMenu = false; action = "rename" },
                                                                 )
-                                                                if (capabilities.archive) AgoraDropdownMenuItem(
+                                                                if (capabilities.archive) NoirDropdownMenuItem(
                                                                     text = { Text(stringResource(R.string.remote_archive), color = MaterialTheme.colorScheme.error) },
                                                                     leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                                                     enabled = actionsEnabled,
@@ -467,12 +467,12 @@ private fun RemoteDevices(state: RemoteState, vm: RemoteViewModel, onBack: () ->
                             IconButton(onClick = { menuOpen = true }, enabled = enabled) {
                                 Icon(Icons.Rounded.MoreVert, stringResource(R.string.options))
                             }
-                            AgoraDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            NoirDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                 tonalElevation = 16.dp) {
-                                AgoraDropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, enabled = enabled,
+                                NoirDropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, enabled = enabled,
                                     leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                                     onClick = { menuOpen = false; onForward(); vm.editDevice(device.id) })
-                                AgoraDropdownMenuItem(text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+                                NoirDropdownMenuItem(text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                                     enabled = enabled, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                     onClick = { menuOpen = false; deleteId = device.id })
                             }

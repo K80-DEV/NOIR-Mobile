@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.newoether.agora.R
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
 import com.newoether.agora.ui.components.DialogWindowNoSystemDim
 import com.newoether.agora.ui.fold.LocalSidePanes
@@ -97,13 +97,13 @@ internal fun HtmlPreviewCodeContent(
                 label = stringResource(R.string.more),
                 onClick = { menu = true },
             )
-            AgoraDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                if (showingPreview) AgoraDropdownMenuItem(
+            NoirDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                if (showingPreview) NoirDropdownMenuItem(
                     text = { Text(stringResource(R.string.html_preview_reload)) },
                     leadingIcon = { Icon(Icons.Rounded.Refresh, null, Modifier.size(24.dp)) },
                     onClick = { menu = false; onReload?.invoke(); revision++ },
                 )
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = { Text(stringResource(R.string.html_preview_share)) },
                     leadingIcon = { Icon(Icons.Rounded.Share, null, Modifier.size(24.dp)) },
                     onClick = { menu = false; export(true) },

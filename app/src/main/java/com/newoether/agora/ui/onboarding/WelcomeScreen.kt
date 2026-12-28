@@ -87,7 +87,7 @@ import com.newoether.agora.data.LocalChatModelConfig
 import com.newoether.agora.data.modelAliasDisplayName
 import com.newoether.agora.ui.components.TypewriterMode
 import com.newoether.agora.ui.components.TypewriterText
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.components.clearFocusOnTap
 import com.newoether.agora.util.Constants
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -122,13 +122,13 @@ fun WelcomeScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
 
     // ── Onboarding state ──
     val customProviders by viewModel.settings.customProviders.collectAsState()
     val allProviders = (onboardingProviders + customProviders.map { it.name } + "Custom").distinct()
     var selectedProvider by remember { mutableStateOf<String?>(null) }
-    val container = remember { (context.applicationContext as com.newoether.agora.AgoraApplication).requireContainer() }
+    val container = remember { (context.applicationContext as com.newoether.agora.NoirApplication).requireContainer() }
     val accountProviders = remember {
         listOf(Constants.PROVIDER_CHATGPT, Constants.PROVIDER_DEEPSEEK_ACCOUNT, Constants.PROVIDER_OPENCODE_ACCOUNT)
             .associateWith { requireNotNull(container.oauthAccount(it)) }

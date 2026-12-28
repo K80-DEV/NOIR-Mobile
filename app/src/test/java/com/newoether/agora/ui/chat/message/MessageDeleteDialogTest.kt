@@ -15,7 +15,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.R
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,7 +54,7 @@ class MessageDeleteDialogTest {
         val note = "${label(R.string.peer_local_delete_desc)}\n".repeat(8) + "End of the deletion scope."
         var confirmations = 0
         compose.setContent {
-            AgoraTheme(fontPreference = "system", uiFontScalePercent = 150) {
+            NoirTheme(fontPreference = "system", uiFontScalePercent = 150) {
                 dialog(note) { confirmations++ }
             }
         }

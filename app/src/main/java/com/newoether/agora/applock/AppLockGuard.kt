@@ -9,7 +9,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import android.view.inspector.WindowInspector
-import com.newoether.agora.AskAgoraActivity
+import com.newoether.agora.AskNoirActivity
 import com.newoether.agora.ShareIngressActivity
 import com.newoether.agora.assistant.AssistActivity
 import com.newoether.agora.sync.noir.NoirSignInActivity
@@ -21,7 +21,7 @@ import com.newoether.agora.widget.QuickStartActivity
  */
 internal class AppLockGuard(private val lock: AppLock) : Application.ActivityLifecycleCallbacks {
     /** These show nothing. They only pass on what another app sent, to a screen that is covered. */
-    private fun guards(activity: Activity) = activity !is AppLockActivity && activity !is AskAgoraActivity &&
+    private fun guards(activity: Activity) = activity !is AppLockActivity && activity !is AskNoirActivity &&
         activity !is ShareIngressActivity && activity !is AssistActivity && activity !is NoirSignInActivity &&
         activity !is QuickStartActivity &&
         // On the background screen, with nothing but the names of apps. A lock there would stop the AI.

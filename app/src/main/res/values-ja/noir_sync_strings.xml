@@ -192,6 +192,8 @@
     <string name="noir_link_title">このアドレスを開きますか？</string>
     <string name="noir_link_from">このアドレスは NOIR が自分で組み立てたものです。サイト側は全体を読めるため、個人的な情報が含まれていないか確認してください。</string>
     <string name="link_question">このアドレスを開きますか？\n\n%1$s\n\nアシスタントが自分で組み立てたものです。%2$s は全体を読めるため、個人的な情報が含まれていないか確認してください。</string>
+    <string name="link_question_inside">自分のネットワーク内のこの機器を開きますか？\n\n%1$s\n\n接続先は %2$s です。このチャットであなたが指定したものではありません。ウェブページがアシスタントをルーターなどへ誘導することがあります。心当たりがある場合だけ開いてください。</string>
+    <string name="noir_link_inside">これは NOIR サーバーのネットワーク内の機器（%1$s）につながり、チャットであなたが指定したものではありません。ウェブページが AI を誘導することがあります。心当たりがある場合だけ開いてください。</string>
     <string name="link_open_once">今回だけ開く</string>
     <string name="link_open_always">%1$s を常に開く</string>
     <string name="link_no">いいえ</string>
@@ -202,7 +204,7 @@
     <string name="links_remove">%1$s を再び確認する</string>
     <string name="noir_keys_title">API キーと接続</string>
     <string name="noir_keys_sync">API キーと接続を同期</string>
-    <string name="noir_keys_sync_info">プロバイダーと検索のキー、GitHub、Home Assistant、Nextcloud、OPNsense。Google と Microsoft は端末ごとにサインインが必要です。キーを削除しても、もう一方には残ります。</string>
+    <string name="noir_keys_sync_info">プロバイダーと検索のキー、カスタムプロバイダー、接続、MCP サーバー。Google と Microsoft は端末ごとにサインインが必要です。削除しても、もう一方には残ります。</string>
     <string name="noir_keys_again">パスワードを再入力</string>
     <string name="noir_keys_again_info">前回のサインインが終わったため、キーの同期が止まりました。</string>
     <string name="noir_keys_ask">NOIR アカウントのパスワードを入力してください。以後、このスマートフォンは保存されたキーを読み取り、変更できます。ウェブサイトには引き続き表示されません。</string>

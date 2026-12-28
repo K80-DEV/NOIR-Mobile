@@ -96,6 +96,15 @@ fun interface ProviderRequestResolver {
     ): ProviderRequestInput
 }
 
+/** What Strata and llama.cpp understand beyond the common request. Never sent to a server that is not known to be one. */
+data class EngineFields(
+    /** Some chat templates drop the thinking of earlier answers unless told to keep it. */
+    val keepThinking: Boolean = false,
+    val cachePrompt: Boolean = false,
+    /** Strata: nothing continues this request, so it must not push a chat out of the memory. */
+    val forget: Boolean = false,
+)
+
 data class ProviderConfig(
     val apiKey: String,
     val modelId: String,
@@ -133,6 +142,7 @@ data class ProviderConfig(
     val promptCacheKey: String? = null,
     /** ChatGPT Account sends session-id. OpenCode Go sends x-opencode-session. */
     val sessionId: String? = null,
+    val engine: EngineFields? = null,
     /** Resolves ordinary-generation prompt variables and rollout immediately before dispatch. */
     val requestResolver: ProviderRequestResolver? = null,
 )

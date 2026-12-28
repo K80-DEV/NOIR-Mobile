@@ -65,7 +65,7 @@ internal class ProviderPassRunner(
     ): ProviderPassOutcome {
         // An AI that is no longer told about its face may go on with the marks for a while.
         val knowsFace = config.systemPrompt?.contains(FaceMarks.OPEN) == true
-        val marks = FaceMarks.Filter(identity.runId, knowsFace)
+        val marks = FaceMarks.Filter(identity.runId, knowsFace || FaceMarks.used)
         val completedCalls = mutableListOf<StreamEvent.ToolCallRequest>()
         val openToolStreams = linkedSetOf<String>()
         var providerError: GenerationError? = null

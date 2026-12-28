@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.model.ChatConversation
 import com.newoether.agora.sync.PeerRecord
@@ -53,7 +53,7 @@ internal fun PeerSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val service by produceState<PeerSyncService?>(null, context) {
         value = withContext(Dispatchers.IO) {
-            (context.applicationContext as AgoraApplication).requireContainer().peerSync
+            (context.applicationContext as NoirApplication).requireContainer().peerSync
         }
     }
     val peer = service ?: return

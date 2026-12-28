@@ -26,7 +26,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.R
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.data.CustomProviderConfig
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.ChatConversation
@@ -80,7 +80,7 @@ class ChatTopBarConversationActionsTest {
                 newChatMotion = NewChatMotionPolicy(animateBackground = false, animateWelcomeText = false),
             )
         }
-        compose.onNodeWithText(label(R.string.welcome_to_agora)).assertExists()
+        compose.onNodeWithText(label(R.string.welcome_to_noir)).assertExists()
         compose.onNodeWithText(label(R.string.peer_local)).assertDoesNotExist()
         compose.onNodeWithText(label(R.string.peer_review)).assertDoesNotExist()
     }
@@ -465,7 +465,7 @@ class ChatTopBarConversationActionsTest {
                 totalTokens = 0, contextTokenBudget = 1024, conversationMetadataActionsEnabled = true,
                 onOpenDrawer = {}, onSystemPromptClick = {}, onNewChat = {},
                 moreMenuContent = { dismiss ->
-                    AgoraDropdownMenuItem(text = { Text("Remote Action") }, onClick = {
+                    NoirDropdownMenuItem(text = { Text("Remote Action") }, onClick = {
                         remoteClicks++
                         dismiss()
                     })

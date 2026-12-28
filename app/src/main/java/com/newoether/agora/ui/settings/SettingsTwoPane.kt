@@ -371,7 +371,7 @@ internal fun SettingsDestination(
         "imagegen" -> SettingsImageGenPage(viewModel, onBack)
         "voice", "speechrecognition" -> SettingsVoicePage(viewModel, onBack)
         "assistant" -> {
-            val app = LocalContext.current.applicationContext as com.newoether.agora.AgoraApplication
+            val app = LocalContext.current.applicationContext as com.newoether.agora.NoirApplication
             SettingsAssistantPage(app.requireContainer().assistantPreferences, viewModel.settings, onBack)
         }
         "phoneuse" -> SettingsPhoneUsePage(viewModel.settings, onBack)
@@ -381,7 +381,7 @@ internal fun SettingsDestination(
         "subagents" -> SettingsSubagentPage(viewModel, onBack)
         "mcp" -> SettingsMcpPage(viewModel, onBack)
         "connections" -> {
-            val app = LocalContext.current.applicationContext as com.newoether.agora.AgoraApplication
+            val app = LocalContext.current.applicationContext as com.newoether.agora.NoirApplication
             SettingsConnectorsPage(app.requireContainer().connectors, onBack)
         }
         "automation" -> SettingsAutomationPage(viewModel, onBack)

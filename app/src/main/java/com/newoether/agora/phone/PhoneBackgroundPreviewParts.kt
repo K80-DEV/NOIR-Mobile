@@ -74,10 +74,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.motion.IdentityLabelCrossfade
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.rememberIdentityClipWidth
 import kotlin.math.abs
 import kotlinx.coroutines.flow.StateFlow
@@ -281,7 +281,7 @@ internal fun PreviewCapsule(label: String, modifier: Modifier = Modifier) {
     }.coerceAtMost(CAPSULE_TEXT_MAX)
     // Start and end padding, icon and gap, as laid out by PreviewCapsuleContent.
     val target = 12.dp + 20.dp + 8.dp + text + 16.dp
-    val width = rememberIdentityClipWidth(label, target, LocalAgoraMotionPolicy.current.allowSpatialTransitions)
+    val width = rememberIdentityClipWidth(label, target, LocalNoirMotionPolicy.current.allowSpatialTransitions)
     Surface(
         modifier = modifier.width(width),
         shape = RoundedCornerShape(50),
@@ -381,12 +381,12 @@ internal fun PreviewMenu(
         cut = true
         afterFrames(2, action)
     }
-    AgoraDropdownMenu(expanded = expanded, onDismissRequest = onDismiss, offset = DpOffset(0.dp, 4.dp)) {
+    NoirDropdownMenu(expanded = expanded, onDismissRequest = onDismiss, offset = DpOffset(0.dp, 4.dp)) {
         @Composable
         fun item(icon: ImageVector, label: Int, color: Color? = null, action: () -> Unit) {
             val colors = if (color == null) MenuDefaults.itemColors()
                 else MenuDefaults.itemColors(textColor = color, leadingIconColor = color)
-            AgoraDropdownMenuItem(
+            NoirDropdownMenuItem(
                 text = { Text(stringResource(label)) },
                 leadingIcon = { Icon(icon, contentDescription = null) },
                 colors = colors,

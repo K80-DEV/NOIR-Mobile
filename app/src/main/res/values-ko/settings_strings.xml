@@ -21,14 +21,10 @@
     <string name="search_desc">대화 기록 접근 및 검색 방법</string>
 
     <!-- Settings - Provider Page -->
-    <string name="provider_api_provider">AI 제공자</string>
     <string name="provider_base_url">기본 URL</string>
     <string name="provider_api_keys">API 키</string>
-    <string name="provider_api_keys_optional">API 키(선택 사항)</string>
     <string name="provider_no_keys">%1$s에 구성된 키가 없습니다</string>
-    <string name="provider_keys_count">%1$d개의 키가 구성됨</string>
     <string name="provider_add_key">새 키 추가</string>
-    <string name="provider_select_provider">AI 제공자 선택</string>
     <string name="provider_edit_key">API 키 편집</string>
     <string name="provider_add_key_title">API 키 추가</string>
     <string name="provider_key_name_hint">이름(예: 업무용)</string>
@@ -40,10 +36,7 @@
     <string name="provider_delete">삭제</string>
     <string name="provider_edit">편집</string>
     <string name="provider_cancel">취소</string>
-    <string name="custom_provider_badge">사용자 지정</string>
-    <string name="custom_provider_add">추가</string>
     <string name="custom_provider_add_title">제공자 추가</string>
-    <string name="custom_provider_empty">추가된 사용자 지정 제공자가 없습니다</string>
     <string name="settings_group_multimodal">멀티모달</string>
     <string name="settings_image_gen">이미지 생성</string>
     <string name="settings_image_gen_desc">텍스트 프롬프트로 이미지 생성</string>
@@ -53,10 +46,8 @@
     <string name="image_gen_no_model">선택된 모델 없음</string>
     <string name="image_gen_select_model">이미지 모델 선택</string>
     <string name="image_gen_size">기본 크기</string>
-    <string name="image_gen_size_hint">1024x1024</string>
     <string name="image_gen_show_all">모든 모델 표시</string>
     <string name="tool_generate_image">이미지 생성</string>
-    <string name="tool_generating_image">이미지 생성 중…</string>
     <string name="tool_generated_image">이미지 생성됨</string>
     <string name="img_action_save">갤러리에 저장</string>
     <string name="img_action_share">공유</string>
@@ -78,8 +69,6 @@
 
     <!-- Settings - Prompts Page -->
     <string name="prompts_title">시스템 프롬프트</string>
-    <string name="prompts_default">기본 시스템 프롬프트</string>
-    <string name="prompts_default_desc">전역 페르소나 또는 규칙 정의</string>
     <string name="prompts_add">새 프롬프트 추가</string>
     <string name="prompts_edit_title">시스템 프롬프트 편집</string>
     <string name="prompts_add_title">시스템 프롬프트 추가</string>
@@ -103,18 +92,12 @@
     <string name="template_tab_system_desc">모델에 전송되는 시스템 메시지를 정의합니다.</string>
     <string name="template_tab_user_desc">각 일반 사용자 메시지를 둘러싼 구조를 정의합니다.</string>
     <string name="template_tab_assistant_desc">각 일반 어시스턴트 메시지를 둘러싼 구조를 정의합니다.</string>
-    <string name="template_empty_hint">항목이 없습니다. 아래에 텍스트나 변수를 추가하세요.</string>
-    <string name="template_add_text">텍스트 추가</string>
     <string name="template_add_variable">변수 추가</string>
     <string name="template_user_message">사용자 메시지</string>
     <string name="template_assistant_reply">어시스턴트 답변</string>
     <string name="template_preview">미리보기</string>
     <string name="template_preview_empty">(비어 있음)</string>
     <string name="template_variable_picker_title">변수 선택</string>
-    <string name="template_custom_text_label">텍스트</string>
-    <string name="template_insert_title">항목 삽입</string>
-    <string name="template_move_up">위로 이동</string>
-    <string name="template_move_down">아래로 이동</string>
 
     <!-- Settings - Models Page -->
     <string name="models_title">모델</string>
@@ -129,10 +112,8 @@
     <string name="models_search_empty">일치하는 모델 없음</string>
     <string name="models_clear_search">모델 검색 지우기</string>
     <string name="models_custom_exists">이미 존재하는 모델입니다</string>
-    <string name="models_available">사용 가능한 모델</string>
     <string name="models_sync">모든 제공자에서 동기화</string>
     <string name="models_sync_desc">구성된 모든 API의 최신 모델 목록 가져오기</string>
-    <string name="models_count">%1$d개의 모델 사용 가능</string>
     <string name="models_count_status">%1$d개 사용 · 총 %2$d개</string>
     <string name="models_search_count_status">%1$d개 사용 · %2$d개 일치</string>
     <string name="models_delete_custom_title">사용자 지정 모델을 삭제할까요?</string>
@@ -149,8 +130,6 @@
     <string name="context_window">컨텍스트 창</string>
     <string name="context_window_desc">한 번의 생성에 사용할 수 있는 최대 컨텍스트</string>
     <string name="context_window_default">기본 컨텍스트 창</string>
-    <string name="context_token_budget_value">예상 토큰 %1$s개</string>
-    <string name="context_retain">최근 메시지 %1$d개 유지</string>
     <string name="context_visualize">컨텍스트 전개 시각화</string>
     <string name="context_visualize_desc">컨텍스트 창 밖의 메시지를 흐리게 표시</string>
     <string name="gen_temperature">온도</string>
@@ -164,19 +143,13 @@
     <string name="gen_frequency_penalty_desc">토큰 반복에 페널티 부여(-2.0 ~ 2.0)</string>
     <string name="gen_presence_penalty">존재 페널티</string>
     <string name="gen_presence_penalty_desc">주제 다양성 장려(-2.0 ~ 2.0)</string>
-    <string name="gen_default_value">기본값</string>
     <string name="gen_reset">재설정</string>
     <string name="generation_params">기본 생성 매개변수</string>
     <string name="default_thinking">기본 사고</string>
     <string name="gen_thinking_enabled">사고</string>
-    <string name="gen_thinking_enabled_desc">모델의 사고/추론 기능 활성화</string>
     <string name="replay_reasoning_in_history">기록에서 추론 재생</string>
     <string name="replay_reasoning_in_history_desc">모든 어시스턴트 메시지에 reasoning_content를 전송합니다. 이 필드를 요구하는 모델은 빈 값도 허용합니다</string>
     <string name="attachments_group_title">첨부 파일</string>
-    <string name="attachment_sandbox_link">샌드박스 파일 링크</string>
-    <string name="attachment_sandbox_link_desc">사용 가능하면 파일을 샌드박스 링크로 첨부하고, 아니면 내용을 인라인으로 삽입합니다. 끄면 항상 인라인으로 삽입합니다</string>
-    <string name="gen_thinking_level">사고 수준</string>
-    <string name="gen_thinking_level_desc">사고 깊이 제어. 높을수록 더 철저한 추론</string>
     <string name="gen_thinking_level_low">낮음</string>
     <string name="gen_thinking_level_medium">중간</string>
     <string name="gen_thinking_level_high">높음</string>
@@ -190,21 +163,11 @@
     <string name="thinking_budget_input_label">예산(토큰)</string>
     <string name="thinking_control_on">켜짐</string>
     <string name="thinking_control_off">꺼짐</string>
-    <string name="thinking_control_auto">자동</string>
-    <string name="thinking_control_quick">빠름</string>
-    <string name="thinking_control_balanced">균형</string>
-    <string name="thinking_control_deep">깊게</string>
-    <string name="thinking_control_extreme">극한</string>
-    <string name="thinking_control_effort">강도</string>
-    <string name="thinking_control_budget">토큰 예산</string>
     <string name="thinking_advanced_hide">고급 숨기기</string>
-    <string name="thinking_budget_dynamic">동적</string>
     <string name="thinking_budget_tokens">%1$d개 토큰</string>
-    <string name="thinking_budget_custom">사용자 지정</string>
     <string name="thinking_budget_note">사고 예산은 보이는 답변 전에 숨겨진 출력 토큰을 사용합니다. 값이 높을수록 어려운 작업에 더 안정적일 수 있지만 더 느리고 비용이 높을 수 있습니다.</string>
     <string name="advanced_settings">고급</string>
     <string name="advanced_generation_title">고급 설정</string>
-    <string name="advanced_per_conversation">대화별 재정의</string>
     <string name="appearance_interface">인터페이스</string>
     <string name="sidebar_width">사이드바 너비</string>
     <string name="sidebar_width_desc">채팅 사이드바의 너비를 설정합니다.</string>
@@ -213,7 +176,6 @@
     <string name="appearance_theme_color">테마 및 색상</string>
     <string name="appearance_motion_feedback">모션 및 피드백</string>
     <string name="appearance_chat_display">채팅 표시</string>
-    <string name="message_display">메시지 표시</string>
     <string name="tool_call_display_mode">사고 및 도구 블록</string>
     <string name="tool_call_display_mode_timeline">타임라인</string>
     <string name="tool_call_display_mode_grouped_timeline">그룹</string>
@@ -221,7 +183,6 @@
     <string name="tool_call_display_mode_grouped_timeline_desc">시간순은 유지하되 연속된 사고, 도구, 이미지 블록을 병합합니다</string>
     <string name="auto_expand_active_group">활성 그룹 자동 펼치기</string>
     <string name="auto_expand_active_group_desc">현재 사고 및 도구 그룹을 자동으로 펼치고 모델이 다음 단계로 진행하면 접습니다.</string>
-    <string name="interaction_feedback">상호작용 피드백</string>
     <string name="stick_to_bottom">하단에 고정</string>
     <string name="stick_to_bottom_desc">응답을 생성하는 동안 새 콘텐츠를 자동으로 따라갑니다.</string>
     <string name="haptic_feedback">햅틱 피드백</string>
@@ -273,8 +234,6 @@
     <string name="shell_device_url_hint">http://192.168.1.100:14216</string>
     <string name="shell_device_key">API 키</string>
     <string name="shell_device_key_hint">선택적 bearer 토큰</string>
-    <string name="shell_device_timeout">시간 초과(초)</string>
-    <string name="shell_timeout_value">%d초</string>
     <string name="shell_devices">기기</string>
     <string name="shell_add_device">기기 추가</string>
     <string name="shell_remove_device">제거</string>
@@ -309,13 +268,10 @@
     <!-- Settings - Sandbox Management -->
     <string name="sandbox_mgmt_title">샌드박스 관리</string>
     <string name="sandbox_env">환경</string>
-    <string name="sandbox_alpine_version">Alpine Linux</string>
-    <string name="sandbox_disk_usage">디스크 사용량</string>
     <string name="sandbox_install">설치</string>
     <string name="sandbox_install_packages">패키지 설치</string>
     <string name="sandbox_package_name">패키지 이름</string>
     <string name="sandbox_quick_install">빠른 설치</string>
-    <string name="sandbox_installed">설치된 패키지</string>
     <string name="sandbox_no_packages">표시할 설치된 패키지가 없습니다.</string>
     <string name="sandbox_danger_zone">위험 구역</string>
     <string name="sandbox_reset">환경 재설정</string>
@@ -343,9 +299,6 @@
     <string name="sandbox_preparing_rootfs">준비 중…</string>
     <string name="sandbox_mirror_desc">이 소스에서 Linux 시스템과 패키지를 다운로드합니다</string>
     <string name="sandbox_mirror_official">공식</string>
-    <string name="sandbox_mirror_applied">패키지 소스가 업데이트됨</string>
-    <string name="sandbox_mirror_failed">패키지 소스를 업데이트할 수 없습니다</string>
-    <string name="sandbox_install_failed">설치 실패</string>
     <string name="sandbox_installed_label">설치됨</string>
     <string name="sandbox_failed_label">실패</string>
     <string name="sandbox_dashboard_summary">%d개의 패키지 설치됨 · aarch64</string>
@@ -409,7 +362,6 @@
     <string name="memory_active_empty">설정된 활성 메모리가 없습니다. 모델은 모든 대화에서 이를 기억합니다.</string>
     <string name="memory_saved_title">저장된 메모리</string>
     <string name="memory_add">메모리 추가</string>
-    <string name="memory_add_desc">저장된 메모리에 새 메모리 추가</string>
     <string name="memory_no_files">아직 메모리가 없습니다</string>
     <string name="memory_create_hint">메모리를 만들거나 도구 호출을 통해 모델이 만들도록 하세요</string>
     <string name="memory_edit_active">활성 메모리 편집</string>
@@ -466,7 +418,6 @@
     <string name="font_invalid_file">유효하지 않은 글꼴 파일</string>
     <string name="dynamic_color">동적 색상</string>
     <string name="dynamic_color_desc">배경화면을 기반으로 시스템이 생성한 색상 사용(Android 12 이상)</string>
-    <string name="visual_effects">시각 효과</string>
     <string name="blur_effects">블러 효과</string>
     <string name="blur_effects_desc">도구 모음 아래 채팅 목록 상단을 흐리게 처리합니다. 성능을 절약하려면 끄세요.</string>
     <string name="parse_inline_dollar_math">$…$를 인라인 수식으로 해석</string>
@@ -488,8 +439,6 @@
 
     <!-- Sync -->
     <string name="sync_success_providers">%1$d개의 제공자를 성공적으로 동기화했습니다</string>
-    <string name="sync_partial">동기화됨: %1$s, 실패: %2$s</string>
-    <string name="sync_failed_providers">동기화 실패: %1$s</string>
     <string name="sync_no_providers">동기화할 제공자가 구성되지 않았습니다</string>
     <string name="sync_completed">동기화 완료</string>
     <string name="sync_error_no_models">반환된 모델이 없습니다</string>
@@ -534,8 +483,6 @@
     <string name="openai_service_tier_auto">자동</string>
     <string name="openai_service_tier_default">기본</string>
     <string name="openai_service_tier_flex">유연</string>
-    <string name="openai_service_tier_scale">스케일</string>
-    <string name="openai_service_tier_priority">우선</string>
     <string name="openai_service_tier_fast">빠름</string>
     <string name="openai_service_tier_ultrafast">초고속</string>
     <string name="settings_interaction">상호작용</string>
@@ -557,10 +504,6 @@
     <string name="install_guide_install">설치</string>
     <string name="install_guide_connect">NOIR에서 연결</string>
     <string name="install_guide_platform">대상 시스템</string>
-    <string name="install_guide_copy_command">명령 복사</string>
-    <string name="install_guide_run_on_target">명령을 복사하여 대상 컴퓨터 또는 대상 기기의 Termux에서 실행하세요.</string>
-    <string name="install_guide_source">소스 코드 보기</string>
-    <string name="install_guide_name_mapping">이 기기의 고유한 이름을 정한 다음 기기 추가에서 저장하세요.</string>
     <string name="install_guide_windows">Windows</string>
     <string name="install_guide_linux">Linux</string>
     <string name="install_guide_termux">Termux</string>
@@ -574,14 +517,11 @@
     <string name="conch_guide_user_mode">새 설치는 기본적으로 사용자 모드를 사용합니다. 시스템 전체 서비스가 필요한 경우에만 시스템 모드를 선택하세요.</string>
     <string name="conch_guide_linger">Linux에서 로그인 전에 실행하려면 linger를 명시적으로 활성화해야 합니다. 필요한 경우에만 켜세요.</string>
     <string name="conch_guide_mode_preserved">기존 설치는 명시적으로 변경하려는 경우가 아니면 현재 모드를 유지하세요.</string>
-    <string name="conch_guide_address_mapping">설치 프로그램에 표시된 접근 가능한 서비스 주소를 서버 URL에 입력하세요.</string>
-    <string name="conch_guide_key_mapping">설치 프로그램의 API 키를 API 키 필드에 복사하세요. 키를 비공개로 보관하세요.</string>
     <string name="filo_guide_title">Filo란?</string>
     <string name="filo_guide_description">Filo는 NOIR를 컴퓨터에서 지원되는 네이티브 코딩 세션에 연결합니다.</string>
     <string name="filo_guide_windows_terminal">대상 Windows x64 컴퓨터에서 PowerShell을 관리자 권한으로 여세요.</string>
     <string name="filo_guide_selected_user">네이티브 클라이언트를 실행하는 Windows 계정을 선택하세요. Codex Desktop에 접근하려면 해당 계정에 설치하고 초기 설정을 마쳐야 합니다.</string>
     <string name="filo_guide_address_mapping">대상의 tailnet IPv4를 사용하는 접근 가능한 서비스 URL을 입력하세요. localhost는 대상 컴퓨터에서만 작동합니다.</string>
-    <string name="filo_guide_token_mapping">설치 프로그램의 액세스 토큰을 액세스 토큰 필드에 복사하세요. 토큰을 비공개로 보관하세요.</string>
     <string name="filo_guide_scope">소스와 제어 기능은 설치된 클라이언트 및 알려진 지원 기능에 따라 달라집니다. Claude Code는 Mod를 직접 활성화해야 합니다. Chat과 Cowork는 지원되지 않습니다.</string>
     <string name="install_guide_help">도움말</string>
     <string name="install_guide_open_terminal">터미널 열기</string>

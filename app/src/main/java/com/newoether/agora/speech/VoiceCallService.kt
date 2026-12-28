@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * Foreground service (`microphone`) that keeps a Voice Chat session running while Agora is in the
+ * Foreground service (`microphone`) that keeps a Voice Chat session running while NOIR is in the
  * background. Android stops delivering microphone audio to background apps unless a microphone
  * foreground service is running, and this service also shows the ongoing call notification with
  * mute and hang-up actions.

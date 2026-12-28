@@ -9,7 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.data.cloud.CloudProblem
 import com.newoether.agora.ui.settings.datacontrol.cloudProblemText
@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 /** Sends the newest automatic backup to Nextcloud. When Android stops it, the next run goes on with the parts that are missing. */
 class CloudBackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val manager = (applicationContext as AgoraApplication).awaitContainer()?.autoBackupManager ?: return Result.failure()
+        val manager = (applicationContext as NoirApplication).awaitContainer()?.autoBackupManager ?: return Result.failure()
         try {
             setForeground(AutomationForegroundInfo.forAutoBackup(applicationContext))
         } catch (refused: IllegalStateException) {

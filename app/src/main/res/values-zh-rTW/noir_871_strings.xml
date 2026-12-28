@@ -118,8 +118,6 @@
     <string name="own_model_unsafe">壓縮檔包含不安全的路徑，因此 NOIR 沒有解壓縮。</string>
     <string name="own_model_no_run">模型無法在此手機上執行：%1$s</string>
     <string name="server_group">自己的伺服器</string>
-    <string name="server_auto">針對此伺服器最佳化</string>
-    <string name="server_auto_desc">保持對話開頭不變，讓伺服器不必重新讀取全部內容：時間從系統提示詞移到每則訊息，標題等回答完成後再產生。測試之後，NOIR 也會選擇預讀和舊工具結果的設定。家用網路或 VPN 位址會自動開啟。付費服務請保持關閉。</string>
     <string name="server_model">用於測試的模型</string>
     <string name="server_model_desc">每個引擎和模型的表現都不同。</string>
     <string name="server_test">測試我的伺服器</string>
@@ -144,6 +142,5 @@
     <string name="server_together">可以同時回答多個請求。</string>
     <string name="server_single">逐一回答請求。</string>
     <string name="server_single_on">逐一回答請求，因此標題會等您的回答完成。</string>
-    <string name="server_switch_on">這是您自己的伺服器嗎？那就開啟上面的最佳化。</string>
     <string name="server_sometimes">只是偶爾記得對話。它有多個插槽，例如每張顯示卡一個，而且不一定選中了解該對話的那個。請用單一插槽（parallel 1）啟動，讓兩張顯示卡處理同一個對話。</string>
 </resources>

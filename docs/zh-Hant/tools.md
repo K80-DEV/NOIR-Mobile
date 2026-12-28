@@ -4,7 +4,7 @@ NOIR 可讓模型在多輪生成中呼叫工具。
 
 ## 可用功能 { #available-capabilities }
 
-按設定、建置和服務商能力，可用工具包括：網頁搜尋、圖像生成、活躍/已儲存記憶、歷史對話搜尋、MCP、任務與迴圈自動化、Conch/SSH 指令與持久任務、遠端檔案操作、`file_view_image`，以及 F-Droid 建置中的 Alpine 沙盒。
+按設定、建置和服務商能力，可用工具包括：網頁搜尋、圖像生成、活躍/已儲存記憶、歷史對話搜尋、MCP、任務與迴圈自動化、Conch/SSH 指令與持久任務、遠端檔案操作、`file_view_image`，以及 Linux 沙盒。
 
 ## 手機操作 { #phone-use }
 

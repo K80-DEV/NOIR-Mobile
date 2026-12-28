@@ -6,12 +6,8 @@ import android.os.Build
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator as CircularProgressIndicator
@@ -22,12 +18,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.common.LocalAgoraHaptics
+import com.newoether.agora.ui.common.LocalNoirHaptics
 import com.newoether.agora.viewmodel.ChatViewModel
-import com.newoether.agora.util.UpdateInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -48,7 +42,7 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val upToDateStatus = stringResource(R.string.about_up_to_date, versionName)
     val developerOptionsEnabled by viewModel.settings.developerOptionsEnabled.collectAsState()
     var developerTapCount by rememberSaveable { mutableIntStateOf(0) }
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val developerTapsRemainingFormat = stringResource(R.string.developer_options_taps_remaining)
     val developerEnabledMessage = stringResource(R.string.developer_options_enabled_message)
     val developerAlreadyEnabledMessage = stringResource(R.string.developer_options_already_enabled_message)
@@ -209,10 +203,8 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 }
             })
 
-            if (com.newoether.agora.SELF_UPDATE_SUPPORTED) {
-                val app = context.applicationContext as com.newoether.agora.AgoraApplication
-                SettingsUpdateSection(app.requireContainer().updatePreferences, app.requireContainer().appUpdater)
-            }
+            val app = context.applicationContext as com.newoether.agora.NoirApplication
+            SettingsUpdateSection(app.requireContainer().updatePreferences, app.requireContainer().appUpdater)
 
             // -- Documentation --
             val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
@@ -247,6 +239,13 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 )
             }, {
                 SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.about_issue_tracker), modifier = Modifier.padding(vertical = 6.dp)) },
+                    leadingContent = { Icon(Icons.Rounded.BugReport, contentDescription = null) },
+                    trailingContent = { OpensBrowserIcon() },
+                    modifier = Modifier.clickable { openUrl("https://github.com/$NOIR_REPOSITORY/issues") }
+                )
+            }, {
+                SettingsItem(
                     headlineContent = { Text(stringResource(R.string.about_privacy_policy), modifier = Modifier.padding(vertical = 6.dp)) },
                     leadingContent = { Icon(Icons.Rounded.VerifiedUser, contentDescription = null) },
                     trailingContent = { OpensBrowserIcon() },
@@ -257,35 +256,14 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             // -- The original project --
             SettingsGroup(title = stringResource(R.string.noir_upstream_links), items = listOf({
                 SettingsItem(
-                    headlineContent = { Text(stringResource(R.string.about_website)) },
-                    supportingContent = { Text("agora.newoether.com") },
-                    leadingContent = { Icon(Icons.Rounded.Language, contentDescription = null) },
-                    trailingContent = { OpensBrowserIcon() },
-                    modifier = Modifier.clickable { openUrl("https://agora.newoether.com") }
-                )
-            }, {
-                SettingsItem(
-                    headlineContent = { Text(stringResource(R.string.about_github), modifier = Modifier.padding(vertical = 6.dp)) },
+                    headlineContent = { Text(stringResource(R.string.about_github)) },
+                    supportingContent = { Text("github.com/newo-ether/Agora") },
                     leadingContent = { Icon(Icons.Rounded.Code, contentDescription = null) },
                     trailingContent = { OpensBrowserIcon() },
                     modifier = Modifier.clickable { openUrl(AGORA_SOURCE) }
                 )
             }, {
                 AboutSponsorItem(available = GITHUB_SPONSORS_AVAILABLE, openUrl = ::openUrl)
-            }, {
-                SettingsItem(
-                    headlineContent = { Text(stringResource(R.string.about_issue_tracker), modifier = Modifier.padding(vertical = 6.dp)) },
-                    leadingContent = { Icon(Icons.Rounded.BugReport, contentDescription = null) },
-                    trailingContent = { OpensBrowserIcon() },
-                    modifier = Modifier.clickable { openUrl("https://github.com/newo-ether/Agora/issues") }
-                )
-            }, {
-                SettingsItem(
-                    headlineContent = { Text(stringResource(R.string.about_contribute), modifier = Modifier.padding(vertical = 6.dp)) },
-                    leadingContent = { Icon(Icons.Rounded.VolunteerActivism, contentDescription = null) },
-                    trailingContent = { OpensBrowserIcon() },
-                    modifier = Modifier.clickable { openUrl("https://github.com/newo-ether/Agora/pulls") }
-                )
             }))
             }
     }

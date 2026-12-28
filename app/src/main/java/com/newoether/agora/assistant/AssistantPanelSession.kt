@@ -33,7 +33,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.newoether.agora.ActivityLanguage
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.MainActivity
 import com.newoether.agora.R
 import com.newoether.agora.applock.AppLock
@@ -77,7 +77,7 @@ internal class AssistantPanelSession(context: Context) :
     override fun onCreate() {
         super.onCreate()
         scope.launch {
-            val ready = (getContext().applicationContext as AgoraApplication).awaitContainer() ?: return@launch
+            val ready = (getContext().applicationContext as NoirApplication).awaitContainer() ?: return@launch
             ready.settingsRepository.awaitInitialLoad()
             ready.assistantPreferences.settings.first { it.loaded }
             container = ready

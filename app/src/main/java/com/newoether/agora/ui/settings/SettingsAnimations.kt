@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import com.newoether.agora.ui.components.LocalDestinationActive
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -63,7 +63,7 @@ internal fun <T> GuardedAnimatedContent(
     val parentScrollPath = LocalSettingsScrollPath.current
     val retainScroll = LocalSettingsScrollRetentionActive.current
     val parentActive = LocalDestinationActive.current
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val pageSlots = remember {
         mutableStateListOf(
             SettingsTransitionSlot(

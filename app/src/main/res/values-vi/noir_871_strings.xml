@@ -118,8 +118,6 @@
     <string name="own_model_unsafe">Tệp nén chứa đường dẫn không an toàn nên NOIR không giải nén.</string>
     <string name="own_model_no_run">Mô hình không chạy trên điện thoại này: %1$s</string>
     <string name="server_group">Máy chủ riêng</string>
-    <string name="server_auto">Tối ưu cho máy chủ này</string>
-    <string name="server_auto_desc">Giữ nguyên phần đầu cuộc trò chuyện để máy chủ không phải đọc lại tất cả: thời gian chuyển từ lời nhắc hệ thống sang từng tin nhắn, và tiêu đề chờ câu trả lời. Sau khi kiểm tra, NOIR cũng chọn cài đặt đọc trước và kết quả công cụ cũ. Tự bật với địa chỉ ở nhà hoặc trong VPN. Hãy để tắt với dịch vụ trả phí.</string>
     <string name="server_model">Mô hình để kiểm tra</string>
     <string name="server_model_desc">Mỗi engine và mô hình hoạt động khác nhau.</string>
     <string name="server_test">Kiểm tra máy chủ của tôi</string>
@@ -144,6 +142,5 @@
     <string name="server_together">Trả lời nhiều yêu cầu cùng lúc.</string>
     <string name="server_single">Trả lời lần lượt từng yêu cầu.</string>
     <string name="server_single_on">Trả lời lần lượt từng yêu cầu, nên tiêu đề chờ câu trả lời của bạn.</string>
-    <string name="server_switch_on">Đây là máy chủ của riêng bạn? Hãy bật tối ưu ở trên.</string>
     <string name="server_sometimes">Chỉ thỉnh thoảng nhớ cuộc trò chuyện. Máy chủ có nhiều slot, ví dụ mỗi card đồ họa một slot, và không phải lúc nào cũng chọn slot biết cuộc trò chuyện. Hãy khởi động với một slot duy nhất (parallel 1) để cả hai card cùng xử lý một cuộc trò chuyện.</string>
 </resources>

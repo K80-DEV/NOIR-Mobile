@@ -26,8 +26,8 @@ Chỉ khi thiết bị Conch có khóa API. Các yêu cầu Conch được xác 
 
 ## Có phải bản dựng nào cũng có môi trường cách ly Alpine không? { #are-local-models-available-in-every-build }
 
-Tính khả dụng của môi trường cách ly Alpine phụ thuộc vào phiên bản của ứng dụng. Phiên bản được phân phối qua F-Droid bao gồm các tính năng môi trường cách ly trong sách hướng dẫn này. Phiên bản Google Play không bao gồm chúng.
+Có. Mọi phiên bản NOIR đều có [môi trường Linux cách ly](sandbox.md). Tính năng này tắt cho đến khi bạn bật.
 
 ## Làm cách nào để sao lưu dữ liệu? { #how-do-i-back-up-data }
 
-Sử dụng **Cài đặt → Nhập và xuất**. Tệp `.agora` là một kho lưu trữ zip, với các danh mục có thể chọn và bí mật tùy chọn. Xem [Nhập và xuất](import-export.md).
+Sử dụng **Cài đặt → Nhập và xuất**. Tệp `.noir` là một kho lưu trữ zip, với các danh mục có thể chọn và bí mật tùy chọn. Xem [Nhập và xuất](import-export.md).

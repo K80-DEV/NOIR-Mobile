@@ -39,8 +39,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newoether.agora.ui.chat.ChatSwitchingOverlay
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.R
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.Participant
@@ -86,7 +86,7 @@ class RemoteEmptyConversationTest {
                 CompositionLocalProvider(
                     LocalDensity provides Density(1f, fontScale),
                     LocalLayoutDirection provides layoutDirection,
-                    LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion),
+                    LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion),
                 ) {
                     Box(Modifier.size(400.dp, 700.dp).background(MaterialTheme.colorScheme.background)
                         .testTag("remote-empty-test-host")) {

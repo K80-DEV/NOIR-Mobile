@@ -17,7 +17,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import com.newoether.agora.data.DEFAULT_CODE_BLOCK_FONT_SIZE_SP
 import com.newoether.agora.data.DEFAULT_FONT_SCALE_PERCENT
@@ -116,7 +115,7 @@ private fun typographyWithFont(family: FontFamily): Typography {
 }
 
 @Composable
-fun AgoraTheme(
+fun NoirTheme(
     themeMode: ThemeMode = ThemeMode.FOLLOW_DEVICE,
     colorSchemePreset: ColorSchemePreset = ColorSchemePreset.FOREST,
     schemeStyle: SchemeStyle = SchemeStyle.TONAL_SPOT,

@@ -197,6 +197,8 @@
     <string name="noir_link_title">هل تريد فتح هذا العنوان؟</string>
     <string name="noir_link_from">ركّب NOIR هذا العنوان بنفسه. تأكد من خلوه من أي شيء خاص، لأن الموقع يستطيع قراءته كاملاً.</string>
     <string name="link_question">هل تريد فتح هذا العنوان؟\n\n%1$s\n\nركّبه المساعد بنفسه. تأكد من خلوه من أي شيء خاص، لأن %2$s يستطيع قراءته كاملاً.</string>
+    <string name="link_question_inside">هل تريد فتح هذا الجهاز في شبكتك؟\n\n%1$s\n\nيؤدي إلى %2$s. لم تذكره في هذه المحادثة. يمكن لصفحة ويب أن ترسل المساعد إلى هناك، مثلًا إلى جهاز التوجيه. لا تفتحه إلا إذا كنت تتوقع ذلك.</string>
+    <string name="noir_link_inside">يؤدي هذا إلى جهاز في الشبكة الخاصة بخادم NOIR (%1$s)، ولم تذكره في المحادثة. يمكن لصفحة ويب أن ترسل الذكاء الاصطناعي إلى هناك. لا تفتحه إلا إذا كنت تتوقع ذلك.</string>
     <string name="link_open_once">فتح مرة واحدة</string>
     <string name="link_open_always">فتح %1$s دائمًا</string>
     <string name="link_no">لا</string>
@@ -207,7 +209,7 @@
     <string name="links_remove">السؤال عن %1$s مجددًا</string>
     <string name="noir_keys_title">مفاتيح API والاتصالات</string>
     <string name="noir_keys_sync">مزامنة مفاتيح API والاتصالات</string>
-    <string name="noir_keys_sync_info">مفاتيح المزوّدين والبحث وGitHub وHome Assistant وNextcloud وOPNsense. يتطلب Google وMicrosoft تسجيل الدخول على كل جهاز. حذف مفتاح يحذفه في جهة واحدة فقط.</string>
+    <string name="noir_keys_sync_info">مفاتيح المزوّدين والبحث، ومزوّدك المخصّص، والاتصالات وخوادم MCP. يتطلب Google وMicrosoft تسجيل الدخول على كل جهاز. الحذف يتم في جهة واحدة فقط.</string>
     <string name="noir_keys_again">إدخال كلمة المرور مجددًا</string>
     <string name="noir_keys_again_info">توقفت مزامنة المفاتيح مع انتهاء تسجيل الدخول السابق.</string>
     <string name="noir_keys_ask">أدخل كلمة مرور حساب NOIR. بعد ذلك يمكن لهذا الهاتف قراءة المفاتيح المحفوظة فيه وتغييرها. ولا يزال الموقع لا يعرضها.</string>

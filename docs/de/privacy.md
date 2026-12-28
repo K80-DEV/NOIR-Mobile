@@ -25,7 +25,7 @@ Absturzberichte werden niemals automatisch hochgeladen und enthalten keine Konve
 
 ## Backups und Geheimnisse { #backups-and-secrets }
 
-A `.agora` Export ist ein Zip-Archiv. Wenn Sie API-Schlüssel/Secrets explizit einschließen, werden diese Werte im Archiv unverschlüsselt. Halten Sie diese Datei privat und löschen Sie Kopien, die Sie nicht mehr benötigen.
+A `.noir` Export ist ein Zip-Archiv. Wenn Sie API-Schlüssel/Secrets explizit einschließen, werden diese Werte im Archiv unverschlüsselt. Halten Sie diese Datei privat und löschen Sie Kopien, die Sie nicht mehr benötigen.
 
 ## Proxy und Transport { #proxy-and-transport }
 

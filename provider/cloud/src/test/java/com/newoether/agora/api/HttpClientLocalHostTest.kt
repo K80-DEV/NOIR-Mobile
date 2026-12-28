@@ -39,8 +39,17 @@ class HttpClientLocalHostTest {
     }
 
     @Test
+    fun devicesInTheOwnNetwork_areInside() {
+        val inside = listOf("127.0.0.1", "0.0.0.0", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "::1", "fe80::1", "fd00::1",
+            "::ffff:192.168.1.1", "64:ff9b::c0a8:101", "2002:c0a8:101::1")
+        inside.forEach { assertTrue(it, OwnNetwork.isInside(java.net.InetAddress.getByName(it))) }
+        listOf("8.8.8.8", "100.128.0.1", "172.32.0.1", "2606:4700::1").forEach { assertFalse(it, OwnNetwork.isInside(java.net.InetAddress.getByName(it))) }
+    }
+
+    @Test
     fun publicHosts_areNotLocal() {
         listOf(
+            "2606:4700::1111", "[2001:db8::1]", "fec0ffee.example.com",
             "api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com",
             "newoether.com", "8.8.8.8",
             "100.63.255.255",        // just below the CGNAT range

@@ -19,8 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.newoether.agora.R
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.update.AppUpdater
 import com.newoether.agora.update.UpdateMethod
 import com.newoether.agora.update.UpdatePreferences
@@ -160,9 +160,9 @@ private fun <T> Choice(
             leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
             modifier = Modifier.clickable { expanded = true },
         )
-        AgoraDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        NoirDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = { Text(label(option)) },
                     onClick = { onSelect(option); expanded = false },
                     leadingIcon = {

@@ -46,7 +46,7 @@ fun MotionAwareModalBottomSheet(
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    if (LocalAgoraMotionPolicy.current.allowSpatialTransitions) {
+    if (LocalNoirMotionPolicy.current.allowSpatialTransitions) {
         MaterialModalBottomSheet(
             onDismissRequest = onDismissRequest,
             modifier = modifier.widthIn(max = BottomSheetMaxWidth),

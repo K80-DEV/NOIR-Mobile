@@ -125,4 +125,30 @@ class ShareIngressTest {
         assertNull(shareRequestFromJson("{\"text\":\"missing id\"}"))
         org.junit.Assert.assertNotNull(shareRequestFromJson(ShareRequest("id", null, emptyList()).toJson()))
     }
+
+    /** NOIR opens what it is given with its own rights, so another app must not name NOIR's own files. */
+    @Test
+    fun anotherAppCannotHandOverPrivateFiles() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val file = Uri.fromFile(java.io.File(context.filesDir, "secret.txt"))
+        assertNull(shareIntentPayload(Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, file)))
+        assertNull(shareIntentPayload(Intent(Intent.ACTION_SEND).setData(file)))
+        val name = context.packageName
+        for (own in listOf("$name.documents", "$name.fileprovider", "0@$name.fileprovider", name)) {
+            val opened = java.util.concurrent.atomic.AtomicBoolean()
+            val uri = Uri.parse("content://$own/files/secret.txt")
+            org.robolectric.Shadows.shadowOf(context.contentResolver).registerInputStreamSupplier(uri) { opened.set(true); "secret".byteInputStream() }
+            val (staged, _) = kotlinx.coroutines.runBlocking { stageSharedAttachments(context, ShareIntentPayload(null, listOf(uri)), "own") }
+            assertTrue(own, staged.isEmpty() && !opened.get())
+        }
+        val other = Uri.parse("content://com.example.photos/1")
+        org.robolectric.Shadows.shadowOf(context.contentResolver).registerInputStream(other, "picture".byteInputStream())
+        val (staged, _) = kotlinx.coroutines.runBlocking { stageSharedAttachments(context, ShareIntentPayload(null, listOf(other)), "other") }
+        assertEquals(1, staged.size)
+        // MainActivity can be started by anyone, with any text as the request.
+        fun source(path: String) = SharedAttachmentSource(path, null, "text/plain", 1)
+        val inside = java.io.File(staged.single().path)
+        val forged = ShareRequest("x", "hello", listOf(source(inside.path), source("${context.filesDir}/secret.txt"), source("${inside.parent}/../../../files/secret.txt")))
+        assertEquals(listOf(inside.path), forged.onlyStaged(context.cacheDir).attachments.map { it.path })
+    }
 }

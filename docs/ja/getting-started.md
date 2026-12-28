@@ -4,7 +4,7 @@ NOIR には Android 8.0 以降が必要です。セットアップ中にホス�
 
 ## インストール { #install }
 
-F-Droid、Google Play、または GitHub のリリース ページから NOIR をインストールします。利用できる機能は配布元によって異なります。F-Droid 版には Alpine サンドボックスが組み込まれています。
+[GitHub のリリースページ](https://github.com/K80-DEV/noir-mobile/releases)から NOIR をダウンロードしてインストールします。任意で使える [Linux サンドボックス](sandbox.md)も含まれています。
 
 ## 初期設定 { #first-setup }
 

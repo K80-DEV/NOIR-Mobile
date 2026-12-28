@@ -39,7 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.lifecycleScope
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -54,7 +54,7 @@ import kotlinx.coroutines.withContext
 class PhoneHomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val runtime = runCatching { (application as AgoraApplication).requireContainer().phoneUse }.getOrNull()
+        val runtime = runCatching { (application as NoirApplication).requireContainer().phoneUse }.getOrNull()
         @Suppress("DEPRECATION")
         val here = (if (Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay)?.displayId ?: Display.DEFAULT_DISPLAY
         if (runtime == null || here == Display.DEFAULT_DISPLAY || runtime.background.value?.displayId != here) {

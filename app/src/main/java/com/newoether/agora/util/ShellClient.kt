@@ -347,10 +347,6 @@ class ShellClient(
         }
     }
 
-    fun getServerPublicKeyBase64(): String? {
-        return serverPublicKey?.let { ShellCrypto.encodePublicKey(it) }
-    }
-
     data class PreparedRequest(
         val body: String,
         val headers: Map<String, String>,
@@ -404,8 +400,6 @@ class ShellClient(
         val key = currentAesKey ?: throw IllegalStateException("No session key")
         return String(ShellCrypto.decrypt(key, encryptedData), Charsets.UTF_8)
     }
-
-    fun getSessionKey(): ByteArray? = currentAesKey
 
     private fun buildJsonBody(command: String, timeoutMs: Int, workdir: String): String {
         return buildJsonObject {

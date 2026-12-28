@@ -18,7 +18,6 @@
     <string name="task_enabled_needs_schedule">먼저 일정을 선택하세요.</string>
     <string name="task_section_details">세부 정보</string>
     <string name="task_schedule_not_set">설정 안 됨</string>
-    <string name="task_schedule_pick">일정 선택</string>
     <string name="task_last_run_at">마지막 실행: %1$s</string>
     <string name="task_never_run">실행된 적 없음</string>
     <string name="task_empty">아직 작업이 없습니다</string>
@@ -28,14 +27,10 @@
     <string name="task_no_executions">아직 실행 기록이 없습니다</string>
     <string name="task_no_executions_desc">이 작업을 실행하면 실행 기록이 생성됩니다.</string>
     <string name="task_running">실행 중…</string>
-    <string name="task_last_run">마지막 실행: %1$s</string>
-    <string name="task_from_banner">작업에서 실행: %1$s</string>
     <string name="task_schedule">일정</string>
     <string name="task_schedule_manual">수동 전용</string>
     <string name="task_schedule_custom">사용자 지정(cron)</string>
     <string name="task_select_month_day">월과 날짜 선택</string>
-    <string name="task_switch_to_date_input">날짜 입력으로 전환</string>
-    <string name="task_switch_to_calendar">달력으로 전환</string>
     <string name="task_repeat_once">한 번</string>
     <string name="task_repeat_daily">매일</string>
     <string name="task_repeat_weekly">매주</string>
@@ -105,7 +100,6 @@
     <string name="task_server_last">서버에서의 마지막 실행</string>
     <string name="task_remove_from_list">목록에서 제거</string>
     <string name="task_continue_prompt">이전 모델이 끝나기 전에 멈췄습니다(%1$s). 멈춘 곳에서 이어서 하세요. 위의 내용은 모두 이미 실행되었으므로 반복하지 마세요.</string>
-    <string name="task_started_on_server">서버에서 시작됨</string>
     <string name="task_move_up">위로 이동</string>
     <string name="task_repeat_hourly">매시간</string>
     <string name="task_minute">정시 이후 분</string>

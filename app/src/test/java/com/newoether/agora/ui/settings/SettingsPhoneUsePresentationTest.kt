@@ -44,8 +44,8 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -74,7 +74,7 @@ class SettingsPhoneUsePresentationTest {
             done = resources.getString(R.string.phone_done)
             CompositionLocalProvider(
                 LocalDensity provides Density(LocalDensity.current.density, fontScale),
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
             ) {
                 MaterialTheme {
                     Box(Modifier.size(400.dp, 900.dp)) {

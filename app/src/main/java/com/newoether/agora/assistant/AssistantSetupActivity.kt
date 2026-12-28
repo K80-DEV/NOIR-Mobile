@@ -9,7 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.lifecycle.lifecycleScope
 import com.newoether.agora.ActivityLanguage
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.ui.settings.SettingsAssistantPage
 import com.newoether.agora.ui.theme.MainActivityTheme
@@ -25,7 +25,7 @@ class AssistantSetupActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         lifecycleScope.launch {
-            val container = (application as AgoraApplication).awaitContainer()
+            val container = (application as NoirApplication).awaitContainer()
             if (container == null) {
                 finish()
                 return@launch

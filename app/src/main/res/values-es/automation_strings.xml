@@ -18,7 +18,6 @@
     <string name="task_enabled_needs_schedule">Elige primero una programación.</string>
     <string name="task_section_details">Detalles</string>
     <string name="task_schedule_not_set">Sin configurar</string>
-    <string name="task_schedule_pick">Elegir programación</string>
     <string name="task_last_run_at">Última ejecución: %1$s</string>
     <string name="task_never_run">Nunca ejecutada</string>
     <string name="task_empty">Aún no hay tareas</string>
@@ -28,14 +27,10 @@
     <string name="task_no_executions">Aún no hay ejecuciones</string>
     <string name="task_no_executions_desc">Ejecuta esta tarea para crear un historial de ejecuciones.</string>
     <string name="task_running">Ejecutando…</string>
-    <string name="task_last_run">Última ejecución: %1$s</string>
-    <string name="task_from_banner">De la tarea: %1$s</string>
     <string name="task_schedule">Programación</string>
     <string name="task_schedule_manual">Solo manual</string>
     <string name="task_schedule_custom">Personalizada (cron)</string>
     <string name="task_select_month_day">Seleccionar mes y día</string>
-    <string name="task_switch_to_date_input">Cambiar a entrada de fecha</string>
-    <string name="task_switch_to_calendar">Cambiar al calendario</string>
     <string name="task_repeat_once">Una vez</string>
     <string name="task_repeat_daily">Diariamente</string>
     <string name="task_repeat_weekly">Semanalmente</string>
@@ -105,7 +100,6 @@
     <string name="task_server_last">Última ejecución en el servidor</string>
     <string name="task_remove_from_list">Quitar de la lista</string>
     <string name="task_continue_prompt">El modelo anterior se detuvo antes de terminar (%1$s). Continúa donde lo dejó. Todo lo anterior ya ha ocurrido, así que no lo repitas.</string>
-    <string name="task_started_on_server">Iniciada en el servidor</string>
     <string name="task_move_up">Subir</string>
     <string name="task_repeat_hourly">Cada hora</string>
     <string name="task_minute">Minutos después de la hora</string>

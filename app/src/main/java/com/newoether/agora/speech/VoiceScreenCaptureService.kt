@@ -170,7 +170,7 @@ class VoiceScreenCaptureService : Service() {
 
         val vd = runCatching {
             mp.createVirtualDisplay(
-                "AgoraVoiceScreenShare",
+                "NoirVoiceScreenShare",
                 w,
                 h,
                 densityDpi,

@@ -111,7 +111,7 @@ private suspend fun saveMediaToStore(
         mediaSource.use { source ->
             val (mime, extension) = resolveType(context, source)
             actionContext.ensureActive()
-            val fileName = "agora_${System.currentTimeMillis()}.$extension"
+            val fileName = "noir_${System.currentTimeMillis()}.$extension"
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                 put(MediaStore.MediaColumns.MIME_TYPE, mime)

@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.ui.chat.MEDIA_STATE_CROSSFADE_MILLIS
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 
 /** Visual mode for the circular action overlay on embedded Markdown images and videos. */
@@ -78,7 +78,7 @@ internal fun MarkdownMediaOverlayBadge(
     modifier: Modifier = Modifier,
     buttonSize: Dp = MEDIA_OVERLAY_BUTTON_SIZE,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val durationMillis = if (motionPolicy.reduceMotion) 0 else MEDIA_STATE_CROSSFADE_MILLIS
     var lastProgress by remember { mutableStateOf(0L to 0L) }
     if (state is MediaOverlayBadgeState.Downloading && state.total > 0L) {
@@ -166,7 +166,7 @@ private fun DeterminateDownloadRing(
     progress: Float,
     percent: Long,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val animatedProgress by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = if (motionPolicy.allowContinuousMotion) {

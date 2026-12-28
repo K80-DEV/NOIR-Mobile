@@ -1,7 +1,5 @@
 package com.newoether.agora.viewmodel
 
-import com.newoether.agora.model.AttachmentItem
-import com.newoether.agora.model.AttachmentMeta
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.Participant
 import com.newoether.agora.api.util.imageArtifactOccurrences

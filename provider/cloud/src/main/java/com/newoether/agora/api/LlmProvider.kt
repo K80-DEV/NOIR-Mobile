@@ -30,6 +30,8 @@ data class OpenAiChatRequest(
     @SerialName("frequency_penalty") val frequencyPenalty: Float? = null,
     @SerialName("presence_penalty") val presencePenalty: Float? = null,
     @SerialName("prompt_cache_key") val promptCacheKey: String? = null,
+    @SerialName("cache_prompt") val cachePrompt: Boolean? = null,
+    @SerialName("strata_checkpoint") val strataCheckpoint: Boolean? = null,
 )
 
 @Serializable

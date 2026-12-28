@@ -8,7 +8,6 @@
     <string name="menu">菜单</string>
     <string name="options">选项</string>
     <!-- Queued messages banner -->
-    <string name="queue_clear_all">全部清除</string>
     <string name="video_thumbnail">视频缩略图</string>
     <string name="play">播放</string>
     <string name="pause">暂停</string>
@@ -17,8 +16,6 @@
     <string name="audio_playback_failed">无法播放此音频。文件可能已丢失或损坏。</string>
 
     <!-- Local Chat Provider -->
-    <string name="local_chat_models">本地聊天模型</string>
-    <string name="local_chat_models_count">已导入 %1$d 个模型</string>
     <string name="import_model_chat">导入 GGUF 模型</string>
     <string name="add_local_chat_model">添加本地模型</string>
     <string name="local_ctx_size">上下文大小</string>
@@ -43,9 +40,6 @@
     <string name="local_model_idle_retention_desc">本地模型空闲后在卸载前继续驻留内存的时长</string>
     <string name="local_model_idle_retention_immediate">立即</string>
     <string name="local_model_idle_retention_minutes">%1$d 分钟</string>
-    <string name="local_mmproj_path">Vision Projector 路径（可选）</string>
-    <string name="local_mmproj_path_hint">选择 vision 的 mmproj .gguf 文件</string>
-    <string name="local_mmproj_path_label">Vision projector (.mmproj)</string>
 
     <!-- Video Slicing -->
     <string name="video_slice_title">视频帧提取</string>
@@ -63,8 +57,6 @@
     <string name="file_too_large">文件过大（最大 100 MiB）</string>
     <string name="file_sandbox_required">请安装并开启 Local Sandbox 后重试。</string>
     <string name="attachment_copy_failed_image">图片加载失败</string>
-    <string name="attachment_copy_failed_file">文件加载失败</string>
-    <string name="pdf_render_failed">PDF 渲染失败</string>
     <string name="pdf_selected">已选择</string>
 
     <!-- Settings - Group Labels -->
@@ -82,19 +74,15 @@
     <string name="about_info">信息</string>
     <string name="about_links">链接</string>
     <string name="about_developer">开发者</string>
-    <string name="about_website">官网</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">赞助</string>
     <string name="about_sponsor_unavailable">GitHub Sponsors 暂未开放。</string>
     <string name="about_issue_tracker">问题追踪</string>
-    <string name="about_contribute">参与贡献</string>
     <string name="about_privacy_policy">隐私政策</string>
-    <string name="about_source_code">源代码</string>
     <string name="about_license">许可证</string>
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">v2.1.0 及更早版本以 MIT 许可证发布。</string>
     <string name="about_version">版本</string>
-    <string name="about_updates">更新</string>
     <string name="about_check_updates">检查更新</string>
     <string name="about_check_updates_desc">检查 GitHub 上的最新版本</string>
     <string name="about_auto_update">自动检查更新</string>
@@ -112,7 +100,7 @@
     <string name="data_export_title">导出数据</string>
     <string name="data_export_subtitle">将对话、记忆、提示词和设置保存到文件。</string>
     <string name="data_import_title">导入数据</string>
-    <string name="data_import_subtitle">从之前的 .agora/.cairn 导出文件恢复。</string>
+    <string name="data_import_subtitle">从之前的 .noir/.cairn/.agora 导出文件恢复。</string>
     <string name="export_category_conversations">对话与消息</string>
     <string name="export_category_memories">记忆</string>
     <string name="export_category_system_prompts">系统提示词</string>
@@ -134,7 +122,7 @@
     <string name="loading_label">加载中…</string>
     <string name="import_success">导入完成: %1$s</string>
     <string name="import_failed">导入失败: %1$s</string>
-    <string name="import_invalid_file">无效的 .agora/.cairn 文件。请选择有效的导出文件。</string>
+    <string name="import_invalid_file">无效的 .noir/.cairn/.agora 文件。请选择有效的导出文件。</string>
     <string name="import_no_data">此导出文件不包含可导入数据。</string>
     <string name="import_strategy_merge">合并</string>
     <string name="import_strategy_replace">替换</string>
@@ -146,23 +134,13 @@
     <string name="third_party_import">第三方</string>
     <string name="claude_import_title">从 Claude 导入</string>
     <string name="claude_import_subtitle">从 Claude 导出的 .zip 文件中导入对话。</string>
-    <string name="claude_import_select_file">选择 Claude 导出文件</string>
-    <string name="claude_import_no_file">未选择文件</string>
     <string name="claude_import_conversations">对话</string>
     <string name="claude_import_messages">消息</string>
-    <string name="claude_import_human">用户消息</string>
-    <string name="claude_import_assistant">Claude 消息</string>
-    <string name="claude_import_has_attachments">包含附件</string>
-    <string name="claude_import_no_attachments">无附件</string>
     <string name="claude_import_strategy">导入策略</string>
-    <string name="claude_import_replace">替换</string>
-    <string name="claude_import_merge">合并</string>
     <string name="claude_import_error_detail">导入失败: %1$s</string>
     <string name="claude_import_success">导入成功</string>
     <string name="claude_import_success_detail">已导入 %1$d 个对话 (%2$d 条消息)。</string>
     <string name="claude_import_import">导入</string>
-    <string name="claude_import_progress">导入中…</string>
-    <string name="claude_import_preview_title">导入预览</string>
     <string name="claude_import_no_data">此文件中没有可导入的数据。</string>
     <string name="gpt_import_title">从 ChatGPT 导入</string>
     <string name="gpt_import_subtitle">从 ChatGPT 导出的 .zip 文件中导入对话。</string>
@@ -172,22 +150,15 @@
     <string name="gpt_import_success">导入成功</string>
     <string name="gpt_import_success_detail">已导入 %1$d 个对话 (%2$d 条消息)。</string>
     <string name="gpt_import_import">导入</string>
-    <string name="gpt_import_progress">导入中…</string>
     <string name="gpt_import_no_data">此文件中没有可导入的数据。</string>
     <string name="select_all">全选</string>
     <string name="deselect_all">取消全选</string>
 
     <!-- Caching & Sync -->
-    <string name="messages_not_cached">%1$d / %2$d 条消息尚未缓存。</string>
     <string name="cache_now">立即缓存</string>
-    <string name="no_messages_to_cache">没有需要缓存的消息。</string>
-    <string name="all_messages_already_cached">所有 %1$d 条消息均已缓存。</string>
-    <string name="no_api_key_configured">未配置 API 密钥。</string>
     <string name="no_api_key_for_provider">未配置 %s 的凭证，请在设置中添加 API 密钥或 Base URL。</string>
     <string name="local_model_not_found">本地模型文件不存在，请重新导入模型。</string>
     <string name="local_context_exceeded">这段对话需要 %1$d 个提示词元，但本地模型上下文只有 %2$d 个词元。请减少上下文窗口，或调高模型上下文大小。</string>
-    <string name="all_messages_cached">已缓存全部 %1$d 条消息。</string>
-    <string name="cached_partial_failed">已缓存 %1$d / %2$d 条，%3$d 条失败。</string>
     <string name="retry">重试</string>
     <string name="parse_error">解析错误</string>
     <string name="unknown_error">未知错误</string>
@@ -228,7 +199,6 @@
     <string name="onboarding_skip">跳过</string>
     <string name="onboarding_continue">继续</string>
     <string name="onboarding_get_started">开始使用</string>
-    <string name="onboarding_skip_for_now">以后再说</string>
     <string name="onboarding_api_key_hint">输入 API 密钥…</string>
     <string name="onboarding_ollama_hint">http://localhost:11434</string>
     <string name="onboarding_import_gguf">导入 GGUF 模型</string>
@@ -274,8 +244,6 @@
     <string name="shell_ssh_verify_title">验证 SSH 主机密钥</string>
     <string name="shell_ssh_verify_message">信任前请确认此指纹与您的服务器一致。固定主机密钥可防范中间人攻击。</string>
     <string name="shell_ssh_trust">信任并固定</string>
-    <string name="shell_ssh_verify_failed">无法连接主机：%1$s</string>
-    <string name="shell_ssh_verifying">正在连接…</string>
     <string name="shell_ssh_unpin">移除已固定的密钥</string>
     <!-- Remote shell confirmation gate -->
     <string name="shell_confirm_title">允许在 \"%1$s\" 上执行操作？</string>
@@ -331,7 +299,6 @@
     <string name="thinking_segment_display_mode_desc">选择思考片段的打开位置</string>
     <string name="thinking_segment_display_card">卡片</string>
     <string name="thinking_segment_display_bottom_sheet">底部面板</string>
-    <string name="thinking_segments_title">思考片段</string>
     <string name="context_usage_messages">约 %1$s / %2$s tokens</string>
 
     <string name="context_part_system">系统提示</string>
@@ -340,7 +307,7 @@
     <string name="context_part_free">空闲</string>
     <string name="context_part_reserved">预留</string>
     <string name="context_part_used">已用</string>
-    <string name="ask_agora_action">询问 NOIR</string>
+    <string name="ask_noir_action">询问 NOIR</string>
     <string name="context_compact_streaming">正在压缩上下文…</string>
     <string name="context_compact_error">压缩出错</string>
     <string name="context_compact_stopped">压缩已停止</string>
@@ -352,8 +319,6 @@
     <string name="context_compact_generation_not_started">压缩生成未能启动</string>
     <string name="context_compact_message_disappeared">压缩消息已消失</string>
     <string name="context_compact_open_conversation">请先打开一个对话</string>
-    <string name="context_boundary_active">压缩边界已启用</string>
-    <string name="context_boundary_none">无压缩边界</string>
 
     <!-- Developer Options -->
     <string name="settings_group_developer">开发者</string>
@@ -484,7 +449,6 @@
     <string name="provider_account_sign_out">退出登录</string>
     <string name="models_show_provider_name">显示 Provider 名称</string>
     <string name="models_show_provider_name_desc">在模型名称后附加服务商名称。</string>
-    <string name="remote_resume_history">继续此会话</string>
     <string name="thought_for_a_while">思考了一会儿</string>
     <string name="thought_for_a_while_called_tools">思考了一会儿，调用 %1$d 个工具</string>
     <string name="remote_device">设备</string>
@@ -612,7 +576,6 @@
     <string name="usage_cached">缓存输入</string>
     <string name="usage_cache_hit">缓存命中率</string>
             <string name="usage_chart_daily">每日 Token</string>
-            <string name="usage_chart_weekly">每周 Token</string>
             <string name="usage_by_model">各模型 Token</string>
         <string name="usage_other">其他</string>
     <string name="session_tools_header">%1$d / %2$d（%3$d tokens）</string>

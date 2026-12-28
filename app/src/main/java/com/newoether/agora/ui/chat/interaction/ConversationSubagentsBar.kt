@@ -43,7 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.model.SubagentSummary
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 import com.newoether.agora.ui.motion.rememberIdentityClipWidth
 import kotlin.math.roundToInt
@@ -121,7 +121,7 @@ internal fun SubagentNavigationCapsule(
         }
         val clipWidth = rememberIdentityClipWidth(
             identity = title, targetWidth = targetWidth,
-            allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions,
+            allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions,
         )
         val clipWidthPx = with(density) { clipWidth.toPx() }
         val clipShape = GenericShape { size, _ ->

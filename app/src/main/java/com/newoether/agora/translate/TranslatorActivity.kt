@@ -13,7 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.lifecycleScope
 import com.newoether.agora.ActivityLanguage
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.data.FoldSettings
 import com.newoether.agora.data.SettingsManager
@@ -107,7 +107,7 @@ class TranslatorActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         lifecycleScope.launch {
-            val container = (application as AgoraApplication).awaitContainer()
+            val container = (application as NoirApplication).awaitContainer()
             if (container == null) {
                 finish()
                 return@launch

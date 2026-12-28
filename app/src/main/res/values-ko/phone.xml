@@ -39,9 +39,6 @@
     <string name="phone_background_close">닫기</string>
     <string name="phone_background_show">미리보기 표시</string>
     <string name="phone_thinking">생각 중</string>
-    <string name="phone_waiting">답변 대기 중</string>
-    <string name="phone_answer">답변</string>
-    <string name="phone_send">보내기</string>
     <string name="phone_claim">제어권 요청</string>
     <string name="phone_release">제어권 해제</string>
     <string name="phone_screenshot">스크린샷</string>
@@ -90,7 +87,6 @@
     <string name="phone_background_tablet">태블릿</string>
     <string name="phone_background_dpi">밀도(dpi)</string>
     <string name="phone_background_custom">사용자 지정</string>
-    <string name="phone_background_resolution">해상도</string>
     <string name="phone_background_resolution_value">%1$d × %2$d px, %3$d dpi, %4$d × %5$d dp</string>
     <string name="phone_background_short_side">짧은 변(px)</string>
     <string name="phone_background_long_side">긴 변(px)</string>

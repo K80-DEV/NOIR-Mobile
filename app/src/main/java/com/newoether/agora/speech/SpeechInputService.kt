@@ -10,7 +10,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.MainActivity
 import com.newoether.agora.R
 import com.newoether.agora.util.DebugLog
@@ -29,7 +29,7 @@ class SpeechInputService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // A notification from a dead process must never start a new recording.
-        val controller = runCatching { (application as AgoraApplication).requireContainer().chatRuntime.speechInput }
+        val controller = runCatching { (application as NoirApplication).requireContainer().chatRuntime.speechInput }
             .getOrNull()
         handleCommand(controller, intent, startId)
         return START_NOT_STICKY

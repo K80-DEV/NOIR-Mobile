@@ -7,9 +7,6 @@ package com.newoether.agora.api.util
 class StreamingThinkTagParser {
     private val parser = IncrementalThinkingParser()
 
-    val inThinkingBlock: Boolean get() = parser.inThinking
-    val pendingBuffer: String get() = parser.pendingContent
-
     suspend fun feed(
         content: String,
         thinkingEnabled: Boolean,

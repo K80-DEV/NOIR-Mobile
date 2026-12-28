@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.NotebookChoice
 import com.newoether.agora.data.NotebookSettings
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.viewmodel.ChatNotebook
 import com.newoether.agora.viewmodel.ChatViewModel
 import com.newoether.agora.viewmodel.NotebookLine
@@ -53,7 +53,7 @@ internal fun kindName(kind: String): Int = when (kind) {
 }
 
 @Composable
-internal fun NotebookMenuItem(enabled: Boolean, onClick: () -> Unit) = AgoraDropdownMenuItem(
+internal fun NotebookMenuItem(enabled: Boolean, onClick: () -> Unit) = NoirDropdownMenuItem(
     text = { Text(stringResource(R.string.notebook_title)) },
     leadingIcon = { Icon(Icons.Rounded.MenuBook, null) },
     enabled = enabled,

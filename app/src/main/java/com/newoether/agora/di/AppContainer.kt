@@ -2,8 +2,6 @@ package com.newoether.agora.di
 
 import android.app.Application
 import android.content.Context
-import com.newoether.agora.PHONE_USE_SUPPORTED
-import com.newoether.agora.SELF_UPDATE_SUPPORTED
 import com.newoether.agora.data.MemoryManager
 import com.newoether.agora.data.SkillManager
 import com.newoether.agora.data.SettingsManager
@@ -55,7 +53,7 @@ import kotlinx.coroutines.launch
  * Centralized dependency container (manual DI).
  *
  * Replaces the ad-hoc dependency creation previously spread across MainActivity.
- * The validated database is injected by AgoraApplication's startup gate; all shared
+ * The validated database is injected by NoirApplication's startup gate; all shared
  * dependencies are then created once and reused.
  *
  * This is a stepping stone toward a full DI framework (Hilt/Koin);
@@ -175,7 +173,7 @@ class AppContainer(
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) { loopManager.repairLong() }
         processServicesStarted = true
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) { noirPush }
-        if (SELF_UPDATE_SUPPORTED) appUpdater.watch { com.newoether.agora.update.UpdateWorker.schedule(appContext, it) }
+        appUpdater.watch { com.newoether.agora.update.UpdateWorker.schedule(appContext, it) }
         appScope.launch { settingsManager.keepGoing.enabled.collect { com.newoether.agora.viewmodel.KeepGoing.isOn = it } }
         appScope.launch { settingsManager.shownAgentName.collect { com.newoether.agora.data.AgentName.current = it } }
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -391,10 +389,10 @@ class AppContainer(
                     automationToolProvider,
                     longTaskTool,
                     subagentToolProvider,
-                    if (PHONE_USE_SUPPORTED) phoneUse.provider else null,
+                    phoneUse.provider,
                 )
             },
-            phoneReady = { PHONE_USE_SUPPORTED && phoneUse.readiness(it) },
+            phoneReady = { phoneUse.readiness(it) },
         )
     }
 
@@ -500,7 +498,7 @@ class AppContainer(
             appContext, updatePreferences, appScope,
             backup = { autoBackupManager.backupBeforeUpdate(it) },
             busy = {
-                com.newoether.agora.service.AgoraForegroundService.isWorking || automationExecutionGate.busy ||
+                com.newoether.agora.service.NoirForegroundService.isWorking || automationExecutionGate.busy ||
                     com.newoether.agora.service.ImportSession.get(appContext).running.value != null ||
                     com.newoether.agora.service.AppForegroundTracker.assistantConversation != null ||
                     com.newoether.agora.speech.VoiceCallService.isCallActive || phoneControlHeld.value != null ||
@@ -540,7 +538,7 @@ class AppContainer(
             sandboxFactory = sandboxManagerFactory,
             additionalToolProviders = run {
                 // Capture the same process owners now; build the list and Ask User wrapper lazily.
-                val phone = if (PHONE_USE_SUPPORTED) phoneUse.provider else null
+                val phone = phoneUse.provider
                 val automation = automationToolProvider
                 val subagent = subagentToolProvider
                 val mcp = mcpToolProvider
@@ -556,8 +554,7 @@ class AppContainer(
                     appContext, com.newoether.agora.assistant.DeviceActions(appContext),
                     com.newoether.agora.assistant.DeviceMessages(
                         appContext, contacts,
-                        if (PHONE_USE_SUPPORTED) phoneUse.sender else
-                            com.newoether.agora.assistant.AppSender { _, _, _ -> com.newoether.agora.assistant.AppSender.Result.UNAVAILABLE },
+                        phoneUse.sender,
                         question, com.newoether.agora.assistant.DeviceMail(connectors),
                         com.newoether.agora.assistant.DeviceReplies(
                             appContext, contacts, question, apps = { assistantPreferences.settings.value.replyApps },
@@ -578,7 +575,7 @@ class AppContainer(
                     )
                 }
             },
-            phoneReady = { PHONE_USE_SUPPORTED && phoneUse.readiness(it) },
+            phoneReady = { phoneUse.readiness(it) },
             onConversationOpened = subagentManager::conversationOpened,
             onConversationIdle = subagentManager::conversationIdle,
             onConfirmShellCommand = { server, summary, conversationId, detail, description ->
@@ -679,7 +676,7 @@ class AppContainer(
             customProviders = settingsRepository.customProviders,
             openChatSession = { scope ->
                 com.newoether.agora.webui.WebUiChatSession(
-                    peerDraft = com.newoether.agora.viewmodel.PeerNewChatScope(application as? com.newoether.agora.AgoraApplication, scope),
+                    peerDraft = com.newoether.agora.viewmodel.PeerNewChatScope(application as? com.newoether.agora.NoirApplication, scope),
                     generation = chatRuntime.messageGeneration,
                     generationStop = chatRuntime.generationStop,
                     clients = chatRuntime.clients,

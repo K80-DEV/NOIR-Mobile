@@ -21,7 +21,6 @@
     <string name="tool_creating_skill_subject">Creating %1$s…</string>
     <string name="tool_editing_skill_subject">Editing %1$s…</string>
     <string name="tool_deleting_skill_subject">Deleting %1$s…</string>
-    <string name="tool_listed_skills">Listed %1$d skills</string>
     <string name="tool_listed_skills_default">Listed skills</string>
     <string name="tool_read_skill_done">Read %1$s</string>
     <string name="tool_read_skill_done_default">Read skill</string>
@@ -33,7 +32,6 @@
     <string name="tool_deleted_skill_default">Deleted skill</string>
 
     <string name="tool_created_task_subject">Created %1$s</string>
-    <string name="tool_listed_task_count">Listed %1$d tasks</string>
     <string name="tool_deleted_task_subject">Deleted %1$s</string>
 
     <string name="tool_failed_to_read">Failed to read %1$s</string>
@@ -59,8 +57,6 @@
     <string name="tool_list_failed_default">Failed to list items</string>
     <string name="tool_loop_start_failed">Failed to start loop</string>
     <string name="tool_loop_stop_failed">Failed to stop loop</string>
-    <string name="tool_reading_files_count">Reading %1$d files…</string>
-    <string name="tool_read_files_count">Read %1$d files</string>
     <string name="tool_read_content_empty">No file content returned</string>
     <string name="tool_read_conversation_empty">No conversation messages returned</string>
     <string name="tool_ask_user">Ask User</string>

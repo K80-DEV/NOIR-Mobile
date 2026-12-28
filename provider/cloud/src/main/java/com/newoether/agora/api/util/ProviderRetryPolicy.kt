@@ -62,12 +62,6 @@ internal object ProviderRetryPolicy {
     fun isUnreadableServerResponseFailure(raw: String?): Boolean =
         raw?.contains("the server response could not be read", ignoreCase = true) == true
 
-    fun isUnexpectedEndFailure(raw: String?): Boolean =
-        raw?.let { text ->
-            text.contains("unexpected end of stream", ignoreCase = true) ||
-                text.contains("unexpected end of file", ignoreCase = true)
-        } == true
-
     /** Provider text that identifies a transient upstream failure safe for the existing retry loop. */
     fun isRetryableUpstreamFailure(raw: String?): Boolean =
         raw?.let { text ->

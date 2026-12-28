@@ -8,11 +8,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
-import com.newoether.agora.SHARED_STORAGE_SUPPORTED
 
 object SandboxSharedStorageAccess {
     fun isGranted(context: Context): Boolean =
-        SHARED_STORAGE_SUPPORTED && if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             // Android indexes the primary volume even when no external volume is mounted.
             try {
                 Environment.isExternalStorageManager()
@@ -27,7 +26,7 @@ object SandboxSharedStorageAccess {
         }
 
     fun settingsIntent(context: Context): Intent? {
-        if (!SHARED_STORAGE_SUPPORTED || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         return Intent(
             Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
             Uri.parse("package:${context.packageName}"),
@@ -37,7 +36,7 @@ object SandboxSharedStorageAccess {
     }
 
     val legacyPermissions: Array<String>
-        get() = if (!SHARED_STORAGE_SUPPORTED) emptyArray() else arrayOf(
+        get() = arrayOf(
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
         )

@@ -4,7 +4,7 @@ NOIR requiere Android 8.0 o posterior. Elija un proveedor alojado o un modelo lo
 
 ## Instalar { #install }
 
-Instale NOIR desde F-Droid, Google Play o la página de lanzamientos en GitHub. Las funciones dependen de la distribución. La versión de F-Droid incluye el entorno aislado de Alpine.
+Descarga NOIR de la [página de lanzamientos en GitHub](https://github.com/K80-DEV/noir-mobile/releases). Incluye un [entorno Linux aislado](sandbox.md) opcional.
 
 ## Configuración inicial { #first-setup }
 

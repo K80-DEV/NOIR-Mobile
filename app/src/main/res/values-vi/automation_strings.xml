@@ -18,7 +18,6 @@
     <string name="task_enabled_needs_schedule">Hãy chọn lịch trước.</string>
     <string name="task_section_details">Chi tiết</string>
     <string name="task_schedule_not_set">Chưa đặt</string>
-    <string name="task_schedule_pick">Chọn lịch</string>
     <string name="task_last_run_at">Lần chạy gần nhất: %1$s</string>
     <string name="task_never_run">Chưa từng chạy</string>
     <string name="task_empty">Chưa có tác vụ</string>
@@ -28,14 +27,10 @@
     <string name="task_no_executions">Chưa có lần chạy nào</string>
     <string name="task_no_executions_desc">Chạy tác vụ này để tạo lịch sử thực thi.</string>
     <string name="task_running">Đang chạy…</string>
-    <string name="task_last_run">Lần chạy gần nhất: %1$s</string>
-    <string name="task_from_banner">Từ tác vụ: %1$s</string>
     <string name="task_schedule">Lịch</string>
     <string name="task_schedule_manual">Chỉ thủ công</string>
     <string name="task_schedule_custom">Tùy chỉnh (cron)</string>
     <string name="task_select_month_day">Chọn tháng và ngày</string>
-    <string name="task_switch_to_date_input">Chuyển sang nhập ngày</string>
-    <string name="task_switch_to_calendar">Chuyển sang lịch</string>
     <string name="task_repeat_once">Một lần</string>
     <string name="task_repeat_daily">Hằng ngày</string>
     <string name="task_repeat_weekly">Hằng tuần</string>
@@ -105,7 +100,6 @@
     <string name="task_server_last">Lần chạy gần nhất trên máy chủ</string>
     <string name="task_remove_from_list">Xóa khỏi danh sách</string>
     <string name="task_continue_prompt">Mô hình trước đã dừng khi chưa xong (%1$s). Hãy làm tiếp từ chỗ dừng. Mọi việc ở trên đã được thực hiện, đừng làm lại.</string>
-    <string name="task_started_on_server">Đã bắt đầu trên máy chủ</string>
     <string name="task_move_up">Chuyển lên</string>
     <string name="task_repeat_hourly">Hằng giờ</string>
     <string name="task_minute">Số phút sau giờ chẵn</string>

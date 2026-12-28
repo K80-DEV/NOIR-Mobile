@@ -43,19 +43,16 @@ import com.newoether.agora.util.noOpBringIntoView
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.CitationPolicy
 import com.newoether.agora.model.CitationRecord
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
-import com.newoether.agora.model.ThinkingSegmentDisplayModes
 import com.newoether.agora.model.citationRecords
 import com.newoether.agora.ui.chat.GenerationActivityDot
 import com.newoether.agora.ui.fold.ChatFace
 import com.newoether.agora.ui.fold.SpeakingFace
 import com.newoether.agora.ui.fold.showsChatFace
 import com.newoether.agora.ui.chat.shouldShowStreamingTailIndicator
-import com.newoether.agora.ui.common.LocalAgoraHaptics
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.common.LocalNoirHaptics
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 import com.newoether.agora.viewmodel.LocalSpeechOutput
 import com.newoether.agora.viewmodel.SpeechOutputState
@@ -111,7 +108,7 @@ internal fun AssistantMessageContent(
 ) {
     @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
-    val haptics = LocalAgoraHaptics.current
+    val haptics = LocalNoirHaptics.current
     val uriHandler = LocalUriHandler.current
     val citations = remember(message.text, message.segments) {
         message.citationRecords()
@@ -694,13 +691,13 @@ internal fun AssistantMessageContent(
                                     tint = enabledActionTint,
                                 )
                             }
-                            AgoraDropdownMenu(
+                            NoirDropdownMenu(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                 tonalElevation = 16.dp,
                                 expanded = showMenu && actionAvailability.informationVisible,
                                 onDismissRequest = { showMenu = false },
                             ) {
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.info)) },
                                     onClick = {
                                         showMenu = false
@@ -709,7 +706,7 @@ internal fun AssistantMessageContent(
                                     enabled = actionAvailability.informationEnabled,
                                     leadingIcon = { Icon(Icons.Rounded.Info, null) },
                                 )
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = {
                                         Text(
                                             stringResource(R.string.delete),

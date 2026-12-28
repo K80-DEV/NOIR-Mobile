@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_engine">Optimiser pour</string>
+    <string name="server_engine_auto">Automatique</string>
+    <string name="server_engine_api">API (service payant)</string>
+    <string name="server_engine_own">Personnalisé</string>
+    <string name="server_engine_off">Désactivé</string>
+    <string name="server_is">C\'est %1$s.</string>
+    <string name="server_auto_home">NOIR décide selon l\'adresse et le test. Actuellement : votre propre serveur.</string>
+    <string name="server_auto_paid">NOIR décide selon l\'adresse et le test. Actuellement : un service payant.</string>
+    <string name="server_strata_desc">Lit à l\'avance pendant que vous écrivez, les titres attendent la réponse et les tâches annexes restent hors de la mémoire de Strata.</string>
+    <string name="server_llama_desc">Lit à l\'avance pendant que vous écrivez et les titres attendent la réponse. Aussi pour LM Studio et les autres basés sur llama.cpp.</string>
+    <string name="server_api_desc">Ne fait rien qui coûte plus cher, comme lire à l\'avance.</string>
+    <string name="server_own_desc">Vous choisissez chacune ci-dessous.</string>
+    <string name="server_off_desc">NOIR ne fait rien de particulier pour ce serveur.</string>
+    <string name="server_steady">Garder le même début</string>
+    <string name="server_steady_desc">L\'heure figure dans chaque message et non dans le prompt système, le serveur ne relit donc pas tout.</string>
+    <string name="server_back">Renvoyer la réflexion précédente</string>
+    <string name="server_back_desc">Pour les moteurs qui ne peuvent pas revenir en arrière dans ce qu\'ils ont lu. Utilise plus de contexte.</string>
+    <string name="server_ahead">Lire à l\'avance pendant que j\'écris</string>
+    <string name="server_ahead_desc">Coûte de l\'argent avec un service payant.</string>
+    <string name="server_wait">Les titres attendent la réponse</string>
+    <string name="server_wait_desc">Pour les serveurs qui font une chose à la fois.</string>
+    <string name="server_side">Ne pas retenir les tâches annexes (Strata)</string>
+    <string name="server_side_desc">Les titres, résumés et traductions ne chassent pas la discussion de la mémoire du serveur.</string>
+    <string name="server_switch_on">Est-ce votre propre serveur ? Choisissez alors son moteur ci-dessus.</string>
+</resources>

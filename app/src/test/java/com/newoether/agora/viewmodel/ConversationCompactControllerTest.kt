@@ -7,11 +7,9 @@ import com.newoether.agora.data.local.MessageContextTopology
 import com.newoether.agora.data.local.MessageEntity
 import com.newoether.agora.data.local.ProviderContextTopologySnapshot
 import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.MessageStatus
 import com.newoether.agora.model.Participant
-import com.newoether.agora.model.RunEffectIdentity
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -142,7 +140,7 @@ class ConversationCompactControllerTest {
         // Headless Task callers forward their held automation lease to the ordinary launcher.
         assertTrue(launchRequest.captured.alreadyHoldsConversationLock)
         assertTrue(launchRequest.captured.continuesAfterSuccess)
-        assertEquals(disabledControls, launchRequest.captured.snapshot.config.copy(leftOut = emptySet(),
+        assertEquals(disabledControls, launchRequest.captured.snapshot.config.copy(leftOut = emptySet(), server = disabledControls.server,
             effectiveSystemPrompt = disabledControls.effectiveSystemPrompt,
             initialUserPrompt = disabledControls.initialUserPrompt,
         ))
@@ -635,8 +633,10 @@ class ConversationCompactControllerTest {
         val expected = compactSnapshot().config
         // Media become short notes, in every way of compacting.
         assertEquals(com.newoether.agora.data.CompactMedia().leftOut(false), actual.leftOut)
+        assertTrue("nothing continues a summary, so the server need not remember it", actual.server.aside)
         assertEquals(expected, actual.copy(
             leftOut = emptySet(),
+            server = expected.server,
             effectiveSystemPrompt = expected.effectiveSystemPrompt,
             initialUserPrompt = expected.initialUserPrompt,
             rejectToolCalls = expected.rejectToolCalls,

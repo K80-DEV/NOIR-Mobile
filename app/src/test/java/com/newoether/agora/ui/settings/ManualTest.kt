@@ -6,7 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,7 +33,7 @@ class ManualTest {
             val text = readManualPage(assets, folder, page)
             val where = "$folder/$page"
             assertTrue(where, text.startsWith("# "))
-            for (leftover in listOf("<div", "</div", "{ #", "{ .", ":agora-", ":material-", "!!! ", ".md#")) {
+            for (leftover in listOf("<div", "</div", "{ #", "{ .", ":noir-", ":material-", "!!! ", ".md#")) {
                 assertFalse("$where $leftover", leftover in text)
             }
             Regex("""https://manual\.invalid/([^)]*)""").findAll(text).forEach {
@@ -52,7 +52,7 @@ class ManualTest {
     }
 
     @Test fun helpButtonOpensThePageInsideTheApp() {
-        compose.setContent { AgoraTheme { DocumentationFab("proxy.md") } }
+        compose.setContent { NoirTheme { DocumentationFab("proxy.md") } }
         compose.onNodeWithText("Documentation").performClick()
         compose.waitUntil(20_000) {
             compose.onAllNodes(hasText("Network Proxy")).fetchSemanticsNodes().isNotEmpty()

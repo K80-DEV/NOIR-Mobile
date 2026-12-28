@@ -16,30 +16,18 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import com.newoether.agora.PHONE_USE_SUPPORTED
 import com.newoether.agora.R
 import com.newoether.agora.phone.PhoneUseIcon
 import com.newoether.agora.ui.icons.VoiceWaveformIcon
 import com.newoether.agora.ui.common.LocalSnackbarMessage
-import com.newoether.agora.ui.settings.datacontrol.SettingsDataControlPage
 import com.newoether.agora.viewmodel.ChatViewModel
 
 /** When true, [SettingsGroup] inside a [SettingsGroupColumn] suppresses its own bottom padding
@@ -343,10 +331,7 @@ fun SettingsScreen(
     val developerOptionsEnabled by viewModel.settings.developerOptionsEnabled.collectAsState()
     val settingsGroups = remember(developerOptionsEnabled) {
         buildList {
-            addAll(baseSettingsGroups.map { group ->
-                if (PHONE_USE_SUPPORTED) group
-                else group.copy(items = group.items.filterNot { it.key == "phoneuse" })
-            })
+            addAll(baseSettingsGroups)
             if (developerOptionsEnabled) add(developerSettingsGroup)
             add(aboutSettingsGroup)
         }

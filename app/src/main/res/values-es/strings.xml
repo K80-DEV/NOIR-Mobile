@@ -13,8 +13,7 @@
     <string name="video_preview">Vista previa del vídeo</string>
     <string name="video_playback_failed">No se puede reproducir este vídeo. Puede que falte el archivo o esté dañado.</string>
     <string name="audio_playback_failed">No se puede reproducir este audio. Puede que falte el archivo o esté dañado.</string>
-    <string name="total_tokens">Total: %1$d tokens</string>
-    <string name="welcome_to_agora">Bienvenido a NOIR.</string>
+    <string name="welcome_to_noir">Bienvenido a NOIR.</string>
     <string name="database_incompatible">Base de datos incompatible</string>
     <string name="database_incompatible_desc">La base de datos es incompatible con esta versión de NOIR. Borra la base de datos y reinicia la aplicación.</string>
     <string name="quit">Salir</string>
@@ -30,18 +29,15 @@
     <string name="delete_compact_message_confirm">Solo se eliminará este mensaje de compactación.</string>
     <string name="recompact">Volver a compactar</string>
     <string name="delete_message_confirm">Este mensaje y todas las respuestas posteriores se eliminarán permanentemente.</string>
-    <string name="conversation_prompt">Instrucción de la conversación</string>
     <string name="global_default_format">Predeterminado global (%1$s)</string>
     <string name="save">Guardar</string>
 
     <!-- Local Chat Provider -->
-    <string name="local_chat_models">Modelos de chat locales</string>
     <string name="local_models_title">Modelos locales</string>
     <string name="local_model_idle_retention">Retención del modelo inactivo</string>
     <string name="local_model_idle_retention_desc">Tiempo que un modelo local inactivo permanece en memoria antes de descargarse</string>
     <string name="local_model_idle_retention_immediate">Inmediata</string>
     <string name="local_model_idle_retention_minutes">%1$d min</string>
-    <string name="local_chat_models_count">%1$d modelo(s) importado(s)</string>
     <string name="local_title">Local</string>
     <string name="not_configured">No configurado</string>
     <string name="provider_built_in">Proveedores integrados</string>
@@ -57,9 +53,6 @@
     <string name="local_temperature">Temperatura</string>
     <string name="local_top_p">Top P</string>
     <string name="local_max_tokens">Máx. tokens</string>
-    <string name="local_mmproj_path">Ruta del proyector de visión (opcional)</string>
-    <string name="local_mmproj_path_hint">Ruta al archivo mmproj .gguf para visión</string>
-    <string name="local_mmproj_path_label">Proyector de visión (.mmproj)</string>
     <string name="local_chat_delete_title">¿Eliminar modelo local?</string>
     <string name="local_chat_delete_text">¿Seguro que quieres eliminar \'%1$s\'? Esto también eliminará el archivo del modelo.</string>
     <string name="model_id_label">ID del modelo</string>
@@ -80,19 +73,15 @@
     <string name="about_info">Información</string>
     <string name="about_links">Enlaces</string>
     <string name="about_developer">Desarrollador</string>
-    <string name="about_website">Sitio web</string>
     <string name="about_github">GitHub</string>
     <string name="about_sponsor">Patrocinar</string>
     <string name="about_sponsor_unavailable">GitHub Sponsors aún no está disponible.</string>
     <string name="about_issue_tracker">Seguimiento de problemas</string>
-    <string name="about_contribute">Contribuir</string>
     <string name="about_privacy_policy">Política de privacidad</string>
-    <string name="about_source_code">Código fuente</string>
     <string name="about_license">Licencia</string>
     <string name="about_license_desc">GNU GPL-3.0</string>
     <string name="about_license_history">Las versiones hasta la v2.1.0 se publicaron bajo la licencia MIT.</string>
     <string name="about_version">Versión</string>
-    <string name="about_updates">Actualizaciones</string>
     <string name="about_check_updates">Buscar actualizaciones</string>
     <string name="about_check_updates_desc">Consulta GitHub para ver la última versión</string>
     <string name="about_auto_update">Buscar actualizaciones automáticamente</string>
@@ -110,7 +99,7 @@
     <string name="data_export_title">Exportar datos</string>
     <string name="data_export_subtitle">Guarda conversaciones, memorias, instrucciones y ajustes en un archivo.</string>
     <string name="data_import_title">Importar datos</string>
-    <string name="data_import_subtitle">Restaura desde un archivo de exportación .agora/.cairn anterior.</string>
+    <string name="data_import_subtitle">Restaura desde un archivo de exportación .noir/.cairn/.agora anterior.</string>
     <string name="export_category_conversations">Conversaciones y mensajes</string>
     <string name="export_category_memories">Memorias</string>
     <string name="export_category_system_prompts">Instrucciones del sistema</string>
@@ -140,30 +129,20 @@
     <string name="loading_label">Cargando…</string>
     <string name="import_success">Importación completada: %1$s</string>
     <string name="import_failed">Error al importar: %1$s</string>
-    <string name="import_invalid_file">Archivo .agora/.cairn no válido. Selecciona una exportación válida.</string>
+    <string name="import_invalid_file">Archivo .noir/.cairn/.agora no válido. Selecciona una exportación válida.</string>
     <string name="import_no_data">Este archivo de exportación no contiene datos importables.</string>
 
     <!-- Claude Chat Import -->
     <string name="third_party_import">Terceros</string>
     <string name="claude_import_title">Importar desde Claude</string>
     <string name="claude_import_subtitle">Importa conversaciones desde un archivo .zip de exportación de Claude.</string>
-    <string name="claude_import_select_file">Seleccionar archivo de exportación de Claude</string>
-    <string name="claude_import_no_file">Ningún archivo seleccionado</string>
     <string name="claude_import_conversations">Conversaciones</string>
     <string name="claude_import_messages">Mensajes</string>
-    <string name="claude_import_human">De ti</string>
-    <string name="claude_import_assistant">De Claude</string>
-    <string name="claude_import_has_attachments">Tiene adjuntos</string>
-    <string name="claude_import_no_attachments">Sin adjuntos</string>
     <string name="claude_import_strategy">Estrategia de importación</string>
-    <string name="claude_import_replace">Reemplazar</string>
-    <string name="claude_import_merge">Combinar</string>
     <string name="claude_import_error_detail">Error al importar: %1$s</string>
     <string name="claude_import_success">Importación correcta</string>
     <string name="claude_import_success_detail">Se importaron %1$d conversaciones (%2$d mensajes).</string>
     <string name="claude_import_import">Importar</string>
-    <string name="claude_import_progress">Importando…</string>
-    <string name="claude_import_preview_title">Vista previa de importación</string>
     <string name="claude_import_no_data">Este archivo no contiene datos importables.</string>
     <string name="gpt_import_title">Importar desde ChatGPT</string>
     <string name="gpt_import_subtitle">Importa conversaciones desde un archivo .zip de exportación de ChatGPT.</string>
@@ -173,7 +152,6 @@
     <string name="gpt_import_success">Importación correcta</string>
     <string name="gpt_import_success_detail">Se importaron %1$d conversaciones (%2$d mensajes).</string>
     <string name="gpt_import_import">Importar</string>
-    <string name="gpt_import_progress">Importando…</string>
     <string name="gpt_import_no_data">Este archivo no contiene datos importables.</string>
     <string name="select_all">Seleccionar todo</string>
     <string name="deselect_all">Deseleccionar todo</string>
@@ -194,20 +172,12 @@
     <string name="file_too_large">Archivo demasiado grande (máx. 100 MiB)</string>
     <string name="file_sandbox_required">Instala y activa Local Sandbox para adjuntar este archivo.</string>
     <string name="attachment_copy_failed_image">No se pudo cargar la imagen</string>
-    <string name="attachment_copy_failed_file">No se pudo cargar el archivo</string>
-    <string name="pdf_render_failed">Error al renderizar el PDF</string>
     <string name="pdf_selected">Seleccionado</string>
 
     <!-- Caching & Sync -->
-    <string name="messages_not_cached">%1$d de %2$d mensajes sin cachear.</string>
     <string name="cache_now">Cachear ahora</string>
-    <string name="no_messages_to_cache">No hay mensajes que cachear.</string>
-    <string name="all_messages_already_cached">Los %1$d mensajes ya están en caché.</string>
-    <string name="no_api_key_configured">No hay clave de API configurada.</string>
     <string name="no_api_key_for_provider">No hay credenciales configuradas para %s. Añade una clave de API o una URL base en Ajustes.</string>
     <string name="local_model_not_found">No se encontró el archivo del modelo local. Vuelve a importar el modelo.</string>
-    <string name="all_messages_cached">Los %1$d mensajes están en caché.</string>
-    <string name="cached_partial_failed">%1$d de %2$d en caché. %3$d fallaron.</string>
     <string name="retry">Reintentar</string>
     <string name="parse_error">Error de análisis</string>
     <string name="unknown_error">Error desconocido</string>
@@ -246,7 +216,6 @@
     <string name="onboarding_skip">Omitir</string>
     <string name="onboarding_continue">Continuar</string>
     <string name="onboarding_get_started">Empezar</string>
-    <string name="onboarding_skip_for_now">Omitir por ahora</string>
     <string name="onboarding_api_key_hint">Introduce tu clave de API…</string>
     <string name="onboarding_ollama_hint">http://localhost:11434</string>
     <string name="onboarding_import_gguf">Importar modelo GGUF</string>
@@ -292,8 +261,6 @@
     <string name="shell_ssh_verify_title">Verificar la clave del host SSH</string>
     <string name="shell_ssh_verify_message">Confirma que esta huella coincide con la de tu servidor antes de confiar en él. Fijarla protege frente a ataques de intermediario.</string>
     <string name="shell_ssh_trust">Confiar y fijar</string>
-    <string name="shell_ssh_verify_failed">No se pudo conectar con el host: %1$s</string>
-    <string name="shell_ssh_verifying">Conectando…</string>
     <string name="shell_ssh_unpin">Quitar clave fijada</string>
     <!-- Remote shell confirmation gate -->
     <string name="shell_confirm_title">¿Permitir la acción en \"%1$s\"?</string>
@@ -341,15 +308,10 @@
     <string name="import_file_too_large">El archivo es demasiado grande (%1$d MB). Elige un archivo de exportación más pequeño.</string>
     <string name="import_out_of_memory">No hay memoria suficiente para importar este archivo. Elige una exportación más pequeña.</string>
     <string name="local_context_exceeded">Esta conversación necesita %1$d tokens de entrada, pero el contexto del modelo local es de %2$d tokens. Reduce la ventana de contexto o aumenta el contexto del modelo.</string>
-    <string name="queue_clear_all">Borrar todo</string>
-    <string name="tool_background_job_running">La tarea en segundo plano %1$s está en ejecución</string>
     <string name="tool_execution_stopped">Ejecución de herramienta detenida</string>
-    <string name="tool_exit_code">Salida %1$d</string>
-    <string name="tool_exit">Salida</string>
     <string name="tool_shell_returned_code">El comando devolvió %1$d</string>
     <string name="tool_shell_detail_executed">Ejecutado</string>
     <string name="tool_shell_detail_returned_code">Devuelto %1$d</string>
-    <string name="tool_shell_returned">Devuelto</string>
     <string name="tool_found_no_matches">No se encontraron coincidencias</string>
     <string name="tool_line_count">%1$d líneas</string>
     <string name="tool_listing_shell_jobs">Listando tareas de shell…</string>
@@ -359,21 +321,15 @@
     <string name="tool_reading_shell_job">Leyendo la tarea de shell %1$s…</string>
     <string name="tool_waiting_shell_job">Esperando la tarea de shell %1$s…</string>
     <string name="tool_waited_shell_job">Se esperó la tarea de shell %1$s</string>
-    <string name="tool_shell_executed_successfully">Comando ejecutado correctamente</string>
     <string name="tool_shell_execution_completed">Ejecución del comando completada</string>
-    <string name="tool_shell_exit_summary">Salida %1$d · %2$d bytes</string>
     <string name="tool_shell_job">Obtener tarea de shell</string>
     <string name="tool_wait_for_job">Esperar tarea de shell</string>
-    <string name="tool_shell_job_count">Se listaron %1$d tareas de shell</string>
     <string name="tool_shell_job_status">Tarea de shell %1$s leída</string>
     <string name="tool_shell_jobs">Listar tareas de shell</string>
-    <string name="tool_shell_returned_exit_code">El comando devolvió el código de salida %1$d</string>
     <string name="tool_state_executing">Ejecutando</string>
     <string name="tool_state_failed">Falló</string>
     <string name="tool_state_timeout">Tiempo agotado</string>
-    <string name="tool_state_running">En ejecución</string>
     <string name="tool_state_stopped">Detenido</string>
-    <string name="tool_state_succeeded">Correcto</string>
     <string name="tool_stop_shell_job">Detener tarea de shell</string>
     <string name="tool_stopped_shell_job">Se detuvo la tarea de shell %1$s</string>
     <string name="tool_stopping_shell_job">Deteniendo la tarea de shell %1$s…</string>
@@ -408,7 +364,6 @@
     <string name="thinking_segment_display_mode_desc">Elige dónde se abren los segmentos de razonamiento</string>
     <string name="thinking_segment_display_card">Tarjeta</string>
     <string name="thinking_segment_display_bottom_sheet">Hoja inferior</string>
-    <string name="thinking_segments_title">Segmentos de razonamiento</string>
     <string name="context_usage_messages">~%1$s / %2$s tokens</string>
 
     <string name="context_part_system">Prompt del sistema</string>
@@ -417,7 +372,7 @@
     <string name="context_part_free">Libre</string>
     <string name="context_part_reserved">Reservado</string>
     <string name="context_part_used">Usado</string>
-    <string name="ask_agora_action">Preguntar a NOIR</string>
+    <string name="ask_noir_action">Preguntar a NOIR</string>
     <string name="context_compact_streaming">Compactando contexto…</string>
     <string name="context_compact_error">Error de compactación</string>
     <string name="context_compact_stopped">Compactación detenida</string>
@@ -429,8 +384,6 @@
     <string name="context_compact_generation_not_started">La generación de compactación no se inició</string>
     <string name="context_compact_message_disappeared">El mensaje de compactación desapareció</string>
     <string name="context_compact_open_conversation">Abre primero una conversación</string>
-    <string name="context_boundary_active">Límite de compactación activo</string>
-    <string name="context_boundary_none">Sin límite de compactación</string>
 
     <!-- Developer Options -->
     <string name="settings_group_developer">Desarrollador</string>
@@ -561,7 +514,6 @@
     <string name="provider_account_sign_out">Cerrar sesión</string>
     <string name="models_show_provider_name">Mostrar nombre del proveedor</string>
     <string name="models_show_provider_name_desc">Añadir el nombre del proveedor al nombre del modelo.</string>
-    <string name="remote_resume_history">Continuar esta conversación</string>
     <string name="thought_for_a_while">Pensó durante un rato</string>
     <string name="thought_for_a_while_called_tools">Pensó durante un rato, llamó a %1$d herramientas</string>
     <string name="remote_device">Dispositivo</string>
@@ -692,7 +644,6 @@
     <string name="usage_cached">Entrada en caché</string>
     <string name="usage_cache_hit">Tasa de aciertos de caché</string>
             <string name="usage_chart_daily">Tokens por día</string>
-            <string name="usage_chart_weekly">Tokens por semana</string>
             <string name="usage_by_model">Tokens por modelo</string>
         <string name="usage_other">Otros</string>
     <string name="session_tools_header">%1$d / %2$d (%3$d tokens)</string>

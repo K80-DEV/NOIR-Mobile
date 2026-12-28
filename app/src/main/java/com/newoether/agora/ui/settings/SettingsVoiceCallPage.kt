@@ -50,7 +50,7 @@ import com.newoether.agora.data.VoiceBargeInSensitivity
 import com.newoether.agora.data.VoiceEndOfTurnDelay
 import com.newoether.agora.speech.LatencyFillerAudio
 import com.newoether.agora.ui.common.PersistedSliderFeedbackGate
-import com.newoether.agora.ui.icons.AgoraMicFilledIcon
+import com.newoether.agora.ui.icons.NoirMicFilledIcon
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlin.math.roundToInt
 
@@ -138,7 +138,7 @@ fun SettingsVoiceCallPage(
                             RequirementItem(
                                 title = stringResource(R.string.settings_stt_title),
                                 description = stringResource(R.string.voice_call_requirement_not_ready),
-                                icon = AgoraMicFilledIcon,
+                                icon = NoirMicFilledIcon,
                                 onClick = onOpenStt,
                             )
                         }

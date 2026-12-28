@@ -1,7 +1,7 @@
 package com.newoether.agora.data
 
 import android.content.Context
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.sandbox.SandboxBackup
 import com.newoether.agora.sandbox.SandboxIndex
 import com.newoether.agora.sandbox.SandboxManager
@@ -14,7 +14,7 @@ import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream
 internal class LocalSandbox(context: Context) {
     private val backup = SandboxBackup(context.filesDir)
     private val manager: SandboxManager? =
-        (context.applicationContext as? AgoraApplication)?.requireContainer()?.sandboxManagerFactory?.create()
+        (context.applicationContext as? NoirApplication)?.requireContainer()?.sandboxManagerFactory?.create()
 
     private suspend fun <T : Any> whileUnused(changes: Boolean, action: suspend () -> T): T? =
         if (manager == null) action() else manager.whileUnused(changes, action)

@@ -43,11 +43,11 @@ import com.newoether.agora.data.TextToSpeechConfig
 import com.newoether.agora.speech.LocalTtsModels
 import com.newoether.agora.speech.SpeechLanguages
 import com.newoether.agora.speech.TtsCloudPresets
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
 import com.newoether.agora.ui.components.sheetOptionClickable
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareModalBottomSheet as ModalBottomSheet
 import com.newoether.agora.viewmodel.ChatViewModel
 import kotlinx.coroutines.launch
@@ -64,7 +64,7 @@ fun SettingsTextToSpeechPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     var typeActionInFlight by remember { mutableStateOf(false) }
     var typeActionGeneration by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val typeSheetState = rememberModalBottomSheetState()
 
     val pickType: (SpeechEngineType) -> Unit = { type ->
@@ -289,13 +289,13 @@ private fun TextToSpeechList(
                                         IconButton(onClick = { menuFor = config.id }) {
                                             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.options))
                                         }
-                                        AgoraDropdownMenu(
+                                        NoirDropdownMenu(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                             tonalElevation = 16.dp,
                                             expanded = menuFor == config.id,
                                             onDismissRequest = { menuFor = null },
                                         ) {
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = { Text(stringResource(R.string.edit)) },
                                                 leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                                                 onClick = {
@@ -303,7 +303,7 @@ private fun TextToSpeechList(
                                                     onEdit(config)
                                                 },
                                             )
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = {
                                                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                                                 },

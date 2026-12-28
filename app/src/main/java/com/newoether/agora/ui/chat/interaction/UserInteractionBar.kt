@@ -70,7 +70,7 @@ import com.newoether.agora.ui.chat.message.ToolMutedContent
 import com.newoether.agora.ui.chat.message.ToolPathHeader
 import com.newoether.agora.ui.chat.message.shellEditHunks
 import com.newoether.agora.ui.chat.message.toolDetailPath
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.AskUserController
 import com.newoether.agora.viewmodel.ShellActionDetail
 import com.newoether.agora.viewmodel.ShellConfirmationController
@@ -148,7 +148,7 @@ internal fun UserInteractionBar(
     onExpansionChanged: (Float) -> Unit = {},
     submission: QuestionSubmission? = null,
 ) {
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val desired = (conversationId to interactions).takeIf { interactions.isNotEmpty() }
     var shown by remember { mutableStateOf(desired) }
     val latestDesired by rememberUpdatedState(desired)
@@ -277,7 +277,7 @@ internal fun InteractionDeck(
     val position = if (pages.size > 1) "${index + 1} / ${pages.size}" else null
     val back: (() -> Unit)? = if (index > 0) ({ if (active) onPageChange(keys[index - 1]) }) else null
     val next: (() -> Unit)? = if (index < pages.lastIndex) ({ if (active) onPageChange(keys[index + 1]) }) else null
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     Column(

@@ -28,7 +28,6 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -53,8 +52,8 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -187,7 +186,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
-                                        AgoraDropdownMenu(
+                                        NoirDropdownMenu(
                                             expanded = expanded,
                                             onDismissRequest = { expanded = false },
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -200,7 +199,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                                     "DARK" -> themeMode == "DARK"
                                                     else -> themeMode != "LIGHT" && themeMode != "DARK"
                                                 }
-                                                AgoraDropdownMenuItem(
+                                                NoirDropdownMenuItem(
                                                     text = { Text(label) },
                                                     leadingIcon = {
                                                         if (isSelected) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
@@ -284,7 +283,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    AgoraDropdownMenu(
+                                    NoirDropdownMenu(
                                         expanded = expanded,
                                         onDismissRequest = { expanded = false },
                                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -294,7 +293,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                             val presetPrimary = remember(preset, currentStyle, isDark) {
                                                 colorSchemeForPreset(preset, currentStyle, isDark).primary
                                             }
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = { Text(presetDisplayName(preset)) },
                                                 leadingIcon = {
                                                     if (preset == currentPreset) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
@@ -336,14 +335,14 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    AgoraDropdownMenu(
+                                    NoirDropdownMenu(
                                         expanded = expanded,
                                         onDismissRequest = { expanded = false },
                                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                         tonalElevation = 16.dp
                                     ) {
                                         SchemeStyle.entries.forEach { style ->
-                                            AgoraDropdownMenuItem(
+                                            NoirDropdownMenuItem(
                                                 text = { Text(styleDisplayName(style)) },
                                                 leadingIcon = {
                                                     if (style == currentStyle) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
@@ -541,14 +540,14 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
-                                        AgoraDropdownMenu(
+                                        NoirDropdownMenu(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                             tonalElevation = 16.dp,
                                             expanded = expanded,
                                             onDismissRequest = { expanded = false }
                                         ) {
                                             options.forEach { (mode, label) ->
-                                                AgoraDropdownMenuItem(
+                                                NoirDropdownMenuItem(
                                                     text = { Text(label) },
                                                     leadingIcon = {
                                                         if (normalizedToolCallDisplayMode == mode) {
@@ -602,7 +601,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                                 style = MaterialTheme.typography.labelLarge,
                                                 color = MaterialTheme.colorScheme.primary,
                                             )
-                                            AgoraDropdownMenu(
+                                            NoirDropdownMenu(
                                                 expanded = expanded,
                                                 onDismissRequest = { expanded = false },
                                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -614,7 +613,7 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                                     ThinkingSegmentDisplayModes.BOTTOM_SHEET to
                                                         stringResource(R.string.thinking_segment_display_bottom_sheet),
                                                 ).forEach { (mode, label) ->
-                                                    AgoraDropdownMenuItem(
+                                                    NoirDropdownMenuItem(
                                                         text = { Text(label) },
                                                         leadingIcon = {
                                                             if (
@@ -729,14 +728,14 @@ fun SettingsAppearancePage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
-                                        AgoraDropdownMenu(
+                                        NoirDropdownMenu(
                                             expanded = expanded,
                                             onDismissRequest = { expanded = false },
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                             tonalElevation = 16.dp
                                         ) {
                                             options.forEach { (value, label) ->
-                                                AgoraDropdownMenuItem(
+                                                NoirDropdownMenuItem(
                                                     text = { Text(label) },
                                                     leadingIcon = {
                                                         if (fontPreference == value) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)

@@ -39,8 +39,8 @@ import com.newoether.agora.automation.TaskPlace
 import com.newoether.agora.automation.hasSchedule
 import com.newoether.agora.automation.phoneDelayMs
 import com.newoether.agora.data.local.TaskEntity
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 import kotlinx.coroutines.delay
 
@@ -129,8 +129,8 @@ internal fun TaskCard(
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Rounded.MoreVert, stringResource(R.string.more), tint = quiet)
                         }
-                        AgoraDropdownMenu(menuOpen, { menuOpen = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                            AgoraDropdownMenuItem(
+                        NoirDropdownMenu(menuOpen, { menuOpen = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                            NoirDropdownMenuItem(
                                 text = {
                                     Text(stringResource(if (listedOnly) R.string.task_remove_from_list else R.string.task_delete),
                                         color = MaterialTheme.colorScheme.error)

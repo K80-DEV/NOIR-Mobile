@@ -18,7 +18,6 @@
     <string name="task_enabled_needs_schedule">Wähle zuerst einen Zeitplan aus.</string>
     <string name="task_section_details">Details</string>
     <string name="task_schedule_not_set">Nicht festgelegt</string>
-    <string name="task_schedule_pick">Zeitplan auswählen</string>
     <string name="task_last_run_at">Letzte Ausführung: %1$s</string>
     <string name="task_never_run">Noch nie ausgeführt</string>
     <string name="task_empty">Noch keine Aufgaben</string>
@@ -28,14 +27,10 @@
     <string name="task_no_executions">Noch keine Ausführungen</string>
     <string name="task_no_executions_desc">Führe diese Aufgabe aus, um einen Ausführungsverlauf anzulegen.</string>
     <string name="task_running">Wird ausgeführt…</string>
-    <string name="task_last_run">Letzte Ausführung: %1$s</string>
-    <string name="task_from_banner">Aus Aufgabe: %1$s</string>
     <string name="task_schedule">Zeitplan</string>
     <string name="task_schedule_manual">Nur manuell</string>
     <string name="task_schedule_custom">Benutzerdefiniert (cron)</string>
     <string name="task_select_month_day">Monat und Tag auswählen</string>
-    <string name="task_switch_to_date_input">Zur Datumseingabe wechseln</string>
-    <string name="task_switch_to_calendar">Zum Kalender wechseln</string>
     <string name="task_repeat_once">Einmal</string>
     <string name="task_repeat_daily">Täglich</string>
     <string name="task_repeat_weekly">Wöchentlich</string>
@@ -105,7 +100,6 @@
     <string name="task_server_last">Letzter Lauf auf dem Server</string>
     <string name="task_remove_from_list">Aus der Liste entfernen</string>
     <string name="task_continue_prompt">Das vorige Modell hat vorzeitig aufgehört (%1$s). Mach dort weiter. Alles oben ist bereits geschehen, also tu es nicht noch einmal.</string>
-    <string name="task_started_on_server">Auf dem Server gestartet</string>
     <string name="task_move_up">Nach oben</string>
     <string name="task_repeat_hourly">Stündlich</string>
     <string name="task_minute">Minuten nach der vollen Stunde</string>

@@ -465,15 +465,6 @@ class SettingsRepository(
         }
     }
 
-    fun setCustomProviderResponsesApiEnabled(name: String, enabled: Boolean) {
-        if (!CustomProviderNamePolicy.isAllowed(name)) return
-        scope.launch {
-            settingsManager.saveCustomProviders(customProviders.value.map { config ->
-                if (config.name == name) config.copy(responsesApiEnabled = enabled) else config
-            })
-        }
-    }
-
     fun updateCustomProviderProtocol(name: String, protocol: CustomEndpointProtocol) {
         if (!CustomProviderNamePolicy.isAllowed(name)) return
         scope.launch {

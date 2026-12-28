@@ -39,8 +39,8 @@ android {
         targetSdk = 36
         // NOIR's own version. The Agora version it is based on is AGORA_BASE_VERSION in SettingsAboutPage.kt.
         // Raise versionCode with every release, or Android refuses to install it over the last one.
-        versionCode = 21
-        versionName = "0.8.7.7"
+        versionCode = 23
+        versionName = "0.8.7.9"
 
 
         ndk {
@@ -92,9 +92,6 @@ android {
 
     flavorDimensions += "store"
     productFlavors {
-        create("play") {
-            dimension = "store"
-        }
         create("fdroid") {
             dimension = "store"
         }
@@ -156,22 +153,10 @@ android {
 // No CMake target is needed — the binaries are manually managed prebuilts.
 // talloc is built with SONAME=libtalloc.so (no version) so AGP packaging works.
 
-tasks.register<Copy>("copyPlayApk") {
-    from("build/outputs/apk/play/release")
-    into("release")
-    include("*.apk")
-}
-
 tasks.register<Copy>("copyFdroidApk") {
     from("build/outputs/apk/fdroid/release")
     into("release")
     include("*.apk")
-}
-
-tasks.register<Copy>("copyPlayBundle") {
-    from("build/outputs/bundle/playRelease")
-    into("release")
-    include("*.aab")
 }
 
 /** Puts the manual's pages into the app, so that help opens offline. */
@@ -271,14 +256,8 @@ androidComponents.onVariants { variant ->
 }
 
 afterEvaluate {
-    tasks.named("assemblePlayRelease") {
-        finalizedBy("copyPlayApk")
-    }
     tasks.named("assembleFdroidRelease") {
         finalizedBy("copyFdroidApk")
-    }
-    tasks.named("bundlePlayRelease") {
-        finalizedBy("copyPlayBundle")
     }
 }
 

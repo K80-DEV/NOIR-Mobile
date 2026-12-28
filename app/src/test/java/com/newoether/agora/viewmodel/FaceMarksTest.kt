@@ -116,7 +116,19 @@ class FaceMarksTest {
         val old = ChatMessage(text = "(Face: happy) Hi [1].", participant = Participant.MODEL, runId = "unknown2")
         assertEquals("Hi [1].", FaceMarks.restore(listOf(old), knows = false).single().text)
         assertEquals("Hi [1].", FaceMarks.clean(old.text))
-        assertEquals("[happy] face to face", FaceMarks.clean("[happy] face to face"))
+        assertEquals("[happy] face to face", FaceMarks.clean("[happy] face to face", known = false))
+    }
+
+    @Test
+    fun `only the name of a feeling is a mark in thoughts and older answers too`() {
+        for (feeling in com.newoether.agora.ui.fold.Feeling.entries.map { it.name.lowercase() }) {
+            assertEquals("Hi. Go", FaceMarks.clean("[ $feeling] Hi. [ $feeling ] Go", known = false))
+            assertEquals("Hi. Go", FaceMarks.clean("**[$feeling]** Hi. [$feeling, calm] Go", known = true))
+            assertEquals("Hi ", FaceMarks.cleanTail("Hi [ ${feeling.dropLast(1)}"))
+        }
+        for (text in listOf("[ happy](https://x.y)", "a[0] [x] - [ ] calm", "```\n[ happy]\n``` and `[ sad]`", "[Curious George]", "[happiness]"))
+            assertEquals(text, FaceMarks.clean(text, known = true))
+        assertEquals("See [Happily", FaceMarks.cleanTail("See [Happily"))
     }
 
     @Test

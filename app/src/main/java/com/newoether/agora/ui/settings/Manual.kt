@@ -59,7 +59,7 @@ internal fun readManualPage(assets: AssetManager, folder: String, page: String):
 private val FRONT_MATTER = Regex("""\A---\n.*?\n---\n""", RegexOption.DOT_MATCHES_ALL)
 private val DIV = Regex("""(?m)^</?div\b.*\n?""")
 private val ATTRIBUTES = Regex("""[ \t]*\{ ?[#.][^}\n]*\}""")
-private val SITE_ICON = Regex(""" ?:(?:agora|material)-[a-z-]+: ?""")
+private val SITE_ICON = Regex(""" ?:(?:noir|material)-[a-z-]+: ?""")
 private val PAGE_TARGET = Regex("""\]\(([a-z-]+\.md)(?:#[^)]*)?\)""")
 private val NOTE = Regex("""(?m)^!!! \w+(?: "([^"\n]*)")?\n((?:(?: {4}.*)?\n?)+)""")
 

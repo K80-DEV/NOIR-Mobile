@@ -6,11 +6,8 @@ import com.newoether.agora.api.StreamEvent
 import com.newoether.agora.data.NotebookSettings
 import com.newoether.agora.data.ServerCheck
 import com.newoether.agora.data.ServerPlan
-import com.newoether.agora.data.local.MessageContextTopology
 import com.newoether.agora.data.local.ProviderContextTopologySnapshot
 import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

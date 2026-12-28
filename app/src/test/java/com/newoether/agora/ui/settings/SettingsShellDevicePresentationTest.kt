@@ -31,8 +31,8 @@ import com.newoether.agora.R
 import com.newoether.agora.data.ShellDeviceConfig
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.sandbox.SandboxMirror
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.ChatViewModel
 import io.mockk.every
 import io.mockk.mockk
@@ -83,7 +83,7 @@ class SettingsShellDevicePresentationTest {
                 R.string.shell_delete_confirm_title, R.string.shell_remove_device,
                 R.string.edit, R.string.options).associateWith(context::getString)
             CompositionLocalProvider(
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
                 LocalSettingsScrollRetentionActive provides isPageActive(),
                 LocalLayoutDirection provides layoutDirection,
             ) {
@@ -366,7 +366,7 @@ class SettingsShellDevicePresentationTest {
             val resources = LocalResources.current
             hint = resources.getString(R.string.shell_device_url_hint)
             label = resources.getString(R.string.shell_device_url)
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true)) {
                 MaterialTheme {
                     onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
                     Column(Modifier.size(400.dp, 950.dp)) {

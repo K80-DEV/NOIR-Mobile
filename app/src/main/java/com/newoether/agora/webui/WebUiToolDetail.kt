@@ -12,7 +12,6 @@ import com.newoether.agora.ui.chat.message.StreamingJsonStatus
 import com.newoether.agora.ui.chat.message.ToolDetailBody
 import com.newoether.agora.ui.chat.message.ToolDetailCodeRow
 import com.newoether.agora.ui.chat.message.ToolDetailPath
-import com.newoether.agora.ui.chat.message.ToolKind
 import com.newoether.agora.ui.chat.message.emptyContainerLiteral
 import com.newoether.agora.ui.chat.message.isImageGenerationSegment
 import com.newoether.agora.ui.chat.message.persistenceAwareJsonSource

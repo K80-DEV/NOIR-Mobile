@@ -67,7 +67,6 @@ data class SemanticMetadataStateEntity(
 
 data class SemanticMessageIdentity(val id: String, val conversationId: String, val participant: Participant)
 data class SemanticEmbeddingIdentity(val messageId: String, val modelId: String)
-data class SemanticCountSummary(val modelId: String?, val total: Int, val cached: Int)
 data class SemanticLegacySourceRow(
     val messageId: String,
     val conversationId: String,

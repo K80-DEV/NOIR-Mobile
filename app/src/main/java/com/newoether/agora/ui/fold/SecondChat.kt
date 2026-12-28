@@ -5,7 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.ui.chat.bottombar.LocalSpeechInput
 import com.newoether.agora.ui.chat.message.LocalShellMarkdownMedia
 import com.newoether.agora.ui.common.LocalSnackbarMessage
@@ -28,7 +28,7 @@ internal fun ChatLocals(chat: ChatViewModel, content: @Composable () -> Unit) = 
 /** Another chat beside [first], with everything the first one can do. Both can answer at the same time. */
 @Composable
 internal fun SecondChat(first: ChatViewModel, openFile: (String, String) -> Unit, content: @Composable (ChatViewModel) -> Unit) {
-    val application = LocalContext.current.applicationContext as AgoraApplication
+    val application = LocalContext.current.applicationContext as NoirApplication
     val factory = remember { application.requireContainer().chatViewModelFactory().second() }
     val chat: ChatViewModel = viewModel(key = "second_chat", factory = factory)
     // There is one place for messages in the window.

@@ -21,7 +21,7 @@ Sub-page, top to bottom:
 
 1. Master switch. Off hides every control below and removes all `phone_*` tools from requests.
 2. Working mode selector: one `SettingsItem` (icon, title, description) whose trailing primary
-   `labelLarge` text shows the current mode; tapping the row opens an `AgoraDropdownMenu` of
+   `labelLarge` text shows the current mode; tapping the row opens an `NoirDropdownMenu` of
    `Accessibility`, `Shizuku`, `Root` with a primary check on the selected item. Same pattern as
    `SearchMethodItem` in `SettingsSearchPage.kt`. Exactly one mode is active. Shared choice values
    and permission statuses use the Appearance reference's 96 dp trailing slot, 4 dp end inset,
@@ -81,7 +81,7 @@ Ordinary command failure and timeout return tool errors without revoking the lea
 command-output waits are bounded; Root uses a unique shell-entry marker to distinguish `su` refusal
 from a command error after entry, without parsing generic permission-denied text.
 
-Every release logs tag `AgoraPhone` through the shared privacy-aware release diagnostic wrapper,
+Every release logs tag `NoirPhone` through the shared privacy-aware release diagnostic wrapper,
 with only `reason`, `epoch`, `held_ms` and `mode`; logging failure never interrupts lease cleanup.
 The in-memory lease
 retains the most recent 32 releases. Subsequent tool results and claim refusals include `last_release`

@@ -21,8 +21,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.data.FaceKind
 import com.newoether.agora.data.FoldSettings
 import com.newoether.agora.ui.fold.CharacterFile
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
@@ -59,7 +59,7 @@ class FacePickerTest {
     private fun show() {
         // Otherwise the faces never stand still. Like this, the page has to come to rest by itself.
         compose.setContent {
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true)) {
                 MaterialTheme { FacePicker(settings) { settings = it(settings) } }
             }
         }

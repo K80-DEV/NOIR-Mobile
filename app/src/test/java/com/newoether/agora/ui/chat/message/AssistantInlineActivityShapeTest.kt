@@ -24,8 +24,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -52,7 +52,7 @@ class AssistantInlineActivityShapeTest {
             view = LocalView.current
             CompositionLocalProvider(
                 LocalDensity provides Density(3f),
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = reduceMotion),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = reduceMotion),
                 // The dot is there for those who do not want a face.
                 LocalFoldSettings provides FoldSettings().with(FoldFeature.TEXT_FACE, false),
             ) {

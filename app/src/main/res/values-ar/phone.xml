@@ -39,9 +39,6 @@
     <string name="phone_background_close">إغلاق</string>
     <string name="phone_background_show">إظهار المعاينة</string>
     <string name="phone_thinking">يفكر</string>
-    <string name="phone_waiting">بانتظار إجابتك</string>
-    <string name="phone_answer">إجابتك</string>
-    <string name="phone_send">إرسال</string>
     <string name="phone_claim">طلب التحكم</string>
     <string name="phone_release">تحرير التحكم</string>
     <string name="phone_screenshot">لقطة شاشة</string>
@@ -90,7 +87,6 @@
     <string name="phone_background_tablet">جهاز لوحي</string>
     <string name="phone_background_dpi">الكثافة (dpi)</string>
     <string name="phone_background_custom">مخصص</string>
-    <string name="phone_background_resolution">الدقة</string>
     <string name="phone_background_resolution_value">%1$d × %2$d بكسل بكثافة %3$d dpi، %4$d × %5$d dp</string>
     <string name="phone_background_short_side">الضلع القصير (بكسل)</string>
     <string name="phone_background_long_side">الضلع الطويل (بكسل)</string>

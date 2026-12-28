@@ -450,13 +450,6 @@ internal fun axisCenteringPadding(axisY: Float, height: Int): AxisPadding {
     }
 }
 
-fun canRenderLatex(latex: String): Boolean {
-    return try {
-        latexIcon(latex, 48f, 0, display = false)
-        true
-    } catch (_: Exception) { false }
-}
-
 // latex://<mode>/<base64 latex>/<base64 source>. URL-safe Base64 never contains '/'.
 private fun encodeLatexUrl(latex: String, display: Boolean, source: String): String {
     val mode = if (display) LATEX_URL_DISPLAY else LATEX_URL_INLINE

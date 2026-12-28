@@ -44,7 +44,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Orchestrates full-duplex Voice Chat inside Agora:
+ * Orchestrates full-duplex Voice Chat inside NOIR:
  * - Full-duplex audio + hardware AEC/NS + frame-level Silero VAD + Smart Turn v3.2 endpointing
  *   ([DuplexVoiceEngine]) for Cloud and Local STT engines, with a graceful turn-based fallback on
  *   Android's [SystemSpeechRecognizerSession] when System STT is selected.

@@ -103,9 +103,6 @@ internal object DeepSeekDsml {
         return Result(calls = calls, text = visible, malformed = malformed)
     }
 
-    /** True when [source] contains a complete block opener, i.e. DSML recovery applies. */
-    fun containsBlock(source: String): Boolean = START.containsMatchIn(source)
-
     private data class Body(val calls: List<Call>, val text: String)
 
     private fun parseBody(body: String): Body {

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
+import com.newoether.agora.data.NotebookSettings
 import com.newoether.agora.data.ServerCheck
+import com.newoether.agora.data.ServerEngine
+import com.newoether.agora.data.ServerPick
 import com.newoether.agora.data.ServerPlan
 import com.newoether.agora.data.ServerTuningStore
 import com.newoether.agora.model.ModelId
@@ -69,19 +73,41 @@ internal fun ServerGroup(providerName: String, address: String, saved: Boolean, 
         }
     }
 
+    val plan = ServerTuningStore.planOf(servers[server], address)
+    val notebook by remember(store) { viewModel.settings.settingsManager.notebook.settings }.collectAsState(NotebookSettings())
+    fun choose(engine: ServerEngine) = scope.launch {
+        store.change(server) {
+            it.copy(
+                engine = engine, auto = if (engine == ServerEngine.AUTO) null else it.auto,
+                // Custom starts with what was on until now.
+                picks = if (engine == ServerEngine.OWN && it.picks.isEmpty()) plan.picksNow(notebook.readAhead) else it.picks,
+            )
+        }
+    }
     ServerRows(
-        plan = ServerTuningStore.planOf(servers[server], address), models = models, model = model, step = step, problem = problem, saved = saved,
-        onAuto = { on -> scope.launch { store.change(server) { it.copy(auto = on) } } }, onModel = { chosen = it }, onTest = ::test,
+        plan = plan, models = models, model = model, step = step, problem = problem, saved = saved,
+        onEngine = ::choose,
+        onPick = { pick, on -> scope.launch { store.change(server) { it.copy(picks = if (on) it.picks + pick else it.picks - pick) } } },
+        onModel = { chosen = it }, onTest = ::test,
     )
 }
 
 @Composable
 internal fun ServerRows(
     plan: ServerPlan, models: List<String>, model: String?, step: ServerChecker.Step?, problem: String?, saved: Boolean,
-    onAuto: (Boolean) -> Unit, onModel: (String) -> Unit, onTest: () -> Unit,
+    onEngine: (ServerEngine) -> Unit, onPick: (ServerPick, Boolean) -> Unit, onModel: (String) -> Unit, onTest: () -> Unit,
 ) {
     SettingsGroup(title = stringResource(R.string.server_group), items = buildList {
-        add { SwitchRow(R.string.server_auto, R.string.server_auto_desc, Icons.Rounded.AutoAwesome, plan.on, onAuto) }
+        add {
+            val names = ServerEngine.entries.map { it.name to it.label() }
+            SpeechDropdownItem(
+                title = stringResource(R.string.server_engine), description = stringResource(plan.about), icon = Icons.Rounded.AutoAwesome,
+                selectedLabel = plan.engine.label(), options = names, selectedKey = plan.engine.name, onSelect = { onEngine(ServerEngine.valueOf(it)) },
+            )
+        }
+        if (plan.engine == ServerEngine.OWN) ServerPick.entries.forEach { pick ->
+            add { SwitchRow(pick.title, pick.about, Icons.Rounded.Tune, pick in plan.picks) { onPick(pick, it) } }
+        }
         if (models.size > 1) add {
             SpeechDropdownItem(
                 title = stringResource(R.string.server_model), description = stringResource(R.string.server_model_desc), icon = Icons.Rounded.Memory,
@@ -114,7 +140,7 @@ internal fun ServerRows(
                 SettingsItem(
                     headlineContent = { Text(stringResource(R.string.server_result, check.model)) },
                     supportingContent = {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { serverFindings(check, plan.on).forEach { Text(it) } }
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { serverFindings(check, plan.on, plan.engine).forEach { Text(it) } }
                     },
                     leadingContent = { Icon(Icons.Rounded.Checklist, null, tint = MaterialTheme.colorScheme.primary) },
                 )
@@ -133,9 +159,48 @@ private val ServerChecker.Step.label
         ServerChecker.Step.TOGETHER -> R.string.server_step_together
     }
 
+@Composable
+private fun ServerEngine.label() = when (this) {
+    ServerEngine.AUTO -> stringResource(R.string.server_engine_auto)
+    ServerEngine.STRATA -> "Strata"
+    ServerEngine.LLAMA -> "llama.cpp"
+    ServerEngine.API -> stringResource(R.string.server_engine_api)
+    ServerEngine.OWN -> stringResource(R.string.server_engine_own)
+    ServerEngine.OFF -> stringResource(R.string.server_engine_off)
+}
+
+private val ServerPlan.about
+    get() = when (engine) {
+        ServerEngine.AUTO -> if (on) R.string.server_auto_home else R.string.server_auto_paid
+        ServerEngine.STRATA -> R.string.server_strata_desc
+        ServerEngine.LLAMA -> R.string.server_llama_desc
+        ServerEngine.API -> R.string.server_api_desc
+        ServerEngine.OWN -> R.string.server_own_desc
+        ServerEngine.OFF -> R.string.server_off_desc
+    }
+
+private val ServerPick.title
+    get() = when (this) {
+        ServerPick.STEADY -> R.string.server_steady
+        ServerPick.THINKING -> R.string.server_back
+        ServerPick.AHEAD -> R.string.server_ahead
+        ServerPick.WAIT -> R.string.server_wait
+        ServerPick.SIDE -> R.string.server_side
+    }
+
+private val ServerPick.about
+    get() = when (this) {
+        ServerPick.STEADY -> R.string.server_steady_desc
+        ServerPick.THINKING -> R.string.server_back_desc
+        ServerPick.AHEAD -> R.string.server_ahead_desc
+        ServerPick.WAIT -> R.string.server_wait_desc
+        ServerPick.SIDE -> R.string.server_side_desc
+    }
+
 /** The result in plain sentences: what was found, and what NOIR does because of it. */
 @Composable
-internal fun serverFindings(check: ServerCheck, on: Boolean): List<String> = buildList {
+internal fun serverFindings(check: ServerCheck, on: Boolean, engine: ServerEngine = ServerEngine.AUTO): List<String> = buildList {
+    check.engine?.let { add(stringResource(R.string.server_is, it.label())) }
     fun seconds(ms: Long) = if (ms < 10_000) "%.1f".format(ms / 1000.0) else (ms / 1000).toString()
     add(stringResource(R.string.server_speed, check.readsPerSecond, check.writesPerSecond?.let { if (it < 10) "%.1f".format(it) else it.roundToInt().toString() } ?: "?"))
     val times = seconds(check.firstMs) to seconds(check.nextMs)
@@ -149,6 +214,6 @@ internal fun serverFindings(check: ServerCheck, on: Boolean): List<String> = bui
         },
     )
     if ((check.keeps || check.keepsWithThinking) && !check.keepsAfterOther) add(stringResource(R.string.server_other))
-    if (!on) add(stringResource(R.string.server_switch_on))
+    if (!on && engine == ServerEngine.AUTO) add(stringResource(R.string.server_switch_on))
     add(stringResource(if (check.together) R.string.server_together else if (on) R.string.server_single_on else R.string.server_single))
 }

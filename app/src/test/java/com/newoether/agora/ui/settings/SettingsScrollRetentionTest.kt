@@ -21,8 +21,8 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
@@ -48,7 +48,7 @@ class SettingsScrollRetentionTest {
         scope = rememberCoroutineScope()
         CompositionLocalProvider(
             LocalSettingsScrollRetention provides retention,
-            LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = reducedMotion),
+            LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = reducedMotion),
         ) {
             MaterialTheme { Box(Modifier.size(400.dp, 600.dp)) { content() } }
         }

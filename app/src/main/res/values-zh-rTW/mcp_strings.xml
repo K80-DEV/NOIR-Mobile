@@ -21,15 +21,10 @@
     <string name="mcp_headers">自訂標頭</string>
     <string name="mcp_headers_desc">僅新增伺服器必要的標頭。標頭值會加密儲存。</string>
     <string name="mcp_no_headers">尚無自訂標頭</string>
-    <string name="mcp_headers_error">每行必須使用「名稱: 值」格式</string>
     <string name="mcp_header_name">標頭名稱</string>
     <string name="mcp_header_value">標頭值</string>
-    <string name="mcp_header_name_error">請輸入唯一且非保留的 HTTP 標頭名稱</string>
-    <string name="mcp_header_value_error">請輸入不含控制字元的值</string>
     <string name="mcp_add_header">新增標頭</string>
     <string name="mcp_delete_header">刪除標頭</string>
-    <string name="mcp_timeout">逾時（秒）</string>
-    <string name="mcp_timeout_desc">5–300 秒</string>
     <string name="mcp_status">狀態</string>
     <string name="mcp_status_idle">閒置</string>
     <string name="mcp_status_connecting">正在連線…</string>
@@ -38,5 +33,4 @@
     <string name="mcp_status_error">連線錯誤</string>
     <string name="mcp_refresh">重新連線</string>
     <string name="mcp_tools_count">工具（%1$d）</string>
-    <string name="mcp_tool_no_description">無說明</string>
 </resources>

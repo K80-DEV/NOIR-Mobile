@@ -41,8 +41,8 @@ import com.newoether.agora.R
 import com.newoether.agora.automation.CronExpression
 import com.newoether.agora.automation.ScheduleType
 import com.newoether.agora.automation.TaskSchedule
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.settings.SettingsGroup
 import com.newoether.agora.ui.settings.SettingsItem
 import java.util.Calendar
@@ -283,9 +283,9 @@ internal fun ScheduleGroup(
         } else if (editorMode == ScheduleEditorMode.HOURLY) add {
             Box {
                 ScheduleRow(R.string.task_minute, schedule.minute.toString(), clock = true) { minuteMenu = true }
-                AgoraDropdownMenu(minuteMenu, { minuteMenu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                NoirDropdownMenu(minuteMenu, { minuteMenu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     ((0..55 step 5) + schedule.minute).distinct().sorted().forEach { minute ->
-                        AgoraDropdownMenuItem(text = { Text(minute.toString()) }, onClick = {
+                        NoirDropdownMenuItem(text = { Text(minute.toString()) }, onClick = {
                             minuteMenu = false
                             apply(schedule.copy(minute = minute))
                         })

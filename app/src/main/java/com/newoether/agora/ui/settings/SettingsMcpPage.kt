@@ -61,7 +61,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.data.McpServerConfig
 import com.newoether.agora.data.McpTransportType
 import com.newoether.agora.data.repository.setMcpToolsEnabled
@@ -70,8 +70,8 @@ import com.newoether.agora.mcp.McpServerSnapshot
 import com.newoether.agora.util.noOpBringIntoView
 import com.newoether.agora.viewmodel.ChatViewModel
 import java.util.UUID
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.SecretVisibilityToggle
 import com.newoether.agora.ui.components.rememberSecretVisible
 import com.newoether.agora.ui.components.rememberUnsavedChangesBack
@@ -257,7 +257,7 @@ fun SettingsMcpPage(
                                                                 stringResource(R.string.options),
                                                             )
                                                         }
-                                                        AgoraDropdownMenu(
+                                                        NoirDropdownMenu(
                                                             expanded = menuExpanded,
                                                             onDismissRequest = {
                                                                 menuExpanded = false
@@ -265,7 +265,7 @@ fun SettingsMcpPage(
                                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                                             tonalElevation = 16.dp,
                                                         ) {
-                                                            AgoraDropdownMenuItem(
+                                                            NoirDropdownMenuItem(
                                                                 text = {
                                                                     Text(stringResource(R.string.mcp_refresh))
                                                                 },
@@ -280,7 +280,7 @@ fun SettingsMcpPage(
                                                                     viewModel.refreshMcpServer(server.id)
                                                                 },
                                                             )
-                                                            AgoraDropdownMenuItem(
+                                                            NoirDropdownMenuItem(
                                                                 text = {
                                                                     Text(
                                                                         stringResource(R.string.delete),
@@ -556,7 +556,7 @@ internal fun McpHeadersGroup(
     rows: List<McpHeaderDraft>,
     onChange: (List<McpHeaderDraft>) -> Unit,
 ) {
-    val spatial = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val spatial = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val enter = if (spatial) {
         fadeIn(tween(250)) + expandVertically(tween(250), expandFrom = Alignment.Top)
     } else fadeIn(tween(250))

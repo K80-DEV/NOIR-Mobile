@@ -57,9 +57,6 @@ internal data class SessionToolCatalog(
     val enabledToolCount: Int
         get() = groups.filter { it.group in enabledGroups }.sumOf { it.tools.size }
 
-    val enabledToolTokens: Int
-        get() = tokensOf(groups.filter { it.group in enabledGroups })
-
     /** Request cost of [selected] together: their definitions plus one tool-use preamble. */
     fun tokensOf(selected: List<SessionToolGroupTools>): Int =
         selected.sumOf { it.tokens } +

@@ -151,9 +151,8 @@ Never:
 
 ## 7. Module contract registry
 
-Gradle source ownership and dependency directions are recorded in
-[modularization-plan.md](modularization-plan.md). The behavior contracts below continue to
-apply across those build boundaries.
+The behavior contracts below apply across the Gradle modules listed in
+[ARCHITECTURE.md](../ARCHITECTURE.md).
 
 | Scope | Required module contract |
 |---|---|
@@ -173,7 +172,7 @@ apply across those build boundaries.
 | Persistent Skill files, Skill catalog prompt projection, Skill tools/settings, or Skill archive transport | [skills.md](skills.md) |
 | Application-level onboarding motion, settings category copy, or other non-message global UI behavior | [application-ui.md](application-ui.md) |
 | All NOIR model-input images, shared processing, preview/dispatch identity and dimension-based image token estimation | [image-processing.md](image-processing.md) |
-| Native `.agora` archive categories, settings portability, import strategies, secrets, or backup compatibility | [import-export.md](import-export.md) |
+| Native `.noir` archive categories, settings portability, import strategies, secrets, or backup compatibility | [import-export.md](import-export.md) |
 | Shared Settings page structure, interaction, copy, localization, or documentation entry points | [settings-ui-ux.md](settings-ui-ux.md) |
 | Phone Use device control tools, control lease, overlay, permissions and app access control | [phone-use.md](phone-use.md) |
 
@@ -182,24 +181,12 @@ document must describe current code ownership, allowed and forbidden responsibil
 behavior/state/data flow, concurrency and transaction boundaries, failure behavior, and required
 verification. Keep one authority per contract; do not duplicate normative text across modules.
 
-Documents under [`baselines/`](baselines/) are explicitly historical and non-authoritative. They
-preserve migration or audit evidence only and never override the module contracts in this registry.
-
 ## 8. Development completion gate
 
-The 2026-09-11 owner requirement prohibits TypeScript in NOIR, Filo and Conch.
-NOIR remains Kotlin; Filo moves fully to Go with no Node.js runtime dependency.
-The current delivery includes merging Remote into the original NOIR branch after
-qualification, preserving its existing commits and unrelated uncommitted changes.
-
-The owner requires a sustainable Filo and NOIR baseline (2026-09-10). Split maintained
-source, tests, resources and contracts by responsibility before files approach 999 lines;
-target 700–800 lines or less. Never compress statements or remove useful formatting to
-evade this limit. Preserve established behavior throughout structural cleanup. Baseline
-equivalence checks and the full regression suite are mandatory after implementation;
-every discovered regression blocks delivery until repaired or the change is reverted.
-Compiler/cache success, artifact creation, deployment and owner phone UI acceptance
-remain separate evidence. Keep the active goal open until its authorized work is complete.
+NOIR is written in Kotlin. Split maintained source, tests, resources and contracts by
+responsibility before files approach 800 lines. Never compress statements or remove useful
+formatting to stay below this limit. The full tests are mandatory after a change; a regression
+is repaired, or the change is reverted, before delivery.
 
 Before completion:
 

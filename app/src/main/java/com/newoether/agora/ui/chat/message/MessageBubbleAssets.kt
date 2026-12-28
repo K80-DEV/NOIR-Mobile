@@ -33,7 +33,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newoether.agora.ui.components.LatexImageTransformer
@@ -61,8 +60,6 @@ import com.mikepenz.markdown.compose.components.MarkdownComponents
 import com.mikepenz.markdown.compose.components.MarkdownComponentModel
 import com.mikepenz.markdown.compose.components.markdownComponents
 import com.mikepenz.markdown.compose.elements.MarkdownTable
-import com.mikepenz.markdown.compose.elements.MarkdownTableHeader
-import com.mikepenz.markdown.compose.elements.MarkdownTableRow
 import com.mikepenz.markdown.compose.elements.LocalTableRowIndex
 import org.intellij.markdown.flavours.MarkdownFlavourDescriptor
 import com.mikepenz.markdown.annotator.AnnotatorSettings
@@ -416,7 +413,7 @@ internal fun rememberChatMarkdownAssets(
             imageOwnerId = imageOwnerId,
         )
     }
-    val markdownFlavour = remember { AgoraMarkdownFlavour() }
+    val markdownFlavour = remember { NoirMarkdownFlavour() }
     val markdownRenderContext = remember(
         customMarkdownColors,
         customTypography,
@@ -520,35 +517,6 @@ private fun WithoutTableHeaderDivider(content: @Composable () -> Unit) {
         LocalMarkdownColors provides colors,
         LocalMarkdownDimens provides dimens,
         content = content,
-    )
-}
-
-@Composable
-private fun OverflowFriendlyMarkdownTable(model: MarkdownComponentModel) = WithoutTableHeaderDivider {
-    MarkdownTable(
-        content = model.content,
-        node = model.node,
-        style = model.typography.table,
-        headerBlock = { content, header, tableWidth, style ->
-            MarkdownTableHeader(
-                content = content,
-                header = header,
-                tableWidth = tableWidth,
-                style = style,
-                maxLines = Int.MAX_VALUE,
-                overflow = TextOverflow.Clip,
-            )
-        },
-        rowBlock = { content, row, tableWidth, style ->
-            MarkdownTableRow(
-                content = content,
-                header = row,
-                tableWidth = tableWidth,
-                style = style,
-                maxLines = Int.MAX_VALUE,
-                overflow = TextOverflow.Clip,
-            )
-        },
     )
 }
 

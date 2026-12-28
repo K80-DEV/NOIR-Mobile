@@ -70,7 +70,7 @@ import com.newoether.agora.MainActivity
 import com.newoether.agora.R
 import com.newoether.agora.data.FoldFeature
 import com.newoether.agora.data.FoldSettings
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.BookFold
 import com.newoether.agora.ui.components.rememberBookFold
 
@@ -328,32 +328,32 @@ private fun offersWindow(activity: Activity?): Boolean =
 internal fun SideMenuItems(dismiss: () -> Unit) {
     val panes = LocalSidePanes.current ?: return
     val activity = LocalActivity.current
-    if (panes.coverLeft && panes.cover != null) AgoraDropdownMenuItem(
+    if (panes.coverLeft && panes.cover != null) NoirDropdownMenuItem(
         text = { Text(stringResource(R.string.fold_cover_back)) },
         leadingIcon = { Icon(Icons.Rounded.CloseFullscreen, null) },
         onClick = { dismiss(); panes.coverLeft = false },
     )
-    if (panes.canFollow) AgoraDropdownMenuItem(
+    if (panes.canFollow) NoirDropdownMenuItem(
         text = { Text(stringResource(R.string.fold_follow_open)) },
         leadingIcon = { Icon(Icons.Rounded.Visibility, null) },
         onClick = { dismiss(); panes.following = true },
     )
-    if (panes.offersPhone && !panes.showsPhone) AgoraDropdownMenuItem(
+    if (panes.offersPhone && !panes.showsPhone) NoirDropdownMenuItem(
         text = { Text(stringResource(R.string.fold_screen_dock)) },
         leadingIcon = { Icon(Icons.Rounded.Smartphone, null) },
         onClick = { dismiss(); panes.preview = null; panes.wishPhone(true) },
     )
-    if (panes.offersSecond) AgoraDropdownMenuItem(
+    if (panes.offersSecond) NoirDropdownMenuItem(
         text = { Text(stringResource(if (panes.second) R.string.fold_second_close else R.string.fold_second_open)) },
         leadingIcon = { Icon(Icons.Rounded.VerticalSplit, null) },
         onClick = { dismiss(); panes.toggleSecond() },
     )
-    if (panes.showsSecond && panes.settings.on(FoldFeature.ASK_BOTH)) AgoraDropdownMenuItem(
+    if (panes.showsSecond && panes.settings.on(FoldFeature.ASK_BOTH)) NoirDropdownMenuItem(
         text = { Text(stringResource(if (panes.both) R.string.fold_both_stop else R.string.fold_both_start)) },
         leadingIcon = { Icon(Icons.Rounded.CallSplit, null) },
         onClick = { dismiss(); panes.both = !panes.both },
     )
-    if (offersWindow(activity)) AgoraDropdownMenuItem(
+    if (offersWindow(activity)) NoirDropdownMenuItem(
         text = { Text(stringResource(R.string.fold_window_open)) },
         leadingIcon = { Icon(Icons.Rounded.OpenInNew, null) },
         onClick = { dismiss(); activity?.let(::openSecondWindow) },

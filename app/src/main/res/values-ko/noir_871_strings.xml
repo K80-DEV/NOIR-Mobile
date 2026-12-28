@@ -118,8 +118,6 @@
     <string name="own_model_unsafe">압축 파일에 안전하지 않은 경로가 있어 풀지 않았습니다.</string>
     <string name="own_model_no_run">이 휴대전화에서 모델이 실행되지 않았습니다: %1$s</string>
     <string name="server_group">내 서버</string>
-    <string name="server_auto">이 서버에 맞게 최적화</string>
-    <string name="server_auto_desc">채팅의 시작 부분을 그대로 유지해 서버가 전부 다시 읽지 않게 합니다. 시간은 시스템 프롬프트에서 각 메시지로 옮겨지고, 제목은 답변이 끝난 뒤 만들어집니다. 테스트 후에는 미리 읽기와 오래된 도구 결과 설정도 NOIR가 고릅니다. 집이나 VPN 주소에서는 자동으로 켜집니다. 유료 서비스에서는 꺼 두세요.</string>
     <string name="server_model">테스트할 모델</string>
     <string name="server_model_desc">엔진과 모델마다 동작이 다릅니다.</string>
     <string name="server_test">내 서버 테스트</string>
@@ -144,6 +142,5 @@
     <string name="server_together">여러 요청에 동시에 답합니다.</string>
     <string name="server_single">요청에 하나씩 차례로 답합니다.</string>
     <string name="server_single_on">요청에 하나씩 답하므로 제목은 답변이 끝날 때까지 기다립니다.</string>
-    <string name="server_switch_on">내 서버인가요? 그렇다면 위의 최적화를 켜세요.</string>
     <string name="server_sometimes">가끔만 채팅을 기억합니다. 그래픽 카드마다 하나씩 등 여러 슬롯이 있어 채팅을 아는 슬롯이 항상 선택되지는 않습니다. 슬롯 하나(parallel 1)로 시작하면 두 카드가 같은 채팅을 처리합니다.</string>
 </resources>

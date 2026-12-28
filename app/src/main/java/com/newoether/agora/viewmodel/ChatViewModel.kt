@@ -27,7 +27,7 @@ import com.newoether.agora.model.ChatConversation
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.sandbox.SandboxManager
 import com.newoether.agora.sandbox.SandboxManagerFactory
-import com.newoether.agora.service.AgoraForegroundService
+import com.newoether.agora.service.NoirForegroundService
 import com.newoether.agora.service.AppForegroundTracker
 import com.newoether.agora.util.SnackbarEvent
 import com.newoether.agora.util.UpdateChecker
@@ -80,13 +80,13 @@ class ChatViewModel internal constructor(
      * receive the repository (not raw DAO) for a uniform boundary.
      */
     internal val convRepo: ConversationRepository = conversationRepository
-    internal val noir by lazy { (appContext.applicationContext as com.newoether.agora.AgoraApplication).requireContainer().noir }
+    internal val noir by lazy { (appContext.applicationContext as com.newoether.agora.NoirApplication).requireContainer().noir }
     private val conversationWorkspaces = ConversationWorkspaceStore(
         conversations = conversationRepository,
         settings = settingsRepository,
         transfers = conversationSettingsTransfers,
         scope = viewModelScope,
-        peerDraft = if (ownDrafts is OwnNewChat) null else PeerNewChatScope(application as? com.newoether.agora.AgoraApplication, viewModelScope),
+        peerDraft = if (ownDrafts is OwnNewChat) null else PeerNewChatScope(application as? com.newoether.agora.NoirApplication, viewModelScope),
         own = ownDrafts as? OwnNewChat,
     )
     internal val messagePayloadHydration =
@@ -311,13 +311,6 @@ class ChatViewModel internal constructor(
         SharingStarted.Eagerly,
         SubagentFamilySnapshot(),
     )
-    val currentSubagents = combine(currentConversationId, currentSubagentFamily) { id, family ->
-        id to family.forSelection(id)?.agents.orEmpty()
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(0, replayExpirationMillis = 0),
-        null to emptyList(),
-    )
 
     private val subagentDeliveryOnOpen = viewModelScope.launch {
         currentConversationId.collect { id -> id?.let(chatRuntime.onConversationOpened) }
@@ -344,7 +337,7 @@ class ChatViewModel internal constructor(
         conversations = convRepo,
         scope = viewModelScope,
         onConversationRead = { conversationId ->
-            AgoraForegroundService.cancelTerminalNotification(appContext, conversationId)
+            NoirForegroundService.cancelTerminalNotification(appContext, conversationId)
         },
     )
     internal val loops by lazy {

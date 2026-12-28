@@ -9,7 +9,7 @@ import com.newoether.agora.api.anthropic.AnthropicProvider
  *
  * Omitting the field leaves the cap to the endpoint, and endpoints pick small ones: DeepSeek and
  * relays translating to Anthropic commonly stop at 4K or 8K, which cuts off long answers and
- * context compacts with `finish_reason: length`. Models Agora knows get the same generous default
+ * context compacts with `finish_reason: length`. Models NOIR knows get the same generous default
  * as the native Anthropic path (it is a cap, not a target); unknown models keep the field omitted,
  * because an unfamiliar upstream may reject a value above its own ceiling.
  */

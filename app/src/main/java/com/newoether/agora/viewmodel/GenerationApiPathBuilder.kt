@@ -160,6 +160,7 @@ internal class GenerationApiPathBuilder(
                         config.providerName == Constants.PROVIDER_OPENCODE_ACCOUNT ||
                         config.providerName == Constants.PROVIDER_CHATGPT
                 },
+                engine = config.server.fields(),
                 requestResolver = config.requestResolver,
             )
         }

@@ -269,6 +269,7 @@ class ConversationTitleGenerator(
             maxContextWindow = com.newoether.agora.model.ContextBudget.MIN_TOKENS,
             thinkingEnabled = false,
             baseUrl = providers.getEffectiveBaseUrl(providerName),
+            engine = settings.serverPlan(providerName, providers.getEffectiveBaseUrl(providerName)).copy(aside = true).fields(),
             sessionId = conversationId.takeIf {
                 providerName == Constants.PROVIDER_OPENCODE_GO || providerName == Constants.PROVIDER_OPENCODE_ACCOUNT
             },

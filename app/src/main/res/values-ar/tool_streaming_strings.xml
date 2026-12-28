@@ -5,16 +5,11 @@
     <string name="tool_delete_task">حذف مهمة</string>
     <string name="tool_start_loop">بدء الحلقة</string>
     <string name="tool_stop_loop">إيقاف الحلقة</string>
-    <string name="tool_automation_failed">فشل إجراء الأتمتة</string>
-    <string name="tool_creating_task">جارٍ إنشاء المهمة…</string>
     <string name="tool_created_task">تم إنشاء المهمة</string>
     <string name="tool_listing_tasks">جارٍ عرض المهام…</string>
     <string name="tool_listed_tasks">تم عرض المهام</string>
-    <string name="tool_deleting_task">جارٍ حذف المهمة…</string>
     <string name="tool_deleted_task">تم حذف المهمة</string>
-    <string name="tool_starting_loop">جارٍ بدء الحلقة…</string>
     <string name="tool_started_loop">تم بدء الحلقة</string>
-    <string name="tool_stopping_loop">جارٍ إيقاف الحلقة…</string>
     <string name="tool_stopped_loop">تم إيقاف الحلقة</string>
     <string name="tool_progress_reading">جارٍ القراءة…</string>
     <string name="tool_progress_saving">جارٍ الحفظ…</string>
@@ -48,5 +43,4 @@
     <string name="tool_read_file_empty_default">تمت قراءة الملف · فارغ</string>
     <string name="tool_web_search_no_result_default">لم يتم العثور على نتائج ويب</string>
     <string name="tool_conversation_search_no_result_default">لم يتم العثور على محادثات مطابقة</string>
-    <string name="tool_conversation_search_done_default">تم العثور على %1$d من المحادثات</string>
 </resources>

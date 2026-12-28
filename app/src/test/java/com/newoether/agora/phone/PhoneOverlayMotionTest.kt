@@ -23,8 +23,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.model.RunEffectIdentity
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.AskUserController
 import io.mockk.every
 import io.mockk.mockk
@@ -68,7 +68,7 @@ class PhoneOverlayMotionTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             MaterialTheme(colorScheme = lightColorScheme(primaryContainer = Color.Red, onPrimaryContainer = Color.Black)) {
-                CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduced || disabled, disabled)) {
+                CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduced || disabled, disabled)) {
                     Box(Modifier.size(360.dp, 500.dp).background(Color.White).testTag("host")) {
                         PhoneControls(runtime, presentedEpoch, {}, { key, rect ->
                             if (rect == null) touchBounds.remove(key) else touchBounds[key] = rect

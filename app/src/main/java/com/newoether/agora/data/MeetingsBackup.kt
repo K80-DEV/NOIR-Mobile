@@ -1,7 +1,7 @@
 package com.newoether.agora.data
 
 import android.content.Context
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.meeting.Meeting
 import com.newoether.agora.meeting.MeetingFiles
 import com.newoether.agora.meeting.MeetingState
@@ -21,7 +21,7 @@ internal data class MeetingsIndex(val version: Int = 1, val meetings: List<Item>
 }
 
 /** The meetings in a backup: text and sound. How voices sound is never in it, because the user agreed to that only for this phone. */
-internal class MeetingsBackup(context: Context, private val live: Meetings? = (context.applicationContext as? AgoraApplication)?.requireContainer()?.meetings) {
+internal class MeetingsBackup(context: Context, private val live: Meetings? = (context.applicationContext as? NoirApplication)?.requireContainer()?.meetings) {
     private val files = live?.files ?: MeetingFiles(File(context.filesDir, Meetings.FOLDER))
     private val workDir = File(context.filesDir, "meetings-restore")
 

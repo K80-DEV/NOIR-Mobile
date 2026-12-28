@@ -6,7 +6,7 @@ hide:
 
 <div class="manual" lang="pt-BR" dir="ltr" markdown="1">
 
-# Manual do usuário { #agora-user-manual }
+# Manual do usuário { #noir-user-manual }
 
 <div class="actions" markdown="1">
 
@@ -17,47 +17,47 @@ hide:
 
 ## Primeiros passos { #start-here }
 
-- [:agora-api: Provedores de API](provider.md)
-- [:agora-layers: Modelos](models.md)
-- [:agora-chat: Conversas](conversations.md)
-- [:agora-memory: Contexto e Compact](context.md)
-- [:agora-verified-user: Privacidade e segurança](privacy.md)
+- [:noir-api: Provedores de API](provider.md)
+- [:noir-layers: Modelos](models.md)
+- [:noir-chat: Conversas](conversations.md)
+- [:noir-memory: Contexto e Compact](context.md)
+- [:noir-verified-user: Privacidade e segurança](privacy.md)
 
 ## Configurar a geração { #configure-generation }
 
-- [:agora-tune: Parâmetros de geração](generation.md)
-- [:agora-psychology: Instruções do sistema](system-prompts.md)
-- [:agora-edit: Geração de títulos](title-generation.md)
-- [:agora-image-search: Transcrição de imagens](transcription.md)
-- [:agora-add-photo-alternate: Geração de imagens](image-generation.md)
+- [:noir-tune: Parâmetros de geração](generation.md)
+- [:noir-psychology: Instruções do sistema](system-prompts.md)
+- [:noir-edit: Geração de títulos](title-generation.md)
+- [:noir-image-search: Transcrição de imagens](transcription.md)
+- [:noir-add-photo-alternate: Geração de imagens](image-generation.md)
 
-## Ampliar os recursos do NOIR { #extend-agora }
+## Ampliar os recursos do NOIR { #extend-noir }
 
-- [:agora-build: Chamadas de ferramentas](tools.md)
-- [:agora-mcp: Servidores MCP](mcp.md)
-- [:agora-repeat: Automação](automation.md)
-- [:agora-language: Pesquisa na web](web-search.md)
-- [:agora-terminal: Shell remoto (Conch)](shell.md)
-- [:agora-terminal: Ambiente isolado](sandbox.md)
-- [:agora-devices: Sessões remotas com o Filo](conversations.md#remote)
+- [:noir-build: Chamadas de ferramentas](tools.md)
+- [:noir-mcp: Servidores MCP](mcp.md)
+- [:noir-repeat: Automação](automation.md)
+- [:noir-language: Pesquisa na web](web-search.md)
+- [:noir-terminal: Shell remoto (Conch)](shell.md)
+- [:noir-terminal: Ambiente isolado](sandbox.md)
+- [:noir-devices: Sessões remotas com o Filo](conversations.md#remote)
 
 ## Conhecimento e dados { #knowledge-and-data }
 
-- [:agora-search: Pesquisar conversas](search.md)
-- [:agora-layers: Embeddings e RAG](embedding.md)
-- [:agora-description: Memória e cache](memory.md)
-- [:agora-extension: Habilidades](skills.md)
-- [:agora-attach-file: Importar PDF](pdf-import.md)
-- [:agora-storage: Importar e exportar](import-export.md)
+- [:noir-search: Pesquisar conversas](search.md)
+- [:noir-layers: Embeddings e RAG](embedding.md)
+- [:noir-description: Memória e cache](memory.md)
+- [:noir-extension: Habilidades](skills.md)
+- [:noir-attach-file: Importar PDF](pdf-import.md)
+- [:noir-storage: Importar e exportar](import-export.md)
 
 ## Dispositivo e aplicativo { #device }
 
-- [:agora-local-model: Modelos locais](local-model.md)
-- [:agora-devices: Assistente do celular](assistant.md)
-- [:agora-palette: Aparência](appearance.md)
-- [:agora-translate: Idioma](language.md)
-- [:agora-lan: Proxy de rede](proxy.md)
-- [:agora-info: Sobre o NOIR](about.md)
+- [:noir-local-model: Modelos locais](local-model.md)
+- [:noir-devices: Assistente do celular](assistant.md)
+- [:noir-palette: Aparência](appearance.md)
+- [:noir-translate: Idioma](language.md)
+- [:noir-lan: Proxy de rede](proxy.md)
+- [:noir-info: Sobre o NOIR](about.md)
 
 As conversas comuns ficam neste dispositivo. As [sessões remotas](conversations.md#remote) se conectam a um computador que executa o Filo.
 

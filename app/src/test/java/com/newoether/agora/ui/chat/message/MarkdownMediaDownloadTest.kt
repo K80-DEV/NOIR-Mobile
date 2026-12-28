@@ -21,8 +21,8 @@ import com.newoether.agora.R
 import com.newoether.agora.model.MarkdownImage
 import com.newoether.agora.model.ToolImageAttachment
 import com.newoether.agora.ui.common.LocalSnackbarMessage
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.sun.net.httpserver.HttpServer
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -159,7 +159,7 @@ class MarkdownMediaDownloadTest {
 
         compose.setContent {
             CompositionLocalProvider(
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
                 LocalSnackbarMessage provides { snackbars += it },
             ) {
                 MaterialTheme {
@@ -225,7 +225,7 @@ class MarkdownMediaDownloadTest {
         try {
             compose.setContent {
                 CompositionLocalProvider(
-                    LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                    LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
                     LocalSnackbarMessage provides { snackbars += it },
                     LocalShellMarkdownMedia provides media,
                 ) {
@@ -286,7 +286,7 @@ class MarkdownMediaDownloadTest {
         try {
             compose.setContent {
                 CompositionLocalProvider(
-                    LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                    LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
                     LocalSnackbarMessage provides { snackbars += it },
                     LocalShellMarkdownMedia provides media,
                 ) {
@@ -376,7 +376,7 @@ class MarkdownMediaDownloadTest {
         val downloadLabel = resources.getString(R.string.speech_model_download)
         compose.setContent {
             CompositionLocalProvider(
-                LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduceMotion = true),
+                LocalNoirMotionPolicy provides NoirMotionPolicy(reduceMotion = true),
             ) {
                 MaterialTheme {
                     MarkdownVideoCard(

@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.animation.doOnEnd
 import androidx.lifecycle.Lifecycle
 import com.newoether.agora.R
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -612,7 +612,7 @@ internal class PhoneBackgroundPreview(
     private fun PreviewWindow(staged: Boolean) {
         val view = LocalView.current
         val grips = if (staged) sharedGrips else GRIP_KINDS.map { gripWeight(it) }.also { sharedGrips = it }
-        val motion = LocalAgoraMotionPolicy.current
+        val motion = LocalNoirMotionPolicy.current
         val still = motion.reduceMotion || motion.systemAnimationsDisabled
         val lift by animateFloatAsState(
             targetValue = if (lifted) 1f else 0f,

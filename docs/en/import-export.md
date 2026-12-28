@@ -4,7 +4,7 @@ Open **Settings → Data Control** to move or back up NOIR data.
 
 ## NOIR Archives
 
-A `.agora` file is a versioned ZIP archive (currently format version 4). Depending on the selected categories it can contain:
+A `.noir` file is a versioned ZIP archive. Backups of version 0.8.7.8 and earlier end with `.agora`, those of a NOIR server with `.cairn`; NOIR opens all of them. Depending on the selected categories it can contain:
 
 - conversations, runs, messages, Tasks, Loops, and related graph data;
 - attachments, tool media, and draft media;

@@ -11,7 +11,6 @@ import com.newoether.agora.speech.LocalTtsModelStore
 import com.newoether.agora.ui.settings.DownloadedGguf
 import com.newoether.agora.ui.settings.GgufSpaceException
 import com.newoether.agora.util.SecretCrypto
-import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk

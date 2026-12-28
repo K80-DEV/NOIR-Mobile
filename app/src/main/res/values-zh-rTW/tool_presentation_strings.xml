@@ -21,7 +21,6 @@
     <string name="tool_creating_skill_subject">正在建立 %1$s…</string>
     <string name="tool_editing_skill_subject">正在編輯 %1$s…</string>
     <string name="tool_deleting_skill_subject">正在刪除 %1$s…</string>
-    <string name="tool_listed_skills">已列出 %1$d 個技能</string>
     <string name="tool_listed_skills_default">已列出技能</string>
     <string name="tool_read_skill_done">已讀取 %1$s</string>
     <string name="tool_read_skill_done_default">已讀取技能</string>
@@ -32,7 +31,6 @@
     <string name="tool_deleted_skill">已刪除 %1$s</string>
     <string name="tool_deleted_skill_default">已刪除技能</string>
     <string name="tool_created_task_subject">已建立 %1$s</string>
-    <string name="tool_listed_task_count">已列出 %1$d 個任務</string>
     <string name="tool_deleted_task_subject">已刪除 %1$s</string>
     <string name="tool_failed_to_read">無法讀取 %1$s</string>
     <string name="tool_read_failed_default">讀取失敗</string>
@@ -57,8 +55,6 @@
     <string name="tool_list_failed_default">無法列出項目</string>
     <string name="tool_loop_start_failed">無法啟動循環</string>
     <string name="tool_loop_stop_failed">無法停止循環</string>
-    <string name="tool_reading_files_count">正在讀取 %1$d 個檔案…</string>
-    <string name="tool_read_files_count">已讀取 %1$d 個檔案</string>
     <string name="tool_read_content_empty">未傳回檔案內容</string>
     <string name="tool_read_conversation_empty">未傳回對話訊息</string>
     <string name="tool_ask_user">詢問使用者</string>

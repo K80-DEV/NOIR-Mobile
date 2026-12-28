@@ -25,7 +25,7 @@ Os relatórios de falhas nunca são carregados automaticamente e não contêm te
 
 ## Backups e segredos { #backups-and-secrets }
 
-A `.agora` Export é um arquivo ZIP. Se você incluir explicitamente chaves/segredos de API, esses valores não serão criptografados dentro do arquivo. Mantenha esse arquivo privado e exclua cópias de que você não precisa mais.
+A `.noir` Export é um arquivo ZIP. Se você incluir explicitamente chaves/segredos de API, esses valores não serão criptografados dentro do arquivo. Mantenha esse arquivo privado e exclua cópias de que você não precisa mais.
 
 ## Proxy e transporte { #proxy-and-transport }
 

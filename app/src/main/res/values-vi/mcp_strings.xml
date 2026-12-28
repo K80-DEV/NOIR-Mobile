@@ -21,15 +21,10 @@
     <string name="mcp_headers">Tiêu đề tùy chỉnh</string>
     <string name="mcp_headers_desc">Chỉ thêm các tiêu đề máy chủ yêu cầu. Giá trị được lưu mã hóa.</string>
     <string name="mcp_no_headers">Không có tiêu đề tùy chỉnh</string>
-    <string name="mcp_headers_error">Mỗi dòng phải có dạng Tên: Giá trị</string>
     <string name="mcp_header_name">Tên tiêu đề</string>
     <string name="mcp_header_value">Giá trị tiêu đề</string>
-    <string name="mcp_header_name_error">Dùng tên tiêu đề HTTP duy nhất và không được dành riêng</string>
-    <string name="mcp_header_value_error">Nhập giá trị không chứa ký tự điều khiển</string>
     <string name="mcp_add_header">Thêm tiêu đề</string>
     <string name="mcp_delete_header">Xóa tiêu đề</string>
-    <string name="mcp_timeout">Thời gian chờ (giây)</string>
-    <string name="mcp_timeout_desc">5–300 giây</string>
     <string name="mcp_status">Trạng thái</string>
     <string name="mcp_status_idle">Đang chờ</string>
     <string name="mcp_status_connecting">Đang kết nối…</string>
@@ -38,5 +33,4 @@
     <string name="mcp_status_error">Lỗi kết nối</string>
     <string name="mcp_refresh">Kết nối lại</string>
     <string name="mcp_tools_count">Công cụ (%1$d)</string>
-    <string name="mcp_tool_no_description">Không có mô tả</string>
 </resources>

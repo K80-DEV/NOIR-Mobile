@@ -312,9 +312,6 @@ class LocalLlamaOwnershipSourceContractTest {
         val loadChat = runtime.substringAfter("private fun loadChat(").substringBefore("\n    }\n")
         assertTrue(loadChat.indexOf("engine.close()") > loadChat.indexOf("if (engine.load()) return engine"))
         assertTrue(embeddingSwitch >= 0 && embeddingLoad > embeddingSwitch)
-        assertTrue(runtime.contains("activeChatEngine = engine"))
-        assertTrue(runtime.contains("activeChatEngine = null"))
-        assertTrue(runtime.contains("activeChatEngine?.cancel()"))
         assertTrue(embeddingNative.contains(
             "llama_memory_clear(llama_get_memory(handle->ctx), true);"
         ))

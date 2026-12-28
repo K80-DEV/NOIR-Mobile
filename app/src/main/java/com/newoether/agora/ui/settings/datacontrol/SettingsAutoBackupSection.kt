@@ -20,8 +20,8 @@ import com.newoether.agora.R
 import com.newoether.agora.ui.settings.SettingsGroup
 import com.newoether.agora.ui.settings.SettingsItem
 import com.newoether.agora.viewmodel.ChatViewModel
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 
 private fun categoryLabelRes(key: String): Int = when (key) {
     "conversations" -> R.string.export_category_conversations
@@ -147,12 +147,12 @@ private fun AutoBackupPeriodDropdown(currentHours: Int, onSelect: (Int) -> Unit)
             },
             modifier = Modifier.clickable { expanded = true }
         )
-        AgoraDropdownMenu(
+        NoirDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
             periods.forEach { (hours, labelRes) ->
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = { Text(stringResource(labelRes)) },
                     onClick = { onSelect(hours); expanded = false },
                     leadingIcon = if (hours == currentHours) {{ Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary) }} else {{}}
@@ -181,12 +181,12 @@ private fun AutoDeletePeriodDropdown(currentHours: Int, backupHours: Int, onSele
             },
             modifier = Modifier.clickable { expanded = true }
         )
-        AgoraDropdownMenu(
+        NoirDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
             validPeriods.forEach { (hours, labelRes) ->
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = { Text(stringResource(labelRes)) },
                     onClick = { onSelect(hours); expanded = false },
                     leadingIcon = if (hours == currentHours) {{ Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary) }} else {{}}

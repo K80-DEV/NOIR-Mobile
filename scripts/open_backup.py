@@ -2,7 +2,7 @@
 """Opens a password-protected NOIR backup on a computer, without NOIR.
 
     pip install "cryptography>=44"
-    python3 open_backup.py NOIR_export.agora plain.agora
+    python3 open_backup.py NOIR_export.noir plain.zip
 
 The result is an ordinary ZIP file. It is not encrypted, so delete it when you are done."""
 import getpass

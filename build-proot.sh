@@ -14,7 +14,7 @@ if [ -n "${ANDROID_NDK_HOME:-}" ] && [ -d "$ANDROID_NDK_HOME" ]; then
 elif [ -d "/home/newoether/android-sdk/ndk/28.2.13676358" ]; then
     NDK="/home/newoether/android-sdk/ndk/28.2.13676358"
 elif [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME/ndk" ]; then
-    # F-Droid buildserver: pick the latest installed NDK
+    # Otherwise pick the latest installed NDK
     NDK=$(ls -d "$ANDROID_HOME/ndk/"*/ 2>/dev/null | sort -V | tail -1)
     NDK="${NDK%/}"
 else
@@ -156,7 +156,7 @@ if [ -f "$ASHMEM_C" ] && ! grep -q '#include <string.h>' "$ASHMEM_C"; then
     sed -i '1i #include <string.h>' "$ASHMEM_C"
 fi
 # ── Patch loader-info.awk for POSIX awk (mawk) compatibility ───
-# F-Droid buildserver uses mawk; gawk-only strtonum and \y are not available.
+# Some systems have mawk; gawk-only strtonum and \y are not available.
 cat > "$PROOT_BLD/loader/loader-info.awk" <<'ENDAWK'
 function hextonum(hex,   i, n, c, idx) {
     hex = tolower(hex)

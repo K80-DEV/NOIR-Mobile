@@ -21,15 +21,10 @@
     <string name="mcp_headers">Benutzerdefinierte Header</string>
     <string name="mcp_headers_desc">Füge nur die vom Server benötigten Header hinzu. Werte werden verschlüsselt gespeichert.</string>
     <string name="mcp_no_headers">Keine benutzerdefinierten Header</string>
-    <string name="mcp_headers_error">Jede Zeile muss „Name: Wert“ verwenden</string>
     <string name="mcp_header_name">Headername</string>
     <string name="mcp_header_value">Header-Wert</string>
-    <string name="mcp_header_name_error">Verwende einen eindeutigen, nicht reservierten HTTP-Headernamen</string>
-    <string name="mcp_header_value_error">Gib einen Wert ohne Steuerzeichen ein</string>
     <string name="mcp_add_header">Header hinzufügen</string>
     <string name="mcp_delete_header">Header löschen</string>
-    <string name="mcp_timeout">Zeitüberschreitung (Sekunden)</string>
-    <string name="mcp_timeout_desc">5–300 Sekunden</string>
     <string name="mcp_status">Status</string>
     <string name="mcp_status_idle">Inaktiv</string>
     <string name="mcp_status_connecting">Verbindung wird hergestellt…</string>
@@ -38,5 +33,4 @@
     <string name="mcp_status_error">Verbindungsfehler</string>
     <string name="mcp_refresh">Neu verbinden</string>
     <string name="mcp_tools_count">Tools (%1$d)</string>
-    <string name="mcp_tool_no_description">Keine Beschreibung</string>
 </resources>

@@ -10,7 +10,6 @@ import androidx.compose.material.icons.rounded.Cached
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Api
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -23,18 +22,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.EmbeddingModelConfig
 import com.newoether.agora.data.EmbeddingModelType
 import com.newoether.agora.data.settledSearchMethod
 import com.newoether.agora.ui.common.PersistedSliderFeedbackGate
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.DialogWindowEdgeToEdge
 import com.newoether.agora.ui.components.sheetOptionClickable
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareModalBottomSheet as ModalBottomSheet
 import com.newoether.agora.util.Constants
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -67,7 +65,7 @@ fun SettingsSearchPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     var typeActionInFlight by remember { mutableStateOf(false) }
     var typeActionGeneration by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val typeSheetState = rememberModalBottomSheetState()
 
     // Start the editor transition and the sheet dismissal from the same tap, keeping the sheet
@@ -403,13 +401,13 @@ private fun SearchSettingsList(
                                             IconButton(onClick = { showMenuForModel = model.id }) {
                                                 Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.options))
                                             }
-                                            AgoraDropdownMenu(
+                                            NoirDropdownMenu(
                                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                                 tonalElevation = 16.dp,
                                                 expanded = showMenuForModel == model.id,
                                                 onDismissRequest = { showMenuForModel = null }
                                             ) {
-                                                AgoraDropdownMenuItem(
+                                                NoirDropdownMenuItem(
                                                     text = {
                                                         Text(
                                                             stringResource(
@@ -438,7 +436,7 @@ private fun SearchSettingsList(
                                                         }
                                                     },
                                                 )
-                                                AgoraDropdownMenuItem(
+                                                NoirDropdownMenuItem(
                                                     text = { Text(stringResource(R.string.edit)) },
                                                     leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                                                     onClick = {
@@ -446,7 +444,7 @@ private fun SearchSettingsList(
                                                         onEditModel(model)
                                                     }
                                                 )
-                                                AgoraDropdownMenuItem(
+                                                NoirDropdownMenuItem(
                                                     text = {
                                                         Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                                                     },

@@ -41,8 +41,8 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.model.ConversationTodoItem
 import com.newoether.agora.model.SubagentSummary
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.AskUserController
 import com.newoether.agora.viewmodel.ChatViewModel
 import com.newoether.agora.viewmodel.ShellConfirmationController
@@ -687,7 +687,7 @@ class SharedToolsOwnerReplacementTest {
         compose.setContent {
             drawingView = LocalView.current
             densityScale = LocalDensity.current.density
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reducedMotion)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reducedMotion)) {
                 MaterialTheme(colorScheme = lightColorScheme(
                     surfaceContainerHigh = Color.Red, secondaryContainer = Color.Red,
                     onSurface = Color.Black, onSurfaceVariant = Color.Black,

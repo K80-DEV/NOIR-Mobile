@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_engine">Otimizar para</string>
+    <string name="server_engine_auto">Automático</string>
+    <string name="server_engine_api">API (serviço pago)</string>
+    <string name="server_engine_own">Personalizado</string>
+    <string name="server_engine_off">Desligado</string>
+    <string name="server_is">É o %1$s.</string>
+    <string name="server_auto_home">O NOIR decide pelo endereço e pelo teste. Agora: seu próprio servidor.</string>
+    <string name="server_auto_paid">O NOIR decide pelo endereço e pelo teste. Agora: um serviço pago.</string>
+    <string name="server_strata_desc">Lê antecipadamente enquanto você digita, os títulos esperam a resposta e as tarefas secundárias ficam fora da memória do Strata.</string>
+    <string name="server_llama_desc">Lê antecipadamente enquanto você digita, e os títulos esperam a resposta. Também para o LM Studio e outros baseados no llama.cpp.</string>
+    <string name="server_api_desc">Não faz nada que custe a mais, como ler antecipadamente.</string>
+    <string name="server_own_desc">Você escolhe cada uma abaixo.</string>
+    <string name="server_off_desc">O NOIR não faz nada especial para este servidor.</string>
+    <string name="server_steady">Manter o início igual</string>
+    <string name="server_steady_desc">A hora fica em cada mensagem, e não no prompt do sistema, para o servidor não ler tudo de novo.</string>
+    <string name="server_back">Devolver o raciocínio anterior</string>
+    <string name="server_back_desc">Para motores que não conseguem voltar no que já leram. Usa mais contexto.</string>
+    <string name="server_ahead">Ler antecipadamente enquanto digito</string>
+    <string name="server_ahead_desc">Custa dinheiro em um serviço pago.</string>
+    <string name="server_wait">Os títulos esperam a resposta</string>
+    <string name="server_wait_desc">Para servidores que fazem uma coisa de cada vez.</string>
+    <string name="server_side">Não lembrar tarefas secundárias (Strata)</string>
+    <string name="server_side_desc">Títulos, resumos e traduções não tiram a conversa da memória do servidor.</string>
+    <string name="server_switch_on">É seu próprio servidor? Então escolha o motor dele acima.</string>
+</resources>

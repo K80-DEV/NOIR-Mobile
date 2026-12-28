@@ -26,8 +26,8 @@ Somente quando o dispositivo Conch possui uma chave de API. As solicitações Co
 
 ## O ambiente isolado Alpine está disponível em todas as versões? { #are-local-models-available-in-every-build }
 
-A disponibilidade do Alpine Sandbox depende da versão do aplicativo. A versão distribuída via F-Droid inclui os recursos do sandbox deste manual. A versão do Google Play não os inclui.
+Sim. Toda versão do NOIR inclui o [sandbox Linux](sandbox.md). Ele fica desativado até você ativá-lo.
 
 ## Como faço o backup dos dados? { #how-do-i-back-up-data }
 
-Use **Configurações → Importar e exportar**. O arquivo `.agora` é um arquivo ZIP, com categorias selecionáveis e segredos opcionais. Veja [Importar e exportar](import-export.md).
+Use **Configurações → Importar e exportar**. O arquivo `.noir` é um arquivo ZIP, com categorias selecionáveis e segredos opcionais. Veja [Importar e exportar](import-export.md).

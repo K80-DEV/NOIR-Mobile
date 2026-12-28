@@ -33,8 +33,8 @@ import com.newoether.agora.R
 import com.newoether.agora.sandbox.RootfsInstallPhase
 import com.newoether.agora.sandbox.SandboxDistribution
 import com.newoether.agora.sandbox.SandboxMirror
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.motion.MotionAwareLinearProgressIndicator
 
 @Composable
@@ -54,14 +54,14 @@ internal fun SettingsSandboxDistributionItem(
         trailingContent = {
             Box {
                 SandboxSetupLabel(distribution.displayName, enabled, singleLine = true)
-                AgoraDropdownMenu(
+                NoirDropdownMenu(
                     expanded = expanded && enabled,
                     onDismissRequest = { expanded = false },
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     tonalElevation = 16.dp,
                 ) {
                     SandboxDistribution.entries.forEach { choice ->
-                        AgoraDropdownMenuItem(
+                        NoirDropdownMenuItem(
                             text = { Text("${choice.displayName} ${choice.versionLabel}") },
                             leadingIcon = {
                                 if (choice == distribution) {

@@ -50,7 +50,7 @@ import com.newoether.agora.ui.chat.MEDIA_STATE_CROSSFADE_MILLIS
 import com.newoether.agora.ui.chat.MediaLoadPresentation
 import com.newoether.agora.ui.chat.toMediaLoadPresentation
 import com.newoether.agora.ui.common.LocalSnackbarMessage
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.motion.MotionAwareCircularProgressIndicator
 
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,7 +80,7 @@ internal fun MarkdownImageThumbnail(
 ) {
     val context = LocalContext.current
     val notify = LocalSnackbarMessage.current
-    val motionPolicy = LocalAgoraMotionPolicy.current
+    val motionPolicy = LocalNoirMotionPolicy.current
     val pixels = with(LocalDensity.current) { 300.dp.roundToPx().coerceAtLeast(1) }
     val effectiveImage = (download as? MarkdownImageDownload.Ready)?.image ?: image
     val request = remember(context, effectiveImage.attachment?.path, pixels) {

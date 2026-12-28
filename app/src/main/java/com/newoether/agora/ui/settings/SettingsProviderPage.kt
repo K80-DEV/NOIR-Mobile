@@ -25,8 +25,8 @@ import com.newoether.agora.R
 import com.newoether.agora.data.ApiKeyEntry
 import com.newoether.agora.data.BUILT_IN_REMOTE_PROVIDERS
 import com.newoether.agora.data.CustomProviderNamePolicy
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.components.clearFocusOnTap
 import com.newoether.agora.ui.components.displayName
 import com.newoether.agora.ui.components.providerIcon
@@ -151,7 +151,7 @@ internal fun providerStatus(
     // Account Providers have no keys: signed in is configured, and the account names the summary.
     val context = androidx.compose.ui.platform.LocalContext.current
     val account = androidx.compose.runtime.remember(name) {
-        (context.applicationContext as com.newoether.agora.AgoraApplication).requireContainer().oauthAccount(name)
+        (context.applicationContext as com.newoether.agora.NoirApplication).requireContainer().oauthAccount(name)
     }
     if (account != null) {
         val state by account.state.collectAsState()
@@ -263,25 +263,25 @@ private fun ProviderListPage(
                                 onLongClick = { menuExpanded = true },
                             ),
                         )
-                        AgoraDropdownMenu(
+                        NoirDropdownMenu(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false },
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             tonalElevation = 16.dp,
                         ) {
                             if (custom != null) {
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.rename)) },
                                     leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                                     onClick = { menuExpanded = false; renameTarget = name },
                                 )
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                                     leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                     onClick = { menuExpanded = false; deleteTarget = name },
                                 )
                             } else {
-                                AgoraDropdownMenuItem(
+                                NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.provider_remove), color = MaterialTheme.colorScheme.error) },
                                     leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                     onClick = { menuExpanded = false; removeTarget = name },

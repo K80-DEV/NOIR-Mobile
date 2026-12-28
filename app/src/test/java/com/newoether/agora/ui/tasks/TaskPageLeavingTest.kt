@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import com.newoether.agora.automation.TaskLink
 import com.newoether.agora.automation.TaskPlace
 import com.newoether.agora.data.local.TaskEntity
-import com.newoether.agora.ui.theme.AgoraTheme
+import com.newoether.agora.ui.theme.NoirTheme
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +29,7 @@ class TaskPageLeavingTest {
         )
         val session = TaskEditorSessionViewModel().apply { open(task, isNew = false) }
         compose.setContent {
-            AgoraTheme { LazyColumn { item { TaskScheduleSection(task, session) } } }
+            NoirTheme { LazyColumn { item { TaskScheduleSection(task, session) } } }
         }
         compose.onNodeWithText("Asia/Kolkata", substring = true).assertIsDisplayed()
         compose.runOnIdle { session.clear() }

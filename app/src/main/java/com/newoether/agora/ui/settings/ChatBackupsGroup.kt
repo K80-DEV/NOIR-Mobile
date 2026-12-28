@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.ChatBackupSettings
 import com.newoether.agora.data.modelAliasDisplayName
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.tasks.BackupModelsDialog
 import com.newoether.agora.ui.tasks.PhoneModelPicker
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -98,9 +98,9 @@ private fun RetryRow(saved: ChatBackupSettings, onPick: (Pair<Int, Int>) -> Unit
     val current = saved.retryCalls to saved.retryMinutes
     Box {
         BackupRow(Icons.Rounded.Refresh, stringResource(R.string.chat_backups_again), retryText(current)) { open = true }
-        AgoraDropdownMenu(open, { open = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        NoirDropdownMenu(open, { open = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
             RETRY_CHOICES.forEach { choice ->
-                AgoraDropdownMenuItem(
+                NoirDropdownMenuItem(
                     text = { Text(retryText(choice)) },
                     leadingIcon = { if (choice == current) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary) },
                     onClick = { onPick(choice); open = false },

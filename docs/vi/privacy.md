@@ -25,7 +25,7 @@ Báo cáo sự cố không bao giờ được tải lên tự động và không
 
 ## Sao lưu và bí mật { #backups-and-secrets }
 
-A `.agora` Xuất là một kho lưu trữ zip. Nếu bạn bao gồm các khóa / bí mật API một cách rõ ràng, các giá trị đó không được mã hóa bên trong kho lưu trữ. Giữ tệp đó ở chế độ riêng tư và xóa các bản sao bạn không cần nữa.
+A `.noir` Xuất là một kho lưu trữ zip. Nếu bạn bao gồm các khóa / bí mật API một cách rõ ràng, các giá trị đó không được mã hóa bên trong kho lưu trữ. Giữ tệp đó ở chế độ riêng tư và xóa các bản sao bạn không cần nữa.
 
 ## Proxy và vận chuyển { #proxy-and-transport }
 

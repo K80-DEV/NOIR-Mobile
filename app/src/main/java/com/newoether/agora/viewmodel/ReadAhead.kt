@@ -47,7 +47,7 @@ internal class ReadAhead(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                DebugLog.d("AgoraVM", "Reading ahead did not work: ${error.javaClass.simpleName}")
+                DebugLog.d("NoirVM", "Reading ahead did not work: ${error.javaClass.simpleName}")
             }
         }
     }

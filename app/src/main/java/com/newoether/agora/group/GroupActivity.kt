@@ -11,7 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.lifecycle.lifecycleScope
 import com.newoether.agora.ActivityLanguage
-import com.newoether.agora.AgoraApplication
+import com.newoether.agora.NoirApplication
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.ui.group.GroupModels
 import com.newoether.agora.ui.group.GroupScreens
@@ -33,7 +33,7 @@ class GroupActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) receive(intent)
         lifecycleScope.launch {
-            val container = (application as AgoraApplication).awaitContainer()
+            val container = (application as NoirApplication).awaitContainer()
             if (container == null) {
                 finish()
                 return@launch
@@ -51,7 +51,7 @@ class GroupActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        runCatching { (application as AgoraApplication).requireContainer().groups.presence.closed(false) }
+        runCatching { (application as NoirApplication).requireContainer().groups.presence.closed(false) }
     }
 
     override fun onNewIntent(intent: Intent) {

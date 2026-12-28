@@ -61,7 +61,7 @@
     </queries>
 
     <application
-        android:name=".AgoraApplication"
+        android:name=".NoirApplication"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -71,7 +71,7 @@
         android:roundIcon="@mipmap/ic_noir"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/Theme.Agora.Starting">
+        android:theme="@style/Theme.Noir.Starting">
         <!-- GPU and NPU drivers for local models. Pixels use their own name for OpenCL. -->
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <uses-native-library android:name="libOpenCL-pixel.so" android:required="false" />
@@ -109,7 +109,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Agora"
+            android:theme="@style/Theme.Noir"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -158,12 +158,12 @@
             android:name=".applock.AppLockActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
             android:exported="false"
-            android:theme="@style/Theme.Agora" />
+            android:theme="@style/Theme.Noir" />
 
         <activity
-            android:name=".AskAgoraActivity"
+            android:name=".AskNoirActivity"
             android:exported="true"
-            android:label="@string/ask_agora_action"
+            android:label="@string/ask_noir_action"
             android:noHistory="true"
             android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
@@ -178,7 +178,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:theme="@style/Theme.Agora.Translucent">
+            android:theme="@style/Theme.Noir.Translucent">
             <intent-filter>
                 <action android:name="android.intent.action.ASSIST" />
                 <action android:name="android.intent.action.VOICE_COMMAND" />
@@ -190,7 +190,7 @@
             android:name=".assistant.AssistantSetupActivity"
             android:exported="true"
             android:label="@string/assistant_title"
-            android:theme="@style/Theme.Agora" />
+            android:theme="@style/Theme.Noir" />
         <!-- Optional: reads and answers message notifications. Runs only after the user allowed it in Android. -->
         <service
             android:name=".assistant.NoirNotificationService"
@@ -290,7 +290,7 @@
         </provider>
 
         <service
-            android:name=".service.AgoraForegroundService"
+            android:name=".service.NoirForegroundService"
             android:foregroundServiceType="dataSync"
             android:exported="false" />
 
@@ -335,7 +335,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
             android:windowSoftInputMode="adjustResize"
             android:label="@string/group_title"
-            android:theme="@style/Theme.Agora">
+            android:theme="@style/Theme.Noir">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -359,7 +359,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
             android:windowSoftInputMode="adjustResize"
             android:label="@string/meeting_title"
-            android:theme="@style/Theme.Agora" />
+            android:theme="@style/Theme.Noir" />
         <!-- Two people who speak different languages. -->
         <activity
             android:name=".translate.TranslatorActivity"
@@ -368,7 +368,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
             android:windowSoftInputMode="adjustResize"
             android:label="@string/translator_title"
-            android:theme="@style/Theme.Agora" />
+            android:theme="@style/Theme.Noir" />
         <service
             android:name=".meeting.MeetingService"
             android:foregroundServiceType="microphone|specialUse"

@@ -47,7 +47,7 @@ const TEXT = {
     remote: "Remote",
     newChat: "New Chat", syncChat: "Sync Chat", localChat: "On this device", reviewSync: "Review sync",
     syncStatus: { synced: "Synced", syncing: "Syncing", paused: "Sync paused", blocked: "Sync blocked", pending: "Sync pending" },
-    // Product name, never translated. ChatWelcomeContent reads welcome_to_agora on the phone.
+    // Product name, never translated. ChatWelcomeContent reads welcome_to_noir on the phone.
     welcome: "NOIR WebUI",
     settings: "Settings",
     conversationSearch: "Search",
@@ -58,7 +58,7 @@ const TEXT = {
     contextPartSystem: "System prompt", contextPartTools: "Tools", contextPartMessages: "Messages",
     contextPartFree: "Free", contextPartReserved: "Reserved",
     noSystemPrompt: "No system prompt", globalDefault: title => `Global Default (${title})`,
-    askAgora: "Ask NOIR anything...",
+    askNoir: "Ask NOIR anything...",
     expand: "Expand",
     collapse: "Collapse",
     addAttachment: "Add Attachment",
@@ -202,7 +202,7 @@ const TEXT = {
     remote: "远程",
     newChat: "新对话", syncChat: "同步对话", localChat: "仅在本机", reviewSync: "检查同步范围",
     syncStatus: { synced: "已同步", syncing: "同步中", paused: "同步已暂停", blocked: "同步受阻", pending: "待同步" },
-    // Product name, never translated. ChatWelcomeContent reads welcome_to_agora on the phone.
+    // Product name, never translated. ChatWelcomeContent reads welcome_to_noir on the phone.
     welcome: "NOIR WebUI",
     settings: "设置",
     conversationSearch: "搜索",
@@ -213,7 +213,7 @@ const TEXT = {
     contextPartSystem: "系统提示", contextPartTools: "工具", contextPartMessages: "消息",
     contextPartFree: "空闲", contextPartReserved: "预留",
     noSystemPrompt: "无系统指令", globalDefault: title => `全局默认 (${title})`,
-    askAgora: "向 NOIR 提问...",
+    askNoir: "向 NOIR 提问...",
     expand: "展开",
     collapse: "收起",
     addAttachment: "添加附件",

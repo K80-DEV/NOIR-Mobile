@@ -70,7 +70,7 @@ import com.newoether.agora.ui.components.OPTION_HIGHLIGHT_SHAPE
 import com.newoether.agora.phone.PhoneUseIcon
 import com.newoether.agora.ui.components.SmoothBottomSheet
 import com.newoether.agora.ui.components.smoothSheetBottomPadding
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.viewmodel.SessionToolCatalog
 import com.newoether.agora.viewmodel.SessionToolEntry
 import com.newoether.agora.viewmodel.SessionToolGroupTools
@@ -210,7 +210,7 @@ private fun GroupRow(
     onExpand: () -> Unit,
     onToolClick: (String) -> Unit,
 ) {
-    val motion = LocalAgoraMotionPolicy.current
+    val motion = LocalNoirMotionPolicy.current
     val spatial = motion.allowSpatialTransitions
     // Same curves as the thinking card's expand and collapse (MessageItemTimeline).
     val chevron by animateFloatAsState(
@@ -266,7 +266,7 @@ private fun GroupRow(
  */
 @Composable
 private fun ToolRow(tool: SessionToolEntry, expanded: Boolean, onClick: () -> Unit) {
-    val spatial = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val spatial = LocalNoirMotionPolicy.current.allowSpatialTransitions
     Column(
         modifier = Modifier
             .fillMaxWidth()

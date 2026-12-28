@@ -92,8 +92,8 @@ import com.newoether.agora.translate.Side
 import com.newoether.agora.translate.Talk
 import com.newoether.agora.translate.Translator
 import com.newoether.agora.translate.TranslatorOptions
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import com.newoether.agora.ui.fold.LocalFoldState
 import com.newoether.agora.ui.fold.rememberDeskFold
 import kotlinx.coroutines.flow.StateFlow
@@ -255,9 +255,9 @@ private fun LanguageButton(side: Side, code: String, found: String, onChoose: (S
         Column { Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant); Text(shown, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Icon(Icons.Rounded.ArrowDropDown, null)
     }
-    AgoraDropdownMenu(open, { open = false }, Modifier.heightIn(max = 420.dp)) {
-        if (side == Side.B) AgoraDropdownMenuItem(text = { Text(auto) }, onClick = { open = false; onChoose("") })
-        Interpreter.languages.forEach { (key, name) -> AgoraDropdownMenuItem(text = { Text(name) }, onClick = { open = false; onChoose(key) }) }
+    NoirDropdownMenu(open, { open = false }, Modifier.heightIn(max = 420.dp)) {
+        if (side == Side.B) NoirDropdownMenuItem(text = { Text(auto) }, onClick = { open = false; onChoose("") })
+        Interpreter.languages.forEach { (key, name) -> NoirDropdownMenuItem(text = { Text(name) }, onClick = { open = false; onChoose(key) }) }
     }
 }
 

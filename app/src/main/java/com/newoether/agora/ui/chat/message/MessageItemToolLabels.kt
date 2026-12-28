@@ -13,9 +13,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.newoether.agora.R
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.phone.PhoneUseIcon
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 
 /**
  * The only localization layer for tool cards. Parsing and lifecycle inference live in

@@ -77,7 +77,6 @@
     <string name="tts_options">再生</string>
     <string name="tts_voice">音声</string>
     <string name="tts_voice_desc">音声合成に使用する話者</string>
-    <string name="tts_voice_presets">音声プリセット</string>
     <string name="tts_voice_system_default">システム既定</string>
     <string name="tts_speed">速度</string>
     <string name="tts_speed_desc">生成音声の再生速度</string>

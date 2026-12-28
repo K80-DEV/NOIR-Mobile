@@ -24,8 +24,8 @@ import kotlinx.coroutines.launch
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.R
 import com.newoether.agora.ui.chat.search.DrawerSearchBar
-import com.newoether.agora.ui.motion.AgoraMotionPolicy
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.NoirMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.model.ChatConversation
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -53,7 +53,7 @@ class ChatDrawerContentTest {
                 preferredWidth = preferredWidth,
                 wideList = WideChatList(true) {},
                 drawerEnabled = true,
-                motionPolicy = AgoraMotionPolicy(reduceMotion = true),
+                motionPolicy = NoirMotionPolicy(reduceMotion = true),
                 onDrawerProgress = {},
                 drawerContent = { _, _ ->
                     Box(Modifier.fillMaxWidth().height(48.dp).testTag("drawer"))
@@ -82,7 +82,7 @@ class ChatDrawerContentTest {
         var wanted by mutableStateOf<Boolean?>(null)
         lateinit var state: ChatDrawerState
         lateinit var scope: kotlinx.coroutines.CoroutineScope
-        val motion = AgoraMotionPolicy(reduceMotion = true)
+        val motion = NoirMotionPolicy(reduceMotion = true)
         compose.setContent {
             state = rememberChatDrawerState()
             scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -144,7 +144,7 @@ class ChatDrawerContentTest {
         var reduced by mutableStateOf(false)
         var width by mutableStateOf(328.dp)
         compose.setContent {
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduced)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduced)) {
                 MaterialTheme {
                     Box(Modifier.width(width)) { DrawerSearchBar(query, { query = it }) }
                 }
@@ -187,7 +187,7 @@ class ChatDrawerContentTest {
         val resources = ApplicationProvider.getApplicationContext<Application>().resources
         var reduced by mutableStateOf(false)
         compose.setContent {
-            CompositionLocalProvider(LocalAgoraMotionPolicy provides AgoraMotionPolicy(reduced)) {
+            CompositionLocalProvider(LocalNoirMotionPolicy provides NoirMotionPolicy(reduced)) {
                 MaterialTheme { Box(Modifier.width(328.dp)) { DrawerSearchBar("", {}) } }
             }
         }
@@ -372,7 +372,7 @@ class ChatDrawerContentTest {
         assertTrue(source.contains("animationSpec = tween(durationMillis = 250)"))
         assertTrue(source.contains("color = selectionContainerColor"))
         assertTrue(source.contains("color = selectionContentColor"))
-        val trailing = source.substringAfter("DrawerTrailingStatus(").substringBefore("AgoraDropdownMenu(")
+        val trailing = source.substringAfter("DrawerTrailingStatus(").substringBefore("NoirDropdownMenu(")
         assertTrue(trailing.contains("indicator, selectionIndicatorColor"))
         val slot = File(root,
             "app/src/main/java/com/newoether/agora/ui/chat/DrawerPeerLabel.kt").readText()

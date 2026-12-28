@@ -77,7 +77,6 @@
     <string name="tts_options">재생</string>
     <string name="tts_voice">음성</string>
     <string name="tts_voice_desc">음성 합성에 사용할 화자 음성</string>
-    <string name="tts_voice_presets">음성 프리셋</string>
     <string name="tts_voice_system_default">시스템 기본값</string>
     <string name="tts_speed">속도</string>
     <string name="tts_speed_desc">생성된 음성의 재생 속도</string>

@@ -1,6 +1,5 @@
 package com.newoether.agora.data.repository
 
-import android.content.Context
 import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.data.SettingsShellDeviceStore
 import com.newoether.agora.data.ShellDeviceConfig

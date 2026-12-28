@@ -1,56 +1,39 @@
 <div align="center">
   <img src="app/src/main/assets/noir-emblem.svg" alt="NOIR" width="112" />
 # NOIR Android
-Android client for [NOIR](https://github.com/K80-DEV/noir) — your own self-hosted AI home.
-The app runs locally, and pairs with your own NOIR server for sync, tasks and approvals.
+Your AI on your phone, with your own keys, your own models or your own server.
 
-**Status: Beta.** Security-audited across nine documented rounds with regression
-tests; review continues in places. Still, do not expose the server to the public
-internet yet — run it on your LAN or behind a tunnel you control. Multi-factor
-authentication is integrated and lands in a future release.
+**Status: beta.** NOIR is made for use at home and over a VPN. The code is tested and
+reviewed before each release, but nobody outside the project has audited it yet.
 
 [GPLv3 license](LICENSE) · [Manual](docs/en/index.md) · [NOIR server](https://github.com/K80-DEV/noir)
 </div>
 
 ## What this is
 
-NOIR for Android is an open-source AI client (GPL-3.0) modified from
-[Agora](https://github.com/newo-ether/Agora) by Newo Ether. Chat history lives on
-your device by default. Bring your own provider, connect to your own NOIR server,
-or run a GGUF model on the phone itself. Everything network-facing is optional and
-off until you turn it on.
+NOIR for Android is an open-source AI app (GPL-3.0). Your chats stay on your phone.
+You choose where the answers come from: a provider with your own key, a model that runs
+on the phone, or your own [NOIR server](https://github.com/K80-DEV/noir). There is no
+account with us, no relay and no analytics.
 
-## What makes it NOIR
+## With your own NOIR server
 
-These are the features this fork added on top of Agora. All of them need your own
-[NOIR](https://github.com/K80-DEV/noir) server; none of them is required for the
-app to work standalone.
+The app works alone. With a server at home, phone and browser become one:
 
-| With your own NOIR server | What you can do |
+| | What you can do |
 | --- | --- |
-| **Two-way sync** | Chats with branches, attachments and full history move between the server website and the phone; switch models mid-chat and keep going. If both sides changed the same thing, the app asks which version to keep. |
-| **Tasks on either side** | Save a prompt to run on the phone, on the server, or server-then-phone — manually, once, or on a schedule. |
-| **Command approvals** | The server asks before it runs something on your machine; you approve or deny from the phone, in chat or on the approvals screen. |
-| **Push messages** | Optional UnifiedPush delivery, so tasks and approvals can reach the phone while it is closed. |
-| **Usage and cache transparency** | Per-model, per-day token and cache accounting in **Settings → Usage**. The model's own limits still apply. |
-| **Conch** | Run commands, monitor jobs, search and edit files, inspect images and transfer files across hosts. |
-| **SSH** | Run commands and work with remote files using a password or private key. Verify and pin the host key. Durable jobs and `file_transfer` require a different target. |
-| **[Local Sandbox](docs/en/sandbox.md)** | Run Linux tools on the phone in a PRoot environment. Choose Alpine, Debian or Ubuntu. Each distribution keeps its own packages and files. |
-
-**Long jobs.** With Local Sandbox or Conch, a foreground wait can expire while the command keeps running. Use the job ID to check output, wait longer or stop the job without running it twice.
-
-**File transfers.** `file_transfer` copies one file of up to **1 GiB** between Local Sandbox and Conch, between Conch hosts or within one target. It keeps the source and verifies SHA-256 before publishing the destination. The model receives a receipt without the file bytes. Viewing the image is a separate tool call.
+| **[Two-way sync](docs/en/noir-sync.md)** | Chats with branches and files, memories, skills, prompts, settings, connections and, if you want, keys. If both sides changed the same thing, the app asks which version to keep. |
+| **Tasks on either side** | Save a prompt to run on the phone, on the server, or on the server first and then on the phone. |
+| **Command approvals** | The server asks before it runs something on your machine. Approve or deny from the phone. |
+| **Push messages** | Optional UnifiedPush messages when a task is done or an approval waits, also while the app is closed. |
+| **[Group chats](docs/en/group-chats.md)** | Several people and their own AIs in one chat, hosted by a phone or the server. |
 
 ## Phone Use
-
-**Phone Use needs the F-Droid build of the app.** The Google Play build excludes it.
 
 Open **Settings → Tools → Phone Use**. Choose Accessibility, Shizuku or Root Access, grant the required permissions and set an app allowlist or blocklist. The agent reads the screen as a short list, does several steps in one go, such as opening an app, picking a contact and sending a text, and can also use screenshots and exact positions. You can limit how many recent screenshots the model receives and stop control from the phone.
 With Shizuku, **Background Screen** runs apps on a separate virtual display. For example, ask the agent to check a delivery status in a shopping app while you keep reading on the main screen. Tap the floating preview to watch it full screen. On an unfolded phone or a tablet, it is shown beside the chat instead. On other phones, a button on the preview puts it above the chat.
 
-[Setup guide](docs/en/noir-sync.md)
-
-## On-device AI
+## Models
 
 Choose how you want to run your first model.
 
@@ -92,26 +75,15 @@ Choose which tool groups a conversation can use. The model can call tools over s
 | **[Tasks and Loops](docs/en/automation.md)** | Save a prompt to run manually, once or on a recurring schedule, including cron. Use a Loop to revisit the same conversation at an interval with a cycle limit. Android power settings can delay background runs. |
 | **[Foldables and tablets](docs/en/appearance.md#foldables-and-tablets)** | Open two chats or a file side by side, stand the phone on a table and talk to a face, or answer from the front screen of a flip. |
 
-## Optional desktop companions
+## Shell and remote work
 
-Two feature families were inherited from the Agora desktop ecosystem. Both are
-optional, both work without a NOIR server, and neither is required for anything
-above.
+Open **Settings → Shell** to give the AI somewhere to work. A command that takes long keeps running after the wait ends; the job ID shows its output later or stops it.
 
-- **Shell and file access.** Open **Settings → Shell**. Targets include Conch hosts,
-  SSH hosts (password or key, with host-key pinning) and the phone's own PRoot
-  sandbox ([Local Sandbox](docs/en/sandbox.md): Alpine, Debian or Ubuntu). Foreground
-  waits can expire while a command keeps running — use the job ID to read output,
-  wait longer or stop it. `file_transfer` copies one file of up to **1 GiB** between
-  targets and verifies SHA-256 before publishing the destination; the model receives
-  a receipt without the file bytes.
-- **Phone Use and remote coding sessions.** **Phone Use** (F-Droid build only;
-  Accessibility, Shizuku or Root) lets the agent operate allowed Android apps,
-  including a separate Shizuku virtual display. **Remote** follows Codex and Claude
-  Code sessions from a Windows PC running [Filo](https://github.com/newo-ether/filo):
-  add the device URL and token, choose a source, follow and steer where the native
-  client allows it. Pairing a PC does not grant shell access or control of a
-  coding session; each target grants what it grants.
+- **[Local Sandbox](docs/en/sandbox.md)** runs Alpine, Debian or Ubuntu tools on the phone itself.
+- **SSH** uses a password or key and pins the host key.
+- **[Conch](docs/en/shell.md)** runs jobs, edits files and shows images on other computers.
+- **`file_transfer`** copies one file of up to 1 GiB between these places and checks its SHA-256 before it appears at the destination.
+- **Remote** follows Codex and Claude Code sessions on a PC that runs [Filo](https://github.com/newo-ether/filo).
 
 ## Voice and media
 
@@ -137,13 +109,13 @@ NOIR stores chat history locally and sends model requests directly to the provid
 
 - **Review what leaves the device.** Requests may include history, memories, attachments, screenshots and tool results. Remote embedding and speech services receive the text or audio they process. Review proxy bypass rules for local services.
 - **Limit access.** Shell commands run with the target account's permissions. A Conch API key enables application-layer encryption. Without one, Conch sends plain JSON and relies on HTTPS for confidentiality. Use WebUI only on trusted networks.
-- **Back up deliberately.** [Import or export](docs/en/import-export.md) selected data in `.agora` ZIP archives, schedule backups that reuse unchanged data, or import Kai, Kate (Alexandria), ChatGPT and Claude histories. A password can protect them; without one, everything in the archive can be read. Android normally protects secret settings with Keystore-backed AES-GCM, but legacy values and an encryption-failure fallback can leave plaintext in DataStore.
+- **Back up deliberately.** [Import or export](docs/en/import-export.md) selected data as `.noir` files, schedule backups that reuse unchanged data, or import Kai, Kate (Alexandria), ChatGPT and Claude histories. A password can protect them; without one, everything in the archive can be read. Android normally protects secret settings with Keystore-backed AES-GCM, but legacy values and an encryption-failure fallback can leave plaintext in DataStore.
 
 Inspect request and token activity in **Settings → Usage**, and set optional daily and monthly spending limits there. Update checks can contact external services. Crash reports are sent only when you submit them. See [Privacy & Security](docs/en/privacy.md) and the [Privacy Policy](PRIVACY.md).
 
 ## Build from source
 
-NOIR uses Kotlin and Jetpack Compose with Room, DataStore and native Android components. Clone with submodules. The [CI workflow](.github/workflows/build.yml) uses JDK 21, Android SDK 36 and NDK `28.2.13676358`. For the F-Droid release build on Linux, set `ANDROID_HOME` to your SDK and follow the workflow's native build steps before Gradle.
+NOIR uses Kotlin and Jetpack Compose with Room, DataStore and native Android components. Clone with submodules. The [CI workflow](.github/workflows/build.yml) uses JDK 21, Android SDK 36 and NDK `28.2.13676358`. On Linux, set `ANDROID_HOME` to your SDK and follow the workflow's native build steps before Gradle.
 
 ```sh
 git clone --recurse-submodules <address of this repository> noir-android
@@ -166,17 +138,12 @@ Contributions are welcome through issues and pull requests. By submitting a pull
 
 **Upstream license history (Agora, not NOIR):** Agora v2.2.0 and later are released under the GNU General Public License v3.0, and v2.1.0 and earlier remain available under their [original MIT License](https://github.com/newo-ether/Agora/blob/9fc92fc3518c880158111ae1e9534ed8ffd09c6d/LICENSE). That is a version-based history of the upstream project; NOIR's own license is the GPL-3.0 stated above, and the current project is not offered under a choice of MIT or GPL.
 
-For GPL releases, redistributors must keep the copyright and license notices, state that they changed the files, and make the complete corresponding source available under the same license. The Agora name, logo, and screenshots are not covered by the code license, and modified builds must not imply that they are official or endorsed.
+For GPL releases, redistributors must keep the copyright and license notices, state that they changed the files, and make the complete corresponding source available under the same license. The Agora name, logo and screenshots are not covered by the code license. NOIR uses its own name, logo and pictures.
 
 Bundled third-party payloads keep their own licenses. Speech runs with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache License 2.0). The voice engine [Phonon](https://github.com/gradium-ai/xn-ptts) by Gradium (MIT or Apache License 2.0) is inside too; its notices are in `app/src/main/assets/licenses/phonon-NOTICE.txt`. NOIR contains no speech models. If you choose to, it downloads the voice separation models pyannote segmentation 3.0 (MIT, © CNRS) and CAM++ from 3D-Speaker (Apache License 2.0), and GTCRN by Rong Xiaobin (MIT) against noise. Push messages use the UnifiedPush connector and Google Tink, both under the Apache License 2.0. The Termux bootstrap and toolchain that NOIR provisions (see `build-proot.sh` and `thirdparty/`) include GPLv3 components, and their corresponding source is available from the upstream projects they come from.
 
-## Acknowledgements
+## Thanks
 
-NOIR for Android stands on [Agora](https://github.com/newo-ether/Agora) by
-**Newo Ether** — thank you for the foundation, the architecture and the license
-that lets this fork say thank you in public. The NOIR name, the sync daemon,
-tasks, approvals, push messages and the packaging around them are K80-DEV's work
-since 2026. Thank you to everyone who installs beta builds and reports what
-breaks — the list of names grows when its owners say so.
+NOIR for Android started from [Agora](https://github.com/newo-ether/Agora) by **Newo Ether**. Thank you for the foundation, and for the license that makes projects like this one possible. Thank you also to everyone who tries beta versions and reports what breaks.
 
 [Architecture](ARCHITECTURE.md) · [Development contracts](development/README.md) · [Manual sources](docs/en/) · [Documentation maintenance](development/documentation-maintenance.md)

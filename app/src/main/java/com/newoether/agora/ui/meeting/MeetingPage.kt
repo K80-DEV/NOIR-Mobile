@@ -68,8 +68,8 @@ import com.newoether.agora.meeting.Meetings
 import com.newoether.agora.meeting.Recording
 import com.newoether.agora.meeting.Turn
 import com.newoether.agora.meeting.clock
-import com.newoether.agora.ui.components.AgoraDropdownMenu
-import com.newoether.agora.ui.components.AgoraDropdownMenuItem
+import com.newoether.agora.ui.components.NoirDropdownMenu
+import com.newoether.agora.ui.components.NoirDropdownMenuItem
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -128,8 +128,8 @@ internal fun MeetingPage(meetings: Meetings, tools: MeetingTools, meeting: Meeti
                         if (search == null) Icon(Icons.Rounded.Search, stringResource(R.string.meeting_search)) else Icon(Icons.Rounded.Close, stringResource(R.string.cancel))
                     }
                     IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.meeting_more)) }
-                    AgoraDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        @Composable fun item(label: Int, onClick: () -> Unit) = AgoraDropdownMenuItem(text = { Text(stringResource(label)) }, onClick = { menu = false; onClick() })
+                    NoirDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        @Composable fun item(label: Int, onClick: () -> Unit) = NoirDropdownMenuItem(text = { Text(stringResource(label)) }, onClick = { menu = false; onClick() })
                         item(R.string.meeting_rename) { dialog = MeetingDialog.Title }
                         if (written) {
                             item(R.string.meeting_share_markdown) { tools.share("$fileName.md", "text/markdown", MeetingShare.Text(text.markdown(date))) }

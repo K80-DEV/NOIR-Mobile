@@ -4,7 +4,6 @@ import android.app.Application
 import java.io.File
 import java.io.IOException
 import kotlin.math.abs
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

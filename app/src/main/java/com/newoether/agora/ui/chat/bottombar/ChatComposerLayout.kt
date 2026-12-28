@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.newoether.agora.R
-import com.newoether.agora.ui.motion.LocalAgoraMotionPolicy
+import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
 import com.newoether.agora.ui.theme.ChatType
 import com.newoether.agora.ui.theme.WithChatFontSize
 import com.newoether.agora.ui.theme.currentChatFontDensity
@@ -52,7 +52,7 @@ internal fun ChatComposerLayout(
     attachmentContent: @Composable () -> Unit = {},
     controls: @Composable RowScope.() -> Unit,
 ) {
-    val allowSpatialTransitions = LocalAgoraMotionPolicy.current.allowSpatialTransitions
+    val allowSpatialTransitions = LocalNoirMotionPolicy.current.allowSpatialTransitions
     val composerOcclusionColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
     val composerOcclusionShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     val chatDensity = currentChatFontDensity()
@@ -134,7 +134,7 @@ internal fun ChatComposerLayout(
                         ),
                     placeholder = {
                         Text(
-                            stringResource(R.string.ask_agora),
+                            stringResource(R.string.ask_noir),
                             style = inputStyle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )

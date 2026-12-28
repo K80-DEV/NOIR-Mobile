@@ -268,7 +268,7 @@ class OllamaProvider : LlmProvider {
                     requiredArrayFields = setOf("messages"),
                 )
                 DebugLog.d(
-                    "AgoraAPI",
+                    "NoirAPI",
                     "[Ollama] request model=${config.modelId} messages=${requestBody.messages.size} " +
                         "tools=${config.tools?.size ?: 0}",
                 )
@@ -418,7 +418,7 @@ class OllamaProvider : LlmProvider {
                                 if (streamError != null || sawDone) break
                             } catch (e: Exception) {
                                 DebugLog.e(
-                                    "AgoraAPI",
+                                    "NoirAPI",
                                     "[Ollama] malformed stream payload exception=${e.javaClass.simpleName}",
                                 )
                                 streamError = GenerationError.SseParse(
@@ -439,7 +439,7 @@ class OllamaProvider : LlmProvider {
                             streamError = streamError,
                             timedOut = timedOut,
                         )
-                        DebugLog.d("AgoraSSE", "[Ollama] ${termination.describe()}")
+                        DebugLog.d("NoirSSE", "[Ollama] ${termination.describe()}")
                         if (termination.isRetryable && attempt < maxAttempts) {
                             emit(
                                 StreamEvent.Retrying(
@@ -459,7 +459,7 @@ class OllamaProvider : LlmProvider {
                         val errorRaw = handle.errorBody.orEmpty()
                         val responseBytes = errorRaw.toByteArray(Charsets.UTF_8).size
                         DebugLog.e(
-                            "AgoraAPI",
+                            "NoirAPI",
                             "[Ollama] HTTP ${handle.code} responseBytes=$responseBytes",
                         )
 
@@ -486,7 +486,7 @@ class OllamaProvider : LlmProvider {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: RequestFormatException) {
-            DebugLog.e("AgoraAPI", "[Ollama] blocked invalid request: ${e.violations.joinToString()}")
+            DebugLog.e("NoirAPI", "[Ollama] blocked invalid request: ${e.violations.joinToString()}")
             emit(StreamEvent.Error(GenerationError.RequestFormat("Ollama", e.violations.joinToString())))
         } catch (e: java.net.SocketTimeoutException) {
             emit(StreamEvent.Error(GenerationError.Timeout))
