@@ -14,6 +14,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.data.SpeechEngineType
 import com.newoether.agora.data.SpeechRecognitionConfig
@@ -21,6 +23,7 @@ import com.newoether.agora.data.SpeechRecognitionSettings
 import com.newoether.agora.data.TextToSpeechSettings
 import com.newoether.agora.data.repository.SettingsRepository
 import com.newoether.agora.translate.Sentences
+import com.newoether.agora.translate.TextTranslator
 import com.newoether.agora.translate.Translator
 import com.newoether.agora.translate.TranslatorOptions
 import com.newoether.agora.translate.TranslatorWork
@@ -74,12 +77,14 @@ class TranslatorScreenTest {
         every { selectedModel } returns MutableStateFlow("Ollama:qwen")
     }
 
-    private fun show() {
+    private val asked = mutableListOf<String>()
+
+    private fun show(given: String? = null) {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
         val ear = SpeechRecognitionConfig(id = "c", name = "Whisper of the house", type = SpeechEngineType.CLOUD, baseUrl = "http://home")
         val tools = TranslatorTools(translator, options, { options.value = it(options.value) }, MutableStateFlow(SpeechRecognitionSettings(configs = listOf(ear))),
             MutableStateFlow(TextToSpeechSettings()), { true }, models, {}, {}, {})
-        compose.setContent { MaterialTheme(darkColorScheme()) { Surface { TranslatorScreens(tools) {} } } }
+        compose.setContent { MaterialTheme(darkColorScheme()) { Surface { TranslatorScreens(tools, {}, TextTranslator(CoroutineScope(Dispatchers.Unconfined), { _, question -> asked += question; "Hallo **du**</s>" }) { "no answer" }, given) } } }
     }
 
     private fun shot(name: String) {
@@ -137,5 +142,29 @@ class TranslatorScreenTest {
         compose.onNodeWithContentDescription("Translator options").performClick()
         compose.onNodeWithText("Whisper of the house").assertExists()
         shot("tr-4")
+    }
+
+    @Test fun typedTextIsTranslated() {
+        show()
+        compose.onNodeWithContentDescription("Translate text").performClick()
+        compose.onNodeWithText("Translate").assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextInput("Hello **you**")
+        compose.onNodeWithText("Translate").performClick()
+        compose.onNodeWithText("Hallo **du**").assertExists()
+        assertTrue("Hello **you**" in asked.single())
+        shot("tr-5")
+    }
+
+    @Test fun aMessageIsTranslatedAtOnce() {
+        show("Good night")
+        compose.onNodeWithText("Hallo **du**").assertExists()
+        assertTrue("Good night" in asked.single())
+    }
+
+    @Test fun aLongTextStaysWhole() {
+        val text = (1..400).joinToString("") { "Sentence number $it. " + if (it % 9 == 0) "\n\n" else "" } + "x".repeat(7000)
+        val pieces = TextTranslator.pieces(text)
+        assertEquals(text, pieces.joinToString(""))
+        assertTrue(pieces.size > 4 && pieces.all { it.length <= TextTranslator.PIECE })
     }
 }

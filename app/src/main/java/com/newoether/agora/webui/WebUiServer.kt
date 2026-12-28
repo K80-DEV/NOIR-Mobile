@@ -458,9 +458,10 @@ internal class WebUiServer(
             respondJson(HttpStatusCode.BadRequest, ErrorResponse("invalid_request"))
             return
         }
-        when (val result = auth.login(password)) {
+        when (val result = auth.login(password, request.cookies[DEVICE_COOKIE])) {
             is WebUiLoginResult.Success -> {
                 response.cookies.append(sessionCookie(result.sessionToken, maxAge = COOKIE_MAX_AGE))
+                response.cookies.append(sessionCookie(result.device, maxAge = COOKIE_MAX_AGE, name = DEVICE_COOKIE))
                 respondJson(HttpStatusCode.OK, SessionResponse(signedIn = true))
             }
             is WebUiLoginResult.WrongPassword -> respondJson(
@@ -528,8 +529,8 @@ internal class WebUiServer(
         respond(TextContent(json.encodeToString(body), ContentType.Application.Json, status))
     }
 
-    private fun ApplicationCall.sessionCookie(value: String, maxAge: Int?) = Cookie(
-        name = SESSION_COOKIE,
+    private fun ApplicationCall.sessionCookie(value: String, maxAge: Int?, name: String = SESSION_COOKIE) = Cookie(
+        name = name,
         value = value,
         maxAge = maxAge,
         path = "/",
@@ -553,6 +554,8 @@ internal class WebUiServer(
         // Browser retention ceiling, renewed on authenticated checks; the server has no expiry.
         const val COOKIE_MAX_AGE = 400 * 24 * 60 * 60
         const val SESSION_COOKIE = "agora_session"
+        /** Stays after signing out, see [WebUiAuth]. */
+        const val DEVICE_COOKIE = "noir_device"
         const val INDEX = "index.html"
         const val MONO_FONT_PATH = "/fonts/mono"
         const val TOOL_IMAGE_PATH = "/api/tool-images"

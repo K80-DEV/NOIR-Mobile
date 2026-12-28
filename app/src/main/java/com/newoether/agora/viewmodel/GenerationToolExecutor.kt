@@ -1,6 +1,6 @@
 package com.newoether.agora.viewmodel
 
-import com.newoether.agora.api.util.MALFORMED_TOOL_CALL_NAME
+import com.newoether.agora.api.util.isMalformedToolCall
 import com.newoether.agora.api.util.malformedToolCallResultText
 import android.app.Application
 import com.newoether.agora.api.ToolDefinition
@@ -236,7 +236,7 @@ internal class GenerationToolExecutor private constructor(
         call.rejectionText?.let { text ->
             return call.result(ToolExecutionResult(text = text, isError = true))
         }
-        if (call.name == MALFORMED_TOOL_CALL_NAME) {
+        if (isMalformedToolCall(call.name)) {
             // Stand-in for a damaged call: never executed, answered with what was wrong.
             return call.result(
                 ToolExecutionResult(text = malformedToolCallResultText(call.arguments), isError = true),

@@ -6,15 +6,19 @@ import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.data.DataExporter.ExportCategory
 import com.newoether.agora.data.DataImporter.ImportStrategy
+import com.newoether.agora.util.SecretCrypto
 import com.newoether.agora.viewmodel.ImportExportManager
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -67,9 +71,9 @@ class EncryptedExportTest {
         assertEquals("very secret", File(home, "notes.md").readText())
     }
 
-    private fun manager() = ImportExportManager(
+    private fun manager(scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined)) = ImportExportManager(
         context as Application, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), settings, mockk(relaxed = true),
-        mockk(relaxed = true), mockk(relaxed = true), CoroutineScope(Dispatchers.Unconfined), {}, {}, mockk(relaxed = true), {}, {},
+        mockk(relaxed = true), mockk(relaxed = true), scope, {}, {}, mockk(relaxed = true), {}, {},
         mockk(relaxed = true),
     )
 
@@ -103,6 +107,28 @@ class EncryptedExportTest {
         }
     }
 
+    @Test fun anExportGoesOnWhenItsScreenIsGone() = runBlocking {
+        val scope = CoroutineScope(Dispatchers.Unconfined).also { it.cancel() }
+        val manager = manager(scope)
+        val file = File(context.cacheDir, "background.noir").apply { delete() }
+        manager.exportData(Uri.fromFile(file), setOf(ExportCategory.SANDBOX), false)
+        withTimeout(20_000) { manager.session.running.first { it == null } }
+        assertTrue(file.length() > 0)
+        assertEquals("the user is told later", context.getString(com.newoether.agora.R.string.export_success), manager.session.notice.value)
+        manager.session.dismissNotice()
+        assertNotNull(importer.preview(Uri.fromFile(file)))
+    }
+
+    @Test fun theNameOfTheFileDoesNotMatter() = runBlocking {
+        for (name in listOf("Noir_export_2026-12-28.cairn", "old.agora", "new.noir")) {
+            val file = File(context.cacheDir, name)
+            File(export(null).path!!).copyTo(file, overwrite = true)
+            val manager = manager()
+            manager.previewImport(Uri.fromFile(file))
+            withTimeout(20_000) { assertNotNull(name, manager.importPreview.first { it != null }) }
+        }
+    }
+
     @Test fun anOrdinaryBackupNeverNeedsOne() = runBlocking {
         val manager = manager()
         manager.previewImport(export(null))
@@ -122,5 +148,23 @@ class EncryptedExportTest {
         assertFalse(store.saveAutoBackupPassword("long password"))
         assertFalse(store.autoBackupEncrypted.first())
         assertNull(store.autoBackupPassword())
+    }
+
+    @Test fun afterEncryptionIsTurnedOnTheNextBackupIsDueAtOnce() = runBlocking {
+        val store = SettingsManager(context)
+        store.saveLastBackupTimestamp(1_000)
+        mockkObject(SecretCrypto)
+        try {
+            every { SecretCrypto.encrypt(any()) } returns "enc:v1:x"
+            assertTrue(store.saveAutoBackupPassword("long password"))
+            assertTrue(store.backupPreferenceStore.snapshot().due(24 * 3600_000L))
+            store.saveLastBackupTimestamp(1_000)
+            assertTrue(store.saveAutoBackupPassword(null))
+            assertFalse("turning it off changes nothing", store.backupPreferenceStore.snapshot().due(24 * 3600_000L))
+        } finally {
+            unmockkObject(SecretCrypto)
+            store.saveAutoBackupPassword(null)
+            store.saveLastBackupTimestamp(0)
+        }
     }
 }

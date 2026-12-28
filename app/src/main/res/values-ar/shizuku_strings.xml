@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_page_title">Shizuku و Shevery</string>
+    <string name="shizuku_page_row">ما هما، وما الفرق بينهما، ومن أين تحصل عليهما</string>
+    <string name="shizuku_page_intro">يتيح هذان التطبيقان المجانيان لـ NOIR القيام بأمور لا يسمح بها Android عادةً إلا لجهاز كمبيوتر، مثل استخدام التطبيقات على شاشة مخفية أو تثبيت التحديثات دون سؤال. تحتاج إلى واحد منهما فقط.</string>
+    <string name="shizuku_about">الأصلي والخيار البسيط. بعد كل إعادة تشغيل للهاتف عليك تشغيله من جديد، ما لم يكن الهاتف بصلاحيات الروت.</string>
+    <string name="shevery_about">تطبيق أحدث مبني على Shizuku وبميزات أكثر. يمكنه أن يعمل تلقائيًا بعد إعادة التشغيل، ويمكن لـ NOIR تشغيله عند الحاجة. يتصل به NOIR مباشرة.</string>
+    <string name="shizuku_tap_get">اضغط لفتح صفحة التنزيل</string>
+    <string name="shizuku_tap_open">مثبّت. اضغط لفتحه</string>
+    <string name="shizuku_which_title">أيهما أختار؟</string>
+    <string name="shizuku_which">اختر Shizuku إن أردته بسيطًا ومعروفًا. واختر Shevery إن أردته أن يعمل تلقائيًا. إذا كان كلاهما يعمل، يستخدم NOIR أول من يستجيب.</string>
+    <string name="shizuku_start_title">كيفية التشغيل</string>
+    <string name="shizuku_start">في Android 11 والأحدث لا تحتاج إلى كمبيوتر. في Android 10 والأقدم تحتاج إليه بعد كل إعادة تشغيل. اضغط لفتح الدليل.</string>
+    <string name="shizuku_care_title">من الجيد أن تعرف</string>
+    <string name="shizuku_care">احصل عليهما من هاتين الصفحتين فقط. التطبيق الذي يملك هذا الوصول يستطيع التحكم في كثير من الهاتف، فاسمح به فقط للتطبيقات التي تثق بها.</string>
+    <string name="shevery_start_title">السماح لـ NOIR بتشغيل Shevery</string>
+    <string name="shevery_start_desc">عندما يحتاج إليه الذكاء الاصطناعي أو أحد التحديثات وهو لا يعمل</string>
+    <string name="shevery_start_info">في Shevery افتح الإعدادات ثم الأتمتة، وفعّل Connectors وانسخ الرمز. ألصقه هنا. يبقى مشفّرًا على هذا الهاتف.</string>
+    <string name="shevery_start_on">مفعّل. يشغّل NOIR تطبيق Shevery عند الحاجة.</string>
+    <string name="shevery_start_refused">رفض Shevery الطلب. تأكد من تفعيل Connectors ثم ألصق الرمز مرة أخرى.</string>
+    <string name="shevery_start_off">إيقاف</string>
+    <string name="shevery_token">الرمز</string>
+    <string name="shevery_keep_title">إبقاء تحكم NOIR بالهاتف مفعّلًا</string>
+    <string name="shevery_keep">يفتح قائمة خدمات إمكانية الوصول في Shevery. اضغط على القفل بجوار NOIR كي لا يوقفها Android.</string>
+    <string name="tool_call_unreadable">استدعاء أداة غير مقروء</string>
+    <string name="translator_text">ترجمة نص</string>
+    <string name="translator_text_hint">اكتب نصًا أو ألصقه</string>
+    <string name="translator_text_go">ترجمة</string>
+    <string name="translator_into">إلى: %s</string>
+    <string name="shevery_modules_title">وحدات من ذكائك الاصطناعي</string>
+    <string name="shevery_modules">اطلب من ذكائك الاصطناعي وحدة لـ Shevery. يكتبها ويسلّمها إلى Shevery الذي يسأل قبل تثبيتها. يحتاج الذكاء الاصطناعي لذلك إلى الطرفية أو التحكم بالهاتف. يمكن إيقاف سؤال NOIR المسبق مع سؤال الأوامر.</string>
+    <string name="shizuku_help_title">دع ذكاءك الاصطناعي يساعد</string>
+    <string name="shizuku_help">يمر معك بخطوات الإعداد</string>
+    <string name="shizuku_help_info">يستخدم ذكاؤك الاصطناعي لذلك التحكم بالهاتف عبر خدمة إمكانية الوصول في Android. إن كان هناك شيء ناقص يفتحه NOIR الآن؛ فعّله ثم اضغط هنا مرة أخرى. بعدها تُفتح محادثة فيها رسالة ما عليك إلا إرسالها. أما الإذن الأخير فتمنحه بنفسك.</string>
+    <string name="shizuku_help_request">ساعدني من فضلك في إعداد Shizuku أو Shevery على هذا الهاتف. استخدم التحكم بالهاتف لذلك.</string>
+</resources>

@@ -6,7 +6,7 @@
     <string name="phone_mode">وضع التشغيل</string>
     <string name="phone_mode_description">اختر طريقة التحكم في الجهاز.</string>
     <string name="phone_accessibility">تسهيل الاستخدام</string>
-    <string name="phone_shizuku">Shizuku</string>
+    <string name="phone_shizuku">Shizuku/Shevery</string>
     <string name="phone_root">صلاحية الجذر</string>
     <string name="phone_permissions">الأذونات</string>
     <string name="phone_permission_description">اضغط لمنح الإذن أو فتح إعداداته في النظام.</string>
@@ -14,13 +14,13 @@
     <string name="phone_missing">غير ممنوح</string>
     <string name="phone_overlay_permission">الظهور فوق التطبيقات الأخرى</string>
     <string name="phone_notifications_permission">الإشعارات</string>
-    <string name="phone_shizuku_installed">تثبيت Shizuku</string>
-    <string name="phone_shizuku_running">تشغيل Shizuku</string>
-    <string name="phone_shizuku_permission">إذن Shizuku</string>
+    <string name="phone_shizuku_installed">تثبيت Shizuku/Shevery</string>
+    <string name="phone_shizuku_running">تشغيل Shizuku/Shevery</string>
+    <string name="phone_shizuku_permission">إذن Shizuku/Shevery</string>
     <string name="phone_automation">السماح بالتشغيل التلقائي</string>
     <string name="phone_automation_description">السماح للمهام المجدولة والحلقات ووكلائها الفرعيين بتولي التحكم.</string>
     <string name="phone_background">الشاشة الخلفية</string>
-    <string name="phone_background_description">مع Shizuku فقط. تعمل التطبيقات على شاشة افتراضية مخفية، وتعرض نافذة معاينة عائمة ما يفعله الذكاء الاصطناعي. انقر عليها لملء الشاشة.</string>
+    <string name="phone_background_description">مع Shizuku/Shevery فقط. تعمل التطبيقات على شاشة افتراضية مخفية، وتعرض نافذة معاينة عائمة ما يفعله الذكاء الاصطناعي. انقر عليها لملء الشاشة.</string>
     <string name="phone_app_access">التحكم في الوصول إلى التطبيقات</string>
     <string name="phone_app_access_description">تقييد التطبيقات التي يمكن مراقبتها والتحكم فيها. يُسمح دائمًا بتطبيق NOIR.</string>
     <string name="phone_access_off">إيقاف</string>

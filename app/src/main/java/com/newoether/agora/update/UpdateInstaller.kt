@@ -19,6 +19,7 @@ internal class UpdateInstaller(private val context: Context) {
     private val shizuku by lazy { PhonePrivilegedConnection(context).apply { name = "update" } }
 
     fun shizukuReady() = shizuku.ready()
+    suspend fun startShevery() = com.newoether.agora.phone.SheveryStarter(context).startIfNeeded()
     fun askShizuku() = runCatching { shizuku.request() }
 
     /** [mayEnd] is asked at the last moment, because copying the file takes a while. False if it said no. */

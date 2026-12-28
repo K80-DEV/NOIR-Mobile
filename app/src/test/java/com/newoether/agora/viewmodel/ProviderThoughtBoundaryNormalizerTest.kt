@@ -525,6 +525,36 @@ class ProviderThoughtBoundaryNormalizerTest {
         )
     }
 
+    /** From a real chat: the model wrote a call while thinking, went on thinking, and its answer was lost. */
+    @Test
+    fun `thinking goes on after a call inside it and the answer is kept`() = runTest {
+        val call = "<tool_call>{\"name\":\"file_read\",\"arguments\":{\"path\":\"a `b\"}}</tool_call>"
+        val source = "One.$call\nTwo.\n$call Three</think>Good **answer** `x`."
+        fun List<StreamEvent>.thought() = filterIsInstance<StreamEvent.ThoughtChunk>().joinToString("") { it.thought }
+        fun List<StreamEvent>.text() = filterIsInstance<StreamEvent.TextChunk>().joinToString("") { it.text }
+        fun List<StreamEvent>.names() = flatMap { event ->
+            when (event) {
+                is StreamEvent.ToolCallRequest -> listOf(event.name)
+                is StreamEvent.ToolCallsRequest -> event.calls.map { it.name }
+                else -> emptyList()
+            }
+        }
+        for (size in listOf(1, 3, 7, source.length)) {
+            val events = normalize(source.chunked(size).map { StreamEvent.ThoughtChunk(it) }, TOOLS)
+            assertEquals("One.\nTwo.\n Three", events.thought())
+            assertEquals("Good **answer** `x`.", events.text())
+            assertEquals(setOf("file_read"), events.names().toSet())
+        }
+        // The provider itself says where the answer begins.
+        val switched = normalize(listOf(StreamEvent.ThoughtChunk("One.$call Two."), StreamEvent.TextChunk("Good answer.")), TOOLS)
+        assertEquals("One. Two.", switched.thought())
+        assertEquals("Good answer.", switched.text())
+        assertEquals(listOf("file_read"), switched.names())
+        val beside = normalize(listOf(StreamEvent.TextChunk("$call\n\nI look at the file.")), TOOLS)
+        assertEquals("I look at the file.", beside.text())
+        assertEquals(listOf("file_read"), beside.names())
+    }
+
     @Test
     fun `unterminated tool call inside reasoning fails as a malformed call`() = runTest {
         val events = normalize(

@@ -355,11 +355,12 @@ internal class ProviderStreamNormalizer(
                     onComplete = { addTextCandidate(it) },
                     onMalformed = { reportMalformed(it) },
                 )
-                if (taggedResidualText.isNotBlank()) {
-                    reportMalformed(
-                        "Tagged tool payload contained ordinary text",
-                        taggedResidualText.toString(),
-                    )
+                val beside = taggedResidualText.replace(CALL_WRAPPER, "").trim()
+                if (UNFINISHED_CALL.containsMatchIn(beside)) {
+                    reportMalformed("Provider ended before the tagged tool call was complete", beside)
+                } else if (beside.isNotEmpty()) {
+                    // What the model wrote beside its call is still the user's answer.
+                    downstream(StreamEvent.TextChunk(beside))
                 }
             }
         }
@@ -526,6 +527,8 @@ internal class ProviderStreamNormalizer(
 
     private companion object {
         val TAGGED_PREFIXES = listOf("<tool_call>", "<invoke", "<antml:invoke")
+        val CALL_WRAPPER = Regex("</?(?:antml:)?(?:function_calls|tool_calls?|invoke)>", RegexOption.IGNORE_CASE)
+        val UNFINISHED_CALL = Regex("^<(?:antml:)?invoke", RegexOption.IGNORE_CASE)
         val EXPLICIT_TOOL_START = Regex("^\\[?\\s*\\{\\s*\"(name|function)\"\\s*:")
     }
 }

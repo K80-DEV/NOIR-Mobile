@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_title">Chats als Blasen</string>
+    <string name="bubbles_desc">Antworten können als Blase über anderen Apps bleiben, wie bei Messengern. Tippe auf die Blase, um dort weiterzuchatten.</string>
+    <string name="bubbles_blocked">Android erlaubt es noch nicht. Tippe, um das zu ändern.</string>
+    <string name="bubbles_open">Als Blase öffnen</string>
+    <string name="bubbles_allow">Erlaube hier Bubbles für NOIR und versuche es dann noch einmal.</string>
+    <string name="bubbles_here">Dieser Chat ist jetzt in einer Blase.</string>
+    <string name="bubbles_you">Du</string>
+</resources>

@@ -68,8 +68,8 @@ internal fun startWebUiEngine(
  *
  * [WebUiService] keeps the process alive and calls [startServer]/[stopServer]; the Settings page
  * calls the `set*` functions. The server listens on every interface (LAN, Tailscale), so it only
- * runs while a password is set. With HTTPS on (the default), [WebUiTlsFront] owns the public port
- * and CIO listens only on loopback.
+ * runs while a password is set. [WebUiTlsFront] owns the public port, with HTTPS (the default) and
+ * without, and CIO listens only on loopback.
  */
 internal class WebUiController(
     private val appContext: Context,
@@ -126,6 +126,7 @@ internal class WebUiController(
         require(password.length >= MIN_PASSWORD_LENGTH) { "Password is too short" }
         val hash = withContext(Dispatchers.Default) { hasher.hash(password) }
         store.savePasswordHash(hash)
+        auth.forgetFailures()
     }
 
     /** Returns false when enabling is refused because no password is set. */
@@ -189,7 +190,7 @@ internal class WebUiController(
             val https = store.https.first()
             servingHttps = https
             publicPort = port
-            if (https) startHttps(port) else engine = startWebUiEngine(port, routes)
+            if (https) startHttps(port) else startPlain(port)
             WebUiStatus.Running(port, https)
         } catch (error: Exception) {
             closeServer()
@@ -220,6 +221,14 @@ internal class WebUiController(
         val (tlsPort, plainPort) = backend.engine.resolvedConnectors().map { it.port }
         tlsBackendPort = tlsPort
         tlsFront = WebUiTlsFront(identity, publicPort = port, tlsBackendPort = tlsPort, plainBackendPort = plainPort)
+    }
+
+    /** Without HTTPS the same front counts the connections, so that nobody can fill up the phone. */
+    private suspend fun startPlain(port: Int) {
+        val backend = startWebUiEngine(port = 0, routes = routes, host = WebUiTlsFront.LOOPBACK)
+        engine = backend
+        val plainPort = backend.engine.resolvedConnectors().first().port
+        tlsFront = WebUiTlsFront(null, publicPort = port, tlsBackendPort = NO_PORT, plainBackendPort = plainPort)
     }
 
     /** Closes whatever is open; safe after a partial start. Only called by [lifecycle]. */

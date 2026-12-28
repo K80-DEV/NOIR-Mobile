@@ -80,7 +80,7 @@ class SettingsUpdateSectionTest {
         compose.waitForIdle()
         assertEquals(14, settings.waitDays)
         settings = settings.copy(method = UpdateMethod.SHIZUKU)
-        compose.onNodeWithText("Shizuku is not ready").assertExists()
+        compose.onNodeWithText("Shizuku/Shevery is not ready").assertExists()
         settings = settings.copy(method = UpdateMethod.BROWSER)
         compose.onNodeWithText("Install updates automatically").assertDoesNotExist()
         compose.onNodeWithText("Security updates").assertExists()

@@ -19,6 +19,8 @@ internal data class TranslatorOptions(
     val a: String = "en",
     /** Empty: found out from what is said. */
     val b: String = "",
+    /** Typed text and messages are translated into this one. Empty: the same as [a]. */
+    val into: String = "",
     /** Ids of a recognizer, a chat model and a synthesizer. Null is the usual one. */
     val ear: String? = null,
     val model: String? = null,
@@ -33,7 +35,7 @@ internal data class TranslatorOptions(
 
 internal class TranslatorOptionsStore(private val prefs: SharedPreferences, phoneLanguage: String) {
     private val state = MutableStateFlow(TranslatorOptions(
-        a = prefs.getString("a", null) ?: phoneLanguage.takeIf { it in Interpreter.languages } ?: "en", b = prefs.getString("b", null).orEmpty(),
+        a = prefs.getString("a", null) ?: phoneLanguage.takeIf { it in Interpreter.languages } ?: "en", b = prefs.getString("b", null).orEmpty(), into = prefs.getString("into", null).orEmpty(),
         ear = prefs.getString("ear", null), model = prefs.getString("model", null), voice = prefs.getString("voice", null),
         aloud = prefs.getBoolean("aloud", true), opposite = prefs.getBoolean("opposite", false),
         pauseMs = prefs.getInt("pause", 800).coerceIn(300, 3_000), listenOver = prefs.getBoolean("over", false),
@@ -44,7 +46,7 @@ internal class TranslatorOptionsStore(private val prefs: SharedPreferences, phon
         state.update(how)
         val now = state.value
         prefs.edit {
-            putString("a", now.a); putString("b", now.b); putString("ear", now.ear); putString("model", now.model); putString("voice", now.voice)
+            putString("a", now.a); putString("b", now.b); putString("into", now.into); putString("ear", now.ear); putString("model", now.model); putString("voice", now.voice)
             putBoolean("aloud", now.aloud); putBoolean("opposite", now.opposite); putInt("pause", now.pauseMs); putBoolean("over", now.listenOver)
         }
     }
@@ -130,6 +132,12 @@ internal class Translator(private val scope: CoroutineScope, private val options
     fun again(said: Said) { scope.launch { speak(said) } }
     fun hush() = work.hush()
 
+    /** Reads a text aloud. A second time stops it. */
+    fun read(text: String, language: String) {
+        if (speaking.get()) return hush()
+        scope.launch { say(text, language) }
+    }
+
     private fun open(then: () -> Unit) {
         problem(null)
         if (options.value.a == options.value.b) return
@@ -193,10 +201,13 @@ internal class Translator(private val scope: CoroutineScope, private val options
     }
 
     private suspend fun speak(said: Said) {
-        if (said.translation.isBlank()) return
+        if (said.translation.isNotBlank()) say(said.translation, said.to)
+    }
+
+    private suspend fun say(text: String, language: String) {
         speaking.set(true)
         doing(Doing.SPEAKING)
-        try { work.say(said.translation, said.to) } finally { speaking.set(false); doing(null) }
+        try { work.say(text, language) } finally { speaking.set(false); doing(null) }
     }
 
     private fun doing(what: Doing?) = state.update { it.copy(doing = what ?: if (it.open || it.held != null) Doing.LISTENING else Doing.NOTHING) }

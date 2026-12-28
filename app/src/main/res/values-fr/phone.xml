@@ -6,7 +6,7 @@
     <string name="phone_mode">Mode de fonctionnement</string>
     <string name="phone_mode_description">Choisir la méthode de contrôle.</string>
     <string name="phone_accessibility">Accessibilité</string>
-    <string name="phone_shizuku">Shizuku</string>
+    <string name="phone_shizuku">Shizuku/Shevery</string>
     <string name="phone_root">Accès root</string>
     <string name="phone_permissions">Autorisations</string>
     <string name="phone_permission_description">Toucher pour autoriser ou ouvrir les paramètres système.</string>
@@ -14,13 +14,13 @@
     <string name="phone_missing">Manquante</string>
     <string name="phone_overlay_permission">Superposition sur les autres applications</string>
     <string name="phone_notifications_permission">Notifications</string>
-    <string name="phone_shizuku_installed">Shizuku installé</string>
-    <string name="phone_shizuku_running">Shizuku en cours</string>
-    <string name="phone_shizuku_permission">Autorisation Shizuku</string>
+    <string name="phone_shizuku_installed">Shizuku/Shevery installé</string>
+    <string name="phone_shizuku_running">Shizuku/Shevery en cours</string>
+    <string name="phone_shizuku_permission">Autorisation Shizuku/Shevery</string>
     <string name="phone_automation">Autoriser les exécutions automatiques</string>
     <string name="phone_automation_description">Autoriser les tâches planifiées, les boucles et leurs sous-agents à prendre le contrôle.</string>
     <string name="phone_background">Écran en arrière-plan</string>
-    <string name="phone_background_description">Shizuku uniquement. Les applis tournent sur un écran virtuel masqué et un aperçu flottant montre le travail de l\'IA. Touchez-le pour le plein écran.</string>
+    <string name="phone_background_description">Shizuku/Shevery uniquement. Les applis tournent sur un écran virtuel masqué et un aperçu flottant montre le travail de l\'IA. Touchez-le pour le plein écran.</string>
     <string name="phone_app_access">Accès aux applications</string>
     <string name="phone_app_access_description">Limiter les applications observables et contrôlables. NOIR reste toujours autorisé.</string>
     <string name="phone_access_off">Désactivé</string>

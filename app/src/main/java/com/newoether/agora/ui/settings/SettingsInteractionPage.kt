@@ -34,7 +34,7 @@ fun SettingsInteractionPage(viewModel: ChatViewModel, onBack: () -> Unit) {
         onEnabledChange = viewModel.settings::setAskUserEnabled,
         onTimeoutChange = viewModel.settings::setAskUserTimeoutMinutes,
         onBack = onBack,
-        links = { LinkSitesGroup(LinkSites.of(LocalContext.current)) },
+        links = { LinkSitesGroup(LinkSites.of(LocalContext.current)); BubblesGroup() },
     )
 }
 

@@ -61,6 +61,9 @@ internal fun Resources.toolDisplayName(segment: MessageSegment): String {
     // A malformed-call stand-in keeps the tool the model actually named. Label the card with that
     // name using the same localized title, while the resolver keeps UNKNOWN so the summary stays
     // the plain failure reason instead of inventing a shape for a call that never ran.
+    if (com.newoether.agora.api.util.isMalformedToolCall(toolName) &&
+        ToolPresentationResolver.malformedCallOriginals(toolName, segment.toolArgs)?.name == null
+    ) return getString(R.string.tool_call_unreadable)
     val sentName = ToolPresentationResolver
         .malformedCallOriginals(toolName, segment.toolArgs)
         ?.name?.let(com.newoether.agora.tool.BuiltInToolNames::canonical)

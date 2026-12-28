@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.ScreenRotationAlt
 import androidx.compose.material.icons.rounded.Stop
@@ -90,6 +91,7 @@ import com.newoether.agora.translate.Interpreter
 import com.newoether.agora.translate.Said
 import com.newoether.agora.translate.Side
 import com.newoether.agora.translate.Talk
+import com.newoether.agora.translate.TextTranslator
 import com.newoether.agora.translate.Translator
 import com.newoether.agora.translate.TranslatorOptions
 import com.newoether.agora.ui.components.NoirDropdownMenu
@@ -113,11 +115,17 @@ internal class TranslatorTools(
 )
 
 @Composable
-internal fun TranslatorScreens(tools: TranslatorTools, onClose: () -> Unit) {
+internal fun TranslatorScreens(tools: TranslatorTools, onClose: () -> Unit, writer: TextTranslator, given: String? = null) {
+    var writing by rememberSaveable { mutableStateOf(false) }
+    if (given != null) return TranslateTextPage(tools, writer, given, onClose)
+    if (writing) {
+        BackHandler { writing = false }
+        return TranslateTextPage(tools, writer, null) { writing = false }
+    }
     var choosing by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = choosing) { choosing = false }
     if (choosing) TranslatorOptionsPage(tools) { choosing = false }
-    else TranslatorTalk(tools, onOptions = { tools.translator.stop(); choosing = true }, onClose = onClose)
+    else TranslatorTalk(tools, onOptions = { tools.translator.stop(); choosing = true }, onWrite = { tools.translator.stop(); writing = true }, onClose = onClose)
 }
 
 private val SMALL_HEIGHT = 480.dp
@@ -125,7 +133,7 @@ private val SMALL_WIDTH = 560.dp
 private val WIDE = 700.dp
 
 @Composable
-private fun TranslatorTalk(tools: TranslatorTools, onOptions: () -> Unit, onClose: () -> Unit) {
+private fun TranslatorTalk(tools: TranslatorTools, onOptions: () -> Unit, onWrite: () -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val talk by tools.translator.talk.collectAsState()
     val options by tools.options.collectAsState()
@@ -140,7 +148,7 @@ private fun TranslatorTalk(tools: TranslatorTools, onOptions: () -> Unit, onClos
             onAgain = tools.translator::again, onDown = { if (allowed()) tools.translator.hold(side) else permission.launch(Manifest.permission.RECORD_AUDIO) }, onUp = tools.translator::release)
     }
     val controls: @Composable (Modifier) -> Unit = { modifier ->
-        Controls(talk, options, modifier, onClose, onOptions,
+        Controls(talk, options, modifier, onClose, onOptions, onWrite,
             onGo = { if (talk.open) tools.translator.stop() else if (allowed()) tools.translator.start() else permission.launch(Manifest.permission.RECORD_AUDIO) },
             onTurn = { tools.change { it.copy(opposite = !it.opposite) } }, onAloud = { if (options.aloud) tools.translator.hush(); tools.change { it.copy(aloud = !it.aloud) } })
     }
@@ -177,7 +185,7 @@ private fun TranslatorTalk(tools: TranslatorTools, onOptions: () -> Unit, onClos
 }
 
 @Composable
-private fun Controls(talk: Talk, options: TranslatorOptions, modifier: Modifier, onClose: () -> Unit, onOptions: () -> Unit, onGo: () -> Unit, onTurn: () -> Unit, onAloud: () -> Unit) = Column(modifier) {
+private fun Controls(talk: Talk, options: TranslatorOptions, modifier: Modifier, onClose: () -> Unit, onOptions: () -> Unit, onWrite: () -> Unit, onGo: () -> Unit, onTurn: () -> Unit, onAloud: () -> Unit) = Column(modifier) {
     HorizontalDivider()
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         IconButton(onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.notebook_close)) }
@@ -187,6 +195,7 @@ private fun Controls(talk: Talk, options: TranslatorOptions, modifier: Modifier,
             Text(stringResource(if (talk.open) R.string.translator_stop else R.string.translator_start), Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         FilledTonalIconToggleButton(options.aloud, { onAloud() }) { Icon(if (options.aloud) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.translator_aloud)) }
+        IconButton(onWrite) { Icon(Icons.Rounded.Keyboard, stringResource(R.string.translator_text)) }
         IconButton(onOptions) { Icon(Icons.Rounded.Tune, stringResource(R.string.translator_options)) }
     }
     if (talk.open || talk.held != null) LinearProgressIndicator({ talk.level }, Modifier.fillMaxWidth())

@@ -19,6 +19,13 @@ internal val implicitThinkingToolCallOpeners = listOf(
     "<antml:invoke",
 )
 
+/** Where such a call ends. What follows is thinking again, until one of the [implicitThinkingCloseMarkers]. */
+internal val implicitThinkingToolCallClosers = listOf(
+    "</tool_" + "call>",
+    "</" + "invoke>",
+    "</" + "antml:" + "invoke>",
+)
+
 internal val implicitThinkingCloseMarkers = listOf(
     "</think>",
     "</thinking>",

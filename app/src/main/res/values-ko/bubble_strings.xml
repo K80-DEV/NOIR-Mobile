@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_title">대화를 버블로</string>
+    <string name="bubbles_desc">메신저처럼 답변을 다른 앱 위에 버블로 띄워 둘 수 있습니다. 버블을 탭하면 거기서 대화를 이어갑니다.</string>
+    <string name="bubbles_blocked">Android에서 아직 허용하지 않았습니다. 탭하여 변경하세요.</string>
+    <string name="bubbles_open">버블로 열기</string>
+    <string name="bubbles_allow">여기에서 NOIR의 버블을 허용한 뒤 다시 시도하세요.</string>
+    <string name="bubbles_here">이 대화가 이제 버블에 있습니다.</string>
+    <string name="bubbles_you">나</string>
+</resources>

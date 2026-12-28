@@ -167,8 +167,8 @@
     <string name="import_cancelled">أُلغي الاستيراد. لم تتغير محادثاتك وإعداداتك.</string>
     <string name="import_interrupted">أُغلق NOIR أثناء الاستيراد الأخير. لم يتغير شيء. استورد الملف مرة أخرى.</string>
     <string name="import_interrupted_saving">أُغلق NOIR أثناء حفظ الاستيراد الأخير. استورد الملف نفسه مرة أخرى حتى لا ينقص شيء.</string>
-    <string name="import_channel">عمليات الاستيراد الجارية</string>
-    <string name="import_result_channel">نتائج الاستيراد</string>
+    <string name="import_channel">عمليات الاستيراد والتصدير الجارية</string>
+    <string name="import_result_channel">نتائج الاستيراد والتصدير</string>
     <string name="noir_certificate_title">هل هذا خادمك؟</string>
     <string name="noir_certificate_compare">قارن هذا الرمز بالرمز على موقع NOIR: Settings، ثم Connections، ثم NOIR app. تابع فقط إذا كانا متطابقين.</string>
     <string name="noir_certificate_new">هذه ليست الشهادة التي استخدمتها من قبل. هذا طبيعي إذا جددتها. وإلا فقد يكون أحدهم يعترض الاتصال.</string>
@@ -222,4 +222,8 @@
     <string name="noir_passkey_sign_in">تسجيل الدخول بمفتاح مرور</string>
     <string name="noir_passkey_info">يفتح هذا خادمك في المتصفح ثم يعود إلى هنا. يجب إعداد مفتاح المرور على الموقع أولاً.</string>
     <string name="noir_no_browser">لم يتم العثور على متصفح في هذا الهاتف.</string>
+    <string name="export_background_info">يمكنك متابعة استخدام NOIR أو مغادرته. يستمر التصدير وسيصلك إشعار عند الانتهاء.</string>
+    <string name="export_hide">في الخلفية</string>
+    <string name="export_cancelled">أُلغي التصدير. حُذف الملف غير المكتمل.</string>
+    <string name="export_interrupted">أُغلق NOIR أثناء التصدير الأخير. الملف غير مكتمل. احذفه وصدّر مرة أخرى.</string>
 </resources>

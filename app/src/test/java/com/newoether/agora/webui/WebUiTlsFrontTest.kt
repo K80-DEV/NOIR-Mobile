@@ -48,7 +48,7 @@ class WebUiTlsFrontTest {
         syncSession = { _, _, _ -> },
         // As in WebUiController: only requests on the TLS backend connector get a Secure cookie.
         secureCookies = { call -> call.request.local.localPort == tlsPort },
-        httpsRedirectPort = { publicPort },
+        httpsRedirectPort = { publicPort.takeIf { it > 0 } },
     )
     private val backend = startWebUiEngine(port = 0, routes = routes, host = WebUiTlsFront.LOOPBACK, extraConnectors = 1)
     private val backendPorts = runBlocking { backend.engine.resolvedConnectors().map { it.port } }
@@ -58,14 +58,14 @@ class WebUiTlsFrontTest {
         tlsPort = backendPorts[0]
     }
 
-    private fun front() =
+    private fun front(https: Boolean = true) =
         WebUiTlsFront(
-            identity,
+            identity.takeIf { https },
             publicPort = 0,
             tlsBackendPort = backendPorts[0],
             plainBackendPort = backendPorts[1],
             bindHost = WebUiTlsFront.LOOPBACK,
-        ).also { fronts.add(it); publicPort = it.localPort }
+        ).also { fronts.add(it); publicPort = if (https) it.localPort else -1 }
 
     @After
     fun tearDown() {
@@ -121,6 +121,28 @@ class WebUiTlsFrontTest {
             if (code == 200) break
             assertTrue("no room", System.currentTimeMillis() < end)
             Thread.sleep(50)
+        }
+    }
+
+    @Test
+    fun withoutHttpsThePageWorksAndTheLimitsStay() {
+        val front = front(https = false)
+        val page = openPlain(front, "/")
+        assertEquals(200, page.responseCode)
+        assertTrue(page.inputStream.bufferedReader().readText().contains("Agora"))
+        val cookies = openPlain(front, "/api/login").login().headerFields["Set-Cookie"].orEmpty()
+        assertEquals(setOf(WebUiServer.SESSION_COOKIE, WebUiServer.DEVICE_COOKIE), cookies.map { it.substringBefore('=') }.toSet())
+        assertTrue(cookies.toString(), cookies.none { "Secure" in it } && cookies.all { "HttpOnly" in it && "Strict" in it })
+        assertTrue(runCatching { openTls(front, "/").responseCode }.isFailure)
+        val held = List(80) { Socket(WebUiTlsFront.LOOPBACK, front.localPort) }
+        try {
+            val open = held.count { socket ->
+                socket.soTimeout = 60
+                try { socket.getInputStream().read() != -1 } catch (_: java.net.SocketTimeoutException) { true } catch (_: java.io.IOException) { false }
+            }
+            assertTrue("$open", open in 55..64)      // the page above may still hold some
+        } finally {
+            held.forEach(Socket::close)
         }
     }
 

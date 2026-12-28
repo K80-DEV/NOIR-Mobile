@@ -567,6 +567,7 @@ class AppContainer(
                         phone,
                         automation,
                         longTaskTool,
+                        com.newoether.agora.phone.SheveryModuleTool(appContext, shellConfirmationController::confirm),
                         subagent,
                         mcp,
                         com.newoether.agora.tool.AskUserToolProvider(askUser),

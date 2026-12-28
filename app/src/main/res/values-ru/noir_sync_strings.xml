@@ -165,8 +165,8 @@
     <string name="import_cancelled">Импорт отменён. Ваши чаты и настройки не изменены.</string>
     <string name="import_interrupted">NOIR был закрыт во время последнего импорта. Ничего не изменено. Импортируйте файл ещё раз.</string>
     <string name="import_interrupted_saving">NOIR был закрыт при сохранении последнего импорта. Импортируйте тот же файл ещё раз, чтобы ничего не пропало.</string>
-    <string name="import_channel">Текущий импорт</string>
-    <string name="import_result_channel">Результаты импорта</string>
+    <string name="import_channel">Текущий импорт и экспорт</string>
+    <string name="import_result_channel">Результаты импорта и экспорта</string>
     <string name="noir_certificate_title">Это ваш сервер?</string>
     <string name="noir_certificate_compare">Сравните этот код с кодом на сайте NOIR: Settings, Connections, NOIR app. Продолжайте, только если они совпадают.</string>
     <string name="noir_certificate_new">Это не тот сертификат, который использовался раньше. Это нормально, если вы его обновили. Иначе кто-то может перехватывать соединение.</string>
@@ -220,4 +220,8 @@
     <string name="noir_passkey_sign_in">Войти с ключом доступа</string>
     <string name="noir_passkey_info">Сервер откроется в браузере, затем вы вернётесь сюда. Сначала ключ доступа нужно создать на сайте.</string>
     <string name="noir_no_browser">На этом телефоне не найден браузер.</string>
+    <string name="export_background_info">Можно продолжать пользоваться NOIR или выйти. Экспорт продолжится, и вы получите уведомление, когда он завершится.</string>
+    <string name="export_hide">В фоне</string>
+    <string name="export_cancelled">Экспорт отменён. Незавершённый файл удалён.</string>
+    <string name="export_interrupted">NOIR был закрыт во время последнего экспорта. Файл неполный. Удалите его и экспортируйте снова.</string>
 </resources>

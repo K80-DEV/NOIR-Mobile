@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_title">المحادثات كفقاعات</string>
+    <string name="bubbles_desc">يمكن أن تبقى الإجابات كفقاعة فوق التطبيقات الأخرى كما في تطبيقات المراسلة. اضغط على الفقاعة لمتابعة الدردشة فيها.</string>
+    <string name="bubbles_blocked">لا يسمح Android بذلك بعد. اضغط لتغيير ذلك.</string>
+    <string name="bubbles_open">فتح كفقاعة</string>
+    <string name="bubbles_allow">اسمح هنا بالفقاعات لـ NOIR ثم حاول مرة أخرى.</string>
+    <string name="bubbles_here">هذه المحادثة الآن في فقاعة.</string>
+    <string name="bubbles_you">أنت</string>
+</resources>

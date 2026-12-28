@@ -6,7 +6,7 @@
     <string name="phone_mode">工作模式</string>
     <string name="phone_mode_description">选择设备控制方式。</string>
     <string name="phone_accessibility">无障碍</string>
-    <string name="phone_shizuku">Shizuku</string>
+    <string name="phone_shizuku">Shizuku/Shevery</string>
     <string name="phone_root">Root 权限</string>
     <string name="phone_permissions">权限</string>
     <string name="phone_permission_description">点按授予权限或打开对应系统设置。</string>
@@ -14,13 +14,13 @@
     <string name="phone_missing">未授予</string>
     <string name="phone_overlay_permission">显示在其他应用上层</string>
     <string name="phone_notifications_permission">通知</string>
-    <string name="phone_shizuku_installed">已安装 Shizuku</string>
-    <string name="phone_shizuku_running">Shizuku 正在运行</string>
-    <string name="phone_shizuku_permission">Shizuku 授权</string>
+    <string name="phone_shizuku_installed">已安装 Shizuku/Shevery</string>
+    <string name="phone_shizuku_running">Shizuku/Shevery 正在运行</string>
+    <string name="phone_shizuku_permission">Shizuku/Shevery 授权</string>
     <string name="phone_automation">允许自动运行接管</string>
     <string name="phone_automation_description">允许定时任务、Loop 及其子代理接管设备。</string>
     <string name="phone_background">后台屏</string>
-    <string name="phone_background_description">仅限 Shizuku。应用在隐藏的虚拟屏上运行，悬浮小窗显示 AI 的操作，点开可全屏查看。</string>
+    <string name="phone_background_description">仅限 Shizuku/Shevery。应用在隐藏的虚拟屏上运行，悬浮小窗显示 AI 的操作，点开可全屏查看。</string>
     <string name="phone_app_access">应用访问控制</string>
     <string name="phone_app_access_description">限制对话可观察和操作的应用。NOIR 始终允许访问。</string>
     <string name="phone_access_off">关闭</string>

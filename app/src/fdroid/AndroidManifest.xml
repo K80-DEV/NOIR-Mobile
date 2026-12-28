@@ -17,6 +17,9 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <!-- Shevery's own way in. Without it, NOIR would need Shevery's stand-in for Shizuku. -->
+    <uses-permission android:name="com.hamondev.shevery.permission.PRIVILEGED_API" />
+
     <!-- Optional /mnt/shared mount. Attachments selected through the picker need no broad grant. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
@@ -31,17 +34,19 @@
             <action android:name="android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION" />
         </intent>
         <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.hamondev.shevery" />
     </queries>
 
     <!-- Android 10 requires legacy storage for the optional shared mount. -->
     <application android:requestLegacyExternalStorage="true">
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="${applicationId}.shizuku"
+            android:authorities="${applicationId}.shizuku;${applicationId}.shevery"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <meta-data android:name="com.hamondev.shevery.client.PRIVILEGED_API_SUPPORT" android:value="true" />
         <service
             android:name=".phone.PhoneAccessibilityService"
             android:exported="true"

@@ -30,9 +30,31 @@ class FaceMarksTest {
 
     @Test
     fun `what only looks like a mark stays`() = runTest {
-        for (text in listOf("[fac", "[face: ", "[face] [[x]] a[0] [facet: 1]", "[face: ${"x".repeat(60)}]", "  indented", "[face:\nhappy]"))
+        for (text in listOf("[face] [[x]] a[0] [facet: 1]", "[face: ${"x".repeat(60)}]", "  indented", "[face:\nhappy]"))
             for (size in 1..3) assertEquals(text.trimEnd(), read("b", text.chunked(size)).trimEnd())
         assertEquals(null, FaceMarks.of("b"))
+    }
+
+    /** The same list is in the tests of the server, for its page and for what it sends to the AI. */
+    @Test
+    fun `every way to write a mark is hidden, and nothing else`() = runTest {
+        val examples = kotlinx.serialization.json.Json.decodeFromString<List<List<String>>>(javaClass.getResource("/face_marks.json")!!.readText())
+        for ((text, wanted) in examples) {
+            assertEquals(text, wanted, FaceMarks.clean(text, known = true).trim())
+            for (size in listOf(1, 3, 99)) assertEquals("$text in pieces of $size", wanted, FaceMarks.clean(read("x", text.chunked(size)), known = true).trim())
+        }
+    }
+
+    @Test
+    fun `the sign for the end of an answer is not part of it`() = runTest {
+        for (end in listOf("</s>", " </s>\n", "<|im_end|>", "</s></s>", "<|eot_id|><|endoftext|>", "<end_of_turn>")) {
+            assertEquals("Go hit that update button. :)", FaceMarks.clean("Go hit that update button. :)$end"))
+            for (size in 1..end.length) assertEquals("Hi. :)", read("s", "[face: happy] Hi. :)$end".chunked(size)).trimEnd())
+        }
+        for (text in listOf("a < b", "<s>old</s>", "Write `</s>` here", "x </s", "<b>x</b>", "if a <", "The </s> tag ends it"))
+            for (size in 1..3) { assertEquals(text, read("s", text.chunked(size))); assertEquals(text, FaceMarks.clean(text)) }
+        val old = ChatMessage(text = "Done.</s>", participant = Participant.MODEL, runId = "s2")
+        assertEquals("Done.", FaceMarks.restore(listOf(old), knows = false).single().text)
     }
 
     @Test

@@ -38,6 +38,7 @@ internal fun NativeDataProgressDialog(
     models: LocalModelProgress? = null,
     note: String? = null,
     onCancel: (() -> Unit)? = null,
+    onHide: (() -> Unit)? = null,
     onSkipModels: () -> Unit = {},
 ) {
     val view = LocalView.current
@@ -48,9 +49,9 @@ internal fun NativeDataProgressDialog(
     }
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        onDismissRequest = { },
+        onDismissRequest = { onHide?.invoke() },
         properties = DialogProperties(
-            dismissOnBackPress = false,
+            dismissOnBackPress = onHide != null,
             dismissOnClickOutside = false,
         ),
         title = { Text(title, fontWeight = FontWeight.Bold) },
@@ -99,6 +100,7 @@ internal fun NativeDataProgressDialog(
         }),
         confirmButton = {
             if (models != null) TextButton(onSkipModels) { Text(stringResource(R.string.import_models_skip)) }
+            else if (onHide != null) TextButton(onHide) { Text(stringResource(R.string.export_hide)) }
         },
     )
 }

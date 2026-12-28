@@ -76,7 +76,8 @@ class WebUiServerTest {
     fun loginSetsAStrictHttpOnlySessionCookieAndLogoutClearsIt() = webUi { auth ->
         val login = login("pw")
         assertEquals(HttpStatusCode.OK, login.status)
-        val cookie = login.headers.getAll(HttpHeaders.SetCookie)!!.single()
+        val (cookie, device) = login.headers.getAll(HttpHeaders.SetCookie)!!.also { assertEquals(2, it.size) }
+        assertTrue(device.startsWith("${WebUiServer.DEVICE_COOKIE}=") && "HttpOnly" in device && "SameSite=Strict" in device)
         assertTrue(cookie.startsWith("${WebUiServer.SESSION_COOKIE}="))
         assertTrue(cookie.contains("HttpOnly"))
         assertTrue(cookie.contains("SameSite=Strict"))
@@ -232,7 +233,7 @@ class WebUiServerTest {
     }
 
     private suspend fun ApplicationTestBuilder.sessionToken(): String =
-        login("pw").headers.getAll(HttpHeaders.SetCookie)!!.single()
+        login("pw").headers.getAll(HttpHeaders.SetCookie)!!.single { it.startsWith("${WebUiServer.SESSION_COOKIE}=") }
             .substringAfter('=').substringBefore(';')
     @Test
     fun uploadsRefuseUnauthenticatedCrossSiteAndSimpleContentTypesBeforeIngress() {

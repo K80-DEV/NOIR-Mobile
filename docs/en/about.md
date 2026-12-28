@@ -11,7 +11,7 @@ NOIR looks at the [releases of NOIR Mobile](https://github.com/K80-DEV/NOIR-Mobi
 **How updates are installed** has four ways:
 
 - **Android installer**: Android asks you to confirm. From Android 12 on it often skips the question once NOIR has updated itself.
-- **Shizuku**: installs without a question while Shizuku is running.
+- **Shizuku/Shevery**: installs without a question while one of them is running. NOIR can start Shevery itself, see [Tools](tools.md).
 - **Root**: the same on a rooted phone.
 - **Browser**: opens the release on GitHub, and you install it yourself.
 
@@ -19,7 +19,7 @@ Before it installs anything, NOIR checks that the file is a newer NOIR signed wi
 
 **Install updates automatically** is off at first. When it is on, NOIR makes a backup, and installs it while you are not using the app and nothing is running. If the backup fails, it does not update. It never cuts off the AI: answers, tasks, commands in the background, downloads, backups and long tasks younger than a day come first, also before a security update. NOIR looks once more right before it installs. It always takes the newest version that has been out for the time you set.
 
-**Security updates** are on from the start, even while automatic updates are off. NOIR installs the latest security update as soon as it finds it, and no newer normal version along with it. Android may still ask you to confirm. With **Browser** selected, NOIR only reminds you once a day. If Shizuku is not running, the Android installer takes over.
+**Security updates** are on from the start, even while automatic updates are off. NOIR installs the latest security update as soon as it finds it, and no newer normal version along with it. Android may still ask you to confirm. With **Browser** selected, NOIR only reminds you once a day. If neither Shizuku nor Shevery is running, the Android installer takes over.
 
 Turning security updates off takes two minutes on purpose. NOIR can hold your chats, your keys and access to your phone and server, and once a fix is public, everyone can see what it repairs.
 

@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The import that is running now. It belongs to the process and not to a screen, so it goes on when the user leaves
+ * The import or export that is running now, one at a time. It belongs to the process and not to a screen, so it goes on when the user leaves
  * the app. [ImportService] keeps the process alive meanwhile.
  */
 internal class ImportSession(
@@ -38,6 +38,8 @@ internal class ImportSession(
         val models: LocalModelProgress? = null,
         /** False once it has started to change the user's data. */
         val canCancel: Boolean = false,
+        /** It writes a file and leaves the user's data alone, so the app can be used meanwhile. */
+        val exporting: Boolean = false,
     ) {
         val shown: Float get() = models?.let { it.bytes.toFloat() / it.total.coerceAtLeast(1) } ?: progress
     }
@@ -48,6 +50,11 @@ internal class ImportSession(
     /** What the user has not seen yet because they were not in the app. */
     private val _notice = MutableStateFlow<String?>(null)
     val notice: StateFlow<String?> = _notice.asStateFlow()
+    @Volatile var noticeTitle: Int = R.string.data_import_title
+        private set
+
+    /** The user goes on using the app during an export. A tap on the export in the settings shows it again. */
+    val hidden = MutableStateFlow(false)
 
     private val marker = context.getSharedPreferences("import_session", Context.MODE_PRIVATE)
     private val lock = Any()
@@ -56,27 +63,32 @@ internal class ImportSession(
     init {
         // Only a process that ended during an import leaves this behind.
         marker.getString(MARKER, null)?.let { step ->
-            _notice.value = context.getString(
-                if (step == WRITING) R.string.import_interrupted_saving else R.string.import_interrupted,
-            )
+            if (step == EXPORTING) noticeTitle = R.string.data_export_title
+            _notice.value = context.getString(when (step) {
+                EXPORTING -> R.string.export_interrupted
+                WRITING -> R.string.import_interrupted_saving
+                else -> R.string.import_interrupted
+            })
             mark(null)
         }
     }
 
-    /** Runs [block] unless another import is running. */
-    fun start(canCancel: Boolean, block: suspend () -> Unit): Boolean {
+    /** Runs [block] unless another import or export is running. */
+    fun start(canCancel: Boolean, exporting: Boolean = false, block: suspend () -> Unit): Boolean {
         val started = synchronized(lock) {
             if (_running.value != null) return false
             _notice.value = null
-            _running.value = Running(canCancel = canCancel)
-            mark(if (canCancel) READING else WRITING)
+            _running.value = Running(canCancel = canCancel, exporting = exporting)
+            hidden.value = false
+            noticeTitle = if (exporting) R.string.data_export_title else R.string.data_import_title
+            mark(if (exporting) EXPORTING else if (canCancel) READING else WRITING)
             scope.launch(start = CoroutineStart.LAZY) {
                 try {
                     block()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
-                    DebugLog.e("ImportSession", "Import failed", e)
+                    DebugLog.e("ImportSession", "It failed", e)
                 } finally {
                     synchronized(lock) {
                         mark(null)
@@ -137,7 +149,7 @@ internal class ImportSession(
         try {
             manager.notify(RESULT_ID, NotificationCompat.Builder(context, RESULT_CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(context.getString(R.string.data_import_title))
+                .setContentTitle(context.getString(noticeTitle))
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(openApp(context))
@@ -152,6 +164,7 @@ internal class ImportSession(
         private const val MARKER = "step"
         private const val READING = "reading"
         private const val WRITING = "writing"
+        private const val EXPORTING = "exporting"
         private const val RESULT_CHANNEL = "noir_import_result"
         private const val RESULT_ID = 0x4e4f_4952
         @Volatile private var instance: ImportSession? = null

@@ -118,6 +118,17 @@
             </intent-filter>
         </activity>
 
+        <!-- A chat in a bubble over other apps. -->
+        <activity
+            android:name=".service.BubbleActivity"
+            android:allowEmbedded="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
+            android:documentLaunchMode="always"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.Noir"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- The buttons of the widgets lead here. It shows nothing. -->
         <activity
             android:name=".widget.QuickStartActivity"

@@ -71,6 +71,25 @@ class WebUiAuthTest {
     }
 
     @Test
+    fun strangersCannotLockOutABrowserThatSignedInBefore() = runBlocking {
+        val auth = auth(hash = hasher.hash("pw"), clock = { 1_000L })
+        val mine = (auth.login("pw") as WebUiLoginResult.Success).device
+        repeat(10) { auth.login("bad") }
+        assertTrue(auth.login("pw") is WebUiLoginResult.LockedOut)
+        for (forged in listOf("", ".", "x.y", mine.dropLast(1), mine.substringBefore('.'), "a$mine", "ü".repeat(300))) {
+            assertTrue(forged, auth.login("pw", forged) is WebUiLoginResult.LockedOut)
+        }
+        val again = auth.login("pw", mine) as WebUiLoginResult.Success
+        assertEquals("the mark stays", mine, again.device)
+        // The own count is as strict, and wrong passwords there do not count for others.
+        repeat(9) { assertEquals(WebUiLoginResult.WrongPassword(9 - it), auth.login("bad", mine)) }
+        assertTrue(auth.login("bad", mine) is WebUiLoginResult.LockedOut)
+        assertTrue(auth.login("pw", mine) is WebUiLoginResult.LockedOut)
+        auth.forgetFailures()
+        assertTrue(auth.login("pw") is WebUiLoginResult.Success)
+    }
+
+    @Test
     fun tenFailuresLockEveryAttemptForFiveMinutesThenTheCounterRestarts() = runBlocking {
         var now = 1_000L
         val auth = auth(hash = hasher.hash("pw"), clock = { now })

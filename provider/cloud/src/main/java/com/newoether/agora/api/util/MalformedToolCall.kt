@@ -18,7 +18,10 @@ import java.util.UUID
  * name. The tool executor never runs it; it answers with an error result that explains what was
  * wrong, so the model sees the failure in its own context and can re-issue a correct call.
  */
-const val MALFORMED_TOOL_CALL_NAME = "agora_malformed_tool_call"
+const val MALFORMED_TOOL_CALL_NAME = "malformed_tool_call"
+
+/** Also what it was called in chats from before NOIR 0.8.8. */
+fun isMalformedToolCall(name: String?) = name == MALFORMED_TOOL_CALL_NAME || name == "agora_$MALFORMED_TOOL_CALL_NAME"
 
 private const val ORIGINAL_NAME_MAX_CHARS = 200
 private const val ORIGINAL_ARGUMENTS_MAX_CHARS = 2_000

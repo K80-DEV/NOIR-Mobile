@@ -162,8 +162,8 @@
     <string name="import_cancelled">已取消匯入。你的聊天和設定沒有變更。</string>
     <string name="import_interrupted">上次匯入時 NOIR 被關閉。沒有任何變更。請重新匯入該檔案。</string>
     <string name="import_interrupted_saving">NOIR 在儲存上次匯入時被關閉。請再次匯入同一個檔案，以確保沒有遺漏。</string>
-    <string name="import_channel">正在進行的匯入</string>
-    <string name="import_result_channel">匯入結果</string>
+    <string name="import_channel">正在進行的匯入和匯出</string>
+    <string name="import_result_channel">匯入和匯出結果</string>
     <string name="noir_certificate_title">這是你的伺服器嗎？</string>
     <string name="noir_certificate_compare">請將此代碼與 NOIR 網站上的代碼比對：Settings、Connections、NOIR app。僅在一致時繼續。</string>
     <string name="noir_certificate_new">這不是你之前使用的憑證。如果你更新過憑證，這是正常的。否則可能有人在攔截連線。</string>
@@ -217,4 +217,8 @@
     <string name="noir_passkey_sign_in">使用密碼金鑰登入</string>
     <string name="noir_passkey_info">這會在瀏覽器中開啟您的伺服器，然後返回這裡。需要先在網站上設定密碼金鑰。</string>
     <string name="noir_no_browser">此手機上找不到瀏覽器。</string>
+    <string name="export_background_info">你可以繼續使用 NOIR，也可以離開。匯出會繼續，完成後你會收到通知。</string>
+    <string name="export_hide">在背景繼續</string>
+    <string name="export_cancelled">已取消匯出。未完成的檔案已刪除。</string>
+    <string name="export_interrupted">上次匯出時 NOIR 被關閉。檔案不完整。請刪除它並重新匯出。</string>
 </resources>

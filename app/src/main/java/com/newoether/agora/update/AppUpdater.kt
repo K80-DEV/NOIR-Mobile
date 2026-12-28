@@ -79,6 +79,7 @@ internal class AppUpdater(
             notify.security(info)
             return null
         }
+        if (settings.method == UpdateMethod.SHIZUKU) installer.startShevery()
         return info.takeIf { it.security || settings.method != UpdateMethod.SHIZUKU || installer.shizukuReady() }
     }
 

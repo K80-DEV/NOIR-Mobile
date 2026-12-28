@@ -14,7 +14,8 @@ unless you turn that off. Fixes are made for the newest version only.
   somewhere else, and asks before it opens something in your home network that you did not name.
 - An update has to be signed with the same key as the installed app.
 - WebUI without HTTPS can be read by others in the same network. Use it with HTTPS, and compare the fingerprint.
-- Someone in the same network who enters many wrong passwords can block the sign-in of WebUI for a few minutes.
+- Someone in the same network who enters many wrong passwords can block the first sign-in of a new browser at WebUI for
+  a few minutes. A browser that signed in before has its own count and is not affected.
 - MCP servers, shells and Phone Use do what you allow them to do.
 
 The code is reviewed with the help of AI for each release. Nobody outside the project has audited it yet.

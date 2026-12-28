@@ -162,8 +162,8 @@
     <string name="import_cancelled">Đã hủy nhập. Các cuộc trò chuyện và cài đặt của bạn không thay đổi.</string>
     <string name="import_interrupted">NOIR đã bị đóng trong lần nhập trước. Không có gì thay đổi. Hãy nhập lại tệp.</string>
     <string name="import_interrupted_saving">NOIR đã bị đóng khi đang lưu lần nhập trước. Hãy nhập lại cùng tệp đó để không thiếu gì.</string>
-    <string name="import_channel">Quá trình nhập đang chạy</string>
-    <string name="import_result_channel">Kết quả nhập</string>
+    <string name="import_channel">Quá trình nhập và xuất đang chạy</string>
+    <string name="import_result_channel">Kết quả nhập và xuất</string>
     <string name="noir_certificate_title">Đây có phải là máy chủ của bạn không?</string>
     <string name="noir_certificate_compare">Hãy so sánh mã này với mã trên trang web NOIR: Settings, Connections, NOIR app. Chỉ tiếp tục nếu chúng khớp nhau.</string>
     <string name="noir_certificate_new">Đây không phải là chứng chỉ bạn đã dùng trước đây. Điều đó bình thường nếu bạn đã gia hạn. Nếu không, có thể ai đó đang chặn kết nối.</string>
@@ -217,4 +217,8 @@
     <string name="noir_passkey_sign_in">Đăng nhập bằng khóa truy cập</string>
     <string name="noir_passkey_info">Thao tác này mở máy chủ của bạn trong trình duyệt rồi quay lại đây. Trước tiên, bạn phải tạo khóa truy cập trên trang web.</string>
     <string name="noir_no_browser">Không tìm thấy trình duyệt trên điện thoại này.</string>
+    <string name="export_background_info">Bạn có thể tiếp tục dùng NOIR hoặc rời đi. Quá trình xuất vẫn tiếp tục và bạn sẽ nhận được thông báo khi hoàn tất.</string>
+    <string name="export_hide">Chạy nền</string>
+    <string name="export_cancelled">Đã hủy xuất. Tệp chưa hoàn chỉnh đã bị xóa.</string>
+    <string name="export_interrupted">NOIR đã bị đóng trong lần xuất trước. Tệp chưa hoàn chỉnh. Hãy xóa tệp và xuất lại.</string>
 </resources>

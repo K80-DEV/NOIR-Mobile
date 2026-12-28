@@ -163,8 +163,8 @@
     <string name="import_cancelled">Import abgebrochen. Deine Chats und Einstellungen wurden nicht geändert.</string>
     <string name="import_interrupted">NOIR wurde beim letzten Import beendet. Es wurde nichts geändert. Importiere die Datei noch einmal.</string>
     <string name="import_interrupted_saving">NOIR wurde beendet, während der letzte Import gespeichert wurde. Importiere dieselbe Datei noch einmal, damit nichts fehlt.</string>
-    <string name="import_channel">Laufende Importe</string>
-    <string name="import_result_channel">Ergebnisse von Importen</string>
+    <string name="import_channel">Laufende Importe und Exporte</string>
+    <string name="import_result_channel">Ergebnisse von Importen und Exporten</string>
     <string name="noir_certificate_title">Ist das dein Server?</string>
     <string name="noir_certificate_compare">Vergleiche diesen Code mit dem auf der NOIR-Website: Settings, Connections, NOIR app. Fahre nur fort, wenn sie übereinstimmen.</string>
     <string name="noir_certificate_new">Das ist nicht das bisherige Zertifikat. Nach einer Erneuerung ist das normal. Sonst könnte jemand die Verbindung abfangen.</string>
@@ -218,4 +218,8 @@
     <string name="noir_passkey_sign_in">Mit Passkey anmelden</string>
     <string name="noir_passkey_info">Dies öffnet deinen Server im Browser und kehrt hierher zurück. Der Passkey muss zuerst auf der Website eingerichtet werden.</string>
     <string name="noir_no_browser">Auf diesem Telefon wurde kein Browser gefunden.</string>
+    <string name="export_background_info">Du kannst NOIR weiter benutzen oder verlassen. Der Export läuft weiter, und du bekommst eine Benachrichtigung, wenn er fertig ist.</string>
+    <string name="export_hide">Im Hintergrund</string>
+    <string name="export_cancelled">Export abgebrochen. Die unfertige Datei wurde gelöscht.</string>
+    <string name="export_interrupted">NOIR wurde beim letzten Export beendet. Die Datei ist unvollständig. Lösche sie und exportiere noch einmal.</string>
 </resources>

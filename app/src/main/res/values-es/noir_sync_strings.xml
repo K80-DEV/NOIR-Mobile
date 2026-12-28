@@ -164,8 +164,8 @@
     <string name="import_cancelled">Importación cancelada. Tus chats y ajustes no han cambiado.</string>
     <string name="import_interrupted">NOIR se cerró durante la última importación. No se cambió nada. Importa el archivo de nuevo.</string>
     <string name="import_interrupted_saving">NOIR se cerró mientras guardaba la última importación. Importa el mismo archivo de nuevo para que no falte nada.</string>
-    <string name="import_channel">Importaciones en curso</string>
-    <string name="import_result_channel">Resultados de importación</string>
+    <string name="import_channel">Importaciones y exportaciones en curso</string>
+    <string name="import_result_channel">Resultados de importación y exportación</string>
     <string name="noir_certificate_title">¿Es este tu servidor?</string>
     <string name="noir_certificate_compare">Compara este código con el del sitio web de NOIR: Settings, Connections, NOIR app. Continúa solo si coinciden.</string>
     <string name="noir_certificate_new">Este no es el certificado que usabas antes. Es normal si lo renovaste. Si no, alguien podría estar interceptando la conexión.</string>
@@ -219,4 +219,8 @@
     <string name="noir_passkey_sign_in">Iniciar sesión con una llave de acceso</string>
     <string name="noir_passkey_info">Esto abre tu servidor en el navegador y vuelve aquí. La llave de acceso debe crearse antes en el sitio web.</string>
     <string name="noir_no_browser">No se encontró ningún navegador en este teléfono.</string>
+    <string name="export_background_info">Puedes seguir usando NOIR o salir. La exportación continúa y recibirás una notificación cuando termine.</string>
+    <string name="export_hide">En segundo plano</string>
+    <string name="export_cancelled">Exportación cancelada. Se eliminó el archivo incompleto.</string>
+    <string name="export_interrupted">NOIR se cerró durante la última exportación. El archivo está incompleto. Elimínalo y exporta de nuevo.</string>
 </resources>

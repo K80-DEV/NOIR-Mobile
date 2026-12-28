@@ -101,6 +101,39 @@ internal enum class Feeling(val expression: Expression, val sign: FaceSign? = nu
     companion object {
         fun of(name: String): Feeling? = entries.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
 
+        /** What models write although it is not on their list. */
+        private val others: Map<String, Feeling> = listOf(
+            "cheerful joyful joyous glad pleased delighted smiling smiles smile grinning grins upbeat friendly" to HAPPY,
+            "laughing laughs giggling giggles chuckling chuckles" to AMUSED,
+            "enthusiastic thrilled eager" to EXCITED,
+            "warm affectionate tender caring" to LOVING,
+            "thankful" to GRATEFUL,
+            "teasing cheeky winking winks silly" to PLAYFUL,
+            "smug smirking smirks sly" to MISCHIEVOUS,
+            "satisfied accomplished" to PROUD,
+            "optimistic encouraging" to HOPEFUL,
+            "intrigued fascinated" to CURIOUS,
+            "pensive contemplative reflective thinking considering" to THOUGHTFUL,
+            "concentrated serious attentive" to FOCUSED,
+            "puzzled perplexed" to CONFUSED,
+            "doubtful suspicious sceptical" to SKEPTICAL,
+            "amazed astonished impressed" to SURPRISED,
+            "apologetic sheepish" to EMBARRASSED,
+            "empathetic compassionate supportive understanding gentle" to SYMPATHETIC,
+            "anxious uneasy" to NERVOUS,
+            "concerned" to WORRIED,
+            "afraid frightened" to SCARED,
+            "heartbroken" to SAD,
+            "sleepy exhausted" to TIRED,
+            "frustrated irritated" to ANNOYED,
+            "neutral relaxed peaceful serene" to CALM,
+        ).flatMap { (words, feeling) -> words.split(' ').map { it to feeling } }.toMap()
+
+        /** Every word that [meant] understands. */
+        val names: List<String> = entries.map { it.name.lowercase() } + others.keys
+
+        fun meant(word: String): Feeling? = of(word) ?: others[word.trim().lowercase()]
+
         private val emojis: List<Pair<String, Feeling>> = entries.flatMap { feeling ->
             feeling.signs.codePoints().toArray().filter { it != 0x200D && it != 0xFE0F }.map { String(Character.toChars(it)) to feeling }
         }

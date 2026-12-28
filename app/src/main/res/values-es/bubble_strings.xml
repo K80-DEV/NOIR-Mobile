@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_title">Chats en burbujas</string>
+    <string name="bubbles_desc">Las respuestas pueden quedarse como una burbuja sobre otras apps, como en las apps de mensajería. Toca la burbuja para seguir chateando.</string>
+    <string name="bubbles_blocked">Android aún no lo permite. Toca para cambiarlo.</string>
+    <string name="bubbles_open">Abrir como burbuja</string>
+    <string name="bubbles_allow">Permite aquí las burbujas para NOIR e inténtalo de nuevo.</string>
+    <string name="bubbles_here">Este chat está ahora en una burbuja.</string>
+    <string name="bubbles_you">Tú</string>
+</resources>

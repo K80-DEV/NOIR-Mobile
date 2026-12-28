@@ -3,6 +3,7 @@ package com.newoether.agora.viewmodel
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import com.newoether.agora.R
 import com.newoether.agora.automation.AutomationExecutionGate
 import com.newoether.agora.data.ImportSource
@@ -38,6 +39,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -145,10 +148,7 @@ class ImportExportManager internal constructor(
     private val resumeAutomationScheduling: () -> Unit,
     private val localModels: LocalModelRestore,
 ) {
-    private val _exportProgress = MutableStateFlow<Float?>(null)
-    val exportProgress: StateFlow<Float?> = _exportProgress.asStateFlow()
-
-    /** The import itself runs here, so that it outlives the screen that started it. */
+    /** Imports and exports run here, so that they outlive the screen that started them. */
     internal val session: ImportSession get() = ImportSession.get(app)
 
     private val _importPreviewLoading = MutableStateFlow(false)
@@ -234,8 +234,9 @@ class ImportExportManager internal constructor(
     }
 
     fun exportData(uri: Uri, categories: Set<DataExporter.ExportCategory>, includeApiKeys: Boolean, password: String? = null) {
-        _exportProgress.value = 0f
-        scope.launch(Dispatchers.IO) {
+        val keepsAccess = keepAccess(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        val started = session.start(canCancel = true, exporting = true) {
+            val job = currentCoroutineContext()
             try {
                 val exporter = DataExporter(
                     app,
@@ -244,10 +245,10 @@ class ImportExportManager internal constructor(
                     skillManager,
                 )
                 val result = exporter.export(uri, categories, includeApiKeys, password = password) { progress ->
-                    _exportProgress.value = progress
+                    job.ensureActive()
+                    session.progress(progress)
                 }
-                _exportProgress.value = null
-                emitSnackbar(
+                report(
                     SnackbarEvent(
                         if (result.sandboxBusy) {
                             app.getString(R.string.backup_sandbox_busy)
@@ -261,16 +262,28 @@ class ImportExportManager internal constructor(
                         },
                     ),
                 )
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                _exportProgress.value = null
+            } catch (cancelled: CancellationException) {
+                deleteUnfinished(uri)
+                withContext(NonCancellable) { report(SnackbarEvent(app.getString(R.string.export_cancelled))) }
                 throw cancelled
             } catch (e: Exception) {
-                _exportProgress.value = null
-                emitSnackbar(SnackbarEvent(
-                    app.getString(R.string.export_failed, e.localizedMessage ?: "")
-                ))
+                deleteUnfinished(uri)
+                report(SnackbarEvent(app.getString(R.string.export_failed, e.localizedMessage ?: "")), failure = true)
+            } finally {
+                if (keepsAccess) runCatching {
+                    app.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                }
             }
         }
+        if (!started && keepsAccess) runCatching {
+            app.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+    }
+
+    /** Half a backup looks like a whole one in the folder, but cannot be imported. */
+    private fun deleteUnfinished(uri: Uri) {
+        runCatching { DocumentsContract.deleteDocument(app.contentResolver, uri) }
+            .onFailure { DebugLog.w("ImportExportManager", "The unfinished export could not be deleted", it) }
     }
 
     fun previewImport(uri: Uri, password: String? = null) {
@@ -354,9 +367,10 @@ class ImportExportManager internal constructor(
     }
 
     /** Android would otherwise take the file away when the window closes. True if this has to be undone. */
-    private fun keepAccess(uri: Uri): Boolean = runCatching {
-        if (app.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }) return false
-        app.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    private fun keepAccess(uri: Uri, mode: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION): Boolean = runCatching {
+        val writing = mode == Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        if (app.contentResolver.persistedUriPermissions.any { it.uri == uri && if (writing) it.isWritePermission else it.isReadPermission }) return false
+        app.contentResolver.takePersistableUriPermission(uri, mode)
     }.isSuccess
 
     /** As a snackbar for a user who is looking, or else as a notification. A [failure] stays until the user closes it. */

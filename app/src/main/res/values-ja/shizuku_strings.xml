@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_page_title">Shizuku と Shevery</string>
+    <string name="shizuku_page_row">それぞれの説明、違い、入手先</string>
+    <string name="shizuku_page_intro">この無料アプリを使うと、Android が通常はパソコンにしか許可しない操作を NOIR が行えます。たとえば、隠れた画面でアプリを使ったり、確認なしで更新をインストールしたりできます。必要なのはどちらか一つです。</string>
+    <string name="shizuku_about">元祖で、シンプルな選択肢です。root 化していない場合は、スマートフォンを再起動するたびに起動し直します。</string>
+    <string name="shevery_about">Shizuku をもとにした新しいアプリで、機能が多くなっています。再起動後に自動で起動でき、必要なときは NOIR からも起動できます。NOIR は直接接続します。</string>
+    <string name="shizuku_tap_get">タップしてダウンロードページを開く</string>
+    <string name="shizuku_tap_open">インストール済み。タップして開く</string>
+    <string name="shizuku_which_title">どちらを選ぶ？</string>
+    <string name="shizuku_which">シンプルで広く使われているものがよければ Shizuku、自動で起動してほしければ Shevery を選んでください。両方が動作中の場合、NOIR は先に応答したほうを使います。</string>
+    <string name="shizuku_start_title">起動方法</string>
+    <string name="shizuku_start">Android 11 以降ではパソコンは不要です。Android 10 以前では再起動のたびにパソコンが必要です。タップするとガイドが開きます。</string>
+    <string name="shizuku_care_title">知っておきたいこと</string>
+    <string name="shizuku_care">必ずこれらのページから入手してください。この権限を持つアプリはスマートフォンの多くを操作できるため、信頼できるアプリだけに許可してください。</string>
+    <string name="shevery_start_title">NOIR に Shevery の起動を許可</string>
+    <string name="shevery_start_desc">AI や更新で必要なのに動作していないとき</string>
+    <string name="shevery_start_info">Shevery で「設定」、「自動化」の順に開き、Connectors をオンにしてトークンをコピーし、ここに貼り付けてください。このスマートフォンに暗号化して保存されます。</string>
+    <string name="shevery_start_on">オン。必要なときに NOIR が Shevery を起動します。</string>
+    <string name="shevery_start_refused">Shevery に拒否されました。Connectors がオンか確認し、トークンを貼り付け直してください。</string>
+    <string name="shevery_start_off">オフにする</string>
+    <string name="shevery_token">トークン</string>
+    <string name="shevery_keep_title">NOIR のスマホ操作をオンに保つ</string>
+    <string name="shevery_keep">Shevery のユーザー補助サービス一覧を開きます。NOIR の横の鍵をタップすると、Android によってオフにされなくなります。</string>
+    <string name="tool_call_unreadable">読み取れないツール呼び出し</string>
+    <string name="translator_text">テキストを翻訳</string>
+    <string name="translator_text_hint">テキストを入力または貼り付け</string>
+    <string name="translator_text_go">翻訳</string>
+    <string name="translator_into">翻訳先: %s</string>
+    <string name="shevery_modules_title">AI が作るモジュール</string>
+    <string name="shevery_modules">AI に Shevery のモジュールを頼むと、AI が作成して Shevery に渡し、Shevery がインストール前に確認します。AI にはターミナルまたはスマホ操作の許可が必要です。その前の NOIR の確認は、コマンドの確認と一緒にオフにできます。</string>
+    <string name="shizuku_help_title">AI に手伝ってもらう</string>
+    <string name="shizuku_help">設定を一緒に進めます</string>
+    <string name="shizuku_help_info">AI は Android のユーザー補助サービスによるスマホ操作を使います。足りないものがあれば NOIR が今すぐ開きます。オンにしてから、ここをもう一度タップしてください。その後、送信するだけのメッセージが入ったチャットが開きます。最後の許可はご自身で行います。</string>
+    <string name="shizuku_help_request">このスマートフォンで Shizuku または Shevery の設定を手伝ってください。スマホ操作を使ってください。</string>
+</resources>

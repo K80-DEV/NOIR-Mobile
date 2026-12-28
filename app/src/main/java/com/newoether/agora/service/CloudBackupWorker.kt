@@ -26,7 +26,7 @@ class CloudBackupWorker(context: Context, params: WorkerParameters) : CoroutineW
             // Android does not always allow it from the background. Then there are ten minutes for each run.
             DebugLog.w("CloudBackup", "Without a foreground service: ${refused.javaClass.simpleName}")
         }
-        val problem = manager.cloud.sendNewest() ?: return Result.success()
+        val problem = manager.sendToCloud() ?: return Result.success()
         // These do not get better by themselves. The next backup tries again.
         val lasting = problem in setOf(CloudProblem.LOGIN, CloudProblem.SPACE, CloudProblem.NOT_ENCRYPTED)
         if (lasting || runAttemptCount == TELL_AFTER) {

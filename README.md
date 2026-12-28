@@ -30,8 +30,8 @@ The app works alone. With a server at home, phone and browser become one:
 
 ## Phone Use
 
-Open **Settings → Tools → Phone Use**. Choose Accessibility, Shizuku or Root Access, grant the required permissions and set an app allowlist or blocklist. The agent reads the screen as a short list, does several steps in one go, such as opening an app, picking a contact and sending a text, and can also use screenshots and exact positions. You can limit how many recent screenshots the model receives and stop control from the phone.
-With Shizuku, **Background Screen** runs apps on a separate virtual display. For example, ask the agent to check a delivery status in a shopping app while you keep reading on the main screen. Tap the floating preview to watch it full screen. On an unfolded phone or a tablet, it is shown beside the chat instead. On other phones, a button on the preview puts it above the chat.
+Open **Settings → Tools → Phone Use**. Choose Accessibility, Shizuku/Shevery or Root Access, grant the required permissions and set an app allowlist or blocklist. The agent reads the screen as a short list, does several steps in one go, such as opening an app, picking a contact and sending a text, and can also use screenshots and exact positions. You can limit how many recent screenshots the model receives and stop control from the phone.
+With Shizuku or Shevery, **Background Screen** runs apps on a separate virtual display. For example, ask the agent to check a delivery status in a shopping app while you keep reading on the main screen. Tap the floating preview to watch it full screen. On an unfolded phone or a tablet, it is shown beside the chat instead. On other phones, a button on the preview puts it above the chat.
 
 ## Models
 
@@ -89,7 +89,7 @@ Open **Settings → Shell** to give the AI somewhere to work. A command that tak
 
 **Voice Chat** combines speech recognition and read-aloud. Interrupt a spoken reply to take the next turn, or use dictation and playback separately. Choose Android speech services, remote APIs or downloaded ONNX models for offline speech. With live vision enabled, a camera or screen frame can accompany your spoken turn.
 
-**[Translator](docs/en/translator.md)** lets two people talk in different languages, on the phone or with a service.
+**[Translator](docs/en/translator.md)** lets two people talk in different languages, on the phone or with a service. It also translates text that you type, and messages of the AI.
 
 **[Meetings](docs/en/meetings.md)** records a meeting or takes in an old recording and writes down who said what. On the phone, with an online service or with your own server.
 

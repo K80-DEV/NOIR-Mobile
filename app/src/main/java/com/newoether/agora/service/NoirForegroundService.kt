@@ -290,13 +290,12 @@ class NoirForegroundService : Service() {
             isError: Boolean,
         ) {
             createCompletionChannel(context)
-            val manager = context.getSystemService(NotificationManager::class.java)
             val displayText = if (responseText.length > 200) {
                 responseText.take(200) + "…"
             } else {
                 responseText
             }
-            val notification = NotificationCompat.Builder(context, COMPLETION_CHANNEL_ID)
+            val builder = NotificationCompat.Builder(context, COMPLETION_CHANNEL_ID)
                 .setContentTitle(
                     (AgentName.current ?: context.getString(R.string.app_name)).let {
                         if (isError) it else context.getString(R.string.agora_responded, it)
@@ -314,16 +313,33 @@ class NoirForegroundService : Service() {
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(displayText))
-                .build()
+            post(context, conversationId, builder) { if (Bubbles.isOn(context)) Bubbles.add(context, builder, conversationId, agentName(context), displayText) }
+        }
 
+        /** Opens the chat in a bubble. */
+        internal fun showBubble(context: Context, conversationId: String) {
+            createCompletionChannel(context)
+            val text = context.getString(R.string.bubbles_here)
+            val builder = NotificationCompat.Builder(context, COMPLETION_CHANNEL_ID).setContentTitle(agentName(context)).setContentText(text)
+                .setSmallIcon(R.drawable.ic_notification).setOnlyAlertOnce(true).setSilent(true).setAutoCancel(true)
+                .setContentIntent(createPendingIntent(context, stableCompletionNotificationId(conversationId), conversationId))
+            post(context, conversationId, builder) { Bubbles.add(context, builder, conversationId, agentName(context), text, now = true) }
+        }
+
+        private fun agentName(context: Context) = AgentName.current ?: context.getString(R.string.app_name)
+
+        private fun post(context: Context, conversationId: String, builder: NotificationCompat.Builder, bubble: () -> Unit) {
+            // The answer is told in any case, also if a phone does not take the bubble.
+            runCatching(bubble).onFailure { DebugLog.w(TAG, "No bubble", it) }
             try {
-                manager.notify(stableCompletionNotificationId(conversationId), notification)
+                context.getSystemService(NotificationManager::class.java).notify(stableCompletionNotificationId(conversationId), builder.build())
             } catch (e: RuntimeException) {
                 DebugLog.w(TAG, "Failed to show terminal notification", e)
             }
         }
 
         fun cancelTerminalNotification(context: Context, conversationId: String) {
+            if (Bubbles.shows(conversationId)) return
             val manager = context.getSystemService(NotificationManager::class.java)
             try {
                 manager.cancel(stableCompletionNotificationId(conversationId))

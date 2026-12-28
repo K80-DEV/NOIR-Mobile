@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_page_title">Shizuku et Shevery</string>
+    <string name="shizuku_page_row">Ce que c’est, leurs différences et où les trouver</string>
+    <string name="shizuku_page_intro">Ces applis gratuites permettent à NOIR de faire ce qu’Android ne permet sinon qu’à un ordinateur, comme utiliser des applis sur un écran caché ou installer des mises à jour sans question. Une seule suffit.</string>
+    <string name="shizuku_about">L’original et le choix simple. Il faut le relancer après chaque redémarrage du téléphone, sauf si celui-ci est rooté.</string>
+    <string name="shevery_about">Une appli plus récente issue de Shizuku, avec plus de fonctions. Elle peut démarrer seule après un redémarrage et NOIR peut la lancer au besoin. NOIR s’y connecte directement.</string>
+    <string name="shizuku_tap_get">Toucher pour ouvrir la page de téléchargement</string>
+    <string name="shizuku_tap_open">Installée. Toucher pour ouvrir</string>
+    <string name="shizuku_which_title">Laquelle choisir ?</string>
+    <string name="shizuku_which">Prenez Shizuku pour la simplicité et la notoriété. Prenez Shevery pour qu’elle démarre seule. Si les deux tournent, NOIR utilise la première qui répond.</string>
+    <string name="shizuku_start_title">Comment la lancer</string>
+    <string name="shizuku_start">À partir d’Android 11, aucun ordinateur n’est nécessaire. Jusqu’à Android 10, il en faut un après chaque redémarrage. Touchez pour ouvrir le guide.</string>
+    <string name="shizuku_care_title">Bon à savoir</string>
+    <string name="shizuku_care">Téléchargez-les uniquement depuis ces pages. Une appli avec cet accès peut contrôler une grande partie du téléphone : ne l’accordez qu’à des applis de confiance.</string>
+    <string name="shevery_start_title">Laisser NOIR lancer Shevery</string>
+    <string name="shevery_start_desc">Quand votre IA ou une mise à jour en a besoin et qu’elle ne tourne pas</string>
+    <string name="shevery_start_info">Dans Shevery, ouvrez Paramètres, puis Automatisation, activez Connectors et copiez le jeton. Collez-le ici. Il reste chiffré sur ce téléphone.</string>
+    <string name="shevery_start_on">Activé. NOIR lance Shevery au besoin.</string>
+    <string name="shevery_start_refused">Shevery a refusé. Vérifiez que Connectors est activé, puis collez de nouveau le jeton.</string>
+    <string name="shevery_start_off">Désactiver</string>
+    <string name="shevery_token">Jeton</string>
+    <string name="shevery_keep_title">Garder le contrôle du téléphone de NOIR actif</string>
+    <string name="shevery_keep">Ouvre la liste des services d’accessibilité dans Shevery. Touchez le cadenas à côté de NOIR pour qu’Android ne le désactive pas.</string>
+    <string name="tool_call_unreadable">Appel d’outil illisible</string>
+    <string name="translator_text">Traduire un texte</string>
+    <string name="translator_text_hint">Saisissez ou collez un texte</string>
+    <string name="translator_text_go">Traduire</string>
+    <string name="translator_into">Vers : %s</string>
+    <string name="shevery_modules_title">Modules de votre IA</string>
+    <string name="shevery_modules">Demandez un module Shevery à votre IA. Elle l’écrit et le transmet à Shevery, qui demande avant de l’installer. Votre IA a besoin pour cela du terminal ou du contrôle du téléphone. La question préalable de NOIR se désactive avec celle des commandes.</string>
+    <string name="shizuku_help_title">Se faire aider par votre IA</string>
+    <string name="shizuku_help">Elle parcourt la configuration avec vous</string>
+    <string name="shizuku_help_info">Votre IA utilise pour cela le contrôle du téléphone, via le service d’accessibilité d’Android. S’il manque quelque chose, NOIR l’ouvre maintenant ; activez-le et touchez de nouveau ici. Une discussion s’ouvre ensuite avec un message qu’il suffit d’envoyer. Vous donnez vous-même la dernière autorisation.</string>
+    <string name="shizuku_help_request">Aide-moi à configurer Shizuku ou Shevery sur ce téléphone. Utilise le contrôle du téléphone.</string>
+</resources>

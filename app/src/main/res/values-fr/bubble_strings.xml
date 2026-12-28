@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_title">Discussions en bulles</string>
+    <string name="bubbles_desc">Les réponses peuvent rester sous forme de bulle par-dessus les autres applis, comme dans les messageries. Touchez la bulle pour continuer à discuter.</string>
+    <string name="bubbles_blocked">Android ne l’autorise pas encore. Touchez pour changer cela.</string>
+    <string name="bubbles_open">Ouvrir en bulle</string>
+    <string name="bubbles_allow">Autorisez ici les bulles pour NOIR, puis réessayez.</string>
+    <string name="bubbles_here">Cette discussion est maintenant dans une bulle.</string>
+    <string name="bubbles_you">Vous</string>
+</resources>

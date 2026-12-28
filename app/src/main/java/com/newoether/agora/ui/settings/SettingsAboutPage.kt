@@ -85,6 +85,13 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
         }
     }
 
+    var guide by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (guide) {
+        androidx.activity.compose.BackHandler { guide = false }
+        SettingsShizukuPage { guide = false }
+        return
+    }
+
     if (showLicenseDialog) {
         LicenseDialog(onDismiss = { showLicenseDialog = false })
     }
@@ -204,7 +211,7 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             })
 
             val app = context.applicationContext as com.newoether.agora.NoirApplication
-            SettingsUpdateSection(app.requireContainer().updatePreferences, app.requireContainer().appUpdater)
+            SettingsUpdateSection(app.requireContainer().updatePreferences, app.requireContainer().appUpdater) { guide = true }
 
             // -- Documentation --
             val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()

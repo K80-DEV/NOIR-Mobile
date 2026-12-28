@@ -40,14 +40,14 @@ import com.newoether.agora.ui.settings.SettingsItem
 import com.newoether.agora.viewmodel.KaiImport
 
 @Composable
-internal fun KaiImportItem(import: KaiImport) {
+internal fun KaiImportItem(import: KaiImport, enabled: Boolean = true) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(import::open) }
     val export by import.preview.collectAsState()
     SettingsItem(
         headlineContent = { Text(stringResource(import.source.title)) },
         supportingContent = { Text(stringResource(import.source.subtitle)) },
         leadingContent = { Icon(Icons.Rounded.Download, null, tint = MaterialTheme.colorScheme.primary) },
-        modifier = Modifier.clickable { picker.launch(arrayOf("application/json", "*/*")) },
+        modifier = Modifier.clickable(enabled = enabled) { picker.launch(arrayOf("application/json", "*/*")) },
     )
     export?.let { found ->
         KaiImportDialog(found, import.source, onDismiss = import::close) { chats, memories, soul ->

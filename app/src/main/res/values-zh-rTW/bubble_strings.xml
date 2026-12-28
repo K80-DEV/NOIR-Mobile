@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_title">對話框聊天</string>
+    <string name="bubbles_desc">回答可以像通訊應用程式那樣，以對話框形式停留在其他應用程式上方。輕觸對話框即可在其中繼續聊天。</string>
+    <string name="bubbles_blocked">Android 尚未允許。輕觸即可變更。</string>
+    <string name="bubbles_open">以對話框開啟</string>
+    <string name="bubbles_allow">請在此處允許 NOIR 使用對話框，然後再試一次。</string>
+    <string name="bubbles_here">此聊天現在位於對話框中。</string>
+    <string name="bubbles_you">你</string>
+</resources>

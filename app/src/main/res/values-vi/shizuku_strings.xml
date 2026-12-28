@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_page_title">Shizuku và Shevery</string>
+    <string name="shizuku_page_row">Chúng là gì, khác nhau ra sao và tải ở đâu</string>
+    <string name="shizuku_page_intro">Các ứng dụng miễn phí này cho phép NOIR làm những việc mà Android thường chỉ cho máy tính làm, như dùng ứng dụng trên màn hình ẩn hoặc cài bản cập nhật mà không hỏi. Bạn chỉ cần một ứng dụng.</string>
+    <string name="shizuku_about">Bản gốc và là lựa chọn đơn giản. Sau mỗi lần khởi động lại điện thoại, bạn phải bật lại, trừ khi máy đã root.</string>
+    <string name="shevery_about">Ứng dụng mới hơn dựa trên Shizuku, có nhiều tính năng hơn. Nó có thể tự chạy sau khi khởi động lại và NOIR có thể bật nó khi cần. NOIR kết nối trực tiếp với nó.</string>
+    <string name="shizuku_tap_get">Chạm để mở trang tải xuống</string>
+    <string name="shizuku_tap_open">Đã cài đặt. Chạm để mở</string>
+    <string name="shizuku_which_title">Nên chọn cái nào?</string>
+    <string name="shizuku_which">Chọn Shizuku nếu bạn muốn đơn giản và phổ biến. Chọn Shevery nếu bạn muốn nó tự chạy. Nếu cả hai đang chạy, NOIR dùng ứng dụng trả lời trước.</string>
+    <string name="shizuku_start_title">Cách khởi động</string>
+    <string name="shizuku_start">Từ Android 11 trở lên không cần máy tính. Android 10 trở xuống cần máy tính sau mỗi lần khởi động lại. Chạm để xem hướng dẫn.</string>
+    <string name="shizuku_care_title">Nên biết</string>
+    <string name="shizuku_care">Chỉ tải từ những trang này. Ứng dụng có quyền này có thể điều khiển nhiều thứ trên điện thoại, vì vậy chỉ cho phép ứng dụng bạn tin tưởng.</string>
+    <string name="shevery_start_title">Cho NOIR khởi động Shevery</string>
+    <string name="shevery_start_desc">Khi AI của bạn hoặc bản cập nhật cần mà nó chưa chạy</string>
+    <string name="shevery_start_info">Trong Shevery, mở Cài đặt, rồi Tự động hóa, bật Connectors và sao chép mã token. Dán vào đây. Mã được lưu mã hóa trên điện thoại này.</string>
+    <string name="shevery_start_on">Đang bật. NOIR khởi động Shevery khi cần.</string>
+    <string name="shevery_start_refused">Shevery đã từ chối. Hãy kiểm tra Connectors đã bật rồi dán lại token.</string>
+    <string name="shevery_start_off">Tắt</string>
+    <string name="shevery_token">Token</string>
+    <string name="shevery_keep_title">Giữ quyền điều khiển điện thoại của NOIR</string>
+    <string name="shevery_keep">Mở danh sách dịch vụ trợ năng trong Shevery. Chạm vào ổ khóa cạnh NOIR để Android không tắt dịch vụ.</string>
+    <string name="tool_call_unreadable">Lệnh gọi công cụ không đọc được</string>
+    <string name="translator_text">Dịch văn bản</string>
+    <string name="translator_text_hint">Nhập hoặc dán văn bản</string>
+    <string name="translator_text_go">Dịch</string>
+    <string name="translator_into">Sang: %s</string>
+    <string name="shevery_modules_title">Mô-đun từ AI của bạn</string>
+    <string name="shevery_modules">Hãy yêu cầu AI tạo mô-đun Shevery. AI viết mô-đun và chuyển cho Shevery, ứng dụng này sẽ hỏi trước khi cài. AI cần terminal hoặc quyền điều khiển điện thoại để làm việc này. Câu hỏi trước đó của NOIR có thể tắt cùng với câu hỏi cho lệnh.</string>
+    <string name="shizuku_help_title">Để AI của bạn giúp</string>
+    <string name="shizuku_help">AI cùng bạn đi qua các bước thiết lập</string>
+    <string name="shizuku_help_info">AI dùng quyền điều khiển điện thoại qua dịch vụ trợ năng của Android. Nếu còn thiếu gì, NOIR sẽ mở ngay; hãy bật lên rồi chạm lại vào đây. Sau đó một cuộc trò chuyện mở ra với tin nhắn soạn sẵn, bạn chỉ cần gửi. Bạn tự cấp quyền cuối cùng.</string>
+    <string name="shizuku_help_request">Hãy giúp tôi thiết lập Shizuku hoặc Shevery trên điện thoại này. Hãy dùng quyền điều khiển điện thoại.</string>
+</resources>

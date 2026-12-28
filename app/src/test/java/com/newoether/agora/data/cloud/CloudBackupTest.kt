@@ -200,6 +200,23 @@ class CloudBackupTest {
         assertArrayEquals(newest!!.second, there(cloud).getValue(newest!!.first))
     }
 
+    /** The way everybody gets there: backups, then encryption, then Nextcloud. */
+    @Test fun anOpenBackupIsReplacedByAnEncryptedOne() = runBlocking {
+        val cloud = connected()
+        newest = "NOIR_backup_2026-12-01_03-30-00.agora" to "PK".toByteArray() + ByteArray(3000)
+        var made = 0
+        assertEquals("still without encryption", CloudProblem.NOT_ENCRYPTED, cloud.sendEncrypted({ false }) { made++; true })
+        assertEquals("no new one", CloudProblem.NOT_ENCRYPTED, cloud.sendEncrypted({ true }) { false })
+        assertEquals(0, made)
+        assertEquals(emptySet<String>(), there(cloud).keys)
+        assertNull(cloud.sendEncrypted({ true }) { made++; backup(2); true })
+        assertEquals(1, made)
+        assertEquals(setOf(newest!!.first), there(cloud).keys)
+        assertNull(cloud.state.value.problem)
+        assertNull(cloud.sendEncrypted({ true }) { made++; true })
+        assertEquals("only once", 1, made)
+    }
+
     @Test fun goesOnWithTheMissingParts() = runBlocking {
         val cloud = connected()
         val name = backup(1)

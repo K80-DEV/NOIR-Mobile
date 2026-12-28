@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_page_title">Shizuku 与 Shevery</string>
+    <string name="shizuku_page_row">它们是什么、有何不同、在哪里获取</string>
+    <string name="shizuku_page_intro">这些免费应用让 NOIR 能做 Android 平时只允许电脑做的事，例如在隐藏屏幕上使用应用，或无需确认就安装更新。只需要其中一个。</string>
+    <string name="shizuku_about">原版，也是简单的选择。除非手机已 root，否则每次重启手机后都要重新启动它。</string>
+    <string name="shevery_about">基于 Shizuku 的较新应用，功能更多。它可以在重启后自行启动，需要时 NOIR 也能启动它。NOIR 会直接连接到它。</string>
+    <string name="shizuku_tap_get">点按打开下载页面</string>
+    <string name="shizuku_tap_open">已安装，点按打开</string>
+    <string name="shizuku_which_title">选哪一个？</string>
+    <string name="shizuku_which">想要简单且知名的，选 Shizuku。想让它自行启动，选 Shevery。如果两个都在运行，NOIR 使用先响应的那个。</string>
+    <string name="shizuku_start_title">如何启动</string>
+    <string name="shizuku_start">Android 11 及更高版本不需要电脑。Android 10 及更早版本每次重启后都需要电脑。点按查看指南。</string>
+    <string name="shizuku_care_title">须知</string>
+    <string name="shizuku_care">请只从这些页面获取。拥有此权限的应用可以控制手机的许多功能，因此只允许你信任的应用。</string>
+    <string name="shevery_start_title">允许 NOIR 启动 Shevery</string>
+    <string name="shevery_start_desc">当 AI 或更新需要它而它没有运行时</string>
+    <string name="shevery_start_info">在 Shevery 中打开“设置”，再打开“自动化”，开启 Connectors 并复制令牌，然后粘贴到这里。它会加密保存在这部手机上。</string>
+    <string name="shevery_start_on">已开启。NOIR 会在需要时启动 Shevery。</string>
+    <string name="shevery_start_refused">Shevery 拒绝了请求。请确认 Connectors 已开启，然后重新粘贴令牌。</string>
+    <string name="shevery_start_off">关闭</string>
+    <string name="shevery_token">令牌</string>
+    <string name="shevery_keep_title">保持 NOIR 的手机控制开启</string>
+    <string name="shevery_keep">打开 Shevery 中的无障碍服务列表。点按 NOIR 旁边的锁，这样 Android 就不会将其关闭。</string>
+    <string name="tool_call_unreadable">无法读取的工具调用</string>
+    <string name="translator_text">翻译文本</string>
+    <string name="translator_text_hint">输入或粘贴文本</string>
+    <string name="translator_text_go">翻译</string>
+    <string name="translator_into">译为：%s</string>
+    <string name="shevery_modules_title">由 AI 编写的模块</string>
+    <string name="shevery_modules">让你的 AI 编写 Shevery 模块。它写好后交给 Shevery，Shevery 会在安装前询问。为此 AI 需要终端或手机控制权限。NOIR 事先的确认可以与命令确认一起关闭。</string>
+    <string name="shizuku_help_title">让 AI 帮忙</string>
+    <string name="shizuku_help">它会和你一起完成设置</string>
+    <string name="shizuku_help_info">AI 会通过 Android 的无障碍服务控制手机。如果还缺少什么，NOIR 会立即打开相应页面；开启后请再次点按这里。随后会打开一个聊天，其中的消息只需发送即可。最后的权限由你自己授予。</string>
+    <string name="shizuku_help_request">请帮我在这部手机上设置 Shizuku 或 Shevery。请使用手机控制。</string>
+</resources>

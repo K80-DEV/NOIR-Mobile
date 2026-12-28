@@ -663,6 +663,7 @@ internal fun ChatTopBar(
                                     }
                                 }
                                 com.newoether.agora.ui.fold.SideMenuItems { moreMenuOpen = false }
+                                BubbleMenuItem(menuConversationId, conversationActionsEnabled) { moreMenuOpen = false }
                                 NotebookMenuItem(conversationActionsEnabled) { moreMenuOpen = false; onNotebookClick() }
                                 NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.conversation_search)) },

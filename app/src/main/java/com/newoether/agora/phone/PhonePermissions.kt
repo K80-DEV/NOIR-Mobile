@@ -26,7 +26,7 @@ internal class PhonePermissions(
         when (mode) {
             "accessibility" -> put("accessibility", PhoneAccessibilityService.instance != null)
             "shizuku" -> {
-                put("shizuku_installed", runCatching { context.packageManager.getApplicationInfo("moe.shizuku.privileged.api", 0) }.isSuccess)
+                put("shizuku_installed", PrivilegeApp.available(context))
                 put("shizuku_running", rikka.shizuku.Shizuku.pingBinder())
                 put("shizuku_permission", privileged.ready())
             }
@@ -61,8 +61,8 @@ internal class PhonePermissions(
             // This platform action is hidden from the public SDK; OEMs may not expose it.
             "accessibility" -> Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
                 .putExtra(Intent.EXTRA_COMPONENT_NAME, android.content.ComponentName(context, PhoneAccessibilityService::class.java).flattenToString())
-            else -> context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
-                ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/"))
+            else -> PrivilegeApp.entries.firstNotNullOfOrNull { it.launch(context) }
+                ?: Intent(Intent.ACTION_VIEW, Uri.parse(PrivilegeApp.SHIZUKU.page))
         }
         runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.getOrElse {
             val fallback = if (key == "accessibility") Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)

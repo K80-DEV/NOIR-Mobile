@@ -44,6 +44,7 @@ internal class PhoneUseRuntime(
         lease.releaseEpoch(epoch, "permission_lost:shizuku_service_disconnected")
     }
     val permissions = PhonePermissions(context, privileged)
+    private val shevery = SheveryStarter(context)
     private val _background = MutableStateFlow<PhoneVirtualScreen?>(null)
     /** Background screen of the current Shizuku lease, when the setting was on at claim. */
     val background: StateFlow<PhoneVirtualScreen?> = _background.asStateFlow()
@@ -87,6 +88,7 @@ internal class PhoneUseRuntime(
         title = { conversations.getConversation(it)?.title.orEmpty() },
         locked = ::lockBlocks,
         checkEntry = { mode, claiming ->
+            if (claiming && mode == "shizuku") shevery.startIfNeeded()
             if (claiming && mode == "root" && !permissions.claimRoot()) "permission_lost:root_denied"
             else permissions.entryFailure(mode, claiming)
         },

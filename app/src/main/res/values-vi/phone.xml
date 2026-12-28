@@ -6,7 +6,7 @@
     <string name="phone_mode">Chế độ hoạt động</string>
     <string name="phone_mode_description">Chọn phương thức điều khiển thiết bị.</string>
     <string name="phone_accessibility">Hỗ trợ tiếp cận</string>
-    <string name="phone_shizuku">Shizuku</string>
+    <string name="phone_shizuku">Shizuku/Shevery</string>
     <string name="phone_root">Quyền root</string>
     <string name="phone_permissions">Quyền</string>
     <string name="phone_permission_description">Chạm để cấp quyền hoặc mở phần cài đặt hệ thống.</string>
@@ -14,13 +14,13 @@
     <string name="phone_missing">Chưa cấp</string>
     <string name="phone_overlay_permission">Hiển thị trên ứng dụng khác</string>
     <string name="phone_notifications_permission">Thông báo</string>
-    <string name="phone_shizuku_installed">Đã cài Shizuku</string>
-    <string name="phone_shizuku_running">Shizuku đang chạy</string>
-    <string name="phone_shizuku_permission">Quyền Shizuku</string>
+    <string name="phone_shizuku_installed">Đã cài Shizuku/Shevery</string>
+    <string name="phone_shizuku_running">Shizuku/Shevery đang chạy</string>
+    <string name="phone_shizuku_permission">Quyền Shizuku/Shevery</string>
     <string name="phone_automation">Cho phép chạy tự động</string>
     <string name="phone_automation_description">Cho phép tác vụ đã lên lịch, vòng lặp và tác nhân con nhận quyền điều khiển.</string>
     <string name="phone_background">Màn hình nền</string>
-    <string name="phone_background_description">Chỉ dùng với Shizuku. Ứng dụng chạy trên màn hình ảo ẩn, cửa sổ xem trước nổi hiển thị thao tác của AI. Chạm để xem toàn màn hình.</string>
+    <string name="phone_background_description">Chỉ dùng với Shizuku/Shevery. Ứng dụng chạy trên màn hình ảo ẩn, cửa sổ xem trước nổi hiển thị thao tác của AI. Chạm để xem toàn màn hình.</string>
     <string name="phone_app_access">Kiểm soát truy cập ứng dụng</string>
     <string name="phone_app_access_description">Giới hạn ứng dụng có thể quan sát và điều khiển. NOIR luôn được phép.</string>
     <string name="phone_access_off">Tắt</string>

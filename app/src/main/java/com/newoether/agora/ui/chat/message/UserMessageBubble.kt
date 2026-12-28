@@ -454,6 +454,7 @@ internal fun UserMessageBubble(
                         leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                     )
                 }
+                if (!actionCopyText.isNullOrBlank()) TranslateMenuItem(actionCopyText) { showMenu = false }
                 if (allowMutations) NoirDropdownMenuItem(
                     text = { Text(stringResource(R.string.edit)) },
                     onClick = {

@@ -10,6 +10,12 @@ Talk with somebody who speaks another language. NOIR listens, shows what was sai
 
 **Turn the other half around** splits the screen, so that somebody opposite you can read their half. On a foldable that stands on a table, each person gets one half.
 
+## Text and messages
+
+Open **Text** in the translator to type or paste something. You can copy the translation or have it read aloud.
+
+To translate a message in a chat, open its menu and tap **Translate**. That works for messages of the AI and for your own.
+
 ## What does the work
 
 In the options you choose three things, each on the phone or with a provider:

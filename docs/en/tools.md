@@ -22,6 +22,18 @@ The model reads the screen as a short list of what is on it, and does several st
 
 In Settings → Tools → Phone Use, **Max Screenshots** defaults to 1. The slider offers 1 to 16 images, with **Unlimited** to the right of 16. A numeric limit sends only the most recent images from built-in phone tools; Unlimited removes that count limit. Changes apply to new generations. Neither option deletes screenshots from the conversation or affects user attachments, generated images, or images from other tools.
 
+### Shizuku and Shevery
+
+[Shizuku](https://shizuku.rikka.app/) and [Shevery](https://github.com/HmnDev-Tech/shevery) are free apps that let NOIR do what Android otherwise allows only to a computer: use apps on a hidden screen, or install updates without a question. You need only one. Shizuku is the original and the simple choice. Shevery was made from it, has more features and can start by itself after a restart. NOIR connects to each of them directly.
+
+**Settings → Tools → Phone Use → Shizuku and Shevery** explains the difference and opens the download pages. It also appears when you choose this way and neither app is installed. There you can:
+
+- let NOIR start Shevery when it is needed, with the token from Shevery's Settings → Automation → Connectors
+- open Shevery's list of accessibility services, where the lock next to NOIR stops Android from turning it off
+- let your AI help with the setup. It taps through it with phone control, and you give the last permission yourself
+
+With Shevery, your AI can also write a **module** when you ask for one. NOIR's own question first follows the setting for shell commands and can be turned off with it. Shevery then shows the module and asks before it installs it. NOIR cannot turn that off.
+
 ## Ask User
 
 Interaction settings control whether the model can ask you a question. Blocking questions wait for your answer for five minutes by default. The Timeout slider has seven presets: 1, 2, 5, 10, 15, 30, and 60 minutes, and saves when you release it. A question set shares one timeout. When it expires, submitted answers are kept and the other questions return unanswered. Non-blocking questions remain available while the model continues working. Changes apply to new generations.

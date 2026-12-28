@@ -53,6 +53,8 @@ internal class IncrementalThinkingParser(
     )
     private val markerStack = ArrayDeque<Marker>()
     private var implicitBoundaryClosed = false
+    /** Inside a tool call that was written while thinking. */
+    private var callInThought = false
     private var codeState: CodeState = CodeState.None
     private var pending = ""
     private var linePrefix = true
@@ -101,6 +103,7 @@ internal class IncrementalThinkingParser(
     fun reset() {
         markerStack.clear()
         implicitBoundaryClosed = false
+        callInThought = false
         seedImplicitMarker()
         codeState = CodeState.None
         pending = ""
@@ -146,6 +149,24 @@ internal class IncrementalThinkingParser(
         while (index < pending.length) {
             val remainder = pending.substring(index)
 
+            if (callInThought) {
+                val closer = endMatch(remainder, implicitThinkingToolCallClosers)
+                if (closer.partial && !final) break
+                if (closer.length != null) {
+                    text.append(remainder, 0, closer.length)
+                    emitText()
+                    index += closer.length
+                    callInThought = false
+                    markerStack.addLast(implicitMarker)
+                    implicitBoundaryClosed = false
+                } else {
+                    text.append(pending[index])
+                    index++
+                }
+                resetMarkdownStateAtSegmentBoundary()
+                continue
+            }
+
             if (codeState == CodeState.None && !indentedCodeLine) {
                 val closing = markerStack.lastOrNull()
                 if (closing != null) {
@@ -170,6 +191,7 @@ internal class IncrementalThinkingParser(
                             emitThought()
                             markerStack.removeLast()
                             implicitBoundaryClosed = true
+                            callInThought = true
                             resetMarkdownStateAtSegmentBoundary()
                             switchDestination()
                             continue

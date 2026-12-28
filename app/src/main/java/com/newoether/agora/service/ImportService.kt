@@ -77,7 +77,7 @@ class ImportService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(
-                if (models == null) getString(R.string.importing_label)
+                if (models == null) getString(if (state.exporting) R.string.exporting_label else R.string.importing_label)
                 else getString(R.string.import_models_progress, models.name, models.number, models.count),
             )
             .setContentText("$percent%")

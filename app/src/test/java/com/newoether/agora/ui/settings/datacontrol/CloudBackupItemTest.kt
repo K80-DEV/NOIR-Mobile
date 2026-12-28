@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.data.cloud.CloudBackup
+import com.newoether.agora.data.cloud.CloudProblem
+import com.newoether.agora.data.cloud.CloudState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -40,6 +42,13 @@ class CloudBackupItemTest {
         show(encrypted = false)
         compose.onNodeWithText("Only encrypted backups are sent", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Address of your Nextcloud").assertDoesNotExist()
+    }
+
+    @Test fun aBackupFromBeforeEncryptionIsNoReasonToAskForIt() {
+        val state = CloudState(problem = CloudProblem.NOT_ENCRYPTED)
+        assertEquals(null, state.whenEncrypted(true).problem)
+        assertEquals(CloudProblem.NOT_ENCRYPTED, state.whenEncrypted(false).problem)
+        assertEquals(CloudProblem.LOGIN, CloudState(problem = CloudProblem.LOGIN).whenEncrypted(true).problem)
     }
 
     @Test fun aConnectedOneCanBeChangedAndLeft() {

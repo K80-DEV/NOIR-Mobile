@@ -10,6 +10,7 @@ import android.os.Environment
 import com.newoether.agora.MainActivity
 import com.newoether.agora.R
 import com.newoether.agora.data.cloud.CloudBackup
+import com.newoether.agora.data.cloud.CloudProblem
 import com.newoether.agora.service.CloudBackupWorker
 import com.newoether.agora.util.DebugLog
 import androidx.core.app.NotificationCompat
@@ -62,7 +63,12 @@ class AutoBackupManager(
      * Safe to call concurrently from any thread/coroutine — companion Mutex
      * guarantees exactly one backup runs at a time across all instances.
      */
-    suspend fun checkAndBackup(): BackupResult = backupMutex.withLock {
+    suspend fun checkAndBackup(): BackupResult = checkAndBackup(now = false)
+
+    internal suspend fun sendToCloud(): CloudProblem? = cloud.sendEncrypted(::encrypts) { checkAndBackup(now = true) == BackupResult.SUCCESS }
+
+    /** With [now], a backup is made even if none is due, and the caller sends it. */
+    private suspend fun checkAndBackup(now: Boolean): BackupResult = backupMutex.withLock {
         val config = try {
             settingsManager.backupPreferenceStore.snapshot()
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -71,10 +77,10 @@ class AutoBackupManager(
             DebugLog.e("AutoBackup", "Backup settings unavailable", error)
             return BackupResult.FAILED
         }
-        val now = System.currentTimeMillis()
-        if (!config.due(now)) return BackupResult.NOT_DUE
+        val time = System.currentTimeMillis()
+        if (!now && !config.due(time)) return BackupResult.NOT_DUE
         val backup = performBackup(config) ?: return BackupResult.FAILED
-        runCatching { settingsManager.saveLastBackupTimestamp(now) }
+        runCatching { settingsManager.saveLastBackupTimestamp(time) }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
         if (backup.export.sandboxBusy) {
             sendNotification(context.getString(R.string.auto_backup_title), context.getString(R.string.backup_sandbox_busy))
@@ -83,7 +89,7 @@ class AutoBackupManager(
         } else {
             withContext(Dispatchers.IO) { cleanupOldBackups(backup.target, config) }
         }
-        cloud.backupMade()
+        if (!now) cloud.backupMade()
         BackupResult.SUCCESS
     }
 
@@ -109,6 +115,8 @@ class AutoBackupManager(
     // Worker preflight only. Read failures propagate so WorkManager can retry.
     suspend fun isBackupDue(): Boolean =
         settingsManager.backupPreferenceStore.snapshot().due(System.currentTimeMillis())
+
+    internal suspend fun encrypts(): Boolean = settingsManager.backupPreferenceStore.snapshot().storedPassword.isNotEmpty()
 
     fun destroy() {
         scope.cancel()

@@ -25,17 +25,19 @@ import kotlin.concurrent.thread
  * Plain HTTP is relayed to [plainBackendPort], whose pre-routing gate redirects to HTTPS
  * without executing authentication or serving application content.
  *
+ * Without an [identity] there is no HTTPS: everything is relayed as it is, with the same limits.
+ *
  * Throws from the constructor when the port cannot be bound.
  */
 internal class WebUiTlsFront(
-    identity: WebUiTlsIdentity,
+    identity: WebUiTlsIdentity?,
     publicPort: Int,
     private val tlsBackendPort: Int,
     private val plainBackendPort: Int,
     bindHost: String = WebUiController.ANY_HOST,
 ) : Closeable {
     private val serverSocket = ServerSocket()
-    private val tlsContext: SSLContext
+    private val tlsContext: SSLContext?
     private val openSockets: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
     // Without a limit, anybody in the same network could open connections until the app runs out of memory.
     private val places = PeerPlaces(MOST_CONNECTIONS, MOST_PER_PEER)
@@ -46,10 +48,12 @@ internal class WebUiTlsFront(
     val localPort: Int get() = serverSocket.localPort
 
     init {
-        val keyManagers = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
-            .apply { init(identity.keyStore, identity.password) }
-            .keyManagers
-        tlsContext = SSLContext.getInstance("TLS").apply { init(keyManagers, null, null) }
+        tlsContext = identity?.let {
+            val keyManagers = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
+                .apply { init(it.keyStore, it.password) }
+                .keyManagers
+            SSLContext.getInstance("TLS").apply { init(keyManagers, null, null) }
+        }
         serverSocket.reuseAddress = true
         try {
             serverSocket.bind(InetSocketAddress(bindHost, publicPort), BACKLOG)
@@ -91,6 +95,7 @@ internal class WebUiTlsFront(
             val first = client.getInputStream().read()
             if (first < 0) return
             if (first == TLS_HANDSHAKE_RECORD) {
+                val tlsContext = tlsContext ?: return      // https:// on a page without HTTPS
                 val tls = WebUiTlsConnection(client, tlsContext, ALLOWED_PROTOCOLS, byteArrayOf(first.toByte()))
                 tls.handshake()
                 late.cancel(false)

@@ -6,7 +6,7 @@
     <string name="phone_mode">動作モード</string>
     <string name="phone_mode_description">端末の操作方法を選択します。</string>
     <string name="phone_accessibility">ユーザー補助</string>
-    <string name="phone_shizuku">Shizuku</string>
+    <string name="phone_shizuku">Shizuku/Shevery</string>
     <string name="phone_root">Root アクセス</string>
     <string name="phone_permissions">権限</string>
     <string name="phone_permission_description">タップして権限を付与するか、システム設定を開きます。</string>
@@ -14,13 +14,13 @@
     <string name="phone_missing">未許可</string>
     <string name="phone_overlay_permission">他のアプリの上に表示</string>
     <string name="phone_notifications_permission">通知</string>
-    <string name="phone_shizuku_installed">Shizuku のインストール</string>
-    <string name="phone_shizuku_running">Shizuku の実行</string>
-    <string name="phone_shizuku_permission">Shizuku の権限</string>
+    <string name="phone_shizuku_installed">Shizuku/Shevery のインストール</string>
+    <string name="phone_shizuku_running">Shizuku/Shevery の実行</string>
+    <string name="phone_shizuku_permission">Shizuku/Shevery の権限</string>
     <string name="phone_automation">自動実行を許可</string>
     <string name="phone_automation_description">スケジュールタスク、ループとそのサブエージェントによる制御取得を許可します。</string>
     <string name="phone_background">バックグラウンド画面</string>
-    <string name="phone_background_description">Shizuku 専用です。アプリは非表示の仮想ディスプレイで動作し、フローティングプレビューで AI の操作を確認できます。タップで全画面表示。</string>
+    <string name="phone_background_description">Shizuku/Shevery 専用です。アプリは非表示の仮想ディスプレイで動作し、フローティングプレビューで AI の操作を確認できます。タップで全画面表示。</string>
     <string name="phone_app_access">アプリへのアクセス制御</string>
     <string name="phone_app_access_description">確認・操作できるアプリを制限します。NOIR は常に許可されます。</string>
     <string name="phone_access_off">オフ</string>

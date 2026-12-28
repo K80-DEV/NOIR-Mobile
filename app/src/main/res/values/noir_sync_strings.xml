@@ -175,8 +175,8 @@
     <string name="import_cancelled">Import cancelled. Your chats and settings were not changed.</string>
     <string name="import_interrupted">NOIR was closed during the last import. Nothing was changed. Import the file again.</string>
     <string name="import_interrupted_saving">NOIR was closed while it was saving the last import. Import the same file again to make sure that nothing is missing.</string>
-    <string name="import_channel">Running imports</string>
-    <string name="import_result_channel">Import results</string>
+    <string name="import_channel">Running imports and exports</string>
+    <string name="import_result_channel">Results of imports and exports</string>
     <string name="noir_certificate_title">Is this your server?</string>
     <string name="noir_certificate_compare">Compare this code with the one on the NOIR website: Settings, Connections, NOIR app. Continue only if they match.</string>
     <string name="noir_certificate_new">This is not the certificate you used before. That is normal if you renewed it. Otherwise someone may be intercepting the connection.</string>
@@ -230,4 +230,8 @@
     <string name="noir_passkey_sign_in">Sign in with a passkey</string>
     <string name="noir_passkey_info">This opens your server in the browser and comes back here. The passkey has to be set up on the website first.</string>
     <string name="noir_no_browser">No browser was found on this phone.</string>
+    <string name="export_background_info">You can go on using NOIR or leave it. The export continues, and you get a notification when it is done.</string>
+    <string name="export_hide">In the background</string>
+    <string name="export_cancelled">Export cancelled. The unfinished file was deleted.</string>
+    <string name="export_interrupted">NOIR was closed during the last export. The file is incomplete. Delete it and export again.</string>
 </resources>

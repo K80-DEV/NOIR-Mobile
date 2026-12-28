@@ -697,6 +697,7 @@ internal fun AssistantMessageContent(
                                 expanded = showMenu && actionAvailability.informationVisible,
                                 onDismissRequest = { showMenu = false },
                             ) {
+                                if (!actionCopyText.isNullOrBlank()) TranslateMenuItem(actionCopyText) { showMenu = false }
                                 NoirDropdownMenuItem(
                                     text = { Text(stringResource(R.string.info)) },
                                     onClick = {

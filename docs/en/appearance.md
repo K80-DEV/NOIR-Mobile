@@ -58,6 +58,10 @@ With **Reduce Motion**, the face changes but does not move.
 - **Reduce Motion** reduces continuous and large spatial movement while retaining fades, direct gestures, and useful state feedback.
 - **Haptic Feedback** controls supported vibration feedback.
 
+## Bubbles
+
+From Android 11 on, chats can be bubbles over other apps, as in messengers. Turn on **Chats as bubbles** in **Settings → Interaction**. An answer that arrives while NOIR is closed then comes as a bubble. The menu of a chat has **Open as bubble**. Android decides whether an app may show bubbles; if it does not allow it yet, NOIR opens the right page.
+
 ## Chat Display
 
 - **Stick to Bottom** follows new content automatically while a response is generating.

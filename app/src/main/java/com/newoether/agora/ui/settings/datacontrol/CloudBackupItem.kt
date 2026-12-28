@@ -54,11 +54,16 @@ internal fun cloudProblemText(context: Context, state: CloudState): String? = wh
     CloudProblem.OTHER -> context.getString(R.string.cloud_problem_other, state.problemStatus)
 }
 
+/** If encryption is on, only the newest backup is still from before. The next one is sent, so there is nothing to do. */
+internal fun CloudState.whenEncrypted(encrypted: Boolean): CloudState =
+    if (encrypted && problem == CloudProblem.NOT_ENCRYPTED) copy(problem = null) else this
+
 /** Copies of the automatic backups in the user's Nextcloud. */
 @Composable
 internal fun CloudBackupItem(cloud: CloudBackup, encrypted: Boolean, onDisconnect: () -> Unit) {
     val context = LocalContext.current
-    val state by cloud.state.collectAsState()
+    val reported by cloud.state.collectAsState()
+    val state = reported.whenEncrypted(encrypted)
     var opened by rememberSaveable { mutableStateOf(false) }
     val status = when {
         state.sending != null -> stringResource(R.string.cloud_sending, state.sending!!)

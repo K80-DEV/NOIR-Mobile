@@ -91,6 +91,24 @@ class ImportSessionTest {
         assertEquals(context.getString(R.string.import_interrupted_saving), session().notice.value)
     }
 
+    @Test fun anExportCanBeHiddenAndSaysWhatItIs() = test {
+        val session = session()
+        val started = CompletableDeferred<Unit>()
+        session.hidden.value = true
+        assertTrue(session.start(canCancel = true, exporting = true) { started.complete(Unit); awaitCancellation() })
+        started.await()
+        assertFalse("a new one is shown first", session.hidden.value)
+        assertTrue(session.running.value!!.exporting)
+        assertFalse("an import has to wait", session.start(canCancel = true) {})
+        val later = session()
+        assertEquals(context.getString(R.string.export_interrupted), later.notice.value)
+        assertEquals(R.string.data_export_title, later.noticeTitle)
+        session.cancel()
+        session.idle()
+        assertTrue(session.start(canCancel = false) {})
+        assertEquals(R.string.data_import_title, session.noticeTitle)
+    }
+
     @Test fun finishedImportLeavesNoNotice() = test {
         val session = session()
         session.start(canCancel = true) { session.beginWriting() }

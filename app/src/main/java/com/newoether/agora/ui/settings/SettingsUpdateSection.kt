@@ -44,7 +44,7 @@ private val UpdateMethod.about: Int
     }
 
 @Composable
-internal fun SettingsUpdateSection(preferences: UpdatePreferences, updater: AppUpdater) {
+internal fun SettingsUpdateSection(preferences: UpdatePreferences, updater: AppUpdater, onGuide: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val settings by preferences.settings.collectAsState()
@@ -65,7 +65,7 @@ internal fun SettingsUpdateSection(preferences: UpdatePreferences, updater: AppU
                 context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName)))
             }
         },
-        onShizuku = { updater.askShizuku() },
+        onShizuku = { if (com.newoether.agora.phone.PrivilegeApp.available(context)) updater.askShizuku() else onGuide() },
     )
 }
 

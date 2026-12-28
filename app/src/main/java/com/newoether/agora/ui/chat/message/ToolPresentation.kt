@@ -1,6 +1,7 @@
 package com.newoether.agora.ui.chat.message
 
 import com.newoether.agora.api.util.MALFORMED_TOOL_CALL_NAME
+import com.newoether.agora.api.util.isMalformedToolCall
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.ToolExecutionStates
 import kotlinx.serialization.json.Json
@@ -130,7 +131,7 @@ internal object ToolPresentationResolver {
         toolName: String,
         rawArguments: String?,
     ): MalformedCallOriginals? {
-        if (toolName != MALFORMED_TOOL_CALL_NAME) return null
+        if (!isMalformedToolCall(toolName)) return null
         val fields = runCatching { json.parseToJsonElement(rawArguments.orEmpty()) as? JsonObject }
             .getOrNull()
             ?: return null

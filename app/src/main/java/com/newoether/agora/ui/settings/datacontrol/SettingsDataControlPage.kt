@@ -47,7 +47,6 @@ internal fun DataControlRootPage(
     val conversationCount by viewModel.dataControl.conversationCount.collectAsState()
     val memoryCount by viewModel.dataControl.memoryCount.collectAsState()
     val promptCount by viewModel.dataControl.systemPromptCount.collectAsState()
-    val exportProgress by viewModel.importExport.exportProgress.collectAsState()
     val importPreviewLoading by viewModel.importExport.importPreviewLoading.collectAsState()
     val importManifest by viewModel.importExport.importManifest.collectAsState()
     val modelOffers by viewModel.importExport.localModelOffers.collectAsState()
@@ -90,8 +89,9 @@ internal fun DataControlRootPage(
     val autoDeleteEnabled by viewModel.settings.autoDeleteEnabled.collectAsState()
     val autoDeletePeriodHours by viewModel.settings.autoDeletePeriodHours.collectAsState()
 
-    val isExporting = exportProgress != null
-    val isImporting = viewModel.importExport.session.running.collectAsState().value != null
+    val session = viewModel.importExport.session
+    val running by session.running.collectAsState()
+    val free = running == null
 
     LaunchedEffect(Unit) { viewModel.dataControl.refreshCounts() }
 
@@ -160,9 +160,6 @@ internal fun DataControlRootPage(
         }
     }
 
-    val isNativeProgressVisible = importPreviewLoading || isExporting
-    val nativeProgressTitle = if (importPreviewLoading) R.string.loading_label else R.string.exporting_label
-
     val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
     // The desktop app of Agora. Only who has paired it before still needs a way to manage it.
     val paired by produceState(false) {
@@ -185,17 +182,20 @@ internal fun DataControlRootPage(
                             leadingContent = {
                                 Icon(Icons.Rounded.Download, null, tint = MaterialTheme.colorScheme.primary)
                             },
-                            modifier = Modifier.clickable { importLauncher.launch(arrayOf("application/zip", "*/*")) }
+                            modifier = Modifier.clickable(enabled = free) { importLauncher.launch(arrayOf("application/zip", "*/*")) }
                         )
                     },
                     {
                         SettingsItem(
                             headlineContent = { Text(stringResource(R.string.data_export_title)) },
-                            supportingContent = { Text(stringResource(R.string.data_export_subtitle)) },
+                            supportingContent = {
+                                Text(running?.let { stringResource(R.string.exporting_label) + " ${(it.shown * 100).toInt()}%" }
+                                    ?: stringResource(R.string.data_export_subtitle))
+                            },
                             leadingContent = {
                                 Icon(Icons.Rounded.Upload, null, tint = MaterialTheme.colorScheme.primary)
                             },
-                            modifier = Modifier.clickable { showExportDialog = true }
+                            modifier = Modifier.clickable { if (free) showExportDialog = true else session.hidden.value = false }
                         )
                     },
                     {
@@ -229,7 +229,7 @@ internal fun DataControlRootPage(
                             leadingContent = {
                                 Icon(Icons.Rounded.Download, null, tint = MaterialTheme.colorScheme.primary)
                             },
-                            modifier = Modifier.clickable { gptChatLauncher.launch(arrayOf("application/zip", "*/*")) }
+                            modifier = Modifier.clickable(enabled = free) { gptChatLauncher.launch(arrayOf("application/zip", "*/*")) }
                         )
                     },
                     {
@@ -239,10 +239,10 @@ internal fun DataControlRootPage(
                             leadingContent = {
                                 Icon(Icons.Rounded.Download, null, tint = MaterialTheme.colorScheme.primary)
                             },
-                            modifier = Modifier.clickable { claudeChatLauncher.launch(arrayOf("application/zip", "*/*")) }
+                            modifier = Modifier.clickable(enabled = free) { claudeChatLauncher.launch(arrayOf("application/zip", "*/*")) }
                         )
                     },
-                ) + viewModel.importExport.others.map { import -> { KaiImportItem(import) } })
+                ) + viewModel.importExport.others.map { import -> { KaiImportItem(import, free) } })
 
                 // ═══════════════════════════════════════════════
                 // Auto Backup group
@@ -288,12 +288,7 @@ internal fun DataControlRootPage(
                 if (showDocFab) { Spacer(modifier = Modifier.height(80.dp)) }
         }
 
-        if (isNativeProgressVisible) {
-            NativeDataProgressDialog(
-                title = stringResource(nativeProgressTitle),
-                progress = if (importPreviewLoading) null else exportProgress,
-            )
-        }
+        if (importPreviewLoading) NativeDataProgressDialog(title = stringResource(R.string.loading_label))
     }
 
     // Export dialog

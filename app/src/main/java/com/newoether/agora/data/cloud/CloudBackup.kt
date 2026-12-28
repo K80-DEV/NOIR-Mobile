@@ -180,6 +180,15 @@ internal class CloudBackup(
         if (_state.value.connected) schedule(_state.value.wifiOnly)
     }
 
+    /**
+     * Nextcloud can only be connected once encryption is on, but the newest backup may still be from before that.
+     * Then [renew] makes a new one, and that is sent.
+     */
+    suspend fun sendEncrypted(encrypts: suspend () -> Boolean, renew: suspend () -> Boolean): CloudProblem? {
+        val problem = sendNewest()
+        return if (problem == CloudProblem.NOT_ENCRYPTED && encrypts() && renew()) sendNewest() else problem
+    }
+
     /** Null if the newest backup is in Nextcloud now, or if there is nothing to do. */
     suspend fun sendNewest(): CloudProblem? = sending.withLock {
         if (!_state.value.connected) return null
@@ -219,13 +228,18 @@ internal class CloudBackup(
     private fun checkedSize(backup: BackupEntry): Long = open(backup).use { input ->
         val buffer = ByteArray(65536)
         var size = 0L
+        // Some providers hand out a few bytes at first, too few to see what it is.
+        while (size < 64) {
+            val read = input.read(buffer, size.toInt(), buffer.size - size.toInt())
+            if (read < 0) break
+            size += read
+        }
+        if (!EncryptedArchive.isEncrypted(buffer.copyOf(size.toInt()))) throw CloudException(CloudProblem.NOT_ENCRYPTED)
         while (true) {
             val read = input.read(buffer)
             if (read < 0) break
-            if (size == 0L && !EncryptedArchive.isEncrypted(buffer.copyOf(read))) throw CloudException(CloudProblem.NOT_ENCRYPTED)
             size += read
         }
-        if (size == 0L) throw CloudException(CloudProblem.NOT_ENCRYPTED)
         size
     }
 

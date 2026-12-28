@@ -11,6 +11,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.newoether.agora.ActivityLanguage
 import com.newoether.agora.NoirApplication
@@ -100,12 +102,14 @@ class TranslatorActivity : ComponentActivity() {
     private val language = ActivityLanguage()
     private var translator: Translator? = null
     private var voice: SpeechOutputController? = null
+    private var given by mutableStateOf<String?>(null)
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(language.attach(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        take(intent)
         lifecycleScope.launch {
             val container = (application as NoirApplication).awaitContainer()
             if (container == null) {
@@ -116,6 +120,7 @@ class TranslatorActivity : ComponentActivity() {
             val store = TranslatorOptionsStore(getSharedPreferences("translator", MODE_PRIVATE), Locale.getDefault().language)
             val speaker = SpeechOutputController(applicationContext, settings.textToSpeech, lifecycleScope) { translator?.problem(it) }.also { voice = it }
             val talk = Translator(lifecycleScope, store.options, AppWork(applicationContext, container, store.options, speaker)) { getString(R.string.translator_no_answer) }.also { translator = it }
+            val writer = TextTranslator(lifecycleScope, AppWork(applicationContext, container, store.options, speaker)::ask) { getString(R.string.translator_no_answer) }
             val speech = container.chatRuntime.speechInput
             val tools = TranslatorTools(
                 translator = talk, options = store.options, change = store::change, hearing = speech.settings, voices = speaker.settings,
@@ -126,10 +131,21 @@ class TranslatorActivity : ComponentActivity() {
             setContent {
                 val fold by settings.foldables.settings.collectAsState(FoldSettings())
                 CompositionLocalProvider(LocalFoldSettings provides fold, LocalFoldState provides rememberFoldState(fold.bend) {}) {
-                    MainActivityTheme(settings, window) { _, _, _ -> Surface(color = MaterialTheme.colorScheme.background) { TranslatorScreens(tools, ::finish) } }
+                    MainActivityTheme(settings, window) { _, _, _ -> Surface(color = MaterialTheme.colorScheme.background) { TranslatorScreens(tools, ::finish, writer, given) } }
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        take(intent)
+    }
+
+    private fun take(intent: Intent) {
+        if (!intent.getBooleanExtra(MESSAGE, false)) { given = null; return }
+        waiting?.let { given = it }
+        waiting = null
     }
 
     /** Android takes the microphone away from an app that nobody sees. */
@@ -142,5 +158,18 @@ class TranslatorActivity : ComponentActivity() {
         translator?.close()
         voice?.releaseAll()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val MESSAGE = "message"
+
+        // A long message does not fit into an intent.
+        private var waiting: String? = null
+
+        /** Opens the translator with a message of a chat. */
+        fun translate(context: Context, text: String) {
+            waiting = text
+            context.startActivity(Intent(context, TranslatorActivity::class.java).putExtra(MESSAGE, true))
+        }
     }
 }

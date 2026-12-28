@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_page_title">Shizuku and Shevery</string>
+    <string name="shizuku_page_row">What they are, how they differ, and where to get them</string>
+    <string name="shizuku_page_intro">These free apps let NOIR do things that Android otherwise allows only to a computer, such as using apps on a hidden screen or installing updates without a question. You need only one of them.</string>
+    <string name="shizuku_about">The original, and the simple choice. After each restart of the phone you start it again, unless the phone is rooted.</string>
+    <string name="shevery_about">A newer app made from Shizuku, with more features. It can start by itself after a restart, and NOIR can start it when needed. NOIR connects to it directly.</string>
+    <string name="shizuku_tap_get">Tap to open its download page</string>
+    <string name="shizuku_tap_open">Installed. Tap to open</string>
+    <string name="shizuku_which_title">Which one?</string>
+    <string name="shizuku_which">Take Shizuku if you want it simple and well known. Take Shevery if you want it to start by itself. If both are running, NOIR uses the one that answers first.</string>
+    <string name="shizuku_start_title">How to start it</string>
+    <string name="shizuku_start">On Android 11 and newer you need no computer. On Android 10 and older you need one after each restart. Tap for the guide.</string>
+    <string name="shizuku_care_title">Good to know</string>
+    <string name="shizuku_care">Get them only from these pages. An app with this access can control much of the phone, so allow only apps you trust.</string>
+    <string name="shevery_start_title">Let NOIR start Shevery</string>
+    <string name="shevery_start_desc">When your AI or an update needs it and it is not running</string>
+    <string name="shevery_start_info">In Shevery, open Settings, then Automation, turn on Connectors and copy the token. Paste it here. It stays encrypted on this phone.</string>
+    <string name="shevery_start_on">On. NOIR starts Shevery when it is needed.</string>
+    <string name="shevery_start_refused">Shevery refused. Check that Connectors is on, then paste the token again.</string>
+    <string name="shevery_start_off">Turn off</string>
+    <string name="shevery_token">Token</string>
+    <string name="shevery_keep_title">Keep NOIR’s phone control on</string>
+    <string name="shevery_keep">Opens the list of accessibility services in Shevery. Tap the lock next to NOIR, so that Android does not turn it off.</string>
+    <string name="tool_call_unreadable">Unreadable tool call</string>
+    <string name="translator_text">Translate text</string>
+    <string name="translator_text_hint">Type or paste a text</string>
+    <string name="translator_text_go">Translate</string>
+    <string name="translator_into">Into: %s</string>
+    <string name="shevery_modules_title">Modules from your AI</string>
+    <string name="shevery_modules">Ask your AI for a Shevery module. It writes the module and gives it to Shevery, which asks before it installs it. Your AI needs the terminal or phone control for this. NOIR’s own question first can be turned off together with the one for commands.</string>
+    <string name="shizuku_help_title">Let your AI help</string>
+    <string name="shizuku_help">It taps through the setup with you</string>
+    <string name="shizuku_help_info">Your AI uses phone control for this, through Android’s accessibility service. If something for that is still missing, NOIR opens it now; turn it on and tap here again. Then a chat opens with a message that you only need to send. You give the last permission yourself.</string>
+    <string name="shizuku_help_request">Please help me set up Shizuku or Shevery on this phone. Use phone control for it.</string>
+</resources>

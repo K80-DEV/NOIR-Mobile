@@ -31,7 +31,7 @@ internal object FaceMarks {
     private const val CLOSERS = "])>}】］"
     private const val STARS = "[*_`]{0,3}"
     private val WORDS = listOf("face", "feeling", "mood", "emotion", "expression")
-    private val whole = Regex("""($STARS)([\[(<{【［])\s*$STARS(${WORDS.joinToString("|")})\s*$STARS\s*[:=：-]\s*([^\[\]()<>{}【】［］\n]{1,45})[\])>}】］]""", RegexOption.IGNORE_CASE)
+    private val whole = Regex("""($STARS)([\[(<{【［]{1,3})\s*$STARS(${WORDS.joinToString("|")})\s*$STARS\s*[:=：-]\s*([^\[\]()<>{}【】［］\n]{1,45})[\])>}】］]""", RegexOption.IGNORE_CASE)
     private val tag = Regex("""()()<(face)>([^<>\n]{1,45})</face>""", RegexOption.IGNORE_CASE)
     private val alone = Regex("""($STARS)[\[【［]\s*(\p{L}{3,20})[^\p{L}\p{N}\[\]\n]{0,8}[\]】］]""")
     private val maybe = Regex("""(?:${WORDS.joinToString("|")})[\s*_`]*[:=：-]|<face>""", RegexOption.IGNORE_CASE)
@@ -39,30 +39,61 @@ internal object FaceMarks {
     /** The feeling in what may be a complete mark, and the stars around it. */
     private fun read(text: CharSequence): Pair<String, String>? {
         val (stars, open, word, said) = (whole.matchEntire(text) ?: tag.matchEntire(text) ?: return null).destructured
-        val known = said.split(Regex("[^\\p{L}]+")).firstNotNullOfOrNull(Feeling::of)?.name?.lowercase()
+        val known = said.split(Regex("[^\\p{L}]+")).firstNotNullOfOrNull(Feeling::meant)?.name?.lowercase()
         // Any other word is only one if it is written as the AI was told.
-        val other = said.trim().lowercase().takeIf { open == "[" && word.equals("face", true) && it.matches(Regex("[\\p{L}_ -]{1,30}")) }
+        val other = said.trim().lowercase().takeIf { open.endsWith("[") && word.equals("face", true) && it.matches(Regex("[\\p{L}_ -]{1,30}")) }
         return (known ?: other)?.let { it to stars }
     }
 
     /** Only the name of a feeling. That is one from an AI that knows about its face, and not the text of a link. */
     private fun readAlone(text: CharSequence): Pair<String, String>? =
-        alone.matchEntire(text)?.destructured?.let { (stars, name) -> Feeling.of(name)?.let { it.name.lowercase() to stars } }
+        alone.matchEntire(text)?.destructured?.let { (stars, name) -> Feeling.meant(name)?.let { it.name.lowercase() to stars } }
 
     /** Whether the AI ever knew about its face here. Only then is `[happy]` surely a mark. */
     @Volatile
     var used = false
         private set
-    private val names = Feeling.entries.joinToString("|", "(?:", ")") { it.name.lowercase() }
-    private val lone = Regex("""(?<![\p{L}\p{N}\[\]!\\`])([*_]{0,3})[\[【［]([\s:：]*)$names(?:[\s,&/]+$names)*[^\p{L}\p{N}\[\]\n]{0,8}[\]】］]\1(?![(\[:])[ \t]?""", RegexOption.IGNORE_CASE)
+    private val names = Feeling.names.joinToString("|", "(?:", ")")
+    private val lone = Regex("""(?<![\p{L}\p{N}\[\]\\`])([*_]{0,3})[\[【［]([\s:：]*)$names(?:[\s,&/]+$names)*[^\p{L}\p{N}\[\]\n]{0,8}[\]】］]\1(?![(\[:])[ \t]?""", RegexOption.IGNORE_CASE)
     private val code = Regex("""```[\s\S]*?(?:```|$)|`[^`\n]+`""")
+
+    // The rest is the same in the server (persona.py) and its page (chat.html), and all three have the same examples in their tests.
+    private const val LINK = """(?!\((?:https?:|mailto:|[/#.]))"""
+    private val loose = Regex("""([*_`]{0,3})([\[(<{【［]{1,3})\s*[*_`]{0,3}\s*(${WORDS.joinToString("|")})\s*[*_`]{0,3}\s*[:=：-]\s*""" +
+        """((?:[^\[\]()<>{}【】［］\n]|[\[(][^\[\]()\n]{0,30}[\])]){1,60})[\])>}】］]{1,3}\1$LINK[ \t]?""", RegexOption.IGNORE_CASE)
+    private val closing = Regex("""[ \t]?[\[<]\s*/\s*(?:${WORDS.joinToString("|")}|$names)\s*[\]>]""", RegexOption.IGNORE_CASE)
+    private val unfinished = Regex("""\s*(?:[*_`]{0,3}[\[【［]{1,3}\s*(?:${WORDS.joinToString("|")})\s*[:=：-][^\[\]\n`]{0,45}|(\[{1,3}(?:\s*(?:fac?|${WORDS.joinToString("|")}))?))$""", RegexOption.IGNORE_CASE)
+
+    private fun isMark(open: String, word: String, said: String): Boolean {
+        val words = Regex("\\p{L}+").findAll(said).map { it.value }.toList()
+        if (words.any { Feeling.meant(it) != null }) return true
+        return open.any { it in "[【［" } && (words.size == 1 || word.equals("face", true) && words.size in 1..4)
+    }
 
     /**
      * A text without its marks, for thoughts, other people's messages and what was stored before NOIR knew them. `[ happy]` is a
      * mark too, and if [known] also `[happy]`. Code and links stay as they are.
      */
-    fun clean(text: String, known: Boolean = used): String {
-        val exact = if (!maybe.containsMatchIn(text)) text else Filter(null, false).whole(text)
+    fun clean(text: String, known: Boolean = used): String = clean(text, known, finished = true)
+
+    private fun clean(text: String, known: Boolean, finished: Boolean): String {
+        if (text.none { it in "[(<{【［" }) return text
+        val ended = EndTokens.strip(text)
+        var exact = if (!maybe.containsMatchIn(ended)) ended else Filter(null, false).whole(ended)
+        for (round in 1..4) {
+            val spans = code.findAll(exact).map { it.range }.toList()
+            fun Regex.drop(from: String, which: (MatchResult) -> Boolean) = replace(from) { mark ->
+                if (spans.any { mark.range.first in it && mark.range.first != it.first } || !which(mark)) mark.value else ""
+            }
+            val next = loose.drop(exact) { isMark(it.groupValues[2], it.groupValues[3], it.groupValues[4]) }
+                .let { left -> if (left == exact) closing.drop(left) { true } else left }
+            if (next == exact) break
+            exact = next.trimStart()
+        }
+        if (finished) unfinished.find(exact)?.let { cut ->
+            val inCode = exact.lastIndexOf("```", cut.range.first).let { it >= 0 && exact.substring(0, cut.range.first).split("```").size % 2 == 0 }
+            if (!inCode && (known || cut.groupValues[1].isEmpty())) exact = exact.substring(0, cut.range.first)
+        }
         if (!lone.containsMatchIn(exact)) return exact
         val codes = code.findAll(exact).map { it.range }.toList()
         val out = lone.replace(exact) { mark -> if (!known && mark.groupValues[2].isEmpty() || codes.any { mark.range.first in it }) mark.value else "" }
@@ -70,10 +101,10 @@ internal object FaceMarks {
     }
 
     /** The same for a text that is still being written: what may become a mark is not shown yet. */
-    fun cleanTail(text: String): String = clean(text).replace(begun) { if (it.value.length < 2 || it.groupValues[1].isEmpty() || startsFeeling(it.groupValues[1])) "" else it.value }
+    fun cleanTail(text: String): String = clean(text, used, finished = false).replace(begun) { if (it.value.length < 2 || it.groupValues[1].isEmpty() || startsFeeling(it.groupValues[1])) "" else it.value }
 
-    private fun startsFeeling(word: String) = Feeling.entries.any { it.name.startsWith(word, ignoreCase = true) }
-    private val begun = Regex("""\[(?:f(?:a(?:c(?:e(?::[^\]\n]{0,30})?)?)?)?|\s*(\p{L}{1,14}))?$""", RegexOption.IGNORE_CASE)
+    private fun startsFeeling(word: String) = Feeling.names.any { it.startsWith(word, ignoreCase = true) }
+    private val begun = Regex("""\[{1,3}(?:f(?:a(?:c(?:e(?::[^\]\n]{0,30})?)?)?)?|\s*(\p{L}{1,14}))?$""", RegexOption.IGNORE_CASE)
     private val runs = mutableStateMapOf<String, List<Mark>>()
     private val order = ArrayDeque<String>()
     private var file: File? = null
@@ -133,6 +164,7 @@ internal object FaceMarks {
      */
     class Filter(private val runId: String?, private val knows: Boolean = true) {
         private val held = StringBuilder()
+        private val end = EndTokens.Tail()
         private val before = runId?.let(runs::get).orEmpty()
         private var marks = before
         /** The letters after the last mark, until there are enough to find it again. */
@@ -143,21 +175,28 @@ internal object FaceMarks {
         /** Stars in front of the last mark. They go if the same ones follow. */
         private var stars = ""
         private var closed = 0
+        /** Brackets that were open in front of the last mark, and those of the text itself. */
+        private var doubled = 0
+        private var depth = 0
+        /** Inside of ```, where nothing is a mark. */
+        private var inFence = false
+        private var ticks = 0
         /** Where marks were, counted in what is given on, and how long they were. */
         private val taken = mutableListOf<Pair<Int, Int>>()
 
         fun reset() {
+            end.reset()
             held.clear(); taken.clear()
             following = null
             marks = before
             runId?.let { set(it, marks) }
             given = 0; endsInSpace = true; afterMark = false
-            stars = ""; closed = 0
+            stars = ""; closed = 0; doubled = 0; depth = 0; inFence = false; ticks = 0
         }
 
         suspend fun accept(event: StreamEvent, give: suspend (StreamEvent) -> Unit) {
             when (event) {
-                is StreamEvent.TextChunk -> feed(event.text).let { if (it.isNotEmpty() || event.text.isEmpty()) give(event.copy(text = it)) }
+                is StreamEvent.TextChunk -> end.feed(feed(event.text)).let { if (it.isNotEmpty() || event.text.isEmpty()) give(event.copy(text = it)) }
                 is StreamEvent.CitationUpdate -> give(if (taken.isEmpty()) event else event.copy(citation = event.citation.copy(
                     anchors = event.citation.anchors.map { it.copy(startIndex = moved(it.startIndex), endIndex = moved(it.endIndex)) })))
                 is StreamEvent.ToolCallUpdate, is StreamEvent.ToolCallRequest, is StreamEvent.ToolCallsRequest, is StreamEvent.ThoughtChunk, is StreamEvent.Error -> {
@@ -175,7 +214,7 @@ internal object FaceMarks {
 
         /** What looked like the start of a mark and was none. */
         suspend fun finish(give: suspend (StreamEvent) -> Unit) {
-            val rest = rest()
+            val rest = end.feed(rest()) + end.finish()
             if (rest.isNotEmpty()) give(StreamEvent.TextChunk(rest))
             settle()
         }
@@ -187,7 +226,9 @@ internal object FaceMarks {
             openStars(out)
             if (knows) readAlone(held)?.let(::take)
             openStars(out)
-            put(out, held.toString())
+            // The answer ended in the middle of a mark.
+            val half = unfinished.matchEntire(held)
+            if (half == null || half.groupValues[1].isNotEmpty() && !knows) put(out, held.toString())
             held.clear()
             return out.toString()
         }
@@ -195,6 +236,15 @@ internal object FaceMarks {
         private fun feed(text: String): String {
             val out = StringBuilder()
             for (char in text) {
+                if (inFence && held.isEmpty() && stars.isEmpty()) {
+                    put(out, char.toString())
+                    continue
+                }
+                if (held.isEmpty() && afterMark && char in CLOSERS && (doubled > 0 || char == ']' && depth <= 0)) {
+                    if (doubled > 0) doubled--
+                    taken += given to 1
+                    continue
+                }
                 if (stars.isNotEmpty()) {
                     if (char == stars[closed]) {
                         if (++closed == stars.length) { taken += given to 2 * closed; stars = ""; closed = 0 }
@@ -233,6 +283,7 @@ internal object FaceMarks {
                 following = StringBuilder()
             }
             taken += given to held.length - mark.second.length
+            doubled = held.dropWhile { it in "*_`" }.takeWhile { it in "[(<{【［" }.length - 1
             stars = mark.second
             closed = 0
             held.clear()
@@ -253,7 +304,7 @@ internal object FaceMarks {
         }
 
         private fun settle() {
-            val letters = following?.toString() ?: return
+            val letters = EndTokens.strip(following?.toString() ?: return)
             following = null
             marks = marks.dropLast(1) + marks.last().copy(length = letters.length, sum = letters.hashCode())
             set(runId ?: return, marks)
@@ -267,11 +318,13 @@ internal object FaceMarks {
             if (inside.isEmpty()) return true
             if (inside.first() !in OPENERS) return false
             if (inside.startsWith("<face>", ignoreCase = true)) return true
+            val opened = inside.takeWhile { it in "[(<{【［" }.length
+            if (opened > 3) return false
             if (inside.drop(1).any { it in CLOSERS }) return knows && readAlone(held) != null
-            val said = inside.drop(1).trimStart(' ', '*', '_', '`').toString().lowercase()
+            val said = inside.drop(opened).trimStart(' ', '*', '_', '`').toString().lowercase()
             if (WORDS.any { word -> word.startsWith(said) || said.startsWith(word) && AFTER_WORD.matches(said.substring(word.length)) }) return true
             return knows && inside.first() in "[【［" && said.takeWhile(Char::isLetter).let { name ->
-                Feeling.entries.any { if (name.length == said.length) it.name.lowercase().startsWith(name) else it.name.equals(name, true) }
+                opened == 1 && Feeling.names.any { if (name.length == said.length) it.startsWith(name) else it == name }
             }
         }
 
@@ -283,6 +336,9 @@ internal object FaceMarks {
                     continue
                 }
                 afterMark = false
+                ticks = if (char == '`') ticks + 1 else 0
+                if (ticks == 3) inFence = !inFence
+                if (char == '[') depth++ else if (char == ']') depth--
                 out.append(char)
                 given++
                 endsInSpace = char.isWhitespace()

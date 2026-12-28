@@ -68,6 +68,12 @@ internal fun SettingsPhoneUsePage(settings: SettingsRepository, onBack: () -> Un
     }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { revision++ }
     var picker by remember { mutableStateOf(false) }
+    var guide by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (guide) {
+        androidx.activity.compose.BackHandler { guide = false }
+        SettingsShizukuPage { guide = false }
+        return
+    }
     CollapsingSettingsScaffold(title = stringResource(R.string.phone_title), onBack = onBack,
         scrollState = rememberSettingsScrollState()) {
         SettingsGroupColumn {
@@ -88,6 +94,7 @@ internal fun SettingsPhoneUsePage(settings: SettingsRepository, onBack: () -> Un
                 SettingsPhonePermissions(config.mode, revision, runtime?.permissions) { key ->
                     when {
                         key == "root" -> Unit
+                        key.startsWith("shizuku") && !com.newoether.agora.phone.PrivilegeApp.available(context) -> guide = true
                         key == "notifications" && Build.VERSION.SDK_INT >= 33 &&
                             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED ->
                             notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -121,6 +128,12 @@ internal fun SettingsPhoneUsePage(settings: SettingsRepository, onBack: () -> Un
                             leadingContent = { Icon(Icons.Rounded.Apps, null, tint = MaterialTheme.colorScheme.primary) },
                             modifier = Modifier.clickable { picker = true })
                     }
+                })
+                if (config.mode == "shizuku") SettingsGroup(title = stringResource(R.string.shizuku_page_title), items = listOf {
+                    SettingsItem(headlineContent = { Text(stringResource(R.string.shizuku_page_title)) },
+                        supportingContent = { Text(stringResource(R.string.shizuku_page_row)) },
+                        leadingContent = { Icon(Icons.Rounded.Security, null, tint = MaterialTheme.colorScheme.primary) },
+                        modifier = Modifier.clickable { guide = true })
                 })
                 if (config.mode == "shizuku") SettingsGroup(title = stringResource(R.string.phone_background), items = buildList {
                     add {

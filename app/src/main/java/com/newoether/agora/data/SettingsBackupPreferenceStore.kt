@@ -80,11 +80,19 @@ internal class SettingsBackupPreferenceStore(private val dataStore: DataStore<Pr
         dataStore.edit { it[AUTO_DELETE_PERIOD_HOURS] = hours }
     }
 
-    /** False if the phone could not protect the password: then nothing changes. */
+    /**
+     * False if the phone could not protect the password: then nothing changes. With a new password the next backup is due
+     * at once, because the ones made before it cannot be sent to Nextcloud.
+     */
     suspend fun saveAutoBackupPassword(password: String?): Boolean {
         val stored = password?.let(SecretCrypto::encrypt).orEmpty()
         if (password != null && !SecretCrypto.isEncrypted(stored)) return false
-        dataStore.edit { if (password == null) it.remove(AUTO_BACKUP_PASSWORD) else it[AUTO_BACKUP_PASSWORD] = stored }
+        dataStore.edit {
+            if (password == null) it.remove(AUTO_BACKUP_PASSWORD) else {
+                it[AUTO_BACKUP_PASSWORD] = stored
+                it.remove(LAST_BACKUP_TIMESTAMP)
+            }
+        }
         return true
     }
 

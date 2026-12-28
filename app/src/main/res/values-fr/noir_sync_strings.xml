@@ -164,8 +164,8 @@
     <string name="import_cancelled">Importation annulée. Vos discussions et réglages n’ont pas été modifiés.</string>
     <string name="import_interrupted">NOIR a été fermé pendant la dernière importation. Rien n’a été modifié. Importez à nouveau le fichier.</string>
     <string name="import_interrupted_saving">NOIR a été fermé pendant l’enregistrement de la dernière importation. Importez à nouveau le même fichier pour que rien ne manque.</string>
-    <string name="import_channel">Importations en cours</string>
-    <string name="import_result_channel">Résultats d’importation</string>
+    <string name="import_channel">Importations et exportations en cours</string>
+    <string name="import_result_channel">Résultats d’importation et d’exportation</string>
     <string name="noir_certificate_title">Est-ce bien votre serveur ?</string>
     <string name="noir_certificate_compare">Comparez ce code avec celui du site NOIR : Settings, Connections, NOIR app. Continuez seulement s’ils sont identiques.</string>
     <string name="noir_certificate_new">Ce n’est pas le certificat utilisé auparavant. C’est normal si vous l’avez renouvelé. Sinon, quelqu’un intercepte peut-être la connexion.</string>
@@ -219,4 +219,8 @@
     <string name="noir_passkey_sign_in">Se connecter avec une clé d’accès</string>
     <string name="noir_passkey_info">Ceci ouvre votre serveur dans le navigateur, puis revient ici. La clé d’accès doit d’abord être créée sur le site.</string>
     <string name="noir_no_browser">Aucun navigateur trouvé sur ce téléphone.</string>
+    <string name="export_background_info">Vous pouvez continuer à utiliser NOIR ou le quitter. L’exportation continue et vous recevrez une notification à la fin.</string>
+    <string name="export_hide">En arrière-plan</string>
+    <string name="export_cancelled">Exportation annulée. Le fichier inachevé a été supprimé.</string>
+    <string name="export_interrupted">NOIR a été fermé pendant la dernière exportation. Le fichier est incomplet. Supprimez-le et exportez à nouveau.</string>
 </resources>
