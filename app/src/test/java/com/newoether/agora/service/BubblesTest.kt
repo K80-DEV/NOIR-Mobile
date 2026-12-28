@@ -3,10 +3,13 @@ package com.newoether.agora.service
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.content.pm.ShortcutManager
 import androidx.test.core.app.ApplicationProvider
 import com.newoether.agora.MainActivity
+import io.mockk.every
+import io.mockk.spyk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -39,7 +42,11 @@ class BubblesTest {
         assertEquals("c1", target.getStringExtra(MainActivity.EXTRA_CONVERSATION_ID))
         assertTrue("another window with its own chat", target.getBooleanExtra(MainActivity.EXTRA_SECOND_WINDOW, false))
         val shortcuts = app.getSystemService(ShortcutManager::class.java)
-        assertEquals(listOf("chat:c1"), shortcuts.dynamicShortcuts.map { it.id })
+        val shortcut = shortcuts.dynamicShortcuts.single()
+        assertEquals("chat:c1", shortcut.id)
+        // Android does not publish a shortcut that is kept out of the launcher, and shows no bubble without it.
+        assertFalse(shortcut.isExcludedFromSurfaces(android.content.pm.ShortcutInfo.SURFACE_LAUNCHER))
+        assertEquals("from the launcher it opens in the app", MainActivity::class.java.name, shortcut.intent!!.component!!.className)
         Bubbles.set(app, false)
         answer()
         assertNull(shown().single().bubbleMetadata)
@@ -54,6 +61,34 @@ class BubblesTest {
         Bubbles.closed("c1")
         NoirForegroundService.cancelTerminalNotification(app, "c1")
         assertTrue(shown().isEmpty())
+    }
+
+    @Test fun openingTheChatKeepsABubbleThatIsClosed() {
+        Bubbles.set(app, true)
+        answer()
+        shown().single().flags = shown().single().flags or Notification.FLAG_BUBBLE
+        NoirForegroundService.cancelTerminalNotification(app, "c1")
+        assertEquals(1, shown().size)
+    }
+
+    @Test fun onlyChosenChatsAreNotEnough() {
+        var preference = NotificationManager.BUBBLE_PREFERENCE_NONE
+        val asked = spyk(manager)
+        every { asked.areBubblesEnabled() } returns true
+        every { asked.bubblePreference } answers { preference }
+        val phone = object : ContextWrapper(app) {
+            override fun getApplicationContext() = this
+            override fun getSystemService(name: String): Any? = if (name == NOTIFICATION_SERVICE) asked else super.getSystemService(name)
+        }
+        assertEquals(Bubbles.Allowed.NONE, Bubbles.allowed(phone))
+        assertFalse(Bubbles.show(phone, "c1"))
+        preference = NotificationManager.BUBBLE_PREFERENCE_SELECTED
+        assertEquals(Bubbles.Allowed.SOME, Bubbles.allowed(phone))
+        assertFalse(Bubbles.show(phone, "c1"))
+        assertTrue(shown().isEmpty())
+        preference = NotificationManager.BUBBLE_PREFERENCE_ALL
+        assertTrue(Bubbles.show(phone, "c1"))
+        assertEquals(1, shown().size)
     }
 
     @Test fun theMenuOpensItAtOnce() {

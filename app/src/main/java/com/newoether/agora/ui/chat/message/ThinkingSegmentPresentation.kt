@@ -9,6 +9,7 @@ import com.newoether.agora.R
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.MessageStatus
+import com.newoether.agora.viewmodel.KeepGoing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -19,10 +20,23 @@ internal fun Resources.segmentDetailTitle(
     seg: MessageSegment,
     detailSegments: List<MessageSegment>,
     detailIndex: Int,
+    status: MessageStatus? = null,
 ): String = when (seg.type) {
     "tool" -> toolDisplayName(seg)
     "transcription" -> transcriptionLabel(detailSegments, detailIndex)
-    else -> getString(R.string.tool_thinking)
+    else -> getString(thoughtName(seg, detailSegments, status))
+}
+
+/**
+ * What the AI thinks when NOIR asks whether something is left to do: "Checking for loose ends" while it does, then "Finished",
+ * or "Loose ends" if it went on after that or was cut off.
+ */
+internal fun thoughtName(seg: MessageSegment, all: List<MessageSegment>, status: MessageStatus?): Int = when {
+    seg.toolName != KeepGoing.LOOSE_ENDS -> R.string.tool_thinking
+    all.lastOrNull { it.type != "citation" }?.let { it.type == "thought" && it.toolName == seg.toolName } != true ||
+        status == MessageStatus.STOPPED || status == MessageStatus.ERROR -> R.string.thought_loose_ends
+    status == null || status == MessageStatus.SUCCESS -> R.string.thought_finished
+    else -> R.string.thought_checking
 }
 
 @Composable
@@ -30,7 +44,8 @@ internal fun segmentDetailTitle(
     seg: MessageSegment,
     detailSegments: List<MessageSegment>,
     detailIndex: Int,
-): String = currentResources().segmentDetailTitle(seg, detailSegments, detailIndex)
+    status: MessageStatus? = null,
+): String = currentResources().segmentDetailTitle(seg, detailSegments, detailIndex, status)
 
 /** Live ("Thinking for …") or finished ("Thought for …") duration title. */
 internal fun Resources.thinkingDurationBreakdownTitle(
@@ -113,6 +128,7 @@ internal fun Resources.compactSegmentTitle(
     val thoughtMs = thoughtDurationMs(segs, fallbackMs = message.thoughtTimeMs)
     val hasThought = segs.any { it.type == "thought" }
     return when {
+        isThinking && lastSeg.toolName == KeepGoing.LOOSE_ENDS -> getString(R.string.thought_checking)
         isThinking -> message.thoughtTitle ?: getString(R.string.thinking_ellipsis)
         isTranscribing -> message.thoughtTitle ?: getString(R.string.transcription_ellipsis)
         isToolCalling || isToolInProgress ->
@@ -127,6 +143,8 @@ internal fun Resources.compactSegmentTitle(
             } else {
                 toolDisplayName(lastSeg)
             }
+        hasThought && segs.all { it.type == "thought" && it.toolName == KeepGoing.LOOSE_ENDS } ->
+            getString(thoughtName(lastSeg, message.segments ?: segs, message.status))
         hasThought -> thoughtDurationTitle(thoughtMs, toolCount)
         toolCount > 0 -> getString(R.string.called_n_tools, toolCount)
         segs.any { it.type == "transcription" } -> transcriptionLabel(
@@ -176,7 +194,7 @@ internal fun Resources.compactSegmentTitleState(
     useLiveStatus: Boolean,
 ): CompactSegmentTitleState {
     val thoughtMs = thoughtDurationMs(segs, fallbackMs = message.thoughtTimeMs)
-    val liveGroup = isLiveThinkingGroup(segs, message, useLiveStatus) &&
+    val liveGroup = isLiveThinkingGroup(segs, message, useLiveStatus) && segs.last().toolName != KeepGoing.LOOSE_ENDS &&
         usesDefaultThinkingTitle(message)
     // A live thought always shows a timer. A snapshot without a native duration (truncated or
     // restored stream state) counts from zero instead of hiding the timer; the next snapshot that

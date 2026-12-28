@@ -3,8 +3,9 @@
     <string name="bubbles_title">气泡聊天</string>
     <string name="bubbles_desc">回答可以像即时通讯应用那样，以气泡形式停留在其他应用之上。点按气泡即可在其中继续聊天。</string>
     <string name="bubbles_blocked">Android 尚未允许。点按即可更改。</string>
+    <string name="bubbles_some">Android 只允许部分聊天使用气泡。点按即可全部允许。</string>
     <string name="bubbles_open">以气泡打开</string>
-    <string name="bubbles_allow">请在此处允许 NOIR 使用气泡，然后重试。</string>
+    <string name="bubbles_allow">请在此处允许 NOIR 的所有对话使用气泡，然后重试。</string>
     <string name="bubbles_here">此聊天现在位于气泡中。</string>
     <string name="bubbles_you">你</string>
 </resources>

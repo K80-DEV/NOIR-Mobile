@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">Terminal</string>
     <string name="tool_shell_failed">Shell-Befehl fehlgeschlagen</string>
     <string name="tool_thinking">Nachdenken</string>
+    <string name="thought_loose_ends">Noch etwas offen</string>
+    <string name="thought_checking">Prüft, ob noch etwas offen ist …</string>
+    <string name="thought_finished">Fertig</string>
     <string name="tool_read_memory_success">Erinnerung gelesen</string>
     <string name="scroll_to_bottom">Nach unten scrollen</string>
     <string name="tool_read_memory_name">%1$s gelesen</string>

@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">Terminal</string>
     <string name="tool_shell_failed">Falha no comando shell</string>
     <string name="tool_thinking">Raciocínio</string>
+    <string name="thought_loose_ends">Pendências</string>
+    <string name="thought_checking">Verificando se falta algo…</string>
+    <string name="thought_finished">Concluído</string>
     <string name="tool_read_memory_success">Memória lida</string>
     <string name="scroll_to_bottom">Ir para o final</string>
     <string name="tool_read_memory_name">%1$s lido</string>

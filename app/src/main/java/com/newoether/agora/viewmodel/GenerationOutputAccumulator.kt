@@ -34,6 +34,8 @@ internal class GenerationOutputAccumulator(
     var currentAnswerDeltas = mutableListOf<StreamingTextDelta>()
     var nextAnswerDeltaSequence = 0L
     var currentThoughtBuf = StringBuilder()
+    /** [KeepGoing.LOOSE_ENDS] or null. It becomes the segment's toolName, so older rows and other versions need nothing. */
+    var currentThoughtName: String? = null
     var currentThoughtSignature: String? = null
     var currentThoughtSignatureProvider: String? = null
 
@@ -50,6 +52,7 @@ internal class GenerationOutputAccumulator(
         val deltas = currentAnswerDeltas.toList()
         val deltaSequence = nextAnswerDeltaSequence
         val thought = currentThoughtBuf.toString()
+        val thoughtName = currentThoughtName
         val signature = currentThoughtSignature
         val signatureProvider = currentThoughtSignatureProvider
         val restoreOverlay = toolOverlay.capture()
@@ -64,6 +67,7 @@ internal class GenerationOutputAccumulator(
             currentAnswerDeltas = deltas.toMutableList()
             nextAnswerDeltaSequence = deltaSequence
             currentThoughtBuf = StringBuilder(thought)
+            currentThoughtName = thoughtName
             currentThoughtSignature = signature
             currentThoughtSignatureProvider = signatureProvider
             generationErrorMessage = null
@@ -97,12 +101,14 @@ internal class GenerationOutputAccumulator(
                 MessageSegment(
                     type = "thought",
                     content = currentThoughtBuf.toString(),
+                    toolName = currentThoughtName,
                     signature = currentThoughtSignature,
                     signatureProvider = currentThoughtSignatureProvider,
                     durationMs = thoughtTiming.currentDurationMs.takeIf { it > 0L },
                 ),
             )
             currentThoughtBuf = StringBuilder()
+            currentThoughtName = null
             currentThoughtSignature = null
             currentThoughtSignatureProvider = null
         }
@@ -201,7 +207,7 @@ internal class GenerationOutputAccumulator(
                         },
                     )
                 if (updatedCompletedThought) {
-                    if (event.title != null) totalThoughtTitle = event.title
+                    if (event.title != null && event.title != KeepGoing.LOOSE_ENDS) totalThoughtTitle = event.title
                     return
                 }
                 flushAnswerSegment()
@@ -211,10 +217,11 @@ internal class GenerationOutputAccumulator(
                 if (totalThoughts.isEmpty()) totalThoughts = thinkingPlaceholder
                 if (event.thought.isNotEmpty()) {
                     currentThoughtBuf.append(event.thought)
+                    currentThoughtName = event.title.takeIf { it == KeepGoing.LOOSE_ENDS }
                     if (totalThoughts == thinkingPlaceholder) totalThoughts = event.thought
                     else totalThoughts += event.thought
                 }
-                if (event.title != null) totalThoughtTitle = event.title
+                if (event.title != null && event.title != KeepGoing.LOOSE_ENDS) totalThoughtTitle = event.title
                 if (event.signature != null) {
                     currentThoughtSignature = event.signature
                     currentThoughtSignatureProvider = provider.name

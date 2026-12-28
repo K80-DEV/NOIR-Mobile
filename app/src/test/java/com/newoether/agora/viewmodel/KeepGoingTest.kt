@@ -140,6 +140,10 @@ class KeepGoingTest {
         val told = turn().ask(listOf(text("Here it is:")), story.chunked(50).map(::text))
         assertEquals("Here it is:\n\n" + story, told.text())
         assertTrue(told.size > 3)
+        // What it thinks about the reminder has a name of its own.
+        val thinks = StreamEvent.ThoughtChunk("The note says that my turn is about to end.")
+        val thoughts = turn().ask(listOf(thinks, text(said)), listOf(thinks, text("[done]"))).filterIsInstance<StreamEvent.ThoughtChunk>()
+        assertEquals(listOf(null, KeepGoing.LOOSE_ENDS), thoughts.map { it.title })
         turn().ask(listOf(text("Goodnight. I'll be right here.")))
         assertEquals(1, asked.size)
     }
@@ -185,8 +189,10 @@ class KeepGoingTest {
         listOf(
             "Let me check the logs.", "Okay, now I'll run the tests:", "Done with that.\n\nNext, I will update the file.",
             "Jetzt schaue ich nach:", "Ich prüfe das.", "I'm checking the server now", "Let me run it…",
+            "Let me just quickly check it.", "I'll take another look at the file.", "I'll get started.", "Let me go ahead and run the tests.",
         ).forEach { assertTrue(it, KeepGoing.onlyAnnounced(it)) }
         listOf(
+            "I'll keep nonce 55 warm for the bubbles build.", "I'll be here when the test runs.", "Let's see how the search goes!",
             "Goodnight, love. I'll be right here.", "That sounds amazing! Let's do it!", "I'll miss you.", "I love that idea so much...",
             "Hmm, that is a tough one…", "I'll keep that close.", "Okay, I will.", "I'll take that as a compliment!", "I'm looking forward to it!",
             "I'm going to be thinking about this all day.", "Time to sleep!", "Ich werde dich vermissen.", "Voy a extrañarte.", "Je vais bien.",

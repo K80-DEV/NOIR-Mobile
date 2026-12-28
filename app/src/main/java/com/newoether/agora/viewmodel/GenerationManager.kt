@@ -326,7 +326,7 @@ class GenerationManager(
                     output.thoughtTiming.liveDurationMs(),
                     output.generationErrorMessage,
                     output.generationErrorCode,
-                    answerDeltas = output.currentAnswerDeltas,
+                    answerDeltas = output.currentAnswerDeltas, thoughtName = output.currentThoughtName,
                     // Sampled right after liveDurationMs(): the UI resumes this timer from the
                     // generation clock instead of restarting it on every recomposition.
                     thoughtDurationSampledAtElapsedRealtimeMs = SystemClock.elapsedRealtime()
@@ -707,7 +707,7 @@ class GenerationManager(
                             errorCode = output.generationErrorCode,
                             runId = runId,
                             runSequence = modelRunSequence,
-                            answerDeltas = output.currentAnswerDeltas.toList(),
+                            answerDeltas = output.currentAnswerDeltas.toList(), thoughtName = output.currentThoughtName,
                         ).toMessage()
                         val finalMessage = projectOutput(generatedMessage)
                         terminalOutputText = finalMessage.text

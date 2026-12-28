@@ -183,6 +183,7 @@ internal fun TimelineSegmentsContent(
                         detailSegments = detailSegments,
                         detailIndex = currentDetailIndex,
                         isStreamingContent = block.isStreamingContent,
+                        status = message.status,
                         animateAppearance = isStreaming,
                         topPaddingExtra = timelineInfoTopPaddingExtra(block.precededByAnswer),
                         groupPosition = block.groupPosition,

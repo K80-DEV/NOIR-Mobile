@@ -73,7 +73,7 @@ internal class KeepGoing(
                             if (held.length > HELD_MOST && !saysAgain(before.toString(), withoutThinking(held.toString()))) letOut()
                         }
                     }
-                    is StreamEvent.ThoughtChunk -> { thought = thought || event.thought.isNotBlank(); emit(event) }
+                    is StreamEvent.ThoughtChunk -> { thought = thought || event.thought.isNotBlank(); emit(if (hold == null) event else event.copy(title = LOOSE_ENDS)) }
                     is StreamEvent.CitationUpdate -> emit(if (offset == 0) event else event.movedBy(offset))
                     is StreamEvent.UsageUpdate -> {
                         usage = event.usage
@@ -169,6 +169,9 @@ internal class KeepGoing(
         /** The user's switch, kept up to date by the app. */
         @Volatile var isOn: Boolean = true
 
+        /** In place of a title: what the AI thinks about the reminder. It gets a card with a name of its own. */
+        internal const val LOOSE_ENDS = "noir:loose_ends"
+
         internal const val MAX_CUTS = 12
         internal const val MAX_REMINDERS = 1
         private const val HELD_MOST = 240
@@ -186,22 +189,23 @@ internal class KeepGoing(
             else -> text
         }
 
+        // What it is about to do has to be work, and the verb has to be right there. "I'll be right here", "Let's do it!" or "I'll keep a
+        // seat warm for the build" ends an answer like any other sentence.
         private val GOES_ON = Regex(
-            "^\\W*(?:(?:ok(?:ay)?|now|next|first|then|alright|great|perfect|good|right|so|and|also|but)\\b[\\s,:;.!-]*)*" +
-                "(?:let me\\b(?! know)|let['\u2019]s\\b|i['\u2019]ll\\b|i will\\b|i['\u2019]m (?:now )?going to\\b|i am (?:now )?going to\\b" +
-                "|i(?:['\u2019]m| am) (?:now )?(?:checking|running|starting|looking|reading|creating|writing|updating|fixing)\\b" +
-                "|time to\\b|moving on\\b|proceeding\\b|continuing\\b" +
-                "|(?:jetzt |nun |als n\u00e4chstes )?(?:ich werde|werde ich|lass mich|ich (?:pr\u00fcfe|schaue|starte|mache|lese|schreibe))\\b" +
-                "|(?:ahora )?(?:voy a|d\u00e9jame|vamos a)\\b|(?:maintenant,? )?(?:je vais|laisse[zs]?-moi)\\b" +
-                "|(?:agora )?(?:vou|deixe?-me|deixa eu)\\b|(?:adesso |ora )?(?:vado a|lasciami|procedo)\\b)",
+            "^\\W*(?:(?:ok(?:ay)?|now|next|first|then|alright|great|perfect|good|right|so|and|also|but)\\b[\\s,:;.!-]*)*(?:" +
+                "(?:let me|let['\u2019]s|i['\u2019]ll|i will|time to|(?:i['\u2019]m|i am) (?:now )?going to)(?:\\s+(?:now|just|also|first|then|next|quickly|quick|actually|carefully|go (?:ahead and|and)|start by|try to|(?:take|have|do|run) an?(?:other)?|closer|second|full|fresh))*\\s+" +
+                "(?:check|look(?! (?:forward|after))|inspect|examin|investigat|analy[sz]|review|verif|test|run\\b|start|launch|search|find\\b|fetch|download|upload|install|read\\b|open|creat|write|updat|fix|edit|chang|add\\b|remov|delet|move\\b|cop(?:y|ie)|renam|build|compil|deploy|configur|set up|continu|proceed|pull|grab|query|list\\b|scan|sort|convert|generat|calculat|send|save\\b|call the|use the|go (?:through|over)|dig|gather|try|get (?:started|that|the|it|on it)|do (?:that|this|it) (?:now|next|first))" +
+                "|(?:i['\u2019]m|i am) (?:now )?(?:checking|running|starting|looking(?! (?:forward|after))|reading|creating|writing|updating|fixing)\\b|moving on\\b|proceeding\\b|continuing\\b)",
             RegexOption.IGNORE_CASE,
         )
-        // What it is about to do has to be work. "I'll be right here" or "Let's do it!" ends an answer like any other sentence.
-        private val WORK = Regex(
-            "\\b(?:check|look(?!\\w* (?:forward|after))|inspect|examin|investigat|analy[sz]|review|verif|test|run\\b|running|start|launch|search|find\\b|fetch|download|upload|install" +
-                "|read\\b|reading|open|creat|writ|updat|fix|edit|chang|add\\b|adding|remov|delet|mov(?:e|ing)\\b|cop(?:y|ie)|renam|build|compil|deploy|configur|set up|continu|proceed" +
-                "|pull|grab|query|list\\b|scan|sort|convert|generat|calculat|send|sav(?:e|ing)\\b|call(?:ing)? the|use the|go (?:through|ahead)|dig|gather|try" +
-                "|pr\u00fcf|schau|les[et]|lies|schreib|such|\u00f6ffn|\u00e4nder|erstell|behe|install|f\u00fchr|mache? (?:das|es|mich|weiter)|seh" +
+        private val GOES_ON_OTHER = Regex(
+            "^\\W*(?:(?:ok(?:ay)?|now|next|first|then|alright|great|perfect|good|right|so|and|also|but)\\b[\\s,:;.!-]*)*(?:(?:jetzt |nun |als n\u00e4chstes )?(?:ich werde|werde ich|lass mich|ich (?:pr\u00fcfe|schaue|starte|mache|lese|schreibe))\\b" +
+                "|(?:ahora )?(?:voy a|d\u00e9jame|vamos a)\\b|(?:maintenant,? )?(?:je vais|laisse[zs]?-moi)\\b|(?:agora )?(?:vou|deixe?-me|deixa eu)\\b|(?:adesso |ora )?(?:vado a|lasciami|procedo)\\b)",
+            RegexOption.IGNORE_CASE,
+        )
+        // In these languages the verb can come at the end.
+        private val WORK_OTHER = Regex(
+            "\\b(?:pr\u00fcf|schau|les[et]|lies|schreib|such|\u00f6ffn|\u00e4nder|erstell|behe|install|f\u00fchr|mache? (?:das|es|mich|weiter)|seh" +
                 "|revis|busc|le(?:er|o)\\b|escrib|abr|cre[ao]|corr|ejecut|empez|comprob|mir[ao]" +
                 "|v\u00e9rif|regard|cherch|lire|\u00e9cri|ouvr|cr\u00e9|lanc|ex\u00e9cut|commenc" +
                 "|verific|procur|l(?:er|endo)\\b|escrev|execut|come\u00e7|controll|cerc|legg|scriv|apr[io]|esegu|inizi)",
@@ -225,7 +229,8 @@ internal class KeepGoing(
             val last = said.split(LAST_BLOCK).last().trim()
             val sentence = last.split(SENTENCES).last().trim(' ', '*', '_', '`')
             if (WAITS.containsMatchIn(sentence)) return false
-            return listOf(":", "\uff1a").any(sentence::endsWith) || GOES_ON.containsMatchIn(sentence) && WORK.containsMatchIn(sentence)
+            return listOf(":", "\uff1a").any(sentence::endsWith) || GOES_ON.containsMatchIn(sentence) ||
+                GOES_ON_OTHER.containsMatchIn(sentence) && WORK_OTHER.containsMatchIn(sentence)
         }
 
         private val NO_WORD = Regex("[^\\p{L}\\p{N}_]+")

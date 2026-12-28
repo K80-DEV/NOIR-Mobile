@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">Оболочка</string>
     <string name="tool_shell_failed">Команда оболочки не выполнена</string>
     <string name="tool_thinking">Размышление</string>
+    <string name="thought_loose_ends">Незаконченное</string>
+    <string name="thought_checking">Проверяет, всё ли сделано…</string>
+    <string name="thought_finished">Готово</string>
     <string name="tool_read_memory_success">Память прочитана</string>
     <string name="scroll_to_bottom">Прокрутить вниз</string>
     <string name="tool_read_memory_name">Прочитано %1$s</string>

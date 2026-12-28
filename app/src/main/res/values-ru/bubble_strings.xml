@@ -3,8 +3,9 @@
     <string name="bubbles_title">Чаты в пузырях</string>
     <string name="bubbles_desc">Ответы могут оставаться на экране в виде пузыря поверх других приложений, как в мессенджерах. Нажмите на пузырь, чтобы продолжить чат.</string>
     <string name="bubbles_blocked">Android пока не разрешает это. Нажмите, чтобы изменить.</string>
+    <string name="bubbles_some">Android разрешает всплывать только некоторым чатам. Нажмите, чтобы разрешить всем.</string>
     <string name="bubbles_open">Открыть в пузыре</string>
-    <string name="bubbles_allow">Разрешите здесь всплывающие чаты для NOIR и попробуйте снова.</string>
+    <string name="bubbles_allow">Разрешите здесь всплывающие чаты для всех разговоров NOIR и попробуйте снова.</string>
     <string name="bubbles_here">Этот чат теперь в пузыре.</string>
     <string name="bubbles_you">Вы</string>
 </resources>

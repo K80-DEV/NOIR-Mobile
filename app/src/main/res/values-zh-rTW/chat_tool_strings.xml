@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">終端機</string>
     <string name="tool_shell_failed">終端機命令失敗</string>
     <string name="tool_thinking">思考</string>
+    <string name="thought_loose_ends">未完事項</string>
+    <string name="thought_checking">正在檢查未完事項…</string>
+    <string name="thought_finished">已完成</string>
 
     <!-- System Prompt -->
     <string name="system_prompt">系統指令</string>

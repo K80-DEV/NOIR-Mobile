@@ -3,8 +3,9 @@
     <string name="bubbles_title">Chats as bubbles</string>
     <string name="bubbles_desc">Answers can stay on the screen as a bubble over other apps, as in messengers. Tap the bubble to go on chatting there.</string>
     <string name="bubbles_blocked">Android does not allow it yet. Tap to change that.</string>
+    <string name="bubbles_some">Android allows only some chats as bubbles. Tap to allow all.</string>
     <string name="bubbles_open">Open as bubble</string>
-    <string name="bubbles_allow">Allow bubbles for NOIR here, then try again.</string>
+    <string name="bubbles_allow">Allow all conversations as bubbles for NOIR here, then try again.</string>
     <string name="bubbles_here">This chat is in a bubble now.</string>
     <string name="bubbles_you">You</string>
 </resources>

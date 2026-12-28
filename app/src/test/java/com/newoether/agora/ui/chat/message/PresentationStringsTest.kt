@@ -7,6 +7,7 @@ import com.newoether.agora.R
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.MessageStatus
+import com.newoether.agora.viewmodel.KeepGoing
 import com.newoether.agora.model.Participant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,6 +45,19 @@ class PresentationStringsTest {
         assertEquals("Thought for 12s, called 1 tools", resources.compactSegmentTitle(listOf(thought, tool), message, false))
         assertEquals("Thinking for 2m 5s...", resources.thinkingDurationBreakdownTitle(125, live = true))
         assertEquals(resources.getString(R.string.code_execution), resources.toolDisplayName(tool))
+    }
+
+    @Test
+    fun looseEndsSayWhatBecameOfThem() {
+        val said = MessageSegment(type = "answer", content = "Let me check.")
+        val loose = MessageSegment(type = "thought", content = "Nothing is open.", toolName = KeepGoing.LOOSE_ENDS)
+        fun title(status: MessageStatus, vararg all: MessageSegment) = resources.segmentDetailTitle(loose, all.toList(), 1, status)
+        assertEquals("Checking for loose ends…", title(MessageStatus.THINKING, said, loose))
+        assertEquals("Finished", title(MessageStatus.SUCCESS, said, loose))
+        assertEquals("Loose ends", title(MessageStatus.SUCCESS, said, loose, tool))
+        assertEquals("Loose ends", title(MessageStatus.STOPPED, said, loose))
+        assertEquals("Thinking", resources.segmentDetailTitle(thought, listOf(said, thought), 1, MessageStatus.SUCCESS))
+        assertEquals("Finished", resources.compactSegmentTitle(listOf(loose), message.copy(segments = listOf(said, loose)), false))
     }
 
     @Test

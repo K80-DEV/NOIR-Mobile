@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">シェル</string>
     <string name="tool_shell_failed">シェルコマンドに失敗しました</string>
     <string name="tool_thinking">思考</string>
+    <string name="thought_loose_ends">やり残し</string>
+    <string name="thought_checking">やり残しを確認中…</string>
+    <string name="thought_finished">完了</string>
     <string name="tool_read_memory_success">メモリを読み込みました</string>
     <string name="scroll_to_bottom">一番下へスクロール</string>
     <string name="tool_read_memory_name">%1$s を読み込みました</string>

@@ -319,11 +319,20 @@ class NoirForegroundService : Service() {
         /** Opens the chat in a bubble. */
         internal fun showBubble(context: Context, conversationId: String) {
             createCompletionChannel(context)
+            // A notification whose bubble was closed does not become one again. A new one does.
+            cancelTerminalNotification(context, conversationId)
             val text = context.getString(R.string.bubbles_here)
             val builder = NotificationCompat.Builder(context, COMPLETION_CHANNEL_ID).setContentTitle(agentName(context)).setContentText(text)
                 .setSmallIcon(R.drawable.ic_notification).setOnlyAlertOnce(true).setSilent(true).setAutoCancel(true)
                 .setContentIntent(createPendingIntent(context, stableCompletionNotificationId(conversationId), conversationId))
             post(context, conversationId, builder) { Bubbles.add(context, builder, conversationId, agentName(context), text, now = true) }
+        }
+
+        /** The settings of one chat, or those of all answers if it has none of its own. */
+        @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+        internal fun answerChannel(context: Context, shortcutId: String): NotificationChannel? {
+            createCompletionChannel(context)
+            return context.getSystemService(NotificationManager::class.java).getNotificationChannel(COMPLETION_CHANNEL_ID, shortcutId)
         }
 
         private fun agentName(context: Context) = AgentName.current ?: context.getString(R.string.app_name)
@@ -342,6 +351,11 @@ class NoirForegroundService : Service() {
             if (Bubbles.shows(conversationId)) return
             val manager = context.getSystemService(NotificationManager::class.java)
             try {
+                // Without its notification a bubble is gone, also one that is closed right now.
+                if (Build.VERSION.SDK_INT >= 29 && manager.activeNotifications.any {
+                        it.id == stableCompletionNotificationId(conversationId) && it.tag == null && it.notification.flags and Notification.FLAG_BUBBLE != 0
+                    }
+                ) return
                 manager.cancel(stableCompletionNotificationId(conversationId))
             } catch (e: RuntimeException) {
                 DebugLog.w(TAG, "Failed to cancel terminal notification", e)

@@ -97,7 +97,7 @@ internal fun appendMergedSegment(
         (
             segment.type == "answer" ||
                 (
-                    segment.type == "thought" &&
+                    segment.type == "thought" && segment.toolName == last.toolName &&
                         last.signature == null &&
                         segment.signature == null
                     )
@@ -154,6 +154,7 @@ internal fun buildLiveSegments(
     errorCode: String? = null,
     answerDeltas: List<StreamingTextDelta> = emptyList(),
     thoughtDurationSampledAtElapsedRealtimeMs: Long? = null,
+    thoughtName: String? = null,
 ): List<MessageSegment>? {
     val citations = flushed.filter { it.type == "citation" }
     val result = flushed.filterTo(mutableListOf()) { it.type != "citation" }
@@ -173,6 +174,7 @@ internal fun buildLiveSegments(
             MessageSegment(
                 type = "thought",
                 content = thought.toString(),
+                toolName = thoughtName,
                 signature = signature,
                 signatureProvider = signatureProvider,
                 durationMs = thoughtDurationMs,
@@ -252,6 +254,7 @@ internal data class GenerationFinalSnapshot(
     val runId: String,
     val runSequence: Long,
     val answerDeltas: List<StreamingTextDelta> = emptyList(),
+    val thoughtName: String? = null,
 )
 
 internal fun GenerationFinalSnapshot.toMessage(): ChatMessage = ChatMessage(
@@ -278,6 +281,7 @@ internal fun GenerationFinalSnapshot.toMessage(): ChatMessage = ChatMessage(
         errorMessage,
         errorCode,
         answerDeltas = answerDeltas,
+        thoughtName = thoughtName,
     ) ?: flushedSegments.ifEmpty { null },
     runId = runId,
     runSequence = runSequence,

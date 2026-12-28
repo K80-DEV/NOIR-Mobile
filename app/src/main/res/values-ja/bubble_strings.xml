@@ -3,8 +3,9 @@
     <string name="bubbles_title">チャットをバブル表示</string>
     <string name="bubbles_desc">メッセージアプリのように、回答をほかのアプリの上にバブルで表示できます。バブルをタップすると、そこで会話を続けられます。</string>
     <string name="bubbles_blocked">Android でまだ許可されていません。タップして変更します。</string>
+    <string name="bubbles_some">Android で一部のチャットだけがバブルとして許可されています。タップしてすべて許可します。</string>
     <string name="bubbles_open">バブルで開く</string>
-    <string name="bubbles_allow">ここで NOIR のバブルを許可してから、もう一度お試しください。</string>
+    <string name="bubbles_allow">ここで NOIR のすべての会話をバブルとして許可してから、もう一度お試しください。</string>
     <string name="bubbles_here">このチャットはバブルで表示中です。</string>
     <string name="bubbles_you">あなた</string>
 </resources>

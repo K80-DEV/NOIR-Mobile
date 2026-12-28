@@ -367,6 +367,37 @@ class ProviderPassRunnerTest {
     }
 
     @Test
+    fun `loose ends are a thought with a name of their own`() = runTest {
+        val output = GenerationOutputAccumulator(
+            object : GenerationToolPresentationSource {
+                override fun presentationMetadata(name: String, arguments: String?) = null
+            },
+            "provider",
+        )
+        val events = listOf(
+            StreamEvent.ThoughtChunk("Hm."),
+            StreamEvent.TextChunk("Let me check."),
+            StreamEvent.ThoughtChunk("Nothing ", KeepGoing.LOOSE_ENDS),
+            StreamEvent.ThoughtChunk("is open.", KeepGoing.LOOSE_ENDS),
+        )
+        output.beginProviderRequest()
+        runner(events).run(IDENTITY, messages(), CONFIG.copy(tools = null)) { event ->
+            output.handleStreamEvent(
+                event, 0, fakeProvider(flowOf()), mockk<Context>(relaxed = true), emptyMap(), StreamingUiUpdateGate(),
+                publishStreamUpdate = {}, publishRetrySnapshot = {},
+            )
+        }
+        val live = buildLiveSegments(
+            output.toolOverlay.snapshot(), output.currentAnswerBuf, output.currentThoughtBuf, thoughtName = output.currentThoughtName,
+        )!!
+        output.flushThoughtSegment()
+        for (segments in listOf(live, output.toolOverlay.snapshot())) {
+            assertEquals(listOf("Hm." to null, "Let me check." to null, "Nothing is open." to KeepGoing.LOOSE_ENDS), segments.filter { it.content.isNotBlank() }.map { it.content to it.toolName })
+        }
+        assertEquals("the live title of the chat stays", null, output.totalThoughtTitle)
+    }
+
+    @Test
     fun `successful formatting keeps usage and citation order before real accumulation`() = runTest {
         val output = GenerationOutputAccumulator(
             object : GenerationToolPresentationSource {

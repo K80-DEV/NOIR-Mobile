@@ -3,8 +3,9 @@
     <string name="bubbles_title">Chats em bolhas</string>
     <string name="bubbles_desc">As respostas podem ficar como uma bolha sobre outros apps, como nos mensageiros. Toque na bolha para continuar conversando.</string>
     <string name="bubbles_blocked">O Android ainda não permite. Toque para mudar isso.</string>
+    <string name="bubbles_some">O Android só permite alguns chats como bolhas. Toque para permitir todos.</string>
     <string name="bubbles_open">Abrir como bolha</string>
-    <string name="bubbles_allow">Permita aqui as bolhas para o NOIR e tente de novo.</string>
+    <string name="bubbles_allow">Permita aqui todas as conversas como bolhas para o NOIR e tente de novo.</string>
     <string name="bubbles_here">Este chat agora está em uma bolha.</string>
     <string name="bubbles_you">Você</string>
 </resources>

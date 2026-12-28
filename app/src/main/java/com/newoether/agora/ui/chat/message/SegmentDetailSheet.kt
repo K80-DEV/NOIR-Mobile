@@ -329,7 +329,7 @@ internal fun SegmentDetailSheet(
                     seg.type == "tool" -> toolDisplayName(seg)
                     seg.type == "transcription" ->
                         transcriptionLabel(liveSegs, selectedLiveIndex)
-                    else -> stringResource(R.string.tool_thinking)
+                    else -> stringResource(thoughtName(seg, liveSegs, message.status))
                 }
                 if (showSegmentListFirst && !showSegmentListPage) {
                     Row(
@@ -425,7 +425,7 @@ internal fun SegmentDetailSheet(
                                         val detailIndex = renderedEntries.getOrNull(index)?.first
                                             ?: liveSegs.indexOf(detailSeg).coerceAtLeast(0)
                                         Text(
-                                            segmentDetailTitle(detailSeg, liveSegs, detailIndex),
+                                            segmentDetailTitle(detailSeg, liveSegs, detailIndex, message.status),
                                             style = ChatType.detailTitle,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.padding(
@@ -651,6 +651,7 @@ private fun ThinkingSegmentListContent(
                 detailSegments = segments,
                 detailIndex = index,
                 isStreamingContent = isStreaming && index == segments.lastIndex,
+                status = message.status,
                 animateAppearance = false,
                 groupPosition = groupPosition,
                 neutralPalette = true,

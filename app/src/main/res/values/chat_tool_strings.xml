@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">Shell</string>
     <string name="tool_shell_failed">Shell command failed</string>
     <string name="tool_thinking">Thinking</string>
+    <string name="thought_loose_ends">Loose ends</string>
+    <string name="thought_checking">Checking for loose ends…</string>
+    <string name="thought_finished">Finished</string>
     <string name="tool_read_memory_success">Read memory</string>
     <string name="scroll_to_bottom">Scroll to bottom</string>
     <string name="tool_read_memory_name">Read %1$s</string>

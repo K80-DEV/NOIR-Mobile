@@ -42,9 +42,9 @@ internal fun BubblesGroup() {
                 modifier = Modifier.clickable { change(!on) },
             )
         }
-        if (on && !allowed) add {
+        if (on && allowed != Bubbles.Allowed.ALL) add {
             SettingsItem(
-                headlineContent = { Text(stringResource(R.string.bubbles_blocked)) },
+                headlineContent = { Text(stringResource(if (allowed == Bubbles.Allowed.SOME) R.string.bubbles_some else R.string.bubbles_blocked)) },
                 leadingContent = { Icon(Icons.Rounded.Warning, null, tint = MaterialTheme.colorScheme.error) },
                 modifier = Modifier.clickable { runCatching { context.startActivity(Bubbles.settings(context)) } },
             )

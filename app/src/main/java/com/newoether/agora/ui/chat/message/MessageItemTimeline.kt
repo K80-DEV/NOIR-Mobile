@@ -472,7 +472,7 @@ internal fun CompactSegmentBlock(
                                     .padding(horizontal = 10.dp, vertical = 8.dp)
                             ) {
                                 Text(
-                                    if (seg.type == "transcription") transcriptionLabel(segs, idx) else stringResource(R.string.tool_thinking),
+                                    if (seg.type == "transcription") transcriptionLabel(segs, idx) else stringResource(thoughtName(seg, message.segments ?: segs, message.status)),
                                     style = ChatType.meta,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontWeight = FontWeight.SemiBold
@@ -599,6 +599,7 @@ internal fun TimelineInfoSegmentCard(
     detailSegments: List<MessageSegment>,
     detailIndex: Int,
     isStreamingContent: Boolean,
+    status: MessageStatus,
     animateAppearance: Boolean,
     topPaddingExtra: Dp = 0.dp,
     groupPosition: SegmentGroupPosition = SegmentGroupPosition.SINGLE,
@@ -678,7 +679,7 @@ internal fun TimelineInfoSegmentCard(
                     text = when (seg.type) {
                         "tool" -> toolDisplayName(seg)
                         "transcription" -> transcriptionLabel(detailSegments, detailIndex)
-                        else -> stringResource(R.string.tool_thinking)
+                        else -> stringResource(thoughtName(seg, detailSegments, status))
                     },
                     style = ChatType.meta,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">Terminal</string>
     <string name="tool_shell_failed">Lệnh shell thất bại</string>
     <string name="tool_thinking">Đang suy nghĩ</string>
+    <string name="thought_loose_ends">Việc còn dang dở</string>
+    <string name="thought_checking">Đang kiểm tra việc còn dang dở…</string>
+    <string name="thought_finished">Đã xong</string>
     <string name="tool_read_memory_success">Đã đọc ký ức</string>
     <string name="scroll_to_bottom">Cuộn xuống dưới cùng</string>
     <string name="tool_read_memory_name">Đã đọc %1$s</string>

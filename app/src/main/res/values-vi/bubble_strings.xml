@@ -3,8 +3,9 @@
     <string name="bubbles_title">Trò chuyện dạng bong bóng</string>
     <string name="bubbles_desc">Câu trả lời có thể ở lại dưới dạng bong bóng trên các ứng dụng khác, như trong ứng dụng nhắn tin. Chạm vào bong bóng để trò chuyện tiếp.</string>
     <string name="bubbles_blocked">Android chưa cho phép. Chạm để thay đổi.</string>
+    <string name="bubbles_some">Android chỉ cho phép một số cuộc trò chuyện làm bong bóng. Chạm để cho phép tất cả.</string>
     <string name="bubbles_open">Mở dạng bong bóng</string>
-    <string name="bubbles_allow">Hãy cho phép bong bóng cho NOIR tại đây rồi thử lại.</string>
+    <string name="bubbles_allow">Hãy cho phép tất cả cuộc trò chuyện của NOIR làm bong bóng tại đây rồi thử lại.</string>
     <string name="bubbles_here">Cuộc trò chuyện này đang ở trong bong bóng.</string>
     <string name="bubbles_you">Bạn</string>
 </resources>

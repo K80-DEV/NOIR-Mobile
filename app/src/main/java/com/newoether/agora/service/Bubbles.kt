@@ -36,21 +36,38 @@ internal object Bubbles {
         if (mine.isNotEmpty()) ShortcutManagerCompat.removeLongLivedShortcuts(context, mine)
     }
 
-    /** Whether Android lets NOIR show bubbles at all. */
-    fun allowed(context: Context): Boolean {
+    /** What the user allows in Android. SOME: only chats that were chosen there one by one, all others stay plain notifications. */
+    enum class Allowed { NONE, SOME, ALL }
+
+    fun allowed(context: Context): Allowed {
         val manager = context.getSystemService(NotificationManager::class.java)
         return when {
-            !possible || !manager.areNotificationsEnabled() -> false
-            Build.VERSION.SDK_INT >= 31 -> manager.isBubblesEnabledCompat() && manager.bubblePreference != NotificationManager.BUBBLE_PREFERENCE_NONE
-            else -> @Suppress("DEPRECATION") manager.areBubblesAllowed()
+            !possible || !manager.areNotificationsEnabled() -> Allowed.NONE
+            Build.VERSION.SDK_INT >= 31 -> manager.preference()
+            else -> @Suppress("DEPRECATION") if (manager.areBubblesAllowed()) Allowed.ALL else Allowed.NONE
         }
     }
 
     @RequiresApi(31)
-    private fun NotificationManager.isBubblesEnabledCompat() = areBubblesEnabled()
+    private fun NotificationManager.preference() = when {
+        !areBubblesEnabled() -> Allowed.NONE
+        bubblePreference == NotificationManager.BUBBLE_PREFERENCE_ALL -> Allowed.ALL
+        bubblePreference == NotificationManager.BUBBLE_PREFERENCE_SELECTED -> Allowed.SOME
+        else -> Allowed.NONE
+    }
+
+    /** Whether this chat comes as a bubble, and not only as a notification. */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun allowed(context: Context, conversationId: String) = when (allowed(context)) {
+        Allowed.ALL -> true
+        Allowed.NONE -> false
+        Allowed.SOME -> NoirForegroundService.answerChannel(context, PREFIX + conversationId)?.canBubble() == true
+    }
 
     /** Where the user allows them. */
-    fun settings(context: Context): Intent = Intent(Settings.ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS)
+    fun settings(context: Context): Intent = Intent(
+        if (context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()) Settings.ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS
+        else Settings.ACTION_APP_NOTIFICATION_SETTINGS)
         .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /** Reading the chat in its bubble must not take away the notification, because the bubble would go with it. */
@@ -67,10 +84,12 @@ internal object Bubbles {
         val icon = IconCompat.createWithResource(context, R.mipmap.ic_noir)
         val agent = Person.Builder().setName(name).setKey("noir").setIcon(icon).setBot(true).build()
         val target = intent(context, conversationId)
-        // No title of a chat: other parts of the phone can read a shortcut.
+        val chat = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra(MainActivity.EXTRA_CONVERSATION_ID, conversationId)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        // No title of a chat: other parts of the phone can read a shortcut. It must not be excluded from the launcher: Android
+        // then does not publish it at all, and without it there is no bubble.
         ShortcutManagerCompat.pushDynamicShortcut(context, ShortcutInfoCompat.Builder(context, PREFIX + conversationId)
-            .setShortLabel(name).setIcon(icon).setIntent(target).setPerson(agent).setLongLived(true).setLocusId(LocusIdCompat(PREFIX + conversationId))
-            .apply { if (Build.VERSION.SDK_INT >= 33) setExcludedFromSurfaces(ShortcutInfoCompat.SURFACE_LAUNCHER) }.build())
+            .setShortLabel(name).setIcon(icon).setIntent(chat).setPerson(agent).setLongLived(true).setLocusId(LocusIdCompat(PREFIX + conversationId)).build())
         val opens = PendingIntent.getActivity(context, conversationId.hashCode(), target,
             // Android fills in what a bubble needs.
             PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
@@ -83,7 +102,7 @@ internal object Bubbles {
     /** From the menu of a chat. False if the user has to allow it first. */
     fun show(context: Context, conversationId: String): Boolean {
         set(context, true)
-        if (!allowed(context)) return false
+        if (!possible || !allowed(context, conversationId)) return false
         NoirForegroundService.showBubble(context, conversationId)
         return true
     }

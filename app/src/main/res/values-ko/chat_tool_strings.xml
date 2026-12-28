@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">셸</string>
     <string name="tool_shell_failed">셸 명령 실패</string>
     <string name="tool_thinking">사고</string>
+    <string name="thought_loose_ends">남은 일</string>
+    <string name="thought_checking">남은 일이 있는지 확인 중…</string>
+    <string name="thought_finished">완료</string>
     <string name="tool_read_memory_success">메모리를 읽었습니다</string>
     <string name="scroll_to_bottom">맨 아래로 스크롤</string>
     <string name="tool_read_memory_name">%1$s 읽음</string>

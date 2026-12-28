@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">终端</string>
     <string name="tool_shell_failed">终端命令失败</string>
     <string name="tool_thinking">思考</string>
+    <string name="thought_loose_ends">遗留事项</string>
+    <string name="thought_checking">正在检查遗留事项…</string>
+    <string name="thought_finished">已完成</string>
 
     <!-- System Prompt -->
     <string name="system_prompt">系统指令</string>

@@ -43,6 +43,9 @@
     <string name="tool_execute_shell">الصدفة</string>
     <string name="tool_shell_failed">فشل أمر الصدفة</string>
     <string name="tool_thinking">التفكير</string>
+    <string name="thought_loose_ends">أمور متبقية</string>
+    <string name="thought_checking">يتحقق مما إذا بقي شيء…</string>
+    <string name="thought_finished">انتهى</string>
     <string name="tool_read_memory_success">تمت قراءة الذاكرة</string>
     <string name="scroll_to_bottom">التمرير إلى الأسفل</string>
     <string name="tool_read_memory_name">تمت قراءة %1$s</string>
