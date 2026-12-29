@@ -204,13 +204,14 @@ class SpeechOutputController internal constructor(
         _spoken.value = null
         parts = chunks.map { chunk -> chunk.count(Char::isLetterOrDigit) }
         part.set(-1)
-        requestAudioFocus()
         player.reset()
 
         val job = scope.launch {
             try {
                 val onFirstAudio = {
                     if (!aborted.get() && _state.value.activeMessageId == messageId) {
+                        // Only now. Music does not get quieter while the voice is still being made.
+                        if (focusRequest == null) requestAudioFocus()
                         _state.value = SpeechOutputState.Speaking(messageId)
                     }
                 }

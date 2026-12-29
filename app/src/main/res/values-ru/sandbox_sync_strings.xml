@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">Синхронизация файлов</string>
+    <string name="sandbox_sync_title">Синхронизировать с сервером NOIR</string>
+    <string name="sandbox_sync_desc">В песочнице на этом телефоне и на вашем сервере одни и те же файлы. Удалённый файл исчезает и на другой стороне. Кэш, данные для входа и файлы больше 64 МБ не синхронизируются.</string>
+    <string name="sandbox_sync_needs">Сначала войдите на свой сервер NOIR.</string>
+    <string name="sandbox_sync_busy">Синхронизация…</string>
+    <string name="sandbox_sync_done">Всё актуально</string>
+    <string name="sandbox_sync_old">Обновите сервер NOIR, чтобы использовать это.</string>
+    <string name="sandbox_sync_many">Файлов удалено на одной стороне: %1$d</string>
+    <string name="sandbox_sync_many_where">На другой стороне пока ничего не удалено. Решите в разделе «Настройки», «Песочница».</string>
+    <string name="sandbox_sync_many_ask">Удалить их и на другой стороне или вернуть?</string>
+    <string name="sandbox_sync_delete">Удалить</string>
+    <string name="sandbox_sync_bring">Вернуть</string>
+    <string name="sandbox_sync_ask">Спрашивать перед удалением многих файлов</string>
+    <string name="sandbox_sync_ask_desc">Если исчезло бы всё или больше 20 файлов, составляющих более четверти.</string>
+</resources>

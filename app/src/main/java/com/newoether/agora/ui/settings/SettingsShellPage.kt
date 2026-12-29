@@ -76,6 +76,7 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                         onSharedStorageEnabledChange = viewModel.settings::setSandboxSharedStorageEnabled,
                         mirror = sandboxMirror,
                         onMirrorChange = { viewModel.settings.setSandboxMirror(it) },
+                        syncGroup = { SettingsSandboxSyncGroup() },
                         onSnackbar = { viewModel.emitSnackbar(it) },
                     )
                 }

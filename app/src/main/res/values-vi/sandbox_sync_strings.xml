@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">Đồng bộ tệp</string>
+    <string name="sandbox_sync_title">Đồng bộ với máy chủ NOIR</string>
+    <string name="sandbox_sync_desc">Sandbox trên điện thoại này và trên máy chủ của bạn giữ các tệp giống nhau. Tệp bị xóa cũng biến mất ở phía bên kia. Bộ nhớ đệm, thông tin đăng nhập và tệp trên 64 MB không được đồng bộ.</string>
+    <string name="sandbox_sync_needs">Trước tiên hãy đăng nhập vào máy chủ NOIR.</string>
+    <string name="sandbox_sync_busy">Đang đồng bộ…</string>
+    <string name="sandbox_sync_done">Đã cập nhật</string>
+    <string name="sandbox_sync_old">Hãy cập nhật máy chủ NOIR để dùng tính năng này.</string>
+    <string name="sandbox_sync_many">Số tệp đã xóa ở một phía: %1$d</string>
+    <string name="sandbox_sync_many_where">Phía bên kia chưa xóa gì. Hãy quyết định trong Cài đặt, Sandbox.</string>
+    <string name="sandbox_sync_many_ask">Xóa cả ở phía bên kia hay khôi phục?</string>
+    <string name="sandbox_sync_delete">Xóa</string>
+    <string name="sandbox_sync_bring">Khôi phục</string>
+    <string name="sandbox_sync_ask">Hỏi trước khi xóa nhiều tệp</string>
+    <string name="sandbox_sync_ask_desc">Khi mọi thứ sẽ mất, hoặc hơn 20 tệp chiếm trên một phần tư.</string>
+</resources>

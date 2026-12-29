@@ -29,6 +29,7 @@ internal object NoirApprovalNotifier {
     private const val CHANNEL_ID = "noir_command_approvals"
     private const val NOTIFICATION_ID = 7_321
     private const val SESSION_TAG = "noir-session"
+    private const val SANDBOX_TAG = "noir-sandbox"
     private const val TEST_TAG = "noir-push"
     private const val FULL_CHARS = 240
     private const val FULL_LINES = 6
@@ -81,6 +82,11 @@ internal object NoirApprovalNotifier {
         }
         notify(context, request.id, builder)
     }
+
+    /** Many files were deleted in the sandbox on one side. Nothing happens on the other until the user says so. */
+    fun deletions(context: Context, count: Int) = if (count == 0) cancel(context, SANDBOX_TAG) else notify(context, SANDBOX_TAG,
+        builder(context).setContentTitle(context.getString(R.string.sandbox_sync_many, count))
+            .setContentText(context.getString(R.string.sandbox_sync_many_where)))
 
     /** The server sent this message only to show that push works. */
     fun postTest(context: Context) = notify(context, TEST_TAG,

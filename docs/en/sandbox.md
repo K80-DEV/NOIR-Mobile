@@ -22,6 +22,17 @@ The dashboard shows approximate private file usage for the selected Linux system
 
 **Browse Files** opens the sandbox in the system file manager. To mount device shared files at `/mnt/shared`, turn on **Shared Storage**, review the warning and tap **Grant Storage Access**. After Android grants access, sandbox commands can read and modify these files.
 
+## Sync files with the NOIR server
+
+With **Settings > Shell > Sandbox > Sync with the NOIR server**, the home folder of the sandbox on the phone and the one on your NOIR server hold the same files. It needs NOIR 0.9.4.1 or newer on the server, with its sandbox turned on, and automatic sync in the app. It is off until you turn it on.
+
+- Files sync every two minutes while NOIR is open, and once when you leave it.
+- A file or folder that is deleted on one side is also deleted on the other. If it was changed on the other side in the meantime, it stays.
+- If both sides changed a file, the newer one keeps the name and the other stays next to it as "(other version)".
+- If everything is gone on one side, or more than 20 files that make up over a quarter, NOIR asks first. Everything else syncs in the meantime. You can turn the question off.
+- A new or reset sandbox is filled again from the other side.
+- Left out: caches, installed packages, logins and keys, links, files over 64 MB, and files that a shell runs by itself, such as `.bashrc`.
+
 ## Back up the sandbox
 
 An export or automatic backup can include your files and the installed systems. See [Import & Export](import-export.md).

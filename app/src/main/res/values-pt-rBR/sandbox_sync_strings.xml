@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">Sincronizar arquivos</string>
+    <string name="sandbox_sync_title">Sincronizar com o servidor NOIR</string>
+    <string name="sandbox_sync_desc">O sandbox deste celular e o do seu servidor mantêm os mesmos arquivos. Um arquivo excluído também some do outro lado. Caches, credenciais e arquivos com mais de 64 MB ficam de fora.</string>
+    <string name="sandbox_sync_needs">Primeiro, entre no seu servidor NOIR.</string>
+    <string name="sandbox_sync_busy">Sincronizando…</string>
+    <string name="sandbox_sync_done">Atualizado</string>
+    <string name="sandbox_sync_old">Atualize seu servidor NOIR para usar isto.</string>
+    <string name="sandbox_sync_many">Arquivos excluídos em um lado: %1$d</string>
+    <string name="sandbox_sync_many_where">Nada foi excluído do outro lado ainda. Decida em Configurações, Sandbox.</string>
+    <string name="sandbox_sync_many_ask">Excluir também do outro lado ou recuperar?</string>
+    <string name="sandbox_sync_delete">Excluir</string>
+    <string name="sandbox_sync_bring">Recuperar</string>
+    <string name="sandbox_sync_ask">Perguntar antes de muitas exclusões</string>
+    <string name="sandbox_sync_ask_desc">Quando tudo sumiria, ou mais de 20 arquivos que somam mais de um quarto.</string>
+</resources>

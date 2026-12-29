@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">Sincronizar archivos</string>
+    <string name="sandbox_sync_title">Sincronizar con el servidor NOIR</string>
+    <string name="sandbox_sync_desc">El sandbox de este teléfono y el de tu servidor tienen los mismos archivos. Un archivo eliminado también desaparece en el otro lado. Las cachés, las credenciales y los archivos de más de 64 MB quedan fuera.</string>
+    <string name="sandbox_sync_needs">Primero inicia sesión en tu servidor NOIR.</string>
+    <string name="sandbox_sync_busy">Sincronizando…</string>
+    <string name="sandbox_sync_done">Al día</string>
+    <string name="sandbox_sync_old">Actualiza tu servidor NOIR para usar esto.</string>
+    <string name="sandbox_sync_many">Archivos eliminados en un lado: %1$d</string>
+    <string name="sandbox_sync_many_where">Aún no se ha eliminado nada en el otro lado. Decide en Ajustes, Sandbox.</string>
+    <string name="sandbox_sync_many_ask">¿Eliminarlos también en el otro lado o recuperarlos?</string>
+    <string name="sandbox_sync_delete">Eliminar</string>
+    <string name="sandbox_sync_bring">Recuperar</string>
+    <string name="sandbox_sync_ask">Preguntar antes de muchas eliminaciones</string>
+    <string name="sandbox_sync_ask_desc">Cuando desaparecería todo, o más de 20 archivos que suman más de una cuarta parte.</string>
+</resources>

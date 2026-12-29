@@ -60,6 +60,7 @@ fun SettingsSandboxPage(
     onSharedStorageEnabledChange: (Boolean) -> Unit = {},
     mirror: SandboxMirror = SandboxMirror.DEFAULT,
     onMirrorChange: (SandboxMirror) -> Unit = {},
+    syncGroup: @androidx.compose.runtime.Composable () -> Unit = {},
     onSnackbar: (String) -> Unit,
 ) {
     val motionPolicy = LocalNoirMotionPolicy.current
@@ -369,6 +370,8 @@ fun SettingsSandboxPage(
                             },
                         )
                     }
+
+                    item { syncGroup() }
 
                     // ═══ Install Packages ═══
                     item {

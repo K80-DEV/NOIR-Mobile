@@ -147,8 +147,8 @@ class MailTest {
         assertTrue(KEYS.getCertificate("one").encoded.contentEquals(seen.encoded))
         assertEquals("\"Sent.\"", run(box(imap, smtp), SEND).toString())
         val lines = smtp.lines.map { it.second }
-        assertTrue("RCPT TO:<b@example.org>" in lines && "RCPT TO:<c@example.org>" in lines)
-        assertFalse(smtp.mails.single().contains("c@example.org"))
+        assertTrue("RCPT TO:<b@example.org>" in lines && "RCPT TO:<copy@example.org>" in lines)
+        assertFalse(smtp.mails.single().contains("copy@example.org"))
         for (bad in listOf("nobody@example.org", "no address", "b@example.org\\r\\nX: y", "")) {
             refused { run(box(imap, smtp), """{"do":"send","to":"$bad","subject":"s","text":"t"}""") }
         }
@@ -181,7 +181,7 @@ class MailTest {
 
     private companion object {
         const val PASSWORD = "pa\"ss"
-        const val SEND = """{"do":"send","to":"Bert <b@example.org>","bcc":["c@example.org"],"subject":"Hi","text":"."}"""
+        const val SEND = """{"do":"send","to":"Bert <b@example.org>","bcc":["copy@example.org"],"subject":"Hi","text":"."}"""
         val MAIL = "From: a@x.org\r\nSubject: =?iso-8859-1?q?Gr=FC=DFe?=\r\nContent-Type: multipart/mixed; boundary=\"b 1\"\r\n\r\n--b 1\r\n" +
             "Content-Type: text/html\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n<p>Hi&nbsp;<b>d=\r\nu</b></p><script>x</script>\r\n--b 1\r\n" +
             "Content-Type: text/csv\r\nContent-Disposition: attachment; filename*=utf-8''%C3%BC.csv\r\nContent-Transfer-Encoding: base64\r\n\r\nYSxiCg==\r\n--b 1--\r\n"

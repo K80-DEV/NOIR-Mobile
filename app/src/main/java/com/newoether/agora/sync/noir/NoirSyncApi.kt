@@ -47,6 +47,18 @@ internal data class NoirMessage(val role: String, val text: String)
 @Serializable
 internal data class NoirThread(val id: String, val title: String, val revision: String, val messages: List<NoirMessage>)
 
+private const val SANDBOX_LIST_BYTES = 32L * 1024 * 1024
+
+@Serializable
+private data class NoirSandboxAnswer(val files: Map<String, List<kotlinx.serialization.json.JsonPrimitive>>, val skipped: List<String> = emptyList(),
+    @SerialName("left_out") val leftOut: Int = 0, val id: String = "") {
+    fun listing() = NoirSandboxListing(files.mapValues { (_, about) ->
+        SandboxFile(about[0].content, about[1].content.toLong(), about[2].content.toLong(), about[3].content.toBoolean())
+    }, skipped.toSet(), leftOut, id)
+}
+
+internal data class NoirSandboxListing(val files: Map<String, SandboxFile>, val skipped: Set<String>, val leftOut: Int, val id: String)
+
 @Serializable
 internal data class NoirConversation(val id: String, val title: String, val revision: String? = null)
 
@@ -496,6 +508,38 @@ internal class NoirSyncApi private constructor(
                 }
             }
         }
+    }
+
+    /** Throws HTTP 404 on an older server and 403 while its sandbox is off. */
+    suspend fun sandboxFiles(): NoirSandboxListing = withContext(Dispatchers.IO) {
+        waitingClient.newCall(archiveRequest(url("$syncPath/sandbox", null)).build()).answer().use { response ->
+            archiveError(response)
+            val body = response.body.source()
+            if (body.request(SANDBOX_LIST_BYTES + 1)) throw IOException("NOIR returned too much data.")
+            json.decodeFromString<NoirSandboxAnswer>(body.readUtf8()).listing()
+        }
+    }
+
+    suspend fun sandboxFile(path: String): ByteArray = withContext(Dispatchers.IO) {
+        client.newCall(archiveRequest(url("$syncPath/sandbox/file", "path" to path)).build()).answer().use { response ->
+            archiveError(response)
+            val body = response.body.source()
+            if (body.request(SandboxFilesSync.MAX_BYTES + 1)) throw IOException("NOIR returned too much data.")
+            body.readByteArray()
+        }
+    }
+
+    suspend fun putSandboxFile(path: String, bytes: ByteArray, file: SandboxFile, base: String) = sandboxChange("file", path, base, bytes) {
+        addQueryParameter("at", "${file.at.coerceIn(0, 99_999_999_999_999)}")
+        if (file.run) addQueryParameter("run", "1")
+    }
+
+    suspend fun deleteSandboxFile(path: String, base: String) = sandboxChange("delete", path, base, ByteArray(0)) {}
+
+    private suspend fun sandboxChange(action: String, path: String, base: String, bytes: ByteArray, more: HttpUrl.Builder.() -> Unit) = withContext(Dispatchers.IO) {
+        val target = url("$syncPath/sandbox/$action", "path" to path).newBuilder().addQueryParameter("base", base).apply(more).build()
+        client.newCall(archiveRequest(target).header("X-Noir-Sha256", SandboxFilesSync.hash(bytes)).post(bytes.toRequestBody(binaryType)).build())
+            .answer().use(::archiveError)
     }
 
     private fun backupUrl(action: String, folder: String, name: String): HttpUrl.Builder =

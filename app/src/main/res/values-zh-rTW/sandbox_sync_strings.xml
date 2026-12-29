@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">同步檔案</string>
+    <string name="sandbox_sync_title">與 NOIR 伺服器同步</string>
+    <string name="sandbox_sync_desc">此手機與伺服器上的沙箱保持相同的檔案。刪除的檔案也會從另一端消失。快取、登入資訊和超過 64 MB 的檔案不會同步。</string>
+    <string name="sandbox_sync_needs">請先登入你的 NOIR 伺服器。</string>
+    <string name="sandbox_sync_busy">正在同步…</string>
+    <string name="sandbox_sync_done">已是最新</string>
+    <string name="sandbox_sync_old">請更新 NOIR 伺服器以使用此功能。</string>
+    <string name="sandbox_sync_many">一端已刪除的檔案：%1$d</string>
+    <string name="sandbox_sync_many_where">另一端尚未刪除任何內容。請在「設定」的「沙箱」中決定。</string>
+    <string name="sandbox_sync_many_ask">也在另一端刪除，還是復原？</string>
+    <string name="sandbox_sync_delete">刪除</string>
+    <string name="sandbox_sync_bring">復原</string>
+    <string name="sandbox_sync_ask">大量刪除前詢問</string>
+    <string name="sandbox_sync_ask_desc">當所有檔案都將消失，或超過 20 個且佔四分之一以上的檔案將消失時。</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">Dateien synchronisieren</string>
+    <string name="sandbox_sync_title">Mit dem NOIR-Server synchronisieren</string>
+    <string name="sandbox_sync_desc">Die Sandbox auf diesem Handy und die auf deinem Server haben dieselben Dateien. Eine gelöschte Datei verschwindet auch auf der anderen Seite. Caches, Anmeldedaten und Dateien über 64 MB bleiben außen vor.</string>
+    <string name="sandbox_sync_needs">Melde dich zuerst bei deinem NOIR-Server an.</string>
+    <string name="sandbox_sync_busy">Wird synchronisiert …</string>
+    <string name="sandbox_sync_done">Auf dem neuesten Stand</string>
+    <string name="sandbox_sync_old">Aktualisiere dafür deinen NOIR-Server.</string>
+    <string name="sandbox_sync_many">Auf einer Seite gelöschte Dateien: %1$d</string>
+    <string name="sandbox_sync_many_where">Auf der anderen Seite ist noch nichts gelöscht. Entscheide unter Einstellungen, Sandbox.</string>
+    <string name="sandbox_sync_many_ask">Auch auf der anderen Seite löschen oder zurückholen?</string>
+    <string name="sandbox_sync_delete">Löschen</string>
+    <string name="sandbox_sync_bring">Zurückholen</string>
+    <string name="sandbox_sync_ask">Vor vielen Löschungen fragen</string>
+    <string name="sandbox_sync_ask_desc">Wenn alles wegfiele oder mehr als 20 Dateien, die über ein Viertel ausmachen.</string>
+</resources>

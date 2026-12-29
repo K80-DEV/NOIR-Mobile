@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">ファイルの同期</string>
+    <string name="sandbox_sync_title">NOIR サーバーと同期</string>
+    <string name="sandbox_sync_desc">この端末とサーバーのサンドボックスのファイルを同じに保ちます。削除したファイルはもう一方からも消えます。キャッシュ、ログイン情報、64 MB を超えるファイルは対象外です。</string>
+    <string name="sandbox_sync_needs">先に NOIR サーバーにサインインしてください。</string>
+    <string name="sandbox_sync_busy">同期中…</string>
+    <string name="sandbox_sync_done">最新の状態</string>
+    <string name="sandbox_sync_old">使用するには NOIR サーバーを更新してください。</string>
+    <string name="sandbox_sync_many">片方で削除されたファイル: %1$d</string>
+    <string name="sandbox_sync_many_where">もう一方ではまだ何も削除されていません。「設定」の「サンドボックス」で決めてください。</string>
+    <string name="sandbox_sync_many_ask">もう一方でも削除しますか、それとも元に戻しますか？</string>
+    <string name="sandbox_sync_delete">削除</string>
+    <string name="sandbox_sync_bring">元に戻す</string>
+    <string name="sandbox_sync_ask">大量の削除の前に確認</string>
+    <string name="sandbox_sync_ask_desc">すべてが消える場合、または 20 個を超え全体の 4 分の 1 を超えるファイルが消える場合。</string>
+</resources>

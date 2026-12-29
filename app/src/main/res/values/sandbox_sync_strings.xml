@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">Sync files</string>
+    <string name="sandbox_sync_title">Sync with the NOIR server</string>
+    <string name="sandbox_sync_desc">The sandbox on this phone and the one on your server keep the same files. A deleted file also goes on the other side. Caches, logins and files over 64 MB stay out.</string>
+    <string name="sandbox_sync_needs">Sign in to your NOIR server first.</string>
+    <string name="sandbox_sync_busy">Syncing…</string>
+    <string name="sandbox_sync_done">Up to date</string>
+    <string name="sandbox_sync_old">Update your NOIR server to use this.</string>
+    <string name="sandbox_sync_many">Files deleted on one side: %1$d</string>
+    <string name="sandbox_sync_many_where">Nothing is deleted on the other side yet. Decide in Settings, Sandbox.</string>
+    <string name="sandbox_sync_many_ask">Delete them on the other side too, or bring them back?</string>
+    <string name="sandbox_sync_delete">Delete</string>
+    <string name="sandbox_sync_bring">Bring back</string>
+    <string name="sandbox_sync_ask">Ask before many deletions</string>
+    <string name="sandbox_sync_ask_desc">When everything would go, or more than 20 files that make up over a quarter.</string>
+</resources>

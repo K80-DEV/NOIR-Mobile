@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">مزامنة الملفات</string>
+    <string name="sandbox_sync_title">المزامنة مع خادم NOIR</string>
+    <string name="sandbox_sync_desc">يحتفظ الصندوق الرملي على هذا الهاتف وعلى خادمك بالملفات نفسها. الملف المحذوف يختفي من الجهة الأخرى أيضًا. لا تشمل المزامنة ذاكرة التخزين المؤقت وبيانات الدخول والملفات الأكبر من 64 ميغابايت.</string>
+    <string name="sandbox_sync_needs">سجّل الدخول إلى خادم NOIR أولًا.</string>
+    <string name="sandbox_sync_busy">جارٍ المزامنة…</string>
+    <string name="sandbox_sync_done">محدّث</string>
+    <string name="sandbox_sync_old">حدّث خادم NOIR لاستخدام هذه الميزة.</string>
+    <string name="sandbox_sync_many">الملفات المحذوفة في جهة واحدة: %1$d</string>
+    <string name="sandbox_sync_many_where">لم يُحذف شيء في الجهة الأخرى بعد. قرّر من الإعدادات، الصندوق الرملي.</string>
+    <string name="sandbox_sync_many_ask">هل تُحذف من الجهة الأخرى أيضًا أم تُستعاد؟</string>
+    <string name="sandbox_sync_delete">حذف</string>
+    <string name="sandbox_sync_bring">استعادة</string>
+    <string name="sandbox_sync_ask">السؤال قبل حذف ملفات كثيرة</string>
+    <string name="sandbox_sync_ask_desc">عندما سيختفي كل شيء، أو أكثر من 20 ملفًا تشكّل أكثر من الربع.</string>
+</resources>

@@ -142,12 +142,12 @@ class AppContainer(
             scope = appScope,
             foreground = com.newoether.agora.service.AppForegroundTracker.foreground,
             onAgentName = settingsManager::saveServerAgentName,
-            syncTasks = { noirTasks.refresh(); profile.sync(); chatKinds.sync() },
+            syncTasks = { noirTasks.refresh(); profile.sync(); chatKinds.sync(); sandboxFiles.start() },
         ).also { com.newoether.agora.sync.noir.NoirApprovalNotifier.start(appScope, appContext, it) }
     }
 
     internal val profile: com.newoether.agora.profile.ProfileService by lazy { com.newoether.agora.profile.ProfileService(settingsManager, { noir }, appScope) }
-    /** The task list that this phone shares with the NOIR server. */
+    internal val sandboxFiles: com.newoether.agora.sync.noir.NoirSandboxFiles by lazy { com.newoether.agora.sync.noir.NoirSandboxFiles(appContext, { noir.account.value }, sandboxManagerFactory::create, appScope, { com.newoether.agora.sync.noir.NoirApprovalNotifier.deletions(appContext, it) }) }
     internal val noirTasks: com.newoether.agora.sync.noir.NoirTasks by lazy {
         val kept = com.newoether.agora.sync.noir.NoirTaskPreferences(appContext)
         com.newoether.agora.sync.noir.NoirTasks(noir, taskRepository, appScope, kept.device, kept,

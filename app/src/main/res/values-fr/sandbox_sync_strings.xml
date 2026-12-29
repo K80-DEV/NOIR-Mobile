@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sandbox_sync_group">Synchroniser les fichiers</string>
+    <string name="sandbox_sync_title">Synchroniser avec le serveur NOIR</string>
+    <string name="sandbox_sync_desc">Le bac à sable de ce téléphone et celui de votre serveur gardent les mêmes fichiers. Un fichier supprimé disparaît aussi de l’autre côté. Les caches, les identifiants et les fichiers de plus de 64 Mo sont exclus.</string>
+    <string name="sandbox_sync_needs">Connectez-vous d’abord à votre serveur NOIR.</string>
+    <string name="sandbox_sync_busy">Synchronisation…</string>
+    <string name="sandbox_sync_done">À jour</string>
+    <string name="sandbox_sync_old">Mettez à jour votre serveur NOIR pour utiliser cette fonction.</string>
+    <string name="sandbox_sync_many">Fichiers supprimés d’un côté : %1$d</string>
+    <string name="sandbox_sync_many_where">Rien n’est encore supprimé de l’autre côté. Décidez dans Paramètres, Bac à sable.</string>
+    <string name="sandbox_sync_many_ask">Les supprimer aussi de l’autre côté, ou les récupérer ?</string>
+    <string name="sandbox_sync_delete">Supprimer</string>
+    <string name="sandbox_sync_bring">Récupérer</string>
+    <string name="sandbox_sync_ask">Demander avant de nombreuses suppressions</string>
+    <string name="sandbox_sync_ask_desc">Si tout devait disparaître, ou plus de 20 fichiers représentant plus d’un quart.</string>
+</resources>
