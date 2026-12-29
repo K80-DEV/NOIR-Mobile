@@ -90,13 +90,13 @@ class DefaultSystemPromptRenderingTest {
 
         val current = DefaultSystemPrompt.versionBeforeMemoryCatalog().systemItems
         val expectedCurrent = expected.replace("\n\n<skill_catalog>",
-            HtmlPreviewGuidance.previousItemNamedAgoraForMigration().value + MarkdownMediaGuidance.text + "\n\n<skill_catalog>")
+            HtmlPreviewGuidance.previousItemNamedAgoraForMigration().value + MarkdownMediaGuidance.previousTextBeforeHomeNameForMigration + "\n\n<skill_catalog>")
         assertEquals(expectedCurrent, PredefinedVariables.compile(current, values, emptyMap()))
         assertEquals(expectedCurrent, PredefinedVariables.compile(current, values))
         assertTrue(current[0].value.contains(HtmlPreviewGuidance.previousItemNamedAgoraForMigration().value))
-        assertTrue(current[0].value.contains(MarkdownMediaGuidance.text))
-        assertTrue(MarkdownMediaGuidance.text.contains("shell://Local%20Sandbox/"))
-        assertFalse(MarkdownMediaGuidance.text.contains("instead of `shell://Local%20Sandbox/"))
+        assertTrue(current[0].value.contains(MarkdownMediaGuidance.previousTextBeforeHomeNameForMigration))
+        assertTrue(MarkdownMediaGuidance.previousTextBeforeHomeNameForMigration.contains("shell://Local%20Sandbox/"))
+        assertFalse(MarkdownMediaGuidance.previousTextBeforeHomeNameForMigration.contains("instead of `shell://Local%20Sandbox/"))
         assertEquals(1, Regex("(?m)^## Interactive HTML preview$").findAll(expectedCurrent).count())
         assertEquals(1, Regex("(?m)^## Media links$").findAll(expectedCurrent).count())
         assertFalse(expectedCurrent.contains("\n\n\n"))
