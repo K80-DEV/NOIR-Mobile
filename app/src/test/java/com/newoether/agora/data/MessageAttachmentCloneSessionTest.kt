@@ -157,7 +157,7 @@ class MessageAttachmentCloneSessionTest {
         val snapshot = temporaryFolder.newFile("img_snapshot.png").apply { writeText("frozen preview") }
         val item = AttachmentItem(type = "image", imageIndex = 0, originalUri = "file://${original.path}",
             storage = com.newoether.agora.model.AttachmentStorage.LOCAL_SANDBOX_RUNTIME,
-            sandboxPath = "/home/agora/attachments/id/original.png", imageArtifacts = listOf(artifact(snapshot.path)))
+            sandboxPath = "/home/noir/attachments/id/original.png", imageArtifacts = listOf(artifact(snapshot.path)))
         val session = MessageAttachmentCloneSession(temporaryFolder.newFolder("sandbox-fork"))
         try {
             val cloned = session.cloneMessage(message(snapshot, Json.encodeToString(AttachmentMeta(listOf(item)))))
@@ -183,7 +183,7 @@ class MessageAttachmentCloneSessionTest {
         val artifacts = listOf(artifact("").copy(unavailable = true), artifact(snapshot.path))
         val item = AttachmentItem(type = "pdf", imageIndex = 0, pageCount = 2, unavailable = true,
             storage = com.newoether.agora.model.AttachmentStorage.LOCAL_SANDBOX_RUNTIME,
-            sandboxPath = "/home/agora/attachments/id/document.pdf", imageArtifacts = artifacts)
+            sandboxPath = "/home/noir/attachments/id/document.pdf", imageArtifacts = artifacts)
         val session = MessageAttachmentCloneSession(temporaryFolder.newFolder("mixed-sandbox-fork"))
         try {
             val cloned = session.cloneMessage(message(snapshot, Json.encodeToString(AttachmentMeta(listOf(item))))

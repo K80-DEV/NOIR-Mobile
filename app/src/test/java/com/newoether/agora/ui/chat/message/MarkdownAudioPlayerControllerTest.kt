@@ -52,7 +52,7 @@ class MarkdownAudioPlayerControllerTest {
             val controller = newController(context, scope) {
                 FakeAudioPlayer().also { players += it }.mock
             }
-            val track = buildMarkdownAudioTrack("/home/agora/music/demo.mp3", "Demo Track")!!
+            val track = buildMarkdownAudioTrack("/home/noir/music/demo.mp3", "Demo Track")!!
 
             controller.playOrToggle(track, openSheet = true)
             val ready = awaitState(controller) { it.isPlaying && it.resolvedFile != null }
@@ -157,7 +157,7 @@ class MarkdownAudioPlayerControllerTest {
             val controller = newController(context, scope) {
                 FakeAudioPlayer().also { players += it }.mock
             }
-            val track = buildMarkdownAudioTrack("/home/agora/music/clip.ogg")!!
+            val track = buildMarkdownAudioTrack("/home/noir/music/clip.ogg")!!
 
             controller.playOrToggle(track, openSheet = true)
             awaitState(controller) { it.isPlaying }
@@ -192,7 +192,7 @@ class MarkdownAudioPlayerControllerTest {
                 FakeAudioPlayer().also { players += it }.mock
             }
 
-            val missingTrack = buildMarkdownAudioTrack("/home/agora/music/missing.mp3")!!
+            val missingTrack = buildMarkdownAudioTrack("/home/noir/music/missing.mp3")!!
             var missingError: String? = null
             controller.playOrToggle(missingTrack) { missingError = it }
             awaitState(controller) { it.track == null && missingError != null }
@@ -204,7 +204,7 @@ class MarkdownAudioPlayerControllerTest {
                 writeBytes(byteArrayOf(0x49, 0x44, 0x33))
             }
             assertTrue(validFile.isFile)
-            val validTrack = buildMarkdownAudioTrack("/home/agora/music/valid.mp3")!!
+            val validTrack = buildMarkdownAudioTrack("/home/noir/music/valid.mp3")!!
             var playbackError: String? = null
             controller.playOrToggle(validTrack, openSheet = true) { playbackError = it }
             awaitState(controller) { it.isPlaying }
@@ -237,8 +237,8 @@ class MarkdownAudioPlayerControllerTest {
         var bufferingClearedDuringSetMediaItem = false
         try {
             val controller = newController(context, scope) { fakePlayer.mock }
-            val firstTrack = buildMarkdownAudioTrack("/home/agora/music/one.mp3", "One")!!
-            val secondTrack = buildMarkdownAudioTrack("/home/agora/music/two.mp3", "Two")!!
+            val firstTrack = buildMarkdownAudioTrack("/home/noir/music/one.mp3", "One")!!
+            val secondTrack = buildMarkdownAudioTrack("/home/noir/music/two.mp3", "Two")!!
 
             controller.playOrToggle(firstTrack, openSheet = false)
             awaitState(controller) { it.track == firstTrack && it.isPlaying }
@@ -269,7 +269,7 @@ class MarkdownAudioPlayerControllerTest {
         val fakePlayer = FakeAudioPlayer()
         try {
             val controller = newController(context, scope) { fakePlayer.mock }
-            val track = buildMarkdownAudioTrack("/home/agora/music/seek.mp3", "Seek")!!
+            val track = buildMarkdownAudioTrack("/home/noir/music/seek.mp3", "Seek")!!
 
             controller.playOrToggle(track, openSheet = false)
             awaitState(controller) { it.isPlaying && it.durationMs > 0L }

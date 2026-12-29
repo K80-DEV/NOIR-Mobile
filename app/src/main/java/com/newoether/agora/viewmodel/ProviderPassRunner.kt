@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
 import kotlinx.serialization.json.Json
 import java.util.UUID
+import kotlinx.serialization.json.JsonObject
 
 internal sealed interface ProviderPassOutcome {
     val identity: RunEffectIdentity
@@ -194,7 +195,7 @@ internal class ProviderPassRunner(
                 streamKeyUsable -> call
                 // The stream key is local bookkeeping only; a fresh one keeps the call executable.
                 else -> call.copy(streamKey = "call_stream_${UUID.randomUUID()}")
-            }
+            }.let { if (cause == null) it.readable() else it }
         }
         val unfinished = openToolStreams.map { streamKey ->
             malformedToolCallRequest(
@@ -214,6 +215,11 @@ internal class ProviderPassRunner(
         }
         return repaired + unfinished + emptyBatch
     }
+
+    /** Some services refuse the next request if arguments in the history are not strict JSON. */
+    private fun StreamEvent.ToolCallRequest.readable(): StreamEvent.ToolCallRequest =
+        if (arguments.isBlank() || runCatching { Json.parseToJsonElement(arguments) is JsonObject }.getOrDefault(false)) this
+        else readArguments(arguments)?.let { copy(arguments = it.toString()) } ?: this
 
     private fun errorOutcome(
         identity: RunEffectIdentity,

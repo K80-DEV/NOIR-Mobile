@@ -38,6 +38,8 @@ data class McpServerConfig(
     val headers: Map<String, String> = emptyMap(),
     /** Raw MCP tool names disabled for this server. New tools stay enabled by default. */
     val disabledTools: Set<String> = emptySet(),
+    /** The user says that tools of this server do not get in each other's way, so several may run at the same time. */
+    val runsTogether: Boolean = false,
 )
 
 @Serializable

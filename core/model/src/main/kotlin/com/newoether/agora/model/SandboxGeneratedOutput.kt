@@ -16,7 +16,7 @@ fun sandboxGeneratedOutputImages(toolName: String?, result: String?): List<JsonO
     if (images.isEmpty() || !images.all { value ->
         val image = value as? JsonObject ?: return@all false
         image.string("server") == "Local Sandbox" &&
-            image.string("path")?.startsWith("/home/agora/attachments/") == true
+            image.string("path")?.let(SandboxHome::inside)?.startsWith("attachments/") == true
     }) return emptyList()
     return images.map { it as JsonObject }
 }

@@ -25,6 +25,9 @@ internal class ProfileToolProvider(
 ) : ToolProvider {
     override fun handles(name: String): Boolean = name == NAME
 
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) =
+        runCatching { Json.parseToJsonElement(arguments).jsonObject.text("action") ?: "read" }.getOrNull() == "read"
+
     /** A subagent got its task from another model, not from the user. */
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> = if (ctx.conversationId.isNullOrBlank()) emptyList() else listOf(DEFINITION)
 

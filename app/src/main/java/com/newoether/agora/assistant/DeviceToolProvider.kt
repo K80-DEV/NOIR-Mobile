@@ -41,6 +41,9 @@ internal class DeviceToolProvider(
 ) : ToolProvider {
     override fun handles(name: String): Boolean = name.startsWith(PREFIX)
 
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) =
+        name.removePrefix(PREFIX) in setOf("status", "agenda", "find_contact", "new_messages", "heard")
+
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> =
         if (!allowed(ctx)) emptyList() else if (messages.replies?.ready == true) DEFINITIONS + REPLIES else DEFINITIONS
 

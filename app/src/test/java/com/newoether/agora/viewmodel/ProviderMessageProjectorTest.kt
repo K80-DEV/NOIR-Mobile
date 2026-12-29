@@ -30,7 +30,7 @@ class ProviderMessageProjectorTest {
             fileName = "archive.apk",
             mimeType = "application/vnd.android.package-archive",
             storage = AttachmentStorage.LOCAL_SANDBOX_RUNTIME,
-            sandboxPath = "/home/agora/attachments/id/archive.apk",
+            sandboxPath = "/home/noir/attachments/id/archive.apk",
             fileSize = 4096L,
         )
         val entity = MessageEntity(

@@ -38,4 +38,5 @@
         <item quantity="many">%d وكيلاً فرعياً</item>
         <item quantity="other">%d وكيل فرعي</item>
     </plurals>
+    <string name="message_source_background">اكتمل في الخلفية</string>
 </resources>

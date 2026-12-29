@@ -51,14 +51,14 @@ class ManagedAttachmentDirectoryCleanerTest {
 
     @Test fun legacyFileOnlySandboxReferencePreventsMutationWithoutLedgerClaim() = runBlocking {
         val metadata = Json.encodeToString(AttachmentMeta(listOf(AttachmentItem(type = "file",
-            sandboxPath = "/home/agora/attachments/shared/input.bin", storage = AttachmentStorage.LOCAL_SANDBOX_RUNTIME))))
+            sandboxPath = "/home/noir/attachments/shared/input.bin", storage = AttachmentStorage.LOCAL_SANDBOX_RUNTIME))))
         insert(attachmentMeta = metadata)
         assertTrue(cleaner().delete("shared"))
         assertEquals(0, steps)
     }
 
     @Test fun legacyGeneratedDescriptorProtectsOriginalEvenWhenToolImagesPointOnlyToPrivateSnapshot() = runBlocking {
-        val descriptor = """{"type":"image_generation","status":"ok","images":[{"server":"Local Sandbox","path":"/home/agora/attachments/shared/image.png"}]}"""
+        val descriptor = """{"type":"image_generation","status":"ok","images":[{"server":"Local Sandbox","path":"/home/noir/attachments/shared/image.png"}]}"""
         insert(toolCallJson = Json.encodeToString(listOf(MessageSegment(type = "tool", toolName = "image_generate",
             toolResult = descriptor, toolImages = listOf(ImageArtifact(File(context.filesDir, "img_snapshot").path,
                 "image/png", 1, 1, 1))))))
@@ -69,7 +69,7 @@ class ManagedAttachmentDirectoryCleanerTest {
 
     @Test fun arbitraryToolTextDoesNotEstablishGeneratedOriginalOwnership() = runBlocking {
         insert(toolCallJson = Json.encodeToString(listOf(MessageSegment(type = "tool", toolName = "shell_exec",
-            toolResult = """{"type":"image_generation","status":"ok","images":[{"server":"Local Sandbox","path":"/home/agora/attachments/shared/image.png"}]}"""))))
+            toolResult = """{"type":"image_generation","status":"ok","images":[{"server":"Local Sandbox","path":"/home/noir/attachments/shared/image.png"}]}"""))))
         assertTrue(cleaner().delete("shared"))
         assertEquals(1, steps)
     }

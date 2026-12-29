@@ -50,9 +50,9 @@ class WebUiMarkdownVideoRouteTest {
             store.savePasswordHash(hasher.hash("pw"))
             (auth.login("pw") as WebUiLoginResult.Success).sessionToken
         }
-        val link = "shell://Local%20Sandbox/home/agora/clip.mp4"
+        val link = "shell://Local%20Sandbox/home/noir/clip.mp4"
         val context = ApplicationProvider.getApplicationContext<Application>()
-        // `/home/agora` is the sandbox guest home, backed by `filesDir/sandbox-home` itself.
+        // `/home/noir` is the sandbox guest home, backed by `filesDir/sandbox-home` itself.
         val directory = File(context.filesDir, "sandbox-home").apply { mkdirs() }
         val bytes = ByteArray(8) { (it + 1).toByte() }
         File(directory, "clip.mp4").writeBytes(bytes)

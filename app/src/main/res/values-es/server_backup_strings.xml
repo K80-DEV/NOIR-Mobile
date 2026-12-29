@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">Copia en el servidor NOIR</string>
+    <string name="server_backup_desc">Guarda copias en tu propio servidor NOIR y restáuralas desde allí</string>
+    <string name="server_backup_info">Las copias se cifran en este teléfono antes de salir de él. El servidor nunca recibe tu contraseña de copias. Guárdala bien: sin ella nadie puede restaurarlas.</string>
+    <string name="server_backup_auto">Enviar allí las copias automáticas</string>
+    <string name="server_backup_auto_off">Las copias automáticas están desactivadas. Actívalas para que se envíen solas.</string>
+    <string name="server_backup_now">Copiar ahora</string>
+    <string name="server_backup_making">Creando la copia…</string>
+    <string name="server_backup_fetching">Descargando: %1$d%%</string>
+    <string name="server_backup_used">En el servidor: %1$s de %2$s</string>
+    <string name="server_backup_none">Aún no hay copias allí</string>
+    <string name="server_backup_restore">Restaurar</string>
+    <string name="server_backup_delete_ask">¿Eliminar esta copia del servidor? No se puede deshacer.</string>
+    <string name="server_backup_failed">Una copia no llegó al servidor NOIR</string>
+    <string name="server_backup_login">Primero inicia sesión en tu servidor NOIR, en NOIR Sync</string>
+    <string name="server_backup_old">Actualiza tu servidor NOIR para usar esto</string>
+    <string name="server_backup_off">El propietario del servidor desactivó las copias de la app</string>
+    <string name="server_backup_space">No hay espacio suficiente en el servidor. Elimina copias antiguas o aumenta el límite allí</string>
+    <string name="server_backup_phone_space">No hay suficiente espacio libre en este teléfono</string>
+    <string name="server_backup_unreachable">No se puede acceder al servidor NOIR. NOIR lo intentará de nuevo</string>
+    <string name="server_backup_not_made">No se pudo crear la copia. Revisa la carpeta de copias</string>
+    <string name="server_backup_other">El servidor NOIR respondió con un error. Su registro dice más</string>
+</resources>

@@ -101,6 +101,8 @@ class AutomationToolProvider(
         )
     }
 
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = name == LIST_TASKS
+
     override fun handles(name: String): Boolean = BuiltInToolNames.canonical(name) in TOOL_NAMES
 
     override suspend fun execute(name: String, arguments: String, ctx: GenerationContext): String {

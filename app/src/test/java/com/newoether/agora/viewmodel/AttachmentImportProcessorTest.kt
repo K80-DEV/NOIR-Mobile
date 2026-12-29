@@ -628,7 +628,7 @@ class AttachmentImportProcessorTest {
         assertTrue(target.isFile)
         assertEquals(listOf(4, 5), target.readBytes().map(Byte::toInt))
         assertEquals(".._archive_.bin", result.attachment.fileName)
-        assertEquals("/home/agora/attachments/id/.._archive_.bin", result.attachment.sandboxPath)
+        assertEquals("/home/noir/attachments/id/.._archive_.bin", result.attachment.sandboxPath)
         assertEquals(listOf(target.absolutePath), result.createdPaths)
         assertEquals(listOf(staged.absolutePath), result.obsoletePaths)
     }
@@ -646,7 +646,7 @@ class AttachmentImportProcessorTest {
         val ready = processor.process(staged.attachment, home) as AttachmentImportProcessor.ProcessResult.Ready
         assertEquals(text, File(ready.attachment.localPath!!).readText(Charsets.UTF_8))
         assertEquals(text.take(Constants.MAX_FILE_CONTENT_READ_LENGTH), ready.attachment.preparedText)
-        assertEquals("/home/agora/attachments/${source.localId}/pasted-text.txt", ready.attachment.sandboxPath)
+        assertEquals("/home/noir/attachments/${source.localId}/pasted-text.txt", ready.attachment.sandboxPath)
     }
 
     @Test

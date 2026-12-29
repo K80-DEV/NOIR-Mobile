@@ -10,7 +10,7 @@ NOIR 复用所选提供商的协议、Base URL 和凭据，不另存一套图像
 
 OpenAI 兼容调用支持可选的 `size`、`n`（1–4）、`quality`、`background`、`output_format`、`output_compression`、`input_fidelity`、`moderation`、旧式 `response_format` 和本地端点的 `seed`。未提供的控制项不发送；支持值由端点和模型决定。Gemini 原生调用改用 `aspect_ratio`、`image_size`；提交前会拒绝 OpenAI 专用参数和 `n > 1`。默认 `1024x1024` 仅用于 OpenAI 兼容接口；Gemini 未指定专用选项时使用原生默认值。
 
-返回的最终图片按顺序保存在所属工具结果中，不包含 Gemini 的思考中间图片。启用 Local Sandbox 时，处理后的结果写入 `/home/agora/attachments/generated_…/`；工具返回有序的服务器/路径、MIME 类型、文件大小和尺寸，供后续编辑或文件工具使用。沙盒不可用时会在生成前失败，不会悄悄更换存储位置。生成和下载保留十分钟执行预算。提供商失败时，不会自动修改参数再发起一次付费生成。编辑不会覆盖参考图或已发布的对话媒体。
+返回的最终图片按顺序保存在所属工具结果中，不包含 Gemini 的思考中间图片。启用 Local Sandbox 时，处理后的结果写入 `/home/noir/attachments/generated_…/`；工具返回有序的服务器/路径、MIME 类型、文件大小和尺寸，供后续编辑或文件工具使用。沙盒不可用时会在生成前失败，不会悄悄更换存储位置。生成和下载保留十分钟执行预算。提供商失败时，不会自动修改参数再发起一次付费生成。编辑不会覆盖参考图或已发布的对话媒体。
 
 ## 本地图像服务与 Qwen Image 2.1
 

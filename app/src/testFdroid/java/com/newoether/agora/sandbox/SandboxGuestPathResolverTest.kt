@@ -36,17 +36,24 @@ class SandboxGuestPathResolverTest {
         val shared = temporaryFolder.newFolder("mount-shared")
         val note = File(home, "note.txt").apply { writeText("home") }
         val photo = File(shared, "photo.txt").apply { writeText("shared") }
-        symlink(File(rootfs, "home-alias"), "/home/agora")
+        symlink(File(rootfs, "home-alias"), "/home/noir")
         symlink(File(home, "shared-alias"), "/mnt/shared")
         val enabled = resolver(rootfs, home) { shared }
 
         val homePath = enabled.resolveSandboxPath("/home-alias/note.txt")
         assertEquals(note, homePath.file)
         assertEquals(home.canonicalFile, homePath.physicalRoot)
-        assertEquals("/home/agora", homePath.virtualRoot)
-        assertEquals(photo, enabled.resolvePath("/home/agora/shared-alias/photo.txt"))
+        assertEquals("/home/noir", homePath.virtualRoot)
+        // The first name of the home directory leads to the same folder, also through a link.
+        symlink(File(rootfs, "old-alias"), "/home/agora")
+        for (old in listOf("/home/agora", "/old-alias", "/home/./agora")) {
+            assertEquals(note, enabled.resolvePath("$old/note.txt"))
+            assertEquals("/home/noir", enabled.resolveSandboxPath("$old/note.txt").virtualRoot)
+        }
+        assertTrue(runCatching { enabled.resolvePath("/home/agora/../../escape") }.isFailure)
+        assertEquals(photo, enabled.resolvePath("/home/noir/shared-alias/photo.txt"))
         assertTrue(
-            runCatching { resolver(rootfs, home).resolvePath("/home/agora/shared-alias/photo.txt") }
+            runCatching { resolver(rootfs, home).resolvePath("/home/noir/shared-alias/photo.txt") }
                 .exceptionOrNull() is SecurityException,
         )
     }
@@ -61,8 +68,8 @@ class SandboxGuestPathResolverTest {
         symlink(File(rootfs, "first"), "second")
         symlink(File(rootfs, "second"), "/first")
 
-        assertTrue(runCatching { resolver.resolvePath("/home/agora/../../escape") }.isFailure)
-        assertTrue(runCatching { resolver.resolvePath("/home/agora/relative-escape/secret") }.isFailure)
+        assertTrue(runCatching { resolver.resolvePath("/home/noir/../../escape") }.isFailure)
+        assertTrue(runCatching { resolver.resolvePath("/home/noir/relative-escape/secret") }.isFailure)
         assertTrue(runCatching { resolver.resolvePath("/first") }.isFailure)
         val outsideGuestPath = "/" + outside.toPath().root.relativize(outside.toPath())
             .toString().replace(File.separatorChar, '/')
@@ -115,15 +122,15 @@ class SandboxGuestPathResolverTest {
         val resolver = resolver(rootfs, home)
         resolver.ensureSandboxMountTargets()
 
-        assertTrue(File(rootfs, "guest-home/agora").isDirectory)
+        assertTrue(File(rootfs, "guest-home/noir").isDirectory)
         assertTrue(File(rootfs, "guest-mnt/shared").isDirectory)
-        assertEquals(File(home, "note.txt"), resolver.resolvePath("/home/agora/note.txt"))
+        assertEquals(File(home, "note.txt"), resolver.resolvePath("/home/noir/note.txt"))
         assertTrue(runCatching { resolver.resolvePath("/mnt/shared/private.txt") }.exceptionOrNull() is SecurityException)
         assertTrue(Files.isSymbolicLink(File(rootfs, "home").toPath()))
     }
 
     private fun resolver(rootfs: File, home: File, shared: () -> File? = { null }) =
-        SandboxPathResolver(rootfs, home, "/home/agora", "/mnt/shared", shared)
+        SandboxPathResolver(rootfs, home, "/home/noir", "/mnt/shared", shared)
 
     private fun symlink(file: File, target: String) {
         file.parentFile!!.mkdirs()

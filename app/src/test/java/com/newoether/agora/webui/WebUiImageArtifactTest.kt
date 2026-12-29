@@ -241,7 +241,7 @@ class WebUiImageArtifactTest {
             assertEquals(artifact.path to "image/png", attachmentPreviewArtifact(selected, kind, 0))
             val item = AttachmentItem(type = type, imageIndex = 0, pageCount = 1,
                 storage = com.newoether.agora.model.AttachmentStorage.LOCAL_SANDBOX_RUNTIME,
-                sandboxPath = "/home/agora/attachments/id/original.png", imageArtifacts = listOf(artifact))
+                sandboxPath = "/home/noir/attachments/id/original.png", imageArtifacts = listOf(artifact))
             val message = ChatMessage(id = "m", text = "", participant = Participant.USER,
                 images = listOf(artifact.path), attachmentMeta = AttachmentMeta(listOf(item)))
             assertTrue(WebUiToolImages(root, root) { _, _ -> message }.consumeAttachment("c", "m", 0) { actual, mime ->
@@ -308,13 +308,13 @@ class WebUiImageArtifactTest {
     fun sentTextProjectionIncludesSavedSnapshotWithoutFilesystemPath() {
         val item = AttachmentItem(type = "file", fileName = "notes.txt", textContent = "saved preview",
             storage = com.newoether.agora.model.AttachmentStorage.LOCAL_SANDBOX_RUNTIME,
-            sandboxPath = "/home/agora/attachments/id/notes.txt")
+            sandboxPath = "/home/noir/attachments/id/notes.txt")
         val wire = ChatMessage(id = "text", text = "", participant = Participant.USER,
             attachmentMeta = AttachmentMeta(listOf(item))).toWeb(null)
         val attachment = wire.attachments.single()
         assertEquals(kotlinx.serialization.json.JsonPrimitive("saved preview"), attachment["text"])
         assertEquals(kotlinx.serialization.json.JsonPrimitive("file"), attachment["type"])
-        assertFalse(attachment.toString().contains("/home/agora"))
+        assertFalse(attachment.toString().contains("/home/noir"))
     }
 
     @Test

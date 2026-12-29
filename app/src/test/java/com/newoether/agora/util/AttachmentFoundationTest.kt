@@ -185,7 +185,7 @@ class AttachmentFoundationTest {
             fileName = "archive.bin",
             mimeType = "application/octet-stream",
             storage = AttachmentStorage.LOCAL_SANDBOX_RUNTIME,
-            sandboxPath = "/home/agora/attachments/id/archive.bin",
+            sandboxPath = "/home/noir/attachments/id/archive.bin",
             fileSize = 42L,
         )
 
@@ -286,7 +286,7 @@ class AttachmentFoundationTest {
             type = "file",
             localPath = payload.absolutePath,
             storage = AttachmentStorage.LOCAL_SANDBOX_PENDING,
-            sandboxPath = "/home/agora/attachments/attachment-id/payload.bin",
+            sandboxPath = "/home/noir/attachments/attachment-id/payload.bin",
         )
 
         AttachmentFiles.deleteBacking(attachment)

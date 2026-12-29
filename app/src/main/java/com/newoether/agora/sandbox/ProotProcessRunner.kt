@@ -3,6 +3,7 @@ package com.newoether.agora.sandbox
 import android.content.Context
 import android.system.Os
 import android.system.OsConstants
+import com.newoether.agora.model.SandboxHome
 import java.io.File
 import kotlinx.coroutines.delay
 
@@ -14,7 +15,7 @@ internal class ProotProcessRunner(
     private val sharedStorageHostDir: () -> File?,
 ) {
     fun builder(command: String, workdir: String): ProcessBuilder {
-        val home = "/home/agora"
+        val home = SandboxHome.PATH
         // Preserve native library extraction before constructing the executable command.
         try { System.loadLibrary("agora_proot") } catch (_: Throwable) {}
         val libraryDir = context.applicationInfo.nativeLibraryDir
@@ -27,6 +28,7 @@ internal class ProotProcessRunner(
             "$libraryDir/libproot_exec.so", "--rootfs=${rootfsDir.absolutePath}",
             "--bind=/dev", "--bind=/proc", "--bind=/sys", "--bind=/dev/urandom:/dev/random",
             "--bind=${homeMountDir.absolutePath}:$home",
+            "--bind=${homeMountDir.absolutePath}:${SandboxHome.OLD_PATH}",
         )
         sharedStorageHostDir()?.let { arguments += "--bind=${it.absolutePath}:/mnt/shared" }
         arguments += listOf("-w", workdir.ifBlank { home }, "-0", "--link2symlink", "--kill-on-exit", "-L",

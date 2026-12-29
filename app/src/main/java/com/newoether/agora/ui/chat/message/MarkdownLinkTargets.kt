@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Environment
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
+import com.newoether.agora.model.SandboxHome
 import com.newoether.agora.sandbox.SandboxSharedStorageAccess
 import java.io.File
 
@@ -30,7 +31,7 @@ internal fun MarkdownDestination.identity(): String = when (this) {
 }
 
 internal enum class LocalFileRoot {
-    /** Guest `/home/agora`, backed by `filesDir/sandbox-home`. */
+    /** Guest `/home/noir`, backed by `filesDir/sandbox-home`. */
     SANDBOX_HOME,
 
     /** Android shared storage, reachable while all-files access is granted. */
@@ -46,7 +47,7 @@ internal sealed interface LocalFileResolution {
     data object Unavailable : LocalFileResolution
 }
 
-private const val SANDBOX_HOME_PREFIX = "/home/agora/"
+private val SANDBOX_HOME_PREFIXES = listOf("${SandboxHome.PATH}/", "${SandboxHome.OLD_PATH}/")
 private val SHARED_STORAGE_PREFIXES = listOf(
     "/mnt/shared/",
     "/storage/emulated/0/",
@@ -100,14 +101,11 @@ internal fun mentionsMarkdownDestination(text: String): Boolean =
         text.contains("file://", ignoreCase = true) ||
         text.contains("http://", ignoreCase = true) ||
         text.contains("https://", ignoreCase = true) ||
-        SANDBOX_HOME_PREFIX in text || SHARED_STORAGE_PREFIXES.any { it in text }
+        SANDBOX_HOME_PREFIXES.any { it in text } || SHARED_STORAGE_PREFIXES.any { it in text }
 
 /** A guest path as the file this app opens: the sandbox home or shared storage. */
 private fun localDestination(path: String): MarkdownDestination? {
-    if (path == "/home/agora") return null
-    if (path.startsWith(SANDBOX_HOME_PREFIX)) {
-        return localFile(LocalFileRoot.SANDBOX_HOME, path.removePrefix(SANDBOX_HOME_PREFIX))
-    }
+    SandboxHome.inside(path)?.let { return localFile(LocalFileRoot.SANDBOX_HOME, it) }
     SHARED_STORAGE_PREFIXES.firstOrNull { path.startsWith(it) }?.let { prefix ->
         return localFile(LocalFileRoot.SHARED_STORAGE, path.removePrefix(prefix.trimEnd('/')))
     }
@@ -143,7 +141,7 @@ internal fun resolveLocalFileTarget(context: Context, target: LocalFileTarget): 
 
 /**
  * Destination under [offset], taken from a link annotation when the parser produced one and
- * otherwise from the bare path spelling in prose (`/home/agora/…`, `/mnt/shared/…`).
+ * otherwise from the bare path spelling in prose (`/home/noir/…`, `/mnt/shared/…`).
  */
 internal fun markdownLinkAt(content: AnnotatedString, offset: Int): String? {
     if (content.isEmpty()) return null
@@ -275,7 +273,7 @@ internal fun markdownBarePathAt(text: CharSequence, offset: Int): String? {
     while (end < text.length && text[end] !in PATH_DELIMITERS) end++
     val candidate = text.subSequence(start, end).toString().trimEnd(*PATH_TRAILING_CHARS)
     if (candidate.isEmpty()) return null
-    val supported = candidate.startsWith(SANDBOX_HOME_PREFIX) ||
+    val supported = SANDBOX_HOME_PREFIXES.any { candidate.startsWith(it) } ||
         isFileUrlSpelling(candidate) ||
         parseShellMediaLink(candidate) != null ||
         SHARED_STORAGE_PREFIXES.any { candidate.startsWith(it) }

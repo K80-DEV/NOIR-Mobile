@@ -620,7 +620,7 @@ class ConversationComposerSubmissionControllerTest {
             type = "file",
             localPath = "/ready/$id",
             storage = storage,
-            sandboxPath = if (storage.isLocalSandbox) "/home/agora/$id" else null,
+            sandboxPath = if (storage.isLocalSandbox) "/home/noir/$id" else null,
             importState = state,
             preparedText = if (storage.isLocalSandbox) null else "prepared:$id",
             unavailable = unavailable,

@@ -18,6 +18,9 @@ internal class LongResults(private val most: Int = 12, private val characters: I
         return id
     }
 
+    @Synchronized fun list(chat: String): List<String> = kept.filterValues { it.chat == chat }
+        .map { (id, it) -> "$id: ${it.text.length} characters, begins with “${it.text.lineSequence().first { line -> line.isNotBlank() }.trim().take(80)}”" }
+
     /** Only the chat that ran the tool can open its result. */
     @Synchronized fun open(chat: String, id: String): String? = kept[id]?.takeIf { it.chat == chat }?.text
 }

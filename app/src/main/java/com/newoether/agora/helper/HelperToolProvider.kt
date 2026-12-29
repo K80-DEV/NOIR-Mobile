@@ -21,6 +21,9 @@ internal class HelperToolProvider(
     private val helper get() = service.helper
     override fun handles(name: String) = name == NAME
 
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) =
+        runCatching { Json.parseToJsonElement(arguments).jsonObject.text("action") }.getOrNull() == "list"
+
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> =
         if (ctx.automationCaller || ctx.conversationId.isNullOrBlank() || !helper.state.value.options.on) emptyList() else listOf(DEFINITION)
 

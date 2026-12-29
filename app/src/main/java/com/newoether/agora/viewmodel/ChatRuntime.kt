@@ -1,5 +1,6 @@
 package com.newoether.agora.viewmodel
 
+import com.newoether.agora.model.MessageSource
 import android.app.Application
 import android.content.Context
 import com.newoether.agora.R
@@ -100,6 +101,13 @@ class ChatRuntime(
             // Gate lives in RagManager.indexMessageForRag (autoCacheEnabled + active model).
             gm.onMessagePersisted = { messageId, text -> ragManager.indexMessageForRag(messageId, text) }
             gm.onConfirmShellCommand = onConfirmShellCommand
+            gm.onLookupDone = { chat, text ->
+                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    val conversation = conversations.getConversation(chat) ?: return@launch
+                    val model = conversation.modelId?.takeIf(String::isNotBlank) ?: settings.selectedModel.value
+                    registry.queue(chat, text, MessageSource(MessageSource.Kind.BACKGROUND), model)
+                }
+            }
         }
     }
 

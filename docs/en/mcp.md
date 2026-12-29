@@ -26,6 +26,10 @@ Search is global by default; listing first is optional. Search supports keywords
 
 Directory reads, searches and calls use NOIR's normal tool pipeline and their results remain in conversation history. Changing servers or their tool lists does not rewrite the three entry definitions or earlier results, preserving prompt-cache reuse eligibility. Adding the list entry changes that prefix once; actual hits still depend on the provider, model, system prompt, context window and cache lifetime.
 
+## Run Tools at the Same Time
+
+Tools of an MCP server run one after the other, because NOIR cannot know what they do. If a server can answer several requests at once, turn on **Run tools at the same time** in its editor. Tools that the server itself marks as changing something still wait their turn. With the older SSE transport, requests always go one by one.
+
 ## Edit or Remove a Server
 
 Tap a server to edit its transport, name, URL, custom headers, connection status, and enabled tools. Use the server's overflow menu to reconnect or delete it.

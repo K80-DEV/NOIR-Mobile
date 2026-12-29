@@ -170,7 +170,7 @@ internal class Nextcloud(
                 while (at < size) {
                     val length = minOf(step, size - at)
                     val piece = "%05d".format(java.util.Locale.ROOT, number)
-                    if (there[piece] == length) withContext(Dispatchers.IO) { source.skipAll(length) }
+                    if (there[piece] == length) withContext(Dispatchers.IO) { source.skipExactly(length) }
                     else ask("PUT", place(piece), 201, 204, body = Part(source, length), headers = headers)
                     at += length
                     number++
@@ -317,16 +317,6 @@ internal class Nextcloud(
                 throw CloudException(CloudProblem.OTHER, detail = failure.javaClass.simpleName)
             }
             return found
-        }
-
-        private fun InputStream.skipAll(count: Long) {
-            var left = count
-            while (left > 0) {
-                val skipped = skip(left)
-                if (skipped > 0) left -= skipped
-                else if (read() >= 0) left--
-                else throw EOFException("The backup changed while it was sent")
-            }
         }
     }
 }

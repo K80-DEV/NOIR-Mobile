@@ -30,4 +30,5 @@
         <item quantity="one">%d sous-agent</item>
         <item quantity="other">%d sous-agents</item>
     </plurals>
+    <string name="message_source_background">Terminé en arrière-plan</string>
 </resources>

@@ -28,4 +28,5 @@
     <plurals name="subagents_count">
         <item quantity="other">하위 에이전트 %d개</item>
     </plurals>
+    <string name="message_source_background">백그라운드에서 완료됨</string>
 </resources>

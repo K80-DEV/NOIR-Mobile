@@ -35,6 +35,16 @@ internal class ConnectorToolProvider(
     /** After one refusal, the rest of the same run is not asked again. */
     @Volatile private var refusedRun: String? = null
 
+    /** What the user wants to be asked about waits for its turn. */
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext): Boolean {
+        val entry = connectors.active(name) ?: return false
+        val input = parsed(arguments.ifBlank { "{}" }) as? JsonObject ?: return false
+        val action = input["action"]?.plain?.trim().orEmpty()
+        if (action == "find") return true
+        val call = ConnectorCall.resolve(connectors.service(entry), action, connectorArguments(input["args"]), input["text"].text)
+        return call.kind == ActionKind.READ && entry.permissions.allowed(call.kind, call.area) == ConnectorPermissions.ALLOW
+    }
+
     override fun handles(name: String) = name in connectors.entries.value
 
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> =

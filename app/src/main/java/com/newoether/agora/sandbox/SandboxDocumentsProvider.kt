@@ -34,7 +34,7 @@ class SandboxDocumentsProvider : DocumentsProvider() {
         const val DEFAULT_AUTHORITY_SUFFIX = "documents"
 
         private const val LEGACY_HOME_DOCUMENT_ID = "home"
-        private const val HOME_VIRTUAL_PATH = "home/agora"
+        private const val HOME_VIRTUAL_PATH = "home/noir"
 
         internal fun rootDocumentId(distribution: SandboxDistribution): String =
             if (distribution == SandboxDistribution.ALPINE) ROOT_DOCUMENT_ID else "${distribution.id}-root"
@@ -273,7 +273,7 @@ class SandboxDocumentsProvider : DocumentsProvider() {
     }
 
     private fun isProtectedRoot(path: String): Boolean =
-        path.isEmpty() || path == "home" || path == HOME_VIRTUAL_PATH || path == "mnt/shared"
+        path.isEmpty() || path == "home" || path == HOME_VIRTUAL_PATH || path == "home/agora" || path == "mnt/shared"
 
     private fun validateDisplayName(name: String) {
         if (name.isBlank() || '/' in name) throw FileNotFoundException("Invalid file name: $name")

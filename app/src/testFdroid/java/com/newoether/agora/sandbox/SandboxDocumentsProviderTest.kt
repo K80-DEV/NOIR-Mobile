@@ -42,7 +42,7 @@ class SandboxDocumentsProviderTest {
         every { manager.distribution } returns selected
         every { manager.resolveHostFile(any(), any()) } answers {
             SandboxPathResolver(
-                roots.getValue(secondArg()), home, "/home/agora", "/mnt/shared",
+                roots.getValue(secondArg()), home, "/home/noir", "/mnt/shared",
             ) { shared.takeIf { sharedAllowed } }.resolvePath(firstArg())
         }
         provider = SandboxDocumentsProvider().apply { managerProvider = { manager } }
@@ -77,7 +77,7 @@ class SandboxDocumentsProviderTest {
         assertEquals("shared home", read("home:note.txt"))
         selected.value = SandboxDistribution.DEBIAN
         assertEquals("ubuntu", read("ubuntu-root:note.txt"))
-        assertEquals("shared home", read("root:home/agora/note.txt"))
+        assertEquals("shared home", read("root:home/noir/note.txt"))
         provider.queryDocument("home:note.txt", null).use {
             assertTrue(it.moveToFirst())
             assertEquals("home:note.txt", it.string(Document.COLUMN_DOCUMENT_ID))
@@ -111,7 +111,7 @@ class SandboxDocumentsProviderTest {
     @Test fun deletingAndRenamingLinkEntriesPreserveHomeTargets() {
         val root = roots.getValue(SandboxDistribution.DEBIAN)
         val note = File(home, "keep.txt").apply { writeText("keep") }
-        symlink(File(root, "home-alias"), "/home/agora")
+        symlink(File(root, "home-alias"), "/home/noir")
         assertEquals("debian-root:renamed", provider.renameDocument("debian-root:home-alias", "renamed"))
         assertFalse(Files.exists(File(root, "home-alias").toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
         assertTrue(Files.isSymbolicLink(File(root, "renamed").toPath()))
@@ -129,7 +129,7 @@ class SandboxDocumentsProviderTest {
         val directory = File(root, "remove").apply { mkdir() }
         File(directory, "local.txt").writeText("local")
         Files.createSymbolicLink(File(directory, "outside").toPath(), outside.toPath())
-        symlink(File(directory, "home"), "/home/agora")
+        symlink(File(directory, "home"), "/home/noir")
         File(home, "keep.txt").writeText("home")
         provider.deleteDocument("ubuntu-root:remove")
         assertFalse(directory.exists())
@@ -161,7 +161,7 @@ class SandboxDocumentsProviderTest {
         assertFalse(provider.isChildDocument("root", "debian-root:etc/config"))
         assertFalse(provider.isChildDocument("debian-root", "debian-root"))
         assertTrue(provider.isChildDocument("home", "home:note.txt"))
-        listOf("root", "home", "root:home", "root:home/agora", "root:mnt/shared").forEach {
+        listOf("root", "home", "root:home", "root:home/noir", "root:mnt/shared").forEach {
             assertTrue(runCatching { provider.deleteDocument(it) }.exceptionOrNull() is FileNotFoundException)
         }
         listOf("unknown-root", "root:../outside", "debian-root:/etc", "root:etc//config").forEach {

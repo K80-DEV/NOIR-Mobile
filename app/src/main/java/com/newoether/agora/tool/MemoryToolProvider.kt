@@ -378,6 +378,8 @@ class MemoryToolProvider(
         }
     }
 
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = name in setOf("memory_list", "memory_read", "active_memory_read")
+
     override fun handles(name: String): Boolean = BuiltInToolNames.canonical(name) in setOf(
         "memory_list",
         "memory_read",

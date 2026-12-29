@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import com.newoether.agora.assistant.NoirKinds
 import com.newoether.agora.profile.ProfileFields
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -71,6 +72,20 @@ internal data class NoirPage(
     /** What this account calls its agent. */
     val agent: String? = null,
 )
+
+/** An encrypted backup of this app on the server. [folder] says from which phone. */
+@Serializable
+internal data class NoirStoredBackup(val folder: String, val name: String, val size: Long, val at: Long)
+
+@Serializable
+internal data class NoirStoredBackups(val items: List<NoirStoredBackup>, val used: Long = 0, val limit: Long = 0)
+
+/** [have] bytes of a backup are there. */
+@Serializable
+internal data class NoirBackupPart(val have: Long, val done: Boolean)
+
+@Serializable
+private data class NoirBackupName(val folder: String, val name: String)
 
 @Serializable
 private data class NoirCredentials(val username: String, val password: String)
@@ -443,6 +458,48 @@ internal class NoirSyncApi private constructor(
         @Suppress("UNREACHABLE_CODE")
         error("unreachable")
     }
+
+    /** Throws HTTP 404 on an older server. */
+    suspend fun backups(): NoirStoredBackups = json.decodeFromString(call("$syncPath/backups", client = waitingClient))
+
+    suspend fun deleteBackup(folder: String, name: String): NoirStoredBackups = json.decodeFromString(
+        call("$syncPath/backups/delete", body = json.encodeToString(NoirBackupName(folder, name)), client = waitingClient))
+
+    /** Adds [bytes], which begin at [at]. Without any, it only asks how much is there. The server keeps the newest [keep]. */
+    suspend fun backupPiece(folder: String, name: String, size: Long, at: Long, keep: Int, bytes: ByteArray): NoirBackupPart =
+        withContext(Dispatchers.IO) {
+            val target = backupUrl("piece", folder, name).addQueryParameter("size", "$size").addQueryParameter("at", "$at")
+                .addQueryParameter("keep", "$keep").build()
+            val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            client.newCall(archiveRequest(target).header("X-Noir-Sha256", hash).post(bytes.toRequestBody(binaryType)).build()).answer().use { response ->
+                archiveError(response)
+                json.decodeFromString<NoirBackupPart>(response.body.string())
+            }
+        }
+
+    /** Adds to [file] what it does not have yet. */
+    suspend fun fetchBackup(folder: String, name: String, file: java.io.File, told: (Long) -> Unit) = withContext(Dispatchers.IO) {
+        val target = backupUrl("file", folder, name).addQueryParameter("from", "${file.length()}").build()
+        client.newCall(archiveRequest(target).build()).answer().use { response ->
+            archiveError(response)
+            java.io.FileOutputStream(file, true).use { out ->
+                val source = response.body.byteStream()
+                val buffer = ByteArray(256 * 1024)
+                var have = file.length()
+                while (true) {
+                    ensureActive()
+                    val read = source.read(buffer)
+                    if (read < 0) break
+                    out.write(buffer, 0, read)
+                    have += read
+                    told(have)
+                }
+            }
+        }
+    }
+
+    private fun backupUrl(action: String, folder: String, name: String): HttpUrl.Builder =
+        url("$syncPath/backups/$action", "folder" to folder).newBuilder().addQueryParameter("name", name)
 
     private fun archiveRequest(target: HttpUrl): Request.Builder = Request.Builder().url(target).apply {
         session?.takeIf { it.matches(target) }?.let { header("Cookie", "${it.name}=${it.value}") }

@@ -36,7 +36,7 @@ trailing sentence marks and unbalanced closing brackets are trimmed, while balan
 and loses only trailing punctuation from its destination.
 
 The browser follows the native file links where it can. A text link or bare path to a local
-image or video (`/home/agora/…`, shared storage, or `shell://Local%20Sandbox/home/agora/…`) opens
+image or video (`/home/noir/…`, shared storage, or `shell://Local%20Sandbox/home/noir/…`) opens
 the media viewer through `/api/markdown-files/{conversation}/{message}`. The phone admits a link only
 when the message document spells it as a whole token (`namesLinkDestination`), the root is readable,
 and the extension is png/jpg/jpeg/gif/webp/bmp/avif or a video container. SVG, other file types and
@@ -530,8 +530,8 @@ rules; any other name selects a configured Conch device and uses `/file/image`
 (images only, 20 MB). SSH devices, videos and plain local paths are not image destinations.
 
 Markdown video destinations are cards, not images. A `![](...)` destination, a
-`shell://Local Sandbox/home/agora/…` path, or a local path under a readable root
-(`/home/agora/…`, `/mnt/shared/…`, `/storage/emulated/0/…`, `/storage/self/primary/…`)
+`shell://Local Sandbox/home/noir/…` path, or a local path under a readable root
+(`/home/noir/…`, `/mnt/shared/…`, `/storage/emulated/0/…`, `/storage/self/primary/…`)
 whose file name names a video container (mp4, m4v, webm, mov, mkv, avi, 3gp, ogv) renders a
 16:9 card (300 dp block width, 160×90 dp inline) with a play affordance and the file name.
 The card shows one display-only poster frame decoded from the resolved file with
@@ -573,7 +573,7 @@ player offers a full-screen toggle in its control bar: it requests sensor landsc
 system bars, and leaving full screen or closing the player restores both.
 
 Markdown links are tappable in NOIR-owned messages. `http://`, `https://` and `mailto:` leave
-through the platform handler. `/home/agora/…` and `shell://Local Sandbox/home/agora/…` resolve under
+through the platform handler. `/home/noir/…` and `shell://Local Sandbox/home/noir/…` resolve under
 the sandbox home; `/mnt/shared/…`, `/storage/emulated/0/…` and `/storage/self/primary/…` resolve to
 shared storage only while access is granted; otherwise NOIR explains the missing permission. Bare paths written in prose follow the same rules, ending at whitespace, brackets or
 sentence punctuation. Images and videos open in the in-app viewer and player through the app

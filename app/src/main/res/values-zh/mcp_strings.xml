@@ -33,4 +33,6 @@
     <string name="mcp_status_error">连接错误</string>
     <string name="mcp_refresh">重新连接</string>
     <string name="mcp_tools_count">工具（%1$d）</string>
+    <string name="mcp_together">同时运行工具</string>
+    <string name="mcp_together_desc">如果此服务器能同时处理多个请求，速度会更快。服务器标明会更改内容的工具仍会依次运行。</string>
 </resources>

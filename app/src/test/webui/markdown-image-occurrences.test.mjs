@@ -67,7 +67,7 @@ test("audio destinations do not consume image snapshot ordinals", () => {
 });
 
 test("local and shell html destinations do not consume image snapshot ordinals", () => {
-  const source = "![chart](shell://Local%20Sandbox/home/agora/chart.html)\n\n" +
+  const source = "![chart](shell://Local%20Sandbox/home/noir/chart.html)\n\n" +
     "![page](/storage/emulated/0/Download/page.htm)\n\n![pic](shell://Quantum/F:/a.png)";
   const markup = context.renderHtml(source, []);
   assert.deepEqual([...markup.matchAll(/data-image-ordinal="(\d+)"/g)].map(match => match[1]), ["0"]);

@@ -23,8 +23,7 @@ import kotlinx.coroutines.sync.withLock
 
 private const val TOOL_PROGRESS_UI_UPDATE_INTERVAL_MS = 50L
 
-/** Looking something up changes nothing, so several of these can run at the same time. */
-private val WEB_TOOLS = setOf("web_search", "web_fetch")
+/** Looking something up changes nothing, so several lookups can run at the same time. */
 private const val MOST_TOGETHER = 6
 
 internal class GenerationToolOverlay(
@@ -291,8 +290,9 @@ internal class GenerationToolOverlay(
         val index = checkNotNull(streamIndices[call.streamKey]) {
             "Missing live segment for tool call ${call.streamKey}"
         }
-        val clipped = result.text.take(Constants.MAX_TOOL_RESULT_LENGTH)
-        val displayText = result.displayText?.take(Constants.MAX_TOOL_RESULT_LENGTH)
+        val note = result.note?.let { "\n\n[NOIR: $it]" }.orEmpty()
+        val clipped = result.text.take(Constants.MAX_TOOL_RESULT_LENGTH - note.length) + note
+        val displayText = (result.displayText ?: result.text.takeIf { note.isNotEmpty() })?.take(Constants.MAX_TOOL_RESULT_LENGTH)
         val structuredResult = result.structuredContent?.take(Constants.MAX_TOOL_RESULT_LENGTH)
         val completed = segments[index].copy(
             toolResult = clipped,
@@ -368,6 +368,9 @@ internal data class AuthorizedToolBatchRequest(
     /** Per-generation single-image transcription flow, resolved from this generation's
      *  provider instances. Null disables tool-result image transcription. */
     val toolImageTranscriber: (suspend (ToolImageAttachment, suspend (String) -> Unit) -> String?)? = null,
+    /** Lookups of this batch that have already begun. */
+    val early: EarlyReads? = null,
+    val repeated: RepeatedCalls? = null,
 ) {
     init {
         require(calls.isNotEmpty())
@@ -418,7 +421,12 @@ internal class GenerationToolBatchEffectExecutor(
         suspend fun finish(call: StreamEvent.ToolCallRequest, executed: AuthorizedToolResult): CompletedToolCall {
             check(executed.batchIdentity == request.effect.identity)
             check(executed.callId == call.id)
-            val result = executed.result
+            val result = executed.result.let { result ->
+                val notes = listOfNotNull(
+                    result.note, request.repeated?.note(BuiltInToolNames.canonical(call.name), call.arguments, result.text), tools.news(request.context),
+                )
+                if (notes.isEmpty()) result else result.copy(note = notes.joinToString(" "))
+            }
             val transcriber = request.toolImageTranscriber
             var transcription: String? = null
             if (result.images.isNotEmpty() && transcriber != null) {
@@ -456,7 +464,7 @@ internal class GenerationToolBatchEffectExecutor(
             return completed
         }
 
-        suspend fun run(call: StreamEvent.ToolCallRequest): CompletedToolCall {
+        suspend fun run(call: StreamEvent.ToolCallRequest, patience: Patience?): CompletedToolCall {
             var lastToolUiEmitMs = 0L
             val executed = tools.execute(
                 AuthorizedToolCall(
@@ -469,6 +477,8 @@ internal class GenerationToolBatchEffectExecutor(
                     rejectionText = request.rejectionText,
                     toolImageTranscriber = request.toolImageTranscriber,
                 ),
+                early = request.early?.take(call),
+                patience = patience,
             ) { event ->
                 if (event !is ToolExecutionEvent.Completed) turn.withLock {
                     overlay.applyProgress(call.id, event)
@@ -480,18 +490,22 @@ internal class GenerationToolBatchEffectExecutor(
                     }
                 }
             }
+            patience?.oneIsDone()
             return turn.withLock { finish(call, executed) }
         }
 
         val completed = mutableListOf<CompletedToolCall>()
+        // Asked before the tools run, so that only the model's own time counts.
+        val fitting = request.early?.patience()
         val waiting = ArrayDeque(request.calls)
         while (waiting.isNotEmpty()) {
-            val together = waiting.takeWhile { BuiltInToolNames.canonical(it.name) in WEB_TOOLS }.take(MOST_TOGETHER)
-                .ifEmpty { listOf(waiting.first()) }
+            val reads = waiting.take(MOST_TOGETHER).takeWhile { tools.onlyReads(it.name, it.arguments, request.context) }
+            val together = reads.ifEmpty { listOf(waiting.first()) }
             repeat(together.size) { waiting.removeFirst() }
             together.forEach { start(it) }
-            completed += if (together.size == 1) listOf(run(together.single()))
-                else coroutineScope { together.map { async { run(it) } }.awaitAll() }
+            val patience = if (reads.isEmpty()) null else fitting?.fresh() ?: Patience()
+            completed += if (together.size == 1) listOf(run(together.single(), patience))
+                else coroutineScope { together.map { async { run(it, patience) } }.awaitAll() }
         }
 
         return AuthorizedToolBatchOutcome(

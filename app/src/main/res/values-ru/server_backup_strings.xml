@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">Копия на сервере NOIR</string>
+    <string name="server_backup_desc">Хранить резервные копии на своём сервере NOIR и восстанавливать их оттуда</string>
+    <string name="server_backup_info">Копии шифруются на этом телефоне до отправки. Сервер никогда не получает пароль резервных копий. Храните его надёжно: без него восстановить их не сможет никто.</string>
+    <string name="server_backup_auto">Отправлять туда автоматические копии</string>
+    <string name="server_backup_auto_off">Автоматическое копирование выключено. Включите его, чтобы копии отправлялись сами.</string>
+    <string name="server_backup_now">Создать копию сейчас</string>
+    <string name="server_backup_making">Создание копии…</string>
+    <string name="server_backup_fetching">Загрузка: %1$d%%</string>
+    <string name="server_backup_used">На сервере: %1$s из %2$s</string>
+    <string name="server_backup_none">Копий там пока нет</string>
+    <string name="server_backup_restore">Восстановить</string>
+    <string name="server_backup_delete_ask">Удалить эту копию с сервера? Отменить это нельзя.</string>
+    <string name="server_backup_failed">Копия не дошла до сервера NOIR</string>
+    <string name="server_backup_login">Сначала войдите на свой сервер NOIR в разделе NOIR Sync</string>
+    <string name="server_backup_old">Обновите сервер NOIR, чтобы пользоваться этим</string>
+    <string name="server_backup_off">Владелец сервера отключил копии приложения</string>
+    <string name="server_backup_space">На сервере недостаточно места. Удалите старые копии или увеличьте там лимит</string>
+    <string name="server_backup_phone_space">На этом телефоне недостаточно свободного места</string>
+    <string name="server_backup_unreachable">Сервер NOIR недоступен. NOIR попробует снова</string>
+    <string name="server_backup_not_made">Не удалось создать копию. Проверьте папку для копий</string>
+    <string name="server_backup_other">Сервер NOIR ответил ошибкой. Подробности в его журнале</string>
+</resources>

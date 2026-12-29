@@ -65,7 +65,7 @@ class ProotSandboxMutationTest {
         marker.writeText("keep rootfs")
         val id = java.util.UUID.randomUUID().toString()
         val jobs = File(directory, "sandbox-jobs").apply { mkdirs() }
-        File(jobs, "$id.json").writeText("""{"jobId":"$id","command":"old job","description":"recovery","workdir":"/home/agora","timeoutMs":1000,"createdAt":1,"state":"running"}""")
+        File(jobs, "$id.json").writeText("""{"jobId":"$id","command":"old job","description":"recovery","workdir":"/home/noir","timeoutMs":1000,"createdAt":1,"state":"running"}""")
         File(jobs, "$id.output").writeText("")
         // A blocked metadata publication makes recovery fail without invoking an OS process.
         File(jobs, "$id.json.tmp/blocked").apply { parentFile!!.mkdirs(); writeText("blocked") }

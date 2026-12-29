@@ -86,7 +86,7 @@ bootstrap cursors, source revisions and user data. Production-builder tests must
 checkpoint writes, rollback, deletion, all owner kinds and upgrade of an existing version-45 database.
 
 Schema 47 adds conversation-to-managed-directory claims for originals under
-`/home/agora/attachments/<id>/`. Ordinary message, Run, fork and generated-output persistence records
+`/home/noir/attachments/<id>/`. Ordinary message, Run, fork and generated-output persistence records
 claims in its existing transaction; queued input records them before acceptance. Message deletion
 preserves claims. Conversation deletion queues the exact claimed directories and releases its claims
 in the same transaction. Shared claims, durable references and live owners prevent reclamation.

@@ -30,4 +30,5 @@
         <item quantity="one">%d subagente</item>
         <item quantity="other">%d subagentes</item>
     </plurals>
+    <string name="message_source_background">Concluído em segundo plano</string>
 </resources>

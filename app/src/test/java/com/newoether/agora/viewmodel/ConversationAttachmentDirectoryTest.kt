@@ -206,7 +206,7 @@ class ConversationAttachmentDirectoryTest {
     }
     private fun selected(directory: String, original: File) = SelectedAttachment(
         localId = directory, uri = "file://${original.path}", type = "file", localPath = original.path,
-        storage = AttachmentStorage.LOCAL_SANDBOX_PENDING, sandboxPath = "/home/agora/attachments/$directory/${original.name}",
+        storage = AttachmentStorage.LOCAL_SANDBOX_PENDING, sandboxPath = "/home/noir/attachments/$directory/${original.name}",
     )
     private fun rejectClaims() = database.openHelper.writableDatabase.execSQL("""CREATE TRIGGER reject_directory_claim
         BEFORE INSERT ON conversation_attachment_directories BEGIN SELECT RAISE(ABORT, 'reject claim'); END""")

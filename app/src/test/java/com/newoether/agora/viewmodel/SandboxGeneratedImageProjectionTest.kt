@@ -11,7 +11,7 @@ import org.junit.Test
 
 class SandboxGeneratedImageProjectionTest {
     private val image = ImageArtifact("/private/sandbox-home/attachments/generated_id/image.png", "image/png", 123, 32, 32)
-    private val descriptor = """{"type":"image_generation","status":"ok","images":[{"server":"Local Sandbox","path":"/home/agora/attachments/generated_id/image.png","mime_type":"image/png","size_bytes":123,"width":32,"height":32}]}"""
+    private val descriptor = """{"type":"image_generation","status":"ok","images":[{"server":"Local Sandbox","path":"/home/noir/attachments/generated_id/image.png","mime_type":"image/png","size_bytes":123,"width":32,"height":32}]}"""
     private val call = ToolCallData(
         toolName = "image_generate", arguments = "{}", result = descriptor,
         toolCallId = "generated", resultImages = listOf(image),
@@ -31,7 +31,7 @@ class SandboxGeneratedImageProjectionTest {
             assertEquals(descriptor, projected.last().text)
             val request = projectGenerationInputMessages(projected, true, null, null)
             assertTrue(request.all { it.images.isEmpty() })
-            assertTrue(request.any { it.text.contains("/home/agora/attachments/generated_id/image.png") })
+            assertTrue(request.any { it.text.contains("/home/noir/attachments/generated_id/image.png") })
             assertFalse(request.any { it.text.contains("/private/sandbox-home") })
         }
         val currentRequest = projectGenerationInputMessages(round.pathMessages, true, null, null)

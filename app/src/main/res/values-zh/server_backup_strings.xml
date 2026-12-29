@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">NOIR 服务器上的副本</string>
+    <string name="server_backup_desc">将备份保存在你自己的 NOIR 服务器上，并可从那里恢复</string>
+    <string name="server_backup_info">备份在离开这部手机之前就已加密。服务器永远不会得到你的备份密码。请妥善保管：没有密码，谁也无法恢复。</string>
+    <string name="server_backup_auto">自动将备份发送到那里</string>
+    <string name="server_backup_auto_off">自动备份已关闭。开启后才会自动发送。</string>
+    <string name="server_backup_now">立即备份</string>
+    <string name="server_backup_making">正在创建备份…</string>
+    <string name="server_backup_fetching">正在取回：%1$d%%</string>
+    <string name="server_backup_used">服务器上：%1$s / %2$s</string>
+    <string name="server_backup_none">那里还没有备份</string>
+    <string name="server_backup_restore">恢复</string>
+    <string name="server_backup_delete_ask">要从服务器删除此备份吗？此操作无法撤销。</string>
+    <string name="server_backup_failed">有一份备份未能到达 NOIR 服务器</string>
+    <string name="server_backup_login">请先在 NOIR Sync 中登录你的 NOIR 服务器</string>
+    <string name="server_backup_old">请更新你的 NOIR 服务器后使用</string>
+    <string name="server_backup_off">服务器所有者已关闭应用备份</string>
+    <string name="server_backup_space">服务器空间不足。请删除旧备份或在服务器上提高上限</string>
+    <string name="server_backup_phone_space">这部手机的可用空间不足</string>
+    <string name="server_backup_unreachable">无法连接 NOIR 服务器。NOIR 会重试</string>
+    <string name="server_backup_not_made">无法创建备份。请检查备份文件夹</string>
+    <string name="server_backup_other">NOIR 服务器返回了错误。详情请查看其日志</string>
+</resources>

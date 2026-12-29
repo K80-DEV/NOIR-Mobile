@@ -166,7 +166,7 @@ interface SandboxManager {
     /** Delete the selected rootfs after settling jobs; keep home, other systems and job history. */
     suspend fun reset(): Boolean
 
-    /** Physical directory mounted as /home/agora, or null if not available. */
+    /** Physical directory mounted as /home/noir, or null if not available. */
     fun getSandboxHomeDir(): File?
 
     /**

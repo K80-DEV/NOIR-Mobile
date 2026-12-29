@@ -1,5 +1,6 @@
 package com.newoether.agora.viewmodel
 
+import com.newoether.agora.model.MessageSource
 import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -35,30 +36,28 @@ internal class DeferredAskUserAnswerDelivery(
     }
 
     private suspend fun deliver(answer: AskUserController.DeferredAnswer) {
-        // Without a model the drain would reject the batch, so the send is not queued at all. The
-        // answer is dropped in that case; record it instead of losing it without a trace.
-        val modelId = conversationModelId(answer.conversationId)?.takeIf { it.isNotBlank() }
-            ?: fallbackModelId()?.takeIf { it.isNotBlank() }
-            ?: run {
-                DebugLog.w(
-                    "AskUser",
-                    "Dropped a deferred answer for ${answer.conversationId}: no model is selected",
-                )
-                return
-            }
-        val state = registry.getOrCreate(answer.conversationId)
-        state.queueMutationMutex.withLock {
-            state.enqueueSend(
-                QueuedSend(
-                    id = UUID.randomUUID().toString(),
-                    text = answer.text,
-                    modelId = modelId,
-                    attachments = emptyList(),
-                    runId = UUID.randomUUID().toString(),
-                    source = answer.source,
-                ),
-            )
-        }
-        if (!state.generating.value) state.onQueueDrainRequested?.invoke(state)
+        val modelId = conversationModelId(answer.conversationId)?.takeIf { it.isNotBlank() } ?: fallbackModelId()
+        registry.queue(answer.conversationId, answer.text, answer.source, modelId)
     }
+}
+
+/** Sends something to a chat that did not come from the user, now or after the answer that is being written. */
+internal suspend fun ConversationStateRegistry.queue(chat: String, text: String, source: MessageSource, modelId: String?) {
+    // Without a model the drain would reject the batch, so the send is not queued at all. It is
+    // dropped in that case; record it instead of losing it without a trace.
+    if (modelId.isNullOrBlank()) return DebugLog.w("AskUser", "Dropped a ${source.kind} message for $chat: no model is selected")
+    val state = getOrCreate(chat)
+    state.queueMutationMutex.withLock {
+        state.enqueueSend(
+            QueuedSend(
+                id = UUID.randomUUID().toString(),
+                text = text,
+                modelId = modelId,
+                attachments = emptyList(),
+                runId = UUID.randomUUID().toString(),
+                source = source,
+            ),
+        )
+    }
+    if (!state.generating.value) state.onQueueDrainRequested?.invoke(state)
 }

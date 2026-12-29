@@ -11,7 +11,10 @@ import com.newoether.agora.MainActivity
 import com.newoether.agora.R
 import com.newoether.agora.data.cloud.CloudBackup
 import com.newoether.agora.data.cloud.CloudProblem
+import com.newoether.agora.data.cloud.ServerBackup
+import com.newoether.agora.data.cloud.ServerProblem
 import com.newoether.agora.service.CloudBackupWorker
+import com.newoether.agora.sync.noir.NoirConnection
 import com.newoether.agora.util.DebugLog
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
@@ -28,11 +31,12 @@ import java.util.Locale
 
 enum class BackupResult { NOT_DUE, SUCCESS, FAILED }
 
-class AutoBackupManager(
+class AutoBackupManager internal constructor(
     private val context: Context,
     private val settingsManager: SettingsManager,
     private val memoryManager: MemoryManager,
     private val skillManager: SkillManager,
+    private val noir: () -> NoirConnection? = { null },
 ) {
     companion object {
         /** Cross-instance Mutex — ensures Worker and ChatViewModel instances don't race. */
@@ -47,14 +51,30 @@ class AutoBackupManager(
     internal val cloud by lazy {
         CloudBackup(
             CloudBackup.preferences(context), CoroutineScope(SupervisorJob() + Dispatchers.IO),
-            newest = {
-                val directory = settingsManager.backupPreferenceStore.snapshot().directory.trim()
-                withContext(Dispatchers.IO) { resolveBackupTarget(directory)?.entries()?.let(::newestCompleteBackup) }
-            },
-            open = { entry -> context.contentResolver.openInputStream(entry.uri) ?: throw java.io.FileNotFoundException(entry.name) },
-            schedule = { wifiOnly -> CloudBackupWorker.schedule(context, wifiOnly) },
+            newest = ::newestBackup, open = ::openBackup,
+            schedule = { wifiOnly -> CloudBackupWorker.schedule(context, wifiOnly, CloudBackupWorker.NEXTCLOUD) },
         )
     }
+
+    /** Copies on the user's NOIR server. */
+    internal val server by lazy {
+        ServerBackup(
+            ServerBackup.preferences(context), CoroutineScope(SupervisorJob() + Dispatchers.IO),
+            account = { noir()?.run { awaitRestored(); account.value } },
+            failed = { account, failure -> noir()?.checkSession(account, failure) },
+            newest = ::newestBackup, open = ::openBackup,
+            schedule = { wifiOnly -> CloudBackupWorker.schedule(context, wifiOnly, CloudBackupWorker.SERVER) },
+            folder = ServerBackup.folder(context),
+        )
+    }
+
+    private suspend fun newestBackup(): BackupEntry? {
+        val directory = settingsManager.backupPreferenceStore.snapshot().directory.trim()
+        return withContext(Dispatchers.IO) { resolveBackupTarget(directory)?.entries()?.let(::newestCompleteBackup) }
+    }
+
+    private fun openBackup(entry: BackupEntry) =
+        context.contentResolver.openInputStream(entry.uri) ?: throw java.io.FileNotFoundException(entry.name)
 
     // ── Public API ────────────────────────────────────────────
 
@@ -66,6 +86,11 @@ class AutoBackupManager(
     suspend fun checkAndBackup(): BackupResult = checkAndBackup(now = false)
 
     internal suspend fun sendToCloud(): CloudProblem? = cloud.sendEncrypted(::encrypts) { checkAndBackup(now = true) == BackupResult.SUCCESS }
+
+    internal suspend fun sendToServer(): ServerProblem? = server.sendEncrypted(::encrypts) { checkAndBackup(now = true) == BackupResult.SUCCESS }
+
+    /** A backup by hand that goes to the server. */
+    internal fun backUpToServer() = server.backUpNow { encrypts() && checkAndBackup(now = true) == BackupResult.SUCCESS }
 
     /** With [now], a backup is made even if none is due, and the caller sends it. */
     private suspend fun checkAndBackup(now: Boolean): BackupResult = backupMutex.withLock {
@@ -89,7 +114,10 @@ class AutoBackupManager(
         } else {
             withContext(Dispatchers.IO) { cleanupOldBackups(backup.target, config) }
         }
-        if (!now) cloud.backupMade()
+        if (!now) {
+            cloud.backupMade()
+            server.backupMade()
+        }
         BackupResult.SUCCESS
     }
 

@@ -28,4 +28,5 @@
     <plurals name="subagents_count">
         <item quantity="other">%d tác nhân con</item>
     </plurals>
+    <string name="message_source_background">Đã xong trong nền</string>
 </resources>

@@ -121,7 +121,7 @@ class ShellLocalServerTest {
         RandomAccessFile(oversized, "rw").use { it.setLength(ToolImageStore.MAX_IMAGE_BYTES + 1) }
         val candidates = listOf(directory.resolve("missing.png"), directory, invalid, oversized)
         for ((index, file) in candidates.withIndex()) {
-            val path = "/home/agora/image-$index.png"
+            val path = "/home/noir/image-$index.png"
             every { manager.resolveHostFile(path) } returns file
             for (entry in Entry.entries) {
                 assertImageError(invoke(entry, "file_view_image", imageArguments(path)))
@@ -133,10 +133,10 @@ class ShellLocalServerTest {
     @Test
     fun imageResolverCancellationPropagatesOnBothEntrypoints() = runTest {
         val cancelled = CancellationException("resolver cancelled")
-        every { manager.resolveHostFile("/home/agora/image.png") } throws cancelled
+        every { manager.resolveHostFile("/home/noir/image.png") } throws cancelled
         for (entry in Entry.entries) {
             try {
-                invoke(entry, "file_view_image", imageArguments("/home/agora/image.png"))
+                invoke(entry, "file_view_image", imageArguments("/home/noir/image.png"))
                 fail("Image cancellation must not become a completed error result")
             } catch (actual: CancellationException) {
                 assertEquals(cancelled.message, actual.message)
@@ -149,7 +149,7 @@ class ShellLocalServerTest {
     fun cancellationAtImageIoReturnRemovesTheUndeliveredArtifact() = runTest {
         val sourceBytes = encodedImage(alpha = false)
         val source = directory.resolve("source.bin").apply { writeBytes(sourceBytes) }
-        val path = "/home/agora/image.png"
+        val path = "/home/noir/image.png"
         every { manager.resolveHostFile(path) } returns source
         for (entry in Entry.entries) {
             val returning = CompletableDeferred<Runnable>()
@@ -191,7 +191,7 @@ class ShellLocalServerTest {
 
     @Test
     fun backgroundStartUsesTheLocalManagerOnBothEntrypoints() = runTest {
-        coEvery { manager.startJob("echo local", "/home/agora", 2000, "background fixture") } returns
+        coEvery { manager.startJob("echo local", "/home/noir", 2000, "background fixture") } returns
             job("local-job", "running")
         val arguments = commandArguments(background = true, description = "background fixture")
         for (entry in Entry.entries) {
@@ -201,7 +201,7 @@ class ShellLocalServerTest {
             assertFalse(result.isError)
         }
         coVerify(exactly = 2) {
-            manager.startJob("echo local", "/home/agora", 2000, "background fixture")
+            manager.startJob("echo local", "/home/noir", 2000, "background fixture")
         }
         assertNoLegacyExecution()
     }
@@ -251,7 +251,7 @@ class ShellLocalServerTest {
         assertEquals("succeeded", result.getValue("result").jsonObject.value("state"))
         coVerify(exactly = 1) {
             manager.startJob(
-                "echo local", "/home/agora", ShellDurableJobExecutor.BACKGROUND_JOB_MAX_MS, "foreground fixture",
+                "echo local", "/home/noir", ShellDurableJobExecutor.BACKGROUND_JOB_MAX_MS, "foreground fixture",
             )
         }
         coVerify(exactly = 0) { manager.stopJob(any()) }
@@ -265,7 +265,7 @@ class ShellLocalServerTest {
         coEvery { manager.getJob("local-job") } returns job("local-job", "running")
         // A zero wait exercises expiry without coupling virtual delay to the wall clock.
         val raw = ShellDurableJobExecutor(manager).executeDurableForeground(
-            backend = SandboxBackend(manager), command = "echo local", workdir = "/home/agora", waitMs = 0,
+            backend = SandboxBackend(manager), command = "echo local", workdir = "/home/noir", waitMs = 0,
         )
         val expired = Json.parseToJsonElement(raw).jsonObject
         assertEquals("local-job", expired.value("job_id"))
@@ -325,7 +325,7 @@ class ShellLocalServerTest {
         var completed = false
         val request = launch(start = CoroutineStart.UNDISPATCHED) {
             ShellDurableJobExecutor(manager).executeDurableForeground(
-                backend = SandboxBackend(manager), command = "echo local", workdir = "/home/agora", waitMs = 1000,
+                backend = SandboxBackend(manager), command = "echo local", workdir = "/home/noir", waitMs = 1000,
             )
             completed = true
         }
@@ -437,7 +437,7 @@ class ShellLocalServerTest {
             "shell_job_get" to jobArguments(),
             "shell_job_wait" to jobArguments(wait = true),
             "shell_job_stop" to jobArguments(),
-            "file_view_image" to imageArguments("/home/agora/image.png"),
+            "file_view_image" to imageArguments("/home/noir/image.png"),
         )
         for ((tool, arguments) in operations) {
             for (entry in Entry.entries) {
@@ -470,7 +470,7 @@ class ShellLocalServerTest {
             "shell_job_get" to jobArguments(),
             "shell_job_wait" to jobArguments(wait = true),
             "shell_job_stop" to jobArguments(),
-            "file_view_image" to imageArguments("/home/agora/image.png"),
+            "file_view_image" to imageArguments("/home/noir/image.png"),
             "shell_exec" to commandArguments(background = true),
         )
         for ((tool, arguments) in operations) {
@@ -532,7 +532,7 @@ class ShellLocalServerTest {
     private suspend fun assertImageResult(entry: Entry, alpha: Boolean) {
         val sourceBytes = encodedImage(alpha)
         val source = directory.resolve("source.bin").apply { writeBytes(sourceBytes) }
-        val path = "/home/agora/image-without-extension"
+        val path = "/home/noir/image-without-extension"
         every { manager.resolveHostFile(path) } returns source
         val result = invoke(entry, "file_view_image", imageArguments(path))
         assertFalse(result.text, result.isError)
@@ -598,7 +598,7 @@ class ShellLocalServerTest {
     ) = buildJsonObject {
         server?.let { put("server", it) }
         put("command", "echo local")
-        put("workdir", "/home/agora")
+        put("workdir", "/home/noir")
         put("timeout_ms", 2000)
         put("description", description)
         put("background", background)

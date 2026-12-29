@@ -6,6 +6,7 @@ import com.newoether.agora.api.ToolDefinition
 import com.newoether.agora.api.ToolFunction
 import com.newoether.agora.api.ToolParameters
 import com.newoether.agora.api.ToolProperty
+import com.newoether.agora.model.SandboxHome
 import com.newoether.agora.model.ToolImageAttachment
 import com.newoether.agora.sandbox.SandboxManager
 import com.newoether.agora.sandbox.SandboxManagerFactory
@@ -127,7 +128,7 @@ class ImageGenToolProvider(
             require(ctx.imageGenModel.isNotBlank()) { "No image model is selected" }
             if (ctx.sandboxEnabled) {
                 val sandbox = requireSandbox(ctx)
-                val directory = sandbox.resolveHostFile("/home/agora/attachments/generated_${UUID.randomUUID()}")
+                val directory = sandbox.resolveHostFile("${SandboxHome.PATH}/attachments/generated_${UUID.randomUUID()}")
                     ?: throw IOException("Cannot resolve sandbox output directory")
                 require(!directory.exists()) { "Generated output directory already exists" }
                 if (!directory.mkdirs()) throw IOException("Cannot create sandbox output directory")
@@ -201,7 +202,7 @@ class ImageGenToolProvider(
                             outputs.forEach { image ->
                                 add(buildJsonObject {
                                     put("server", "Local Sandbox")
-                                    put("path", "/home/agora/attachments/${directory.name}/${File(image.path).name}")
+                                    put("path", "${SandboxHome.PATH}/attachments/${directory.name}/${File(image.path).name}")
                                     put("mime_type", image.mimeType)
                                     put("size_bytes", image.sizeBytes)
                                     image.width?.let { put("width", it) }

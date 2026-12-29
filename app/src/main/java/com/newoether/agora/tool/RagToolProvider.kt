@@ -102,6 +102,8 @@ class RagToolProvider(
         )
     }
 
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = true
+
     override fun handles(name: String): Boolean =
         BuiltInToolNames.canonical(name) in setOf("conversation_search", "conversation_list", "conversation_read")
 

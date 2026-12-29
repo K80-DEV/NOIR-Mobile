@@ -84,6 +84,12 @@ class McpToolProvider(
             JsonArray(listed).toString() + more
     }
 
+    /** Another server decides what its tools do, so the user has to say that they may run together. */
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) =
+        name != CALL || parseObject(arguments)?.string("tool_id")?.let(registry::runsTogether) == true
+
+    override fun startsEarly(name: String) = name != CALL
+
     override fun handles(name: String): Boolean = name == LIST || name == SEARCH || name == CALL
 
     override fun presentationMetadata(name: String, arguments: String?): ToolPresentationMetadata? =
@@ -151,8 +157,9 @@ class McpToolProvider(
             }
             CALL -> {
                 val id = root.string("tool_id")?.takeIf(String::isNotBlank)
-                val inner = root["arguments"] as? JsonObject
-                if (root.keys != setOf("tool_id", "arguments") || id == null || inner == null) {
+                // A tool that takes nothing is often called without them.
+                val inner = if ("arguments" in root) root["arguments"] as? JsonObject else JsonObject(emptyMap())
+                if ((root.keys - setOf("tool_id", "arguments")).isNotEmpty() || id == null || inner == null) {
                     return error("mcp_call_tool requires an exact tool_id and an arguments JSON object")
                 }
                 registry.execute(id, inner.toString())

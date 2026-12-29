@@ -194,6 +194,10 @@ class ShellToolProvider(
         send(ToolExecutionEvent.Completed(result))
     }
 
+    /** None of these asks the user. A command can do anything, so it never counts. */
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) =
+        name in setOf("shell_list", "shell_job_list", "shell_job_get", "file_read", "file_glob", "file_grep", "file_view_image")
+
     override fun handles(name: String): Boolean = BuiltInToolNames.canonical(name) in setOf(
         "shell_list", "shell_exec",
         "shell_job_list", "shell_job_get", "shell_job_wait", "shell_job_stop",

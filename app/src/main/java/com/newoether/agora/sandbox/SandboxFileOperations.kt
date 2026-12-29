@@ -20,6 +20,7 @@ import com.newoether.agora.util.grepShellFileText
 import com.newoether.agora.util.shellFileLineCount
 import com.newoether.agora.util.shellExpectedSha256Error
 import com.newoether.agora.util.shellFileSha256
+import com.newoether.agora.util.fileMissingHint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -34,7 +35,7 @@ internal suspend fun SandboxPathResolver.fileRead(
     limit: Long,
 ): ShellFileReadResult = withContext(Dispatchers.IO) {
     val file = resolvePath(path)
-    if (!file.exists()) throw IllegalStateException("File not found: $path")
+    if (!file.exists()) throw IllegalStateException("File not found: $path" + fileMissingHint(file))
     val totalBytes = file.length()
     val normalizedOffset = offset.coerceAtLeast(0)
     val start = normalizedOffset.coerceAtMost(totalBytes)
@@ -240,7 +241,7 @@ internal suspend fun SandboxPathResolver.fileEdit(
     try {
         val file = resolvePath(path)
         if (!file.exists()) {
-            return@withContext ShellFileEditResult(0, error = "File not found: $path")
+            return@withContext ShellFileEditResult(0, error = "File not found: $path" + fileMissingHint(file))
         }
         if (!file.isFile) {
             return@withContext ShellFileEditResult(0, error = "path is not a regular file")

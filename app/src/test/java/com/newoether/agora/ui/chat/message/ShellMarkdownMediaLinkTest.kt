@@ -22,15 +22,15 @@ class ShellMarkdownMediaLinkTest {
 
     @Test
     fun percentEscapesDecodeAsUtf8InServerAndPath() {
-        val link = parseShellMediaLink("shell://Local%20Sandbox/home/agora/%E5%9B%BE%20a+b.png")
-        assertEquals(ShellMediaLink(LOCAL_SANDBOX_SERVER, "/home/agora/图 a+b.png"), link)
+        val link = parseShellMediaLink("shell://Local%20Sandbox/home/noir/%E5%9B%BE%20a+b.png")
+        assertEquals(ShellMediaLink(LOCAL_SANDBOX_SERVER, "/home/noir/图 a+b.png"), link)
     }
 
     @Test
     fun angleBracketsSchemeCaseAndRawSpacesAreAccepted() {
         assertEquals(
-            ShellMediaLink("Local Sandbox", "/home/agora/a b.png"),
-            parseShellMediaLink("<SHELL://Local Sandbox/home/agora/a b.png>"),
+            ShellMediaLink("Local Sandbox", "/home/noir/a b.png"),
+            parseShellMediaLink("<SHELL://Local Sandbox/home/noir/a b.png>"),
         )
     }
 
@@ -66,12 +66,12 @@ class ShellMarkdownMediaLinkTest {
         listOf(
             "/storage/emulated/0/Download/demo.html",
             "/sdcard/report.HTM",
-            "/home/agora/viz.html",
+            "/home/noir/viz.html",
             "/mnt/shared/page.html?v=1#top",
             "file:///storage/emulated/0/Download/page.html",
-            "shell://Local%20Sandbox/home/agora/chart.html",
+            "shell://Local%20Sandbox/home/noir/chart.html",
             "shell://Quantum/F:/viz/index.htm",
-            "<shell://Local Sandbox/home/agora/my chart.html>",
+            "<shell://Local Sandbox/home/noir/my chart.html>",
         ).forEach { link ->
             val parsed = markdownHtmlLink(link)
             assertEquals(link.trim().removeSurrounding("<", ">"), parsed)

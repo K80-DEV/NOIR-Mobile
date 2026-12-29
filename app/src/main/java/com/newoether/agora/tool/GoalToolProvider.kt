@@ -14,6 +14,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 class GoalToolProvider(private val conversations: ConversationRepository) : ToolProvider {
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = name == "goal_read"
+
     override fun handles(name: String) = name == "goal_read" || name == "goal_update"
 
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> {

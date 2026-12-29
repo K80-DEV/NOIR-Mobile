@@ -208,7 +208,7 @@ internal fun editShellFileContent(
         val matches = fileEditMatchRanges(current, edit.oldString)
         if (matches.isEmpty()) {
             val detail = if (batched && index > 0) " after applying earlier edits" else ""
-            return null to ShellFileEditResult(0, error = "${prefix}old_string not found in file$detail$suffix")
+            return null to ShellFileEditResult(0, error = "${prefix}old_string not found in file$detail$suffix" + editMissedHint(current, edit.oldString))
         }
         if (matches.size > 1 && !edit.replaceAll) {
             return null to ShellFileEditResult(

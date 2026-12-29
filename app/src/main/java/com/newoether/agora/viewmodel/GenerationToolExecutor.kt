@@ -30,12 +30,13 @@ import com.newoether.agora.tool.LinkSites
 import com.newoether.agora.tool.WebSearchToolProvider
 import com.newoether.agora.util.Constants
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -77,10 +78,16 @@ internal interface GenerationToolPresentationSource {
 internal class GenerationToolExecutor private constructor(
     private val providers: List<ToolProvider>,
     private val imageGenProvider: ImageGenToolProvider?,
+    private val slow: SlowTools = SlowTools(),
+    /** Whether a question to the user is open in this chat. */
+    private val asking: (String) -> Boolean = { false },
 ) : GenerationToolDefinitionSource, GenerationToolPresentationSource {
     companion object {
         private val TERMINAL_TOOLS = setOf("shell_exec", "shell_job_get", "shell_job_wait", "shell_job_stop")
         private val longResults = LongResults()
+        private val slowTools = SlowTools()
+        private const val READ_MORE = com.newoether.agora.tool.ReadMoreToolProvider.NAME
+        private const val TOGETHER = " For all tools: when calls do not depend on each other, ask for them in one go. Lookups then run at the same time."
         private val FILE_TOOL_NAMES = setOf(
             "file_read",
             "file_write",
@@ -119,7 +126,7 @@ internal class GenerationToolExecutor private constructor(
                     com.newoether.agora.tool.TodoToolProvider(conversations),
                     com.newoether.agora.tool.GoalToolProvider(conversations),
                     com.newoether.agora.tool.LookBackToolProvider(conversations),
-                    com.newoether.agora.tool.ReadMoreToolProvider(longResults) { ctx ->
+                    com.newoether.agora.tool.ReadMoreToolProvider(longResults, slowTools) { ctx ->
                         additionalProviders.any { it is com.newoether.agora.connectors.ConnectorToolProvider && it.definitions(ctx).isNotEmpty() }
                     },
                     MemoryToolProvider(memoryManager),
@@ -135,6 +142,12 @@ internal class GenerationToolExecutor private constructor(
                     shellProvider,
                 ) + additionalProviders,
                 imageGenProvider = imageGenProvider,
+                slow = slowTools,
+                asking = { chat ->
+                    additionalProviders.any { provider ->
+                        provider is AskUserToolProvider && provider.askUser.requests.value.any { it.blocking && it.conversationId == chat }
+                    }
+                },
             )
         }
 
@@ -142,11 +155,16 @@ internal class GenerationToolExecutor private constructor(
         internal fun of(providers: List<ToolProvider>): GenerationToolExecutor =
             GenerationToolExecutor(providers, imageGenProvider = null)
 
-        internal fun forTest(providers: List<ToolProvider>): GenerationToolExecutor = of(providers)
+        internal fun forTest(providers: List<ToolProvider>, slow: SlowTools = SlowTools(), asking: (String) -> Boolean = { false }): GenerationToolExecutor =
+            GenerationToolExecutor(providers, null, slow, asking)
     }
 
     override fun definitions(context: GenerationContext): List<ToolDefinition> =
-        enabledProviders(context).flatMap { it.definitions(context) }
+        enabledProviders(context).flatMap { it.definitions(context) }.let { tools ->
+            val first = tools.firstOrNull()?.function
+            if (first == null || tools.size < 3) tools
+            else listOf(ToolDefinition(function = first.copy(description = first.description + TOGETHER))) + tools.drop(1)
+        }
 
     override fun minimalDefinitions(context: GenerationContext): List<ToolDefinition> =
         enabledProviders(context).flatMap { provider ->
@@ -227,108 +245,156 @@ internal class GenerationToolExecutor private constructor(
             ?.acknowledgeCommittedJobs(calls, context)
     }
 
-    suspend fun execute(
-        call: AuthorizedToolCall,
-        onEvent: suspend (ToolExecutionEvent) -> Unit,
-    ): AuthorizedToolResult {
-        val toolName = BuiltInToolNames.canonical(call.name)
-        val authorizedNames = call.authorizedToolNames.mapTo(mutableSetOf(), BuiltInToolNames::canonical)
-        call.rejectionText?.let { text ->
-            return call.result(ToolExecutionResult(text = text, isError = true))
-        }
-        if (isMalformedToolCall(call.name)) {
-            // Stand-in for a damaged call: never executed, answered with what was wrong.
-            return call.result(
-                ToolExecutionResult(text = malformedToolCallResultText(call.arguments), isError = true),
-            )
-        }
-        if (toolName !in authorizedNames) {
-            return call.result(
-                ToolExecutionResult(
-                    text = "Error executing tool '${call.name}': tool was not authorized for this provider pass. " +
-                        similarTools(toolName, authorizedNames).let { names ->
-                            if (names.isEmpty()) "Use one of the offered tools." else "Did you mean ${names.joinToString(" or ")}?"
-                        },
-                    isError = true,
-                ),
-            )
-        }
-        val completeArguments = call.arguments.ifBlank { "{}" }
-        val argumentsAreCompleteObject = runCatching {
-            Json.parseToJsonElement(completeArguments).jsonObject
-        }.isSuccess
-        if (!argumentsAreCompleteObject) {
-            return call.result(
-                ToolExecutionResult(
-                    text = "Error executing tool '${call.name}': arguments are not a complete JSON object",
-                    isError = true,
-                ),
-            )
+    /** Whether this call only looks something up. Also false for a call that cannot run at all. */
+    fun onlyReads(name: String, arguments: String, context: GenerationContext): Boolean {
+        val tool = BuiltInToolNames.canonical(name)
+        val provider = provider(tool) ?: return false
+        val input = readArguments(arguments) ?: return false
+        return runCatching { provider.onlyReads(tool, fitted(input, tool, provider, context).toString(), context) }.getOrDefault(false)
+    }
+
+    /** Begins a lookup before its turn. Null if this call has to wait. */
+    suspend fun early(name: String, arguments: String, context: GenerationContext, offered: Set<String>): ToolAttempt? {
+        val tool = BuiltInToolNames.canonical(name)
+        val provider = provider(tool) ?: return null
+        if (tool == READ_MORE || !provider.startsEarly(tool) || offered.none { BuiltInToolNames.canonical(it) == tool }) return null
+        if (refusal(provider, name, context) != null || !onlyReads(name, arguments, context)) return null
+        return attempt(provider, name, tool, fitted(readArguments(arguments) ?: return null, tool, provider, context).toString(), context)
+    }
+
+    fun turnBegins(chat: String) = slow.begins(chat)
+
+    /** [tell] brings lookups that end later to the chat. Without it, or if the user stopped the answer, they end now. */
+    fun turnEnds(chat: String, tell: ((chat: String, text: String) -> Unit)?) =
+        slow.ends(chat, tell?.let { say -> { done -> say(chat, "${done.what} (${done.id})") } })
+
+    /** What the model should also know: what has become ready since. */
+    fun news(context: GenerationContext): String? = context.conversationId?.let(slow::news)
+
+    private fun provider(tool: String) = providers.firstOrNull { it.handles(tool) }
+
+    private fun definition(tool: String, provider: ToolProvider, context: GenerationContext) =
+        provider.definitions(context).firstOrNull { BuiltInToolNames.canonical(it.function.name) == tool }
+
+    private fun fitted(input: JsonObject, tool: String, provider: ToolProvider, context: GenerationContext): JsonObject =
+        definition(tool, provider, context)?.let { fitArguments(input, it) } ?: input
+
+    /** Why this provider may not run now. */
+    private fun refusal(provider: ToolProvider, name: String, context: GenerationContext): String? =
+        com.newoether.agora.ears.EarsGate.refuse(context.conversationId, provider)
+            ?: SessionToolGroup.of(provider)?.takeUnless { isGroupEnabled(it, context) }?.let { group ->
+                "Error executing tool '$name': the ${group.id} tool group is disabled for this session"
+            }
+
+    /** A blocking provider must not pin the stream consumer forever, so the run is detached from whoever waits for it. */
+    private suspend fun attempt(provider: ToolProvider, name: String, tool: String, arguments: String, context: GenerationContext) =
+        ToolAttempt(currentCoroutineContext()) { tell ->
+            var completed: ToolExecutionResult? = null
+            provider.executeEvents(tool, arguments, context).collect { event ->
+                if (event is ToolExecutionEvent.Completed) completed = event.result
+                tell(event)
+            }
+            completed ?: ToolExecutionResult("Error executing tool '$name': provider ended without a result", isError = true)
         }
 
-        val asksFirst = providers.firstOrNull { it.handles(toolName) } is com.newoether.agora.connectors.ConnectorToolProvider
-        val executionTimeoutMs = toolExecutionTimeoutMs(
-            toolName = toolName,
-            // The user may first have to allow the action.
-            defaultTimeoutMs = call.context.toolTimeoutMs +
-                if (asksFirst) com.newoether.agora.connectors.ConnectorToolProvider.QUESTION_MS else 0,
-        )
-        val result = try {
-            val provider = providers.firstOrNull { it.handles(toolName) }
-                ?: return call.result(
-                    ToolExecutionResult(text = "Unknown tool: ${call.name}", isError = true),
+    /**
+     * [early] is a run of this call that has already begun. With [patience], a lookup that takes long goes on in the
+     * background, and the model gets an id instead of an error.
+     */
+    suspend fun execute(
+        call: AuthorizedToolCall,
+        early: ToolAttempt? = null,
+        patience: Patience? = null,
+        onEvent: suspend (ToolExecutionEvent) -> Unit,
+    ): AuthorizedToolResult {
+        var attempt = early
+        try {
+            val toolName = BuiltInToolNames.canonical(call.name)
+            val authorizedNames = call.authorizedToolNames.mapTo(mutableSetOf(), BuiltInToolNames::canonical)
+            fun failed(text: String) = call.result(ToolExecutionResult(text = text, isError = true))
+            call.rejectionText?.let { return failed(it) }
+            // Stand-in for a damaged call: never executed, answered with what was wrong.
+            if (isMalformedToolCall(call.name)) return failed(malformedToolCallResultText(call.arguments))
+            if (toolName !in authorizedNames) {
+                val similar = similarTools(toolName, authorizedNames)
+                return failed(
+                    "Error executing tool '${call.name}': tool was not authorized for this provider pass. " +
+                        if (similar.isEmpty()) "Use one of the offered tools." else "Did you mean ${similar.joinToString(" or ")}?",
                 )
-            com.newoether.agora.ears.EarsGate.refuse(call.context.conversationId, provider)?.let { return call.result(ToolExecutionResult(text = it, isError = true)) }
-            SessionToolGroup.of(provider)
-                ?.takeUnless { isGroupEnabled(it, call.context) }
-                ?.let { group ->
-                    return call.result(
-                        ToolExecutionResult(
-                            text = "Error executing tool '${call.name}': " +
-                                "the ${group.id} tool group is disabled for this session",
-                            isError = true,
-                        ),
-                    )
-                }
-            // A blocking provider must not pin the stream consumer forever. The detached attempt
-            // lets the deadline stop awaiting immediately; cancellation still reaches cooperative
-            // provider work and the tool round receives a recoverable error.
-            val attemptJob = Job()
-            val attempt = CoroutineScope(currentCoroutineContext() + attemptJob).async {
-                var completedResult: ToolExecutionResult? = null
-                val context = call.context.copy(toolEffectIdentity = call.batchIdentity)
-                provider.executeEvents(toolName, completeArguments, context).collect { event ->
-                    if (event is ToolExecutionEvent.Completed) {
-                        completedResult = event.result
+            }
+            val input = readArguments(call.arguments)
+                ?: return failed("Error executing tool '${call.name}': arguments are not a complete JSON object")
+            val provider = provider(toolName) ?: return failed("Unknown tool: ${call.name}")
+            refusal(provider, call.name, call.context)?.let { return failed(it) }
+
+            val asksFirst = provider is com.newoether.agora.connectors.ConnectorToolProvider
+            val executionTimeoutMs = toolExecutionTimeoutMs(
+                toolName = toolName,
+                // The user may first have to allow the action.
+                defaultTimeoutMs = call.context.toolTimeoutMs +
+                    if (asksFirst) com.newoether.agora.connectors.ConnectorToolProvider.QUESTION_MS else 0,
+            )
+            val definition = definition(toolName, provider, call.context)
+            val arguments = definition?.let { fitArguments(input, it) } ?: input
+            val chat = call.context.conversationId
+            fun ToolExecutionResult.fitted() = fitted(toolName, asksFirst, call, authorizedNames)
+            val result = try {
+                val running = attempt ?: attempt(
+                    provider, call.name, toolName, arguments.toString(), call.context.copy(toolEffectIdentity = call.batchIdentity),
+                ).also { attempt = it }
+                running.listen(onEvent)
+                if (patience == null || chat == null || toolName == READ_MORE || READ_MORE !in authorizedNames) {
+                    withTimeout(executionTimeoutMs) { running.result.await() }
+                } else {
+                    running.inTime(patience, call.context.toolTimeoutMs, chat) ?: run {
+                        running.listen(null)
+                        val slowOne = slow.put(chat, whatIs(provider, toolName, arguments), running) { it.fitted() }
+                            // Too many are running. This one gets the time it always had.
+                            ?: return@run withTimeout(executionTimeoutMs) { running.result.await() }
+                        attempt = null
+                        return call.result(slowOne.placeholder())
                     }
-                    onEvent(event)
                 }
-                completedResult
-                    ?: ToolExecutionResult(
-                        text = "Error executing tool '${call.name}': provider ended without a result",
-                        isError = true,
-                    )
+            } catch (error: TimeoutCancellationException) {
+                ToolExecutionResult("Error executing tool '${call.name}': timed out after ${executionTimeoutMs}ms", isError = true)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                ToolExecutionResult("Error executing tool '${call.name}': ${error.localizedMessage ?: "Unknown error"}", isError = true)
             }
-            try {
-                withTimeout(executionTimeoutMs) { attempt.await() }
-            } finally {
-                attemptJob.cancel()
-            }
-        } catch (error: TimeoutCancellationException) {
-            ToolExecutionResult(
-                text = "Error executing tool '${call.name}': timed out after ${executionTimeoutMs}ms",
-                isError = true,
-            )
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            ToolExecutionResult(
-                text = "Error executing tool '${call.name}': ${error.localizedMessage ?: "Unknown error"}",
-                isError = true,
-            )
+            val missing = definition?.takeIf { finalToolState(result, toolName) == ToolExecutionStates.FAILED }?.let { missingArguments(arguments, it) }
+            return call.result(result.fitted().let { if (missing == null) it else it.copy(note = missing) })
+        } finally {
+            attempt?.cancel()
         }
-        return call.result(result.fitted(toolName, asksFirst, call, authorizedNames))
     }
+
+    /** Null if it is time to go on without it. The user may take as long as they like to answer a question. */
+    private suspend fun ToolAttempt.inTime(patience: Patience, most: Long, chat: String): ToolExecutionResult? = coroutineScope {
+        val enough = async {
+            patience.wait(most)
+            while (asking(chat)) delay(500)
+        }
+        try {
+            select<ToolExecutionResult?> {
+                result.onAwait { it }
+                enough.onAwait { null }
+            }
+        } finally {
+            enough.cancel()
+        }
+    }
+
+    private fun whatIs(provider: ToolProvider, tool: String, arguments: JsonObject): String {
+        val name = provider.presentationMetadata(tool, arguments.toString())?.displayName ?: tool
+        val about = arguments.values.firstNotNullOfOrNull { value -> (value as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() } }
+        return name + about?.let { " “${it.lineSequence().first().take(80)}”" }.orEmpty()
+    }
+
+    private fun SlowTools.Slow.placeholder() = ToolExecutionResult(
+        text = "Still running, id=$id. Go on with what you have. read_more with this id waits for the result. If you answer without it, say what is missing; the result then comes to the chat by itself.",
+        structuredContent = """{"background":true}""",
+    )
 
     /** Files, pages and memories come in parts already. */
     private fun ToolExecutionResult.fitted(tool: String, connection: Boolean, call: AuthorizedToolCall, offered: Set<String>): ToolExecutionResult {

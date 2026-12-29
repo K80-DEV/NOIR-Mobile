@@ -23,6 +23,8 @@ data class McpRemoteTool(
     val name: String,
     val description: String,
     val inputSchema: JsonObject,
+    /** The server itself says that this tool changes something. That it does not would be no more than a claim. */
+    val changes: Boolean = false,
 )
 
 data class McpToolDescriptor(

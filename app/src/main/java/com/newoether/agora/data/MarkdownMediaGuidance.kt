@@ -1,5 +1,7 @@
 package com.newoether.agora.data
 
+import com.newoether.agora.model.SandboxHome
+
 /**
  * Shared editable text that teaches the model which path spelling turns into a picture, a player
  * card or a tappable file. It must match what `resolveMarkdownDestination` accepts on the phone.
@@ -9,13 +11,17 @@ object MarkdownMediaGuidance {
 
     val text: String = "\n\n" + """
         $HEADING
-        - Embed an image, video, audio, or HTML preview file with Markdown image syntax: `![label](shell://Local%20Sandbox/home/agora/a.png)` or `![label](/storage/emulated/0/DCIM/a.jpg)`. Supported extensions render inline: images (`png`, `jpg`, `jpeg`, `gif`, `webp`, `bmp`, `avif`), video (`mp4`, `m4v`, `webm`, `mov`, `mkv`, `avi`, `3gp`, `ogv`), audio (`mp3`, `wav`, `ogg`, `oga`, `opus`, `m4a`, `aac`, `flac`, `amr`), and local or `shell://` HTML files (`html`, `htm`, rendered inside an interactive preview card). Remote `http(s)://` image, video, and audio URLs also render inline; remote HTML URLs stay ordinary links.
+        - Embed an image, video, audio, or HTML preview file with Markdown image syntax: `![label](shell://Local%20Sandbox/home/noir/a.png)` or `![label](/storage/emulated/0/DCIM/a.jpg)`. Supported extensions render inline: images (`png`, `jpg`, `jpeg`, `gif`, `webp`, `bmp`, `avif`), video (`mp4`, `m4v`, `webm`, `mov`, `mkv`, `avi`, `3gp`, `ogv`), audio (`mp3`, `wav`, `ogg`, `oga`, `opus`, `m4a`, `aac`, `flac`, `amr`), and local or `shell://` HTML files (`html`, `htm`, rendered inside an interactive preview card). Remote `http(s)://` image, video, and audio URLs also render inline; remote HTML URLs stay ordinary links.
         - A standalone line containing only a video, audio, or local/`shell://` HTML path (or `[label](path)` without unencoded spaces) also renders inline as a card. Inside prose, a bare path or `shell://` link stays a tappable link.
-        - For files on any shell server, including Local Sandbox and Conch servers (such as Termux `/data/data/com.termux/...` or sandbox paths like `/home/agora/...` and `/tmp/...`), prefer `shell://SERVER/absolute/path` (for example `shell://Local%20Sandbox/home/agora/out.mp3`).
-        - Bare absolute paths and `file://` URLs are accepted ONLY under phone-readable roots: `/storage/emulated/0/...` (or `/sdcard/...`, `/storage/self/primary/...`), `/mnt/shared/...`, and `/home/agora/...`. Any other bare path (such as `/data/data/...`, `/tmp/...`, or external SD cards like `/storage/1A2B-3C4D/...`) cannot be read directly; use `shell://SERVER/absolute/path` or copy the file into `/storage/emulated/0/...` first.
-        - Encode spaces as `%20` (works everywhere), or wrap Markdown image/link destinations in angle brackets: `![label](<shell://Local Sandbox/home/agora/My Files/a b.png>)`.
+        - For files on any shell server, including Local Sandbox and Conch servers (such as Termux `/data/data/com.termux/...` or sandbox paths like `/home/noir/...` and `/tmp/...`), prefer `shell://SERVER/absolute/path` (for example `shell://Local%20Sandbox/home/noir/out.mp3`).
+        - Bare absolute paths and `file://` URLs are accepted ONLY under phone-readable roots: `/storage/emulated/0/...` (or `/sdcard/...`, `/storage/self/primary/...`), `/mnt/shared/...`, and `/home/noir/...`. Any other bare path (such as `/data/data/...`, `/tmp/...`, or external SD cards like `/storage/1A2B-3C4D/...`) cannot be read directly; use `shell://SERVER/absolute/path` or copy the file into `/storage/emulated/0/...` first.
+        - Encode spaces as `%20` (works everywhere), or wrap Markdown image/link destinations in angle brackets: `![label](<shell://Local Sandbox/home/noir/My Files/a b.png>)`.
         - Any other file (such as a PDF or archive) stays tappable as a link: phone-readable files open in place, while other `shell://` files are copied into the app cache before opening.
     """.trimIndent()
+
+    /** The same text while the home directory of the sandbox had its first name. */
+    internal val previousTextBeforeHomeNameForMigration: String =
+        text.replace(SandboxHome.PATH, SandboxHome.OLD_PATH)
 
     /** Shipped media guidance text after embedded HTML files, before standalone-line and remote media clarifications. */
     internal val previousTextBeforeStandaloneMediaGuidanceForMigration: String = "\n\n" + """
@@ -49,6 +55,9 @@ object MarkdownMediaGuidance {
     """.trimIndent()
 
     fun item(): PromptTemplateItem = PromptTemplateItem(type = PromptItemType.CUSTOM, value = text)
+
+    internal fun previousItemBeforeHomeNameForMigration(): PromptTemplateItem =
+        PromptTemplateItem(type = PromptItemType.CUSTOM, value = previousTextBeforeHomeNameForMigration)
 
     internal fun previousItemBeforeStandaloneMediaGuidanceForMigration(): PromptTemplateItem =
         PromptTemplateItem(type = PromptItemType.CUSTOM, value = previousTextBeforeStandaloneMediaGuidanceForMigration)

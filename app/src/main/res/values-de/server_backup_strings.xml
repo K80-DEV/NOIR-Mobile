@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">Kopie auf dem NOIR-Server</string>
+    <string name="server_backup_desc">Sicherungen auf deinem eigenen NOIR-Server aufbewahren und von dort wiederherstellen</string>
+    <string name="server_backup_info">Sicherungen werden auf diesem Handy verschlüsselt, bevor sie es verlassen. Der Server bekommt dein Sicherungspasswort nie. Bewahre es gut auf: Ohne das Passwort kann sie niemand wiederherstellen.</string>
+    <string name="server_backup_auto">Automatische Sicherungen dorthin senden</string>
+    <string name="server_backup_auto_off">Automatische Sicherungen sind aus. Schalte sie ein, damit sie von selbst gesendet werden.</string>
+    <string name="server_backup_now">Jetzt sichern</string>
+    <string name="server_backup_making">Sicherung wird erstellt …</string>
+    <string name="server_backup_fetching">Wird geholt: %1$d%%</string>
+    <string name="server_backup_used">Auf dem Server: %1$s von %2$s</string>
+    <string name="server_backup_none">Dort sind noch keine Sicherungen</string>
+    <string name="server_backup_restore">Wiederherstellen</string>
+    <string name="server_backup_delete_ask">Diese Sicherung vom Server löschen? Das lässt sich nicht rückgängig machen.</string>
+    <string name="server_backup_failed">Eine Sicherung kam nicht beim NOIR-Server an</string>
+    <string name="server_backup_login">Melde dich zuerst unter NOIR Sync bei deinem NOIR-Server an</string>
+    <string name="server_backup_old">Aktualisiere deinen NOIR-Server, um das zu nutzen</string>
+    <string name="server_backup_off">App-Sicherungen sind auf diesem Server ausgeschaltet</string>
+    <string name="server_backup_space">Auf dem Server ist nicht genug Platz dafür. Lösche alte Sicherungen oder erhöhe dort die Grenze</string>
+    <string name="server_backup_phone_space">Auf diesem Handy ist nicht genug Platz frei</string>
+    <string name="server_backup_unreachable">Der NOIR-Server ist nicht erreichbar. NOIR versucht es wieder</string>
+    <string name="server_backup_not_made">Die Sicherung konnte nicht erstellt werden. Prüfe den Sicherungsordner</string>
+    <string name="server_backup_other">Der NOIR-Server hat mit einem Fehler geantwortet. Mehr steht in seinem Protokoll</string>
+</resources>

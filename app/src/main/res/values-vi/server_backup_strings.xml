@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">Bản sao trên máy chủ NOIR</string>
+    <string name="server_backup_desc">Giữ bản sao lưu trên máy chủ NOIR của bạn và khôi phục từ đó</string>
+    <string name="server_backup_info">Bản sao lưu được mã hóa trên điện thoại này trước khi gửi đi. Máy chủ không bao giờ nhận được mật khẩu sao lưu. Hãy giữ kỹ: không có mật khẩu thì không ai khôi phục được.</string>
+    <string name="server_backup_auto">Gửi bản sao lưu tự động đến đó</string>
+    <string name="server_backup_auto_off">Sao lưu tự động đang tắt. Hãy bật để tự động gửi.</string>
+    <string name="server_backup_now">Sao lưu ngay</string>
+    <string name="server_backup_making">Đang tạo bản sao lưu…</string>
+    <string name="server_backup_fetching">Đang tải về: %1$d%%</string>
+    <string name="server_backup_used">Trên máy chủ: %1$s / %2$s</string>
+    <string name="server_backup_none">Chưa có bản sao lưu nào ở đó</string>
+    <string name="server_backup_restore">Khôi phục</string>
+    <string name="server_backup_delete_ask">Xóa bản sao lưu này khỏi máy chủ? Không thể hoàn tác.</string>
+    <string name="server_backup_failed">Một bản sao lưu chưa đến được máy chủ NOIR</string>
+    <string name="server_backup_login">Trước tiên hãy đăng nhập máy chủ NOIR trong mục NOIR Sync</string>
+    <string name="server_backup_old">Hãy cập nhật máy chủ NOIR để dùng tính năng này</string>
+    <string name="server_backup_off">Chủ máy chủ đã tắt sao lưu ứng dụng</string>
+    <string name="server_backup_space">Máy chủ không đủ chỗ. Hãy xóa bản sao lưu cũ hoặc tăng giới hạn ở đó</string>
+    <string name="server_backup_phone_space">Điện thoại này không đủ dung lượng trống</string>
+    <string name="server_backup_unreachable">Không kết nối được máy chủ NOIR. NOIR sẽ thử lại</string>
+    <string name="server_backup_not_made">Không tạo được bản sao lưu. Hãy kiểm tra thư mục sao lưu</string>
+    <string name="server_backup_other">Máy chủ NOIR trả về lỗi. Nhật ký của nó có thêm chi tiết</string>
+</resources>

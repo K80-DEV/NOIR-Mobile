@@ -468,7 +468,7 @@ class WebSearchToolProvider internal constructor(private val guard: LinkCheck?) 
         return listOf(
             ToolDefinition(function = ToolFunction(
                 name = "web_search",
-                description = "Search the web for facts, news or data you do not know or that may have changed. Several searches or pages at once run in parallel.",
+                description = "Search the web for facts, news or data you do not know or that may have changed.",
                 parameters = ToolParameters(
                     properties = mapOf(
                         "query" to ToolProperty("string", "The search query to execute."),
@@ -502,6 +502,11 @@ class WebSearchToolProvider internal constructor(private val guard: LinkCheck?) 
             else -> "Unknown tool: $name"
         }
     }
+
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = true
+
+    /** The user may first have to allow the address. */
+    override fun startsEarly(name: String) = name != "web_fetch"
 
     override fun handles(name: String): Boolean = name in setOf("web_search", "web_fetch")
 

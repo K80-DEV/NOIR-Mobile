@@ -92,11 +92,15 @@ class FileToolsOverhaulTest {
         )
         assertNull(failed)
         assertEquals(
-            "edits[1]: old_string not found in file after applying earlier edits; no changes written",
+            "edits[1]: old_string not found in file after applying earlier edits; no changes written. " +
+                "Nothing in it is like the first line; read the file again",
             failure.error,
         )
-        // Single-edit wording stays identical to the legacy server.
-        assertEquals("old_string not found in file", editShellFileContent("a", "b", "c", false).second.error)
+        // Single-edit wording begins like that of the legacy server. A hint follows.
+        assertEquals(
+            "old_string not found in file. Nothing in it is like the first line; read the file again",
+            editShellFileContent("a", "b", "c", false).second.error,
+        )
     }
 
     @Test

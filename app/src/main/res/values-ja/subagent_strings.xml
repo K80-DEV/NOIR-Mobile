@@ -28,4 +28,5 @@
     <plurals name="subagents_count">
         <item quantity="other">%d 個のサブエージェント</item>
     </plurals>
+    <string name="message_source_background">バックグラウンドで完了</string>
 </resources>

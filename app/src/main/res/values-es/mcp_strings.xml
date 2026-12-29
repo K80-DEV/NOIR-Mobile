@@ -33,4 +33,6 @@
     <string name="mcp_status_error">Error de conexión</string>
     <string name="mcp_refresh">Reconectar</string>
     <string name="mcp_tools_count">Herramientas (%1$d)</string>
+    <string name="mcp_together">Ejecutar herramientas a la vez</string>
+    <string name="mcp_together_desc">Más rápido si este servidor puede responder a varias peticiones a la vez. Las herramientas que, según el servidor, cambian algo siguen esperando su turno.</string>
 </resources>

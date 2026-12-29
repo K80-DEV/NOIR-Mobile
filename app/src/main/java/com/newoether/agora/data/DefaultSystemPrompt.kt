@@ -4,7 +4,7 @@ import com.newoether.agora.tool.BuiltInToolNames
 import java.util.Locale
 
 object DefaultSystemPrompt {
-    internal const val BUILT_IN_MIGRATION_VERSION = 8
+    internal const val BUILT_IN_MIGRATION_VERSION = 9
     private const val ENGLISH_TITLE = "Default"
     private const val ARABIC_TITLE = "\u0627\u0641\u062a\u0631\u0627\u0636\u064a"
     private const val FRENCH_TITLE = "Par d\u00e9faut"
@@ -59,12 +59,17 @@ object DefaultSystemPrompt {
             // Older templates below keep the original names so saved copies are still recognized.
         ).withNoirNames()
 
+    /** Exact default that shipped while the home directory of the sandbox had its first name. */
+    internal fun versionBeforeHomeNameForMigration(
+        locale: Locale = Locale.getDefault(),
+    ): SystemPromptEntry = versionNamedAgoraForMigration(locale).copy(builtInMigrationVersion = 8).withNoirNames()
+
     /** Exact default that shipped while the prompt still introduced the app as Agora. */
     internal fun versionNamedAgoraForMigration(
         locale: Locale = Locale.getDefault(),
     ): SystemPromptEntry = SystemPromptEntry(
         title = titleForLocale(locale),
-        systemItems = currentSystemItems(),
+        systemItems = currentSystemItems(MarkdownMediaGuidance.previousItemBeforeHomeNameForMigration()),
         userItems = userItems(),
         assistantItems = assistantItems(),
         builtInMigrationVersion = 6,
@@ -244,7 +249,8 @@ object DefaultSystemPrompt {
     internal fun isUnmodifiedPreviousVersion(entry: SystemPromptEntry): Boolean =
         entry.builtInMigrationVersion < BUILT_IN_MIGRATION_VERSION &&
             (entry.title in BUILT_IN_TITLES || entry.title.equals(ENGLISH_TITLE, ignoreCase = true)) &&
-            (entry.sameTemplateAs(versionNamedAgoraForMigration()) ||
+            (entry.sameTemplateAs(versionBeforeHomeNameForMigration()) ||
+                entry.sameTemplateAs(versionNamedAgoraForMigration()) ||
                 entry.sameTemplateAs(versionBeforeMemoryCatalog()) ||
                 entry.sameTemplateAs(previousVersionForMigration()) ||
                 entry.sameTemplateAs(versionBeforeMathRuleForMigration()) ||
@@ -270,14 +276,17 @@ object DefaultSystemPrompt {
 
     internal fun versionBeforeMemoryCatalog(): SystemPromptEntry = SystemPromptEntry(
         title = titleForLocale(Locale.ENGLISH),
-        systemItems = mergeAdjacentText(systemItemsWithMediaGuidance()),
+        systemItems = mergeAdjacentText(
+            systemItemsWithMediaGuidance(MarkdownMediaGuidance.previousItemBeforeHomeNameForMigration())),
         userItems = userItems(),
         assistantItems = assistantItems(),
         builtInMigrationVersion = 5,
     )
 
-    private fun currentSystemItems(): List<PromptTemplateItem> {
-        val previous = systemItemsWithMediaGuidance()
+    private fun currentSystemItems(
+        media: PromptTemplateItem = MarkdownMediaGuidance.item(),
+    ): List<PromptTemplateItem> {
+        val previous = systemItemsWithMediaGuidance(media)
         val index = previous.indexOfFirst { it.value == PredefinedVariables.SKILL_CATALOG }
         return mergeAdjacentText(previous.take(index - 1) + listOf(
             custom("\n\n<memory_catalog>\n"),
@@ -287,12 +296,12 @@ object DefaultSystemPrompt {
         ) + previous.drop(index - 1))
     }
 
-    private fun systemItemsWithMediaGuidance(): List<PromptTemplateItem> {
+    private fun systemItemsWithMediaGuidance(media: PromptTemplateItem): List<PromptTemplateItem> {
         val previous = systemItemsBeforeHtmlPreview()
         return listOf(
             previous.first(),
             HtmlPreviewGuidance.previousItemNamedAgoraForMigration(),
-            MarkdownMediaGuidance.item(),
+            media,
         ) + previous.drop(1)
     }
 

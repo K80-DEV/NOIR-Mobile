@@ -43,6 +43,8 @@ data class ToolExecutionResult(
      * description to [text]. Output images (image generation) never set this.
      */
     val transcribeImages: Boolean = false,
+    /** A hint for the model after [text]. The user does not see it, and it does not change whether the call worked. */
+    val note: String? = null,
 )
 
 /** Provider-owned presentation metadata resolved without exposing protocol routing IDs to the UI. */
@@ -86,6 +88,15 @@ interface ToolProvider {
 
     /** Whether this provider can execute the given tool name. */
     fun handles(name: String): Boolean
+
+    /**
+     * Whether this call only looks something up: it changes nothing, sends nothing and never asks the user, so it may run at
+     * the same time as others and go on in the background. When in doubt, false.
+     */
+    fun onlyReads(name: String, arguments: String, ctx: GenerationContext): Boolean = false
+
+    /** Whether such a call may begin while the model still writes. Not if it can lead to a question to the user. */
+    fun startsEarly(name: String): Boolean = true
 
     /**
      * Resolve stable UI metadata from the protocol name and optional raw arguments. Streaming

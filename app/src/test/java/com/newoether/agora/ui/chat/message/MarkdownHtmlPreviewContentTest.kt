@@ -11,16 +11,16 @@ class MarkdownHtmlPreviewContentTest {
     @Test
     fun embeddedHtmlFenceFileLinkMatchesSingleLocalOrShellHtmlPathsOnly() {
         assertEquals(
-            "shell://Local%20Sandbox/home/agora/chart.html",
-            embeddedHtmlFenceFileLink("\n  shell://Local%20Sandbox/home/agora/chart.html  \n"),
+            "shell://Local%20Sandbox/home/noir/chart.html",
+            embeddedHtmlFenceFileLink("\n  shell://Local%20Sandbox/home/noir/chart.html  \n"),
         )
         assertEquals(
             "/storage/emulated/0/Download/page.htm",
             embeddedHtmlFenceFileLink("/storage/emulated/0/Download/page.htm"),
         )
         assertEquals(
-            "shell://Local Sandbox/home/agora/my chart.html",
-            embeddedHtmlFenceFileLink("<shell://Local Sandbox/home/agora/my chart.html>"),
+            "shell://Local Sandbox/home/noir/my chart.html",
+            embeddedHtmlFenceFileLink("<shell://Local Sandbox/home/noir/my chart.html>"),
         )
 
         listOf(
@@ -28,7 +28,7 @@ class MarkdownHtmlPreviewContentTest {
             "   ",
             "<div>hello</div>",
             "<h1>chart.html</h1>",
-            "shell://Local%20Sandbox/home/agora/a.html\nshell://Local%20Sandbox/home/agora/b.html",
+            "shell://Local%20Sandbox/home/noir/a.html\nshell://Local%20Sandbox/home/noir/b.html",
             "https://example.com/page.html",
             "/storage/emulated/0/Download/image.png",
             "/data/data/com.termux/files/home/page.html",
@@ -41,11 +41,11 @@ class MarkdownHtmlPreviewContentTest {
     fun previewTitleUsesExplicitTitleOrDecodedFileName() {
         assertEquals(
             "Sales Dashboard",
-            markdownHtmlPreviewTitle("shell://Local%20Sandbox/home/agora/chart.html", " Sales Dashboard "),
+            markdownHtmlPreviewTitle("shell://Local%20Sandbox/home/noir/chart.html", " Sales Dashboard "),
         )
         assertEquals(
             "my chart.html",
-            markdownHtmlPreviewTitle("shell://Local%20Sandbox/home/agora/my%20chart.html"),
+            markdownHtmlPreviewTitle("shell://Local%20Sandbox/home/noir/my%20chart.html"),
         )
         assertEquals(
             "index.htm",
@@ -62,8 +62,8 @@ class MarkdownHtmlPreviewContentTest {
         assertTrue(messageTextMayHostHtmlPreview("```html-preview\n<div>hi</div>\n```"))
         assertTrue(messageTextMayHostHtmlPreview("```html\n<div>hi</div>\n```"))
         assertTrue(messageTextMayHostHtmlPreview("~~~html-preview\n<div>hi</div>\n~~~"))
-        assertTrue(messageTextMayHostHtmlPreview("![chart](shell://Local%20Sandbox/home/agora/chart.html)"))
+        assertTrue(messageTextMayHostHtmlPreview("![chart](shell://Local%20Sandbox/home/noir/chart.html)"))
         assertTrue(messageTextMayHostHtmlPreview("/storage/emulated/0/Download/page.HTM"))
-        assertFalse(messageTextMayHostHtmlPreview("Here is a normal answer with ![img](/home/agora/a.png)"))
+        assertFalse(messageTextMayHostHtmlPreview("Here is a normal answer with ![img](/home/noir/a.png)"))
     }
 }

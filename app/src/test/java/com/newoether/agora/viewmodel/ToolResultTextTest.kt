@@ -34,7 +34,7 @@ class ToolResultTextTest {
         assertTrue(provider.execute("read_more", """{"id":"$id","find":"LINE 2500 "}""", ctx).contains("line 2500 of"))
         assertTrue(provider.execute("read_more", """{"id":"$id"}""", ctx.copy(conversationId = "other")).startsWith("Error"))
         assertTrue(provider.definitions(GenerationContext(shellEnabled = true)).isEmpty())
-        assertTrue(provider.definitions(GenerationContext(conversationId = "chat")).isEmpty())
+        assertTrue(provider.definitions(GenerationContext(conversationId = "chat", webSearchEnabled = false, accessPastConversations = false)).isEmpty())
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.newoether.agora.R
 import com.newoether.agora.automation.AutomationExecutionGate
 import com.newoether.agora.data.ImportSource
 import com.newoether.agora.data.cloud.CloudBackup
+import com.newoether.agora.data.cloud.ServerBackup
 import com.newoether.agora.data.ClaudeChatImporter
 import com.newoether.agora.data.BackupPasswordException
 import com.newoether.agora.data.DataExporter
@@ -690,6 +691,8 @@ class ImportExportManager internal constructor(
             } catch (e: Exception) {
                 report(SnackbarEvent(app.getString(R.string.import_failed, e.localizedMessage ?: "")), failure = true)
             } finally {
+                // One from the NOIR server was only fetched for this.
+                uri.path?.let { java.io.File(it) }?.takeIf { uri.scheme == "file" && it.parentFile == ServerBackup.folder(app) }?.delete()
                 if (keepsAccess) runCatching {
                     app.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }

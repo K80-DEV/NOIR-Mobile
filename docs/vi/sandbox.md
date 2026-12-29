@@ -16,7 +16,7 @@ Chọn một bản phân phối không tải xuống. Nhấn vào hàng **Cài �
 
 Bảng điều khiển hiển thị bản phân phối và phiên bản đã chọn. Cài đặt, loại bỏ hoặc nâng cấp các gói thông qua các điều khiển hiện có. Đề xuất cài đặt nhanh Sử dụng tên gói của bản phân phối đó: Alpine sử dụng `apk` và `build-base`, trong khi Debian và Ubuntu sử dụng `apt` và `build-essential`. Các gói đã cài đặt vẫn với sự phân phối của chúng.
 
-Tất cả các bản phân phối chia sẻ `/home/agora`, bao gồm các tệp đính kèm và các tệp làm việc của bạn. Chuyển đổi phân phối không sao chép hoặc xóa các tệp đó. Các chương trình được cài đặt bên trong một bản phân phối, bao gồm môi trường ảo và các tệp nhị phân được biên dịch, có thể phụ thuộc vào bản phân phối đó và có thể cần được cài đặt lại cho một bản phân phối khác.
+Tất cả các bản phân phối chia sẻ `/home/noir`, bao gồm các tệp đính kèm và các tệp làm việc của bạn. Chuyển đổi phân phối không sao chép hoặc xóa các tệp đó. Các chương trình được cài đặt bên trong một bản phân phối, bao gồm môi trường ảo và các tệp nhị phân được biên dịch, có thể phụ thuộc vào bản phân phối đó và có thể cần được cài đặt lại cho một bản phân phối khác.
 
 Bảng điều khiển hiển thị mức sử dụng tệp riêng tư gần đúng cho hệ thống Linux đã chọn và thư mục nhà chung, bao gồm các tệp đính kèm. Bộ nhớ dùng chung bị loại trừ. Không có hạn ngạch môi trường cách ly 2 GB được thực thi; Dung lượng khả dụng phụ thuộc vào dung lượng còn lại của thiết bị.
 

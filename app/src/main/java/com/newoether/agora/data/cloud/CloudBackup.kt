@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
 import com.newoether.agora.data.BackupEntry
-import com.newoether.agora.data.EncryptedArchive
 import com.newoether.agora.data.isCompleteBackupName
 import com.newoether.agora.sync.noir.NoirCertificate
 import com.newoether.agora.sync.noir.NoirSyncApi
@@ -211,7 +210,7 @@ internal class CloudBackup(
 
     private suspend fun upload(backup: BackupEntry) {
         val (cloud, login) = saved() ?: throw CloudException(CloudProblem.LOGIN)
-        val size = withContext(Dispatchers.IO) { checkedSize(backup) }
+        val size = withContext(Dispatchers.IO) { encryptedSize { open(backup) } } ?: throw CloudException(CloudProblem.NOT_ENCRYPTED)
         val files = cloud.Files(login, stored.getString("user", null).orEmpty())
         val folder = _state.value.folder
         _state.update { it.copy(sending = 0) }
@@ -222,25 +221,6 @@ internal class CloudBackup(
         _state.update { it.copy(lastName = backup.name, lastAt = at) }
         files.list(folder).keys.filter(::isCompleteBackupName).sortedDescending().drop(_state.value.keep.coerceAtLeast(1))
             .forEach { files.delete(folder, it) }
-    }
-
-    /** Reads the backup once: providers do not always know the size, and it must be an encrypted one. */
-    private fun checkedSize(backup: BackupEntry): Long = open(backup).use { input ->
-        val buffer = ByteArray(65536)
-        var size = 0L
-        // Some providers hand out a few bytes at first, too few to see what it is.
-        while (size < 64) {
-            val read = input.read(buffer, size.toInt(), buffer.size - size.toInt())
-            if (read < 0) break
-            size += read
-        }
-        if (!EncryptedArchive.isEncrypted(buffer.copyOf(size.toInt()))) throw CloudException(CloudProblem.NOT_ENCRYPTED)
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            size += read
-        }
-        size
     }
 
     private fun saved(): Pair<Nextcloud, CloudLogin>? {

@@ -16,7 +16,7 @@ Die Auswahl einer Distribution lädt sie nicht herunter. Tippen Sie auf die Zeil
 
 Das Dashboard zeigt die ausgewählte Verteilung und Version an. Installieren, entfernen oder aktualisieren Sie Pakete über die vorhandenen Steuerelemente. Vorschläge zur Schnellinstallation Verwenden Sie die Paketnamen der Distribution: Alpine verwendet `apk` und `build-base`, während Debian und Ubuntu `apt` und `build-essential` verwenden. Installierte Pakete bleiben bei ihrer Verteilung.
 
-Alle Distributionen teilen sich `/home/agora`, einschließlich Anhänge und Ihre Arbeitsdateien. Beim Umschalten von Distributionen werden diese Dateien nicht kopiert oder entfernt. Programme, die in einer Distribution installiert sind, einschließlich virtueller Umgebungen und kompilierter Binärdateien, können von dieser Verteilung abhängen und müssen möglicherweise für eine andere erneut installiert werden.
+Alle Distributionen teilen sich `/home/noir`, einschließlich Anhänge und Ihre Arbeitsdateien. Beim Umschalten von Distributionen werden diese Dateien nicht kopiert oder entfernt. Programme, die in einer Distribution installiert sind, einschließlich virtueller Umgebungen und kompilierter Binärdateien, können von dieser Verteilung abhängen und müssen möglicherweise für eine andere erneut installiert werden.
 
 Das Dashboard zeigt die ungefähre private Dateinutzung für das ausgewählte Linux-System und das gemeinsam genutzte Home-Verzeichnis einschließlich Anhänge. Geteilte Speicherung ist ausgeschlossen. Es gibt kein erzwungenes 2-GB-Sandbox-Kontingent. Der verfügbare Speicherplatz hängt vom verbleibenden Speicher des Geräts ab.
 

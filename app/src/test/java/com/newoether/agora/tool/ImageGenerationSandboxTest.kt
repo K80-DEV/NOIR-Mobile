@@ -71,7 +71,7 @@ class ImageGenerationSandboxTest {
         try {
             val result = execute(
                 ImageGenToolProvider(app, factory(home)),
-                """{"prompt":"edit","n":2,"images":[{"server":"Local Sandbox","path":"/home/agora/source.png"}],"mask":{"server":"Local Sandbox","path":"/home/agora/mask.png"}}""",
+                """{"prompt":"edit","n":2,"images":[{"server":"Local Sandbox","path":"/home/noir/source.png"}],"mask":{"server":"Local Sandbox","path":"/home/noir/mask.png"}}""",
                 context(server),
             )
             assertFalse(result.text, result.isError)
@@ -86,8 +86,8 @@ class ImageGenerationSandboxTest {
                 val descriptor = value.jsonObject
                 assertEquals("Local Sandbox", descriptor["server"]!!.jsonPrimitive.content)
                 val path = descriptor["path"]!!.jsonPrimitive.content
-                assertTrue(path.startsWith("/home/agora/attachments/generated_"))
-                val file = home.resolve(path.removePrefix("/home/agora/"))
+                assertTrue(path.startsWith("/home/noir/attachments/generated_"))
+                val file = home.resolve(path.removePrefix("/home/noir/"))
                 val preview = File(result.images[index].path)
                 assertNotEquals(file.canonicalPath, preview.canonicalPath)
                 assertEquals(directory.canonicalFile, preview.parentFile.canonicalFile)
@@ -275,8 +275,8 @@ class ImageGenerationSandboxTest {
         coEvery { manager.isAvailable() } returns true
         every { manager.resolveHostFile(any()) } answers {
             val path = firstArg<String>()
-            require(path.startsWith("/home/agora/"))
-            home.resolve(path.removePrefix("/home/agora/"))
+            require(path.startsWith("/home/noir/"))
+            home.resolve(path.removePrefix("/home/noir/"))
         }
         return object : SandboxManagerFactory {
             override fun create() = manager

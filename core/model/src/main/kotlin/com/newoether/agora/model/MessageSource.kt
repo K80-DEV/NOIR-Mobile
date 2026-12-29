@@ -30,6 +30,8 @@ data class MessageSource(
         @SerialName("loop") LOOP,
         @SerialName("ask_user") ASK_USER,
         @SerialName("subagent") SUBAGENT,
+        /** A lookup that took long is done. */
+        @SerialName("background") BACKGROUND,
     }
 
     /** One asked question. A null [answer] means the user left it unanswered. */

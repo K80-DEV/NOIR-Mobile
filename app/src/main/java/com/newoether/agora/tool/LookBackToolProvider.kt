@@ -27,6 +27,8 @@ import kotlinx.serialization.json.jsonObject
 internal class LookBackToolProvider(conversations: ConversationRepository) : ToolProvider {
     private val past = ChatPast(conversations)
 
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = true
+
     override fun handles(name: String): Boolean = name == NAME
 
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> =

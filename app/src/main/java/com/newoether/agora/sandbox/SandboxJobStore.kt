@@ -1,5 +1,6 @@
 package com.newoether.agora.sandbox
 
+import com.newoether.agora.model.SandboxHome
 import com.newoether.agora.util.SHELL_COMMAND_MAX_BYTES
 import com.newoether.agora.util.SHELL_COMMAND_OUTPUT_MAX_BYTES
 import com.newoether.agora.util.SHELL_WORKDIR_MAX_BYTES
@@ -116,7 +117,7 @@ internal class SandboxJobStore(
                         "Sandbox already has $MAX_ACTIVE_JOBS active jobs or unpersisted results"
                     }
                     val entry = Entry(Record(UUID.randomUUID().toString(), command, description,
-                        workdir.ifBlank { "/home/agora" }, timeoutMs, now()), SandboxJobOutput())
+                        workdir.ifBlank { SandboxHome.PATH }, timeoutMs, now()), SandboxJobOutput())
                     persist(entry)
                     entries[entry.record.jobId] = entry
                     admitted = entry

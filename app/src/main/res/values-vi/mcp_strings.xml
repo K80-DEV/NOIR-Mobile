@@ -33,4 +33,6 @@
     <string name="mcp_status_error">Lỗi kết nối</string>
     <string name="mcp_refresh">Kết nối lại</string>
     <string name="mcp_tools_count">Công cụ (%1$d)</string>
+    <string name="mcp_together">Chạy các công cụ cùng lúc</string>
+    <string name="mcp_together_desc">Nhanh hơn nếu máy chủ này trả lời được nhiều yêu cầu cùng lúc. Các công cụ mà máy chủ cho biết sẽ thay đổi dữ liệu vẫn chờ đến lượt.</string>
 </resources>

@@ -16,7 +16,7 @@ Elegir una distribución no la descarga. Toque la fila **Instalar** para descarg
 
 El panel muestra la distribución y la versión seleccionadas. Instale, elimine o actualice paquetes a través de los controles existentes. Sugerencias de instalación rápida Utilice los nombres de paquetes de esa distribución: Alpine usa `apk` y `build-base`, mientras que Debian y Ubuntu usan `apt` y `build-essential`. Los paquetes instalados permanecen con su distribución.
 
-Todas las distribuciones comparten `/home/agora`, incluidos los archivos adjuntos y sus archivos de trabajo. La conmutación de distribuciones no copia ni elimina esos archivos. Los programas instalados dentro de una distribución, incluidos los entornos virtuales y los binarios compilados, pueden depender de esa distribución y es posible que deban instalarse nuevamente para otra.
+Todas las distribuciones comparten `/home/noir`, incluidos los archivos adjuntos y sus archivos de trabajo. La conmutación de distribuciones no copia ni elimina esos archivos. Los programas instalados dentro de una distribución, incluidos los entornos virtuales y los binarios compilados, pueden depender de esa distribución y es posible que deban instalarse nuevamente para otra.
 
 El panel muestra el uso aproximado de archivos privados para el sistema Linux seleccionado y el directorio de inicio compartido, incluidos los archivos adjuntos. Se excluye el almacenamiento compartido. No hay una cuota de sandbox forzado de 2 GB; El espacio disponible depende del almacenamiento restante del dispositivo.
 

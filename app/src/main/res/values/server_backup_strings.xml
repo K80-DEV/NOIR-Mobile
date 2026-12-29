@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">Copy on the NOIR server</string>
+    <string name="server_backup_desc">Keep backups on your own NOIR server, and restore them from there</string>
+    <string name="server_backup_info">Backups are encrypted on this phone before they leave it. The server never gets your backup password. Keep it safe: without it, nobody can restore them.</string>
+    <string name="server_backup_auto">Send automatic backups there</string>
+    <string name="server_backup_auto_off">Automatic backups are off. Turn them on to send them by themselves.</string>
+    <string name="server_backup_now">Back up now</string>
+    <string name="server_backup_making">Making the backup…</string>
+    <string name="server_backup_fetching">Fetching: %1$d%%</string>
+    <string name="server_backup_used">On the server: %1$s of %2$s</string>
+    <string name="server_backup_none">No backups there yet</string>
+    <string name="server_backup_restore">Restore</string>
+    <string name="server_backup_delete_ask">Delete this backup from the server? This cannot be undone.</string>
+    <string name="server_backup_failed">A backup did not reach the NOIR server</string>
+    <string name="server_backup_login">Sign in to your NOIR server first, under NOIR Sync</string>
+    <string name="server_backup_old">Update your NOIR server to use this</string>
+    <string name="server_backup_off">The owner of the server turned app backups off</string>
+    <string name="server_backup_space">There is not enough space for it on the server. Delete old backups or raise the limit there</string>
+    <string name="server_backup_phone_space">There is not enough free space on this phone</string>
+    <string name="server_backup_unreachable">The NOIR server cannot be reached. NOIR tries again</string>
+    <string name="server_backup_not_made">The backup could not be made. Check the backup folder</string>
+    <string name="server_backup_other">The NOIR server answered with an error. Its log says more</string>
+</resources>

@@ -76,6 +76,10 @@ internal fun AutoBackupSection(viewModel: ChatViewModel) {
             )
         }
 
+        // These two also without automatic backups: a new phone gets its backup from the server.
+        add { AutoBackupPasswordItem(viewModel.importExport) }
+        add { ServerBackupItem(viewModel, autoBackupEnabled) }
+
         if (autoBackupEnabled) {
             // Backup period
             add {
@@ -90,8 +94,6 @@ internal fun AutoBackupSection(viewModel: ChatViewModel) {
 
             // Directory
             add { AutoBackupDirectoryItem(viewModel) }
-
-            add { AutoBackupPasswordItem(viewModel.importExport) }
 
             add {
                 val encrypted by viewModel.importExport.backupsEncrypted.collectAsState(false)

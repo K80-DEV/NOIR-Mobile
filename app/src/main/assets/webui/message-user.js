@@ -4,7 +4,7 @@ import { html } from "./html.js";
 import { CollapsibleMessageBody } from "./message-collapse.js";
 import { highlightSearch } from "./markdown.js";
 import {
-  icon, ICON_ACCOUNT_TREE, ICON_QUESTION_ANSWER, ICON_REPEAT, ICON_SCHEDULE,
+  icon, ICON_ACCOUNT_TREE, ICON_QUESTION_ANSWER, ICON_REPEAT, ICON_SCHEDULE, ICON_CHECK_CIRCLE,
   ICON_EDIT, ICON_MORE_VERT, ICON_IMAGE, ICON_CONTENT_COPY, ICON_SELECT_ALL, ICON_INFO, ICON_DELETE,
 } from "./icons.js";
 import { MoreMenu } from "./menu.js";
@@ -19,6 +19,7 @@ const SOURCE_LABELS = {
   task: [ICON_SCHEDULE, "sourceTask"],
   loop: [ICON_REPEAT, "sourceLoop"],
   subagent: [ICON_ACCOUNT_TREE, "sourceSubagent"],
+  background: [ICON_CHECK_CIRCLE, "sourceBackground"],
   ask_user: [ICON_QUESTION_ANSWER, "sourceAskUser"],
 };
 

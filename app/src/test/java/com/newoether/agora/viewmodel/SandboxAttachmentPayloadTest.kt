@@ -115,7 +115,7 @@ class SandboxAttachmentPayloadTest {
         uri = "content://picker/$name", type = type, fileName = name,
         localPath = "/private/sandbox-home/attachments/id/$name",
         storage = AttachmentStorage.LOCAL_SANDBOX_PENDING,
-        sandboxPath = "/home/agora/attachments/id/$name",
+        sandboxPath = "/home/noir/attachments/id/$name",
     )
 
     private fun artifact(path: String) = ImageArtifact(path, "image/png", 32L, 31, 47)

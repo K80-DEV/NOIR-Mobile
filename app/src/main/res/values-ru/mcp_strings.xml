@@ -33,4 +33,6 @@
     <string name="mcp_status_error">Ошибка подключения</string>
     <string name="mcp_refresh">Переподключиться</string>
     <string name="mcp_tools_count">Инструменты (%1$d)</string>
+    <string name="mcp_together">Запускать инструменты одновременно</string>
+    <string name="mcp_together_desc">Быстрее, если этот сервер может отвечать на несколько запросов сразу. Инструменты, которые по данным сервера что-то меняют, по-прежнему ждут своей очереди.</string>
 </resources>

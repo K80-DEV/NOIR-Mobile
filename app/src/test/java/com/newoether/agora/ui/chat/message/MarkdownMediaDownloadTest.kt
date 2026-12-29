@@ -66,7 +66,7 @@ class MarkdownMediaDownloadTest {
         assertTrue(markdownImageRequiresDownload("http://example.test/photo.jpg"))
         assertTrue(markdownImageRequiresDownload("shell://Quantum/F:/renders/frame.png"))
         assertFalse(markdownImageRequiresDownload("shell://Local%20Sandbox/tmp/frame.png"))
-        assertFalse(markdownImageRequiresDownload("shell://Local%20Sandbox/home/agora/frame.png"))
+        assertFalse(markdownImageRequiresDownload("shell://Local%20Sandbox/home/noir/frame.png"))
         assertFalse(markdownImageRequiresDownload("/storage/emulated/0/Download/frame.png"))
         assertFalse(markdownImageRequiresDownload("shell://Quantum/F:/renders/clip.mp4"))
     }

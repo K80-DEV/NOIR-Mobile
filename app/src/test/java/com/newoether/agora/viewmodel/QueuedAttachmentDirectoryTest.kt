@@ -101,7 +101,7 @@ class QueuedAttachmentDirectoryTest {
     private fun queued() = QueuedSend("queued", "prompt", "provider:model", listOf(SelectedAttachment(
         localId = "queued_original", uri = "file://queued", type = "file",
         localPath = File(context.filesDir, "sandbox-home/attachments/queued_original/input.bin").path,
-        sandboxPath = "/home/agora/attachments/queued_original/input.bin",
+        sandboxPath = "/home/noir/attachments/queued_original/input.bin",
         storage = AttachmentStorage.LOCAL_SANDBOX_RUNTIME,
     )), "active_run")
 }

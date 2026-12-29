@@ -26,13 +26,14 @@ class ProotProcessRunnerTest {
         val shared = temporary.newFolder("shared")
         val runner = ProotProcessRunner(context, rootfs, home) { shared }
         val command = "printf '%s' 'literal command; not interpolated by the host'"
-        val builder = runner.builder(command, "/home/agora/project")
+        val builder = runner.builder(command, "/home/noir/project")
         assertTrue(builder.command().contains("--kill-on-exit"))
+        assertTrue(builder.command().contains("--bind=${home.absolutePath}:/home/noir"))
         assertTrue(builder.command().contains("--bind=${home.absolutePath}:/home/agora"))
         assertTrue(builder.command().contains("--bind=${shared.absolutePath}:/mnt/shared"))
         assertEquals(command, builder.command().last())
-        assertEquals("/home/agora/project", builder.command()[builder.command().indexOf("-w") + 1])
-        assertEquals("/home/agora", builder.environment()["HOME"])
+        assertEquals("/home/noir/project", builder.command()[builder.command().indexOf("-w") + 1])
+        assertEquals("/home/noir", builder.environment()["HOME"])
         assertEquals(File(rootfs, "tmp").absolutePath, builder.environment()["PROOT_TMP_DIR"])
         // Maintainer scripts must not see Android's app-cache TMPDIR, which is outside the guest.
         assertEquals("/tmp", builder.environment()["TMPDIR"])

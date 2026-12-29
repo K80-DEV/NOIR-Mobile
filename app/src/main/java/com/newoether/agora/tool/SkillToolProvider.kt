@@ -232,6 +232,8 @@ class SkillToolProvider(
         })
     }
 
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = name == "skill_list" || name == "skill_read"
+
     override fun handles(name: String): Boolean = BuiltInToolNames.canonical(name) in TOOL_NAMES
 
     private fun tool(

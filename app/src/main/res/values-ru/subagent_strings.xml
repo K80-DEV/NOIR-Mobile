@@ -34,4 +34,5 @@
         <item quantity="many">%d субагентов</item>
         <item quantity="other">%d субагента</item>
     </plurals>
+    <string name="message_source_background">Завершено в фоне</string>
 </resources>

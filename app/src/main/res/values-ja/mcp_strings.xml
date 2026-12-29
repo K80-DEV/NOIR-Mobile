@@ -33,4 +33,6 @@
     <string name="mcp_status_error">接続エラー</string>
     <string name="mcp_refresh">再接続</string>
     <string name="mcp_tools_count">ツール（%1$d）</string>
+    <string name="mcp_together">ツールを同時に実行</string>
+    <string name="mcp_together_desc">このサーバーが複数のリクエストに同時に応答できる場合は速くなります。変更を行うとサーバーが示しているツールは、これまでどおり順番を待ちます。</string>
 </resources>

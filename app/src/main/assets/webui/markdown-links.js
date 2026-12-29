@@ -9,8 +9,9 @@ const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mov", "mkv", "avi", "3g
 // Kept equal to linkedMediaMimeType on the phone; SVG stays out because it can script.
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "avif"]);
 // The roots resolveMarkdownDestination reads on the phone, plus `file:` URLs over them.
-const SANDBOX_HOME = "/home/agora/";
-const LOCAL_ROOTS = [SANDBOX_HOME, "/mnt/shared/", "/storage/emulated/0/", "/storage/self/primary/", "/sdcard/"];
+// Both names of the home directory in the sandbox.
+const SANDBOX_HOMES = ["/home/noir/", "/home/agora/"];
+const LOCAL_ROOTS = [...SANDBOX_HOMES, "/mnt/shared/", "/storage/emulated/0/", "/storage/self/primary/", "/sdcard/"];
 // PATH_DELIMITERS and PATH_TRAILING_CHARS of markdownBarePathAt.
 const PATH_DELIMITERS = " \t\r\n\"'`<>()[]{}|，。；：！？、）】》”’";
 const PATH_TRAILING = ".,;:!?)]}\"'";
@@ -61,7 +62,7 @@ export function linkedMediaType(link) {
       if (decodeURIComponent(rest.slice(0, slash)).trim().toLowerCase() !== "local sandbox") return null;
       path = decodeURIComponent(rest.slice(slash));
     } catch { return null; }
-    if (!path.startsWith(SANDBOX_HOME)) return null;
+    if (!SANDBOX_HOMES.some(home => path.startsWith(home))) return null;
   } else if (!localMediaPath(raw)) return null;
   if (path.split("/").includes("..")) return null;
   const type = extension(raw);

@@ -71,7 +71,7 @@ class SandboxJobStoreTest {
     @Test fun terminalOutputAndPaginationPersistAndRuntimeTimeoutFails() = runBlocking {
         val directory = temporary.newFolder()
         val store = SandboxJobStore(directory, Mutex(), fixtureBuilder())
-        val success = parse(store.start("success", "/home/agora", 5_000, "success"))
+        val success = parse(store.start("success", "/home/noir", 5_000, "success"))
         val successId = success.string("job_id")
         await { parse(store.get(successId)).string("state") == "succeeded" }
         assertEquals(0, parse(store.get(successId))["exit_code"]!!.jsonPrimitive.int)
@@ -287,7 +287,7 @@ class SandboxJobStoreTest {
         File(directory, "$id.output").writeText(output)
         File(directory, "$id.json").writeText(buildJsonObject {
             put("jobId", id); put("command", "must not execute"); put("description", "retained")
-            put("workdir", "/home/agora"); put("timeoutMs", 1000); put("createdAt", 1L)
+            put("workdir", "/home/noir"); put("timeoutMs", 1000); put("createdAt", 1L)
             put("state", state); put("outputBytes", output.toByteArray().size)
             identity?.let { value -> put("process", buildJsonObject {
                 put("pid", value.pid); put("startTicks", value.startTicks); put("bootId", value.bootId)

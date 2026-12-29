@@ -229,6 +229,11 @@ class McpRegistry(
     fun descriptor(publicName: String): McpToolDescriptor? =
         enabledTools().firstOrNull { it.publicName == publicName }
 
+    /** Only if the user says so for the server, and not for a tool that changes something by the server's own word. */
+    fun runsTogether(publicName: String): Boolean = descriptor(publicName)?.let { tool ->
+        !tool.remote.changes && currentConfig(tool.serverId)?.runsTogether == true
+    } == true
+
     fun refresh(serverId: String) {
         scope.launch(workDispatcher) {
             if (!settings.mcpToolsEnabled.value) return@launch
@@ -280,7 +285,7 @@ class McpRegistry(
         val (descriptor, runtime) = target
 
         return try {
-            val payload = runtime.client.callTool(descriptor.remote.name, args)
+            val payload = runtime.client.callTool(descriptor.remote.name, args, together = runtime.config.runsTogether && !descriptor.remote.changes)
             val attachments = withContext(Dispatchers.IO) {
                 payload.images.map { image ->
                     imageStore.persistBase64(

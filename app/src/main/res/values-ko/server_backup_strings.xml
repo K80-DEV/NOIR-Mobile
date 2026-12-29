@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">NOIR 서버에 사본</string>
+    <string name="server_backup_desc">내 NOIR 서버에 백업을 보관하고 거기서 복원합니다</string>
+    <string name="server_backup_info">백업은 이 휴대폰을 떠나기 전에 암호화됩니다. 서버는 백업 비밀번호를 절대 받지 않습니다. 잘 보관하세요. 비밀번호가 없으면 아무도 복원할 수 없습니다.</string>
+    <string name="server_backup_auto">자동 백업 보내기</string>
+    <string name="server_backup_auto_off">자동 백업이 꺼져 있습니다. 저절로 보내려면 켜세요.</string>
+    <string name="server_backup_now">지금 백업</string>
+    <string name="server_backup_making">백업을 만드는 중…</string>
+    <string name="server_backup_fetching">가져오는 중: %1$d%%</string>
+    <string name="server_backup_used">서버: %1$s / %2$s</string>
+    <string name="server_backup_none">아직 백업이 없습니다</string>
+    <string name="server_backup_restore">복원</string>
+    <string name="server_backup_delete_ask">서버에서 이 백업을 삭제할까요? 되돌릴 수 없습니다.</string>
+    <string name="server_backup_failed">백업이 NOIR 서버에 도착하지 못했습니다</string>
+    <string name="server_backup_login">먼저 NOIR Sync에서 NOIR 서버에 로그인하세요</string>
+    <string name="server_backup_old">사용하려면 NOIR 서버를 업데이트하세요</string>
+    <string name="server_backup_off">서버 소유자가 앱 백업을 껐습니다</string>
+    <string name="server_backup_space">서버에 공간이 부족합니다. 오래된 백업을 삭제하거나 서버에서 한도를 늘리세요</string>
+    <string name="server_backup_phone_space">이 휴대폰에 여유 공간이 부족합니다</string>
+    <string name="server_backup_unreachable">NOIR 서버에 연결할 수 없습니다. NOIR가 다시 시도합니다</string>
+    <string name="server_backup_not_made">백업을 만들지 못했습니다. 백업 폴더를 확인하세요</string>
+    <string name="server_backup_other">NOIR 서버가 오류로 응답했습니다. 자세한 내용은 서버 로그에 있습니다</string>
+</resources>

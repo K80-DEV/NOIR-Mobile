@@ -35,6 +35,8 @@ internal class CallsToolProvider(
     private val installed: () -> Boolean = { context.packageManager.checkSignatures(context.packageName, PHONE) == PackageManager.SIGNATURE_MATCH },
     private val ask: suspend ((INoirCalls) -> String?) -> String? = { question -> connected(context, question) },
 ) : ToolProvider {
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = name == READ
+
     override fun handles(name: String) = name == READ || name == CHANGE
 
     /** Scheduled tasks run while nobody looks, so they do not get to see calls. */

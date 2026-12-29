@@ -7,6 +7,7 @@ import com.newoether.agora.data.local.migration.installAttachmentReferenceTrigge
 import com.newoether.agora.model.AttachmentMeta
 import com.newoether.agora.model.ImageArtifact
 import com.newoether.agora.model.MessageSegment
+import com.newoether.agora.model.SandboxHome
 import com.newoether.agora.model.SelectedAttachment
 import java.io.File
 import java.io.InputStream
@@ -257,6 +258,8 @@ class AttachmentReferenceIndex(private val database: ChatDatabase) {
         fun normalizePath(path: String): String {
             val raw = path.removePrefix("file://")
             if (raw.isBlank()) return ""
+            // The stored index keeps the first name of the sandbox home, so it stays valid without being rebuilt.
+            SandboxHome.inside(raw)?.let { return File("${SandboxHome.OLD_PATH}/$it").toPath().normalize().toString() }
             return runCatching { File(raw).canonicalPath }.getOrElse { File(raw).absolutePath }
         }
     }

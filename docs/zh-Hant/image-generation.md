@@ -10,7 +10,7 @@ NOIR 重複使用所選服務商的協定、Base URL 和認證資訊，不另存
 
 OpenAI 相容呼叫支援可選的 `size`、`n`（1–4）、`quality`、`background`、`output_format`、`output_compression`、`input_fidelity`、`moderation`、舊式 `response_format` 和本機端點的 `seed`。未提供的控制項不傳送；支援值由端點和模型決定。Gemini 原生呼叫改用 `aspect_ratio`、`image_size`；提交前會拒絕 OpenAI 專用參數和 `n > 1`。預設 `1024x1024` 僅用於 OpenAI 相容介面；Gemini 未指定專用選項時使用原生預設值。
 
-傳回的最終圖片按順序儲存在所屬工具結果中，不包含 Gemini 的思考中間圖片。啟用 Local Sandbox 時，處理後的結果寫入 `/home/agora/attachments/generated_…/`；工具傳回有序的伺服器/路徑、MIME 類型、檔案大小和尺寸，供後續編輯或檔案工具使用。沙盒不可用時會在生成前失敗，不會悄悄更換儲存位置。生成和下載保留十分鐘執行預算。服務商失敗時，不會自動修改參數再發起一次付費生成。編輯不會覆蓋參考圖或已發布的對話媒體。
+傳回的最終圖片按順序儲存在所屬工具結果中，不包含 Gemini 的思考中間圖片。啟用 Local Sandbox 時，處理後的結果寫入 `/home/noir/attachments/generated_…/`；工具傳回有序的伺服器/路徑、MIME 類型、檔案大小和尺寸，供後續編輯或檔案工具使用。沙盒不可用時會在生成前失敗，不會悄悄更換儲存位置。生成和下載保留十分鐘執行預算。服務商失敗時，不會自動修改參數再發起一次付費生成。編輯不會覆蓋參考圖或已發布的對話媒體。
 
 ## 本機圖像服務與 Qwen Image 2.1 { #local-image-services-and-qwen-image-21 }
 

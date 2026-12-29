@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">نسخة على خادم NOIR</string>
+    <string name="server_backup_desc">احتفظ بالنسخ الاحتياطية على خادم NOIR الخاص بك واستعدها منه</string>
+    <string name="server_backup_info">تُشفَّر النسخ الاحتياطية على هذا الهاتف قبل مغادرته. لا يحصل الخادم أبدًا على كلمة مرور النسخ الاحتياطي. احفظها جيدًا: بدونها لا يستطيع أحد استعادتها.</string>
+    <string name="server_backup_auto">إرسال النسخ الاحتياطية التلقائية إليه</string>
+    <string name="server_backup_auto_off">النسخ الاحتياطي التلقائي متوقف. فعّله لإرسال النسخ تلقائيًا.</string>
+    <string name="server_backup_now">النسخ الاحتياطي الآن</string>
+    <string name="server_backup_making">جارٍ إنشاء النسخة الاحتياطية…</string>
+    <string name="server_backup_fetching">جارٍ الجلب: %1$d%%</string>
+    <string name="server_backup_used">على الخادم: %1$s من %2$s</string>
+    <string name="server_backup_none">لا توجد نسخ احتياطية هناك بعد</string>
+    <string name="server_backup_restore">استعادة</string>
+    <string name="server_backup_delete_ask">حذف هذه النسخة من الخادم؟ لا يمكن التراجع عن ذلك.</string>
+    <string name="server_backup_failed">لم تصل نسخة احتياطية إلى خادم NOIR</string>
+    <string name="server_backup_login">سجّل الدخول أولًا إلى خادم NOIR ضمن NOIR Sync</string>
+    <string name="server_backup_old">حدّث خادم NOIR لاستخدام هذا</string>
+    <string name="server_backup_off">أوقف مالك الخادم النسخ الاحتياطي للتطبيق</string>
+    <string name="server_backup_space">لا توجد مساحة كافية على الخادم. احذف نسخًا قديمة أو ارفع الحد هناك</string>
+    <string name="server_backup_phone_space">لا توجد مساحة فارغة كافية على هذا الهاتف</string>
+    <string name="server_backup_unreachable">لا يمكن الوصول إلى خادم NOIR. سيحاول NOIR مجددًا</string>
+    <string name="server_backup_not_made">تعذّر إنشاء النسخة الاحتياطية. تحقق من مجلد النسخ</string>
+    <string name="server_backup_other">أجاب خادم NOIR بخطأ. يوضح سجله المزيد</string>
+</resources>

@@ -12,7 +12,7 @@ internal fun migrateSystemPromptsOnStartup(
     val defaultMigrated = migrateUnmodifiedBuiltInDefault(prompts, locale).map {
         // Once per prompt, so that a later edit by the user stays as written.
         if (it.builtInMigrationVersion >= NOIR_NAMES_VERSION) it
-        else it.withNoirNames().copy(builtInMigrationVersion = NOIR_NAMES_VERSION)
+        else it.withNoirNames().copy(builtInMigrationVersion = DefaultSystemPrompt.BUILT_IN_MIGRATION_VERSION)
     }
     val titleMigrated = migrateLegacyDefaultPromptTitle(defaultMigrated, locale)
     return migrateLegacyMessageTemplates(titleMigrated)

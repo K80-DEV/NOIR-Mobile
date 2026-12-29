@@ -7,6 +7,7 @@ import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.newoether.agora.model.SandboxHome
 
 /** Original-file ownership survives message deletion and ends only with its conversation. */
 @Entity(
@@ -36,14 +37,15 @@ interface ConversationAttachmentDirectoryDao {
 
 /** Only imported/generated children of the managed Sandbox attachment root may be reclaimed. */
 object ManagedAttachmentDirectories {
-    const val SANDBOX_ROOT = "/home/agora/attachments/"
+    const val SANDBOX_ROOT = "${SandboxHome.PATH}/attachments/"
     private val directoryPattern = Regex("[A-Za-z0-9_-]{1,128}")
 
     fun isDirectory(value: String): Boolean = directoryPattern.matches(value)
 
     fun fromSandboxPath(path: String?): String? {
-        if (path == null || !path.startsWith(SANDBOX_ROOT) || '\\' in path || '\u0000' in path) return null
-        val parts = path.removePrefix(SANDBOX_ROOT).split('/')
+        val inside = path?.let(SandboxHome::inside) ?: return null
+        if (!inside.startsWith("attachments/") || '\\' in path || '\u0000' in path) return null
+        val parts = inside.removePrefix("attachments/").split('/')
         if (parts.size < 2 || !isDirectory(parts.first()) ||
             parts.any { it.isEmpty() || it == "." || it == ".." }) return null
         return parts.first()

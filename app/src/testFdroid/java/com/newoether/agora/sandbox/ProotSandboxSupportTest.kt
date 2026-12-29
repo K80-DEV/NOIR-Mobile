@@ -42,11 +42,11 @@ class ProotSandboxSupportTest {
     @Test
     fun virtualPathsNormalizeAndPortableGlobMatchesRemainStable() {
         assertEquals("/", normalizeVirtualPath("  "))
-        assertEquals("/home/agora/file.txt", normalizeVirtualPath("home//agora/file.txt/"))
+        assertEquals("/home/noir/file.txt", normalizeVirtualPath("home//noir/file.txt/"))
         assertEquals(
-            listOf("/home/agora/readme.md"),
+            listOf("/home/noir/readme.md"),
             globMatch(
-                files = listOf("/home/agora/readme.md", "/home/agora/image.png"),
+                files = listOf("/home/noir/readme.md", "/home/noir/image.png"),
                 pattern = "*.md",
             ),
         )
@@ -60,16 +60,16 @@ class ProotSandboxSupportTest {
         val resolver = SandboxPathResolver(
             rootfsDir = rootfs,
             homeMountDir = home,
-            homeMountPath = "/home/agora",
+            homeMountPath = "/home/noir",
             sharedStorageMountPath = "/mnt/shared",
             sharedStorageHostDir = { shared },
         )
 
-        assertEquals(File(home, "note.txt").canonicalFile, resolver.resolvePath("/home/agora/note.txt"))
+        assertEquals(File(home, "note.txt").canonicalFile, resolver.resolvePath("/home/noir/note.txt"))
         assertEquals(File(shared, "photo.png").canonicalFile, resolver.resolvePath("/mnt/shared/photo.png"))
         assertEquals(File(rootfs, "etc/hosts").canonicalFile, resolver.resolvePath("/etc/hosts"))
 
-        val escaped = runCatching { resolver.resolvePath("/home/agora/../../escape") }
+        val escaped = runCatching { resolver.resolvePath("/home/noir/../../escape") }
         assertTrue(escaped.exceptionOrNull() is IllegalArgumentException)
     }
 
@@ -132,7 +132,7 @@ class ProotSandboxSupportTest {
             val (files, globTruncated) = manager.fileGlob("*.txt", "", null)
             assertEquals(1_000, files.size)
             assertTrue(globTruncated)
-            assertTrue(files.all { it.startsWith("/home/agora/") })
+            assertTrue(files.all { it.startsWith("/home/noir/") })
             assertTrue(manager.fileGrep("[", "", "").isFailure)
 
             File(home, "matches.log").writeText(
@@ -193,7 +193,7 @@ class ProotSandboxSupportTest {
         try {
             val target = File(filesDir, "sandbox-home/nested/file.txt")
             val error = manager.fileWrite(
-                "/home/agora/nested/file.txt",
+                "/home/noir/nested/file.txt",
                 "complete content",
             )
 
@@ -258,7 +258,7 @@ class ProotSandboxSupportTest {
         }
         try {
             val error = manager.fileWrite(
-                "/home/agora/existing.txt",
+                "/home/noir/existing.txt",
                 "updated content",
             )
 

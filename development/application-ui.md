@@ -629,7 +629,7 @@ installed and available to select a link. Disabling it makes new supported conte
 preferences. An unavailable requested link or incompatible draft blocks submission until resolved.
 Every composer tile can retain its own choice. Apply changes just that draft item, preserving its id,
 order and immutable staged source. Never reproject historical or queued inputs from current preferences.
-Link import preserves the original bytes at `/home/agora/attachments/<id>/<name>`. A linked PDF
+Link import preserves the original bytes at `/home/noir/attachments/<id>/<name>`. A linked PDF
 uses its first page as a cover and exposes the entire document to tools. Inline PDFs above 24 pages use
 lazy Android page thumbnails and rasterize only selected pages for dispatch. Video automatic frame
 counts stop at 16, without changing the manual selection range.

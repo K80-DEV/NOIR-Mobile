@@ -16,6 +16,8 @@ import kotlinx.serialization.json.jsonObject
 
 /** Uses the ordinary tool executor; Room fences mutations to the authorized live Run/pass. */
 class TodoToolProvider(private val conversations: ConversationRepository) : ToolProvider {
+    override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = name == "todo_read"
+
     override fun handles(name: String) = BuiltInToolNames.canonical(name) in setOf("todo_read", "todo_update")
 
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> {

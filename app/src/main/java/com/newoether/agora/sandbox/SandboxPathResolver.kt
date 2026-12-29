@@ -1,5 +1,6 @@
 package com.newoether.agora.sandbox
 
+import com.newoether.agora.model.SandboxHome
 import com.newoether.agora.util.SHELL_FILE_SEARCH_SKIPPED_DIRS
 import java.io.File
 import java.nio.file.Files
@@ -19,12 +20,15 @@ internal class SandboxPathResolver(
     private val sharedStorageMountPath: String,
     private val sharedStorageHostDir: () -> File?,
 ) {
+    private val oldHomePath = if (homeMountPath == SandboxHome.PATH) SandboxHome.OLD_PATH else ""
+    private val mountPaths = listOf(homeMountPath, oldHomePath, sharedStorageMountPath).filter { it.isNotEmpty() }
+
     fun ensureSandboxMountTargets() {
         check(homeMountDir.isDirectory || homeMountDir.mkdirs()) { "Cannot create sandbox home" }
         // Resolve without bind mounts so an archive-provided parent link cannot make mkdirs
         // follow an absolute guest target on the Android host.
         val rootfsOnly = SandboxPathResolver(rootfsDir, rootfsDir, "", "") { null }
-        for (mount in listOf(homeMountPath, sharedStorageMountPath).filter { it.isNotEmpty() }) {
+        for (mount in mountPaths) {
             val target = rootfsOnly.resolvePath(mount)
             check(target.isDirectory || target.mkdirs()) { "Cannot create sandbox mount target: $mount" }
         }
@@ -49,6 +53,9 @@ internal class SandboxPathResolver(
                         "Invalid sandbox path: $path"
                     }
                     components.add(component)
+                    if (oldHomePath.isNotEmpty() && "/" + components.joinToString("/") == oldHomePath) {
+                        components[components.lastIndex] = homeMountPath.substringAfterLast('/')
+                    }
                     val mapped = mapVirtualPath(components)
                     if (
                         Files.isSymbolicLink(mapped.file.toPath()) &&
@@ -73,8 +80,8 @@ internal class SandboxPathResolver(
 
     private fun leadsToMount(components: List<String>, pending: ArrayDeque<String>): Boolean {
         val current = "/" + components.joinToString("/")
-        for (mount in listOf(homeMountPath, sharedStorageMountPath)) {
-            if (mount.isEmpty() || !mount.startsWith("$current/")) continue
+        for (mount in mountPaths) {
+            if (!mount.startsWith("$current/")) continue
             val suffix = mount.removePrefix("$current/").split('/')
             if (pending.take(suffix.size) == suffix) return true
         }

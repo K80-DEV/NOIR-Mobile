@@ -4,7 +4,7 @@ The integrated PRoot environment runs Linux commands on your device. Choose Alpi
 
 ## Availability
 
-NOIR includes a Linux sandbox. Enable Local Sandbox and use sandbox links to share selected attachments under `/home/agora/attachments`. Picking files works without All files access. If you allow it, shared storage of the phone can be mounted at `/mnt/shared`.
+NOIR includes a Linux sandbox. Enable Local Sandbox and use sandbox links to share selected attachments under `/home/noir/attachments`. Picking files works without All files access. If you allow it, shared storage of the phone can be mounted at `/mnt/shared`.
 
 ## Choose and install a distribution
 
@@ -16,7 +16,7 @@ Choosing a distribution does not download it. Tap the **Install** row to downloa
 
 The dashboard shows the selected distribution and version. Install, remove, or upgrade packages through the existing controls. Quick-install suggestions use that distribution’s package names: Alpine uses `apk` and `build-base`, while Debian and Ubuntu use `apt` and `build-essential`. Installed packages stay with their distribution.
 
-All distributions share `/home/agora`, including attachments and your working files. Switching distributions does not copy or remove those files. Programs installed inside a distribution, including virtual environments and compiled binaries, may depend on that distribution and may need to be installed again for another one.
+All distributions share `/home/noir`, including attachments and your working files. Before version 0.9.3 this folder was called `/home/agora`; that name still leads to it. Switching distributions does not copy or remove those files. Programs installed inside a distribution, including virtual environments and compiled binaries, may depend on that distribution and may need to be installed again for another one.
 
 The dashboard shows approximate private file usage for the selected Linux system and the shared home directory, including attachments. Shared storage is excluded. There is no enforced 2 GB sandbox quota; available space depends on the device’s remaining storage.
 

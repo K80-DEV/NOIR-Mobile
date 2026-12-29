@@ -57,6 +57,8 @@ A `.noir` export is a ZIP archive. If you protect it with a password, all of it 
 
 If you turn on [Copy in Nextcloud](import-export.md#keep-a-copy-in-nextcloud), automatic backups are also sent to the Nextcloud that you name, and to nobody else. They are encrypted with your backup password first. That Nextcloud can see when a backup was made, how large it is, and the model name of your phone, which is part of the folder name. The access is stored encrypted on the phone and is never in an export.
 
+If you turn on [Copy on the NOIR server](import-export.md#keep-a-copy-on-your-noir-server) or tap **Back up now** there, encrypted backups go to the NOIR server that you signed in to. It cannot read them. It sees their size, their date and the model name of the phone.
+
 The tokens of your [connections](connections.md) are never in an export or backup. API keys and connections go to your own NOIR server only if you turn on [key sync](noir-sync.md#sync-keys).
 
 ## Proxy and transport

@@ -58,6 +58,9 @@ class GenerationManager(
 ) {
     var onMessagePersisted: ((messageId: String, text: String) -> Unit)? = null
 
+    /** Brings what a lookup in the background found to its chat. Null where nobody waits for it. */
+    internal var onLookupDone: ((chat: String, text: String) -> Unit)? = null
+
     /** User-confirmation gate for remote shell mutations. Set by the ViewModel.
      *  Returns true to proceed, false to deny. */
     var onConfirmShellCommand: (suspend (
@@ -175,6 +178,9 @@ class GenerationManager(
         var endedForFollowUp = false
         var followUpParentMessageId: String? = null
         val output = GenerationOutputAccumulator(toolExecutor, config.providerName)
+        var offered = emptySet<String>()
+        val early = EarlyReads { name, arguments -> toolExecutor.early(name, arguments, ctx, offered) }
+        val repeated = RepeatedCalls()
         var parentId: String? = null
         var modelRunSequence = -1L
         var toolPath = emptyList<ChatMessage>()
@@ -217,6 +223,7 @@ class GenerationManager(
         try {
             requireRegisteredProvider(providerInstances, config.providerName)
             onLoadingChange(true)
+            if (!config.rejectToolCalls) toolExecutor.turnBegins(conversationId)
             // Slot ownership (generating flag / active set) is claimed synchronously by the
             // controller before this coroutine runs — GenerationManager no longer touches it.
             com.newoether.agora.util.CrashReporter.note("generate")
@@ -295,6 +302,7 @@ class GenerationManager(
                 ?.let { prompt -> currentPath + initialUserMessage(currentPath.lastOrNull(), prompt) }
                 ?: currentPath
             val rejectToolCalls = config.rejectToolCalls
+            if (!rejectToolCalls) offered = providerConfig.tools.orEmpty().mapTo(linkedSetOf()) { it.function.name }
             val goingOn = KeepGoing(models, models::startRequest, mayRemind = !rejectToolCalls)
 
             var toolCallData: ToolCallData? = null
@@ -362,6 +370,8 @@ class GenerationManager(
                         conversationId = conversationId,
                         authorizedToolNames = providerConfig.tools.orEmpty()
                             .mapTo(linkedSetOf()) { it.function.name },
+                        early = early,
+                        repeated = repeated,
                         rejectionText = COMPACT_TOOL_CALL_REJECTED.takeIf { rejectToolCalls },
                         // file_view_image results reuse this generation's transcription flow when
                         // image transcription is enabled for the current model.
@@ -406,6 +416,7 @@ class GenerationManager(
                 messages: List<ChatMessage>,
                 onFirstEvent: (() -> Unit)? = null,
             ): ProviderPassOutcome {
+                early.requestBegins()
                 val providerAnswerStart = output.totalText.length
                 output.beginProviderRequest()
                 models.startRequest()
@@ -462,6 +473,7 @@ class GenerationManager(
                                         }
                                     },
                                 )
+                                early.hear(event)
                             },
                         ),
                     )
@@ -668,6 +680,8 @@ class GenerationManager(
                     "Error: ${e.localizedMessage?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName}"
             }
         } finally {
+            early.end()
+            if (!config.rejectToolCalls) toolExecutor.turnEnds(conversationId, onLookupDone.takeIf { output.currentStatus != MessageStatus.STOPPED })
             // Fence the asynchronous checkpoint lane before any terminal transaction. Without
             // this join, an older SENDING snapshot could finish after SUCCESS/STOPPED and revive
             // the exact UI state the terminal write just closed.

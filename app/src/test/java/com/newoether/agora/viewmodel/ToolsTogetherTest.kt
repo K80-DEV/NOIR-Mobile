@@ -21,6 +21,7 @@ class ToolsTogetherTest {
         private var running = 0
         override fun definitions(ctx: GenerationContext): List<ToolDefinition> = emptyList()
         override fun handles(name: String) = true
+        override fun onlyReads(name: String, arguments: String, ctx: GenerationContext) = name.startsWith("web_") || "find" in arguments
         override suspend fun execute(name: String, arguments: String, ctx: GenerationContext) = error("not used")
         override suspend fun executeOneShotResult(name: String, arguments: String, ctx: GenerationContext): ToolExecutionResult {
             order += "$name begins"

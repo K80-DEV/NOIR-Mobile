@@ -493,7 +493,7 @@ class AppContainer(
     // ── Auto Backup ───────────────────────────────────────────
 
     val autoBackupManager: AutoBackupManager by lazy {
-        AutoBackupManager(appContext, settingsManager, memoryManager, skillManager)
+        AutoBackupManager(appContext, settingsManager, memoryManager, skillManager) { noir }
     }
 
     internal val updatePreferences by lazy { com.newoether.agora.update.UpdatePreferences(appContext.dataStore, appScope) }

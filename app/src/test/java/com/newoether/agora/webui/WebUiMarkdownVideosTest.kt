@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WebUiMarkdownVideosTest {
-    private val link = "shell://Local%20Sandbox/home/agora/clip.mp4"
+    private val link = "shell://Local%20Sandbox/home/noir/clip.mp4"
     private fun message(source: String) = ChatMessage(id = "m", text = source,
         participant = Participant.MODEL, status = MessageStatus.SUCCESS)
 
@@ -55,7 +55,7 @@ class WebUiMarkdownVideosTest {
     }
 
     @Test fun textLinksAdmitOnlyNamedLocalImagesAndVideos() {
-        val image = "/home/agora/out/plot.png"
+        val image = "/home/noir/out/plot.png"
         for (source in listOf("见 $image。", "[图]($image)", "[图](<$image>)", "[图][r]\n\n[r]: $image")) {
             assertTrue(source, message(source).ownsMarkdownLinkedMedia(image, "answer"))
         }
@@ -63,8 +63,8 @@ class WebUiMarkdownVideosTest {
         assertFalse(message("$image.bak").ownsMarkdownLinkedMedia(image, "answer"))
         assertFalse(message("x$image").ownsMarkdownLinkedMedia(image, "answer"))
         assertFalse(message("nothing").ownsMarkdownLinkedMedia(image, "answer"))
-        assertFalse(message("/home/agora/a.pdf").ownsMarkdownLinkedMedia("/home/agora/a.pdf", "answer"))
-        assertFalse(message("/home/agora/a.svg").ownsMarkdownLinkedMedia("/home/agora/a.svg", "answer"))
+        assertFalse(message("/home/noir/a.pdf").ownsMarkdownLinkedMedia("/home/noir/a.pdf", "answer"))
+        assertFalse(message("/home/noir/a.svg").ownsMarkdownLinkedMedia("/home/noir/a.svg", "answer"))
         assertFalse(message("/etc/a.png").ownsMarkdownLinkedMedia("/etc/a.png", "answer"))
         val remote = "shell://Quantum/F:/a.png"
         assertFalse(message("[x]($remote)").ownsMarkdownLinkedMedia(remote, "answer"))
@@ -97,7 +97,7 @@ class WebUiMarkdownVideosTest {
         assertTrue(video is WebUiMarkdownVideoSource.Local)
         assertEquals(file.canonicalFile, (video as WebUiMarkdownVideoSource.Local).file)
         assertEquals("video/mp4", video.mimeType)
-        assertNull(videos.open("c", "m", "shell://Local%20Sandbox/home/agora/other.mp4"))
+        assertNull(videos.open("c", "m", "shell://Local%20Sandbox/home/noir/other.mp4"))
         assertNull(videos.open("other", "m", link))
         assertNull(videos.open("c", "m", "shell://Quantum/F:/private.mp4"))
     }
@@ -145,9 +145,9 @@ class WebUiMarkdownVideosTest {
 
     @Test fun videoMimeTypesFollowTheContainerExtension() {
         assertEquals("video/mp4", videoMimeType(link))
-        assertEquals("video/webm", videoMimeType("/home/agora/a.WEBM"))
+        assertEquals("video/webm", videoMimeType("/home/noir/a.WEBM"))
         assertEquals("video/quicktime", videoMimeType("https://example.test/a.mov?x=1"))
         assertEquals("video/x-matroska", videoMimeType("shell://Quantum/F:/a.mkv"))
-        assertEquals("video/mp4", videoMimeType("/home/agora/unknown"))
+        assertEquals("video/mp4", videoMimeType("/home/noir/unknown"))
     }
 }

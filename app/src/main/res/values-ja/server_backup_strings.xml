@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">NOIR サーバーへのコピー</string>
+    <string name="server_backup_desc">自分の NOIR サーバーにバックアップを保存し、そこから復元します</string>
+    <string name="server_backup_info">バックアップは送信前にこのスマホで暗号化されます。サーバーにバックアップのパスワードが渡ることはありません。大切に保管してください。パスワードがないと誰も復元できません。</string>
+    <string name="server_backup_auto">自動バックアップを送信する</string>
+    <string name="server_backup_auto_off">自動バックアップがオフです。自動で送信するにはオンにしてください。</string>
+    <string name="server_backup_now">今すぐバックアップ</string>
+    <string name="server_backup_making">バックアップを作成中…</string>
+    <string name="server_backup_fetching">取得中: %1$d%%</string>
+    <string name="server_backup_used">サーバー上: %1$s / %2$s</string>
+    <string name="server_backup_none">まだバックアップはありません</string>
+    <string name="server_backup_restore">復元</string>
+    <string name="server_backup_delete_ask">このバックアップをサーバーから削除しますか？元に戻せません。</string>
+    <string name="server_backup_failed">バックアップが NOIR サーバーに届きませんでした</string>
+    <string name="server_backup_login">まず NOIR Sync で NOIR サーバーにサインインしてください</string>
+    <string name="server_backup_old">使用するには NOIR サーバーを更新してください</string>
+    <string name="server_backup_off">サーバーの所有者がアプリのバックアップをオフにしています</string>
+    <string name="server_backup_space">サーバーの空き容量が足りません。古いバックアップを削除するか、サーバー側で上限を上げてください</string>
+    <string name="server_backup_phone_space">このスマホの空き容量が足りません</string>
+    <string name="server_backup_unreachable">NOIR サーバーに接続できません。NOIR が再試行します</string>
+    <string name="server_backup_not_made">バックアップを作成できませんでした。保存先フォルダを確認してください</string>
+    <string name="server_backup_other">NOIR サーバーがエラーを返しました。詳しくはサーバーのログを確認してください</string>
+</resources>

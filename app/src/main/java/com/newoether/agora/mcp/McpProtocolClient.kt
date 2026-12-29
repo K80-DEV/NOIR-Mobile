@@ -29,7 +29,8 @@ internal fun isUnsupportedMcpProtocolVersion(error: Throwable): Boolean {
  * Shared MCP JSON-RPC lifecycle.
  *
  * Transport-specific connection/session behavior lives behind [McpClientTransport]. Requests are
- * serialized because initialization and session replacement must be observed atomically.
+ * serialized because initialization and session replacement must be observed atomically. Only calls
+ * that the user allows to run together are sent side by side once the session is ready.
  */
 internal class McpProtocolClient(
     endpoint: String,
@@ -95,6 +96,10 @@ internal class McpProtocolClient(
                                 put("type", "object")
                                 put("properties", buildJsonObject {})
                             },
+                        changes = obj["annotations"]?.asObjectOrNull().let { hints ->
+                            fun hint(name: String) = (hints?.get(name) as? JsonPrimitive)?.contentOrNull
+                            hint("readOnlyHint") == "false" || hint("destructiveHint") == "true" && hint("readOnlyHint") != "true"
+                        },
                     )
                 }
                 cursor = (result["nextCursor"] as? JsonPrimitive)
@@ -106,27 +111,47 @@ internal class McpProtocolClient(
         }
     }
 
-    suspend fun callTool(name: String, arguments: JsonObject): McpCallPayload = mutex.withLock {
-        retryAfterSessionExpiry {
-            ensureInitializedLocked()
+    suspend fun callTool(name: String, arguments: JsonObject, together: Boolean = false): McpCallPayload {
+        if (!together || transportType != McpTransportType.STREAMABLE_HTTP) {
+            return mutex.withLock {
+                retryAfterSessionExpiry { ensureInitializedLocked() }
+                try {
+                    call(name, arguments)
+                } catch (error: McpSessionExpiredException) {
+                    forgetSession()
+                    throw error
+                }
+            }
         }
-        try {
-            val result = requestLocked(
-                method = "tools/call",
-                params = buildJsonObject {
-                    put("name", name)
-                    put("arguments", arguments)
-                },
-            )
-            parseCallPayload(result)
+        val session = mutex.withLock {
+            retryAfterSessionExpiry { ensureInitializedLocked() }
+            initializedGeneration
+        }
+        return try {
+            call(name, arguments)
         } catch (error: McpSessionExpiredException) {
-            // Recover for the next independent invocation without replaying this tool request.
-            initialized = false
-            initializedGeneration = null
-            transport.resetSession()
+            // Another call may have started a new session already.
+            mutex.withLock { if (initializedGeneration == session) forgetSession() }
             throw error
         }
     }
+
+    /** Recover for the next independent invocation without replaying this tool request. */
+    private fun forgetSession() {
+        initialized = false
+        initializedGeneration = null
+        transport.resetSession()
+    }
+
+    private suspend fun call(name: String, arguments: JsonObject): McpCallPayload = parseCallPayload(
+        requestLocked(
+            method = "tools/call",
+            params = buildJsonObject {
+                put("name", name)
+                put("arguments", arguments)
+            },
+        ),
+    )
 
     override fun close() {
         initialized = false

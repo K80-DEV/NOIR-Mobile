@@ -9,6 +9,7 @@ import com.newoether.agora.model.AttachmentStorage
 import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.ImageArtifact
 import com.newoether.agora.model.Participant
+import com.newoether.agora.model.SandboxHome
 import com.newoether.agora.model.SelectedAttachment
 import com.newoether.agora.model.hasMeasuredFactsFor
 import com.newoether.agora.model.previewImagePath
@@ -510,7 +511,7 @@ internal class AttachmentImportProcessor(
                             // The cover is display-only. Restore the last inline page selection on return.
                             originalPages = attachment.originalPages,
                             fileName = fileName, fileSize = copy.bytesCopied,
-                            localPath = target.absolutePath, sandboxPath = "/home/agora/$relativePath",
+                            localPath = target.absolutePath, sandboxPath = "${SandboxHome.PATH}/$relativePath",
                         ),
                         createdPaths = resolved.createdPaths + target.absolutePath,
                         obsoletePaths = listOf(stagedFile.absolutePath),

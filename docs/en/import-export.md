@@ -39,6 +39,18 @@ NOIR can also send every automatic backup to your own Nextcloud, so you still ha
 
 To restore, choose **Import** on the phone. With the Nextcloud app installed, you can pick the file there directly; otherwise download it in the browser first. You need the password of the backup.
 
+## Keep a Copy on Your NOIR Server
+
+If you use your own NOIR server, it can keep the backups of the app, too. Sign in under **NOIR Sync**, turn on **Encrypt automatic backups**, and open **Copy on the NOIR server**.
+
+- **Send automatic backups there** sends each one by itself, by default over Wi-Fi without a data limit, and keeps the newest seven. **Back up now** makes one at once, over any network, also without automatic backups.
+- The phone encrypts the backup before it leaves. The server never gets the password, and it refuses a backup that is not encrypted. Whoever looks into the server sees only the size, the date and the name of the phone's folder.
+- Backups go in checked pieces. When the connection breaks off, NOIR continues where it was.
+- The list shows the backups of all your phones with this account. **Restore** fetches one, asks for its password if this phone does not know it, and then shows the same choices as any import. So a new phone only needs the sign-in and the password.
+- If you sign in with another account, NOIR sends nothing there until you turn it on again.
+
+Each account has 50 GB on the server, unless its owner chose something else. On the website you find the backups under **Settings → Connections → NOIR app**, where you can download and delete them. They are not part of the server's own backup.
+
 ## Import
 
 Before a native import, NOIR loads a preview and lists the categories present. Choose **Merge**, **Replace**, or **Skip** independently for conversations, memories, system prompts, settings, API keys, meetings, and the local sandbox. An archive version the installed app does not support displays an error and disables the Import confirmation.
@@ -76,7 +88,7 @@ Tick **Local Sandbox** in an export or in the automatic backup to include it. Th
 - **Merge** keeps the newer version of each of your files, adds what is missing and deletes nothing. A Linux system with its packages cannot be merged, so one that is already installed here stays as it is, and a missing one is added.
 - **Replace** takes your files and the Linux systems from the backup. Linux systems that are not in the backup stay.
 
-Sandbox links in old chats are not restored, but the files are in `/home/agora/attachments`. Shared storage is never included. If a command is still running in the sandbox, the backup is made without it and NOIR tells you.
+Sandbox links in old chats are not restored, but the files are in `/home/noir/attachments`. Shared storage is never included. If a command is still running in the sandbox, the backup is made without it and NOIR tells you.
 
 If someone changed a backup so that files would end up outside the sandbox, NOIR leaves those out, imports the rest and warns you. A damaged backup is refused, and nothing is changed. Older NOIR versions and Agora may not open a backup that contains the sandbox.
 

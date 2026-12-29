@@ -38,7 +38,7 @@ class ProotRootfsInstallerTest {
             File(rootfs, "etc/apt/sources.list").readText(),
         )
         assertFalse(File(rootfs, "var/lib/apt/lists/deb.debian.org_debian_dists_trixie_InRelease").exists())
-        assertTrue(File(rootfs, "etc/passwd").readText().startsWith("root:x:0:0:root:/home/agora:/bin/bash\n"))
+        assertTrue(File(rootfs, "etc/passwd").readText().startsWith("root:x:0:0:root:/home/noir:/bin/bash\n"))
         assertTrue(File(rootfs, "etc/passwd").readText().contains("apt:x:42:42:apt:/nonexistent:/usr/sbin/nologin"))
         assertEquals("#!/bin/sh\nexit 101\n", File(rootfs, "usr/sbin/policy-rc.d").readText())
         assertTrue(File(rootfs, "usr/sbin/policy-rc.d").canExecute())
@@ -49,7 +49,7 @@ class ProotRootfsInstallerTest {
         assertFalse(aptConfig.contains("Verify-Peer"))
         assertTrue(File(rootfs, "etc/profile.d/agora-sandbox.sh").readText().contains("DEBIAN_FRONTEND=noninteractive"))
         assertTrue(File(rootfs, "var/lib/apt/lists/partial").isDirectory)
-        assertTrue(File(rootfs, "home/agora").isDirectory)
+        assertTrue(File(rootfs, "home/noir").isDirectory)
     }
 
     @Test

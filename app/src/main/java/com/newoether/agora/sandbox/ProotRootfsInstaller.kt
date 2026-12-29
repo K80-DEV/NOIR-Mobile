@@ -1,5 +1,6 @@
 package com.newoether.agora.sandbox
 
+import com.newoether.agora.model.SandboxHome
 import java.io.File
 import java.io.FilterInputStream
 import java.io.InputStream
@@ -182,7 +183,7 @@ internal class ProotRootfsInstaller(
         rootfs: File,
         mirror: SandboxMirror = SandboxMirror.OFFICIAL,
     ) {
-        listOf("tmp", "run", "dev", "proc", "sys", "home/agora", "mnt/shared", "var/lock").forEach {
+        listOf("tmp", "run", "dev", "proc", "sys", "home/noir", "home/agora", "mnt/shared", "var/lock").forEach {
             directory(rootfs, it)
         }
         directory(rootfs, "tmp").apply {
@@ -196,7 +197,7 @@ internal class ProotRootfsInstaller(
         val updatedPasswd = passwd.readText().lineSequence().joinToString("\n") { line ->
             val fields = line.split(':').toMutableList()
             if (fields.size >= 7 && fields[0] == "root" && fields[2] == "0") {
-                fields[5] = "/home/agora"
+                fields[5] = SandboxHome.PATH
                 fields.joinToString(":")
             } else {
                 line

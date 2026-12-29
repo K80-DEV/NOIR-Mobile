@@ -282,7 +282,7 @@ OpenAI options are omitted unless supplied; Gemini rejects incompatible OpenAI c
 submission. Each request admits at most ten references and four output images, subject to lower
 model-specific limits; native Gemini accepts n=1. Every final response image is attached in wire
 order, excluding Gemini thought images. When Local Sandbox is enabled, ToolImageStore publishes
-prepared outputs directly under `/home/agora/attachments/generated_<id>/` through the existing
+prepared outputs directly under `/home/noir/attachments/generated_<id>/` through the existing
 SandboxManager path resolver. Tool result text includes ordered server/path, MIME, byte-length and
 measured-dimension descriptors so later edits and file tools can reuse them. ProviderMessageProjector
 and current-round request projection recognize this persisted descriptor and omit the generated

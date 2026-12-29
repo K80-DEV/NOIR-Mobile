@@ -264,7 +264,7 @@ class ShellToolProviderTest {
             val result = provider.execute(
                 "file_write",
                 buildJsonObject {
-                    put("path", "/home/agora/large.txt")
+                    put("path", "/home/noir/large.txt")
                     put("content", oversized)
                 }.toString(),
                 GenerationContext(shellEnabled = true),
@@ -279,9 +279,9 @@ class ShellToolProviderTest {
             val ctx = GenerationContext(shellEnabled = true)
             // An unknown server keeps the check side-effect free; the content error must still come first.
             listOf(
-                """{"path":"/home/agora/a.txt","server":"no-such-server"}""",
-                """{"path":"/home/agora/a.txt","server":"no-such-server","content":null}""",
-                """{"path":"/home/agora/a.txt","server":"no-such-server","content":{"x":1}}""",
+                """{"path":"/home/noir/a.txt","server":"no-such-server"}""",
+                """{"path":"/home/noir/a.txt","server":"no-such-server","content":null}""",
+                """{"path":"/home/noir/a.txt","server":"no-such-server","content":{"x":1}}""",
             ).forEach { arguments ->
                 assertTrue(
                     provider.execute("file_write", arguments, ctx).contains("content is required"),
@@ -291,7 +291,7 @@ class ShellToolProviderTest {
             assertFalse(
                 provider.execute(
                     "file_write",
-                    """{"path":"/home/agora/a.txt","server":"no-such-server","content":""}""",
+                    """{"path":"/home/noir/a.txt","server":"no-such-server","content":""}""",
                     ctx,
                 ).contains("content is required"),
             )

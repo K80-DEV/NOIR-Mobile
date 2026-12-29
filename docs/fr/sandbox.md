@@ -16,7 +16,7 @@ Le choix d'une distribution ne le télécharge pas. Appuyez sur la ligne **Insta
 
 Le tableau de bord affiche la distribution et la version sélectionnées. Installez, supprimez ou mettez à niveau des packages via les contrôles existants. Suggestions d'installation rapide Utilisez les noms de package de cette distribution : Alpine utilise `apk` et `build-base`, tandis que Debian et Ubuntu utilisent `apt` et `build-essential`. Les packages installés restent avec leur distribution.
 
-Toutes les distributions partagent `/home/agora`, y compris les pièces jointes et vos fichiers de travail. Changer de distribution ne copie ni ne supprime ces fichiers. Les programmes installés dans une distribution, y compris les environnements virtuels et les fichiers binaires compilés, peuvent dépendre de cette distribution et doivent être réinstallés pour un autre.
+Toutes les distributions partagent `/home/noir`, y compris les pièces jointes et vos fichiers de travail. Changer de distribution ne copie ni ne supprime ces fichiers. Les programmes installés dans une distribution, y compris les environnements virtuels et les fichiers binaires compilés, peuvent dépendre de cette distribution et doivent être réinstallés pour un autre.
 
 Le tableau de bord affiche une utilisation approximative des fichiers privés pour le système Linux sélectionné et le répertoire personnel partagé, y compris les pièces jointes. Le stockage partagé est exclu. Il n'y a pas de quota de sandbox de 2 Go appliqué ; L'espace disponible dépend du stockage restant de l'appareil.
 

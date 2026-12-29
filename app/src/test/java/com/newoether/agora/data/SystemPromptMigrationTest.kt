@@ -82,10 +82,11 @@ class SystemPromptMigrationTest {
             DefaultSystemPrompt.versionBeforeHtmlFileEmbedGuidanceForMigration(Locale.ENGLISH),
             DefaultSystemPrompt.versionBeforeHtmlModesGuidanceForMigration(Locale.ENGLISH),
             DefaultSystemPrompt.versionBeforeMemoryCatalog(),
+            DefaultSystemPrompt.versionBeforeHomeNameForMigration(Locale.ENGLISH),
             DefaultSystemPrompt.versionNamedAgoraForMigration(Locale.ENGLISH),
         )
         val current = DefaultSystemPrompt.create(Locale.ENGLISH)
-        assertFalse(current.resolvedSystemItems.any { it.value.contains("Agora") })
+        assertFalse(current.resolvedSystemItems.any { it.value.contains("agora", ignoreCase = true) })
         assertTrue(versions.last().resolvedSystemItems.any { it.value.contains("Agora") })
         versions.forEachIndexed { index, original ->
             val stored = original.copy(id = "historic-$index")

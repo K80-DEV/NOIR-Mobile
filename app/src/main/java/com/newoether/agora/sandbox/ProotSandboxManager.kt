@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Environment
 import com.newoether.agora.R
 import com.newoether.agora.data.repository.SettingsRepository
+import com.newoether.agora.model.SandboxHome
 import com.newoether.agora.util.ShellFileEdit
 import com.newoether.agora.util.ShellFileEditResult
 import com.newoether.agora.util.ShellFileReadResult
@@ -70,7 +71,7 @@ class ProotSandboxManager internal constructor(
         const val UNUSED_WAIT_NANOS = 20_000_000_000L
     }
 
-    private val homeMountPath = "/home/agora"
+    private val homeMountPath = SandboxHome.PATH
     private val sharedStorageMountPath = "/mnt/shared"
     private fun rootfs(distribution: SandboxDistribution = _distribution.value) =
         File(context.filesDir, "${distribution.id}-rootfs")
@@ -200,8 +201,8 @@ class ProotSandboxManager internal constructor(
         val passwd = resolver().resolvePath("/etc/passwd")
         if (passwd.isFile) {
             val content = passwd.readText()
-            val updated = content.replace(Regex("^(root:[^:]*:0:0:[^:]*:)/root(:)", RegexOption.MULTILINE),
-                "$1/home/agora$2")
+            val updated = content.replace(Regex("^(root:[^:]*:0:0:[^:]*:)(?:/root|/home/agora)(:)", RegexOption.MULTILINE),
+                "$1${SandboxHome.PATH}$2")
             if (updated != content) passwd.writeText(updated)
         }
         return true

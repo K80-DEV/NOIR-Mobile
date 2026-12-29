@@ -16,7 +16,7 @@ Escolher uma distribuição não o baixa. Toque na linha **Instalar** para baixa
 
 O painel mostra a distribuição e a versão selecionadas. Instale, remova ou atualize os pacotes por meio dos controles existentes. Sugestões de instalação rápida usam nomes de pacotes dessa distribuição: Alpine usa `apk` e `build-base`, enquanto Debian e Ubuntu usam `apt` e `build-essential`. Os pacotes instalados permanecem com sua distribuição.
 
-Todas as distribuições compartilham `/home/agora`, incluindo anexos e seus arquivos de trabalho. Alternar distribuições não copia ou remove esses arquivos. Programas instalados em uma distribuição, incluindo ambientes virtuais e binários compilados, podem depender dessa distribuição e podem precisar ser instalados novamente para outro.
+Todas as distribuições compartilham `/home/noir`, incluindo anexos e seus arquivos de trabalho. Alternar distribuições não copia ou remove esses arquivos. Programas instalados em uma distribuição, incluindo ambientes virtuais e binários compilados, podem depender dessa distribuição e podem precisar ser instalados novamente para outro.
 
 O painel mostra o uso aproximado de arquivo privado para o sistema Linux selecionado e o diretório inicial compartilhado, incluindo anexos. O armazenamento compartilhado é excluído. Não há uma cota de sandbox de 2 GB aplicada; O espaço disponível depende do armazenamento restante do dispositivo.
 

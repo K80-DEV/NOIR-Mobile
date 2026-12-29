@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Delete
@@ -481,6 +482,17 @@ private fun McpServerEditor(
                                 keyboardType = KeyboardType.Uri,
                             )
                         }
+                    },
+                    {
+                        SettingsItem(
+                            headlineContent = { Text(stringResource(R.string.mcp_together)) },
+                            supportingContent = { Text(stringResource(R.string.mcp_together_desc)) },
+                            leadingContent = { Icon(Icons.Rounded.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                            trailingContent = {
+                                Switch(checked = draft.runsTogether, onCheckedChange = { draft = draft.copy(runsTogether = it) })
+                            },
+                            modifier = Modifier.clickable { draft = draft.copy(runsTogether = !draft.runsTogether) },
+                        )
                     },
                 ),
             )

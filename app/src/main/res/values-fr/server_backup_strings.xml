@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_backup_title">Copie sur le serveur NOIR</string>
+    <string name="server_backup_desc">Conservez des sauvegardes sur votre propre serveur NOIR et restaurez-les depuis celui-ci</string>
+    <string name="server_backup_info">Les sauvegardes sont chiffrées sur ce téléphone avant de le quitter. Le serveur ne reçoit jamais votre mot de passe de sauvegarde. Gardez-le bien : sans lui, personne ne peut les restaurer.</string>
+    <string name="server_backup_auto">Y envoyer les sauvegardes automatiques</string>
+    <string name="server_backup_auto_off">Les sauvegardes automatiques sont désactivées. Activez-les pour un envoi automatique.</string>
+    <string name="server_backup_now">Sauvegarder maintenant</string>
+    <string name="server_backup_making">Création de la sauvegarde…</string>
+    <string name="server_backup_fetching">Récupération : %1$d%%</string>
+    <string name="server_backup_used">Sur le serveur : %1$s sur %2$s</string>
+    <string name="server_backup_none">Aucune sauvegarde pour le moment</string>
+    <string name="server_backup_restore">Restaurer</string>
+    <string name="server_backup_delete_ask">Supprimer cette sauvegarde du serveur ? Cette action est irréversible.</string>
+    <string name="server_backup_failed">Une sauvegarde n’est pas arrivée sur le serveur NOIR</string>
+    <string name="server_backup_login">Connectez-vous d’abord à votre serveur NOIR, sous NOIR Sync</string>
+    <string name="server_backup_old">Mettez à jour votre serveur NOIR pour utiliser cette fonction</string>
+    <string name="server_backup_off">Le propriétaire du serveur a désactivé les sauvegardes de l’application</string>
+    <string name="server_backup_space">Il n’y a pas assez de place sur le serveur. Supprimez d’anciennes sauvegardes ou augmentez-y la limite</string>
+    <string name="server_backup_phone_space">Il n’y a pas assez d’espace libre sur ce téléphone</string>
+    <string name="server_backup_unreachable">Le serveur NOIR est injoignable. NOIR réessaiera</string>
+    <string name="server_backup_not_made">La sauvegarde n’a pas pu être créée. Vérifiez le dossier de sauvegarde</string>
+    <string name="server_backup_other">Le serveur NOIR a répondu par une erreur. Son journal en dit plus</string>
+</resources>

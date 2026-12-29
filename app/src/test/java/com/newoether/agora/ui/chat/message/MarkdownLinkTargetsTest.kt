@@ -22,12 +22,14 @@ class MarkdownLinkTargetsTest {
     fun sandboxLinkResolvesUnderHome() {
         assertEquals(
             MarkdownDestination.File(LocalFileTarget(LocalFileRoot.SANDBOX_HOME, "attachments/a.mp4")),
-            resolveMarkdownDestination("shell://Local%20Sandbox/home/agora/attachments/a.mp4"),
+            resolveMarkdownDestination("shell://Local%20Sandbox/home/noir/attachments/a.mp4"),
         )
         assertEquals(
             MarkdownDestination.File(LocalFileTarget(LocalFileRoot.SANDBOX_HOME, "notes.md")),
-            resolveMarkdownDestination("/home/agora/notes.md"),
+            resolveMarkdownDestination("/home/noir/notes.md"),
         )
+        // Links from chats before 0.9.3.
+        assertEquals(resolveMarkdownDestination("/home/noir/notes.md"), resolveMarkdownDestination("/home/agora/notes.md"))
     }
 
     @Test
@@ -85,7 +87,7 @@ class MarkdownLinkTargetsTest {
         assertEquals(shared, resolveMarkdownDestination("file://localhost/storage/emulated/0/Download/a%20b.png"))
         assertEquals(
             MarkdownDestination.File(LocalFileTarget(LocalFileRoot.SANDBOX_HOME, "out/a.png")),
-            resolveMarkdownDestination("file:///home/agora/out/a.png"),
+            resolveMarkdownDestination("file:///home/noir/out/a.png"),
         )
         assertNull(resolveMarkdownDestination("file:///etc/passwd"))
     }
@@ -94,8 +96,8 @@ class MarkdownLinkTargetsTest {
     fun unsupportedDestinationsStayInert() {
         assertNull(resolveMarkdownDestination("javascript:alert(1)"))
         assertNull(resolveMarkdownDestination("/etc/passwd"))
-        assertNull(resolveMarkdownDestination("/home/agora"))
-        assertNull(resolveMarkdownDestination("/home/agora/../../etc/passwd"))
+        assertNull(resolveMarkdownDestination("/home/noir"))
+        assertNull(resolveMarkdownDestination("/home/noir/../../etc/passwd"))
         assertNull(resolveMarkdownDestination("/storage/emulated/0/../etc/passwd"))
     }
 
@@ -117,19 +119,19 @@ class MarkdownLinkTargetsTest {
         val text = buildAnnotatedString {
             append("听 ")
             appendInlineContent("image_$audio", audio)
-            append(" /home/agora/b.png")
+            append(" /home/noir/b.png")
         }
         assertNull(markdownLinkAt(text, 2))
         assertNull(markdownLinkAt(text, 2 + audio.indexOf("out")))
-        assertEquals("/home/agora/b.png", markdownLinkAt(text, text.text.indexOf("b.png")))
+        assertEquals("/home/noir/b.png", markdownLinkAt(text, text.text.indexOf("b.png")))
     }
 
     @Test
     fun bareProsePathIsTappableAcrossItsSpelling() {
-        val text = AnnotatedString("见 /home/agora/out/a.png，然后")
-        assertEquals("/home/agora/out/a.png", markdownLinkAt(text, text.indexOf("out")))
-        assertEquals("/home/agora/out/a.png", markdownLinkAt(text, text.indexOf("/home")))
-        assertNull(markdownLinkAt(AnnotatedString("见 home/agora/out/a.png"), 6))
+        val text = AnnotatedString("见 /home/noir/out/a.png，然后")
+        assertEquals("/home/noir/out/a.png", markdownLinkAt(text, text.indexOf("out")))
+        assertEquals("/home/noir/out/a.png", markdownLinkAt(text, text.indexOf("/home")))
+        assertNull(markdownLinkAt(AnnotatedString("见 home/noir/out/a.png"), 6))
         val shell = AnnotatedString("见 shell://Local%20Sandbox/tmp/report.pdf，然后")
         assertEquals(
             "shell://Local%20Sandbox/tmp/report.pdf",
@@ -145,7 +147,7 @@ class MarkdownLinkTargetsTest {
 
     @Test
     fun videoDestinationsNeverJoinTheImageSnapshotStore() {
-        val sandbox = "shell://Local%20Sandbox/home/agora/clip.mp4"
+        val sandbox = "shell://Local%20Sandbox/home/noir/clip.mp4"
         assertEquals(sandbox, markdownVideoLink(sandbox))
         assertNull(markdownImageSnapshotKey(sandbox))
         assertEquals("https://example.com/a.webm?t=1", markdownVideoLink("https://example.com/a.webm?t=1"))
@@ -156,10 +158,10 @@ class MarkdownLinkTargetsTest {
 
     @Test
     fun bareVideoPathIsPlayableFromAReadableRoot() {
-        assertEquals("/home/agora/clips/a.mp4", markdownVideoLink("/home/agora/clips/a.mp4"))
+        assertEquals("/home/noir/clips/a.mp4", markdownVideoLink("/home/noir/clips/a.mp4"))
         assertEquals(
             MarkdownVideoSource.Local(LocalFileTarget(LocalFileRoot.SANDBOX_HOME, "clips/a.mp4")),
-            markdownVideoSource("/home/agora/clips/a.mp4"),
+            markdownVideoSource("/home/noir/clips/a.mp4"),
         )
         assertEquals(
             MarkdownVideoSource.Local(LocalFileTarget(LocalFileRoot.SHARED_STORAGE, "Download/a.mp4")),
@@ -173,7 +175,7 @@ class MarkdownLinkTargetsTest {
     fun videoSourcesResolveLocalRootsSandboxRootfsAndConchDevices() {
         assertEquals(
             MarkdownVideoSource.Local(LocalFileTarget(LocalFileRoot.SANDBOX_HOME, "clips/a.mp4")),
-            markdownVideoSource("shell://Local Sandbox/home/agora/clips/a.mp4"),
+            markdownVideoSource("shell://Local Sandbox/home/noir/clips/a.mp4"),
         )
         assertEquals(
             MarkdownVideoSource.Conch("Local Sandbox", "/tmp/a.mp4"),
@@ -252,7 +254,7 @@ class MarkdownLinkTargetsTest {
     fun audioSourcesResolveLocalRootsSandboxRootfsAndConchDevices() {
         assertEquals(
             MarkdownAudioSource.Local(LocalFileTarget(LocalFileRoot.SANDBOX_HOME, "music/a.mp3")),
-            markdownAudioSource("shell://Local Sandbox/home/agora/music/a.mp3"),
+            markdownAudioSource("shell://Local Sandbox/home/noir/music/a.mp3"),
         )
         assertEquals(
             MarkdownAudioSource.Local(LocalFileTarget(LocalFileRoot.SHARED_STORAGE, "Music/a.wav")),

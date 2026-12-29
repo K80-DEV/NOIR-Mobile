@@ -70,13 +70,13 @@ class GeneratedAttachmentDirectoryTest {
     }
 
     @Test fun arbitraryToolTextAndUnmanagedDescriptorPathsCannotClaimDirectories() = runBlocking {
-        val validText = descriptor("/home/agora/attachments/generated/image.png")
+        val validText = descriptor("/home/noir/attachments/generated/image.png")
         repository.appendToolRoundToRun(round(toolName = "shell_exec", result = validText).entities, 0)
-        repository.appendToolRoundToRun(round(result = descriptor("/home/agora/other/image.png")).entities, 0)
+        repository.appendToolRoundToRun(round(result = descriptor("/home/noir/other/image.png")).entities, 0)
         assertTrue(ledger.directories("owner").isEmpty())
     }
 
-    private fun round(toolName: String = "image_generate", result: String = descriptor("/home/agora/attachments/generated/image.png")) =
+    private fun round(toolName: String = "image_generate", result: String = descriptor("/home/noir/attachments/generated/image.png")) =
         GenerationToolRoundBuilder().build(null, "owner", "run", "model", "provider", listOf(ToolCallData(
             toolName = toolName, arguments = "{}", result = result, toolCallId = "generated",
             resultImages = listOf(ImageArtifact(File(root, "generated/image.png").path, "image/png", 8, 1, 1)),
