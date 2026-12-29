@@ -254,6 +254,8 @@ open class MainActivity : ComponentActivity() {
         AppForegroundTracker.setInForeground(resumedWindows.isNotEmpty())
     }
 
+    // A public method of Activity. Lint only knows the androidx one in between.
+    @android.annotation.SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean = shortcuts.handle(event) || super.dispatchKeyEvent(event)
 
     override fun onProvideKeyboardShortcuts(data: MutableList<android.view.KeyboardShortcutGroup>, menu: android.view.Menu?, deviceId: Int) {

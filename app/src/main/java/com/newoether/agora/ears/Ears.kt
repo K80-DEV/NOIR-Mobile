@@ -263,7 +263,6 @@ internal class Ears(private val container: AppContainer, private val context: Co
     }
 
     /** The AI's tools. Returns what stands in the way, or null. */
-    @StringRes
     suspend fun order(order: Order): Int? {
         when (order) {
             Order.LOCK -> lockUp()

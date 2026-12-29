@@ -2,7 +2,6 @@ package com.newoether.agora.ui.chat
 
 import android.content.Context
 import android.content.Intent
-import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import com.newoether.agora.R
 import java.io.File
@@ -21,7 +20,6 @@ internal fun isTextMimeType(mimeType: String?): Boolean {
  * Lets another app show a file such as a PDF. That app gets read access to a copy under the original
  * name, never to private storage. Returns the message to show if it did not work.
  */
-@StringRes
 internal suspend fun openAttachedFile(context: Context, uri: String, fileName: String?, mimeType: String?): Int? {
     val copy = try {
         withContext(Dispatchers.IO) {

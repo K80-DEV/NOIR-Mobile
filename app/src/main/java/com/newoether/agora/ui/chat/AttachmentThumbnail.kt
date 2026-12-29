@@ -230,13 +230,14 @@ fun AttachmentThumbnailItem(
             // rounded icon so it never clips the file name.
             val interaction = remember { MutableInteractionSource() }
             val notify = LocalSnackbarMessage.current
+            val resources = androidx.compose.ui.platform.LocalResources.current
             val clickMod = if (canOpen) {
                 Modifier
                     .clickable(interactionSource = interaction, indication = null) {
                         scope.launch {
                             if (textContent == null && originalUri != null && !isTextMimeType(mimeType)) {
                                 openAttachedFile(context, originalUri, fileName, mimeType)
-                                    ?.let { notify(context.getString(it)) }
+                                    ?.let { notify(resources.getString(it)) }
                                 return@launch
                             }
                             val content = textContent ?: originalUri?.let {

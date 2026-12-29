@@ -11,7 +11,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.util.concurrent.ConcurrentHashMap
@@ -40,7 +39,7 @@ internal class HelperMail(private val connectors: Connectors, private val now: (
             in GOOGLE -> run(id, entry, "gmail_search", words("query" to "is:unread in:inbox newer_than:2d -category:promotions -category:social", "max" to "$MOST"))
             in MICROSOFT -> run(id, entry, "request", mapOf("method" to JsonPrimitive("GET"), "path" to JsonPrimitive("/me/mailFolders/inbox/messages"), "query" to JsonObject(words(
                 "\$filter" to "receivedDateTime ge $since and isRead eq false", "\$orderby" to "receivedDateTime desc", "\$top" to "$MOST", "\$select" to "id,subject,from"))))
-            in LINES -> run(id, entry, "search", words("unread" to "true", "since" to LocalDate.ofInstant(since, ZoneOffset.UTC).toString(), "max" to "$MOST"))
+            in LINES -> run(id, entry, "search", words("unread" to "true", "since" to since.atOffset(ZoneOffset.UTC).toLocalDate().toString(), "max" to "$MOST"))
             else -> {
                 // Without its folder, the search would also look through spam.
                 val inbox = inboxes[id] ?: inbox(run(id, entry, "folders", emptyMap()))?.also { inboxes[id] = it } ?: return emptyMap()

@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Assistant, optional: sends the text messages the user dictates. -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-permission android:name="android.permission.SEND_SMS" />
 
     <!-- Phone Use: accessibility, overlay, screen timeout and the list of installed apps. -->

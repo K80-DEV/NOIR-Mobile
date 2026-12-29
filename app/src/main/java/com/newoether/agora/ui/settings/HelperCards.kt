@@ -83,11 +83,12 @@ internal fun HelperCards(service: HelperService, first: String?, action: String?
 private fun FoundCard(service: HelperService, card: Found, writes: Boolean, onQuiet: () -> Unit) {
     val helper = service.helper
     val context = LocalContext.current
+    val noCalendar = stringResource(R.string.helper_no_calendar)
     val scope = rememberCoroutineScope()
     var problem by remember { mutableStateOf<String?>(null) }
-    fun add() = scope.launch { if (!helper.accept(card.id)) problem = context.getString(R.string.helper_no_calendar) }
+    fun add() = scope.launch { if (!helper.accept(card.id)) problem = noCalendar }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { given ->
-        if (given.values.all { it }) add() else { openCalendar(context, card); problem = context.getString(R.string.helper_no_calendar) }
+        if (given.values.all { it }) add() else { openCalendar(context, card); problem = noCalendar }
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

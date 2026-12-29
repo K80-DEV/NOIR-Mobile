@@ -64,7 +64,9 @@ internal class HelperNotifier(private val context: Context, private val canWrite
             builder.addAction(action(R.string.helper_yes, if (canWrite()) press(card.id, ADD) else page(card.id, card.id + "a", null)))
             builder.addAction(action(R.string.helper_no, press(card.id, NO)))
         } else if (event != null) builder.addAction(action(R.string.helper_undo, press(card.id, UNDO)))
-        if (card.reply == Step.WAITING && builder.mActions.size < 2) builder.addAction(action(R.string.helper_write, page(card.id, card.id + "w", HelperActivity.WRITE)))
+        // Android shows three buttons at most, and the last one is for quiet.
+        val asksAboutEvent = event != null && card.event == Step.WAITING
+        if (card.reply == Step.WAITING && !asksAboutEvent) builder.addAction(action(R.string.helper_write, page(card.id, card.id + "w", HelperActivity.WRITE)))
         builder.addAction(action(R.string.helper_quiet, page(card.id, card.id + "q", HelperActivity.QUIET)))
         show(card.id, builder)
     }
