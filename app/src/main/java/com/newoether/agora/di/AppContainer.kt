@@ -576,7 +576,7 @@ class AppContainer(
                         subagent,
                         mcp,
                         com.newoether.agora.tool.AskUserToolProvider(askUser),
-                        deviceActions, profile.tool(conversationRepository, askUser), com.newoether.agora.helper.HelperToolProvider(helper),
+                        deviceActions, profile.tool(conversationRepository, askUser), com.newoether.agora.helper.HelperToolProvider(helper), com.newoether.agora.call.CallsToolProvider(appContext),
                         com.newoether.agora.connectors.ConnectorToolProvider(connectors, askUser, { id, arguments -> appContext.getString(id, *arguments) }, signer = profile.signer),
                     )
                 }

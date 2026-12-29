@@ -1,6 +1,7 @@
 package com.newoether.agora.ears
 
 import com.newoether.agora.assistant.DeviceToolProvider
+import com.newoether.agora.call.CallsToolProvider
 import com.newoether.agora.connectors.ConnectorToolProvider
 import com.newoether.agora.tool.AskUserToolProvider
 import com.newoether.agora.tool.GoalToolProvider
@@ -26,7 +27,7 @@ internal object EarsGate {
     internal fun need(provider: ToolProvider): ToolNeed = when (provider) {
         is AskUserToolProvider, is GoalToolProvider, is TodoToolProvider, is WebSearchToolProvider, is ReadMoreToolProvider -> ToolNeed.NOTHING
         is DeviceToolProvider, is ConnectorToolProvider, is McpToolProvider, is MemoryToolProvider, is SkillToolProvider,
-        is RagToolProvider, is LookBackToolProvider, is ImageGenToolProvider ->  ToolNeed.TRUST
+        is RagToolProvider, is LookBackToolProvider, is ImageGenToolProvider, is CallsToolProvider -> ToolNeed.TRUST
         else -> ToolNeed.UNLOCKED
     }
 }

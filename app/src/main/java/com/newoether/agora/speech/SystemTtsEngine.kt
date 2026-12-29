@@ -192,6 +192,26 @@ internal class SystemTtsEngine(context: Context) {
         }
     }
 
+    /** Writes [text] into [file] as a WAV file instead of saying it aloud. */
+    suspend fun write(config: TextToSpeechConfig, text: String, file: java.io.File) {
+        val tts = obtain(config.model)
+        tts.setSpeechRate(config.speed.coerceIn(0.5f, 2.0f))
+        applyVoiceOrLanguage(tts, config)
+        val mine = UUID.randomUUID().toString()
+        val ended = CompletableDeferred<Unit>()
+        fun fail(id: String?) { if (id == mine) ended.completeExceptionally(TtsException("System TTS synthesis error")) }
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) = Unit
+            override fun onDone(id: String?) { if (id == mine) ended.complete(Unit) }
+            @Deprecated("Deprecated in Android API")
+            override fun onError(id: String?) = fail(id)
+            override fun onError(id: String?, errorCode: Int) = fail(id)
+            override fun onStop(id: String?, interrupted: Boolean) = fail(id)
+        })
+        if (tts.synthesizeToFile(text, Bundle(), file, mine) != TextToSpeech.SUCCESS) throw TtsException("System TTS rejected speech request")
+        ended.await()
+    }
+
     private fun applyVoiceOrLanguage(tts: TextToSpeech, config: TextToSpeechConfig) {
         if (config.voice.isNotBlank()) {
             val matched = tts.voices.orEmpty().firstOrNull { it.name == config.voice }

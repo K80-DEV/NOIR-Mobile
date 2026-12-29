@@ -44,6 +44,7 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Make system activity lookups visible before launching the picker. -->
     <queries>
+        <package android:name="dev.k80.noir.dialer" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -376,6 +377,11 @@
             android:windowSoftInputMode="adjustResize"
             android:label="@string/meeting_title"
             android:theme="@style/Theme.Noir" />
+        <!-- Ears, model and voice for the agent in NOIR Dialer. Exported for that app alone: every call checks its name and signature. -->
+        <service
+            android:name=".call.TalkService"
+            android:exported="true"
+            tools:ignore="ExportedService" />
         <!-- Two people who speak different languages. -->
         <activity
             android:name=".translate.TranslatorActivity"
