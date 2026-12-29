@@ -313,7 +313,7 @@ class GenerationManager(
             var providerRequestOrdinal = 0
             val toolRoundEffects = ToolRoundEffectCoordinator(callbacks)
 
-            val uiUpdateGate = StreamingUiUpdateGate()
+            val uiUpdateGate = StreamingUiUpdateGate(StreamingUiUpdateGate.SCREEN_MS) { com.newoether.agora.service.AppForegroundTracker.foreground.value }
             var firstUiPublishPending = true
 
             fun modelMessage() = ChatMessage(

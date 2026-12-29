@@ -51,4 +51,20 @@ class StreamingCheckpointGateTest {
 
         assertTrue(gate.isDue(nowMs = 1_001))
     }
+
+    @Test
+    fun longAndUnseenAnswersUpdateLessOften() {
+        var onScreen = true
+        val gate = StreamingUiUpdateGate(intervalMs = 80) { onScreen }
+        assertTrue(gate.isDue(1_000, 50_000))
+        gate.recordPublished(1_000)
+        assertTrue(gate.isDue(1_080, 100))
+        assertFalse(gate.isDue(1_080, 5_000))
+        assertTrue(gate.isDue(1_120, 5_000))
+        assertFalse(gate.isDue(1_199, 50_000))
+        assertTrue(gate.isDue(1_200, 50_000))
+        onScreen = false
+        assertFalse(gate.isDue(1_200, 100))
+        assertTrue(gate.isDue(1_250, 100))
+    }
 }

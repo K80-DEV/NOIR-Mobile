@@ -39,8 +39,8 @@ android {
         targetSdk = 36
         // NOIR's own version. The Agora version it is based on is AGORA_BASE_VERSION in SettingsAboutPage.kt.
         // Raise versionCode with every release, or Android refuses to install it over the last one.
-        versionCode = 34
-        versionName = "0.9.3"
+        versionCode = 35
+        versionName = "0.9.4"
 
 
         ndk {

@@ -154,6 +154,12 @@ The approved constant is `k = 2.0 s^-1`: `rawAlpha(t) = k * elapsed(t)` and
 at 500 ms. Delta identity and all position encoding, delay fields, spatial bands, positive starting
 alpha, count caps, and large/long-document bypasses are forbidden.
 
+Cadence is bounded because every step costs a text layout. Snapshots are published at most every
+80 ms, 120 ms from 4,000 characters, 200 ms from 20,000, and 250 ms while the app is not on screen
+(`StreamingUiUpdateGate`). The fade advances every 80 ms, or 160 ms in a block above 1,500 characters
+(`fadeTickMs`). The breathing dot changes about 30 times a second and is read only while drawing. An
+attached list that already rests on its end requests no frames until its layout grows.
+
 Delta metadata may only select the persistent incremental path at renderer entry; it must not reach
 the parser worker, tracker, fade samples/specs, or paint. Active generation publishes each answer-delta
 list as a point-in-time copy, never an alias of the mutating Provider accumulator.

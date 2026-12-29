@@ -1,11 +1,6 @@
 package com.newoether.agora.ui.chat
 
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -13,14 +8,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.ui.motion.LocalNoirMotionPolicy
+import kotlinx.coroutines.delay
 
 internal val StreamingTailAnchorHeight = 24.dp
 internal val StreamingTailVisualLift = 56.dp
@@ -191,40 +189,47 @@ internal fun coalescedScrollStep(
     return (errorPx * fraction).coerceIn(-maximumStep, maximumStep)
 }
 
-/** One breathing-scale sample used by every direct generation-dot source. */
+/**
+ * The size of the breathing dot. It is on screen for as long as an answer takes, often without anything else moving. So it
+ * changes 30 times a second instead of with every refresh of the screen, and only the drawing reads it, never a composition.
+ */
 @Composable
-internal fun rememberGenerationActivityDotBreathingScale(): Float {
-    val allowContinuousMotion = LocalNoirMotionPolicy.current.allowContinuousMotion
-    return if (allowContinuousMotion) {
-        val breathing = rememberInfiniteTransition(label = "GenerationActivityBreathing")
-        val animatedScale by breathing.animateFloat(
-            initialValue = 0.55f,
-            targetValue = 1.30f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(1_000, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "GenerationActivityBreathingScale",
-        )
-        animatedScale
-    } else {
-        1f
+internal fun rememberGenerationActivityDotBreathingScale(): State<Float> {
+    val moves = LocalNoirMotionPolicy.current.allowContinuousMotion
+    return produceState(if (moves) BREATHING_SMALL else 1f, moves) {
+        if (!moves) { value = 1f; return@produceState }
+        var passed = 0L
+        while (true) {
+            value = breathingScaleAt(passed)
+            delay(BREATHING_STEP_MS)
+            passed += BREATHING_STEP_MS
+        }
     }
 }
+
+/** One second to grow and one to shrink. */
+internal fun breathingScaleAt(passedMs: Long): Float {
+    val at = (passedMs % 2_000L) / 1_000f
+    return BREATHING_SMALL + (BREATHING_LARGE - BREATHING_SMALL) * FastOutSlowInEasing.transform(if (at <= 1f) at else 2f - at)
+}
+
+private const val BREATHING_SMALL = 0.55f
+private const val BREATHING_LARGE = 1.30f
+private const val BREATHING_STEP_MS = 33L
 
 /** The one breathing generation dot shared by the answer tail and pre-output activity gap. */
 @Composable
 internal fun GenerationActivityDot(
     modifier: Modifier = Modifier,
-    breathingScale: Float = rememberGenerationActivityDotBreathingScale(),
+    breathingScale: State<Float> = rememberGenerationActivityDotBreathingScale(),
     opacity: Float = 1f,
 ) {
     Box(
         modifier = modifier
             .size(GenerationActivityDotSize)
             .graphicsLayer {
-                scaleX = breathingScale
-                scaleY = breathingScale
+                scaleX = breathingScale.value
+                scaleY = breathingScale.value
                 clip = false
             }
             .background(

@@ -14,7 +14,12 @@ import kotlinx.coroutines.delay
 import kotlin.math.min
 
 internal const val STREAM_TAIL_ALPHA_PER_SECOND = 2f
-private const val STREAM_TAIL_FADE_TICK_MS = 40L
+/** Every step lays the text out again, so it is a coarse one: six for a letter, and three in a long paragraph. */
+private const val STREAM_TAIL_FADE_TICK_MS = 80L
+private const val LONG_TEXT_FADE_TICK_MS = 160L
+private const val LONG_TEXT = 1_500
+
+internal fun fadeTickMs(length: Int): Long = if (length > LONG_TEXT) LONG_TEXT_FADE_TICK_MS else STREAM_TAIL_FADE_TICK_MS
 
 /** Applies temporal alpha, with optional spatial bands whose newest edge starts at [initialAlpha]. */
 internal fun streamingTailAnnotatedString(
@@ -150,7 +155,7 @@ internal fun rememberStreamingGlyphFade(
                 nowMs = fadeClockMs,
             )
         ) {
-            delay(STREAM_TAIL_FADE_TICK_MS)
+            delay(fadeTickMs(content.text.length))
             fadeClockMs = SystemClock.uptimeMillis()
         }
     }
@@ -195,7 +200,7 @@ internal fun rememberStreamingGlyphFade(
                 initialAlpha = if (spatialBands > 0) initialAlpha else 0f,
             )
         ) {
-            delay(STREAM_TAIL_FADE_TICK_MS)
+            delay(fadeTickMs(content.text.length))
             fadeClockMs = SystemClock.uptimeMillis()
         }
     }

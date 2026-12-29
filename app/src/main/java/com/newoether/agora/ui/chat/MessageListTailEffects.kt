@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlin.math.abs
 
@@ -241,6 +242,15 @@ internal fun MessageListTailFollowEffects(
                             state.dispatchRawDelta(step)
                         }
                     }
+                } else if (streamingTailFollowMode == StreamingTailFollowMode.ATTACHED) {
+                    // At the end already. Nothing to do until the list grows, so no frame is asked for while the model thinks.
+                    snapshotFlow {
+                        streamingTailFollowMode != StreamingTailFollowMode.ATTACHED || !latestIsLoading ||
+                            !latestAutoFollowEnabled || userDragInProgress ||
+                            (absoluteBottomLayoutSnapshot(state.layoutInfo, state.canScrollForward).remainingDistancePx
+                                ?: if (state.canScrollForward) 1f else 0f) > 0.5f
+                    }.first { it }
+                    previousFrameNanos = withFrameNanos { frameTimeNanos -> frameTimeNanos }
                 }
 
                 if (streamingTailFollowMode == StreamingTailFollowMode.SETTLING) {

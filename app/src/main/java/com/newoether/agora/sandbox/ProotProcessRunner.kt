@@ -24,7 +24,9 @@ internal class ProotProcessRunner(
         val source = File(libraryDir, "libtalloc.so")
         if (!talloc.exists() && source.exists()) source.copyTo(talloc)
         val tmpDir = File(rootfsDir, "tmp").apply { mkdirs() }
-        val arguments = mutableListOf(
+        // A command never takes the processor away from the screen, the keyboard or music.
+        val arguments = if (NICE.canExecute()) mutableListOf(NICE.path, "-n", "10") else mutableListOf()
+        arguments += listOf(
             "$libraryDir/libproot_exec.so", "--rootfs=${rootfsDir.absolutePath}",
             "--bind=/dev", "--bind=/proc", "--bind=/sys", "--bind=/dev/urandom:/dev/random",
             "--bind=${homeMountDir.absolutePath}:$home",
@@ -59,5 +61,9 @@ internal class ProotProcessRunner(
             delay(25)
         }
         check(!identity.stillMatches()) { "Orphan PRoot did not settle; rootfs access remains blocked" }
+    }
+
+    private companion object {
+        val NICE = File("/system/bin/nice")
     }
 }

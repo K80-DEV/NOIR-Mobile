@@ -110,6 +110,7 @@ internal class StreamingCheckpointGate(
  */
 internal class StreamingUiUpdateGate(
     private val intervalMs: Long = 50L,
+    private val onScreen: () -> Boolean = { true },
 ) {
     private var lastPublishedAt: Long? = null
 
@@ -117,9 +118,17 @@ internal class StreamingUiUpdateGate(
         require(intervalMs > 0)
     }
 
-    fun isDue(nowMs: Long): Boolean {
+    /** [size] is the length of the answer so far. The longer it is, the more work is every update, and the less one more line stands out. */
+    fun isDue(nowMs: Long, size: Int = 0): Boolean {
         val previous = lastPublishedAt ?: return true
-        return nowMs < previous || nowMs - previous >= intervalMs
+        return nowMs < previous || nowMs - previous >= pause(size)
+    }
+
+    private fun pause(size: Int): Long = when {
+        !onScreen() -> maxOf(intervalMs, UNSEEN_MS)
+        size >= VERY_LONG -> intervalMs * 5 / 2
+        size >= LONG -> intervalMs * 3 / 2
+        else -> intervalMs
     }
 
     fun recordPublished(nowMs: Long) {
@@ -128,6 +137,14 @@ internal class StreamingUiUpdateGate(
 
     fun reset() {
         lastPublishedAt = null
+    }
+
+    companion object {
+        /** Twelve updates a second. New letters fade in, so this looks as smooth as more. */
+        const val SCREEN_MS = 80L
+        private const val UNSEEN_MS = 250L
+        private const val LONG = 4_000
+        private const val VERY_LONG = 20_000
     }
 }
 

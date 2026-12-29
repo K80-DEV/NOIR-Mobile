@@ -275,7 +275,7 @@ internal class GenerationOutputAccumulator(
                 currentStatus = MessageStatus.TOOL_CALLING
                 retryText = null
                 val now = System.currentTimeMillis()
-                if (created || event.result != null || uiUpdateGate.isDue(now)) {
+                if (created || event.result != null || uiUpdateGate.isDue(now, totalText.length + currentThoughtBuf.length)) {
                     publishStreamUpdate(created || event.result != null)
                     uiUpdateGate.recordPublished(now)
                 }
@@ -291,7 +291,7 @@ internal class GenerationOutputAccumulator(
                 currentStatus = MessageStatus.TOOL_CALLING
                 retryText = null
                 val now = System.currentTimeMillis()
-                if (created || uiUpdateGate.isDue(now)) {
+                if (created || uiUpdateGate.isDue(now, totalText.length + currentThoughtBuf.length)) {
                     publishStreamUpdate(created)
                     uiUpdateGate.recordPublished(now)
                 }
@@ -327,7 +327,7 @@ internal class GenerationOutputAccumulator(
         val now = System.currentTimeMillis()
         val isSignificant =
             event is StreamEvent.Error || event is StreamEvent.CitationUpdate
-        if (uiUpdateGate.isDue(now) || isSignificant) {
+        if (uiUpdateGate.isDue(now, totalText.length + currentThoughtBuf.length) || isSignificant) {
             publishStreamUpdate(isSignificant)
             uiUpdateGate.recordPublished(now)
         }
