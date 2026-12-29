@@ -17,7 +17,7 @@ NOIR can wait for you to say the name of your assistant, also with the screen of
 | "Nova, delete it" | The recording ends and is thrown away. "Nova, bring it back" undoes that for 24 hours. |
 | "Nova, lock it up" | A recording is saved, and everything ends. If the app lock is on, NOIR asks for your fingerprint the next time. |
 
-You can also start it by talking: open the assistant and say that you need its ears, or that you need it on standby. Say how long if you like. You do not have to use these exact words: the AI works out what you mean. This needs **Phone actions** to be on and NOIR to be the assistant of your phone.
+You can also start it by talking: open the assistant and say that you need its ears, or that you need it on standby. Say how long if you like. You do not have to use these exact words: the AI works out what you mean. The phone vibrates briefly when it hears its name. This needs **Phone actions** to be on and NOIR to be the assistant of your phone.
 
 The answers use the voice, the speech recognition and the model that you set for voice chat and for the assistant.
 

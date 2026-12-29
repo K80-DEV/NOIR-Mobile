@@ -232,6 +232,17 @@ class MeetingScreensTest {
         assertEquals("builtin", settings.value.inputDevice)
     }
 
+    @Test fun whatWritesAlongDoesNotChange() {
+        val own = SpeechRecognitionConfig(name = "Own", type = SpeechEngineType.LOCAL)
+        val online = SpeechRecognitionConfig(name = "Online", type = SpeechEngineType.CLOUD, baseUrl = "https://api.example.com")
+        settings.value = SpeechRecognitionSettings(configs = listOf(own, online), activeId = online.id)
+        assertEquals(online.id, meetings.recognizerFor(id)?.id)
+        meetings.agree(id, own.id)
+        assertEquals(own.id, meetings.recognizerFor(id)?.id)
+        settings.value = SpeechRecognitionSettings(configs = listOf(online), activeId = online.id)
+        assertNull("nobody agreed to that one", meetings.recognizerFor(id))
+    }
+
     @Test fun aFailureCanBeTriedAgain() {
         example()
         meetings.files.change(id) { it.copy(state = MeetingState.FAILED, problem = "No network", turns = emptyList()) }

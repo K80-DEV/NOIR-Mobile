@@ -45,6 +45,14 @@ class EarsCarTest {
     }
 
     @Test
+    fun `a device is gone only when its last connection is`() {
+        assertTrue(EarsCar.changed("A", 1, true) && EarsCar.changed("A", 2, true))
+        assertEquals(false, EarsCar.changed("A", 2, false))
+        assertTrue(EarsCar.changed("A", 1, false))
+        assertTrue("NOIR was not running when it came", EarsCar.changed("B", 1, false))
+    }
+
+    @Test
     fun `the notification shows what is going on and always has a stop`() {
         EarsService.source = { ears }
         state.value = EarsState(EarsState.Phase.LISTENING, eyes = true)

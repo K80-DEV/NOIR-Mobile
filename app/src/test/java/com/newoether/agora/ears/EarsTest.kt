@@ -53,9 +53,10 @@ class EarsTest {
             "I need your eyes" to Order.EYES, "Need your eyes and ears." to Order.BOTH, "I need your ears and eyes, please" to Order.BOTH,
             "Record." to Order.RECORD, "start recording" to Order.RECORD, "Save it" to Order.SAVE, "Stop recording!" to Order.SAVE,
             "delete it" to Order.DELETE, "Bring it back" to Order.BACK,
+            "stop listening" to Order.LOCK, "keep listening" to Order.STANDBY, "take notes, please" to Order.EARS, "I need your years" to Order.EARS, "I need your eyes and years" to Order.BOTH,
         )
         for ((words, order) in said) assertEquals(words, order, Order.of(words))
-        for (words in listOf("Lock it up in the safe", "Did you lock it up?", "lock the phone", "", "delete it from my calendar", "record the score in my notes", "what do your eyes see", "do not record", "never delete it")) {
+        for (words in listOf("Lock it up in the safe", "Did you lock it up?", "lock the phone", "", "delete it from my calendar", "record the score in my notes", "what do your eyes see", "do not record", "never delete it", "do not stop listening", "take notes on the meeting tomorrow", "how many years")) {
             assertNull(words, Order.of(words))
         }
     }
@@ -128,6 +129,27 @@ class EarsTest {
         assertTrue(said!!.any { it == MARK })
         assertTrue("half a second before it is there", said.size >= EarsListening.BEFORE + 22 * STEP)
         assertNull("and then it waits again", ears.all(*many(20, ::quiet)))
+    }
+
+    @Test
+    fun `a pause gives the sentence early, and it counts if nothing follows`() {
+        val ears = EarsListening(Loud(), Marked())
+        ears.all(*many(4, ::quiet), voice(true), *many(4, ::voice))
+        assertTrue(ears.taking)
+        assertNull("still talking", ears.soFar())
+        ears.all(*many(3, ::quiet))
+        val early = ears.soFar()
+        assertNotNull(early)
+        assertNull("once in a pause", ears.soFar())
+        assertNull(ears.all(voice()))
+        assertFalse("more was said", ears.settled)
+        assertNull(ears.all(*many(3, ::quiet)))
+        val whole = ears.soFar()!!
+        assertTrue(whole.size > early!!.size)
+        assertNotNull(ears.all(*many(2, ::quiet)))
+        assertTrue(ears.settled)
+        ears.all(*many(4, ::quiet), voice(true))
+        assertFalse("a new sentence", ears.settled)
     }
 
     @Test

@@ -34,10 +34,12 @@ class EarsService : Service() {
     private var watching: Job? = null
     private var awake: PowerManager.WakeLock? = null
     private var shown = false
+    private var last = 0
 
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        last = startId
         if (intent?.action == START) {
             // A tap on the notification for the car. NOIR itself may not run yet, and Android does not wait.
             show(EarsState(EarsState.Phase.LISTENING), AgentName.current ?: "Noir")
@@ -82,7 +84,8 @@ class EarsService : Service() {
             ServiceCompat.startForeground(this, ID, notification(EarsState(), ""), if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
         }.onFailure { DebugLog.w("EarsService", "Not even a notification", it) }
         stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        // Not if it was started again in the meantime.
+        stopSelf(last)
     }
 
     private fun show(state: EarsState, name: String): Boolean {

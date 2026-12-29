@@ -38,6 +38,15 @@ internal class EarsListening(private val voice: VoiceSense, private val spotter:
 
     val waiting: Boolean get() = doing == Doing.WAITING
 
+    /** The name was heard, and the sentence is not over yet. */
+    val taking: Boolean get() = doing == Doing.TAKING
+
+    /** Nobody has spoken since [soFar] gave the sentence. */
+    var settled = false; private set
+
+    /** The sentence, once in each pause that may be its end, so that it can already be written down. */
+    fun soFar(): FloatArray? = if (doing != Doing.TAKING || settled || quiet < EARLY) null else all().also { settled = true }
+
     /** For the test of the battery: how much of the time each step ran. */
     var heard = 0L; private set
     var sensed = 0L; private set
@@ -48,6 +57,7 @@ internal class EarsListening(private val voice: VoiceSense, private val spotter:
         heard += frame.size
         val speaks = speaks(frame)
         quiet = if (speaks) 0 else quiet + frame.size
+        if (speaks) settled = false
         when (doing) {
             Doing.WAITING -> if (speaks) {
                 doing = Doing.CHECKING
@@ -87,13 +97,18 @@ internal class EarsListening(private val voice: VoiceSense, private val spotter:
     private fun take() {
         doing = Doing.TAKING
         samples = 0
+        settled = false
     }
 
     private fun finish(): FloatArray {
+        val same = settled
+        return all().also { forget(); settled = same }
+    }
+
+    private fun all(): FloatArray {
         val all = FloatArray(taken.sumOf { it.size })
         var at = 0
         for (part in taken) { part.copyInto(all, at); at += part.size }
-        forget()
         return all
     }
 
@@ -104,6 +119,7 @@ internal class EarsListening(private val voice: VoiceSense, private val spotter:
         samples = 0
         quiet = 0
         awake = 0
+        settled = false
         voice.forget()
     }
 
@@ -126,6 +142,7 @@ internal class EarsListening(private val voice: VoiceSense, private val spotter:
         const val START = RATE * 5 / 2
         const val PAUSE = RATE * 3 / 10
         const val END = RATE * 8 / 10
+        const val EARLY = RATE * 45 / 100
         const val LONGEST = RATE * 20
         const val AWAKE = RATE * 3 / 2
         private const val LOUDER = 2f

@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -100,6 +101,9 @@ class SpeechInputController internal constructor(
 
     val settings: StateFlow<SpeechRecognitionSettings> =
         store.settings.stateIn(scope, SharingStarted.Eagerly, SpeechRecognitionSettings())
+
+    /** Until then [settings] are empty. */
+    suspend fun loaded() { store.settings.first().let { stored -> settings.first { it == stored } } }
 
     private val _state = MutableStateFlow<SpeechInputState>(SpeechInputState.Idle)
     val state: StateFlow<SpeechInputState> = _state.asStateFlow()

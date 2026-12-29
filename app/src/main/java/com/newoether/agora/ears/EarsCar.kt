@@ -52,6 +52,19 @@ internal object EarsCar {
         runCatching { manager.notify(ID, note) }.onFailure { DebugLog.w("EarsCar", "No notification", it) }
     }
 
+    private val links = HashMap<String, MutableSet<Int>>()
+
+    /** Many devices have two connections, and one of them may end by itself. True if the device came, or if it is gone for good. */
+    fun changed(address: String, transport: Int, here: Boolean): Boolean {
+        val open = links.getOrPut(address) { mutableSetOf() }
+        if (here) {
+            open += transport
+            return true
+        }
+        if (transport < 0) open.clear() else open.remove(transport)
+        return open.isEmpty()
+    }
+
     fun withdraw(context: Context) = context.getSystemService(NotificationManager::class.java).cancel(ID)
 }
 
@@ -65,6 +78,7 @@ class EarsCarReceiver : BroadcastReceiver() {
             else -> return
         }
         val address = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)?.address ?: return
+        if (!EarsCar.changed(address, intent.getIntExtra("android.bluetooth.device.extra.TRANSPORT", -1), here)) return
         val app = context.applicationContext as? NoirApplication ?: return
         val pending = goAsync()
         CoroutineScope(Dispatchers.Main).launch {

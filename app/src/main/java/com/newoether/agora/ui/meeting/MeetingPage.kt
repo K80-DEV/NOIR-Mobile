@@ -215,7 +215,7 @@ private fun RecordingBar(now: Recording, meetings: Meetings) = Surface(color = M
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Rounded.Mic, null, tint = if (now.paused) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
         Text(clock(now.ms), fontFamily = FontFamily.Monospace)
-        Text(stringResource(if (now.paused) R.string.meeting_paused else R.string.meeting_recording), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(titleOf(now), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         IconButton(onClick = meetings::mark, enabled = !now.paused) { Icon(Icons.Rounded.Bookmark, stringResource(R.string.meeting_mark)) }
         // If the microphone is taken, the button simply stays as it is.
         IconButton(onClick = { if (now.paused) runCatching { meetings.goOn() } else meetings.pause() }) {

@@ -9,42 +9,47 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
 import androidx.annotation.StringRes
 import com.newoether.agora.ActivityLanguage
 import com.newoether.agora.R
 import com.newoether.agora.applock.AppLock
 import com.newoether.agora.assistant.AssistantChat
 import com.newoether.agora.assistant.AssistantOption
+import com.newoether.agora.assistant.NoirAssistantService
 import com.newoether.agora.data.AgentName
 import com.newoether.agora.data.SpeechEngineType
 import com.newoether.agora.data.SpeechRecognitionConfig
 import com.newoether.agora.data.dataStore
+import com.newoether.agora.data.shownAgentName
 import com.newoether.agora.di.AppContainer
 import com.newoether.agora.meeting.MeetingText
 import com.newoether.agora.speech.LocalSpeechModels
+import com.newoether.agora.speech.SpeechRecognitionException
 import com.newoether.agora.speech.VoiceCallService
 import com.newoether.agora.speech.floatSamplesToPcm16
 import com.newoether.agora.translate.VadSentences
 import com.newoether.agora.util.DebugLog
 import com.newoether.agora.util.appLanguageResources
-import com.newoether.agora.viewmodel.VoiceChatConnectChime
 import com.newoether.agora.viewmodel.VoiceChatPhase
 import com.newoether.agora.viewmodel.transcribeVoiceUtterance
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.withTimeoutOrNull
-import com.newoether.agora.assistant.NoirAssistantService
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal data class EarsState(
     val phase: Phase = Phase.OFF,
@@ -97,7 +102,10 @@ internal class Ears(private val container: AppContainer, private val context: Co
     private val _state = MutableStateFlow(EarsState())
     val state: StateFlow<EarsState> = _state.asStateFlow()
     private var work: Job? = null
-    private val chime by lazy { VoiceChatConnectChime(context, scope) {} }
+
+    /** Open the whole time while it listens: opening it takes a moment in which a name would be missed. */
+    private var microphone: EarsSound? = null
+    private fun deaf() { microphone?.close(); microphone = null }
 
     val recognition get() = speech.settings
 
@@ -117,10 +125,10 @@ internal class Ears(private val container: AppContainer, private val context: Co
             !allowed() -> R.string.ears_need_microphone
             small && !speech.localModels.isInstalled(LocalSpeechModels.ears) -> R.string.ears_need_model
             !small && LocalSpeechModels.byId(settings.model)?.let(speech.localModels::isInstalled) != true -> R.string.ears_need_model
-            online(speech.settings.value.active)?.let { it !in settings.agreed } == true -> R.string.ears_need_online
+            online(speech.settings.value.active)?.let(preferences::agrees) == false -> R.string.ears_need_online
             small && ways(settings).isEmpty() -> R.string.ears_need_teaching
             notes && !container.meetings.ready(writer()) -> R.string.ears_need_writer
-            notes && online(writer())?.let { everything(it) !in settings.agreed } == true -> R.string.ears_need_online
+            notes && online(writer())?.let { preferences.agrees(everything(it)) } == false -> R.string.ears_need_online
             else -> null
         }
     }
@@ -138,7 +146,8 @@ internal class Ears(private val container: AppContainer, private val context: Co
     fun start(minutes: Int? = null, ears: Boolean = true, eyes: Boolean = false, notes: Boolean = false, car: String? = null): Int? {
         obstacle(ears, eyes, notes)?.let { return it }
         val long = minutes ?: preferences.settings.value.minutes
-        val until = if (long == 0) 0 else SystemClock.elapsedRealtime() + long * 60_000L
+        // Changing what it does must not give a limit to what has none, such as in the car.
+        val until = if (long == 0 || minutes == null && _state.value.run { on && until == 0L }) 0 else SystemClock.elapsedRealtime() + long * 60_000L
         if (_state.value.on) { _state.update { it.copy(until = until, ears = ears, eyes = eyes, notes = ears && notes, problem = null) }; return null }
         _state.value = EarsState(EarsState.Phase.LISTENING, until, ears = ears, eyes = eyes, notes = ears && notes, car = car)
         if (!EarsService.start(context)) { stop(R.string.ears_refused); return R.string.ears_refused }
@@ -200,13 +209,24 @@ internal class Ears(private val container: AppContainer, private val context: Co
 
     // Bluetooth
 
+    /** Android may have started NOIR only for this. Without the stored settings it would listen for the wrong name. */
+    private suspend fun loaded(): EarsSettings? = withTimeoutOrNull(LOAD_MS) {
+        val stored = container.settingsManager.shownAgentName.first()
+        while (AgentName.current != stored) delay(20)
+        speech.loaded()
+        preferences.settings.first { it.loaded }
+    }
+
     /** A Bluetooth device connected. */
     suspend fun arrived(address: String) {
-        val settings = withTimeoutOrNull(LOAD_MS) { preferences.settings.first { it.loaded } } ?: return
+        val settings = loaded() ?: return
         if (address !in settings.cars) return
-        leaving?.cancel()
         offered = address
-        if (_state.value.on) return
+        if (_state.value.on) {
+            // Back again, or another one came before the time was over, and now it depends on that one.
+            if (leaving?.isActive == true) { leaving?.cancel(); _state.update { it.copy(car = address) } }
+            return
+        }
         // Older Androids do not refuse. They would just give silence.
         if (Build.VERSION.SDK_INT in 30..33 && !NoirAssistantService.isChosen(context)) return EarsCar.offer(context, name)
         start(minutes = 0, car = address)?.let { problem -> if (problem != R.string.ears_refused) EarsCar.offer(context, name, problem) }
@@ -214,7 +234,7 @@ internal class Ears(private val container: AppContainer, private val context: Co
 
     /** The user tapped on the notification for the car. */
     suspend fun began(): Boolean {
-        val settings = withTimeoutOrNull(LOAD_MS) { preferences.settings.first { it.loaded } } ?: return false
+        val settings = loaded() ?: return false
         val address = offered?.takeIf { it in settings.cars }
         val problem = start(minutes = if (address == null) null else 0, car = address)
         if (problem != null) EarsCar.offer(context, name, problem)
@@ -265,6 +285,7 @@ internal class Ears(private val container: AppContainer, private val context: Co
 
     /** Does it, and says what came of it. */
     private suspend fun carryOut(order: Order) {
+        deaf()
         recorder.hold(true)
         when (order) {
             Order.LOCK -> lockUp()
@@ -310,22 +331,31 @@ internal class Ears(private val container: AppContainer, private val context: Co
     /** Aloud, with the voice of the voice chat, and without listening. */
     private suspend fun say(@StringRes text: Int) {
         val chat = container.assistantChat
-        if (!chat.canTalk) return
+        deaf()
+        if (!canTalk(chat)) return
         try {
             chat.talk()
             if (until(READY_MS) { chat.voice.phase == VoiceChatPhase.LISTENING }) speak(chat, text)
         } finally {
             chat.hangUp()
         }
+        handOver()
+    }
+
+    /** After a start of NOIR it takes a moment until this is known. */
+    private suspend fun canTalk(chat: AssistantChat) = until(3_000) { chat.canTalk }
+
+    /** The conversation gives the microphone back. If that takes longer, [run] tries again. */
+    private suspend fun handOver() {
         until(3_000) { !VoiceCallService.isCallActive }
-        delay(400)
+        delay(100)
     }
 
     private suspend fun speak(chat: AssistantChat, @StringRes text: Int) {
         chat.toggleMute()
         chat.speak(context.appLanguageResources(ActivityLanguage.readPersisted(context)).getString(text, name))
-        delay(1_000)
-        until(20_000) { chat.voice.phase != VoiceChatPhase.AI_SPEAKING }
+        // Some voices need a while to begin, others are done within a second.
+        if (until(VOICE_MS) { chat.voice.phase == VoiceChatPhase.AI_SPEAKING }) until(20_000) { chat.voice.phase != VoiceChatPhase.AI_SPEAKING }
     }
 
     private fun names(): List<String> = listOf(name) + taught(preferences.settings.value).texts
@@ -333,44 +363,70 @@ internal class Ears(private val container: AppContainer, private val context: Co
     private suspend fun run() {
         val battery = EarsBattery(SystemClock::elapsedRealtime, ::reading)
         var share = 0
+        var tries = 0
+        // Made ready now, so that the first answer does not have to wait for it.
+        container.assistantChat
         try {
             while (_state.value.on) {
                 if (!_state.value.ears) {
                     writeAlong()
                     if (goesOn(battery) && !busyElsewhere()) nextOrder()
-                    delay(1_000)
+                    delay(500)
                     continue
                 }
+                obstacle()?.let { return stop(it) }
+                val made = listensFor()
                 withEars { ears ->
-                    while (_state.value.on && _state.value.ears) {
+                    while (_state.value.on && _state.value.ears && listensFor() == made) {
                         // First of all: a voice chat in the background keeps its microphone only while this goes on.
                         if (busyElsewhere()) {
+                            deaf()
                             recorder.hold(true)
                             phase(EarsState.Phase.PAUSED)
-                            delay(1_000)
+                            delay(250)
                             continue
                         }
                         if (!goesOn(battery)) return@withEars
-                        phase(EarsState.Phase.LISTENING)
+                        if (tries == 0) phase(EarsState.Phase.LISTENING)
                         if (nextOrder()) continue
                         writeAlong()
-                        val said = withContext(Dispatchers.IO) { listen(ears) }
+                        val said = try {
+                            withContext(Dispatchers.IO) { listen(ears) }
+                        } catch (gone: SpeechRecognitionException) {
+                            // Another app has it, or a headset or a car came or went. That passes.
+                            deaf()
+                            if (++tries > TRIES) throw gone
+                            phase(EarsState.Phase.PAUSED)
+                            delay((tries * 500L).coerceAtMost(5_000))
+                            continue
+                        }
+                        tries = 0
                         share = if (ears.heard == 0L) 0 else (ears.checked * 100 / ears.heard).toInt()
-                        if (said != null) answer(said)
+                        if (said != null) { deaf(); answer(said) }
                     }
                 }
             }
         } finally {
+            deaf()
             battery.result(share)?.let(preferences::used)
         }
     }
+
+    /** If this changes, the model has to be made anew. */
+    private fun listensFor() = preferences.settings.value.let { listOf(name, it.model, it.strictness, taught(it)) }
 
     /** Begins, goes on or ends to write along, whatever is wanted now. During a recording it waits, because that is written down too. */
     private suspend fun writeAlong() {
         val wanted = _state.value.on && _state.value.notes
         if (!wanted && recorder.writing) recorder.end(keep = true)
-        if (!wanted || recorder.on) return
-        if (recorder.writing) return recorder.hold(false)
+        if (recorder.full()) {
+            recorder.end(keep = true)
+            _state.update { it.copy(notes = false) }
+            return report(R.string.ears_no_room)
+        }
+        if (recorder.on || wanted && recorder.writing) return recorder.hold(false)
+        if (!wanted) return
+        deaf()
         try {
             written = recorder.write()
         } catch (cancelled: CancellationException) {
@@ -430,15 +486,33 @@ internal class Ears(private val container: AppContainer, private val context: Co
     private fun big(id: String) = SpeechRecognitionConfig(name = id, type = SpeechEngineType.LOCAL, presetId = id)
 
     /** Returns what was said with the name, or null to look at the clock, the battery and other apps again. */
-    private fun listen(ears: EarsListening): FloatArray? = (if (recorder.withSound && container.meetings.recording.value?.paused == false) EarsBeside() else EarsMicrophone()).use { microphone ->
-        ears.forget()
+    private fun listen(ears: EarsListening): Said? {
+        val beside = recorder.withSound && container.meetings.recording.value?.paused == false
+        val microphone = microphone?.takeIf { it is EarsBeside == beside } ?: run {
+            deaf()
+            ears.forget()
+            (if (beside) EarsBeside() else EarsMicrophone()).also { microphone = it }
+        }
         var steps = 0
+        var felt = false
+        var guess: Deferred<String?>? = null
         // Never in the middle of a sentence.
         while (steps++ < STEPS || !ears.waiting) {
             if (!_state.value.on || !_state.value.ears || next != null || busyElsewhere()) return null
-            ears.add(microphone.next() ?: return null)?.let { return it }
+            ears.add(microphone.next() ?: return null)?.let { return Said(it, guess.takeIf { ears.settled }) }
+            if (ears.taking && !felt) { felt = true; if (!recorder.on) tick() }
+            // Written down while it waits for the end of the sentence. A service is only asked once.
+            if (speech.settings.value.active?.type == SpeechEngineType.LOCAL) ears.soFar()?.let { samples -> guess = scope.async { write(samples) } }
         }
-        null
+        return null
+    }
+
+    /** [text] is already being written down, or null. */
+    private class Said(val samples: FloatArray, val text: Deferred<String?>?)
+
+    /** The user feels that the name was heard. */
+    private fun tick() {
+        runCatching { context.getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createOneShot(TICK_MS, VibrationEffect.DEFAULT_AMPLITUDE)) }
     }
 
     private fun busyElsewhere(): Boolean = VoiceCallService.isCallActive || MeetingsNow.recording && !recorder.withSound ||
@@ -450,13 +524,16 @@ internal class Ears(private val container: AppContainer, private val context: Co
 
     private suspend fun write(samples: FloatArray): String? {
         val config = speech.settings.value.active?.takeIf { it.type != SpeechEngineType.SYSTEM } ?: return null
+        // The user may have chosen another one while NOIR listens.
+        if (online(config)?.let(preferences::agrees) == false) { stop(R.string.ears_need_online); return null }
         return runCatching { transcribeVoiceUtterance(config, speech, floatSamplesToPcm16(samples), samples) }
             .onFailure { if (it is CancellationException) throw it else DebugLog.w(TAG, "Could not write down what was said", it) }.getOrNull()
     }
 
-    private suspend fun answer(samples: FloatArray) {
+    private suspend fun answer(said: Said) {
         phase(EarsState.Phase.ANSWERING)
-        val text = write(samples)
+        val text = said.text?.await() ?: write(said.samples)
+        if (!_state.value.on) return
         var wish = ""
         if (text != null) {
             // A second look at the name: the small model alone is easier to fool.
@@ -472,7 +549,7 @@ internal class Ears(private val container: AppContainer, private val context: Co
         // Without words nothing can be done, and a conversation would take the microphone from the recording.
         if (recorder.on) return
         val chat = container.assistantChat
-        if (!chat.canTalk) return stop(R.string.assistant_no_voice)
+        if (!canTalk(chat)) return stop(R.string.assistant_no_voice)
         val open = mayAnswer()
         if (open) prepare(chat)
         try {
@@ -480,15 +557,15 @@ internal class Ears(private val container: AppContainer, private val context: Co
             if (!until(READY_MS) { chat.voice.phase == VoiceChatPhase.LISTENING }) return
             when {
                 !open -> { speak(chat, if (preferences.settings.value.locked == WhileLocked.ONCE) R.string.ears_unlock_once else R.string.ears_unlock) }
-                wish.isBlank() -> { chime.play { true }; converse(chat) }
+                // The tone of the voice chat says that it listens.
+                wish.isBlank() -> converse(chat)
                 else -> { chat.send(wish); converse(chat) }
             }
         } finally {
             chat.hangUp()
             if (open) { chat.lastUsedAt = SystemClock.elapsedRealtime(); chat.releaseModel() }
         }
-        until(3_000) { !VoiceCallService.isCallActive }
-        delay(400)
+        handOver()
     }
 
     /** During a recording the AI gets the wish as text. It can end the recording in any language, but does not talk into it. */
@@ -587,6 +664,10 @@ internal class Ears(private val container: AppContainer, private val context: Co
         /** About half a minute. */
         private const val STEPS = 190
         private const val KEEP_MS = 10 * 60_000L
+        /** About three minutes. */
+        private const val TRIES = 40
+        private const val TICK_MS = 30L
+        private const val VOICE_MS = 8_000L
         private const val READY_MS = 12_000L
         private const val FOLLOW_UP_MS = 8_000L
         private const val QUESTION_MS = 30_000L

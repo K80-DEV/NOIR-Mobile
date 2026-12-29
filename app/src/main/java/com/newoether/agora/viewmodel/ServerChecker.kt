@@ -14,6 +14,7 @@ import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.MessageSegment
 import com.newoether.agora.model.Participant
 import com.newoether.agora.model.TokenUsage
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -106,25 +107,25 @@ internal class ServerChecker(
     /** True if a short question is answered while a long answer is still being written. */
     private suspend fun together(): Boolean = coroutineScope {
         val started = CompletableDeferred<Unit>()
+        // The pieces are counted, not the time: a busy phone notices the end of an answer late, and the next one seems to be earlier.
+        val pieces = AtomicInteger()
         val long = async {
             try {
-                ask(listOf(user("Count from 1 to 200, with a comma between the numbers.")), 160, tools = false) { started.complete(Unit) }
+                ask(listOf(user("Count from 1 to 200, with a comma between the numbers.")), 160, tools = false) { pieces.incrementAndGet(); started.complete(Unit) }
             } finally {
                 started.complete(Unit)
             }
-            clock()
         }
         started.await()
-        val short = async {
-            var at = 0L
-            ask(listOf(user("Say yes.")), 4, tools = false) { at = clock() }
-            at
-        }
-        short.await() < long.await()
+        var before = Int.MAX_VALUE
+        ask(listOf(user("Say yes.")), 4, tools = false) { if (before == Int.MAX_VALUE) before = pieces.get() }
+        long.await()
+        // The last few may still be on their way when the server has already turned to the next question.
+        pieces.get() - before.toLong() > pieces.get() / 20
     }
 
     private suspend fun ask(
-        messages: List<ChatMessage>, tokens: Int, thinking: Boolean = false, tools: Boolean = true, onFirst: () -> Unit = {},
+        messages: List<ChatMessage>, tokens: Int, thinking: Boolean = false, tools: Boolean = true, onPiece: () -> Unit = {},
     ): Reply = withTimeout(MOST_MS) {
         val using = config.copy(
             systemPrompt = "You are a helpful assistant.", maxTokens = tokens, tools = if (tools) TOOLS else null,
@@ -140,7 +141,8 @@ internal class ServerChecker(
         val thought = StringBuilder()
         fun heard() {
             last = clock()
-            if (chunks++ == 0) { first = last; onFirst() }
+            if (chunks++ == 0) first = last
+            onPiece()
         }
         provider.generateResponse(messages, using).collect { event ->
             when (event) {

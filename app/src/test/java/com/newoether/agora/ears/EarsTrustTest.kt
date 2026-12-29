@@ -61,6 +61,40 @@ class EarsTrustTest {
     }
 
     @Test
+    fun `changing what it does gives no new limit`() {
+        shadowOf(app).grantPermissions(Manifest.permission.CAMERA)
+        assertNull(ears.start(minutes = 0, ears = false, eyes = true, car = "A"))
+        assertNull(ears.start(ears = false, eyes = true))
+        assertEquals(0L, ears.state.value.until)
+        assertNull(ears.start(minutes = 5, ears = false, eyes = true))
+        assertTrue(ears.state.value.until > 0)
+    }
+
+    @Test
+    fun `another device takes over from the one that left`() = runBlocking {
+        val now = CoroutineScope(Job() + kotlinx.coroutines.Dispatchers.Unconfined)
+        try {
+            shadowOf(app).grantPermissions(Manifest.permission.CAMERA)
+            com.newoether.agora.data.AgentName.current = null
+            every { container.settingsManager } returns com.newoether.agora.data.SettingsManager(app)
+            val ears = Ears(container, app, now)
+            ears.preferences.car("A", "Car")
+            ears.preferences.car("B", "Headset")
+            kotlinx.coroutines.withTimeout(5_000) { while (ears.preferences.settings.value.cars.size < 2) kotlinx.coroutines.delay(20) }
+            assertNull(ears.start(minutes = 0, ears = false, eyes = true, car = "A"))
+            ears.arrived("B")
+            assertEquals("A is still there", "A", ears.state.value.car)
+            ears.left("A")
+            ears.arrived("B")
+            assertEquals("B", ears.state.value.car)
+            ears.preferences.agree("example")
+            assertTrue("at once", ears.preferences.agrees("example"))
+        } finally {
+            now.cancel()
+        }
+    }
+
+    @Test
     fun `without a permission nothing starts`() = runBlocking {
         assertEquals(com.newoether.agora.R.string.ears_need_camera, ears.start(ears = false, eyes = true))
         assertEquals(com.newoether.agora.R.string.ears_need_microphone, ears.order(Order.EARS))

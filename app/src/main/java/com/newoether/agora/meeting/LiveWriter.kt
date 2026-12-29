@@ -1,5 +1,7 @@
 package com.newoether.agora.meeting
 
+import com.newoether.agora.ears.EarsMicrophone
+import com.newoether.agora.ears.VoiceSense
 import java.io.File
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -35,7 +37,7 @@ internal class LiveWriter(
     private val fix: (String) -> String,
     private val encode: (WavAudio, File, Long, Long, () -> Unit) -> Unit,
     /** Whether anybody speaks. If given, parts without a voice are skipped, which saves battery over hours. */
-    private val voiced: ((FloatArray) -> Boolean)? = null,
+    private val voice: VoiceSense? = null,
 ) : AutoCloseable {
     private class Voice(var print: FloatArray, var heardMs: Long)
 
@@ -60,7 +62,7 @@ internal class LiveWriter(
             if (waiting <= 0 || !last && waiting < PART_MS + SEARCH_MS) return false
             val end = if (waiting <= PART_MS + SEARCH_MS && last) audio.durationMs else cut(audio, minOf(waiting, if (waiting > LATE_MS) LATE_MS else PART_MS + SEARCH_MS))
             val part = audio.between(done, end)
-            if (voiced?.invoke(part) == false) {
+            if (voice != null && !voice.isIn(part)) {
                 done = end
                 files.progress(id, Progress(live = done))
                 return true
@@ -187,6 +189,12 @@ internal class LiveWriter(
     override fun close() {
         tools?.close()
         noise?.close()
+        voice?.close()
+    }
+
+    private fun VoiceSense.isIn(part: FloatArray): Boolean {
+        forget()
+        return (0..part.size - EarsMicrophone.STEP step EarsMicrophone.STEP).any { speaking(part.copyOfRange(it, it + EarsMicrophone.STEP)) }
     }
 
     companion object {

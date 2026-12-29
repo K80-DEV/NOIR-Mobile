@@ -101,7 +101,10 @@ class MeetingWritingTest {
     @Test fun silenceIsSkippedIfNobodySpeaks() = runBlocking {
         val id = record(1, 2, 2)
         var asked = 0
-        LiveWriter(files, id, TestEar(), VoicesBy.AUTO, Tools(), null, { emptyList() }, { it }, copy, voiced = { asked++; false }).use { live ->
+        LiveWriter(files, id, TestEar(), VoicesBy.AUTO, Tools(), null, { emptyList() }, { it }, copy, voice = object : com.newoether.agora.ears.VoiceSense {
+            override fun speaking(samples: FloatArray): Boolean { asked++; return false }
+            override fun forget() = Unit
+        }).use { live ->
             while (live.step(last = true)) Unit
             assertTrue("it still gets to the end", asked > 0 && live.done == WavAudio(files.wav(id)).use { it.durationMs })
         }

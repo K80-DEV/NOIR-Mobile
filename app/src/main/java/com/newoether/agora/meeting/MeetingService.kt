@@ -15,6 +15,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.newoether.agora.data.AgentName
 import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.util.DebugLog
@@ -33,11 +34,14 @@ class MeetingService : Service() {
     private var watching: Job? = null
     private var awake: PowerManager.WakeLock? = null
 
-    private data class Shown(val recording: Boolean, val paused: Boolean, val stage: Stage?, val percent: Int, val waiting: Int)
+    private var last = 0
+
+    private data class Shown(val recording: Boolean, val paused: Boolean, val stage: Stage?, val percent: Int, val waiting: Int, val notes: Boolean = false)
 
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        last = startId
         val meetings = source(this)
         if (meetings == null || !meetings.busy) {
             // Android wants to see a notification first, even from a service that has nothing to do.
@@ -62,7 +66,8 @@ class MeetingService : Service() {
             combine(meetings.recording, meetings.working, ::shown).distinctUntilChanged().collect { now ->
                 if (!now.recording && now.stage == null) {
                     stopForeground(STOP_FOREGROUND_REMOVE)
-                    stopSelf()
+                    // Not if the next one has begun in the meantime.
+                    stopSelf(last)
                 } else show(now)
             }
         }
@@ -70,7 +75,7 @@ class MeetingService : Service() {
 
     private fun shown(recording: Recording?, working: Map<String, Working>): Shown {
         val now = working.values.maxByOrNull { it.stage.ordinal + it.done }
-        return Shown(recording != null, recording?.paused == true, now?.stage, ((now?.done ?: 0f) * 100).toInt(), working.size)
+        return Shown(recording != null, recording?.paused == true, now?.stage, ((now?.done ?: 0f) * 100).toInt(), working.size, recording?.notes == true)
     }
 
     private fun show(now: Shown) {
@@ -102,7 +107,7 @@ class MeetingService : Service() {
             .setContentIntent(PendingIntent.getActivity(this, ID, open, PendingIntent.FLAG_IMMUTABLE))
             .setOngoing(true).setSilent(true).setOnlyAlertOnce(true).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         if (now.recording) {
-            builder.setContentTitle(getString(if (now.paused) R.string.meeting_paused else R.string.meeting_recording)).setContentText(getString(R.string.meeting_title))
+            builder.setContentTitle(if (now.notes && !now.paused) getString(R.string.ears_on_notes, AgentName.current ?: "Noir") else getString(if (now.paused) R.string.meeting_paused else R.string.meeting_recording)).setContentText(getString(R.string.meeting_title))
             builder.addAction(0, getString(if (now.paused) R.string.meeting_go_on else R.string.meeting_pause), action(if (now.paused) GO_ON else PAUSE))
             if (!now.paused) builder.addAction(0, getString(R.string.meeting_mark), action(MARK))
             builder.addAction(0, getString(R.string.meeting_stop), action(STOP))

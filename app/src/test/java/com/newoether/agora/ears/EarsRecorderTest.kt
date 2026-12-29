@@ -61,12 +61,13 @@ class EarsRecorderTest {
             every { record(any()) } answers { this@EarsRecorderTest.recording.value = Recording(meeting().id, ms = 400) }
             every { pause() } answers { this@EarsRecorderTest.recording.value = this@EarsRecorderTest.recording.value?.copy(paused = true) }
             every { goOn() } answers { this@EarsRecorderTest.recording.value = this@EarsRecorderTest.recording.value?.copy(paused = false) }
-            every { lostMicrophone } returns false
+            every { lostMicrophone } answers { lost }
             every { stop(any(), any()) } answers { this@EarsRecorderTest.recording.value = null }
             every { silent() } answers { meeting().id }
         }
     }
     private var ends = 0
+    private var lost = false
 
     private fun meeting(created: Long = 1) = Meeting(newMeetingId(), "Test", created, state = MeetingState.RECORDING).also(files::save)
     private fun TestScope.recorder(camera: Eyes) = EarsRecorder({ meetings }, camera, backgroundScope) { ends++ }
@@ -85,6 +86,29 @@ class EarsRecorderTest {
         verify(exactly = 1) { meetings.stop(discard = false, video = 400) }
         assertFalse(recorder.on || camera.filming)
         assertFalse("there is nothing left to end", recorder.end(keep = true))
+    }
+
+    @Test
+    fun `a recording goes on by itself only if the microphone was taken away`() = runTest(UnconfinedTestDispatcher()) {
+        val recorder = recorder(Camera())
+        recorder.begin(sound = true, video = false)
+        recorder.hold(true)
+        assertFalse("a conversation does not stop it", recording.value!!.paused)
+        meetings.pause()
+        recorder.hold(false)
+        assertTrue("the user paused it", recording.value!!.paused)
+        lost = true
+        recorder.hold(false)
+        assertFalse(recording.value!!.paused)
+    }
+
+    @Test
+    fun `writing along ends before the phone is full`() = runTest(UnconfinedTestDispatcher()) {
+        val recorder = recorder(Camera())
+        recorder.write()
+        assertFalse(recorder.full())
+        every { files.room() } returns 100L * 1024 * 1024
+        assertTrue(recorder.full())
     }
 
     @Test

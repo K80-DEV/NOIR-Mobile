@@ -47,8 +47,9 @@ internal class EarsRecorder(private val meetings: () -> Meetings, private val ey
 
     /** While somebody else needs the microphone. What the user paused stays paused. */
     fun hold(on: Boolean) {
-        if (!writing) return
         val meetings = meetings()
+        // A recording that the user asked for goes on through a conversation, but not without a microphone.
+        if (!writing && (on || !this.on || !meetings.lostMicrophone)) return
         val paused = meetings.recording.value?.paused ?: return
         if (on && !paused) { meetings.pause(); held = true }
         if (!on && paused && (held || meetings.lostMicrophone)) {
@@ -110,10 +111,14 @@ internal class EarsRecorder(private val meetings: () -> Meetings, private val ey
         return true
     }
 
+    /** Writing along keeps the sound until the text is complete, and that may be hours. */
+    fun full(): Boolean = writing && meetings().files.room() < ROOM_LEFT
+
     class NoRoom : IOException("There is not enough room")
 
     private companion object {
         const val ROOM_SOUND = 300L * 1024 * 1024
+        const val ROOM_LEFT = 150L * 1024 * 1024
         const val ROOM_VIDEO = 1_500L * 1024 * 1024
     }
 }

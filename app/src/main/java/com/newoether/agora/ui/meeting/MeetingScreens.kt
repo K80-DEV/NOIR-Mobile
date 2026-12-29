@@ -135,7 +135,7 @@ private fun MeetingListPage(meetings: Meetings, tools: MeetingTools, all: List<M
             val now = recording
             if (now != null) {
                 RecordingCard(now, meetings) { problem = it }
-                all.find { it.id == now.id }?.takeIf { options.live && recognizer != null }?.let { meeting ->
+                all.find { it.id == now.id }?.takeIf { (options.live || now.notes) && recognizer != null }?.let { meeting ->
                     SettingsGroup(title = stringResource(R.string.meeting_live), items = listOf {
                         Entry(Icons.Rounded.RecordVoiceOver, R.string.meeting_live_open, meeting.problem ?: meeting.spoken.lastOrNull()?.text ?: stringResource(R.string.meeting_live_wait)) { onOpen(now.id) }
                     })
@@ -198,12 +198,20 @@ internal fun WorkingBar(working: Working) = Column(Modifier.fillMaxWidth().paddi
     else LinearProgressIndicator({ working.done }, Modifier.fillMaxWidth())
 }
 
+/** What runs may be a recording, or the assistant that writes along. */
+@Composable
+internal fun titleOf(now: Recording): String = when {
+    now.paused -> stringResource(R.string.meeting_paused)
+    now.notes -> stringResource(R.string.ears_on_notes, com.newoether.agora.data.AgentName.current ?: "Noir")
+    else -> stringResource(R.string.meeting_recording)
+}
+
 @Composable
 private fun RecordingCard(now: Recording, meetings: Meetings, onProblem: (String) -> Unit) = Surface(
     shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
 ) {
     Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(if (now.paused) R.string.meeting_paused else R.string.meeting_recording), style = MaterialTheme.typography.titleMedium)
+        Text(titleOf(now), style = MaterialTheme.typography.titleMedium)
         val size by animateFloatAsState(if (now.paused) 0.55f else 0.55f + 0.45f * now.level, label = "level")
         Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(96.dp).scale(size).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), CircleShape))

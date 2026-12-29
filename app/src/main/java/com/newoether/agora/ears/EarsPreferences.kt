@@ -61,7 +61,10 @@ internal class EarsPreferences(private val store: DataStore<Preferences>, privat
     fun strictness(value: Strictness) = change { it[STRICT] = value.name }
     fun minutes(value: Int) = change { it[MINUTES] = value }
     fun locked(value: WhileLocked) = change { it[LOCKED] = value.name }
-    fun agree(service: String) = change { it[AGREED] = it[AGREED].orEmpty() + service }
+    /** Counts at once, before it is stored. */
+    private val fresh = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    fun agrees(service: String) = service in fresh || service in settings.value.agreed
+    fun agree(service: String) { fresh += service; change { it[AGREED] = it[AGREED].orEmpty() + service } }
     fun car(address: String, name: String?) = change {
         val cars = read<Map<String, String>>(it[CARS]).orEmpty()
         it[CARS] = Json.encodeToString(if (name == null) cars - address else cars + (address to name))

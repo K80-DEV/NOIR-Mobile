@@ -37,7 +37,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal data class Recording(val id: String, val ms: Long = 0, val paused: Boolean = false, val level: Float = 0f, val marks: Int = 0)
+internal data class Recording(val id: String, val ms: Long = 0, val paused: Boolean = false, val level: Float = 0f, val marks: Int = 0,
+    /** Only the text is wanted: the assistant writes along. */
+    val notes: Boolean = false,
+)
 
 internal data class MeetingOptions(
     /** The id of a recognizer from the settings for voice input. */
@@ -154,21 +157,41 @@ internal class Meetings(
     private fun follow(id: String, always: Boolean) {
         if (!options.value.live && !always || !ready(recognizer())) return
         live = scope.launch(Dispatchers.IO) {
-            try {
-                liveWriter(id).use { writer -> while (true) if (!writer.step(last = recording.value?.paused == true)) delay(1_000) }
+            var failed = 0
+            while (true) try {
+                liveWriter(id).use { writer ->
+                    while (true) if (!writer.step(last = recording.value?.paused == true)) delay(1_000) else if (failed > 0) {
+                        failed = 0
+                        files.change(id) { it.copy(problem = null) }
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 DebugLog.w("Meetings", "Writing along stopped", e)
                 files.change(id) { it.copy(problem = e.message?.take(300)) }
+                if (!always) return@launch
+                // The user asks about it while it runs, and a car is often without internet for a while.
+                delay((++failed * RETRY_MS).coerceAtMost(5 * 60_000L))
             } catch (e: OutOfMemoryError) {
                 files.change(id) { it.copy(problem = context.getString(R.string.meeting_no_memory)) }
+                return@launch
             }
         }
     }
 
-    private fun ear(): Ear {
-        val config = recognizer() ?: throw SpeechRecognitionException(context.getString(R.string.meeting_no_model))
+    /** What writes along was agreed to when that began. Nothing else gets to hear it, even if the settings change. */
+    private val agreed = ConcurrentHashMap<String, String>()
+
+    internal fun agree(id: String, recognizer: String) { agreed[id] = recognizer }
+
+    internal fun recognizerFor(id: String): SpeechRecognitionConfig? {
+        val wanted = agreed[id] ?: return recognizer()
+        return speech.value.configs.find { it.id == wanted } ?: recognizer()?.takeIf { it.type == SpeechEngineType.LOCAL }
+    }
+
+    private fun ear(id: String): Ear {
+        val config = recognizerFor(id) ?: throw SpeechRecognitionException(context.getString(R.string.meeting_no_model))
         if (!ready(config)) throw SpeechRecognitionException(context.getString(R.string.meeting_not_ready, config.name))
         return if (config.type == SpeechEngineType.LOCAL) LocalEar(engine, config.withWords()) else CloudEar(config.withWords())
     }
@@ -177,15 +200,12 @@ internal class Meetings(
         // Skips silence, so that nothing is computed or sent while nobody speaks.
         val voice = if (files.find(id)?.textOnly == true) com.newoether.agora.ears.SileroSense(context) else null
         val now = options.value
-        val ear = ear()
+        val ear = ear(id)
         val tools = if (now.voices != VoicesBy.NOBODY && canSeparate) VoiceSeparator(context, models) else null
         return LiveWriter(
             files, id, ear, now.voices, tools, if (now.clean && models.isInstalled(LocalSpeechModels.noise)) NoiseFilter(models) else null,
             { book.voices.value }, ::corrected, MeetingSound::encode,
-            voice?.let { sense -> { part ->
-                sense.forget()
-                (0..part.size - VOICE_STEP step VOICE_STEP).any { sense.speaking(part.copyOfRange(it, it + VOICE_STEP)) }
-            } },
+            voice,
         )
     }
 
@@ -207,7 +227,8 @@ internal class Meetings(
             files.delete(meeting.id)
             throw e
         }
-        mutableRecording.value = Recording(meeting.id)
+        if (textOnly) recognizer()?.let { agree(meeting.id, it.id) }
+        mutableRecording.value = Recording(meeting.id, notes = textOnly)
         com.newoether.agora.ears.MeetingsNow.recording = true
         wake(context)
         follow(meeting.id, always = textOnly)
@@ -364,7 +385,7 @@ internal class Meetings(
     fun write(id: String) = work(id) { writeNow(id) }
 
     private suspend fun writeNow(id: String) {
-        val ear = ear()
+        val ear = ear(id)
         val caller = currentCoroutineContext()
         withContext(Dispatchers.IO) {
             // Only the small copy is kept once a text exists.
@@ -514,6 +535,6 @@ internal class Meetings(
         const val FOLDER = "meetings"
         /** Services allow about a hundred. */
         private const val MOST_HINTS = 80
-        private const val VOICE_STEP = com.newoether.agora.ears.EarsMicrophone.STEP
+        private const val RETRY_MS = 30_000L
     }
 }
