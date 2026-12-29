@@ -26,6 +26,7 @@ import java.text.Normalizer
 /** What can be found on each page besides its title and description. The names are those shown on the page. */
 internal val settingsOnPage: Map<String, List<Int>> = mapOf(
     "provider" to listOf(R.string.provider_api_keys, R.string.embedding_base_url_label, R.string.local_models_title, R.string.custom_provider_add_title),
+    "profile" to listOf(R.string.agent_name, R.string.profile_pronouns, R.string.profile_personality, R.string.profile_people, R.string.sending_title, R.string.sending_sign, R.string.profile_style, R.string.profile_zone),
     "models" to listOf(R.string.featherless_browse, R.string.model_alias_label),
     "hardware" to listOf(R.string.hw_run_on, R.string.hw_test),
     "generation" to listOf(R.string.gen_thinking_enabled, R.string.replay_reasoning_in_history, R.string.openai_service_tier_title,
@@ -35,7 +36,7 @@ internal val settingsOnPage: Map<String, List<Int>> = mapOf(
     "transcription" to listOf(R.string.transcription_model, R.string.transcription_prompt),
     "imagegen" to listOf(R.string.image_gen_model, R.string.image_gen_size),
     "voice" to listOf(R.string.settings_stt_title, R.string.settings_tts_title, R.string.voice_call_settings_title),
-    "assistant" to listOf(R.string.assistant_model, R.string.ears_title, R.string.ears_teach),
+    "assistant" to listOf(R.string.assistant_model, R.string.assistant_prompt, R.string.kind_keep, R.string.helper_title, R.string.helper_appointments, R.string.helper_replies, R.string.helper_quiet, R.string.assistant_behavior, R.string.assistant_messages, R.string.assistant_replies, R.string.assistant_calendar, R.string.ears_title, R.string.ears_teach),
     "websearch" to listOf(R.string.web_search_provider_label),
     "search" to listOf(R.string.memory_access_past, R.string.auto_cache, R.string.embedding_title, R.string.search_match_label, R.string.rag_threshold_label),
     "shell" to listOf(R.string.shell_confirm_setting, R.string.sandbox_title, R.string.shell_devices),

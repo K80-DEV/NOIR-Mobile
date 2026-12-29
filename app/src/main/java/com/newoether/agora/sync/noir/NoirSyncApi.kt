@@ -1,6 +1,8 @@
 package com.newoether.agora.sync.noir
 
 import android.annotation.SuppressLint
+import com.newoether.agora.assistant.NoirKinds
+import com.newoether.agora.profile.ProfileFields
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -34,6 +36,9 @@ import javax.net.ssl.X509TrustManager
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.resumeWithException
+
+@Serializable
+private data class NoirProfile(val fields: ProfileFields)
 
 @Serializable
 internal data class NoirMessage(val role: String, val text: String)
@@ -225,6 +230,13 @@ internal class NoirSyncApi private constructor(
     /** Sends a message to this phone. Returns why it failed, or null. */
     suspend fun testPush(): String? = json.decodeFromString<NoirPushTest>(
         call("$syncPath/push/test", body = "{}", client = waitingClient)).let { if (it.ok) null else it.error.orEmpty() }
+
+    /** Gives the server the fields that it does not have and returns all of them. Throws HTTP 404 on an older server. */
+    suspend fun profile(new: ProfileFields): ProfileFields = json.decodeFromString<NoirProfile>(
+        call("$syncPath/profile", body = json.encodeToString(NoirProfile(new)), client = waitingClient)).fields
+
+    /** Which chats belong to the assistant: gives the server what is new and returns all. Throws HTTP 404 on an older server. */
+    suspend fun kinds(new: NoirKinds): NoirKinds = json.decodeFromString(call("$syncPath/kinds", body = json.encodeToString(new), client = waitingClient))
 
     /** Throws HTTP 404 on an older server, and 403 when this account may not manage tasks. */
     suspend fun tasks(): NoirTaskList = json.decodeFromString(call("$syncPath/tasks", client = waitingClient))

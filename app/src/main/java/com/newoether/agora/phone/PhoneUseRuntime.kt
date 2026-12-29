@@ -215,11 +215,26 @@ internal class PhoneUseRuntime(
     )
 
     /** Sends what NOIR filled in elsewhere, without taking control, so it needs all that Phone Use needs. */
-    val sender = PhoneAppSender({ if (lease.held.value == null) privileged.close() }) { packageName ->
+    val sender = PhoneAppSender({ if (lease.held.value == null) privileged.close() }, ::behind) { packageName ->
+        if (maySend(packageName)) AndroidPhoneDevice(context, settings.phoneUse.value.mode, privileged) else null
+    }
+
+    private suspend fun maySend(packageName: String): Boolean {
         val config = settings.phoneUse.value
-        val usable = config.enabled && lease.held.value == null && phoneAppAllowed(packageName, context.packageName, config.accessMode, config.packages, null) && !permissions.locked() &&
+        return config.enabled && lease.held.value == null && phoneAppAllowed(packageName, context.packageName, config.accessMode, config.packages, null) && !permissions.locked() &&
             (config.mode != "root" || permissions.claimRoot()) && permissions.entryFailure(config.mode, claiming = false) == null
-        if (usable) AndroidPhoneDevice(context, config.mode, privileged) else null
+    }
+
+    private suspend fun behind(intent: Intent, packageName: String): Pair<PhoneDevice, () -> Unit>? {
+        if (!settings.phoneUse.value.backgroundActive || !maySend(packageName)) return null
+        val screen = PhoneVirtualScreen(context, privileged, PhoneBackgroundGeometry.resolve(PhoneBackgroundGeometry.native(context), settings.phoneUse.value))
+        return try {
+            val phone = VirtualPhoneDevice(context, screen, privileged)
+            if (phone.open(intent, packageName)) phone to screen::release else { screen.release(); null }
+        } catch (failure: Exception) {
+            screen.release()
+            throw failure
+        }
     }
 
     init {

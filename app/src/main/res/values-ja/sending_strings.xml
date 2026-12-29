@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sending_title">代わりに送るメッセージ</string>
+    <string name="sending_desc">署名と文体</string>
+    <string name="sending_hint">最も狭いルールが優先されます：人、送信元アドレス、アプリ、すべての順です。エージェントに言うだけでも設定できます。</string>
+    <string name="sending_all">すべてのメッセージ</string>
+    <string name="sending_sign">署名</string>
+    <string name="sending_same">いつもどおり</string>
+    <string name="sending_none">署名なし</string>
+    <string name="sending_style">書き方</string>
+    <string name="sending_style_hint">例：もっと親しみやすく、絵文字なし</string>
+    <string name="sending_add">ルールを追加</string>
+    <string name="sending_add_yes">追加</string>
+    <string name="sending_for">名前またはアドレス</string>
+    <string name="sending_app">アプリ</string>
+    <string name="sending_account">自分のアドレス</string>
+    <string name="sending_contact">人</string>
+    <string name="sending_own">自分の署名</string>
+    <string name="sending_own_hint">[Agent] と [Name] は自動で入ります。</string>
+    <string name="sending_own_add">署名を追加</string>
+</resources>

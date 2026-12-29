@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sending_title">代你傳送的訊息</string>
+    <string name="sending_desc">署名和文風</string>
+    <string name="sending_hint">最具體的規則優先：某個人、寄件地址、應用程式、全部。也可以直接告訴你的代理。</string>
+    <string name="sending_all">所有訊息</string>
+    <string name="sending_sign">署名</string>
+    <string name="sending_same">照常</string>
+    <string name="sending_none">無署名</string>
+    <string name="sending_style">在那裡怎麼寫</string>
+    <string name="sending_style_hint">例如更親切，或不用表情符號</string>
+    <string name="sending_add">新增規則</string>
+    <string name="sending_add_yes">新增</string>
+    <string name="sending_for">名稱或地址</string>
+    <string name="sending_app">應用程式</string>
+    <string name="sending_account">我的地址</string>
+    <string name="sending_contact">聯絡人</string>
+    <string name="sending_own">自訂署名</string>
+    <string name="sending_own_hint">[Agent] 和 [Name] 會自動填入。</string>
+    <string name="sending_own_add">新增署名</string>
+</resources>

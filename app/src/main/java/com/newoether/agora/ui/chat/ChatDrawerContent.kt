@@ -189,13 +189,16 @@ internal fun ChatDrawerContent(
     if (peerReady) peerDetails?.let { id ->
         PeerChatDetails(viewModel, peer, id) { peerDetails = null }
     }
-    val conversations = conversationList.orEmpty()
+    val currentConversationId by viewModel.currentConversationId.collectAsState()
+    val kinds = rememberDrawerKinds(viewModel.convRepo.kinds, currentConversationId)
+    val allConversations = conversationList.orEmpty()
+    val conversations = kinds.shown(allConversations)
     val conversationKeys = remember(conversations) { drawerConversationKeys(conversations) }
     val conversationsByKey = remember(conversations) {
         conversations.associateBy { "conversation:${it.id}" }
     }
     val isConversationListLoading = conversationList == null
-    val currentConversationId by viewModel.currentConversationId.collectAsState()
+    val allIds = remember(allConversations) { allConversations.mapTo(HashSet()) { it.id } }
     val selectedConversation by viewModel.currentConversation.collectAsState()
     val drawerConversationId = selectedConversation?.takeIf { it.id == currentConversationId }
         ?.parentConversationId ?: currentConversationId
@@ -320,7 +323,7 @@ internal fun ChatDrawerContent(
         ) {
             Crossfade(
                 targetState = search.results.takeIf { search.isActive }
-                    ?.filter { "conversation:${it.first.conversationId}" in conversationsByKey },
+                    ?.filter { it.first.conversationId in allIds },
                 animationSpec = tween(180),
                 label = "DrawerConversationContentTransition",
                 modifier = Modifier.weight(1f),
@@ -383,6 +386,7 @@ internal fun ChatDrawerContent(
                                             }
                                         },
                                     )
+                                    DrawerKindTabs(kinds, conversations.isEmpty())
                                 }
                                 items(
                                     conversationKeys,
@@ -496,6 +500,7 @@ internal fun ChatDrawerContent(
                                                     enabled = !isSwitching,
                                                     hapticFeedbackEnabled = false,
                                                     onClick = {
+                                                        if (kinds.pick(conversation.id)) return@combinedClickable
                                                         if (!isSelected) viewModel.selectConversation(conversation.id)
                                                         scope.launch {
                                                             onRequestClose()
@@ -524,6 +529,7 @@ internal fun ChatDrawerContent(
                                                     .padding(horizontal = 16.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
+                                                DrawerPick(kinds, conversation.id)
                                                 Crossfade(
                                                     targetState = visibleConversationTitle,
                                                     animationSpec = tween(
@@ -563,97 +569,19 @@ internal fun ChatDrawerContent(
                                                 details = { peerDetails = conversation.id },
                                                 dismiss = { showMenu = false },
                                             )
-                                            NoirDropdownMenuItem(
-                                                text = { Text(stringResource(if (conversation.isPinned) {
-                                                    R.string.unpin_conversation
-                                                } else {
-                                                    R.string.pin_conversation
-                                                })) },
-                                                leadingIcon = {
-                                                    Icon(
-                                                        if (conversation.isPinned) Icons.Outlined.PushPin
-                                                        else Icons.Rounded.PushPin,
-                                                        contentDescription = null,
-                                                    )
-                                                },
-                                                enabled = menuEnabled,
-                                                onClick = {
-                                                    showMenu = false
-                                                    if (!conversation.isPinned) {
-                                                        requestPinScroll(conversation.id)
-                                                    }
+                                            DrawerConversationMenu(
+                                                conversation, kinds, menuEnabled, deleteEnabled,
+                                                synced = peerReady && peerStatuses?.value?.containsKey(conversation.id) == true,
+                                                dismiss = { showMenu = false },
+                                                onPin = {
+                                                    if (!conversation.isPinned) requestPinScroll(conversation.id)
                                                     viewModel.setConversationPinned(
                                                         conversation.id, !conversation.isPinned,
                                                     )
                                                 },
-                                            )
-                                            NoirDropdownMenuItem(
-                                                text = {
-                                                    Text(stringResource(R.string.generate_title))
-                                                },
-                                                leadingIcon = {
-                                                    Icon(
-                                                        Icons.Rounded.Refresh,
-                                                        contentDescription = null,
-                                                    )
-                                                },
-                                                enabled = menuEnabled,
-                                                onClick = {
-                                                    showMenu = false
-                                                    viewModel.generateTitle(conversation.id)
-                                                }
-                                            )
-                                            NoirDropdownMenuItem(
-                                                text = { Text(stringResource(R.string.rename)) },
-                                                leadingIcon = {
-                                                    Icon(
-                                                        Icons.Rounded.Edit,
-                                                        contentDescription = null,
-                                                    )
-                                                },
-                                                enabled = menuEnabled,
-                                                onClick = {
-                                                    showMenu = false
-                                                    onRequestRename(
-                                                        conversation.id,
-                                                        conversation.title,
-                                                    )
-                                                }
-                                            )
-                                            NoirDropdownMenuItem(
-                                                text = {
-                                                    Text(
-                                                        stringResource(
-                                                            if (peerReady && peerStatuses?.value?.containsKey(conversation.id) == true)
-                                                                R.string.peer_trash_action else R.string.delete,
-                                                        ),
-                                                        color = if (deleteEnabled) {
-                                                            MaterialTheme.colorScheme.error
-                                                        } else {
-                                                            MaterialTheme.colorScheme.error.copy(
-                                                                alpha = 0.5f,
-                                                            )
-                                                        },
-                                                    )
-                                                },
-                                                leadingIcon = {
-                                                    Icon(
-                                                        Icons.Rounded.Delete,
-                                                        contentDescription = null,
-                                                        tint = if (deleteEnabled) {
-                                                            MaterialTheme.colorScheme.error
-                                                        } else {
-                                                            MaterialTheme.colorScheme.error.copy(
-                                                                alpha = 0.5f,
-                                                            )
-                                                        },
-                                                    )
-                                                },
-                                                enabled = deleteEnabled,
-                                                onClick = {
-                                                    showMenu = false
-                                                    onRequestDelete(conversation.id)
-                                                }
+                                                onTitle = { viewModel.generateTitle(conversation.id) },
+                                                onRename = { onRequestRename(conversation.id, conversation.title) },
+                                                onDelete = { onRequestDelete(conversation.id) },
                                             )
                                         }
                                     }
@@ -695,7 +623,7 @@ internal fun ChatDrawerContent(
                             }
                         } else {
                             val grouped = targetResults.groupBy { it.first.conversationId }
-                            val titleMap = conversations.associate { it.id to it.title }
+                            val titleMap = allConversations.associate { it.id to it.title }
                             LazyColumn(
                                 state = searchListState,
                                 contentPadding = PaddingValues(top = DrawerListTopInset),
@@ -720,6 +648,7 @@ internal fun ChatDrawerContent(
                                             score = bestScore,
                                             query = search.query,
                                             customProviders = customProviders,
+                                            kind = kinds.label(convId),
                                             onClick = {
                                                 if (convId != drawerConversationId) viewModel.selectConversation(convId)
                                                 scope.launch {

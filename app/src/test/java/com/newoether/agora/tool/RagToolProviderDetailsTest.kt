@@ -24,7 +24,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RagToolProviderDetailsTest {
-    private val repository = mockk<ConversationRepository>()
+    private val repository = mockk<ConversationRepository> { io.mockk.every { kinds } returns null }
     private val provider = RagToolProvider(repository)
     private val context = GenerationContext(accessPastConversations = true)
 
@@ -110,7 +110,7 @@ class RagToolProviderDetailsTest {
     @Test fun historyToolSchemasOmitDetailFlagsAndToolPagination() {
         val definitions = provider.definitions(context).associateBy { it.function.name }
         assertEquals(
-            setOf("query", "limit", "conversation_id", "exclude_current", "after", "before", "participant"),
+            setOf("query", "limit", "conversation_id", "exclude_current", "after", "before", "participant", "kind"),
             definitions.getValue("conversation_search").function.parameters.properties.keys,
         )
         assertEquals(

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sending_title">Сообщения от вашего имени</string>
+    <string name="sending_desc">Подпись и стиль</string>
+    <string name="sending_hint">Действует самое узкое правило: человек, затем адрес отправки, затем приложение, затем все. Можно просто сказать агенту.</string>
+    <string name="sending_all">Все сообщения</string>
+    <string name="sending_sign">Подпись</string>
+    <string name="sending_same">Как обычно</string>
+    <string name="sending_none">Без подписи</string>
+    <string name="sending_style">Как там писать</string>
+    <string name="sending_style_hint">Например, теплее или без эмодзи</string>
+    <string name="sending_add">Добавить правило</string>
+    <string name="sending_add_yes">Добавить</string>
+    <string name="sending_for">Имя или адрес</string>
+    <string name="sending_app">Приложение</string>
+    <string name="sending_account">Мой адрес</string>
+    <string name="sending_contact">Человек</string>
+    <string name="sending_own">Свои подписи</string>
+    <string name="sending_own_hint">[Agent] и [Name] подставляются сами.</string>
+    <string name="sending_own_add">Добавить подпись</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_prompt">提示词</string>
+    <string name="assistant_prompt_desc">越短回答越快</string>
+    <string name="assistant_prompt_same">与我的智能体相同</string>
+    <string name="assistant_prompt_short">简短版</string>
+    <string name="assistant_prompt_short_title">助手（简短）</string>
+    <string name="assistant_prompt_short_desc">由你的模型缩短提示词，并保留名字、性格和重要规则。使用前你可以查看。</string>
+    <string name="assistant_prompt_short_enough">你的提示词已经很短，变化不大。</string>
+    <string name="assistant_prompt_length">%d 个字符</string>
+    <string name="assistant_prompt_outdated">智能体的提示词已更改</string>
+    <string name="assistant_prompt_outdated_desc">要生成新的简短版吗？你会先看到。</string>
+    <string name="assistant_prompt_outdated_own">你改过简短版。只有保存后，新版才会替换你的修改。</string>
+    <string name="assistant_prompt_renew">重新生成</string>
+    <string name="assistant_prompt_own">其他提示词</string>
+    <string name="assistant_prompt_note">用于面板、语音和聆听。个人资料和记忆仍会一并发送。在应用中继续此类对话时，会使用智能体的完整提示词。</string>
+</resources>

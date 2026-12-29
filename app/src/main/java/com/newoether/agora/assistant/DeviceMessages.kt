@@ -1,5 +1,7 @@
 package com.newoether.agora.assistant
 
+import com.newoether.agora.profile.Outgoing
+import com.newoether.agora.profile.Signer
 import android.Manifest
 import android.app.Activity
 import android.app.KeyguardManager
@@ -26,12 +28,18 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 
+/** The mail addresses in the name of an account. */
+internal fun addressesIn(name: String) = name.split(' ', '(', ')', '<', '>', ',').filter { "@" in it }
+
 /** Presses Send in another app after NOIR opened the chat there. */
 internal fun interface AppSender {
     enum class Result { SENT, NOT_SENT, UNCLEAR, UNAVAILABLE }
 
     /** [filled] is false if the app only opened the chat and [text] still has to go into its field. */
     suspend fun send(packageName: String, text: String, filled: Boolean): Result
+
+    /** The same on the background screen, if there is one, so that nothing comes up in front of the user. */
+    suspend fun hidden(intent: Intent, packageName: String, text: String, filled: Boolean): Result = Result.UNAVAILABLE
 }
 
 /**
@@ -45,6 +53,7 @@ internal class DeviceMessages(
     private val question: DeviceQuestion,
     private val mail: DeviceMail? = null,
     val replies: DeviceReplies? = null,
+    private val signer: Signer? = null,
     private val opened: () -> Unit = AssistantPanelSession::makeRoom,
 ) {
     suspend fun run(name: String, input: JSONObject, ctx: GenerationContext): String =
@@ -85,8 +94,8 @@ internal class DeviceMessages(
 
     private suspend fun message(input: JSONObject, ctx: GenerationContext): String {
         val target = input.getString("to")
-        val text = input.getString("text")
-        if (text.isBlank()) return "Error: the message is empty."
+        val typed = input.getString("text")
+        if (typed.isBlank()) return "Error: the message is empty."
         val via = input.optString("via").lowercase(Locale.ROOT).trim().ifEmpty { if ("@" in target) "email" else "sms" }
         if (via !in setOf("sms", "email", "whatsapp") + CHATS.keys) {
             return "Error: via is sms, whatsapp, signal, telegram or email. For other apps use phone_do, if you have it."
@@ -97,7 +106,8 @@ internal class DeviceMessages(
         }
         if (via == "email" != ("@" in to.value)) return "Error: ${to.value} does not fit $via."
         if (locked()) return LOCKED
-        if (via == "email") byAccount(to, text, input, ctx)?.let { return it }
+        if (via == "email") byAccount(to, typed, input, ctx)?.let { return it }
+        val text = signed(typed, input, Outgoing(via, names = listOf(to.name, to.value)))
         // Everything that can fail comes before the question.
         val whatsApp = WHATSAPP.firstOrNull(::installed)
         if (via == "whatsapp" && whatsApp == null) return "Error: WhatsApp is not installed."
@@ -127,13 +137,14 @@ internal class DeviceMessages(
     }
 
     /** Null if no connected account can send. Then a mail app does it. */
-    private suspend fun byAccount(to: DeviceContacts.Resolved.Address, text: String, input: JSONObject, ctx: GenerationContext): String? {
+    private suspend fun byAccount(to: DeviceContacts.Resolved.Address, typed: String, input: JSONObject, ctx: GenerationContext): String? {
         val all = mail?.accounts("").orEmpty()
         if (all.isEmpty()) return null
         val found = mail!!.accounts(input.optString("from"))
         val account = found.singleOrNull()
             ?: return "Error: say in from which account sends. Ask the user if it is not clear: ${all.joinToString { it.name }}."
-        val subject = input.optString("subject").ifBlank { text.trim().lineSequence().first().take(60) }
+        val text = signed(typed, input, Outgoing("email", addressesIn(account.name), listOf(to.name, to.value)))
+        val subject = input.optString("subject").ifBlank { typed.trim().lineSequence().first().take(60) }
         question.refusal(
             ctx, listOf(input.getString("to"), to.name), to.value, R.string.assistant_ask_send, arrayOf(who(to), "$subject\n\n$text"),
             R.string.assistant_send, always = account.asks,
@@ -143,9 +154,14 @@ internal class DeviceMessages(
 
     private suspend fun inApp(intent: Intent, to: DeviceContacts.Resolved.Address, text: String, filled: Boolean): String {
         val app = intent.`package` ?: context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-        start(intent)
         // Android's own list of apps to choose from is not the app that sends.
-        val result = if (app == null || app == "android") AppSender.Result.UNAVAILABLE else sender.send(app, text, filled)
+        val known = app != null && app != "android"
+        // Some apps refuse the background screen. Then the user sees it happen. After Send was pressed it must not happen twice.
+        val quiet = if (known) sender.hidden(intent, app!!, text, filled) else AppSender.Result.UNAVAILABLE
+        if (quiet == AppSender.Result.SENT) return "Sent to ${who(to)}."
+        if (quiet == AppSender.Result.UNCLEAR) return "Send was pressed for ${who(to)}, but it is not clear whether the message went out. Look before you send it again."
+        start(intent)
+        val result = if (known) sender.send(app!!, text, filled) else AppSender.Result.UNAVAILABLE
         return when {
             result == AppSender.Result.SENT -> "Sent to ${who(to)}."
             result == AppSender.Result.NOT_SENT ->
@@ -158,6 +174,9 @@ internal class DeviceMessages(
     }
 
     private fun installed(name: String) = runCatching { context.packageManager.getPackageInfo(name, 0) }.isSuccess
+
+    private suspend fun signed(text: String, input: JSONObject, to: Outgoing) =
+        signer?.sign(text, to, input.optString("signoff").ifBlank { null }) ?: text
 
     private fun who(to: DeviceContacts.Resolved.Address) = if (to.name.isEmpty()) to.value else "${to.name} (${to.value})"
 

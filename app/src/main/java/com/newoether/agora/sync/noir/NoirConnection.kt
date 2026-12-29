@@ -358,6 +358,10 @@ internal class NoirConnection(
         }
     }
 
+    /** The chats that have another id on the server of [account]. */
+    suspend fun names(account: NoirAccount): Map<String, String> =
+        sync.links(account.id).filter { it.localId != it.remoteId }.associate { it.localId to it.remoteId }
+
     /** Repeats while the app is visible. Leaving the app starts one last pass with the newest messages. */
     private suspend fun syncAutomatically(account: NoirAccount, visible: Boolean) {
         var withLibrary = visible

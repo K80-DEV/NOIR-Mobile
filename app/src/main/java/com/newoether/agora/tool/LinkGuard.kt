@@ -216,7 +216,7 @@ internal class LinkHistory(var outside: Boolean = false) {
     private companion object {
         /** Anyone can send an invitation to a calendar, or a message. */
         val FROM_OTHERS = setOf("device_agenda", "device_new_messages", "device_reply")
-        val OWN_TOOLS = listOf("todo_", "goal_", "memory_", "active_memory_", "skill_", "ask_user", "device_")
+        val OWN_TOOLS = listOf("todo_", "goal_", "memory_", "active_memory_", "skill_", "profile", "ask_user", "device_")
         val LINK = Regex("""https?://[^\s<>"'`|\\^{}]+""", RegexOption.IGNORE_CASE)
         val NAMED_SITE = Regex("""(?<![\w@.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9](?![\w@-])""", RegexOption.IGNORE_CASE)
     }

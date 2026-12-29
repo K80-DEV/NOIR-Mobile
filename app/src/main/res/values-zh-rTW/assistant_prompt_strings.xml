@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_prompt">提示詞</string>
+    <string name="assistant_prompt_desc">越短回答越快</string>
+    <string name="assistant_prompt_same">與我的代理相同</string>
+    <string name="assistant_prompt_short">簡短版</string>
+    <string name="assistant_prompt_short_title">助理（簡短）</string>
+    <string name="assistant_prompt_short_desc">由你的模型縮短提示詞，並保留名字、性格和重要規則。使用前你可以查看。</string>
+    <string name="assistant_prompt_short_enough">你的提示詞已經很短，變化不大。</string>
+    <string name="assistant_prompt_length">%d 個字元</string>
+    <string name="assistant_prompt_outdated">代理的提示詞已變更</string>
+    <string name="assistant_prompt_outdated_desc">要產生新的簡短版嗎？你會先看到。</string>
+    <string name="assistant_prompt_outdated_own">你改過簡短版。只有儲存後，新版才會取代你的修改。</string>
+    <string name="assistant_prompt_renew">重新產生</string>
+    <string name="assistant_prompt_own">其他提示詞</string>
+    <string name="assistant_prompt_note">用於面板、語音和聆聽。個人資料和記憶仍會一併傳送。在應用程式中繼續此類對話時，會使用代理的完整提示詞。</string>
+</resources>

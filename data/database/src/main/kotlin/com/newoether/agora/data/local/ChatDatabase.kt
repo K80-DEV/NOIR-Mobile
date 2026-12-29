@@ -42,6 +42,7 @@ import com.newoether.agora.data.local.migration.MIGRATION_56_57
 import com.newoether.agora.data.local.migration.MIGRATION_57_58
 import com.newoether.agora.data.local.migration.MIGRATION_58_59
 import com.newoether.agora.data.local.migration.MIGRATION_59_60
+import com.newoether.agora.data.local.migration.MIGRATION_60_61
 import com.newoether.agora.data.local.migration.installSyncInvalidation
 import com.newoether.agora.data.local.migration.MIGRATION_45_46
 import com.newoether.agora.data.local.migration.MIGRATION_43_44
@@ -80,6 +81,7 @@ import java.util.concurrent.Executor
         SyncRemoval::class,
         SyncDraftClock::class,
         SyncRunHint::class,
+        ChatKind::class,
     ],
     version = ChatDatabase.CURRENT_VERSION,
     exportSchema = true
@@ -107,6 +109,7 @@ abstract class ChatDatabase : RoomDatabase() {
     }
 
     abstract fun chatDao(): ChatDao
+    abstract fun chatKindDao(): ChatKindDao
     abstract fun conversationAttachmentDirectoryDao(): ConversationAttachmentDirectoryDao
     abstract fun maintenanceDebtDao(): MaintenanceDebtDao
     abstract fun semanticIndexDao(): SemanticIndexDao
@@ -116,7 +119,7 @@ abstract class ChatDatabase : RoomDatabase() {
     abstract fun syncHistoryDao(): SyncHistoryDao
 
     companion object {
-        const val CURRENT_VERSION = 60
+        const val CURRENT_VERSION = 61
         const val DB_NAME = "agora_db"
 
         val ALL_MIGRATIONS = listOf(
@@ -319,6 +322,7 @@ abstract class ChatDatabase : RoomDatabase() {
             MIGRATION_57_58,
             MIGRATION_58_59,
             MIGRATION_59_60,
+            MIGRATION_60_61,
         )
 
         fun inspectCompatibility(context: Context): DatabaseCompatibility {

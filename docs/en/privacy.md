@@ -28,6 +28,10 @@ Only features you use create their corresponding traffic:
 
 Crash reports are never uploaded automatically and do not contain conversation text, credentials, or device identifiers. NOIR has no general analytics/telemetry path.
 
+## Appointments and replies
+
+If you turn this on, new messages from the apps and mailboxes you choose go to the model you choose, by themselves. NOIR asks before it uses a model on the internet for that. See [Phone assistant](assistant.md#appointments-and-replies).
+
 ## Translator
 
 Nothing of a talk is stored. What is spoken goes to the model that listens, its text to the model that translates, and the translation to the voice. Each of them can run on the phone. See [Translator](translator.md).

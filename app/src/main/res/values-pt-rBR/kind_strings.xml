@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">Conversas</string>
+    <string name="kind_assistant">Assistente</string>
+    <string name="kind_empty">As conversas com o assistente ficarão aqui.</string>
+    <string name="kind_to_chats">Mover para Conversas</string>
+    <string name="kind_to_assistant">Mover para Assistente</string>
+    <string name="kind_pick">Selecionar várias</string>
+    <string name="kind_keep">Excluir conversas antigas com o assistente</string>
+    <string name="kind_keep_desc">Também no servidor NOIR. As conversas movidas ou fixadas ficam.</string>
+    <string name="kind_keep_never">Nunca</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="one">Mover %d para Conversas</item>
+        <item quantity="many">Mover %d para Conversas</item>
+        <item quantity="other">Mover %d para Conversas</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="one">Mover %d para Assistente</item>
+        <item quantity="many">Mover %d para Assistente</item>
+        <item quantity="other">Mover %d para Assistente</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="one">Após %d dia</item>
+        <item quantity="many">Após %d de dias</item>
+        <item quantity="other">Após %d dias</item>
+    </plurals>
+</resources>

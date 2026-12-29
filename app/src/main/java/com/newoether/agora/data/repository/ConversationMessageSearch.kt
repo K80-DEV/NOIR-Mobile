@@ -71,10 +71,10 @@ internal suspend fun searchConversationMessages(
     val ids = boundedKeywordMatches(query, limit) { before, pageSize ->
         if (before == null) chatDao.getKeywordSearchFirstPage(
             escapedQuery, pageSize, literalQuery, filter.conversationId, filter.excludeConversationId,
-            filter.participant, filter.afterMs, filter.beforeMs,
+            filter.participant, filter.afterMs, filter.beforeMs, filter.assistant,
         ) else chatDao.getKeywordSearchNextPage(
             escapedQuery, before.timestamp, before.id, pageSize, literalQuery, filter.conversationId,
-            filter.excludeConversationId, filter.participant, filter.afterMs, filter.beforeMs,
+            filter.excludeConversationId, filter.participant, filter.afterMs, filter.beforeMs, filter.assistant,
         )
     }
     if (ids.isEmpty()) return@withContext emptyList()

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">المحادثات</string>
+    <string name="kind_assistant">المساعد</string>
+    <string name="kind_empty">ستظهر هنا المحادثات مع المساعد.</string>
+    <string name="kind_to_chats">نقل إلى المحادثات</string>
+    <string name="kind_to_assistant">نقل إلى المساعد</string>
+    <string name="kind_pick">تحديد عدة محادثات</string>
+    <string name="kind_keep">حذف محادثات المساعد القديمة</string>
+    <string name="kind_keep_desc">من خادم NOIR أيضًا. تبقى المحادثات المنقولة أو المثبتة.</string>
+    <string name="kind_keep_never">أبدًا</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="zero">نقل %d إلى المحادثات</item>
+        <item quantity="one">نقل %d إلى المحادثات</item>
+        <item quantity="two">نقل %d إلى المحادثات</item>
+        <item quantity="few">نقل %d إلى المحادثات</item>
+        <item quantity="many">نقل %d إلى المحادثات</item>
+        <item quantity="other">نقل %d إلى المحادثات</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="zero">نقل %d إلى المساعد</item>
+        <item quantity="one">نقل %d إلى المساعد</item>
+        <item quantity="two">نقل %d إلى المساعد</item>
+        <item quantity="few">نقل %d إلى المساعد</item>
+        <item quantity="many">نقل %d إلى المساعد</item>
+        <item quantity="other">نقل %d إلى المساعد</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="zero">بعد %d يوم</item>
+        <item quantity="one">بعد %d يوم</item>
+        <item quantity="two">بعد %d يوم</item>
+        <item quantity="few">بعد %d أيام</item>
+        <item quantity="many">بعد %d يومًا</item>
+        <item quantity="other">بعد %d يوم</item>
+    </plurals>
+</resources>

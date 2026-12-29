@@ -203,12 +203,12 @@ internal class ConversationLifecycleController(
     }
 
     /**
-     * Deletes an idle Subagent on its parent's agent_delete request. No client issued it, so every
+     * Deletes an idle Subagent on its parent's agent_delete request, or without a parent an old chat of the assistant. No client issued it, so every
      * client still showing the child is told why and settles to the surviving parent. Unlike
      * [delete] this never stops work: a live Run, frozen submission, concurrent delete or changed
      * ownership rejects the request and leaves the child intact.
      */
-    suspend fun deleteIdleSubagent(conversationId: String, parentConversationId: String): Boolean {
+    suspend fun deleteIdleSubagent(conversationId: String, parentConversationId: String?): Boolean {
         val request = Any()
         if (clients.isSubmissionFrozen(conversationId) || pendingDeletes.putIfAbsent(conversationId, request) != null) {
             return false

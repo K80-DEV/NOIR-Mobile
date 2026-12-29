@@ -1,5 +1,7 @@
 package com.newoether.agora.assistant
 
+import com.newoether.agora.profile.Outgoing
+import com.newoether.agora.profile.Signer
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.PendingIntent
@@ -32,6 +34,7 @@ internal class DeviceReplies(
     private val locked: () -> Boolean = { context.getSystemService(KeyguardManager::class.java).isKeyguardLocked },
     private val allowed: () -> Boolean = { NoirNotificationService.isAllowed(context) },
     private val open: () -> List<StatusBarNotification>? = { NoirNotificationService.open(context) },
+    private val signer: Signer? = null,
 ) {
     private class Chat(val key: String, val app: String, val title: String, val group: Boolean, val notification: Notification) {
         val reply = replyAction(notification)
@@ -70,8 +73,8 @@ internal class DeviceReplies(
     }
 
     suspend fun reply(input: JSONObject, ctx: GenerationContext): String {
-        val text = input.getString("text")
-        if (text.isBlank()) return "Error: the message is empty."
+        val typed = input.getString("text")
+        if (typed.isBlank()) return "Error: the message is empty."
         val to = input.getString("to")
         if (to.isBlank()) return "Error: say whom to answer."
         if (locked()) return DeviceMessages.LOCKED
@@ -83,6 +86,7 @@ internal class DeviceReplies(
                     (if (all.isEmpty()) "" else " There are: ${all.joinToString { it.name }}.") + " device_message starts a message without one."
             } else "Error: not clear which one is meant. Ask the user. Found: ${found.joinToString { it.name }}"
         }
+        val text = signer?.sign(typed, Outgoing(chat.app, names = listOf(chat.title)), input.optString("signoff").ifBlank { null }) ?: typed
         // Whoever writes chooses the name shown here, so only one from the contacts counts as named by the user.
         val names = if (contacts.isContact(chat.title)) listOf(chat.title) else emptyList()
         question.refusal(ctx, names, "", R.string.assistant_ask_send, arrayOf("${chat.title} (${chat.app})", text), R.string.assistant_send)
@@ -92,6 +96,13 @@ internal class DeviceReplies(
         val current = chats()?.firstOrNull { it.key == chat.key && it.title == chat.title && it.app == chat.app }
             ?: return "Error: the notification is gone. Nothing was sent. device_message still works."
         return send(current, text)
+    }
+
+    /** Answers one open notification. Null once it was sent, else what went wrong. */
+    suspend fun answer(key: String, text: String): String? {
+        if (locked()) return DeviceMessages.LOCKED
+        val chat = (chats() ?: return NOT_CONNECTED).firstOrNull { it.key == key } ?: return GONE
+        return send(chat, text).takeUnless { it.startsWith("Sent") }
     }
 
     private suspend fun send(chat: Chat, text: String): String {
@@ -132,6 +143,7 @@ internal class DeviceReplies(
     }
 
     internal companion object {
+        const val GONE = "Error: the notification is gone. Nothing was sent."
         private const val MOST_CHATS = 20
         private const val MOST_MESSAGES = 10
         private const val MOST_TEXT = 1_000
@@ -151,14 +163,20 @@ internal class DeviceReplies(
             "com.beeper.android",
         )
 
+        /** Mail apps, for those who have not connected their mailbox. A notification only shows the beginning of a mail. */
+        val MAILS = setOf(
+            "com.google.android.gm", "com.microsoft.office.outlook", "ch.protonmail.android", "eu.faircode.email", "com.fsck.k9", "net.thunderbird.android", "com.samsung.android.email.provider",
+            "com.yahoo.mobile.client.android.mail", "com.fastmail.app", "me.bluemail.mail", "com.readdle.spark", "de.gmx.mobile.android.mail", "de.web.mobile.android.mail", "com.tutao.tutanota",
+        )
+
         fun label(context: Context, name: String): String = runCatching {
             context.packageManager.run { getApplicationLabel(getApplicationInfo(name, 0)).toString() }
         }.getOrDefault(name)
 
         /** Installed messengers, and other apps that show a notification with a Reply button right now, by name. */
-        fun candidates(context: Context, chosen: Set<String>): List<Pair<String, String>> {
-            val showing = NoirNotificationService.open(context).orEmpty().filter { replyAction(it.notification) != null }.map { it.packageName }
-            return (KNOWN + listOfNotNull(Telephony.Sms.getDefaultSmsPackage(context)) + showing + chosen).distinct()
+        fun candidates(context: Context, chosen: Set<String>, everything: Boolean = false): List<Pair<String, String>> {
+            val showing = NoirNotificationService.open(context).orEmpty().filter { everything && it.isClearable || replyAction(it.notification) != null }.map { it.packageName }
+            return (KNOWN + (if (everything) MAILS else emptyList()) + listOfNotNull(Telephony.Sms.getDefaultSmsPackage(context)) + showing + chosen).distinct()
                 .filter { name -> name != context.packageName && runCatching { context.packageManager.getApplicationInfo(name, 0).enabled }.getOrDefault(false) }
                 .map { it to label(context, it) }.sortedBy { it.second.lowercase() }
         }

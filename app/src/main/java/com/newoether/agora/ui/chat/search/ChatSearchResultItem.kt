@@ -36,9 +36,11 @@ internal fun SearchResultItem(
     score: Float = 0f,
     query: String,
     customProviders: List<CustomProviderConfig>,
+    /** Shown before the title when it is not an ordinary chat. */
+    kind: String? = null,
     onClick: () -> Unit
 ) {
-    val displayTitle = replaceCustomProviderIdsForDisplay(title, customProviders)
+    val displayTitle = listOfNotNull(kind, replaceCustomProviderIdsForDisplay(title, customProviders)).joinToString(" · ")
     val highlightColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
 

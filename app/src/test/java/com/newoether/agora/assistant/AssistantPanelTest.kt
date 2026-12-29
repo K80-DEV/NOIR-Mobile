@@ -151,8 +151,16 @@ class AssistantPanelTest {
                 every { phoneUse } returns MutableStateFlow(PhoneUseSettings())
             }
             assertFalse(AssistantOption.ASK in first)
-            compose.setContent { MaterialTheme { SettingsAssistantPage(preferences, settings) {} } }
+            var back: androidx.activity.OnBackPressedDispatcherOwner? = null
+            compose.setContent { back = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current; MaterialTheme { SettingsAssistantPage(preferences, settings) {} } }
             compose.onNodeWithText("Digital assistant").assertExists()
+            compose.onNodeWithText("Listen for the name").assertDoesNotExist()
+            compose.onNodeWithText("Setup").performClick()
+            compose.onNodeWithText("Digital assistant").assertExists()
+            compose.onNodeWithText("Contacts (optional)").assertExists()
+            compose.runOnUiThread { checkNotNull(back).onBackPressedDispatcher.onBackPressed() }
+            compose.onNodeWithText("Behavior").performClick()
+            compose.onNodeWithText("Contacts (optional)").assertDoesNotExist()
             compose.onNodeWithText("Same as the app", substring = true).assertExists()
             compose.onNodeWithText("Use on the lock screen").performScrollTo().performClick()
             assertTrue(AssistantOption.LOCKED in withTimeout(10_000) { preferences.settings.first { AssistantOption.LOCKED in it } })

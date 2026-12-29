@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">プロフィール</string>
+    <string name="profile_desc">エージェント、あなた、大切な人たち</string>
+    <string name="profile_agent">あなたのエージェント</string>
+    <string name="profile_agent_desc">名前、代名詞、性格、顔、声</string>
+    <string name="profile_user">あなた</string>
+    <string name="profile_user_desc">名前、代名詞、書き方と署名</string>
+    <string name="profile_people">大切な人たち</string>
+    <string name="profile_people_desc">誰が誰かを推測しなくて済むように</string>
+    <string name="profile_note">すべて任意で、NOIRサーバーでも同じ内容です。「兄のサムを追加して」のように頼めば、エージェントが変更できます。会話中のモデルは、オンラインサービスであっても、毎回あなたの名前、代名詞、言語、勤務時間、メモを読みます。</string>
+    <string name="profile_people_note">このリストの人は、あなたが名前を出したときか、エージェントが調べたときだけモデルに伝わります。</string>
+    <string name="profile_name">名前</string>
+    <string name="profile_call">エージェントからの呼ばれ方</string>
+    <string name="profile_pronouns">代名詞</string>
+    <string name="profile_pronouns_desc">エージェントが名前から推測することはありません</string>
+    <string name="profile_pronouns_none">未設定</string>
+    <string name="profile_pronouns_she">彼女 (she/her)</string>
+    <string name="profile_pronouns_he">彼 (he/him)</string>
+    <string name="profile_pronouns_they">they/them（中立）</string>
+    <string name="profile_pronouns_any">どれでもよい</string>
+    <string name="profile_pronouns_own">その他</string>
+    <string name="profile_personality">性格</string>
+    <string name="profile_personality_hint">エージェントの話し方と振る舞い</string>
+    <string name="profile_languages">言語</string>
+    <string name="profile_zone">タイムゾーン</string>
+    <string name="profile_hours">勤務時間</string>
+    <string name="profile_hours_hint">例：月～金 9時～17時</string>
+    <string name="profile_style">書き方</string>
+    <string name="profile_style_hint">例：短く親しみやすく、仕事では絵文字なし</string>
+    <string name="profile_examples">自分で書いたメッセージ</string>
+    <string name="profile_examples_hint">返信があなたらしくなるよう、いくつか入れてください</string>
+    <string name="profile_notes">メモ</string>
+    <string name="profile_notes_hint">エージェントが常に知っておくべきこと</string>
+    <string name="profile_nicknames">別の呼び名</string>
+    <string name="profile_nicknames_hint">カンマで区切る</string>
+    <string name="profile_who">あなたとの関係</string>
+    <string name="profile_who_hint">例：姉、上司、医師</string>
+    <string name="profile_person_add">人を追加</string>
+    <string name="profile_person_delete">%1$sを削除しますか？</string>
+    <string name="profile_ask">エージェントがプロフィールを変更しようとしています。このチャットには外部の文章が含まれ、それが求めた可能性があります。自分で望む場合だけ許可してください。</string>
+    <string name="profile_ask_yes">変更する</string>
+    <string name="profile_ask_no">いいえ</string>
+    <string name="profile_call_hint">複数ある場合はカンマで区切る</string>
+</resources>

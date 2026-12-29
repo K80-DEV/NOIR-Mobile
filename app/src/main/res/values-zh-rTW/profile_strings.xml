@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">個人資料</string>
+    <string name="profile_desc">你的代理、你和重要的人</string>
+    <string name="profile_agent">你的代理</string>
+    <string name="profile_agent_desc">名字、代名詞、個性、臉孔和聲音</string>
+    <string name="profile_user">你</string>
+    <string name="profile_user_desc">名字、代名詞、寫作和署名方式</string>
+    <string name="profile_people">重要的人</string>
+    <string name="profile_people_desc">誰是誰，免得猜測</string>
+    <string name="profile_note">全部可選，並與你的 NOIR 伺服器一致。你可以請代理修改，例如「新增我哥哥 Sam」。與你聊天的模型在每次聊天中都會讀取你的名字、代名詞、語言、工作時間和備註，即使它是線上服務。</string>
+    <string name="profile_people_note">只有當你提到名單中的人，或代理查找時，模型才會知道他們。</string>
+    <string name="profile_name">名字</string>
+    <string name="profile_call">代理怎麼稱呼你</string>
+    <string name="profile_pronouns">代名詞</string>
+    <string name="profile_pronouns_desc">代理絕不會根據名字猜測</string>
+    <string name="profile_pronouns_none">未設定</string>
+    <string name="profile_pronouns_she">她 (she/her)</string>
+    <string name="profile_pronouns_he">他 (he/him)</string>
+    <string name="profile_pronouns_they">they/them（中性）</string>
+    <string name="profile_pronouns_any">都可以</string>
+    <string name="profile_pronouns_own">其他</string>
+    <string name="profile_personality">個性</string>
+    <string name="profile_personality_hint">代理說話和行事的方式</string>
+    <string name="profile_languages">語言</string>
+    <string name="profile_zone">時區</string>
+    <string name="profile_hours">工作時間</string>
+    <string name="profile_hours_hint">例如週一至週五 9 點到 17 點</string>
+    <string name="profile_style">寫作風格</string>
+    <string name="profile_style_hint">例如簡短友善，工作中不用表情符號</string>
+    <string name="profile_examples">你寫過的訊息</string>
+    <string name="profile_examples_hint">放幾則你自己的，讓回覆聽起來像你</string>
+    <string name="profile_notes">備註</string>
+    <string name="profile_notes_hint">代理應始終知道的事</string>
+    <string name="profile_nicknames">別名</string>
+    <string name="profile_nicknames_hint">用逗號分隔</string>
+    <string name="profile_who">與你的關係</string>
+    <string name="profile_who_hint">例如姊姊、主管、醫生</string>
+    <string name="profile_person_add">新增一個人</string>
+    <string name="profile_person_delete">刪除%1$s？</string>
+    <string name="profile_ask">代理想修改個人資料。此聊天包含外部文字，可能是它提出的要求。只有你自己想要時才允許。</string>
+    <string name="profile_ask_yes">修改</string>
+    <string name="profile_ask_no">不要</string>
+    <string name="profile_call_hint">多個稱呼用逗號分隔</string>
+</resources>

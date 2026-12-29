@@ -254,6 +254,8 @@ internal data class WebConversation(
     val isPinned: Boolean = false,
     val interaction: String? = null,
     val syncStatus: String? = null,
+    /** A chat with the phone's assistant. It has a list of its own. */
+    val assistant: Boolean = false,
 )
 
 @OptIn(ExperimentalSerializationApi::class)

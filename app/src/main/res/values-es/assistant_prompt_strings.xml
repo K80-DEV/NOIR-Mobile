@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_prompt">Prompt</string>
+    <string name="assistant_prompt_desc">Uno más corto agiliza las respuestas</string>
+    <string name="assistant_prompt_same">Igual que mi agente</string>
+    <string name="assistant_prompt_short">Versión corta</string>
+    <string name="assistant_prompt_short_title">Asistente (corto)</string>
+    <string name="assistant_prompt_short_desc">Tu modelo acorta el prompt y conserva el nombre, la personalidad y las reglas importantes. Lo ves antes de que se use.</string>
+    <string name="assistant_prompt_short_enough">Tu prompt ya es corto, esto cambiaría poco.</string>
+    <string name="assistant_prompt_length">%d caracteres</string>
+    <string name="assistant_prompt_outdated">El prompt de tu agente cambió</string>
+    <string name="assistant_prompt_outdated_desc">¿Hacer una nueva versión corta? La ves antes.</string>
+    <string name="assistant_prompt_outdated_own">Cambiaste tú la versión corta. Una nueva solo reemplaza tus cambios si la guardas.</string>
+    <string name="assistant_prompt_renew">Rehacer</string>
+    <string name="assistant_prompt_own">Otro prompt</string>
+    <string name="assistant_prompt_note">Para el panel, la voz y la escucha. Tus perfiles y la memoria siguen incluidos. Si sigues un chat así en la app, usa el prompt completo de tu agente.</string>
+</resources>

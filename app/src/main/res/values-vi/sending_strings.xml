@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sending_title">Tin nhắn gửi thay bạn</string>
+    <string name="sending_desc">Chữ ký và văn phong</string>
+    <string name="sending_hint">Quy tắc hẹp nhất được dùng: một người, rồi địa chỉ gửi, rồi ứng dụng, rồi tất cả. Bạn cũng có thể nói với tác nhân.</string>
+    <string name="sending_all">Tất cả tin nhắn</string>
+    <string name="sending_sign">Chữ ký</string>
+    <string name="sending_same">Như thường lệ</string>
+    <string name="sending_none">Không ký</string>
+    <string name="sending_style">Cách viết ở đó</string>
+    <string name="sending_style_hint">Ví dụ thân mật hơn, hoặc không emoji</string>
+    <string name="sending_add">Thêm quy tắc</string>
+    <string name="sending_add_yes">Thêm</string>
+    <string name="sending_for">Tên hoặc địa chỉ</string>
+    <string name="sending_app">Ứng dụng</string>
+    <string name="sending_account">Địa chỉ của tôi</string>
+    <string name="sending_contact">Người</string>
+    <string name="sending_own">Chữ ký của bạn</string>
+    <string name="sending_own_hint">[Agent] và [Name] được điền tự động.</string>
+    <string name="sending_own_add">Thêm chữ ký</string>
+</resources>

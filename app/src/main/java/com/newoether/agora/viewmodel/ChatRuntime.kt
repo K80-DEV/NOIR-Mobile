@@ -46,7 +46,7 @@ class ChatRuntime(
     internal val onConversationOpened: (String) -> Unit,
     onConversationIdle: (String) -> Unit,
     onConfirmShellCommand: suspend (String, String, String?, ShellActionDetail?, String) -> Boolean,
-    registry: ConversationStateRegistry,
+    internal val registry: ConversationStateRegistry,
     providerRegistry: ProviderRegistry,
     localProvider: LocalProvider,
     executionCoordinator: ConversationExecutionCoordinator,

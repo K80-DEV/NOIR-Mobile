@@ -477,8 +477,9 @@ class ChatDrawerContentTest {
         val root = generateSequence(File(requireNotNull(System.getProperty("user.dir"))).absoluteFile) {
             it.parentFile
         }.first { File(it, "app/src/main/java").isDirectory }
-        val source = File(root,
-            "app/src/main/java/com/newoether/agora/ui/chat/ChatDrawerContent.kt").readText()
+        val source = listOf("ChatDrawerContent.kt", "DrawerChatKinds.kt").joinToString("\n") {
+            File(root, "app/src/main/java/com/newoether/agora/ui/chat/$it").readText()
+        }
         assertTrue(source.contains("R.string.unpin_conversation"))
         assertTrue(source.contains("R.string.pin_conversation"))
         assertTrue(source.contains("R.string.pinned_conversations"))

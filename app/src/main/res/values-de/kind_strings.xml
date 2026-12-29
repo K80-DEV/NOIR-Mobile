@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">Chats</string>
+    <string name="kind_assistant">Assistent</string>
+    <string name="kind_empty">Hier stehen die Chats mit dem Assistenten.</string>
+    <string name="kind_to_chats">Zu den Chats verschieben</string>
+    <string name="kind_to_assistant">Zum Assistenten verschieben</string>
+    <string name="kind_pick">Mehrere auswählen</string>
+    <string name="kind_keep">Alte Chats mit dem Assistenten löschen</string>
+    <string name="kind_keep_desc">Auch auf dem NOIR-Server. Chats, die du verschoben oder angepinnt hast, bleiben.</string>
+    <string name="kind_keep_never">Nie</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="one">%d zu den Chats verschieben</item>
+        <item quantity="other">%d zu den Chats verschieben</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="one">%d zum Assistenten verschieben</item>
+        <item quantity="other">%d zum Assistenten verschieben</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="one">Nach %d Tag</item>
+        <item quantity="other">Nach %d Tagen</item>
+    </plurals>
+</resources>

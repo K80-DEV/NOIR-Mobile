@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sending_title">Mensajes enviados por ti</string>
+    <string name="sending_desc">Firma y estilo</string>
+    <string name="sending_hint">Gana la regla más concreta: una persona, luego la dirección de envío, luego la app, luego todas. También puedes decírselo a tu agente.</string>
+    <string name="sending_all">Todos los mensajes</string>
+    <string name="sending_sign">Firma</string>
+    <string name="sending_same">Como siempre</string>
+    <string name="sending_none">Sin firma</string>
+    <string name="sending_style">Cómo escribir ahí</string>
+    <string name="sending_style_hint">Por ejemplo más cercano, o sin emojis</string>
+    <string name="sending_add">Añadir una regla</string>
+    <string name="sending_add_yes">Añadir</string>
+    <string name="sending_for">Nombre o dirección</string>
+    <string name="sending_app">App</string>
+    <string name="sending_account">Mi dirección</string>
+    <string name="sending_contact">Persona</string>
+    <string name="sending_own">Tus propias firmas</string>
+    <string name="sending_own_hint">[Agent] y [Name] se rellenan solos.</string>
+    <string name="sending_own_add">Añadir una firma</string>
+</resources>

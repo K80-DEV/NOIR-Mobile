@@ -30,7 +30,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RagToolProviderIsolationTest {
-    private val conversations = mockk<ConversationRepository>()
+    private val conversations = mockk<ConversationRepository> { io.mockk.every { kinds } returns null }
     private val provider = RagToolProvider(conversations)
     private val context = GenerationContext(accessPastConversations = true)
 

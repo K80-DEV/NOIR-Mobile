@@ -142,10 +142,11 @@ class AppContainer(
             scope = appScope,
             foreground = com.newoether.agora.service.AppForegroundTracker.foreground,
             onAgentName = settingsManager::saveServerAgentName,
-            syncTasks = { noirTasks.refresh() },
+            syncTasks = { noirTasks.refresh(); profile.sync(); chatKinds.sync() },
         ).also { com.newoether.agora.sync.noir.NoirApprovalNotifier.start(appScope, appContext, it) }
     }
 
+    internal val profile: com.newoether.agora.profile.ProfileService by lazy { com.newoether.agora.profile.ProfileService(settingsManager, { noir }, appScope) }
     /** The task list that this phone shares with the NOIR server. */
     internal val noirTasks: com.newoether.agora.sync.noir.NoirTasks by lazy {
         val kept = com.newoether.agora.sync.noir.NoirTaskPreferences(appContext)
@@ -175,7 +176,7 @@ class AppContainer(
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) { noirPush }
         appUpdater.watch { com.newoether.agora.update.UpdateWorker.schedule(appContext, it) }
         appScope.launch { settingsManager.keepGoing.enabled.collect { com.newoether.agora.viewmodel.KeepGoing.isOn = it } }
-        appScope.launch { settingsManager.shownAgentName.collect { com.newoether.agora.data.AgentName.current = it } }
+        appScope.launch { settingsManager.shownAgentName.collect { com.newoether.agora.data.AgentName.current = it } }; profile.start(); chatKinds.start(appScope); helper.start()
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (peerSync.state.value.enabled) peerSync.resume()
         }
@@ -515,12 +516,12 @@ class AppContainer(
     internal val groupAgent get() = groupWiring.agent
     internal val groups get() = groupWiring.chats
     internal val meetings by lazy { com.newoether.agora.meeting.meetingsOf(this, appContext, appScope) }
-
     internal val connectors by lazy { com.newoether.agora.connectors.Connectors(appContext, appScope) }
-
-    internal val assistantPreferences by lazy {
-        com.newoether.agora.assistant.AssistantPreferences(appContext.dataStore, appScope)
+    internal val assistantPreferences by lazy { com.newoether.agora.assistant.AssistantPreferences(appContext.dataStore, appScope) }
+    private val chatKinds: com.newoether.agora.assistant.ChatKindsService by lazy {
+        com.newoether.agora.assistant.ChatKindsService(checkNotNull(conversationRepository.kinds), { assistantPreferences }, { noir }, { chatRuntime }, settingsManager.backupParts)
     }
+    internal val helper by lazy { com.newoether.agora.helper.HelperService(this, appContext, appScope) }
     internal val ears by lazy { com.newoether.agora.ears.Ears(this, appContext, kotlinx.coroutines.MainScope()).also { com.newoether.agora.ears.EarsGate.ears = it } }
     /** Created when the assistant panel is first used. Main thread only. */
     internal val assistantChat: com.newoether.agora.assistant.AssistantChat by lazy {
@@ -561,8 +562,8 @@ class AppContainer(
                         phoneUse.sender,
                         question, com.newoether.agora.assistant.DeviceMail(connectors),
                         com.newoether.agora.assistant.DeviceReplies(
-                            appContext, contacts, question, apps = { assistantPreferences.settings.value.replyApps },
-                        ),
+                            appContext, contacts, question, apps = { assistantPreferences.settings.value.replyApps }, signer = profile.signer,
+                        ), profile.signer,
                     ),
                     enabled = { com.newoether.agora.assistant.AssistantOption.ACTIONS in assistantPreferences.settings.value }, ears = { ears }, keep = { com.newoether.agora.tool.ToolImageStore(appContext).persistBitmap(it, "look") },
                 )
@@ -575,8 +576,8 @@ class AppContainer(
                         subagent,
                         mcp,
                         com.newoether.agora.tool.AskUserToolProvider(askUser),
-                        deviceActions,
-                        com.newoether.agora.connectors.ConnectorToolProvider(connectors, askUser, { id, arguments -> appContext.getString(id, *arguments) }),
+                        deviceActions, profile.tool(conversationRepository, askUser), com.newoether.agora.helper.HelperToolProvider(helper),
+                        com.newoether.agora.connectors.ConnectorToolProvider(connectors, askUser, { id, arguments -> appContext.getString(id, *arguments) }, signer = profile.signer),
                     )
                 }
             },
@@ -594,6 +595,7 @@ class AppContainer(
             scope = appScope,
         ).also { runtime ->
             appScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.newoether.agora.viewmodel.FaceMarks.open(java.io.File(appContext.noBackupFilesDir, "face_marks.json")) }
+            runtime.requestBuilder.profiles = profile.profiles
             runtime.requestBuilder.extraSystemPromptProviders += { com.newoether.agora.ui.fold.feelingsNote(foldables.value) }
             // Capture this completed runtime; do not re-enter the chatRuntime lazy initializer.
             com.newoether.agora.viewmodel.ForegroundAutomationBridgeController(

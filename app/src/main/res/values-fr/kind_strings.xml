@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">Discussions</string>
+    <string name="kind_assistant">Assistant</string>
+    <string name="kind_empty">Les discussions avec l’assistant apparaîtront ici.</string>
+    <string name="kind_to_chats">Déplacer vers Discussions</string>
+    <string name="kind_to_assistant">Déplacer vers Assistant</string>
+    <string name="kind_pick">En sélectionner plusieurs</string>
+    <string name="kind_keep">Supprimer les anciennes discussions avec l’assistant</string>
+    <string name="kind_keep_desc">Également sur le serveur NOIR. Les discussions déplacées ou épinglées restent.</string>
+    <string name="kind_keep_never">Jamais</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="one">Déplacer %d vers Discussions</item>
+        <item quantity="many">Déplacer %d vers Discussions</item>
+        <item quantity="other">Déplacer %d vers Discussions</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="one">Déplacer %d vers Assistant</item>
+        <item quantity="many">Déplacer %d vers Assistant</item>
+        <item quantity="other">Déplacer %d vers Assistant</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="one">Après %d jour</item>
+        <item quantity="many">Après %d de jours</item>
+        <item quantity="other">Après %d jours</item>
+    </plurals>
+</resources>

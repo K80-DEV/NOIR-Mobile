@@ -59,14 +59,15 @@ fun SettingsGroupColumn(
 
 @Composable
 fun SettingsGroup(
-    title: String,
+    /** Left out where the title of the page already says it. */
+    title: String? = null,
     modifier: Modifier = Modifier,
     bottomPadding: androidx.compose.ui.unit.Dp = 24.dp,
     items: List<@Composable () -> Unit>
 ) {
     val effectiveBottom = if (LocalSettingsGroupSpacing.current) 0.dp else bottomPadding
     Column(modifier = modifier.fillMaxWidth().padding(bottom = effectiveBottom)) {
-        SettingsGroupLabel(title)
+        title?.let { SettingsGroupLabel(it) }
         Column(modifier = Modifier.fillMaxWidth()) {
             items.forEachIndexed { index, item ->
                 SettingsGroupRow(index, items.size, item)
@@ -245,6 +246,9 @@ internal data class SettingsGroupData(
 internal val baseSettingsGroups = listOf(
     SettingsGroupData(titleRes = R.string.noir_server, items = listOf(
         SettingsCategory("sync", R.string.noir_sync_title, R.string.noir_sync_subtitle, Icons.Rounded.Sync),
+    )),
+    SettingsGroupData(titleRes = R.string.profile_title, items = listOf(
+        SettingsCategory("profile", R.string.profile_title, R.string.profile_desc, Icons.Rounded.Person),
     )),
     SettingsGroupData(titleRes = R.string.settings_group_services, items = listOf(
         SettingsCategory("provider", R.string.settings_provider, R.string.settings_provider_desc, Icons.Rounded.Api),

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sending_title">رسائل تُرسل نيابة عنك</string>
+    <string name="sending_desc">التوقيع وأسلوب الكتابة</string>
+    <string name="sending_hint">القاعدة الأضيق هي السارية: شخص، ثم عنوان الإرسال، ثم التطبيق، ثم الكل. ويمكنك ببساطة إخبار وكيلك.</string>
+    <string name="sending_all">كل الرسائل</string>
+    <string name="sending_sign">التوقيع</string>
+    <string name="sending_same">كالمعتاد</string>
+    <string name="sending_none">بدون توقيع</string>
+    <string name="sending_style">كيف يُكتب هناك</string>
+    <string name="sending_style_hint">مثل أسلوب أدفأ أو بلا رموز تعبيرية</string>
+    <string name="sending_add">إضافة قاعدة</string>
+    <string name="sending_add_yes">إضافة</string>
+    <string name="sending_for">الاسم أو العنوان</string>
+    <string name="sending_app">تطبيق</string>
+    <string name="sending_account">عنواني</string>
+    <string name="sending_contact">شخص</string>
+    <string name="sending_own">توقيعاتك الخاصة</string>
+    <string name="sending_own_hint">يُملأ [Agent] و[Name] تلقائيًا.</string>
+    <string name="sending_own_add">إضافة توقيع</string>
+</resources>

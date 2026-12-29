@@ -1,6 +1,7 @@
 package com.newoether.agora.phone
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import com.newoether.agora.util.DebugLog
 import kotlinx.coroutines.delay
@@ -76,6 +77,17 @@ internal class VirtualPhoneDevice(
         throw PhoneFailure("background_launch_unconfirmed",
             "$packageName did not appear on the background screen; it may refuse secondary displays.")
     }
+    /** Opens exactly [intent] in [packageName], such as one chat. False if the app did not come up here. */
+    suspend fun open(intent: Intent, packageName: String): Boolean {
+        val id = screen.ensureOpen()
+        command("am start --user current --display $id -f 0x18000000 " + intentArguments(intent, packageName))
+        repeat(LAUNCH_POLLS) {
+            if (privileged.displayForeground() == packageName) return true
+            delay(LAUNCH_POLL_MS)
+        }
+        return false
+    }
+
     /** Puts [PhoneHomeActivity] on a screen that has nothing on it. Without it the AI still can open apps. */
     suspend fun showHome() {
         try {
@@ -92,10 +104,25 @@ internal class VirtualPhoneDevice(
     override suspend fun apps(): List<PhoneApp> = main.apps()
     override fun dimensions(): Triple<Int, Int, Int> = Triple(screen.width, screen.height, 0)
 
-    private companion object {
-        const val MODE = "shizuku"
-        const val DRAW_MS = 2500L
-        const val LAUNCH_POLLS = 20
-        const val LAUNCH_POLL_MS = 150L
+    internal companion object {
+        /** What `am start` needs for it. Every value is quoted, because names and texts come from outside. */
+        fun intentArguments(intent: Intent, packageName: String): String = buildList {
+            intent.action?.let { add("-a"); add(phoneShellQuote(it)) }
+            intent.dataString?.let { add("-d"); add(phoneShellQuote(it)) }
+            intent.type?.let { add("-t"); add(phoneShellQuote(it)) }
+            @Suppress("DEPRECATION")
+            intent.extras?.let { extras ->
+                for (key in extras.keySet()) when (val value = extras.get(key)) {
+                    is String -> { add("--es"); add(phoneShellQuote(key)); add(phoneShellQuote(value)) }
+                    is Array<*> -> { add("--esa"); add(phoneShellQuote(key)); add(phoneShellQuote(value.joinToString(","))) }
+                }
+            }
+            add("-p"); add(phoneShellQuote(packageName))
+        }.joinToString(" ")
+
+        private const val MODE = "shizuku"
+        private const val DRAW_MS = 2500L
+        private const val LAUNCH_POLLS = 20
+        private const val LAUNCH_POLL_MS = 150L
     }
 }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Профили</string>
+    <string name="profile_desc">Ваш агент, вы и важные люди</string>
+    <string name="profile_agent">Ваш агент</string>
+    <string name="profile_agent_desc">Имя, местоимения, характер, лицо и голос</string>
+    <string name="profile_user">Вы</string>
+    <string name="profile_user_desc">Имя, местоимения, как вы пишете и подписываетесь</string>
+    <string name="profile_people">Важные люди</string>
+    <string name="profile_people_desc">Кто есть кто, чтобы никому не гадать</string>
+    <string name="profile_note">Всё по желанию и одинаково на вашем сервере NOIR. Агент может изменить это по вашей просьбе, например «добавь Сэма, моего брата». Модель, с которой вы общаетесь, читает имя, местоимения, языки, рабочие часы и заметки в каждом чате, даже если это онлайн-сервис.</string>
+    <string name="profile_people_note">Модель узнаёт о человеке из списка, только когда вы его назовёте или агент его поищет.</string>
+    <string name="profile_name">Имя</string>
+    <string name="profile_call">Как агент вас называет</string>
+    <string name="profile_pronouns">Местоимения</string>
+    <string name="profile_pronouns_desc">Агент никогда не угадывает их по имени</string>
+    <string name="profile_pronouns_none">Не указано</string>
+    <string name="profile_pronouns_she">она</string>
+    <string name="profile_pronouns_he">он</string>
+    <string name="profile_pronouns_they">они (нейтрально)</string>
+    <string name="profile_pronouns_any">Любые местоимения</string>
+    <string name="profile_pronouns_own">Другое</string>
+    <string name="profile_personality">Характер</string>
+    <string name="profile_personality_hint">Как агент говорит и ведёт себя</string>
+    <string name="profile_languages">Языки</string>
+    <string name="profile_zone">Часовой пояс</string>
+    <string name="profile_hours">Рабочие часы</string>
+    <string name="profile_hours_hint">Например, пн–пт, с 9 до 17</string>
+    <string name="profile_style">Стиль письма</string>
+    <string name="profile_style_hint">Например, коротко и дружелюбно, на работе без эмодзи</string>
+    <string name="profile_examples">Ваши сообщения</string>
+    <string name="profile_examples_hint">Несколько своих, чтобы ответы звучали как ваши</string>
+    <string name="profile_notes">Заметки</string>
+    <string name="profile_notes_hint">Что агент должен знать всегда</string>
+    <string name="profile_nicknames">Другие имена</string>
+    <string name="profile_nicknames_hint">Через запятую</string>
+    <string name="profile_who">Кто это для вас</string>
+    <string name="profile_who_hint">Например, сестра, начальник, врач</string>
+    <string name="profile_person_add">Добавить человека</string>
+    <string name="profile_person_delete">Удалить %1$s?</string>
+    <string name="profile_ask">Агент хочет изменить профиль. В этом чате есть текст извне, который мог об этом попросить. Разрешайте, только если вы сами этого хотите.</string>
+    <string name="profile_ask_yes">Изменить</string>
+    <string name="profile_ask_no">Нет</string>
+    <string name="profile_call_hint">Несколько имён? Через запятую</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">الملفات الشخصية</string>
+    <string name="profile_desc">وكيلك وأنت والأشخاص المهمون</string>
+    <string name="profile_agent">وكيلك</string>
+    <string name="profile_agent_desc">الاسم والضمائر والشخصية والوجه والصوت</string>
+    <string name="profile_user">أنت</string>
+    <string name="profile_user_desc">الاسم والضمائر وطريقة كتابتك وتوقيعك</string>
+    <string name="profile_people">أشخاص مهمون</string>
+    <string name="profile_people_desc">من هو من، حتى لا يضطر أحد إلى التخمين</string>
+    <string name="profile_note">كل شيء اختياري وهو نفسه على خادم NOIR الخاص بك. يستطيع وكيلك تغييره عندما تطلب، مثل «أضف سام، أخي». النموذج الذي تتحدث معه يقرأ اسمك وضمائرك ولغاتك وساعات عملك وملاحظاتك في كل محادثة، حتى لو كان خدمة على الإنترنت.</string>
+    <string name="profile_people_note">لا يعرف النموذج شخصًا من هذه القائمة إلا عندما تذكره أو عندما يبحث عنه وكيلك.</string>
+    <string name="profile_name">الاسم</string>
+    <string name="profile_call">بماذا يناديك وكيلك</string>
+    <string name="profile_pronouns">الضمائر</string>
+    <string name="profile_pronouns_desc">لا يخمّنها وكيلك من الاسم أبدًا</string>
+    <string name="profile_pronouns_none">غير محدد</string>
+    <string name="profile_pronouns_she">هي</string>
+    <string name="profile_pronouns_he">هو</string>
+    <string name="profile_pronouns_they">they/them (محايد)</string>
+    <string name="profile_pronouns_any">أي ضمائر</string>
+    <string name="profile_pronouns_own">شيء آخر</string>
+    <string name="profile_personality">الشخصية</string>
+    <string name="profile_personality_hint">كيف يتحدث وكيلك ويتصرف</string>
+    <string name="profile_languages">اللغات</string>
+    <string name="profile_zone">المنطقة الزمنية</string>
+    <string name="profile_hours">ساعات العمل</string>
+    <string name="profile_hours_hint">مثل الاثنين إلى الجمعة، 9 إلى 17</string>
+    <string name="profile_style">أسلوب الكتابة</string>
+    <string name="profile_style_hint">مثل قصير وودود، بلا رموز تعبيرية في العمل</string>
+    <string name="profile_examples">رسائل كتبتها</string>
+    <string name="profile_examples_hint">بعض رسائلك، لتبدو الردود مثلك</string>
+    <string name="profile_notes">ملاحظات</string>
+    <string name="profile_notes_hint">ما يجب أن يعرفه وكيلك دائمًا</string>
+    <string name="profile_nicknames">أسماء أخرى</string>
+    <string name="profile_nicknames_hint">افصل بينها بفواصل</string>
+    <string name="profile_who">صلته بك</string>
+    <string name="profile_who_hint">مثل أخت أو مدير أو طبيب</string>
+    <string name="profile_person_add">إضافة شخص</string>
+    <string name="profile_person_delete">حذف %1$s؟</string>
+    <string name="profile_ask">يريد وكيلك تغيير الملف الشخصي. تحتوي هذه المحادثة على نص من الخارج ربما هو من طلب ذلك. اسمح فقط إذا كنت تريد ذلك.</string>
+    <string name="profile_ask_yes">تغيير</string>
+    <string name="profile_ask_no">لا</string>
+    <string name="profile_call_hint">أكثر من اسم؟ افصل بينها بفواصل</string>
+</resources>

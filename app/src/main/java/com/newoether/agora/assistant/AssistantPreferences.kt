@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /** The switches of the phone assistant. They belong to this phone and are not part of backups. */
 internal enum class AssistantOption(val key: String, val default: Boolean) {
@@ -41,6 +43,9 @@ internal data class AssistantSettings(
     val options: Set<AssistantOption> = AssistantOption.entries.filterTo(mutableSetOf()) { it.default },
     /** Model for the assistant only, or null for the one the app uses. */
     val model: String? = null,
+    /** The system prompt of the assistant's chats, or null for the one the app uses. */
+    val prompt: String? = null,
+    val shortPrompt: ShortPrompt? = null,
     /** Apps whose message notifications the assistant may read and answer. */
     val replyApps: Set<String> = emptySet(),
     /** False until the stored switches were read. */
@@ -57,6 +62,8 @@ internal class AssistantPreferences(
         AssistantSettings(
             options = AssistantOption.entries.filterTo(mutableSetOf()) { saved[key(it)] ?: it.default },
             model = saved[MODEL]?.ifBlank { null },
+            prompt = saved[PROMPT]?.ifBlank { null },
+            shortPrompt = saved[SHORT]?.let { runCatching { Json.decodeFromString<ShortPrompt>(it) }.getOrNull() },
             replyApps = saved[REPLY_APPS].orEmpty(),
             loaded = true,
         )
@@ -66,10 +73,14 @@ internal class AssistantPreferences(
         scope.launch { store.edit { it[key(option)] = on } }
     }
 
-    fun setModel(model: String?) {
-        scope.launch {
-            store.edit { if (model == null) it.remove(MODEL) else it[MODEL] = model }
-        }
+    fun setModel(model: String?) = put(MODEL, model)
+
+    fun setPrompt(id: String?) = put(PROMPT, id)
+
+    fun setShortPrompt(short: ShortPrompt) = put(SHORT, Json.encodeToString(short))
+
+    private fun put(key: Preferences.Key<String>, value: String?) {
+        scope.launch { store.edit { if (value == null) it.remove(key) else it[key] = value } }
     }
 
     fun setReplyApp(name: String, on: Boolean) {
@@ -80,6 +91,8 @@ internal class AssistantPreferences(
 
     private companion object {
         val MODEL = stringPreferencesKey("assistant_model")
+        val PROMPT = stringPreferencesKey("assistant_prompt")
+        val SHORT = stringPreferencesKey("assistant_prompt_short")
         val REPLY_APPS = stringSetPreferencesKey("assistant_reply_apps")
 
         /** Until the stored switches are read, nothing listens, looks or acts. */

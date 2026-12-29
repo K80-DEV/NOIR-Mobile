@@ -64,10 +64,12 @@ data class HistorySearchFilter(
     val participant: String? = null,
     val afterMs: Long = Long.MIN_VALUE,
     val beforeMs: Long = Long.MAX_VALUE,
+    /** Only chats with the phone's assistant, or only the others. Null: every chat. */
+    val assistant: Boolean? = null,
 ) {
     val isNone: Boolean
         get() = conversationId == null && excludeConversationId == null && participant == null &&
-            afterMs == Long.MIN_VALUE && beforeMs == Long.MAX_VALUE
+            afterMs == Long.MIN_VALUE && beforeMs == Long.MAX_VALUE && assistant == null
 
     fun matches(message: MessageEntity): Boolean =
         (conversationId == null || message.conversationId == conversationId) &&
@@ -85,6 +87,7 @@ internal const val KEYWORD_SEARCH_FILTER = """
     (:conversationId IS NULL OR m.conversationId = :conversationId)
     AND (:excludeConversationId IS NULL OR m.conversationId != :excludeConversationId)
     AND (:participant IS NULL OR m.participant = :participant)
+    AND (:assistant IS NULL OR :assistant = EXISTS(SELECT 1 FROM chat_kinds k WHERE k.conversationId = m.conversationId AND k.assistant = 1))
 """
 
 // Semantic pages join message alias f only for filtered searches, one bounded id page at a time.
@@ -93,6 +96,7 @@ internal const val SEMANTIC_SEARCH_FILTER = """
     AND (:excludeConversationId IS NULL OR f.conversationId != :excludeConversationId)
     AND (:participant IS NULL OR f.participant = :participant)
     AND f.timestamp >= :afterMs AND f.timestamp < :beforeMs
+    AND (:assistant IS NULL OR :assistant = EXISTS(SELECT 1 FROM chat_kinds k WHERE k.conversationId = f.conversationId AND k.assistant = 1))
 """
 
 // LIMIT is inside the subquery: even a miss releases the read connection after one short page.
@@ -140,6 +144,7 @@ interface ChatSearchDao : SemanticMetadataDao {
         participant: String? = null,
         afterMs: Long = Long.MIN_VALUE,
         beforeMs: Long = Long.MAX_VALUE,
+        assistant: Boolean? = null,
     ): List<KeywordSearchRow>
 
     @Query(KEYWORD_MESSAGE_NEXT_PAGE)
@@ -154,6 +159,7 @@ interface ChatSearchDao : SemanticMetadataDao {
         participant: String? = null,
         afterMs: Long = Long.MIN_VALUE,
         beforeMs: Long = Long.MAX_VALUE,
+        assistant: Boolean? = null,
     ): List<KeywordSearchRow>
 
     // Keep messages first so each page seeks its primary key instead of sorting the corpus again.
@@ -248,6 +254,7 @@ interface ChatSearchDao : SemanticMetadataDao {
         participant: String?,
         afterMs: Long,
         beforeMs: Long,
+        assistant: Boolean?,
     ): List<EmbeddingSearchRow>
 
     @Query(
@@ -276,6 +283,7 @@ interface ChatSearchDao : SemanticMetadataDao {
         participant: String?,
         afterMs: Long,
         beforeMs: Long,
+        assistant: Boolean?,
     ): List<EmbeddingSearchRow>
 
     suspend fun getEmbeddingCountByModel(modelId: String): Int =
@@ -313,14 +321,15 @@ interface ChatSearchDao : SemanticMetadataDao {
     suspend fun getSearchableConversation(conversationId: String, ownerConversationId: String? = null): ChatEntity?
 
 
-    @Query("SELECT COUNT(*) FROM conversations WHERE taskId IS NULL AND parentConversationId IS NULL AND $VISIBLE_CONVERSATION")
-    suspend fun getSearchableConversationCount(): Int
+    @Query("SELECT COUNT(*) FROM conversations WHERE taskId IS NULL AND parentConversationId IS NULL AND $VISIBLE_CONVERSATION AND (:assistant IS NULL OR :assistant = EXISTS(SELECT 1 FROM chat_kinds k WHERE k.conversationId = conversations.id AND k.assistant = 1))")
+    suspend fun getSearchableConversationCount(assistant: Boolean? = null): Int
 
     @Query(
         """
         SELECT *
         FROM conversations
         WHERE taskId IS NULL AND parentConversationId IS NULL AND $VISIBLE_CONVERSATION
+          AND (:assistant IS NULL OR :assistant = EXISTS(SELECT 1 FROM chat_kinds k WHERE k.conversationId = conversations.id AND k.assistant = 1))
         ORDER BY lastUpdated ASC, id ASC
         LIMIT :limit OFFSET :offset
         """
@@ -328,6 +337,7 @@ interface ChatSearchDao : SemanticMetadataDao {
     suspend fun getSearchableConversationsPageAscending(
         offset: Int,
         limit: Int,
+        assistant: Boolean? = null,
     ): List<ChatEntity>
 
     @Query(
@@ -335,6 +345,7 @@ interface ChatSearchDao : SemanticMetadataDao {
         SELECT *
         FROM conversations
         WHERE taskId IS NULL AND parentConversationId IS NULL AND $VISIBLE_CONVERSATION
+          AND (:assistant IS NULL OR :assistant = EXISTS(SELECT 1 FROM chat_kinds k WHERE k.conversationId = conversations.id AND k.assistant = 1))
         ORDER BY lastUpdated DESC, id DESC
         LIMIT :limit OFFSET :offset
         """
@@ -342,6 +353,7 @@ interface ChatSearchDao : SemanticMetadataDao {
     suspend fun getSearchableConversationsPageDescending(
         offset: Int,
         limit: Int,
+        assistant: Boolean? = null,
     ): List<ChatEntity>
 }
 
@@ -372,11 +384,11 @@ private suspend fun ChatSearchDao.boundedEmbeddingSearchPage(
             filter.isNone -> getEmbeddingSearchRowsForIds(modelId, ids, minimumTextLength)
             legacyPending -> getFilteredLegacyEmbeddingSearchRowsForIds(
                 modelId, ids, minimumTextLength, filter.conversationId, filter.excludeConversationId,
-                filter.participant, filter.afterMs, filter.beforeMs,
+                filter.participant, filter.afterMs, filter.beforeMs, filter.assistant,
             )
             else -> getFilteredEmbeddingSearchRowsForIds(
                 modelId, ids, minimumTextLength, filter.conversationId, filter.excludeConversationId,
-                filter.participant, filter.afterMs, filter.beforeMs,
+                filter.participant, filter.afterMs, filter.beforeMs, filter.assistant,
             )
         }
         result += page.take(limit - result.size)

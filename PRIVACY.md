@@ -51,6 +51,7 @@ Messages you and your AI write in a group chat go to the device that hosts the g
 - **Camera**: pictures and video that you take, and the eyes of the assistant after you asked for them. The camera is only on while it takes a picture or a video. A picture goes to the model you use. Videos stay on the phone.
 - **Nearby devices (Bluetooth)**: optional. Only to start listening when a device you chose connects. Its name and address stay on the phone.
 - **Contacts**: optional. The phone assistant looks up a name you ask for and passes the result to the model you use.
+- **Notification access and calendar**: optional, and off until you allow them. For appointments and replies, NOIR reads the new notifications of the apps you choose, and new mail in the mailboxes you choose. Their text goes to the model you chose for this. If that model is on the internet, NOIR asks you first and reads nothing before. Messages that look like sign-in codes or bank messages are skipped as far as NOIR recognizes them. What was found stays on the phone for 30 days, outside backups. Appointments go into the phone's calendar, with a piece of the message in the notes unless you turn that off; if that calendar syncs, its provider receives them.
 - **Assistant role**: optional. When you open the assistant, Android gives NOIR a picture of the screen. It is kept in memory and only sent to the model you use if you ask about the screen.
 - **Exact alarms**: optional automation scheduling where supported and explicitly enabled.
 

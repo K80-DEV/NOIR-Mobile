@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sending_title">나 대신 보내는 메시지</string>
+    <string name="sending_desc">서명과 문체</string>
+    <string name="sending_hint">가장 좁은 규칙이 적용됩니다: 사람, 보내는 주소, 앱, 전체 순서입니다. 에이전트에게 말해도 됩니다.</string>
+    <string name="sending_all">모든 메시지</string>
+    <string name="sending_sign">서명</string>
+    <string name="sending_same">평소처럼</string>
+    <string name="sending_none">서명 없음</string>
+    <string name="sending_style">글 쓰는 방식</string>
+    <string name="sending_style_hint">예: 더 다정하게, 이모지 없이</string>
+    <string name="sending_add">규칙 추가</string>
+    <string name="sending_add_yes">추가</string>
+    <string name="sending_for">이름 또는 주소</string>
+    <string name="sending_app">앱</string>
+    <string name="sending_account">내 주소</string>
+    <string name="sending_contact">사람</string>
+    <string name="sending_own">나만의 서명</string>
+    <string name="sending_own_hint">[Agent]와 [Name]은 자동으로 채워집니다.</string>
+    <string name="sending_own_add">서명 추가</string>
+</resources>

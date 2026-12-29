@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Profils</string>
+    <string name="profile_desc">Votre agent, vous et les personnes importantes</string>
+    <string name="profile_agent">Votre agent</string>
+    <string name="profile_agent_desc">Nom, pronoms, personnalité, visage et voix</string>
+    <string name="profile_user">Vous</string>
+    <string name="profile_user_desc">Nom, pronoms, façon d’écrire et de signer</string>
+    <string name="profile_people">Personnes importantes</string>
+    <string name="profile_people_desc">Qui est qui, pour que personne n’ait à deviner</string>
+    <string name="profile_note">Tout est facultatif et identique sur votre serveur NOIR. Votre agent peut le modifier si vous le demandez, par exemple « ajoute Sam, mon frère ». Le modèle avec lequel vous discutez lit votre nom, vos pronoms, vos langues, vos horaires et vos notes dans chaque discussion, même si c’est un service en ligne.</string>
+    <string name="profile_people_note">Le modèle ne découvre une personne de cette liste que si vous la nommez ou si votre agent la cherche.</string>
+    <string name="profile_name">Nom</string>
+    <string name="profile_call">Comment votre agent vous appelle</string>
+    <string name="profile_pronouns">Pronoms</string>
+    <string name="profile_pronouns_desc">Votre agent ne les devine jamais d’après un nom</string>
+    <string name="profile_pronouns_none">Non précisé</string>
+    <string name="profile_pronouns_she">elle</string>
+    <string name="profile_pronouns_he">il</string>
+    <string name="profile_pronouns_they">iel</string>
+    <string name="profile_pronouns_any">Tous les pronoms</string>
+    <string name="profile_pronouns_own">Autre chose</string>
+    <string name="profile_personality">Personnalité</string>
+    <string name="profile_personality_hint">Comment votre agent parle et se comporte</string>
+    <string name="profile_languages">Langues</string>
+    <string name="profile_zone">Fuseau horaire</string>
+    <string name="profile_hours">Horaires de travail</string>
+    <string name="profile_hours_hint">Par exemple du lundi au vendredi, de 9 h à 17 h</string>
+    <string name="profile_style">Style d’écriture</string>
+    <string name="profile_style_hint">Par exemple court et amical, sans émojis au travail</string>
+    <string name="profile_examples">Messages écrits par vous</string>
+    <string name="profile_examples_hint">Quelques-uns des vôtres, pour que les réponses vous ressemblent</string>
+    <string name="profile_notes">Notes</string>
+    <string name="profile_notes_hint">Ce que votre agent doit toujours savoir</string>
+    <string name="profile_nicknames">Aussi appelé</string>
+    <string name="profile_nicknames_hint">Séparez par des virgules</string>
+    <string name="profile_who">Qui est cette personne pour vous</string>
+    <string name="profile_who_hint">Par exemple sœur, chef, médecin</string>
+    <string name="profile_person_add">Ajouter une personne</string>
+    <string name="profile_person_delete">Supprimer %1$s ?</string>
+    <string name="profile_ask">Votre agent veut modifier le profil. Cette discussion contient du texte venu de l’extérieur qui a pu le demander. N’acceptez que si vous le voulez.</string>
+    <string name="profile_ask_yes">Modifier</string>
+    <string name="profile_ask_no">Non</string>
+    <string name="profile_call_hint">Plusieurs noms ? Séparez-les par des virgules</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">Trò chuyện</string>
+    <string name="kind_assistant">Trợ lý</string>
+    <string name="kind_empty">Các cuộc trò chuyện với trợ lý sẽ ở đây.</string>
+    <string name="kind_to_chats">Chuyển sang Trò chuyện</string>
+    <string name="kind_to_assistant">Chuyển sang Trợ lý</string>
+    <string name="kind_pick">Chọn nhiều</string>
+    <string name="kind_keep">Xóa trò chuyện cũ với trợ lý</string>
+    <string name="kind_keep_desc">Cả trên máy chủ NOIR. Những cuộc trò chuyện đã chuyển hoặc ghim sẽ được giữ.</string>
+    <string name="kind_keep_never">Không bao giờ</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="other">Chuyển %d sang Trò chuyện</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="other">Chuyển %d sang Trợ lý</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="other">Sau %d ngày</item>
+    </plurals>
+</resources>

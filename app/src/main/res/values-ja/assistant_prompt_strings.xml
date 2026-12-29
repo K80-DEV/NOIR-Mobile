@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_prompt">プロンプト</string>
+    <string name="assistant_prompt_desc">短いほど早く答えます</string>
+    <string name="assistant_prompt_same">自分のエージェントと同じ</string>
+    <string name="assistant_prompt_short">短い版</string>
+    <string name="assistant_prompt_short_title">アシスタント（短）</string>
+    <string name="assistant_prompt_short_desc">モデルが名前、性格、大事なルールを残してプロンプトを短くします。使う前に確認できます。</string>
+    <string name="assistant_prompt_short_enough">プロンプトはすでに短いので、あまり変わりません。</string>
+    <string name="assistant_prompt_length">%d文字</string>
+    <string name="assistant_prompt_outdated">エージェントのプロンプトが変わりました</string>
+    <string name="assistant_prompt_outdated_desc">短い版を作り直しますか？先に確認できます。</string>
+    <string name="assistant_prompt_outdated_own">短い版はあなたが変更しています。保存したときだけ置き換わります。</string>
+    <string name="assistant_prompt_renew">作り直す</string>
+    <string name="assistant_prompt_own">別のプロンプト</string>
+    <string name="assistant_prompt_note">パネル、音声、聞き取り用です。プロフィールとメモリは引き続き送られます。アプリで続けると、エージェントの完全なプロンプトを使います。</string>
+</resources>

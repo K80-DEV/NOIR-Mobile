@@ -62,6 +62,7 @@ internal object LongTaskNotifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            .setSilent(com.newoether.agora.helper.HelperGate.allQuiet())
             .setContentIntent(
                 PendingIntent.getActivity(
                     context, tag.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

@@ -70,4 +70,10 @@
     <string name="assistant_replies">Auf Nachrichten antworten</string>
     <string name="assistant_replies_desc">Neue Nachrichten vorlesen und über ihre eigene Antworten-Schaltfläche beantworten, ohne die App zu öffnen. Android gibt Zugriff auf alle Benachrichtigungen; NOIR sieht nur die Apps an, die du auswählst, und nur wenn du fragst.</string>
     <string name="assistant_replies_apps">Apps zum Lesen und Antworten</string>
+    <string name="assistant_setup_desc">NOIR als Assistent des Handys festlegen, und seine Berechtigungen</string>
+    <string name="assistant_behavior_desc">Welches Modell antwortet und was es darf</string>
+    <string name="assistant_messages">Nachrichten</string>
+    <string name="assistant_messages_desc">Welche Apps es lesen und beantworten darf</string>
+    <string name="assistant_talking">Sprechen</string>
+    <string name="assistant_allowed">Was es darf</string>
 </resources>

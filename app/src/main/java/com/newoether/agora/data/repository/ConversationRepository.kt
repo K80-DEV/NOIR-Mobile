@@ -58,6 +58,8 @@ class ConversationRepository(
     internal val snapshotContext: Context? = null,
     internal val subagentGenerationIds: kotlinx.coroutines.flow.StateFlow<Set<String>> = kotlinx.coroutines.flow.MutableStateFlow(emptySet()),
 ) {
+    /** Which chats belong to the phone's assistant. */
+    internal val kinds by lazy { com.newoether.agora.assistant.chatKindsOf(this) }
     private val branchSelections = ConversationBranchSelections(chatDao)
     // SubagentManager alone admits/removes these jobs; observers share their exact lifetime.
     internal val subagentJobs = kotlinx.coroutines.flow.MutableStateFlow<Map<String, kotlinx.coroutines.Job>>(emptyMap())
@@ -701,17 +703,17 @@ class ConversationRepository(
     suspend fun getSearchableConversation(id: String, ownerConversationId: String? = null): ChatEntity? =
         chatDao.getSearchableConversation(id, ownerConversationId)
 
-    suspend fun getSearchableConversationCount(): Int =
-        chatDao.getSearchableConversationCount()
+    suspend fun getSearchableConversationCount(assistant: Boolean? = null): Int = chatDao.getSearchableConversationCount(assistant)
 
     suspend fun getSearchableConversationsPage(
         offset: Int,
         limit: Int,
         descending: Boolean,
+        assistant: Boolean? = null,
     ): List<ChatEntity> = if (descending) {
-        chatDao.getSearchableConversationsPageDescending(offset, limit)
+        chatDao.getSearchableConversationsPageDescending(offset, limit, assistant)
     } else {
-        chatDao.getSearchableConversationsPageAscending(offset, limit)
+        chatDao.getSearchableConversationsPageAscending(offset, limit, assistant)
     }
 
     /** Persists the composer draft (text + serialized attachments) for a conversation. */

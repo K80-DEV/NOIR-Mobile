@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sending_title">Nachrichten in deinem Namen</string>
+    <string name="sending_desc">Grußzeile und Schreibstil</string>
+    <string name="sending_hint">Die engste Regel gilt: eine Person, dann die Absenderadresse, dann die App, dann alle. Du kannst es deinem Agenten auch einfach sagen.</string>
+    <string name="sending_all">Alle Nachrichten</string>
+    <string name="sending_sign">Grußzeile</string>
+    <string name="sending_same">Wie sonst</string>
+    <string name="sending_none">Keine Grußzeile</string>
+    <string name="sending_style">Wie dort geschrieben wird</string>
+    <string name="sending_style_hint">Zum Beispiel herzlicher oder ohne Emojis</string>
+    <string name="sending_add">Regel hinzufügen</string>
+    <string name="sending_add_yes">Hinzufügen</string>
+    <string name="sending_for">Name oder Adresse</string>
+    <string name="sending_app">App</string>
+    <string name="sending_account">Meine Adresse</string>
+    <string name="sending_contact">Person</string>
+    <string name="sending_own">Eigene Grußzeilen</string>
+    <string name="sending_own_hint">[Agent] und [Name] werden ausgefüllt.</string>
+    <string name="sending_own_add">Grußzeile hinzufügen</string>
+</resources>

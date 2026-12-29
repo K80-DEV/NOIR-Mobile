@@ -312,6 +312,7 @@ class NoirForegroundService : Service() {
                 )
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setSilent(com.newoether.agora.helper.HelperGate.allQuiet())
                 .setStyle(NotificationCompat.BigTextStyle().bigText(displayText))
             post(context, conversationId, builder) { if (Bubbles.isOn(context)) Bubbles.add(context, builder, conversationId, agentName(context), displayText) }
         }

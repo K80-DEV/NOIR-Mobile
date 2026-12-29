@@ -359,6 +359,7 @@ class ChatViewModel internal constructor(
 
     /** This phone UI as a [ChatClient] of the process runtime; attached in init, detached in onCleared. */
     private val phoneClient: ChatClient = object : ChatClient {
+        override val isAssistant get() = ownDrafts is NoComposerDrafts
         override val openConversationId: String? get() = currentConversationId.value
         override val renderStore: ConversationRenderStore get() = conversationUi.renderStore
         override fun isConversationVisible(conversationId: String): Boolean =

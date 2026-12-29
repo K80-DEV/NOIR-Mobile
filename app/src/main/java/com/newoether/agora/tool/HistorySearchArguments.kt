@@ -104,6 +104,21 @@ internal fun parseHistoryTime(raw: String, zone: ZoneId): Long? {
     }
 }
 
+/** Which kinds of chats a call is about. Models do not always use the exact word. */
+internal fun wantedKinds(said: String?, inAssistantChat: Boolean): List<Boolean> {
+    val words = said?.trim()?.lowercase().orEmpty()
+    return when {
+        BOTH_KINDS.containsMatchIn(words) -> listOf(false, true)
+        words.isNotEmpty() -> listOf(ASSISTANT_KIND.containsMatchIn(words))
+        else -> listOf(inAssistantChat)
+    }
+}
+
+internal fun kindName(assistant: Boolean): String = if (assistant) "assistant" else "chats"
+
+private val BOTH_KINDS = Regex("both|all|any|every|(chats?|project).*assist|assist.*\\b(and|project)")
+private val ASSISTANT_KIND = Regex("assist|voice|phone|panel|quick")
+
 /** Echoes the applied filters so the caller can confirm what narrowed the result. */
 internal fun HistorySearchFilter.toJson(): JsonObject = buildJsonObject {
     conversationId?.let { put("conversation_id", it) }

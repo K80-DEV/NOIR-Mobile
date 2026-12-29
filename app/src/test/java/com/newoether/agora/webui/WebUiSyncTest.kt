@@ -88,6 +88,7 @@ class WebUiSyncTest {
         coEvery { getValidatedSubagentStatus(any()) } returns null
     }
     internal val conversations = mockk<ConversationRepository> {
+        every { kinds } returns null
         every { chatDao } returns todoDao
         every { subagentJobs } returns MutableStateFlow(emptyMap())
         every { subagentGenerationIds } returns MutableStateFlow(emptySet())

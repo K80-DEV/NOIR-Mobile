@@ -70,4 +70,10 @@
     <string name="assistant_replies">回复消息</string>
     <string name="assistant_replies_desc">读取新消息,并用通知自带的回复按钮作答,无需打开应用。Android 会授予所有通知的访问权限;NOIR 只查看您选择的应用,且仅在您要求时查看。</string>
     <string name="assistant_replies_apps">可读取和回复的应用</string>
+    <string name="assistant_setup_desc">把 NOIR 设为手机助手，并管理权限</string>
+    <string name="assistant_behavior_desc">由哪个模型回答，以及允许做什么</string>
+    <string name="assistant_messages">消息</string>
+    <string name="assistant_messages_desc">可以读取和回复哪些应用</string>
+    <string name="assistant_talking">对话</string>
+    <string name="assistant_allowed">允许做什么</string>
 </resources>

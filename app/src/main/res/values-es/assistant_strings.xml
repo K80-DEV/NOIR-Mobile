@@ -70,4 +70,10 @@
     <string name="assistant_replies">Responder mensajes</string>
     <string name="assistant_replies_desc">Lee los mensajes nuevos y los contesta con su propio botón Responder, sin abrir la app. Android da acceso a todas las notificaciones; NOIR solo mira las apps que elijas, y solo cuando lo pidas.</string>
     <string name="assistant_replies_apps">Apps para leer y responder</string>
+    <string name="assistant_setup_desc">Hacer de NOIR el asistente del teléfono, y sus permisos</string>
+    <string name="assistant_behavior_desc">Qué modelo responde y qué puede hacer</string>
+    <string name="assistant_messages">Mensajes</string>
+    <string name="assistant_messages_desc">Qué apps puede leer y responder</string>
+    <string name="assistant_talking">Conversación</string>
+    <string name="assistant_allowed">Lo que puede hacer</string>
 </resources>

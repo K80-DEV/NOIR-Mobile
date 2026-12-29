@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">チャット</string>
+    <string name="kind_assistant">アシスタント</string>
+    <string name="kind_empty">アシスタントとのチャットがここに表示されます。</string>
+    <string name="kind_to_chats">チャットに移動</string>
+    <string name="kind_to_assistant">アシスタントに移動</string>
+    <string name="kind_pick">複数を選択</string>
+    <string name="kind_keep">アシスタントとの古いチャットを削除</string>
+    <string name="kind_keep_desc">NOIRサーバーからも削除します。移動または固定したものは残ります。</string>
+    <string name="kind_keep_never">しない</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="other">%d件をチャットに移動</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="other">%d件をアシスタントに移動</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="other">%d日後</item>
+    </plurals>
+</resources>

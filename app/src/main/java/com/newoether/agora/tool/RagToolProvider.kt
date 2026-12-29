@@ -21,10 +21,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
@@ -59,6 +68,7 @@ class RagToolProvider(
                         "after" to ToolProperty("string", "ISO 8601 time; messages at or after it (local time if no offset; date-only means start of day)."),
                         "before" to ToolProperty("string", "ISO 8601 time; messages strictly before it (same format as after)."),
                         "participant" to ToolProperty("string", "Filter by 'user' or 'model'."),
+                        "kind" to ToolProperty("string", "'chats': talks and projects. 'assistant': quick questions to the phone assistant. 'both': each on its own. Default: like this chat."),
                     ),
                     required = listOf("query")
                 )
@@ -70,7 +80,8 @@ class RagToolProvider(
                     properties = mapOf(
                         "order" to ToolProperty("string", "Sort by update time: 'asc' or 'desc' (default 'desc')."),
                         "limit" to ToolProperty("integer", "Max per page (1-50, default 20)."),
-                        "offset" to ToolProperty("integer", "Pagination offset (default 0).")
+                        "offset" to ToolProperty("integer", "Pagination offset (default 0)."),
+                        "kind" to ToolProperty("string", "'chats' (talks and projects), 'assistant' (quick questions to the phone assistant) or 'both'. Default: like this chat."),
                     ),
                     required = emptyList()
                 )
@@ -117,7 +128,35 @@ class RagToolProvider(
         val matchCount: Int,
     )
 
-    private suspend fun executeSearchConversations(arguments: String, ctx: GenerationContext): String {
+    /** Runs [one] for each kind of chat that was asked for. Null while there are no chats with the assistant. */
+    private suspend fun byKind(arguments: String, ctx: GenerationContext, list: String, one: suspend (Boolean?) -> String): String {
+        val kinds = conversations.kinds
+        if (kinds == null || !kinds.any()) return one(null)
+        val args = Json.decodeFromString<Map<String, JsonElement>>(arguments.ifBlank { "{}" })
+        // One chat by its id is found whatever its kind is.
+        if (args["conversation_id"] != null) return one(null)
+        val wanted = wantedKinds((args["kind"] as? JsonPrimitive)?.contentOrNull, ctx.conversationId?.let { kinds.isAssistant(it) } == true)
+        val answers = wanted.map { kind -> kind to Json.parseToJsonElement(one(kind)).jsonObject }
+        val found = answers.filter { (_, answer) -> (answer[list] as? JsonArray).orEmpty().isNotEmpty() }
+        val first = (found.ifEmpty { answers }).first().second
+        return JsonObject(first + buildMap {
+            put("kind", JsonPrimitive(if (wanted.size > 1) "both" else kindName(wanted.single())))
+            if (found.isNotEmpty()) put(list, JsonArray(found.flatMap { (kind, answer) ->
+                answer.getValue(list).jsonArray.map { JsonObject(mapOf("kind" to JsonPrimitive(kindName(kind))) + it.jsonObject) }
+            }))
+            if (found.size > 1) for (sum in listOf("count", "total")) if (sum in first) put(sum, JsonPrimitive(found.sumOf { it.second[sum]?.jsonPrimitive?.intOrNull ?: 0 }))
+            if (found.any { it.second["has_more"]?.jsonPrimitive?.booleanOrNull == true }) put("has_more", JsonPrimitive(true))
+            if (found.isEmpty() && wanted.size == 1) put("hint", JsonPrimitive("Only ${kindName(wanted.single())} was searched. kind=${kindName(!wanted.single())} looks in the other chats."))
+        }).toString()
+    }
+
+    private suspend fun executeSearchConversations(arguments: String, ctx: GenerationContext) =
+        byKind(arguments, ctx, "results") { searchKind(arguments, ctx, it) }
+
+    private suspend fun executeListConversations(arguments: String, ctx: GenerationContext) =
+        byKind(arguments, ctx, "conversations") { listKind(arguments, ctx, it) }
+
+    private suspend fun searchKind(arguments: String, ctx: GenerationContext, assistant: Boolean?): String {
         val argsStr = arguments.ifBlank { "{}" }
         val args = Json.decodeFromString<Map<String, kotlinx.serialization.json.JsonElement>>(argsStr)
         val query = (args["query"] as? kotlinx.serialization.json.JsonPrimitive)?.content
@@ -134,7 +173,7 @@ class RagToolProvider(
                 put("error", parsed.error)
                 put("message", parsed.message)
             }.toString()
-            is SearchFilterParse.Valid -> parsed.filter
+            is SearchFilterParse.Valid -> parsed.filter.copy(assistant = assistant)
         }
 
         return try {
@@ -278,7 +317,7 @@ class RagToolProvider(
             buildJsonObject {
                 put("type", "conversation_search")
                 put("query", query)
-                if (!filter.isNone) put("filters", filter.toJson())
+                if (!filter.copy(assistant = null).isNone) put("filters", filter.toJson())
                 put("count", resultArray.size)
                 put("results", resultArray)
             }.toString()
@@ -294,7 +333,7 @@ class RagToolProvider(
         }
     }
 
-    private suspend fun executeListConversations(arguments: String, ctx: GenerationContext): String {
+    private suspend fun listKind(arguments: String, ctx: GenerationContext, assistant: Boolean?): String {
         val argsStr = arguments.ifBlank { "{}" }
         val args = Json.decodeFromString<Map<String, kotlinx.serialization.json.JsonElement>>(argsStr)
         val order = ((args["order"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "desc").lowercase()
@@ -302,11 +341,12 @@ class RagToolProvider(
         val offset = ((args["offset"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0).coerceAtLeast(0)
 
         return try {
-            val total = conversations.getSearchableConversationCount()
+            val total = conversations.getSearchableConversationCount(assistant)
             val page = conversations.getSearchableConversationsPage(
                 offset = offset,
                 limit = limit,
                 descending = order == "desc",
+                assistant = assistant,
             )
             val hasMore = offset + limit < total
             val activeIds = generatingConversationIds()

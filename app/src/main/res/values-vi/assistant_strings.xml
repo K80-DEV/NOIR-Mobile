@@ -70,4 +70,10 @@
     <string name="assistant_replies">Trả lời tin nhắn</string>
     <string name="assistant_replies_desc">Đọc tin nhắn mới và trả lời bằng chính nút Trả lời của chúng mà không cần mở ứng dụng. Android cấp quyền xem mọi thông báo; NOIR chỉ xem các ứng dụng bạn chọn và chỉ khi bạn yêu cầu.</string>
     <string name="assistant_replies_apps">Ứng dụng để đọc và trả lời</string>
+    <string name="assistant_setup_desc">Đặt NOIR làm trợ lý của điện thoại và cấp quyền</string>
+    <string name="assistant_behavior_desc">Mô hình nào trả lời và được phép làm gì</string>
+    <string name="assistant_messages">Tin nhắn</string>
+    <string name="assistant_messages_desc">Ứng dụng nào được đọc và trả lời</string>
+    <string name="assistant_talking">Trò chuyện</string>
+    <string name="assistant_allowed">Được phép làm gì</string>
 </resources>

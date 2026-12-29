@@ -10,6 +10,9 @@ import java.util.concurrent.CopyOnWriteArrayList
  * fans conversation-scoped changes out to the clients that currently show that conversation.
  */
 internal interface ChatClient {
+    /** The panel and the voice of the phone's assistant, whose chats have a list of their own. */
+    val isAssistant: Boolean get() = false
+
     /** Conversation this client currently shows, or null when it shows none (for example New Chat). */
     val openConversationId: String?
 

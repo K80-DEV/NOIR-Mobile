@@ -146,11 +146,13 @@ internal class WebUiSync(
                 ),
                 conversations.observeDrawerInteractions(askUser.requests, shellConfirmation.pendingShellCommand),
                 peerSync?.invoke()?.chatStatuses ?: flowOf(emptyMap<String, String>()),
-            ) { (limit, items), active, interactions, syncStatuses ->
+                conversations.kinds?.assistant ?: flowOf(emptySet()),
+            ) { (limit, items), active, interactions, syncStatuses, assistant ->
                 WebSyncEvent.Conversations(items.take(limit).map {
                     it.toWeb(it.id in active).copy(
                         interaction = interactions.drawerInteraction(it.id)?.name?.lowercase(),
                         syncStatus = syncStatuses[it.id],
+                        assistant = it.id in assistant,
                     )
                 }, items.size > limit, limit)
             }

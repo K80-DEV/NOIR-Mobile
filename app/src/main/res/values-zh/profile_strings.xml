@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">个人资料</string>
+    <string name="profile_desc">你的智能体、你和重要的人</string>
+    <string name="profile_agent">你的智能体</string>
+    <string name="profile_agent_desc">名字、代词、性格、面孔和声音</string>
+    <string name="profile_user">你</string>
+    <string name="profile_user_desc">名字、代词、写作和署名方式</string>
+    <string name="profile_people">重要的人</string>
+    <string name="profile_people_desc">谁是谁，免得猜测</string>
+    <string name="profile_note">全部可选，并与你的 NOIR 服务器一致。你可以让智能体修改，例如“添加我哥哥 Sam”。与你聊天的模型在每次聊天中都会读取你的名字、代词、语言、工作时间和备注，即使它是在线服务。</string>
+    <string name="profile_people_note">只有当你提到名单中的人，或智能体查找时，模型才会知道他们。</string>
+    <string name="profile_name">名字</string>
+    <string name="profile_call">智能体怎么称呼你</string>
+    <string name="profile_pronouns">代词</string>
+    <string name="profile_pronouns_desc">智能体绝不会根据名字猜测</string>
+    <string name="profile_pronouns_none">未设置</string>
+    <string name="profile_pronouns_she">她 (she/her)</string>
+    <string name="profile_pronouns_he">他 (he/him)</string>
+    <string name="profile_pronouns_they">they/them（中性）</string>
+    <string name="profile_pronouns_any">都可以</string>
+    <string name="profile_pronouns_own">其他</string>
+    <string name="profile_personality">性格</string>
+    <string name="profile_personality_hint">智能体说话和行事的方式</string>
+    <string name="profile_languages">语言</string>
+    <string name="profile_zone">时区</string>
+    <string name="profile_hours">工作时间</string>
+    <string name="profile_hours_hint">例如周一至周五 9 点到 17 点</string>
+    <string name="profile_style">写作风格</string>
+    <string name="profile_style_hint">例如简短友好，工作中不用表情</string>
+    <string name="profile_examples">你写过的消息</string>
+    <string name="profile_examples_hint">放几条你自己的，让回复听起来像你</string>
+    <string name="profile_notes">备注</string>
+    <string name="profile_notes_hint">智能体应始终知道的事</string>
+    <string name="profile_nicknames">别名</string>
+    <string name="profile_nicknames_hint">用逗号分隔</string>
+    <string name="profile_who">与你的关系</string>
+    <string name="profile_who_hint">例如姐姐、上司、医生</string>
+    <string name="profile_person_add">添加一个人</string>
+    <string name="profile_person_delete">删除%1$s？</string>
+    <string name="profile_ask">智能体想修改个人资料。此聊天包含外部文本，可能是它提出的要求。只有你自己想要时才允许。</string>
+    <string name="profile_ask_yes">修改</string>
+    <string name="profile_ask_no">不</string>
+    <string name="profile_call_hint">多个称呼用逗号分隔</string>
+</resources>

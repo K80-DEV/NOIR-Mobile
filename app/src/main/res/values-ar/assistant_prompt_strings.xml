@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_prompt">الموجّه</string>
+    <string name="assistant_prompt_desc">الأقصر يجعل الردود أسرع</string>
+    <string name="assistant_prompt_same">مثل وكيلي</string>
+    <string name="assistant_prompt_short">نسخة قصيرة</string>
+    <string name="assistant_prompt_short_title">المساعد (قصير)</string>
+    <string name="assistant_prompt_short_desc">يختصر نموذجك الموجّه ويبقي الاسم والشخصية والقواعد المهمة. تراه قبل استخدامه.</string>
+    <string name="assistant_prompt_short_enough">موجّهك قصير بالفعل، فلن يتغير الكثير.</string>
+    <string name="assistant_prompt_length">%d حرفًا</string>
+    <string name="assistant_prompt_outdated">تغيّر موجّه وكيلك</string>
+    <string name="assistant_prompt_outdated_desc">إنشاء نسخة قصيرة جديدة؟ تراها أولًا.</string>
+    <string name="assistant_prompt_outdated_own">لقد عدّلت النسخة القصيرة بنفسك. لا تحل الجديدة محلها إلا إذا حفظتها.</string>
+    <string name="assistant_prompt_renew">تجديد</string>
+    <string name="assistant_prompt_own">موجّه آخر</string>
+    <string name="assistant_prompt_note">للوحة والصوت والاستماع. تبقى ملفاتك والذاكرة مرفقة. إذا تابعت المحادثة في التطبيق فسيُستخدم موجّه وكيلك الكامل.</string>
+</resources>

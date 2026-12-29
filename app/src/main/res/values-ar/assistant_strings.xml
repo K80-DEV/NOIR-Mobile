@@ -70,4 +70,10 @@
     <string name="assistant_replies">الرد على الرسائل</string>
     <string name="assistant_replies_desc">يقرأ الرسائل الجديدة ويرد عليها بزر الرد الخاص بها دون فتح التطبيق. يمنح Android الوصول إلى كل الإشعارات؛ ولا ينظر NOIR إلا إلى التطبيقات التي تختارها، وفقط عندما تطلب ذلك.</string>
     <string name="assistant_replies_apps">تطبيقات للقراءة والرد</string>
+    <string name="assistant_setup_desc">جعل NOIR مساعد الهاتف، وأذوناته</string>
+    <string name="assistant_behavior_desc">أي نموذج يجيب وما المسموح له</string>
+    <string name="assistant_messages">الرسائل</string>
+    <string name="assistant_messages_desc">التطبيقات التي يمكنه قراءتها والرد عليها</string>
+    <string name="assistant_talking">المحادثة</string>
+    <string name="assistant_allowed">ما المسموح له</string>
 </resources>

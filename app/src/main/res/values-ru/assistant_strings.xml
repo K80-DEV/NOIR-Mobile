@@ -70,4 +70,10 @@
     <string name="assistant_replies">Ответы на сообщения</string>
     <string name="assistant_replies_desc">Читает новые сообщения и отвечает через их собственную кнопку «Ответить», не открывая приложение. Android даёт доступ ко всем уведомлениям; NOIR смотрит только выбранные вами приложения и только по вашей просьбе.</string>
     <string name="assistant_replies_apps">Приложения для чтения и ответов</string>
+    <string name="assistant_setup_desc">Сделать NOIR ассистентом телефона и дать разрешения</string>
+    <string name="assistant_behavior_desc">Какая модель отвечает и что ей можно</string>
+    <string name="assistant_messages">Сообщения</string>
+    <string name="assistant_messages_desc">Какие приложения можно читать и где отвечать</string>
+    <string name="assistant_talking">Разговор</string>
+    <string name="assistant_allowed">Что разрешено</string>
 </resources>

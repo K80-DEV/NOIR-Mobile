@@ -1,5 +1,6 @@
 package com.newoether.agora.phone
 
+import android.content.Intent
 import com.newoether.agora.assistant.AppSender
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -10,6 +11,8 @@ import kotlinx.coroutines.delay
  */
 internal class PhoneAppSender(
     private val done: () -> Unit = {},
+    /** The background screen with the chat open on it, or null. The second one closes it again. */
+    private val behind: suspend (Intent, String) -> Pair<PhoneDevice, () -> Unit>? = { _, _ -> null },
     /** Null while Phone Use is not set up, is in use by a chat, or may not touch that app. */
     private val device: suspend (packageName: String) -> PhoneDevice?,
 ) : AppSender {
@@ -22,6 +25,23 @@ internal class PhoneAppSender(
         } catch (_: Exception) {
             AppSender.Result.NOT_SENT
         } finally {
+            done()
+        }
+    }
+
+    override suspend fun hidden(intent: Intent, packageName: String, text: String, filled: Boolean): AppSender.Result {
+        var close = {}
+        return try {
+            val (phone, end) = behind(intent, packageName) ?: return AppSender.Result.UNAVAILABLE
+            close = end
+            press(phone, packageName, text, filled)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Nothing was pressed yet: [press] tells what happens after that.
+            AppSender.Result.NOT_SENT
+        } finally {
+            close()
             done()
         }
     }

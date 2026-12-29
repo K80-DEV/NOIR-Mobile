@@ -34,6 +34,7 @@ class SettingsManager(internal val context: Context) :
     val servers = ServerTuningStore(context.dataStore)
     val chatList = ChatListStore(context.dataStore)
     val foldables = FoldSettingsStore(context.dataStore)
+    internal val backupParts = BackupParts()
     internal val backupPreferenceStore = SettingsBackupPreferenceStore(context.dataStore)
     internal val systemPromptStore = SettingsSystemPromptStore(context.dataStore, json)
     internal val shellDeviceStore = SettingsShellDeviceStore(context.dataStore, json)

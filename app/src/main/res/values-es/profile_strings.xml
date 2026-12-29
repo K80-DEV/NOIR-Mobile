@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Perfiles</string>
+    <string name="profile_desc">Tu agente, tú y las personas importantes</string>
+    <string name="profile_agent">Tu agente</string>
+    <string name="profile_agent_desc">Nombre, pronombres, personalidad, rostro y voz</string>
+    <string name="profile_user">Tú</string>
+    <string name="profile_user_desc">Nombre, pronombres, cómo escribes y firmas</string>
+    <string name="profile_people">Personas importantes</string>
+    <string name="profile_people_desc">Quién es quién, para que nadie tenga que adivinar</string>
+    <string name="profile_note">Todo es opcional y es igual en tu servidor NOIR. Tu agente puede cambiarlo cuando se lo pidas, por ejemplo «añade a Sam, mi hermano». El modelo con el que chateas lee tu nombre, pronombres, idiomas, horario y notas en cada chat, aunque sea un servicio en línea.</string>
+    <string name="profile_people_note">El modelo solo conoce a alguien de esta lista cuando lo nombras o cuando tu agente lo busca.</string>
+    <string name="profile_name">Nombre</string>
+    <string name="profile_call">Cómo te llama tu agente</string>
+    <string name="profile_pronouns">Pronombres</string>
+    <string name="profile_pronouns_desc">Tu agente nunca los adivina por un nombre</string>
+    <string name="profile_pronouns_none">Sin indicar</string>
+    <string name="profile_pronouns_she">ella</string>
+    <string name="profile_pronouns_he">él</string>
+    <string name="profile_pronouns_they">elle</string>
+    <string name="profile_pronouns_any">Cualquier pronombre</string>
+    <string name="profile_pronouns_own">Otra cosa</string>
+    <string name="profile_personality">Personalidad</string>
+    <string name="profile_personality_hint">Cómo habla y se comporta tu agente</string>
+    <string name="profile_languages">Idiomas</string>
+    <string name="profile_zone">Zona horaria</string>
+    <string name="profile_hours">Horario de trabajo</string>
+    <string name="profile_hours_hint">Por ejemplo de lunes a viernes, de 9 a 17</string>
+    <string name="profile_style">Estilo de escritura</string>
+    <string name="profile_style_hint">Por ejemplo breve y amable, sin emojis en el trabajo</string>
+    <string name="profile_examples">Mensajes escritos por ti</string>
+    <string name="profile_examples_hint">Algunos tuyos, para que las respuestas suenen a ti</string>
+    <string name="profile_notes">Notas</string>
+    <string name="profile_notes_hint">Lo que tu agente siempre debe saber</string>
+    <string name="profile_nicknames">También se llama</string>
+    <string name="profile_nicknames_hint">Separa con comas</string>
+    <string name="profile_who">Quién es para ti</string>
+    <string name="profile_who_hint">Por ejemplo hermana, jefe, médico</string>
+    <string name="profile_person_add">Añadir a alguien</string>
+    <string name="profile_person_delete">¿Eliminar a %1$s?</string>
+    <string name="profile_ask">Tu agente quiere cambiar el perfil. Este chat contiene texto de fuera que podría haberlo pedido. Permítelo solo si tú lo quieres.</string>
+    <string name="profile_ask_yes">Cambiar</string>
+    <string name="profile_ask_no">No</string>
+    <string name="profile_call_hint">¿Varios nombres? Sepáralos con comas</string>
+</resources>

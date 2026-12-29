@@ -326,6 +326,7 @@ internal class MessageGenerationController(
         val genId = conversationId ?: return false
         val state = registry.getOrCreate(genId)
         requestBuilder.awaitProviderKey(modelId, origin::showSnackbar) ?: return false
+        convRepo.kinds?.sending(genId, isNew = false, byAssistant = origin.isAssistant)
         return editService.edit(
             ConversationEditRequest(
                 conversationId = genId,
@@ -376,8 +377,10 @@ internal class MessageGenerationController(
         target: ForegroundSendTarget,
         composer: ConversationComposerSnapshot,
         origin: ChatClient,
-    ): ForegroundSendAdmission? =
-        requestBuilder.prepareForegroundSend(target, composer, application, origin::showSnackbar)
+    ): ForegroundSendAdmission? {
+        convRepo.kinds?.sending(target.conversationId, target.wasNewChat, origin.isAssistant)
+        return requestBuilder.prepareForegroundSend(target, composer, application, origin::showSnackbar)
+    }
 
     internal suspend fun sendMessage(
         admission: ForegroundSendAdmission,

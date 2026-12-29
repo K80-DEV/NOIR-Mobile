@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sending_title">Messages sent for you</string>
+    <string name="sending_desc">Sign-off and writing style</string>
+    <string name="sending_hint">The narrowest rule wins: a person, then the address it goes out from, then the app, then all. You can also just tell your agent.</string>
+    <string name="sending_all">All messages</string>
+    <string name="sending_sign">Sign-off</string>
+    <string name="sending_same">Signed as usual</string>
+    <string name="sending_none">No sign-off</string>
+    <string name="sending_style">How to write there</string>
+    <string name="sending_style_hint">For example warmer, or without emojis</string>
+    <string name="sending_add">Add a rule</string>
+    <string name="sending_add_yes">Add</string>
+    <string name="sending_for">Name or address</string>
+    <string name="sending_app">App</string>
+    <string name="sending_account">My address</string>
+    <string name="sending_contact">Person</string>
+    <string name="sending_own">Your own sign-offs</string>
+    <string name="sending_own_hint">[Agent] and [Name] are filled in.</string>
+    <string name="sending_own_add">Add a sign-off</string>
+</resources>

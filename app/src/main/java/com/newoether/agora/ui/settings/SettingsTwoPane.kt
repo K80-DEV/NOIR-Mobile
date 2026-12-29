@@ -373,8 +373,12 @@ internal fun SettingsDestination(
         "assistant" -> {
             val app = LocalContext.current.applicationContext as com.newoether.agora.NoirApplication
             val container = app.requireContainer()
-            SettingsAssistantPage(container.assistantPreferences, viewModel.settings, { container.ears to container.chatRuntime.speechInput.localModels }, onBack)
+            SettingsAssistantPage(
+                container.assistantPreferences, viewModel.settings, { container.ears to container.chatRuntime.speechInput.localModels }, viewModel.convRepo.kinds,
+                { rules, text -> com.newoether.agora.viewmodel.oneAnswer(viewModel.settings, container.providerRegistry, viewModel.settings.selectedModel.value, rules, text) }, container.helper, onBack,
+            )
         }
+        "profile" -> SettingsProfilePage((LocalContext.current.applicationContext as com.newoether.agora.NoirApplication).requireContainer().profile, viewModel, onBack)
         "phoneuse" -> SettingsPhoneUsePage(viewModel.settings, onBack)
         "shell" -> SettingsShellPage(viewModel, onBack)
         "interaction" -> SettingsInteractionPage(viewModel, onBack)

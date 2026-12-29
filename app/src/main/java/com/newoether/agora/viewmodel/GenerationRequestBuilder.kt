@@ -29,6 +29,7 @@ import com.newoether.agora.model.ModelId
 import com.newoether.agora.model.OpenAiServiceTiers
 import com.newoether.agora.model.apiModelName
 import com.newoether.agora.util.Constants
+import com.newoether.agora.profile.note
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -53,6 +54,9 @@ class GenerationRequestBuilder(
     /** Optional runtime-only system prompt addendum (e.g. live Voice Chat guidance & cutNote). */
     internal val extraSystemPromptProviders =
         java.util.concurrent.CopyOnWriteArrayList<(conversationId: String) -> String?>()
+
+    /** Who the user and the people around them are. Not set where others read along, as in a group chat. */
+    internal var profiles: com.newoether.agora.profile.Profiles? = null
 
     data class ProviderKey(val providerName: String, val apiKey: String)
 
@@ -689,6 +693,7 @@ class GenerationRequestBuilder(
         val conversation = conversationOverride ?: convRepo.getConversation(currentId)
         val targetPromptId = systemPromptIdOverride
             ?: conversation?.systemPromptId
+            ?: convRepo.kinds?.promptFor(currentId)?.takeIf { own -> promptSettings.systemPrompts.any { it.id == own } }
             ?: promptSettings.activeSystemPromptId
         val entry = promptSettings.systemPrompts.find { it.id == targetPromptId }
         check(targetPromptId !in memoryManager.blockedPrompts) { "Review the system prompt conflict before sending." }
@@ -733,7 +738,8 @@ class GenerationRequestBuilder(
         phoneMaxScreenshots: Int,
     ): ProviderRequestResolver = ProviderRequestResolver { messages, providerConfig ->
         val resolved = resolvePromptTemplate(promptTemplate, activeModel)
-        val extraPrompt = extraSystemPromptProviders.mapNotNull { it(conversationId)?.trim()?.ifEmpty { null } }.joinToString("\n\n")
+        val who = profiles?.note(messages, tool = providerConfig.tools.orEmpty().any { it.function.name == "profile" })
+        val extraPrompt = (listOf(who) + extraSystemPromptProviders.map { it(conversationId) }).mapNotNull { it?.trim()?.ifEmpty { null } }.joinToString("\n\n")
         val effectiveSystemPrompt = when {
             extraPrompt.isEmpty() -> resolved.systemPrompt
             resolved.systemPrompt.isNullOrBlank() -> extraPrompt

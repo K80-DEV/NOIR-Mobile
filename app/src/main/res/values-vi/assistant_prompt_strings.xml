@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_prompt">Lời nhắc</string>
+    <string name="assistant_prompt_desc">Ngắn hơn thì trả lời nhanh hơn</string>
+    <string name="assistant_prompt_same">Giống tác nhân của tôi</string>
+    <string name="assistant_prompt_short">Bản ngắn</string>
+    <string name="assistant_prompt_short_title">Trợ lý (ngắn)</string>
+    <string name="assistant_prompt_short_desc">Mô hình của bạn rút ngắn lời nhắc và giữ tên, tính cách và các quy tắc quan trọng. Bạn xem trước khi dùng.</string>
+    <string name="assistant_prompt_short_enough">Lời nhắc của bạn đã ngắn, việc này thay đổi ít.</string>
+    <string name="assistant_prompt_length">%d ký tự</string>
+    <string name="assistant_prompt_outdated">Lời nhắc của tác nhân đã thay đổi</string>
+    <string name="assistant_prompt_outdated_desc">Tạo bản ngắn mới? Bạn sẽ xem trước.</string>
+    <string name="assistant_prompt_outdated_own">Bạn đã tự sửa bản ngắn. Bản mới chỉ thay thế khi bạn lưu.</string>
+    <string name="assistant_prompt_renew">Tạo mới</string>
+    <string name="assistant_prompt_own">Lời nhắc khác</string>
+    <string name="assistant_prompt_note">Cho bảng, giọng nói và lắng nghe. Hồ sơ và bộ nhớ vẫn đi kèm. Nếu bạn tiếp tục trong ứng dụng, lời nhắc đầy đủ của tác nhân sẽ được dùng.</string>
+</resources>

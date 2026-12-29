@@ -236,12 +236,13 @@ internal class DeviceToolProvider(
             tool(
                 "message",
                 "Send a message to someone. Use this first for every message; do not tap through a messaging app instead. " +
-                    "The result says whether it was sent. Write the text the way the user would, ready to send.",
+                    "The result says whether it was sent. Write the text the way the user would, ready to send, without a sign-off: NOIR adds the user's own.",
                 listOf("to", "text"),
                 Triple("to", "string", "Contact name as the user said it, a phone number, or an email address"),
                 Triple("text", "string", "The message"),
                 Triple("via", "string", "sms (default), whatsapp, signal, telegram or email"),
                 Triple("subject", "string", "For email"),
+                Triple("signoff", "string", "Only if the user wants another one for this message: line, both, name, none, or the words"),
                 Triple("from", "string", "For email, only if the user has several accounts: which one"),
             ),
             tool(
@@ -299,7 +300,8 @@ internal class DeviceToolProvider(
                     "instead of message whenever the user wants to answer or reply. The result says whether it was sent.",
                 listOf("to", "text"),
                 Triple("to", "string", "Person or group whose message is answered"),
-                Triple("text", "string", "The reply, written the way the user would, ready to send"),
+                Triple("text", "string", "The reply, written the way the user would, ready to send, without a sign-off"),
+                Triple("signoff", "string", "Only if the user wants another one for this message: line, both, name, none, or the words"),
                 Triple("app", "string", "Optional app by name"),
             ),
         )

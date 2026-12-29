@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">채팅</string>
+    <string name="kind_assistant">어시스턴트</string>
+    <string name="kind_empty">어시스턴트와의 채팅이 여기에 표시됩니다.</string>
+    <string name="kind_to_chats">채팅으로 옮기기</string>
+    <string name="kind_to_assistant">어시스턴트로 옮기기</string>
+    <string name="kind_pick">여러 개 선택</string>
+    <string name="kind_keep">오래된 어시스턴트 채팅 삭제</string>
+    <string name="kind_keep_desc">NOIR 서버에서도 삭제됩니다. 채팅으로 옮기거나 고정한 것은 남습니다.</string>
+    <string name="kind_keep_never">안 함</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="other">%d개를 채팅으로 옮기기</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="other">%d개를 어시스턴트로 옮기기</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="other">%d일 후</item>
+    </plurals>
+</resources>

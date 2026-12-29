@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">Чаты</string>
+    <string name="kind_assistant">Ассистент</string>
+    <string name="kind_empty">Здесь будут чаты с ассистентом.</string>
+    <string name="kind_to_chats">Переместить в чаты</string>
+    <string name="kind_to_assistant">Переместить к ассистенту</string>
+    <string name="kind_pick">Выбрать несколько</string>
+    <string name="kind_keep">Удалять старые чаты с ассистентом</string>
+    <string name="kind_keep_desc">Также на сервере NOIR. Перемещённые и закреплённые чаты останутся.</string>
+    <string name="kind_keep_never">Никогда</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="one">Переместить в чаты: %d</item>
+        <item quantity="few">Переместить в чаты: %d</item>
+        <item quantity="many">Переместить в чаты: %d</item>
+        <item quantity="other">Переместить в чаты: %d</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="one">Переместить к ассистенту: %d</item>
+        <item quantity="few">Переместить к ассистенту: %d</item>
+        <item quantity="many">Переместить к ассистенту: %d</item>
+        <item quantity="other">Переместить к ассистенту: %d</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="one">Через %d день</item>
+        <item quantity="few">Через %d дня</item>
+        <item quantity="many">Через %d дней</item>
+        <item quantity="other">Через %d дня</item>
+    </plurals>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_prompt">Prompt</string>
+    <string name="assistant_prompt_desc">A shorter one makes answers faster</string>
+    <string name="assistant_prompt_same">Same as my agent</string>
+    <string name="assistant_prompt_short">Short version</string>
+    <string name="assistant_prompt_short_title">Assistant (short)</string>
+    <string name="assistant_prompt_short_desc">Your model shortens the prompt and keeps the name, the personality and the important rules. You see it before it is used.</string>
+    <string name="assistant_prompt_short_enough">Your prompt is already short, so this would change little.</string>
+    <string name="assistant_prompt_length">%d characters</string>
+    <string name="assistant_prompt_outdated">Your agent’s prompt has changed</string>
+    <string name="assistant_prompt_outdated_desc">Make a new short version? You see it first.</string>
+    <string name="assistant_prompt_outdated_own">You changed the short version yourself. A new one replaces your changes only if you save it.</string>
+    <string name="assistant_prompt_renew">Make new</string>
+    <string name="assistant_prompt_own">Another prompt</string>
+    <string name="assistant_prompt_note">For the panel, voice and listening. Your profiles and memory still go along. If you go on with such a chat in the app, it uses your agent’s full prompt.</string>
+</resources>

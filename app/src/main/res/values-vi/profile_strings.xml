@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Hồ sơ</string>
+    <string name="profile_desc">Trợ lý của bạn, bạn và những người quan trọng</string>
+    <string name="profile_agent">Trợ lý của bạn</string>
+    <string name="profile_agent_desc">Tên, đại từ, tính cách, khuôn mặt và giọng nói</string>
+    <string name="profile_user">Bạn</string>
+    <string name="profile_user_desc">Tên, đại từ, cách bạn viết và ký tên</string>
+    <string name="profile_people">Người quan trọng</string>
+    <string name="profile_people_desc">Ai là ai, để không ai phải đoán</string>
+    <string name="profile_note">Mọi thứ đều tùy chọn và giống nhau trên máy chủ NOIR của bạn. Trợ lý có thể thay đổi khi bạn yêu cầu, ví dụ “thêm Sam, anh trai tôi”. Mô hình bạn trò chuyện sẽ đọc tên, đại từ, ngôn ngữ, giờ làm việc và ghi chú trong mọi cuộc trò chuyện, kể cả khi đó là dịch vụ trực tuyến.</string>
+    <string name="profile_people_note">Mô hình chỉ biết về ai đó trong danh sách khi bạn nhắc tên hoặc khi trợ lý tra cứu.</string>
+    <string name="profile_name">Tên</string>
+    <string name="profile_call">Trợ lý gọi bạn là gì</string>
+    <string name="profile_pronouns">Đại từ</string>
+    <string name="profile_pronouns_desc">Trợ lý không bao giờ đoán từ tên</string>
+    <string name="profile_pronouns_none">Chưa đặt</string>
+    <string name="profile_pronouns_she">cô ấy</string>
+    <string name="profile_pronouns_he">anh ấy</string>
+    <string name="profile_pronouns_they">họ (trung tính)</string>
+    <string name="profile_pronouns_any">Đại từ nào cũng được</string>
+    <string name="profile_pronouns_own">Khác</string>
+    <string name="profile_personality">Tính cách</string>
+    <string name="profile_personality_hint">Cách trợ lý nói và cư xử</string>
+    <string name="profile_languages">Ngôn ngữ</string>
+    <string name="profile_zone">Múi giờ</string>
+    <string name="profile_hours">Giờ làm việc</string>
+    <string name="profile_hours_hint">Ví dụ thứ Hai đến thứ Sáu, 9 giờ đến 17 giờ</string>
+    <string name="profile_style">Phong cách viết</string>
+    <string name="profile_style_hint">Ví dụ ngắn gọn, thân thiện, không dùng emoji khi làm việc</string>
+    <string name="profile_examples">Tin nhắn bạn đã viết</string>
+    <string name="profile_examples_hint">Vài tin của bạn, để câu trả lời giống giọng bạn</string>
+    <string name="profile_notes">Ghi chú</string>
+    <string name="profile_notes_hint">Điều trợ lý luôn cần biết</string>
+    <string name="profile_nicknames">Còn gọi là</string>
+    <string name="profile_nicknames_hint">Phân tách bằng dấu phẩy</string>
+    <string name="profile_who">Người đó là gì của bạn</string>
+    <string name="profile_who_hint">Ví dụ chị gái, sếp, bác sĩ</string>
+    <string name="profile_person_add">Thêm người</string>
+    <string name="profile_person_delete">Xóa %1$s?</string>
+    <string name="profile_ask">Trợ lý muốn thay đổi hồ sơ. Cuộc trò chuyện này có văn bản từ bên ngoài, có thể chính nó đã yêu cầu. Chỉ cho phép nếu bạn muốn.</string>
+    <string name="profile_ask_yes">Thay đổi</string>
+    <string name="profile_ask_no">Không</string>
+    <string name="profile_call_hint">Nhiều tên? Phân tách bằng dấu phẩy</string>
+</resources>

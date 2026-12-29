@@ -179,6 +179,13 @@ input, textarea { user-select: text; }
 }
 .drawer-list-window { position: relative; flex: none; overflow-anchor: none; }
 .drawer-list-position { position: absolute; width: 100%; }
+.drawer-tabs { display: flex; padding: 4px 0; }
+.drawer-tabs button {
+  flex: 1; height: 36px; border: 1px solid var(--md-outline); background: none; color: var(--md-on-surface); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.drawer-tabs button:first-child { border-start-start-radius: 18px; border-end-start-radius: 18px; }
+.drawer-tabs button:last-child { border-start-end-radius: 18px; border-end-end-radius: 18px; border-inline-start: 0; }
+.drawer-tabs button[aria-selected="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .drawer-section { margin: 0; padding: 8px 16px 4px; font-size: 14px; line-height: 24px; font-weight: 500; color: var(--md-on-surface-variant); }
 .drawer-list-progress { display: grid; place-items: center; min-height: 56px; flex: none; }
 /* Edge loading is paint-only; appearing and disappearing never moves the reader's rows. */

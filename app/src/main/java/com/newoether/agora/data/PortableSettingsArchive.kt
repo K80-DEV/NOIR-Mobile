@@ -95,6 +95,7 @@ internal object PortableSettingsArchive {
         put("sidebarWidthDp", JsonPrimitive(sm.sidebarWidthDp.first()))
         put("agentName", JsonPrimitive(sm.agentName.first()))
         putEncoded("foldables", sm.foldables.settings.first())
+        sm.backupParts.save().forEach(::put)
         val fontPreference = sm.fontPreference.first()
         put(
             "fontPreference",
@@ -127,6 +128,7 @@ internal object PortableSettingsArchive {
         resolveSystemPromptId: (String?) -> String?,
     ): List<String> {
         val warnings = mutableListOf<String>()
+        warnings += sm.backupParts.restore(obj)
         val previousShellDevices = sm.shellDevices.first()
         val previousMcpServers = sm.mcpServers.first()
         val previousEmbeddingModels = sm.embeddingModels.first()

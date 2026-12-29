@@ -70,4 +70,10 @@
     <string name="assistant_replies">メッセージに返信</string>
     <string name="assistant_replies_desc">新しいメッセージを読み、アプリを開かずに通知の返信ボタンで返信します。Android はすべての通知へのアクセスを許可しますが、NOIR が見るのは選択したアプリだけで、頼まれたときだけです。</string>
     <string name="assistant_replies_apps">読んで返信するアプリ</string>
+    <string name="assistant_setup_desc">NOIRをスマホのアシスタントにする設定と権限</string>
+    <string name="assistant_behavior_desc">どのモデルが答え、何をしてよいか</string>
+    <string name="assistant_messages">メッセージ</string>
+    <string name="assistant_messages_desc">読んで返信してよいアプリ</string>
+    <string name="assistant_talking">会話</string>
+    <string name="assistant_allowed">してよいこと</string>
 </resources>

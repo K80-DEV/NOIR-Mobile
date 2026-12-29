@@ -1,5 +1,8 @@
 package com.newoether.agora.connectors
 
+import com.newoether.agora.assistant.addressesIn
+import com.newoether.agora.profile.Outgoing
+import com.newoether.agora.profile.Signer
 import com.newoether.agora.R
 import com.newoether.agora.api.ToolDefinition
 import com.newoether.agora.tool.ToolExecutionResult
@@ -8,7 +11,9 @@ import com.newoether.agora.tool.ToolProvider
 import com.newoether.agora.viewmodel.AskUserController
 import com.newoether.agora.viewmodel.GenerationContext
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * One tool for each connected service, and nothing for the others. What the user wants to decide
@@ -21,6 +26,7 @@ internal class ConnectorToolProvider(
     private val now: () -> Long = android.os.SystemClock::elapsedRealtime,
     /** False if the user has already been asked elsewhere, with [preview]. What is off stays off. */
     private val asksItself: Boolean = true,
+    private val signer: Signer? = null,
 ) : ToolProvider {
     private data class Grant(val chat: String, val connection: String, val entry: ConnectorEntry, val what: String)
 
@@ -62,10 +68,12 @@ internal class ConnectorToolProvider(
         val entry = connectors.active(id) ?: throw wrong("${connectors.title(id)} is not connected any more.")
         val service = connectors.service(entry)
         val action = input["action"]?.plain?.trim().orEmpty()
-        val args = connectorArguments(input["args"])
+        val given = connectorArguments(input["args"])
+        val mails = action.endsWith("send") || action.endsWith("reply")
+        val args = if (mails) JsonObject(given - "signoff") else given
         val long = input["text"].text
         if (action == "find") return service.find(args["words"]?.plain ?: args.values.firstOrNull()?.plain ?: long.orEmpty())
-        val call = ConnectorCall.resolve(service, action, args, long)
+        val call = signed(entry, id, ConnectorCall.resolve(service, action, args, long), given["signoff"].text.takeIf { mails })
         when (entry.permissions.allowed(call.kind, call.area)) {
             ConnectorPermissions.ALLOW -> Unit
             ConnectorPermissions.ASK -> if (asksItself) ask(id, entry, call, ctx)
@@ -77,6 +85,17 @@ internal class ConnectorToolProvider(
             current.permissions.allowed(call.kind, call.area) == ConnectorPermissions.OFF
         ) throw wrong("the connection was changed. Nothing was done.")
         return connectors.run(id, call, input["fields"].text)
+    }
+
+    /** A mail gets the user's sign-off before they are asked, so they read what really goes out. */
+    private suspend fun signed(entry: ConnectorEntry, id: String, call: ConnectorCall, wanted: String?): ConnectorCall {
+        val text = call.args["text"].text
+        if (signer == null || text == null || call.kind != ActionKind.SEND || call.area !in MAIL_AREAS) return call
+        val names = call.args["to"].let { to -> (to as? JsonArray)?.map { it.plain } ?: to?.plain.orEmpty().split(',', ';') }
+            .flatMap { it.replace("\"", "").split('<', '>') }.map { it.trim() }.filter { it.isNotEmpty() }
+        val accounts = addressesIn(listOf(connectors.title(id), entry.user, entry.account, entry.label).joinToString(" ")) + call.args["from"].text.orEmpty()
+        val whole = signer.sign(text, Outgoing("email", accounts, names), wanted)
+        return ConnectorCall.resolve(call.service, call.action, JsonObject(call.args + ("text" to JsonPrimitive(whole))))
     }
 
     /** Whatever makes it the same account at the same place. */
@@ -126,6 +145,9 @@ internal class ConnectorToolProvider(
     internal companion object {
         const val QUESTION_MS = 300_000L
         const val MINUTES = 15
+
+        /** Where an action that sends takes a sign-off. */
+        val MAIL_AREAS = setOf("Mail", "Drafts and sending")
         private const val MOST_TEXT = 100_000
 
         val ActionKind.label get() = when (this) {

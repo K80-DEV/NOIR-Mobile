@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">Chats</string>
+    <string name="kind_assistant">Assistant</string>
+    <string name="kind_empty">The chats with the assistant will be here.</string>
+    <string name="kind_to_chats">Move to Chats</string>
+    <string name="kind_to_assistant">Move to Assistant</string>
+    <string name="kind_pick">Select several</string>
+    <string name="kind_keep">Delete old assistant chats</string>
+    <string name="kind_keep_desc">Also on the NOIR server. Chats you moved to Chats or pinned stay.</string>
+    <string name="kind_keep_never">Never</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="one">Move %d to Chats</item>
+        <item quantity="other">Move %d to Chats</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="one">Move %d to Assistant</item>
+        <item quantity="other">Move %d to Assistant</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="one">After %d day</item>
+        <item quantity="other">After %d days</item>
+    </plurals>
+</resources>

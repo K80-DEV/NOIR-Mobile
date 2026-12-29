@@ -1,6 +1,11 @@
 package com.newoether.agora.ui.settings
 
 import android.Manifest
+import com.newoether.agora.assistant.ChatKinds
+import com.newoether.agora.helper.HelperService
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.AutoDelete
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -36,6 +41,7 @@ import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -59,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.newoether.agora.ears.Ears
 import com.newoether.agora.speech.LocalSpeechModelStore
-import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.assistant.AssistantOption
 import com.newoether.agora.assistant.AssistantPreferences
@@ -74,6 +79,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** The pages of the assistant. Each is short, so that nothing has to be looked for in one long list. */
+private enum class AssistantPage(@StringRes val title: Int, @StringRes val description: Int, val icon: ImageVector) {
+    SETUP(R.string.assistant_setup_group, R.string.assistant_setup_desc, Icons.Rounded.CheckCircle),
+    LISTENING(R.string.ears_title, R.string.ears_title_desc, Icons.Rounded.Hearing),
+    BEHAVIOR(R.string.assistant_behavior, R.string.assistant_behavior_desc, Icons.Rounded.Tune),
+    PROMPT(R.string.assistant_prompt, R.string.assistant_prompt_desc, Icons.Rounded.Psychology),
+    HELPER(R.string.helper_title, R.string.helper_desc, Icons.Rounded.CalendarMonth),
+    MESSAGES(R.string.assistant_messages, R.string.assistant_messages_desc, Icons.AutoMirrored.Rounded.Reply),
+    PHONE(R.string.phone_title, R.string.assistant_phone_use_desc, PhoneUseIcon),
+}
+
 /** Choosing NOIR as the phone's assistant, its permissions, and how it behaves. */
 @Composable
 internal fun SettingsAssistantPage(
@@ -81,122 +97,151 @@ internal fun SettingsAssistantPage(
     settings: SettingsRepository,
     /** Listening for the name and the store of its model, or null where there is none. */
     ears: (() -> Pair<Ears, LocalSpeechModelStore>)? = null,
+    kinds: ChatKinds? = null,
+    ask: (suspend (String, String) -> String)? = null,
+    helper: HelperService? = null,
     onBack: () -> Unit,
 ) {
-    var listening by rememberSaveable { mutableStateOf(false) }
-    if (listening && ears != null) {
-        BackHandler { listening = false }
-        ears().let { (all, models) -> SettingsEarsPage(all, models) { listening = false } }
-        return
-    }
-    var phoneUse by rememberSaveable { mutableStateOf(false) }
-    if (phoneUse) {
-        BackHandler { phoneUse = false }
-        SettingsPhoneUsePage(settings) { phoneUse = false }
-        return
-    }
-    val context = LocalContext.current
+    var open by rememberSaveable { mutableStateOf<AssistantPage?>(null) }
     // Android's own pages change these, so they are read again on return.
     var visit by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         visit++
         onPauseOrDispose { }
     }
-    val replies = remember(visit) { NoirNotificationService.isAllowed(context) }
+    val back = { open = null }
+    BackHandler(open != null, back)
+    when (open) {
+        AssistantPage.HELPER -> LocalContext.current.let { context -> helper?.let { SettingsHelperPage(it, settings, visit, { openNotificationAccess(context) }, back) } }
+        null -> AssistantHome(settings, ears, ask != null, visit, onBack) { open = it }
+        AssistantPage.SETUP -> AssistantScaffold(R.string.assistant_setup_group, settings, back) {
+            SetupSteps(visit) { visit++ }
+            Note(stringResource(R.string.assistant_restricted))
+        }
+        AssistantPage.BEHAVIOR -> AssistantScaffold(R.string.assistant_behavior, settings, back) { Behavior(preferences, settings, kinds) }
+        AssistantPage.PROMPT -> AssistantPromptPage(preferences, settings, ask ?: { _, _ -> "" }, back)
+        AssistantPage.MESSAGES -> AssistantScaffold(R.string.assistant_messages, settings, back) { Messages(preferences, visit) }
+        AssistantPage.LISTENING -> ears?.invoke()?.let { (all, models) -> SettingsEarsPage(all, models, back) }
+        AssistantPage.PHONE -> SettingsPhoneUsePage(settings, back)
+    }
+}
+
+@Composable
+private fun AssistantScaffold(@StringRes title: Int, settings: SettingsRepository, onBack: () -> Unit, content: @Composable () -> Unit) {
     val showDocFab by settings.showDocumentationFab.collectAsState()
     CollapsingSettingsScaffold(
-        title = stringResource(R.string.assistant_title),
-        onBack = onBack,
+        title = stringResource(title), onBack = onBack,
         floatingActionButton = { if (showDocFab) DocumentationFab("assistant.md") },
     ) {
-        SettingsGroupColumn {
-            SettingsGroup(
-                title = stringResource(R.string.assistant_setup_group),
-                items = buildList {
-                    add {
-                        val chosen = remember(visit) { NoirAssistantService.isChosen(context) }
-                        SetupStep(
-                            Icons.Rounded.Assistant, R.string.assistant_role,
-                            if (chosen) R.string.assistant_role_on else R.string.assistant_role_off,
-                            R.string.assistant_choose, chosen,
-                        ) { openAssistantChoice(context) }
-                    }
-                    add {
-                        PermissionStep(
-                            NoirMicFilledIcon, R.string.voice_audio_input, R.string.assistant_microphone_desc,
-                            Manifest.permission.RECORD_AUDIO, visit,
-                        ) { visit++ }
-                    }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add {
-                        PermissionStep(
-                            Icons.Rounded.Notifications, R.string.phone_notifications_permission,
-                            R.string.assistant_notifications_desc, Manifest.permission.POST_NOTIFICATIONS, visit,
-                        ) { visit++ }
-                    }
-                    add {
-                        PermissionStep(
-                            Icons.Rounded.Contacts, R.string.assistant_contacts, R.string.assistant_contacts_desc,
-                            Manifest.permission.READ_CONTACTS, visit,
-                        ) { visit++ }
-                    }
-                    if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
-                        add {
-                            PermissionStep(
-                                Icons.Rounded.Call, R.string.assistant_calls, R.string.assistant_calls_desc,
-                                Manifest.permission.CALL_PHONE, visit,
-                            ) { visit++ }
-                        }
-                        add {
-                            PermissionStep(
-                                Icons.Rounded.Sms, R.string.assistant_sms, R.string.assistant_sms_desc,
-                                Manifest.permission.SEND_SMS, visit,
-                            ) { visit++ }
-                        }
-                    }
-                    add {
-                        PermissionStep(
-                            Icons.Rounded.CalendarMonth, R.string.assistant_calendar, R.string.assistant_calendar_desc,
-                            listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR), visit,
-                        ) { visit++ }
-                    }
-                    add {
-                        SetupStep(
-                            Icons.AutoMirrored.Rounded.Reply, R.string.assistant_replies, R.string.assistant_replies_desc,
-                            R.string.assistant_allow, replies,
-                        ) { openNotificationAccess(context) }
-                    }
-                    add {
-                        PhoneUseStep(settings, visit) { phoneUse = true }
-                    }
-                },
-            )
-            if (ears != null) SettingsGroup(title = stringResource(R.string.ears_title), items = listOf({
-                SettingsItem(
-                    headlineContent = { Text(stringResource(R.string.ears_title)) }, supportingContent = { Text(stringResource(R.string.ears_title_desc, ears().first.name)) },
-                    leadingContent = { Icon(Icons.Rounded.Hearing, null, tint = MaterialTheme.colorScheme.primary) }, modifier = Modifier.clickable { listening = true },
-                )
-            }))
-            val chosen by preferences.settings.collectAsState()
-            if (replies) ReplyApps(chosen.replyApps, visit, preferences::setReplyApp)
-            SettingsGroup(
-                title = stringResource(R.string.assistant_behavior),
-                items = buildList {
-                    add { AssistantModel(chosen.model, preferences::setModel, settings) }
-                    AssistantOption.entries.forEach { option ->
-                        add { OptionSwitch(option, option in chosen) { preferences.set(option, it) } }
-                        if (option == AssistantOption.ASK) add { ControlSwitch(settings) }
-                    }
-                },
-            )
-        }
-        Text(
-            stringResource(R.string.assistant_note) + "\n\n" + stringResource(R.string.assistant_restricted),
-            Modifier.padding(16.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        SettingsGroupColumn { content() }
         Spacer(Modifier.height(24.dp))
     }
+}
+
+@Composable
+private fun Note(text: String) = Text(
+    text, Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+@Composable
+private fun AssistantHome(
+    settings: SettingsRepository, ears: (() -> Pair<Ears, LocalSpeechModelStore>)?, prompt: Boolean, visit: Int, onBack: () -> Unit, onOpen: (AssistantPage) -> Unit,
+) = AssistantScaffold(R.string.assistant_title, settings, onBack) {
+    // Without this nothing else here does anything, so it stays in sight until it is done.
+    val context = LocalContext.current
+    if (!remember(visit) { NoirAssistantService.isChosen(context) }) SettingsGroup(items = listOf({ RoleStep(visit) }))
+    SettingsGroup(items = AssistantPage.entries.filter { (it != AssistantPage.LISTENING || ears != null) && (it !in setOf(AssistantPage.PROMPT, AssistantPage.HELPER) || prompt) }.map { page ->
+        {
+            val name = if (page == AssistantPage.LISTENING) ears?.invoke()?.first?.name.orEmpty() else ""
+            SettingsItem(
+                headlineContent = { Text(stringResource(page.title)) }, supportingContent = { Text(stringResource(page.description, name)) },
+                leadingContent = { Icon(page.icon, null, tint = MaterialTheme.colorScheme.primary) }, modifier = Modifier.clickable { onOpen(page) },
+            )
+        }
+    })
+    Note(stringResource(R.string.assistant_note))
+}
+
+@Composable
+private fun RoleStep(visit: Int) {
+    val context = LocalContext.current
+    val chosen = remember(visit) { NoirAssistantService.isChosen(context) }
+    SetupStep(
+        Icons.Rounded.Assistant, R.string.assistant_role, if (chosen) R.string.assistant_role_on else R.string.assistant_role_off,
+        R.string.assistant_choose, chosen,
+    ) { openAssistantChoice(context) }
+}
+
+@Composable
+private fun SetupSteps(visit: Int, onAnswer: () -> Unit) {
+    val context = LocalContext.current
+    SettingsGroup(items = buildList {
+        add { RoleStep(visit) }
+        add {
+            PermissionStep(
+                NoirMicFilledIcon, R.string.voice_audio_input, R.string.assistant_microphone_desc,
+                Manifest.permission.RECORD_AUDIO, visit,
+            ) { onAnswer() }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add {
+            PermissionStep(
+                Icons.Rounded.Notifications, R.string.phone_notifications_permission,
+                R.string.assistant_notifications_desc, Manifest.permission.POST_NOTIFICATIONS, visit,
+            ) { onAnswer() }
+        }
+        add {
+            PermissionStep(
+                Icons.Rounded.Contacts, R.string.assistant_contacts, R.string.assistant_contacts_desc,
+                Manifest.permission.READ_CONTACTS, visit,
+            ) { onAnswer() }
+        }
+        if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
+            add {
+                PermissionStep(
+                    Icons.Rounded.Call, R.string.assistant_calls, R.string.assistant_calls_desc,
+                    Manifest.permission.CALL_PHONE, visit,
+                ) { onAnswer() }
+            }
+            add {
+                PermissionStep(
+                    Icons.Rounded.Sms, R.string.assistant_sms, R.string.assistant_sms_desc,
+                    Manifest.permission.SEND_SMS, visit,
+                ) { onAnswer() }
+            }
+        }
+        add {
+            PermissionStep(
+                Icons.Rounded.CalendarMonth, R.string.assistant_calendar, R.string.assistant_calendar_desc,
+                listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR), visit,
+            ) { onAnswer() }
+        }
+    })
+}
+
+@Composable
+private fun Behavior(preferences: AssistantPreferences, settings: SettingsRepository, kinds: ChatKinds?) {
+    val chosen by preferences.settings.collectAsState()
+    val switches = @Composable { option: AssistantOption -> OptionSwitch(option, option in chosen) { preferences.set(option, it) } }
+    SettingsGroup(title = stringResource(R.string.assistant_talking), items = listOf<@Composable () -> Unit>(
+        { AssistantModel(chosen.model, preferences::setModel, settings) },
+        { switches(AssistantOption.LISTEN) }, { switches(AssistantOption.KEEP) }, { switches(AssistantOption.BACKGROUND) },
+    ))
+    SettingsGroup(title = stringResource(R.string.assistant_allowed), items = listOf<@Composable () -> Unit>(
+        { switches(AssistantOption.SCREEN) }, { switches(AssistantOption.ACTIONS) }, { switches(AssistantOption.ASK) },
+        { ControlSwitch(settings) }, { switches(AssistantOption.LOCKED) },
+    ))
+    if (kinds != null) SettingsGroup(items = listOf({ KeepChats(kinds) }))
+}
+
+@Composable
+private fun Messages(preferences: AssistantPreferences, visit: Int) {
+    val context = LocalContext.current
+    val chosen by preferences.settings.collectAsState()
+    val allowed = remember(visit) { NoirNotificationService.isAllowed(context) }
+    SettingsGroup(items = listOf({
+        SetupStep(Icons.AutoMirrored.Rounded.Reply, R.string.assistant_replies, R.string.assistant_replies_desc, R.string.assistant_allow, allowed) { openNotificationAccess(context) }
+    }))
+    if (allowed) ReplyApps(chosen.replyApps, visit, preferences::setReplyApp)
 }
 
 @Composable
@@ -258,16 +303,6 @@ private fun PermissionStep(
     SetupStep(icon, title, description, R.string.assistant_allow, granted) { ask.launch(permissions.toTypedArray()) }
 }
 
-@Composable
-private fun PhoneUseStep(settings: SettingsRepository, visit: Int, onOpen: () -> Unit) {
-    val context = LocalContext.current
-    val config by settings.phoneUse.collectAsState()
-    val ready by produceState(false, config, visit) {
-        value = config.enabled && (context.applicationContext as? NoirApplication)?.awaitContainer()?.phoneUse?.readiness(config.mode) == true
-    }
-    SetupStep(PhoneUseIcon, R.string.phone_title, R.string.assistant_phone_use_desc, R.string.assistant_setup_group, ready, onOpen)
-}
-
 /** The same switch as in Phone Use, the other way round. */
 @Composable
 private fun ControlSwitch(settings: SettingsRepository) {
@@ -310,8 +345,23 @@ private fun OptionSwitch(option: AssistantOption, on: Boolean, onChange: (Boolea
     )
 }
 
+/** Quick questions pile up. Off by default, and what the user wants to keep stays. */
 @Composable
-private fun AssistantModel(selected: String?, onSelect: (String?) -> Unit, settings: SettingsRepository) {
+private fun KeepChats(kinds: ChatKinds) {
+    val keep by kinds.keep.collectAsState()
+    val options = listOf(0, 7, 30, 90, 365).map { "$it" to if (it == 0) stringResource(R.string.kind_keep_never) else pluralStringResource(R.plurals.kind_keep_days, it, it) }
+    SpeechDropdownItem(
+        title = stringResource(R.string.kind_keep), description = stringResource(R.string.kind_keep_desc), icon = Icons.Rounded.AutoDelete,
+        selectedLabel = options.firstOrNull { it.first == "${keep.days}" }?.second ?: pluralStringResource(R.plurals.kind_keep_days, keep.days, keep.days),
+        options = options, selectedKey = "${keep.days}", onSelect = { kinds.setKeep(it.toInt()) },
+    )
+}
+
+@Composable
+internal fun AssistantModel(
+    selected: String?, onSelect: (String?) -> Unit, settings: SettingsRepository,
+    @StringRes title: Int = R.string.assistant_model, @StringRes description: Int = R.string.assistant_model_desc,
+) {
     val enabled by settings.enabledModels.collectAsState()
     val aliases by settings.modelAliases.collectAsState()
     val providers by settings.customProviders.collectAsState()
@@ -320,8 +370,8 @@ private fun AssistantModel(selected: String?, onSelect: (String?) -> Unit, setti
         .map { it to modelDisplayName(it, aliases, providers, showProviderName = true) }
         .sortedBy { it.second.lowercase() }
     SpeechDropdownItem(
-        title = stringResource(R.string.assistant_model),
-        description = stringResource(R.string.assistant_model_desc),
+        title = stringResource(title),
+        description = stringResource(description),
         icon = Icons.Rounded.Layers,
         selectedLabel = options.firstOrNull { it.first == selected.orEmpty() }?.second
             ?: stringResource(R.string.assistant_model_gone),

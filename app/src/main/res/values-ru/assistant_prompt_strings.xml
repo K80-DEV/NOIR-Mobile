@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_prompt">Промпт</string>
+    <string name="assistant_prompt_desc">Короткий ускоряет ответы</string>
+    <string name="assistant_prompt_same">Как у моего агента</string>
+    <string name="assistant_prompt_short">Короткая версия</string>
+    <string name="assistant_prompt_short_title">Ассистент (коротко)</string>
+    <string name="assistant_prompt_short_desc">Ваша модель сократит промпт, сохранив имя, характер и важные правила. Вы увидите его до использования.</string>
+    <string name="assistant_prompt_short_enough">Ваш промпт уже короткий, это мало что изменит.</string>
+    <string name="assistant_prompt_length">Символов: %d</string>
+    <string name="assistant_prompt_outdated">Промпт вашего агента изменился</string>
+    <string name="assistant_prompt_outdated_desc">Сделать новую короткую версию? Сначала вы её увидите.</string>
+    <string name="assistant_prompt_outdated_own">Вы сами изменили короткую версию. Новая заменит ваши правки, только если вы её сохраните.</string>
+    <string name="assistant_prompt_renew">Обновить</string>
+    <string name="assistant_prompt_own">Другой промпт</string>
+    <string name="assistant_prompt_note">Для панели, голоса и прослушивания. Профили и память по-прежнему передаются. Если продолжить такой чат в приложении, действует полный промпт агента.</string>
+</resources>

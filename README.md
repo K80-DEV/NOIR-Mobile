@@ -93,7 +93,7 @@ Open **Settings → Shell** to give the AI somewhere to work. A command that tak
 
 **[Meetings](docs/en/meetings.md)** records a meeting or takes in an old recording and writes down who said what. On the phone, with an online service or with your own server.
 
-**[Phone assistant](docs/en/assistant.md)** opens NOIR over any app with the assistant button or gesture. It calls and messages people, starts navigation, sets alarms, timers and calendar events, opens apps, and can look at the screen when you ask.
+**[Phone assistant](docs/en/assistant.md)** opens NOIR over any app with the assistant button or gesture. It calls and messages people, starts navigation, sets alarms, timers and calendar events, opens apps, and can look at the screen when you ask. If you want, it finds appointments and open questions in new messages and mail.
 
 **Attachments** let you send images, select [PDF pages](docs/en/pdf-import.md) or send a video, whole with its sound or as snapshots. Use [image transcription](docs/en/transcription.md) to provide text descriptions to a model without vision. Configure [image generation and editing](docs/en/image-generation.md) separately with a compatible OpenAI or Gemini endpoint.
 

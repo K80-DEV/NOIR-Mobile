@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_chats">对话</string>
+    <string name="kind_assistant">助手</string>
+    <string name="kind_empty">与助手的对话会显示在这里。</string>
+    <string name="kind_to_chats">移到对话</string>
+    <string name="kind_to_assistant">移到助手</string>
+    <string name="kind_pick">选择多个</string>
+    <string name="kind_keep">删除旧的助手对话</string>
+    <string name="kind_keep_desc">也会从 NOIR 服务器删除。移到对话或置顶的会保留。</string>
+    <string name="kind_keep_never">从不</string>
+    <plurals name="kind_move_to_chats">
+        <item quantity="other">将 %d 个移到对话</item>
+    </plurals>
+    <plurals name="kind_move_to_assistant">
+        <item quantity="other">将 %d 个移到助手</item>
+    </plurals>
+    <plurals name="kind_keep_days">
+        <item quantity="other">%d 天后</item>
+    </plurals>
+</resources>

@@ -231,6 +231,22 @@ class PhoneNavigatorTest {
         assertEquals(AppSender.Result.UNAVAILABLE, PhoneAppSender { null }.send("chat", "Hi", filled = true))
     }
 
+    @Test
+    fun aMessageGoesOutOnTheBackgroundScreenAndClosesIt() = runTest {
+        var closed = 0
+        val intent = android.content.Intent("android.intent.action.VIEW", android.net.Uri.parse("https://wa.me/1?text=x"))
+        val sender = PhoneAppSender(behind = { _, _ -> phone to { closed++; Unit } }) { null }
+        phone.screen = "chat"
+        phone.draft = "Hi there"
+        assertEquals(AppSender.Result.SENT, sender.hidden(intent, "chat", "Hi there", filled = true))
+        phone.draft = "Something else"
+        assertEquals(AppSender.Result.NOT_SENT, sender.hidden(intent, "chat", "Hi there", filled = true))
+        assertEquals(2, closed)
+        assertEquals(AppSender.Result.UNAVAILABLE, PhoneAppSender { phone }.hidden(intent, "chat", "Hi there", filled = true))
+        val quoted = VirtualPhoneDevice.intentArguments(intent.putExtra("sms_body", "it's; reboot"), "com.whatsapp")
+        assertEquals("-a 'android.intent.action.VIEW' -d 'https://wa.me/1?text=x' --es 'sms_body' 'it'\\''s; reboot' -p 'com.whatsapp'", quoted)
+    }
+
     private companion object {
         val CHATS = listOf("Anna Berg", "Ben", "Cleo", "Dan", "Emil", "Finn", "Gina", "Hugo", "Ida", "Jon", "Kim", "Zoe")
     }

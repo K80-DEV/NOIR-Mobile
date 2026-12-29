@@ -452,6 +452,19 @@
             android:name=".automation.AutomationAlarmReceiver"
             android:exported="false" />
 
+        <!-- Appointments and replies: the buttons in their notifications, and their page. -->
+        <receiver
+            android:name=".helper.HelperReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".helper.HelperActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="@string/helper_title"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Noir" />
+
         <!-- Applies a shell-confirmation decision made on a notification; internal only. -->
         <receiver
             android:name=".service.ShellConfirmationReceiver"

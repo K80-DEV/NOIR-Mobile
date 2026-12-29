@@ -654,7 +654,7 @@ internal class RequestBuilderFixture(
     val appContext = mockk<Context>()
     val snackbars = mutableListOf<String>()
     val settings = mockk<SettingsRepository>().withNotebook()
-    val conversations = mockk<ConversationRepository>()
+    val conversations = mockk<ConversationRepository> { every { kinds } returns null }
     val memoryManager = mockk<MemoryManager>()
     val skillManager = mockk<SkillManager>()
     val providerRegistry = mockk<ProviderRegistry> { every { isOff(any()) } returns false }

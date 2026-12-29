@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_prompt">프롬프트</string>
+    <string name="assistant_prompt_desc">짧을수록 더 빨리 답합니다</string>
+    <string name="assistant_prompt_same">내 에이전트와 동일</string>
+    <string name="assistant_prompt_short">짧은 버전</string>
+    <string name="assistant_prompt_short_title">어시스턴트 (짧게)</string>
+    <string name="assistant_prompt_short_desc">모델이 이름, 성격, 중요한 규칙을 유지하며 프롬프트를 줄입니다. 사용하기 전에 확인할 수 있습니다.</string>
+    <string name="assistant_prompt_short_enough">프롬프트가 이미 짧아서 큰 차이가 없습니다.</string>
+    <string name="assistant_prompt_length">%d자</string>
+    <string name="assistant_prompt_outdated">에이전트의 프롬프트가 바뀌었습니다</string>
+    <string name="assistant_prompt_outdated_desc">짧은 버전을 새로 만들까요? 먼저 확인할 수 있습니다.</string>
+    <string name="assistant_prompt_outdated_own">짧은 버전을 직접 수정했습니다. 새 버전은 저장해야만 바뀝니다.</string>
+    <string name="assistant_prompt_renew">새로 만들기</string>
+    <string name="assistant_prompt_own">다른 프롬프트</string>
+    <string name="assistant_prompt_note">패널, 음성, 듣기에 적용됩니다. 프로필과 메모리는 그대로 함께 갑니다. 앱에서 이어서 쓰면 에이전트의 전체 프롬프트를 사용합니다.</string>
+</resources>

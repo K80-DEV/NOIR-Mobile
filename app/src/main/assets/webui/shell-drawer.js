@@ -14,6 +14,7 @@ import { sync } from "./sync.js";
 
 // New Chat is a list row: the 42 dp button plus its 16 dp gap.
 const NEW_CHAT_ROW_HEIGHT = 58;
+const TABS_ROW_HEIGHT = 48;
 
 const deliveryIcons = {
   synced: ICON_CHECK_CIRCLE, syncing: ICON_SYNC, paused: ICON_PAUSE, blocked: ICON_SYNC_ERROR, pending: ICON_SCHEDULE,
@@ -106,19 +107,25 @@ export function DrawerContent({ conversations, openId, onSelect, connected, load
   // Chrome runs no CSS transition on its own scrollbar, so this list draws its bar beside the native
   // gutter through the same owner the chat uses. The gutter itself stays and keeps every hit target.
   useEffect(() => attachScrollbar(list.current, bar.current), []);
+  const [assistant, setAssistant] = useState(false);
   const rows = useMemo(() => {
-    const pinned = conversations.filter(item => item.isPinned);
-    const ordinary = conversations.filter(item => !item.isPinned);
+    // Chats with the phone's assistant have a list of their own, like in the app.
+    const tabs = assistant || conversations.some(item => item.assistant);
+    const shown = conversations.filter(item => !!item.assistant === assistant);
+    const pinned = shown.filter(item => item.isPinned);
+    const ordinary = shown.filter(item => !item.isPinned);
     // New Chat is the first row of the scroller, so it leaves with the content.
     const result = [{ key: "new-chat", newChat: true, top: 0, height: NEW_CHAT_ROW_HEIGHT }];
     let top = NEW_CHAT_ROW_HEIGHT;
+    if (tabs) { result.push({ key: "tabs", tabs, top, height: TABS_ROW_HEIGHT }); top += TABS_ROW_HEIGHT; }
     const heading = (key, title) => { result.push({ key, title, top, height: 36 }); top += 36; };
     const append = item => { result.push({ key: item.id, conversation: item, top, height: 44 }); top += 44; };
     if (pinned.length) { heading("pinned-heading", t.pinned); pinned.forEach(append); }
     if (pinned.length && ordinary.length) heading("conversations-heading", t.conversations);
     ordinary.forEach(append);
+    if (assistant && !shown.length && !hasMore) { result.push({ key: "empty", title: t.noAssistantChats, top, height: 72 }); top += 72; }
     return { items: result, height: top };
-  }, [conversations]);
+  }, [conversations, assistant, hasMore]);
   const visible = rows.items.filter(item => item.top + item.height >= viewport.top - 264 &&
     item.top <= viewport.top + viewport.height + 264);
   useLayoutEffect(() => {
@@ -253,6 +260,8 @@ export function DrawerContent({ conversations, openId, onSelect, connected, load
         ${visible.map(item => html`<div key=${item.key} class="drawer-list-position" data-drawer-position=${item.key} style=${{ top: `${item.top}px`, height: `${item.height}px` }}>
           ${item.newChat ? html`<${DrawerButton} className="filled new-chat" iconPath=${ICON_ADD} label=${t.newChat}
             disabled=${!connected} onClick=${() => onSelect(null)} />`
+            : item.tabs ? html`<div class="drawer-tabs" role="tablist">${[[false, t.chats], [true, t.assistant]].map(([value, label]) => html`
+              <button type="button" role="tab" aria-selected=${assistant === value ? "true" : "false"} onClick=${() => setAssistant(value)}>${label}</button>`)}</div>`
             : item.conversation ? html`<${ConversationRow} conversation=${item.conversation}
             selected=${item.key === openId} onSelect=${onSelect}
             onMenu=${(conversation, anchor) => { setMenu({ conversation, anchor }); setMenuOpen(true); }} />`

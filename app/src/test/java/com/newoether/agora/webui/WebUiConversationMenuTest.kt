@@ -59,6 +59,7 @@ class WebUiConversationMenuTest {
         coEvery { manage("root", "trash", "pair") } returns null
     }
     private val conversations = mockk<ConversationRepository> {
+        every { kinds } returns null
         coEvery { getConversation("b") } returns ChatEntity("b", "Beta")
         coEvery { isHiddenBySync("b") } returns false
         every { database } returns mockk {

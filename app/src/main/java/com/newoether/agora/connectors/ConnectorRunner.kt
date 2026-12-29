@@ -370,6 +370,9 @@ internal fun connectorTool(service: ConnectorService, name: String, permissions:
         if (service.ops.size > rows.size) append("\nfind(words) searches all ${service.ops.size} actions and shows what they take.")
         if (service.data["mail"] == null) append("\nrequest(method, path!, query, body) calls any other address of this service.")
         service.data["notes"].text?.let { append('\n').append(it) }
+        if (service.ops.values.any { it.kind == ActionKind.SEND && it.area in ConnectorToolProvider.MAIL_AREAS }) {
+            append("\nNOIR puts the user's sign-off under every mail, so do not write one. signoff in args changes it for one mail: line, both, name, none, or own words.")
+        }
         if (off.isNotEmpty()) append("\nSwitched off by the user: ${off.joinToString(", ")}.")
     }
     return ToolDefinition(function = ToolFunction(name, text, ToolParameters(

@@ -27,7 +27,10 @@ internal suspend fun oneAnswer(settings: SettingsRepository, providers: Provider
     val id = ModelId.parse(providers.canonicalModelId(model)).modelName
     val custom = settings.customProviders.value
     val config = ProviderConfig(
-        apiKey = key, modelId = id, systemPrompt = rules, maxContextWindow = ContextBudget.MIN_TOKENS, thinkingEnabled = false, baseUrl = providers.getEffectiveBaseUrl(name),
+        apiKey = key, modelId = id, systemPrompt = rules,
+        // A long text must fit, with room for the answer.
+        maxContextWindow = ContextBudget.normalize(maxOf(ContextBudget.MIN_TOKENS, (rules.length + question.length) / 2 + 2000)),
+        thinkingEnabled = false, baseUrl = providers.getEffectiveBaseUrl(name),
         anthropicCacheEnabled = isAnthropicCacheEnabledForProvider(name, settings.anthropicCacheEnabled.value, custom),
         anthropicCacheTtl = anthropicCacheTtlForProvider(name, settings.anthropicCacheTtl.value, custom),
         engine = settings.serverPlan(name, providers.getEffectiveBaseUrl(name)).copy(aside = true).fields(),
