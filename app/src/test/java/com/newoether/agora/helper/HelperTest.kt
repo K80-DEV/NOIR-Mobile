@@ -52,7 +52,12 @@ class HelperTest {
         var unread: Boolean? = true
         var problem: String? = null
         var woken = 0L
-        override suspend fun ask(writing: Boolean, rules: String, question: String): String { questions += question; return answers.removeFirstOrNull() ?: error("offline") }
+        var verdict = "Yes."
+        override suspend fun ask(writing: Boolean, rules: String, question: String): String {
+            if (rules == HelperReader.CHECK) return verdict
+            questions += question
+            return answers.removeFirstOrNull() ?: error("offline")
+        }
         override suspend fun mayRead() = agreed
         override suspend fun about(source: Incoming) = emptyList<String>()
         override suspend fun signed(source: Incoming, text: String) = "$text\n\nSigned"
@@ -141,6 +146,49 @@ class HelperTest {
         assertEquals(1, helper.store.load().cards.count { it.open })
         assertTrue(helper.accept(work.told.last().id))
         assertEquals(listOf("2030-05-03T17:00"), work.book.entries.values.map { it.start })
+    }
+
+    @Test fun whatIsNoAppointmentStaysOutOfTheCalendar() = runTest {
+        val helper = helper()
+        helper.options { on.copy(appointments = Mode.AUTO) }
+        work.verdict = "No"
+        work.answers += dentist
+        helper.offer(listOf(message("Your parcel 123 is on its way")))
+        advanceUntilIdle()
+        assertTrue(work.book.entries.isEmpty() && work.told.isEmpty())
+        work.verdict = "yes"
+        // The time it was sent is no appointment.
+        work.answers += """{"appointment":{"title":"Hello","start":"2030-05-01T10:00"},"change":"new"}"""
+        helper.offer(listOf(message("Hello 1")))
+        advanceUntilIdle()
+        assertTrue(work.book.entries.isEmpty() && work.told.isEmpty())
+        // No number in it: only a question.
+        work.answers += dentist
+        helper.offer(listOf(message("See you at the dentist")))
+        advanceUntilIdle()
+        assertTrue(work.book.entries.isEmpty())
+        assertEquals(1, work.told.size)
+        assertTrue(HelperReader.agrees("<think>no, or</think> **Yes**"))
+        for (answer in listOf("", "no", "yes or no", "maybe")) assertFalse(HelperReader.agrees(answer))
+    }
+
+    @Test fun aTextAndAMailAboutTheSameThingAreOneEntry() = runTest {
+        val helper = helper()
+        helper.options { on.copy(appointments = Mode.AUTO) }
+        work.answers += dentist
+        helper.offer(listOf(message("Friday 14:30")))
+        advanceUntilIdle()
+        work.answers += dentist.replace("Dentist", "Appointment with the dentist")
+        helper.offer(listOf(message("3 May, 14:30", chat = "Praxis")))
+        advanceUntilIdle()
+        assertEquals(1, work.book.entries.size)
+        assertEquals(1, work.told.size)
+        // Something else at the same time is only a question.
+        work.answers += """{"appointment":{"title":"Lunch","start":"2030-05-03T14:30"},"change":"new"}"""
+        helper.offer(listOf(message("Lunch 14:30?", chat = "Kim")))
+        advanceUntilIdle()
+        assertEquals(1, work.book.entries.size)
+        assertEquals(2, work.told.size)
     }
 
     @Test fun undoLeavesTheUsersOwnEntryAlone() = runTest {

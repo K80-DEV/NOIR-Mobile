@@ -110,8 +110,12 @@ internal class Helper(
                 (card.source.app == source.app && card.source.chat == source.chat || card.source.subjectKey == source.subjectKey || card.source.sender.equals(source.sender, true)) &&
                 runCatching { card.appointment.finish().atZone(zone()).toInstant().toEpochMilli() > now() }.getOrDefault(false)
         }.takeLast(MOST_KNOWN)
-        val answer = try {
-            work.ask(false, HelperReader.RULES, HelperReader.question(source, known, work.language, zone()))
+        val found = try {
+            HelperReader.parse(work.ask(false, HelperReader.RULES, HelperReader.question(source, known, work.language, zone())), source, known, zone())?.let { form ->
+                val event = form.appointment
+                if (event == null || options.appointments == Mode.OFF || HelperReader.agrees(work.ask(false, HelperReader.CHECK, HelperReader.check(source, event, form.change, zone())))) form
+                else form.copy(appointment = null, change = Change.NEW, target = null)
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
@@ -124,7 +128,6 @@ internal class Helper(
             work.wakeAt(listOfNotNull(now() + AGAIN_MS, nextEnd()).min())
             return false
         }
-        val found = HelperReader.parse(answer, source, known, zone())
         store.update { old -> old.copy(waiting = old.waiting.filter { it.id !in done }, seen = old.seen + done.associateWith { now() }) }
         if (found != null) take(source, found, options)
         return null
@@ -149,6 +152,11 @@ internal class Helper(
             }
             target = entry
         }
+        // Told somewhere else already, for example in a text and in a mail.
+        val others = if (appointment != null && change == Change.NEW) store.load().cards.filter {
+            it.appointment?.start == appointment?.start && it.change != Change.CANCEL && (it.event == Step.DONE || it.event == Step.WAITING)
+        } else emptyList()
+        if (others.any { HelperReader.same(it.appointment!!, appointment!!) }) appointment = null
         val reply = found.reply && options.replies && work.isUnread(source) != false
         if (appointment == null && !reply) return
         // A newer message of the same chat replaces the question about the older one.
@@ -162,7 +170,9 @@ internal class Helper(
         store.update { old -> old.copy(cards = old.cards.filter { it.id != card.id } + card) }
         // Names are easy to fake: only the same chat or address changes something without a question.
         val sure = change == Change.NEW || target != null && target.source.app == source.app && target.source.chat == source.chat && target.source.address == source.address
-        if (appointment != null && sure && options.appointments == Mode.AUTO && accept(card.id, automatic = true)) card = store.load().cards.find { it.id == card.id } ?: card
+        // Without any number in the text the day was guessed, and two things at the same time may be one. Then the user is asked.
+        val clear = change != Change.NEW || others.isEmpty() && (source.subject + source.text).any(Char::isDigit)
+        if (appointment != null && sure && clear && options.appointments == Mode.AUTO && accept(card.id, automatic = true)) card = store.load().cards.find { it.id == card.id } ?: card
         if (!quiet) work.tell(card)
     }
 
