@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="low_context_phone">Công cụ điện thoại cơ bản</string>
+    <string name="low_context_phone_desc">Trong chế độ ngữ cảnh thấp, giữ cả báo thức, hẹn giờ, cuộc gọi, tin nhắn, chỉ đường, nhạc, ứng dụng và lịch. NOIR phải là trợ lý của bạn.</string>
+</resources>

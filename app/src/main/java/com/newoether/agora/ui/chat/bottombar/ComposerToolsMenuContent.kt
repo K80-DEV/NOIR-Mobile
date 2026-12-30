@@ -137,6 +137,7 @@ internal fun ComposerToolsMenuContent(
             },
             onClick = { onLowContextModeToggle(!lowContextModeEnabled) },
         )
+        if (lowContextModeEnabled) com.newoether.agora.ui.settings.BasicPhoneToolsMenuItem(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp)
     }
     ThinkingMenuItem(thinking, onThinkingToggle) {
         activeMenu = null

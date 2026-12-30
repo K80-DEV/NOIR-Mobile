@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="low_context_phone">Basic phone tools</string>
+    <string name="low_context_phone_desc">In Low Context Mode, also keep alarms, timers, calls, messages, navigation, music, apps and calendar. Needs NOIR as your assistant.</string>
+</resources>

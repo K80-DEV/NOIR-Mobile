@@ -182,6 +182,7 @@ internal class GenerationToolExecutor private constructor(
             when (provider) {
                 is ShellToolProvider -> provider.minimalDefinitions(context)
                 is WebSearchToolProvider -> provider.definitions(context)
+                is com.newoether.agora.assistant.DeviceToolProvider -> provider.minimalDefinitions(context)
                 else -> emptyList()
             }
         }
@@ -203,7 +204,7 @@ internal class GenerationToolExecutor private constructor(
 
     /**
      * Definitions per user-facing group, ignoring the session's disabled set. Selector only.
-     * Low Context Mode sends only the compact Shell and Web definitions, so the selector prices
+     * Low Context Mode sends only the compact Shell, Web and phone definitions, so the selector prices
      * exactly those instead of the full catalog the request never carries.
      */
     fun sessionToolGroups(
@@ -221,6 +222,7 @@ internal class GenerationToolExecutor private constructor(
                 when (provider) {
                     is ShellToolProvider -> provider.minimalDefinitions(preview)
                     is WebSearchToolProvider -> provider.definitions(preview)
+                    is com.newoether.agora.assistant.DeviceToolProvider -> provider.minimalDefinitions(preview)
                     else -> emptyList()
                 }
             }

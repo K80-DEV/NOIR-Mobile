@@ -221,6 +221,7 @@ private fun LocalProviderSettingsList(
                                 },
                             )
                         },
+                        { BasicPhoneToolsItem() },
                         {
                             LocalModelIdleRetentionSlider(
                                 value = localModelIdleRetentionMinutes,

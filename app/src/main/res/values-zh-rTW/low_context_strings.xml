@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="low_context_phone">基本手機工具</string>
+    <string name="low_context_phone_desc">在低上下文模式下，也保留鬧鐘、計時器、通話、訊息、導航、音樂、應用程式和日曆。需要將 NOIR 設為助理。</string>
+</resources>

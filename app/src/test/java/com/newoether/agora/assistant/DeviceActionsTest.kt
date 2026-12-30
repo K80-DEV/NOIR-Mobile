@@ -168,6 +168,14 @@ class DeviceActionsTest {
         val chat = mockk<GenerationContext>(relaxed = true) { every { automationCaller } returns false }
         val task = mockk<GenerationContext>(relaxed = true) { every { automationCaller } returns true }
         assertEquals(18, provider.definitions(chat).size)
+        val executor = com.newoether.agora.viewmodel.GenerationToolExecutor.forTest(listOf(provider))
+        assertTrue(executor.minimalDefinitions(GenerationContext()).isEmpty())
+        BasicPhoneTools.turn(app, true)
+        val basics = executor.minimalDefinitions(GenerationContext()).map { it.function.name.removePrefix("device_") }
+        assertEquals(12, basics.size)
+        assertTrue(basics.containsAll(listOf("alarm", "timer", "call", "message", "calendar_event")))
+        assertTrue(provider.minimalDefinitions(task).isEmpty())
+        BasicPhoneTools.turn(app, false)
         canReply = true
         assertEquals(20, provider.definitions(chat).size)
         assertTrue(provider.definitions(chat).all { provider.handles(it.function.name) })

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="low_context_phone">أدوات الهاتف الأساسية</string>
+    <string name="low_context_phone_desc">في وضع السياق المنخفض، تبقى أيضًا المنبهات والمؤقتات والمكالمات والرسائل والملاحة والموسيقى والتطبيقات والتقويم. يجب أن يكون NOIR مساعدك.</string>
+</resources>

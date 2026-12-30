@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="low_context_phone">Ferramentas básicas do telefone</string>
+    <string name="low_context_phone_desc">No modo de contexto reduzido, mantém também alarmes, timers, chamadas, mensagens, navegação, música, apps e agenda. O NOIR precisa ser seu assistente.</string>
+</resources>

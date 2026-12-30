@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="low_context_phone">Outils de base du téléphone</string>
+    <string name="low_context_phone_desc">En mode à faible contexte, garde aussi les alarmes, minuteurs, appels, messages, navigation, musique, applications et agenda. NOIR doit être votre assistant.</string>
+</resources>

@@ -47,6 +47,9 @@ internal class DeviceToolProvider(
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> =
         if (!allowed(ctx)) emptyList() else if (messages.replies?.ready == true) DEFINITIONS + REPLIES else DEFINITIONS
 
+    /** Low Context Mode: what one asks a phone for every day, and nothing else. It has a switch of its own. */
+    fun minimalDefinitions(ctx: GenerationContext): List<ToolDefinition> = if (BasicPhoneTools.on(context).value == true && allowed(ctx)) BASICS else emptyList()
+
     override fun presentationMetadata(name: String, arguments: String?): ToolPresentationMetadata? =
         if (!handles(name)) null else ToolPresentationMetadata(
             context.appLanguageResources(ActivityLanguage.readPersisted(context)).getString(R.string.assistant_tool),
@@ -177,7 +180,7 @@ internal class DeviceToolProvider(
                     "alarm or event for a relative time.",
             ),
             tool(
-                "alarm", "Set an alarm in the phone's clock app.", listOf("hour", "minute"),
+                "alarm", "Set an alarm in the phone's clock app. Also for a reminder at a time today or tomorrow: say what for in label.", listOf("hour", "minute"),
                 Triple("hour", "integer", "0 to 23"),
                 Triple("minute", "integer", "0 to 59"),
                 Triple("label", "string", "Optional name"),
@@ -214,7 +217,7 @@ internal class DeviceToolProvider(
                 Triple("which", "string", "next (default), all, a time such as 07:30, or the alarm's name"),
             ),
             tool(
-                "timer", "Start a countdown timer in the phone's clock app.", listOf("seconds"),
+                "timer", "Start a countdown timer in the phone's clock app. Also for a reminder in some minutes or hours: say what for in label.", listOf("seconds"),
                 Triple("seconds", "integer", "Length in seconds"),
                 Triple("label", "string", "Optional name"),
             ),
@@ -288,6 +291,10 @@ internal class DeviceToolProvider(
                 Triple("days", "integer", "How many days, 1 to 60. Default 1"),
             ),
         )
+
+        private val BASICS = setOf(
+            "status", "alarm", "dismiss_alarm", "timer", "open_app", "call", "message", "navigate", "play", "control", "calendar_event", "agenda",
+        ).let { names -> DEFINITIONS.filter { it.function.name.removePrefix(PREFIX) in names } }
 
         /** Only offered once the user gave access to the notifications of an app. */
         val REPLIES: List<ToolDefinition> = listOf(
