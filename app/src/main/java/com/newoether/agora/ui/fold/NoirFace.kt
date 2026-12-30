@@ -8,6 +8,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -98,22 +99,25 @@ private const val BLINK = 0.03f
  * that moves to another place of the screen goes on where it was.
  */
 @Composable
-internal fun rememberFaceTime(): State<Float> {
+internal fun rememberFaceTime(
+    /** Whether it hears or speaks right now. Otherwise it moves so little that fewer pictures are enough. */
+    busy: Boolean = false,
+): State<Float> {
     val moves = LocalNoirMotionPolicy.current.allowSpatialTransitions
+    val pause by rememberUpdatedState(if (busy) BUSY_PAUSE_MILLIS else CALM_PAUSE_MILLIS)
     return produceState(0f, moves) {
-        // 30 pictures a second look just as smooth, and leave the processor to a voice or a model that runs on this phone.
-        var last = -FRAME_MILLIS
-        if (moves) while (true) withInfiniteAnimationFrameMillis {
-            if (it - last in 0 until FRAME_MILLIS) return@withInfiniteAnimationFrameMillis
-            last = it
-            value = (it % FACE_LOOP_MILLIS) / FACE_LOOP_MILLIS.toFloat()
+        if (moves) while (true) {
+            withInfiniteAnimationFrameMillis { value = (it % FACE_LOOP_MILLIS) / FACE_LOOP_MILLIS.toFloat() }
+            // Between two pictures nothing runs at all. That leaves the processor to music, a voice or a model on this phone.
+            delay(pause)
         } else value = 0f
     }
 }
 
 internal const val FACE_LOOP_MILLIS = 6_000
-/** A little less than a thirtieth of a second, so that a screen with 60 or 120 pictures does not miss its turn. */
-private const val FRAME_MILLIS = 30L
+/** With the wait for the next refresh of the screen, about 30 and 20 pictures a second. */
+private const val BUSY_PAUSE_MILLIS = 26L
+private const val CALM_PAUSE_MILLIS = 44L
 private const val CHANGE_MILLIS = 480
 private const val HOLD_MILLIS = 1_400L
 
@@ -136,7 +140,7 @@ internal fun NoirFace(
     kind: FaceKind = LocalFoldSettings.current.face,
     color: FaceColor = LocalFoldSettings.current.faceColor,
     feeling: Feeling = Feeling.CALM,
-    time: State<Float> = rememberFaceTime(),
+    time: State<Float> = rememberFaceTime(FacePhase.of(voice).let { it.listens > 0f || it.speaks > 0f }),
     /** One that is not the chosen one, for a list. */
     character: FaceCharacter? = null,
 ) {
