@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -66,7 +67,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
-import java.util.Locale
 
 /** A month, and below it what there is on the chosen day. */
 @Composable
@@ -78,7 +78,8 @@ internal fun CalendarPart(planner: Planner, state: PlannerState) {
     val month = YearMonth.from(day)
     // The one that is changed, and the day of it that was pressed.
     var edit by remember { mutableStateOf<Pair<PlanEvent, LocalDate>?>(null) }
-    val first = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+    val locale = LocalConfiguration.current.locales[0]
+    val first = WeekFields.of(locale).firstDayOfWeek
     val lead = (month.atDay(1).dayOfWeek.value - first.value + 7) % 7
     val events by produceState(emptyList<PlanEvent>(), state, month) {
         value = withContext(Dispatchers.Default) {
@@ -97,7 +98,7 @@ internal fun CalendarPart(planner: Planner, state: PlannerState) {
         }
         Column {
             Row(Modifier.fillMaxWidth()) {
-                for (step in 0L..6L) Text(first.plus(step).getDisplayName(TextStyle.NARROW_STANDALONE, Locale.getDefault()), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                for (step in 0L..6L) Text(first.plus(step).getDisplayName(TextStyle.NARROW_STANDALONE, locale), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
             for (week in 0 until (lead + month.lengthOfMonth() + 6) / 7) Row(Modifier.fillMaxWidth()) {
                 for (column in 0..6) Box(Modifier.weight(1f).height(46.dp), Alignment.Center) {
