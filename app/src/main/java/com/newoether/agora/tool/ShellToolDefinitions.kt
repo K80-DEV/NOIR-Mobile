@@ -114,7 +114,7 @@ internal object ShellToolDefinitions {
                 )))
                 add(ToolDefinition(function = ToolFunction(
                     name = "shell_job_wait",
-                    description = "Wait until a Local Sandbox or Conch shell job finishes, at most timeout_ms. Then returns the output so far and leaves the job running; call shell_job_wait again to keep waiting.",
+                    description = "Wait until a Local Sandbox or Conch shell job finishes, at most timeout_ms. Then returns the output so far and leaves the job running; call shell_job_wait again to keep waiting. Do that until it is done if you need its result, instead of ending your answer.",
                     parameters = ToolParameters(
                         properties = mapOf(
                             "job_id" to ToolProperty("string", "Shell job id."),

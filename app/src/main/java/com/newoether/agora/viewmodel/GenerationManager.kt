@@ -681,7 +681,7 @@ class GenerationManager(
             }
         } finally {
             early.end()
-            if (!config.rejectToolCalls) toolExecutor.turnEnds(conversationId, onLookupDone.takeIf { output.currentStatus != MessageStatus.STOPPED })
+            if (!config.rejectToolCalls) toolExecutor.turnEnds(conversationId, runId, onLookupDone.takeIf { output.currentStatus != MessageStatus.STOPPED })
             // Fence the asynchronous checkpoint lane before any terminal transaction. Without
             // this join, an older SENDING snapshot could finish after SUCCESS/STOPPED and revive
             // the exact UI state the terminal write just closed.

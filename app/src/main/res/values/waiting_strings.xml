@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stay_title">Wait until it\'s done</string>
+    <string name="stay_desc">The agent stays with a slow lookup until the result is there. If off, it goes on after a while and adds the result later.</string>
+</resources>

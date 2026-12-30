@@ -21,6 +21,7 @@ import kotlinx.serialization.json.jsonObject
 internal class ReadMoreToolProvider(
     private val results: LongResults,
     private val slow: SlowTools = SlowTools(),
+    private val stays: () -> Boolean = { false },
     private val others: (GenerationContext) -> Boolean = { false },
 ) : ToolProvider {
     override fun handles(name: String): Boolean = name == NAME
@@ -47,7 +48,7 @@ internal class ReadMoreToolProvider(
         }
         if (result != null) return result
         slow.askedInVain(one)
-        return ToolExecutionResult("Still running. Do something else first, or answer: the result then comes to the chat by itself.", structuredContent = """{"background":true}""")
+        return ToolExecutionResult(if (stays()) "Still running. Call read_more with this id again to keep waiting." else "Still running. Do something else first, or answer: the result then comes to the chat by itself.", structuredContent = """{"background":true}""")
     }
 
     override suspend fun execute(name: String, arguments: String, ctx: GenerationContext): String {

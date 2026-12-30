@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stay_title">Attendre jusqu’à la fin</string>
+    <string name="stay_desc">L’agent attend le résultat d’une recherche lente. Si cette option est désactivée, il continue au bout d’un moment et ajoute le résultat plus tard.</string>
+</resources>

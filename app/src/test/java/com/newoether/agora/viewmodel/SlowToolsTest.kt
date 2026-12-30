@@ -113,10 +113,21 @@ class SlowToolsTest {
         assertEquals("files found it", batch(tools, listOf(more(id))).calls.single().result)
 
         batch(tools, listOf(call("mail", 100)))
-        tools.turnEnds("c", null)
+        tools.turnEnds("c", tell = null)
         advanceTimeBy(200_000)
         assertEquals(1, provider.stopped)
         assertEquals(1, told.size)
+    }
+
+    @Test
+    fun `a model that stays waits for all of them, and what takes too long is not lost`() = runTest {
+        val tools = GenerationToolExecutor.forTest(listOf(ReadMoreToolProvider(LongResults(), slow, { true }), Seconds { currentTime }), slow, stays = { true })
+        assertEquals(listOf("mail found it", "calendar found it"), batch(tools, listOf(call("mail", 200), call("calendar", 2))).calls.map { it.result })
+        assertEquals(200_000, currentTime)
+        val long = (context.toolTimeoutMs / 1_000).toInt() + 20
+        val first = batch(tools, listOf(call("files", long))).calls.single().result
+        assertTrue(first, "Do not end your answer" in first)
+        assertEquals("files found it", batch(tools, listOf(more(idIn(first)))).calls.single().result)
     }
 
     @Test

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stay_title">Esperar até terminar</string>
+    <string name="stay_desc">O agente espera o resultado de uma consulta lenta. Se estiver desativado, ele continua depois de um tempo e acrescenta o resultado mais tarde.</string>
+</resources>

@@ -42,8 +42,9 @@ Interaction settings control whether the model can ask you a question. Blocking 
 
 - Whatever only looks something up runs at the same time, up to six at once: the web, your calendar, mail and files, memories, earlier chats, and files on a device. Everything that can change or send something still runs in order, and so does everything you want to be asked about.
 - Such a lookup already begins while the model is still writing what else it wants.
-- If one takes long, the others do not wait for it. The model goes on, waits for it later, or answers and tells you what is missing. In that case the result comes to the chat by itself, and the model adds what it could not say before. This works for up to ten minutes and as long as NOIR is not closed. **Stop** ends it.
-- How long NOIR waits first follows from how fast your model reads and writes at that moment. A slow model would lose more time with an extra step than by waiting.
+- The model waits for a slow lookup until it is done. That is the switch **Wait until it's done** in Settings, Shell.
+- With the switch off, the others do not wait for a slow one. The model goes on, waits for it later, or answers and tells you what is missing. In that case the result comes to the chat by itself, and the model adds what it could not say before. This works for up to ten minutes and as long as NOIR is not closed. **Stop** ends it.
+- With the switch off, how long NOIR waits first follows from how fast your model reads and writes at that moment. A slow model would lose more time with an extra step than by waiting.
 - Small mistakes of a model are repaired instead of refused, for example a number that was written as text, or `file_path` where the tool says `path`. Nothing is guessed: if it is not clear, the model gets told what is missing.
 - A model that repeats a call and gets the same result three times is told so.
 - A long result from a terminal, an MCP server or a connection reaches the model with its beginning and end, 24,000 characters in all. The model can open the rest with `read_more` until the app is closed or newer long results have replaced it. In the chat you still see up to 100,000 characters.

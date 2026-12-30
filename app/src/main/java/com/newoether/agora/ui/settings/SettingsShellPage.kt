@@ -121,6 +121,7 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                             modifier = Modifier.clickable { viewModel.settings.setShellEnabled(!shellEnabled) },
                                         )
                                     }
+                                    add { StayingItem() }
                                     if (shellEnabled) {
                                         add {
                                             SettingsItem(

@@ -12,6 +12,9 @@ import com.newoether.agora.model.Participant
  * prompt and deferred ask_user answers apart from what the user typed, and sees skipped questions
  * explicitly. Content is XML-escaped so user text can never close or forge an element.
  */
+/** What [RunningJobs] says about a command. */
+private val JOB = Regex("""\(job \S+\)$""")
+
 internal fun projectAutomaticMessagesForApi(messages: List<ChatMessage>): List<ChatMessage> =
     messages.map { message ->
         val source = message.source?.takeIf { message.participant == Participant.USER }
@@ -23,7 +26,7 @@ internal fun automaticMessageApiText(source: MessageSource, text: String): Strin
     MessageSource.Kind.TASK -> element("task_prompt", text)
     MessageSource.Kind.LOOP -> element("loop_prompt", text)
     MessageSource.Kind.SUBAGENT -> element("subagent_result", text)
-    MessageSource.Kind.BACKGROUND -> element("background_done", "$text\nThis lookup is done. read_more with the id in brackets shows the result. Then finish what you could not say before, in a few words.")
+    MessageSource.Kind.BACKGROUND -> element("background_done", "$text\n${if (JOB.containsMatchIn(text)) "This command has ended. shell_job_get with the job_id in brackets shows its output." else "This lookup is done. read_more with the id in brackets shows the result."} Then finish what you could not say before, in a few words.")
     MessageSource.Kind.ASK_USER -> buildString {
         append("<ask_user_answers>\n")
         source.askUser.forEach { item ->

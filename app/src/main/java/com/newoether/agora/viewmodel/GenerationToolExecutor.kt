@@ -81,11 +81,14 @@ internal class GenerationToolExecutor private constructor(
     private val slow: SlowTools = SlowTools(),
     /** Whether a question to the user is open in this chat. */
     private val asking: (String) -> Boolean = { false },
+    private val jobs: RunningJobs = RunningJobs(),
+    private val stays: () -> Boolean = { false },
 ) : GenerationToolDefinitionSource, GenerationToolPresentationSource {
     companion object {
         private val TERMINAL_TOOLS = setOf("shell_exec", "shell_job_get", "shell_job_wait", "shell_job_stop")
         private val longResults = LongResults()
         private val slowTools = SlowTools()
+        private const val WAIT = "shell_job_wait"
         private const val READ_MORE = com.newoether.agora.tool.ReadMoreToolProvider.NAME
         private const val TOGETHER = " For all tools: when calls do not depend on each other, ask for them in one go. Lookups then run at the same time."
         private val FILE_TOOL_NAMES = setOf(
@@ -126,7 +129,7 @@ internal class GenerationToolExecutor private constructor(
                     com.newoether.agora.tool.TodoToolProvider(conversations),
                     com.newoether.agora.tool.GoalToolProvider(conversations),
                     com.newoether.agora.tool.LookBackToolProvider(conversations),
-                    com.newoether.agora.tool.ReadMoreToolProvider(longResults, slowTools) { ctx ->
+                    com.newoether.agora.tool.ReadMoreToolProvider(longResults, slowTools, { Staying.on(app).value != false }) { ctx ->
                         additionalProviders.any { it is com.newoether.agora.connectors.ConnectorToolProvider && it.definitions(ctx).isNotEmpty() }
                     },
                     MemoryToolProvider(memoryManager),
@@ -143,6 +146,14 @@ internal class GenerationToolExecutor private constructor(
                 ) + additionalProviders,
                 imageGenProvider = imageGenProvider,
                 slow = slowTools,
+                stays = { Staying.on(app).value != false },
+                jobs = RunningJobs(
+                    hold = { chat ->
+                        val owner = "jobs:" + java.util.UUID.randomUUID()
+                        val service = com.newoether.agora.service.NoirForegroundService
+                        if (service.acquire(app, owner, chat)) ({ service.release(owner) }) else null
+                    },
+                ),
                 asking = { chat ->
                     additionalProviders.any { provider ->
                         provider is AskUserToolProvider && provider.askUser.requests.value.any { it.blocking && it.conversationId == chat }
@@ -155,8 +166,8 @@ internal class GenerationToolExecutor private constructor(
         internal fun of(providers: List<ToolProvider>): GenerationToolExecutor =
             GenerationToolExecutor(providers, imageGenProvider = null)
 
-        internal fun forTest(providers: List<ToolProvider>, slow: SlowTools = SlowTools(), asking: (String) -> Boolean = { false }): GenerationToolExecutor =
-            GenerationToolExecutor(providers, null, slow, asking)
+        internal fun forTest(providers: List<ToolProvider>, slow: SlowTools = SlowTools(), asking: (String) -> Boolean = { false }, jobs: RunningJobs = RunningJobs(), stays: () -> Boolean = { false }): GenerationToolExecutor =
+            GenerationToolExecutor(providers, null, slow, asking, jobs, stays)
     }
 
     override fun definitions(context: GenerationContext): List<ToolDefinition> =
@@ -262,11 +273,21 @@ internal class GenerationToolExecutor private constructor(
         return attempt(provider, name, tool, fitted(readArguments(arguments) ?: return null, tool, provider, context).toString(), context)
     }
 
-    fun turnBegins(chat: String) = slow.begins(chat)
+    fun turnBegins(chat: String) {
+        jobs.begins(chat)
+        slow.begins(chat)
+    }
 
     /** [tell] brings lookups that end later to the chat. Without it, or if the user stopped the answer, they end now. */
-    fun turnEnds(chat: String, tell: ((chat: String, text: String) -> Unit)?) =
+    fun turnEnds(chat: String, run: String = chat, tell: ((chat: String, text: String) -> Unit)?) {
+        jobs.ends(chat, run, tell?.let { say -> { done -> say(chat, done) } }) { one ->
+            val wait = kotlinx.serialization.json.buildJsonObject {
+                put("job_id", JsonPrimitive(one.id)); put("server", JsonPrimitive(one.server)); put("timeout_ms", JsonPrimitive(60_000))
+            }
+            provider(WAIT)?.executeOneShotResult(WAIT, wait.toString(), one.context)?.let { it.structuredContent ?: it.text }
+        }
         slow.ends(chat, tell?.let { say -> { done -> say(chat, "${done.what} (${done.id})") } })
+    }
 
     /** What the model should also know: what has become ready since. */
     fun news(context: GenerationContext): String? = context.conversationId?.let(slow::news)
@@ -346,13 +367,14 @@ internal class GenerationToolExecutor private constructor(
                 if (patience == null || chat == null || toolName == READ_MORE || READ_MORE !in authorizedNames) {
                     withTimeout(executionTimeoutMs) { running.result.await() }
                 } else {
-                    running.inTime(patience, call.context.toolTimeoutMs, chat) ?: run {
+                    // Who stays with it still does not lose it if it takes longer than a tool may.
+                    running.inTime(if (stays()) Patience(Long.MAX_VALUE, Long.MAX_VALUE) else patience, call.context.toolTimeoutMs, chat) ?: run {
                         running.listen(null)
                         val slowOne = slow.put(chat, whatIs(provider, toolName, arguments), running) { it.fitted() }
                             // Too many are running. This one gets the time it always had.
                             ?: return@run withTimeout(executionTimeoutMs) { running.result.await() }
                         attempt = null
-                        return call.result(slowOne.placeholder())
+                        return call.result(slowOne.placeholder(stays()))
                     }
                 }
             } catch (error: TimeoutCancellationException) {
@@ -362,6 +384,7 @@ internal class GenerationToolExecutor private constructor(
             } catch (error: Exception) {
                 ToolExecutionResult("Error executing tool '${call.name}': ${error.localizedMessage ?: "Unknown error"}", isError = true)
             }
+            if (chat != null && toolName in TERMINAL_TOOLS) jobs.note(chat, result.structuredContent ?: result.text, call.context)
             val missing = definition?.takeIf { finalToolState(result, toolName) == ToolExecutionStates.FAILED }?.let { missingArguments(arguments, it) }
             return call.result(result.fitted().let { if (missing == null) it else it.copy(note = missing) })
         } finally {
@@ -391,8 +414,8 @@ internal class GenerationToolExecutor private constructor(
         return name + about?.let { " “${it.lineSequence().first().take(80)}”" }.orEmpty()
     }
 
-    private fun SlowTools.Slow.placeholder() = ToolExecutionResult(
-        text = "Still running, id=$id. Go on with what you have. read_more with this id waits for the result. If you answer without it, say what is missing; the result then comes to the chat by itself.",
+    private fun SlowTools.Slow.placeholder(stay: Boolean) = ToolExecutionResult(
+        text = if (stay) "Still running, id=$id. Wait for it: read_more with this id, again if needed. Do not end your answer before you have the result." else "Still running, id=$id. Go on with what you have. read_more with this id waits for the result. If you answer without it, say what is missing; the result then comes to the chat by itself.",
         structuredContent = """{"background":true}""",
     )
 

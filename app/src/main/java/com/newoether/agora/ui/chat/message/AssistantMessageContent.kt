@@ -757,6 +757,7 @@ internal fun AssistantMessageContent(
                             content = actionContent,
                         )
                     }
+                    if (!generationActive) BackgroundCommandNote(message.runId)
                 }
 
                 if (includeOuterSpacing) Spacer(modifier = Modifier.height(16.dp))
