@@ -77,7 +77,7 @@ class HelperTest {
     private fun message(text: String, chat: String = "Sam", app: String = "chat.app") =
         Incoming(SourceKind.MESSAGES, app, "Chat", chat, chat, text, time, "key-$chat", answerable = true, stamp = "$time")
 
-    private val on = HelperOptions(Mode.ASK, true, setOf("chat.app"))
+    private val on = HelperOptions(Mode.ASK, true, apps = setOf("chat.app"))
     private val dentist = """{"appointment":{"title":"Dentist","start":"2030-05-03T14:30","end":"","place":"Main Street 1"},"change":"new","of":"","reply":false,"why":""}"""
 
     @Test fun nothingIsReadUntilTheUserTurnsItOn() = runTest {
