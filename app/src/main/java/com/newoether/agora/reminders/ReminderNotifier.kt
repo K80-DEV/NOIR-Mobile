@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.newoether.agora.R
 import com.newoether.agora.util.DebugLog
+import com.newoether.agora.planner.Planner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -79,8 +80,8 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 val reminders = Reminders.of(context)
                 when (intent.action) {
-                    ReminderNotifier.DUE -> reminders.due()
-                    ReminderNotifier.DONE -> reminders.done(id)
+                    ReminderNotifier.DUE -> { reminders.due(); Planner.of(context).plan() }
+                    ReminderNotifier.DONE -> Planner.of(context).run { answered(reminders.done(id)); plan() }
                     ReminderNotifier.HOUR -> reminders.later(id, reminders.here().plusHours(1))
                     ReminderNotifier.TOMORROW -> reminders.later(id, Reminders.morning(reminders.here().toLocalDate().plusDays(1)))
                 }

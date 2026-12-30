@@ -324,14 +324,14 @@ class ChatDrawerContentTest {
     }
 
     @Test
-    fun tasksRemoteGroupChatsMeetingsAndTranslatorUse46DpAndKeepJoinedGeometry() {
+    fun tasksRemoteGroupChatsPlannerMeetingsAndTranslatorUse46DpAndKeepJoinedGeometry() {
         val root = generateSequence(File(requireNotNull(System.getProperty("user.dir"))).absoluteFile) {
             it.parentFile
         }.first { File(it, "app/src/main/java").isDirectory }
-        // The five buttons now own their own file so they can live inside the scrolling list.
+        // The six buttons now own their own file so they can live inside the scrolling list.
         val primary = File(root,
             "app/src/main/java/com/newoether/agora/ui/chat/DrawerPrimaryActions.kt").readText()
-        assertEquals(5, Regex("""\.height\(46\.dp\)""").findAll(primary).count())
+        assertEquals(6, Regex("""\.height\(46\.dp\)""").findAll(primary).count())
         assertFalse(primary.contains("height(52.dp)"))
         assertTrue(primary.contains("Spacer(modifier = Modifier.height(2.dp))"))
         assertTrue(Regex("""topStart = 24\.dp,\s+topEnd = 24\.dp,\s+bottomStart = 5\.dp,\s+bottomEnd = 5\.dp,""")
@@ -342,7 +342,8 @@ class ChatDrawerContentTest {
             .containsMatchIn(primary))
         assertTrue(primary.indexOf("onClick = onTasks") < primary.indexOf("onClick = onRemote"))
         assertTrue(primary.indexOf("onClick = onRemote") < primary.indexOf("onClick = onGroups"))
-        assertTrue(primary.indexOf("onClick = onGroups") < primary.indexOf("onClick = onMeetings"))
+        assertTrue(primary.indexOf("onClick = onGroups") < primary.indexOf("onClick = onPlanner"))
+        assertTrue(primary.indexOf("onClick = onPlanner") < primary.indexOf("onClick = onMeetings"))
         assertTrue(primary.indexOf("onClick = onMeetings") < primary.indexOf("onClick = onTranslator"))
 
         // The drawer still owns focus clearing and closing for all of them.
@@ -350,8 +351,8 @@ class ChatDrawerContentTest {
             "app/src/main/java/com/newoether/agora/ui/chat/ChatDrawerContent.kt").readText()
         val actions = drawer.substringAfter("key = \"drawer:actions\"")
             .substringBefore("items(")
-        assertEquals(5, Regex("""focusManager\.clearFocus\(\)""").findAll(actions).count())
-        assertEquals(5, Regex("""scope\.launch \{ onRequestClose\(\) \}""").findAll(actions).count())
+        assertEquals(6, Regex("""focusManager\.clearFocus\(\)""").findAll(actions).count())
+        assertEquals(6, Regex("""scope\.launch \{ onRequestClose\(\) \}""").findAll(actions).count())
         assertTrue(actions.indexOf("onOpenTasks()") < actions.indexOf("onOpenRemote()"))
     }
     @Test

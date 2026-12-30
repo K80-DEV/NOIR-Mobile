@@ -459,7 +459,13 @@
             android:exported="false" />
 
         <!-- Appointments and replies: the buttons in their notifications, and their page. -->
-        <!-- NOIR's own reminders. -->
+        <!-- The user's own calendar and to-do list, and NOIR's own reminders. -->
+        <activity
+            android:name=".planner.PlannerActivity"
+            android:exported="false"
+            android:label="@string/planner_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Noir" />
         <receiver
             android:name=".reminders.ReminderReceiver"
             android:exported="false" />

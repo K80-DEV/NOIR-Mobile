@@ -22,6 +22,9 @@ import com.newoether.agora.profile.text
 import com.newoether.agora.util.DebugLog
 import com.newoether.agora.viewmodel.oneAnswer
 import kotlinx.coroutines.CancellationException
+import com.newoether.agora.planner.Planner
+import com.newoether.agora.planner.PlannerBook
+import com.newoether.agora.planner.PlannerState
 import com.newoether.agora.reminders.Reminder
 import com.newoether.agora.reminders.Reminders
 import kotlinx.coroutines.CoroutineScope
@@ -45,14 +48,16 @@ internal class HelperService(
     private val chats = DeviceReplies(
         context, DeviceContacts(context), DeviceQuestion(null, container.askUserController, { true }) { id, words -> context.getString(id, *words) }, { helper.state.value.options.apps },
     )
-    override val book = HelperCalendar(context)
+    private val planner = Planner.of(context)
+    override val book = PlannerBook(planner, HelperCalendar(context), scope)
     override val language: String get() = Locale.getDefault().getDisplayLanguage(Locale.ENGLISH)
 
     fun start() {
         HelperGate.service = this
         val reminders = Reminders.of(context)
         container.settingsManager.backupParts.add("reminders", BackupPart({ Json.encodeToJsonElement(reminders.all()) }) { saved -> reminders.restore(Json { ignoreUnknownKeys = true }.decodeFromJsonElement<List<Reminder>>(saved)) })
-        scope.launch(Dispatchers.IO) { runCatching { reminders.due() }.onFailure { DebugLog.w("Helper", "The reminders were not set", it) } }
+        container.settingsManager.backupParts.add("planner", BackupPart({ Json.encodeToJsonElement(planner.load()) }) { saved -> planner.restore(Json { ignoreUnknownKeys = true }.decodeFromJsonElement<PlannerState>(saved)); planner.plan() })
+        scope.launch(Dispatchers.IO) { runCatching { reminders.due(); planner.plan() }.onFailure { DebugLog.w("Helper", "The reminders were not set", it) } }
         container.settingsManager.backupParts.add("helper", BackupPart(
             // Agreeing to a model on the internet, and quiet times, are not things to restore somewhere else.
             { Json.encodeToJsonElement(helper.store.load().options.copy(agreed = emptySet(), quiet = emptyList(), mails = emptySet())) },

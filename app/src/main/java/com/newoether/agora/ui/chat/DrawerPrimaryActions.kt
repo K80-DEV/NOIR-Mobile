@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Groups
@@ -40,6 +41,7 @@ internal fun DrawerPrimaryActions(
     onTasks: () -> Unit,
     onRemote: () -> Unit,
     onGroups: () -> Unit,
+    onPlanner: () -> Unit,
     onMeetings: () -> Unit,
     onTranslator: () -> Unit,
     onNewChat: () -> Unit,
@@ -91,6 +93,23 @@ internal fun DrawerPrimaryActions(
         Icon(Icons.Rounded.Groups, null, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text(stringResource(R.string.group_title), style = ChatType.drawerButton)
+    }
+
+    Spacer(modifier = Modifier.height(2.dp))
+
+    FilledTonalButton(
+        onClick = onPlanner,
+        modifier = Modifier.fillMaxWidth().height(46.dp),
+        shape = RoundedCornerShape(
+            topStart = 5.dp,
+            topEnd = 5.dp,
+            bottomStart = 5.dp,
+            bottomEnd = 5.dp,
+        ),
+    ) {
+        Icon(Icons.Rounded.CalendarMonth, null, modifier = Modifier.size(20.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.planner_title), style = ChatType.drawerButton)
     }
 
     Spacer(modifier = Modifier.height(2.dp))

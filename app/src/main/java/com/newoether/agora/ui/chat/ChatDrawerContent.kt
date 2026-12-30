@@ -366,6 +366,11 @@ internal fun ChatDrawerContent(
                                             context.startActivity(Intent(context, GroupActivity::class.java))
                                             scope.launch { onRequestClose() }
                                         },
+                                        onPlanner = {
+                                            focusManager.clearFocus()
+                                            context.startActivity(Intent(context, com.newoether.agora.planner.PlannerActivity::class.java))
+                                            scope.launch { onRequestClose() }
+                                        },
                                         onMeetings = {
                                             focusManager.clearFocus()
                                             context.startActivity(Intent(context, com.newoether.agora.meeting.MeetingActivity::class.java))

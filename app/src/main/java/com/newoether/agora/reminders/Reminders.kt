@@ -31,7 +31,11 @@ internal data class Reminder(
     val told: Boolean = false,
     /** The day of the month that was meant, because not every month has it. */
     val day: Int = 0,
+    /** The event or to-do of the planner that it belongs to. */
+    val link: String = "",
 ) {
+    /** Follows from the planner, where it can be seen and changed. */
+    val planned get() = link.isNotEmpty() && '@' in id && !told
     fun time(): LocalDateTime = LocalDateTime.parse(at)
 }
 
@@ -70,15 +74,28 @@ internal class Reminders(
     suspend fun remove(id: String) { change { old -> old.filter { it.id != id } }; hide(id) }
 
     /** One that comes again goes on with its next time. */
-    suspend fun done(id: String) {
+    suspend fun done(id: String): String {
+        val link = all().find { it.id == id }?.link.orEmpty()
         change { old -> old.filter { it.id != id || it.repeat != Repeat.NONE } }
         hide(id)
+        return link
+    }
+
+    /** Takes over what the planner wants. [alive]: the links that still exist and are not done. */
+    suspend fun link(wanted: List<Reminder>, alive: Set<String>) {
+        var gone = emptyList<Reminder>()
+        change { old ->
+            val kept = old.filter { it.link.isEmpty() || it.link in alive && !it.planned }
+            gone = old.filter { it.told && it.link.isNotEmpty() && it.link !in alive }
+            kept + wanted.filter { new -> kept.none { it.id == new.id } }
+        }
+        gone.forEach { hide(it.id) }
     }
 
     suspend fun later(id: String, at: LocalDateTime) {
         change { old ->
             val it = old.find { it.id == id } ?: return@change old
-            if (it.repeat == Repeat.NONE) old - it + it.copy(at = at.format(FORM), told = false)
+            if (it.repeat == Repeat.NONE) old - it + it.copy(id = if (it.link.isEmpty()) it.id else UUID.randomUUID().toString(), at = at.format(FORM), told = false)
             else old + it.copy(id = UUID.randomUUID().toString(), at = at.format(FORM), repeat = Repeat.NONE, told = false)
         }
         hide(id)
@@ -153,7 +170,7 @@ internal class Reminders(
 
     internal companion object {
         val FORM: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
-        private const val MOST = 500
+        private const val MOST = 5000
         private val json = Json { ignoreUnknownKeys = true }
         @Volatile private var made: Reminders? = null
 

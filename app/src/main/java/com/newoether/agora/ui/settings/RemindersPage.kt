@@ -39,19 +39,27 @@ import com.newoether.agora.helper.shown
 import com.newoether.agora.reminders.ReminderNotifier
 import com.newoether.agora.reminders.Reminders
 import com.newoether.agora.reminders.Repeat
+import com.newoether.agora.planner.Planner
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 /** NOIR's own reminders: what is due, what comes, and a new one by hand. */
 @Composable
-internal fun RemindersPage(onBack: () -> Unit) {
+internal fun RemindersPage(onBack: () -> Unit) = CollapsingSettingsScaffold(title = stringResource(R.string.reminders_title), onBack = onBack) {
+    RemindersList()
+    Spacer(Modifier.height(24.dp))
+}
+
+@Composable
+internal fun RemindersList() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val reminders = remember { Reminders.of(context) }
-    val all by reminders.state.collectAsState()
+    val known by reminders.state.collectAsState()
+    val all = known.filterNot { it.planned }
     var writing by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { reminders.all() }
-    CollapsingSettingsScaffold(title = stringResource(R.string.reminders_title), onBack = onBack) {
         SettingsGroupColumn {
             SettingsGroup(items = listOf {
                 SettingsItem(
@@ -68,7 +76,7 @@ internal fun RemindersPage(onBack: () -> Unit) {
                         trailingContent = {
                             Row {
                                 TextButton({ pick(context, reminders.here().plusHours(1)) { at -> scope.launch { reminders.later(each.id, at); reminders.due() } } }) { Text(stringResource(R.string.reminders_snooze)) }
-                                if (each.told) TextButton({ scope.launch { reminders.done(each.id) } }) { Text(stringResource(R.string.reminders_done)) }
+                                if (each.told) TextButton({ scope.launch(Dispatchers.IO) { Planner.of(context).run { answered(reminders.done(each.id)); plan() } } }) { Text(stringResource(R.string.reminders_done)) }
                                 else TextButton({ scope.launch { reminders.remove(each.id) } }) { Text(stringResource(R.string.reminders_remove)) }
                             }
                         },
@@ -85,8 +93,6 @@ internal fun RemindersPage(onBack: () -> Unit) {
                 )
             })
         }
-        Spacer(Modifier.height(24.dp))
-    }
     if (writing) {
         var text by rememberSaveable { mutableStateOf("") }
         AlertDialog(
@@ -100,6 +106,6 @@ internal fun RemindersPage(onBack: () -> Unit) {
     }
 }
 
-private fun pick(context: Context, start: LocalDateTime, chosen: (LocalDateTime) -> Unit) = DatePickerDialog(context, { _, year, month, day ->
+internal fun pick(context: Context, start: LocalDateTime, chosen: (LocalDateTime) -> Unit) = DatePickerDialog(context, { _, year, month, day ->
     TimePickerDialog(context, { _, hour, minute -> chosen(LocalDateTime.of(year, month + 1, day, hour, minute)) }, start.hour, start.minute, DateFormat.is24HourFormat(context)).show()
 }, start.year, start.monthValue - 1, start.dayOfMonth).show()

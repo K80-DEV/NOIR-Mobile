@@ -21,6 +21,11 @@ import com.newoether.agora.viewmodel.GenerationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
+import com.newoether.agora.planner.Planner
+import com.newoether.agora.planner.addTool
+import com.newoether.agora.planner.agenda
+import com.newoether.agora.planner.changeTool
+import com.newoether.agora.planner.todoTool
 import com.newoether.agora.reminders.ReminderNotifier
 import com.newoether.agora.reminders.Reminders
 import com.newoether.agora.reminders.tool
@@ -78,7 +83,8 @@ internal class DeviceToolProvider(
         if (name == PREFIX + "listen") return listen(input)
         if (name == PREFIX + "record") return record(input)
         if (name == PREFIX + "heard") return heard()
-        if (name == PREFIX + "remind") return Reminders.of(context).tool(input, ReminderNotifier.exact(context))
+        if (name == PREFIX + "remind") return Reminders.of(context).tool(input, ReminderNotifier.exact(context)) { link -> Planner.of(context).run { answered(link); plan() } }
+        if (name.removePrefix(PREFIX) in setOf("todo", "event_change", "calendar_event", "agenda")) return withContext(Dispatchers.IO) { plan(name.removePrefix(PREFIX), input) }
         withContext(Dispatchers.Default) {
             if (name.removePrefix(PREFIX) in setOf("call", "message", "new_messages", "reply")) messages.run(name, input, ctx) else actions.run(name, input)
         }
@@ -129,6 +135,20 @@ internal class DeviceToolProvider(
             Order.SAVE -> "Saved. It is in Meetings."
             Order.DELETE -> "Deleted. It can be brought back for 24 hours."
             else -> "It is back in Meetings."
+        }
+    }
+
+    private suspend fun plan(name: String, input: JSONObject): String {
+        val planner = Planner.of(context)
+        return when (name) {
+            "todo" -> planner.todoTool(input)
+            "event_change" -> planner.changeTool(input)
+            "calendar_event" -> if (planner.load().own) planner.addTool(input) else actions.run(PREFIX + name, input)
+            else -> {
+                val phone = actions.run(PREFIX + name, input)
+                val own = planner.agenda(input, java.time.LocalDate.now()) ?: return phone
+                "NOIR's own calendar: $own" + if (phone.startsWith("Error")) "" else "\nThe phone's calendars: $phone"
+            }
         }
     }
 
@@ -201,6 +221,27 @@ internal class DeviceToolProvider(
                 Triple("at", "string", "For set and snooze, instead: local time, yyyy-MM-dd'T'HH:mm"),
                 Triple("repeat", "string", "Optional: daily, weekly, monthly or yearly"),
                 Triple("number", "integer", "For snooze, done and remove"),
+            ),
+            tool(
+                "todo",
+                "The user's own to-do and shopping lists. Not for your own steps in a task. Several items to add go in text, one on each line. The rest goes by id from list.",
+                listOf("action"),
+                Triple("action", "string", "list, add, change, done, open (not done after all) or remove"),
+                Triple("text", "string", "What to do or buy"),
+                Triple("list", "string", "Optional name of a list, such as shopping"),
+                Triple("due", "string", "Optional day, yyyy-MM-dd, or with a time to be reminded at, yyyy-MM-dd'T'HH:mm"),
+                Triple("id", "integer", "Which one"),
+                Triple("with_done", "boolean", "For list: also what is done"),
+            ),
+            tool(
+                "event_change", "Change or remove an event of NOIR's own calendar. Only when the user wants that.", listOf("action", "id"),
+                Triple("action", "string", "change or remove"),
+                Triple("id", "integer", "From ${PREFIX}agenda"),
+                Triple("start", "string", "New local start, yyyy-MM-dd'T'HH:mm"),
+                Triple("end", "string", "New end"),
+                Triple("title", "string", "New title"),
+                Triple("location", "string", "New place"),
+                Triple("day", "string", "For remove: only this day of an event that repeats, yyyy-MM-dd"),
             ),
             tool(
                 "listen",
@@ -302,14 +343,14 @@ internal class DeviceToolProvider(
                 Triple("notes", "string", "Optional notes"),
             ),
             tool(
-                "agenda", "Read the user's calendar.", emptyList(),
+                "agenda", "Read the user's calendars.", emptyList(),
                 Triple("from", "string", "First day, yyyy-MM-dd. Default today"),
                 Triple("days", "integer", "How many days, 1 to 60. Default 1"),
             ),
         )
 
         private val BASICS = setOf(
-            "status", "remind", "alarm", "dismiss_alarm", "timer", "open_app", "call", "message", "navigate", "play", "control", "calendar_event", "agenda",
+            "status", "remind", "alarm", "dismiss_alarm", "timer", "open_app", "call", "message", "navigate", "play", "control", "calendar_event", "agenda", "todo", "event_change",
         ).let { names -> DEFINITIONS.filter { it.function.name.removePrefix(PREFIX) in names } }
 
         /** Only offered once the user gave access to the notifications of an app. */
