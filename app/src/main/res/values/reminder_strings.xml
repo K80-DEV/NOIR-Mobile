@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_add">New reminder</string>
+    <string name="reminders_what">Remind me of</string>
+    <string name="reminders_when">Choose a time</string>
+    <string name="reminders_empty">No reminders. Ask for one in a chat, or add it here.</string>
+    <string name="reminders_done">Done</string>
+    <string name="reminders_hour">In 1 hour</string>
+    <string name="reminders_tomorrow">Tomorrow</string>
+    <string name="reminders_remove">Remove</string>
+    <string name="reminders_exact">Bring them on time</string>
+    <string name="reminders_exact_desc">Without this permission, Android may bring reminders some minutes late.</string>
+    <string name="reminders_found">Reminders from messages</string>
+    <string name="reminders_found_desc">When someone asks you to do something, such as to call them. It becomes a reminder, not a calendar entry.</string>
+    <string name="reminders_snooze">Snooze</string>
+    <string name="reminders_empty_short">See, add, snooze and dismiss them</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">Lời nhắc</string>
+    <string name="reminders_add">Lời nhắc mới</string>
+    <string name="reminders_what">Nhắc tôi về</string>
+    <string name="reminders_when">Chọn thời gian</string>
+    <string name="reminders_empty">Chưa có lời nhắc. Hãy yêu cầu trong cuộc trò chuyện hoặc thêm tại đây.</string>
+    <string name="reminders_done">Xong</string>
+    <string name="reminders_hour">Sau 1 giờ</string>
+    <string name="reminders_tomorrow">Ngày mai</string>
+    <string name="reminders_remove">Xóa</string>
+    <string name="reminders_exact">Nhắc đúng giờ</string>
+    <string name="reminders_exact_desc">Nếu không có quyền này, Android có thể nhắc trễ vài phút.</string>
+    <string name="reminders_found">Lời nhắc từ tin nhắn</string>
+    <string name="reminders_found_desc">Khi ai đó nhờ bạn làm việc gì, chẳng hạn gọi cho họ. Nó trở thành lời nhắc, không phải mục trong lịch.</string>
+    <string name="reminders_snooze">Báo lại</string>
+    <string name="reminders_empty_short">Xem, thêm, báo lại và hoàn tất</string>
+</resources>

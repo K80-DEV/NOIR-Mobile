@@ -63,6 +63,8 @@ class HelperTest {
         override suspend fun signed(source: Incoming, text: String) = "$text\n\nSigned"
         override suspend fun send(source: Incoming, text: String): String? { if (problem == null) sent += "${source.chat}: $text"; return problem }
         override suspend fun isUnread(source: Incoming) = unread
+        val reminders = mutableListOf<Pair<String, LocalDateTime>>()
+        override suspend fun remind(text: String, at: LocalDateTime, source: Incoming) { reminders += text to at }
         override fun tell(card: Card) { told += card }
         override fun tellMissed(cards: List<Card>) { missed += cards }
         override fun hush(card: String) = Unit
@@ -170,6 +172,27 @@ class HelperTest {
         assertEquals(1, work.told.size)
         assertTrue(HelperReader.agrees("<think>no, or</think> **Yes**"))
         for (answer in listOf("", "no", "yes or no", "maybe")) assertFalse(HelperReader.agrees(answer))
+    }
+
+    @Test fun aThingToDoBecomesAReminder() = runTest {
+        val helper = helper()
+        helper.options { on.copy(appointments = Mode.OFF, replies = false, tasks = true) }
+        val call = """{"appointment":null,"reply":false,"task":{"text":"Call Sam","at":"2030-05-02"}}"""
+        work.answers += call
+        helper.offer(listOf(message("Can you call me tomorrow?")))
+        advanceUntilIdle()
+        assertEquals(listOf("Call Sam" to LocalDateTime.parse("2030-05-02T09:00")), work.reminders)
+        work.verdict = "no"
+        work.answers += call
+        helper.offer(listOf(message("Big sale")))
+        advanceUntilIdle()
+        helper.options { on }
+        work.verdict = "yes"
+        work.answers += call
+        helper.offer(listOf(message("Call me")))
+        advanceUntilIdle()
+        assertEquals("neither without a clear yes nor while it is off", 1, work.reminders.size)
+        assertTrue(work.told.isEmpty() && work.book.entries.isEmpty())
     }
 
     @Test fun aTextAndAMailAboutTheSameThingAreOneEntry() = runTest {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">リマインダー</string>
+    <string name="reminders_add">新しいリマインダー</string>
+    <string name="reminders_what">内容</string>
+    <string name="reminders_when">日時を選ぶ</string>
+    <string name="reminders_empty">リマインダーはありません。チャットで頼むか、ここで追加してください。</string>
+    <string name="reminders_done">完了</string>
+    <string name="reminders_hour">1 時間後</string>
+    <string name="reminders_tomorrow">明日</string>
+    <string name="reminders_remove">削除</string>
+    <string name="reminders_exact">時間どおりに知らせる</string>
+    <string name="reminders_exact_desc">この権限がないと、Android がリマインダーを数分遅れて表示することがあります。</string>
+    <string name="reminders_found">メッセージからのリマインダー</string>
+    <string name="reminders_found_desc">電話してほしいなど、何かを頼まれたときに作られます。カレンダーの予定ではなく、リマインダーになります。</string>
+    <string name="reminders_snooze">あとで</string>
+    <string name="reminders_empty_short">表示、追加、延期、完了</string>
+</resources>

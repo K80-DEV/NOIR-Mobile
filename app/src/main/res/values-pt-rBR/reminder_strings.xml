@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">Lembretes</string>
+    <string name="reminders_add">Novo lembrete</string>
+    <string name="reminders_what">Lembrar de</string>
+    <string name="reminders_when">Escolher o horário</string>
+    <string name="reminders_empty">Nenhum lembrete. Peça um em uma conversa ou adicione aqui.</string>
+    <string name="reminders_done">Feito</string>
+    <string name="reminders_hour">Em 1 hora</string>
+    <string name="reminders_tomorrow">Amanhã</string>
+    <string name="reminders_remove">Remover</string>
+    <string name="reminders_exact">Avisar na hora certa</string>
+    <string name="reminders_exact_desc">Sem esta permissão, o Android pode mostrar os lembretes com alguns minutos de atraso.</string>
+    <string name="reminders_found">Lembretes de mensagens</string>
+    <string name="reminders_found_desc">Quando alguém pede que você faça algo, como ligar. Vira um lembrete, não um evento no calendário.</string>
+    <string name="reminders_snooze">Adiar</string>
+    <string name="reminders_empty_short">Ver, adicionar, adiar e concluir</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">Erinnerungen</string>
+    <string name="reminders_add">Neue Erinnerung</string>
+    <string name="reminders_what">Erinnere mich an</string>
+    <string name="reminders_when">Zeit wählen</string>
+    <string name="reminders_empty">Keine Erinnerungen. Bitte im Chat um eine oder füge sie hier hinzu.</string>
+    <string name="reminders_done">Erledigt</string>
+    <string name="reminders_hour">In 1 Stunde</string>
+    <string name="reminders_tomorrow">Morgen</string>
+    <string name="reminders_remove">Entfernen</string>
+    <string name="reminders_exact">Pünktlich erinnern</string>
+    <string name="reminders_exact_desc">Ohne diese Berechtigung kann Android Erinnerungen einige Minuten zu spät bringen.</string>
+    <string name="reminders_found">Erinnerungen aus Nachrichten</string>
+    <string name="reminders_found_desc">Wenn dich jemand um etwas bittet, zum Beispiel um einen Anruf. Daraus wird eine Erinnerung, kein Kalendereintrag.</string>
+    <string name="reminders_snooze">Später</string>
+    <string name="reminders_empty_short">Ansehen, hinzufügen, verschieben und erledigen</string>
+</resources>

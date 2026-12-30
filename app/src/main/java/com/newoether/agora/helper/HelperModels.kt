@@ -104,6 +104,8 @@ internal data class Quiet(val scope: QuietScope, val what: String, val name: Str
 internal data class HelperOptions(
     val appointments: Mode = Mode.OFF,
     val replies: Boolean = false,
+    /** Things to do in messages become reminders of NOIR. */
+    val tasks: Boolean = false,
     val apps: Set<String> = emptySet(),
     val mails: Set<String> = emptySet(),
     val minutes: Int = 30,
@@ -118,7 +120,7 @@ internal data class HelperOptions(
     val rest: Boolean = false,
     val quiet: List<Quiet> = emptyList(),
 ) {
-    val on get() = (appointments != Mode.OFF || replies) && (apps.isNotEmpty() || mails.isNotEmpty())
+    val on get() = (appointments != Mode.OFF || replies || tasks) && (apps.isNotEmpty() || mails.isNotEmpty())
     fun quietFor(source: Incoming, now: Long) = quiet.any { it.until > now && it.covers(source) }
 }
 

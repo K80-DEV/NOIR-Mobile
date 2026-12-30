@@ -26,6 +26,8 @@ internal interface HelperWork {
     suspend fun send(source: Incoming, text: String): String?
     /** Whether the message still waits. Null if that cannot be told. */
     suspend fun isUnread(source: Incoming): Boolean?
+    /** One of NOIR's own reminders. */
+    suspend fun remind(text: String, at: java.time.LocalDateTime, source: Incoming)
     fun tell(card: Card)
     fun tellMissed(cards: List<Card>)
     fun hush(card: String)
@@ -111,10 +113,14 @@ internal class Helper(
                 runCatching { card.appointment.finish().atZone(zone()).toInstant().toEpochMilli() > now() }.getOrDefault(false)
         }.takeLast(MOST_KNOWN)
         val found = try {
-            HelperReader.parse(work.ask(false, HelperReader.RULES, HelperReader.question(source, known, work.language, zone())), source, known, zone())?.let { form ->
+            HelperReader.parse(work.ask(false, HelperReader.RULES + if (options.tasks) "\n" + HelperReader.TASKS else "", HelperReader.question(source, known, work.language, zone())), source, known, zone())?.let { form ->
                 val event = form.appointment
                 if (event == null || options.appointments == Mode.OFF || HelperReader.agrees(work.ask(false, HelperReader.CHECK, HelperReader.check(source, event, form.change, zone())))) form
                 else form.copy(appointment = null, change = Change.NEW, target = null)
+            }?.let { form ->
+                val task = form.task ?: return@let form
+                val real = options.tasks && form.appointment == null && HelperReader.agrees(work.ask(false, HelperReader.CHECK, HelperReader.checkTask(source, task.first, zone())))
+                if (real) form else form.copy(task = null)
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -130,6 +136,7 @@ internal class Helper(
         }
         store.update { old -> old.copy(waiting = old.waiting.filter { it.id !in done }, seen = old.seen + done.associateWith { now() }) }
         if (found != null) take(source, found, options)
+        found?.task?.let { (text, at) -> work.remind(text, at, source) }
         return null
     }
 

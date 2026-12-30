@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">提醒</string>
+    <string name="reminders_add">新增提醒</string>
+    <string name="reminders_what">提醒我</string>
+    <string name="reminders_when">選擇時間</string>
+    <string name="reminders_empty">沒有提醒。可以在聊天中提出，或在此新增。</string>
+    <string name="reminders_done">完成</string>
+    <string name="reminders_hour">1 小時後</string>
+    <string name="reminders_tomorrow">明天</string>
+    <string name="reminders_remove">移除</string>
+    <string name="reminders_exact">準時提醒</string>
+    <string name="reminders_exact_desc">沒有此權限時，Android 可能會晚幾分鐘提醒。</string>
+    <string name="reminders_found">來自訊息的提醒</string>
+    <string name="reminders_found_desc">有人請你做某事時，例如打電話給對方，會建立提醒，而不是日曆行程。</string>
+    <string name="reminders_snooze">稍後</string>
+    <string name="reminders_empty_short">查看、新增、延後和完成</string>
+</resources>

@@ -22,6 +22,8 @@ import com.newoether.agora.profile.text
 import com.newoether.agora.util.DebugLog
 import com.newoether.agora.viewmodel.oneAnswer
 import kotlinx.coroutines.CancellationException
+import com.newoether.agora.reminders.Reminder
+import com.newoether.agora.reminders.Reminders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -48,6 +50,9 @@ internal class HelperService(
 
     fun start() {
         HelperGate.service = this
+        val reminders = Reminders.of(context)
+        container.settingsManager.backupParts.add("reminders", BackupPart({ Json.encodeToJsonElement(reminders.all()) }) { saved -> reminders.restore(Json { ignoreUnknownKeys = true }.decodeFromJsonElement<List<Reminder>>(saved)) })
+        scope.launch(Dispatchers.IO) { runCatching { reminders.due() }.onFailure { DebugLog.w("Helper", "The reminders were not set", it) } }
         container.settingsManager.backupParts.add("helper", BackupPart(
             // Agreeing to a model on the internet, and quiet times, are not things to restore somewhere else.
             { Json.encodeToJsonElement(helper.store.load().options.copy(agreed = emptySet(), quiet = emptyList(), mails = emptySet())) },
@@ -156,6 +161,10 @@ internal class HelperService(
 
     override suspend fun isUnread(source: Incoming): Boolean? =
         if (isBox(source)) mail.isUnread(source) else NoirNotificationService.open(context)?.any { it.key == source.ref }
+
+    override suspend fun remind(text: String, at: java.time.LocalDateTime, source: Incoming) {
+        Reminders.of(context).add(text, at, from = context.getString(R.string.helper_from, source.appName, source.sender))
+    }
 
     override fun tell(card: Card) = notices.tell(card)
     override fun tellMissed(cards: List<Card>) = notices.tellMissed(cards)

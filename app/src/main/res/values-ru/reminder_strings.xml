@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">Напоминания</string>
+    <string name="reminders_add">Новое напоминание</string>
+    <string name="reminders_what">Напомнить о</string>
+    <string name="reminders_when">Выбрать время</string>
+    <string name="reminders_empty">Напоминаний нет. Попросите о нём в чате или добавьте здесь.</string>
+    <string name="reminders_done">Готово</string>
+    <string name="reminders_hour">Через 1 час</string>
+    <string name="reminders_tomorrow">Завтра</string>
+    <string name="reminders_remove">Удалить</string>
+    <string name="reminders_exact">Напоминать вовремя</string>
+    <string name="reminders_exact_desc">Без этого разрешения Android может показывать напоминания с опозданием на несколько минут.</string>
+    <string name="reminders_found">Напоминания из сообщений</string>
+    <string name="reminders_found_desc">Когда вас просят что-то сделать, например позвонить. Это станет напоминанием, а не записью в календаре.</string>
+    <string name="reminders_snooze">Отложить</string>
+    <string name="reminders_empty_short">Просмотреть, добавить, отложить или завершить</string>
+</resources>

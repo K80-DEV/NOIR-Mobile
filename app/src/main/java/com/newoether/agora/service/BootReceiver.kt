@@ -28,6 +28,8 @@ class BootReceiver : BroadcastReceiver() {
                 val pendingResult = goAsync()
                 CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                     try {
+                        // First, because these need nothing else.
+                        runCatching { com.newoether.agora.reminders.Reminders.of(context).due() }.onFailure { DebugLog.w("BootReceiver", "The reminders were not set", it) }
                         val container = (context.applicationContext as NoirApplication)
                             .awaitContainer()
                         if (container == null) {

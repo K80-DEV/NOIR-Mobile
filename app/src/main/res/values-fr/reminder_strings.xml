@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">Rappels</string>
+    <string name="reminders_add">Nouveau rappel</string>
+    <string name="reminders_what">Me rappeler de</string>
+    <string name="reminders_when">Choisir l\'heure</string>
+    <string name="reminders_empty">Aucun rappel. Demandez-en un dans une discussion ou ajoutez-le ici.</string>
+    <string name="reminders_done">Fait</string>
+    <string name="reminders_hour">Dans 1 heure</string>
+    <string name="reminders_tomorrow">Demain</string>
+    <string name="reminders_remove">Supprimer</string>
+    <string name="reminders_exact">Rappeler à l\'heure exacte</string>
+    <string name="reminders_exact_desc">Sans cette autorisation, Android peut afficher les rappels avec quelques minutes de retard.</string>
+    <string name="reminders_found">Rappels tirés des messages</string>
+    <string name="reminders_found_desc">Quand quelqu\'un vous demande de faire quelque chose, par exemple de l\'appeler. Cela devient un rappel, pas une entrée d\'agenda.</string>
+    <string name="reminders_snooze">Reporter</string>
+    <string name="reminders_empty_short">Les voir, en ajouter, les reporter et les terminer</string>
+</resources>

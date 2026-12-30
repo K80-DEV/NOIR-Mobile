@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">Recordatorios</string>
+    <string name="reminders_add">Nuevo recordatorio</string>
+    <string name="reminders_what">Recuérdame</string>
+    <string name="reminders_when">Elegir la hora</string>
+    <string name="reminders_empty">No hay recordatorios. Pide uno en un chat o añádelo aquí.</string>
+    <string name="reminders_done">Hecho</string>
+    <string name="reminders_hour">En 1 hora</string>
+    <string name="reminders_tomorrow">Mañana</string>
+    <string name="reminders_remove">Quitar</string>
+    <string name="reminders_exact">Avisar a la hora exacta</string>
+    <string name="reminders_exact_desc">Sin este permiso, Android puede mostrar los recordatorios con unos minutos de retraso.</string>
+    <string name="reminders_found">Recordatorios de mensajes</string>
+    <string name="reminders_found_desc">Cuando alguien te pide que hagas algo, como llamarle. Se convierte en un recordatorio, no en una entrada del calendario.</string>
+    <string name="reminders_snooze">Posponer</string>
+    <string name="reminders_empty_short">Verlos, añadirlos, posponerlos y completarlos</string>
+</resources>

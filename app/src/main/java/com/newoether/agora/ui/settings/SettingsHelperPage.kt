@@ -58,6 +58,12 @@ internal fun SettingsHelperPage(service: HelperService, settings: SettingsReposi
     var quiet by rememberSaveable { mutableStateOf(false) }
     // Something that waits until the user has agreed to a model on the internet.
     var agree by remember { mutableStateOf<Pair<String, HelperOptions>?>(null) }
+    var reminders by rememberSaveable { mutableStateOf(false) }
+    if (reminders) {
+        BackHandler { reminders = false }
+        RemindersPage { reminders = false }
+        return
+    }
     if (list) {
         BackHandler { list = false }
         HelperCards(service, null, null) { list = false }
@@ -77,6 +83,7 @@ internal fun SettingsHelperPage(service: HelperService, settings: SettingsReposi
             val waiting = state.cards.count { it.open }
             SettingsGroup(items = listOf(
                 { Entry(Icons.Rounded.Inbox, stringResource(R.string.helper_list), if (waiting == 0) stringResource(R.string.helper_empty) else stringResource(R.string.helper_waiting, waiting)) { list = true } },
+                { Entry(Icons.Rounded.Schedule, stringResource(R.string.reminders_title), stringResource(R.string.reminders_empty_short)) { reminders = true } },
             ))
             SettingsGroup(items = listOf(
                 {
@@ -92,6 +99,7 @@ internal fun SettingsHelperPage(service: HelperService, settings: SettingsReposi
                 },
                 { Toggle(null, stringResource(R.string.helper_snippet), stringResource(R.string.helper_snippet_desc), options.snippet) { save(options.copy(snippet = it)) } },
                 { Toggle(Icons.AutoMirrored.Rounded.Reply, stringResource(R.string.helper_replies), stringResource(R.string.helper_replies_desc), options.replies) { change(options.copy(replies = it)) } },
+                { Toggle(Icons.Rounded.Schedule, stringResource(R.string.reminders_found), stringResource(R.string.reminders_found_desc), options.tasks) { change(options.copy(tasks = it)) } },
             ))
             if (!allowed) SettingsGroup(items = listOf({ Entry(Icons.Rounded.Inbox, stringResource(R.string.helper_access), stringResource(R.string.helper_access_desc), openAccess) }))
             else {

@@ -21,6 +21,9 @@ import com.newoether.agora.viewmodel.GenerationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
+import com.newoether.agora.reminders.ReminderNotifier
+import com.newoether.agora.reminders.Reminders
+import com.newoether.agora.reminders.tool
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
@@ -75,6 +78,7 @@ internal class DeviceToolProvider(
         if (name == PREFIX + "listen") return listen(input)
         if (name == PREFIX + "record") return record(input)
         if (name == PREFIX + "heard") return heard()
+        if (name == PREFIX + "remind") return Reminders.of(context).tool(input, ReminderNotifier.exact(context))
         withContext(Dispatchers.Default) {
             if (name.removePrefix(PREFIX) in setOf("call", "message", "new_messages", "reply")) messages.run(name, input, ctx) else actions.run(name, input)
         }
@@ -180,11 +184,23 @@ internal class DeviceToolProvider(
                     "alarm or event for a relative time.",
             ),
             tool(
-                "alarm", "Set an alarm in the phone's clock app. Also for a reminder at a time today or tomorrow: say what for in label.", listOf("hour", "minute"),
+                "alarm", "Set an alarm in the phone's clock app.", listOf("hour", "minute"),
                 Triple("hour", "integer", "0 to 23"),
                 Triple("minute", "integer", "0 to 59"),
                 Triple("label", "string", "Optional name"),
                 Triple("days", "string", "Optional repeat, such as mon,tue,fri"),
+            ),
+            tool(
+                "remind",
+                "NOIR's own reminders, for anything the user should not forget, such as to contact someone. This is the first choice when they want to be reminded; an alarm is for " +
+                    "waking up, and the calendar for appointments. snooze, done and remove go by number from list, or by text.",
+                listOf("action"),
+                Triple("action", "string", "set, list, snooze, done (also to dismiss) or remove"),
+                Triple("text", "string", "What to remind of, short, as the user would write it"),
+                Triple("in_minutes", "integer", "For set and snooze: from now"),
+                Triple("at", "string", "For set and snooze, instead: local time, yyyy-MM-dd'T'HH:mm"),
+                Triple("repeat", "string", "Optional: daily, weekly, monthly or yearly"),
+                Triple("number", "integer", "For snooze, done and remove"),
             ),
             tool(
                 "listen",
@@ -217,7 +233,7 @@ internal class DeviceToolProvider(
                 Triple("which", "string", "next (default), all, a time such as 07:30, or the alarm's name"),
             ),
             tool(
-                "timer", "Start a countdown timer in the phone's clock app. Also for a reminder in some minutes or hours: say what for in label.", listOf("seconds"),
+                "timer", "Start a countdown timer in the phone's clock app.", listOf("seconds"),
                 Triple("seconds", "integer", "Length in seconds"),
                 Triple("label", "string", "Optional name"),
             ),
@@ -293,7 +309,7 @@ internal class DeviceToolProvider(
         )
 
         private val BASICS = setOf(
-            "status", "alarm", "dismiss_alarm", "timer", "open_app", "call", "message", "navigate", "play", "control", "calendar_event", "agenda",
+            "status", "remind", "alarm", "dismiss_alarm", "timer", "open_app", "call", "message", "navigate", "play", "control", "calendar_event", "agenda",
         ).let { names -> DEFINITIONS.filter { it.function.name.removePrefix(PREFIX) in names } }
 
         /** Only offered once the user gave access to the notifications of an app. */

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">التذكيرات</string>
+    <string name="reminders_add">تذكير جديد</string>
+    <string name="reminders_what">ذكّرني بـ</string>
+    <string name="reminders_when">اختيار الوقت</string>
+    <string name="reminders_empty">لا توجد تذكيرات. اطلب واحدًا في محادثة أو أضفه هنا.</string>
+    <string name="reminders_done">تم</string>
+    <string name="reminders_hour">بعد ساعة</string>
+    <string name="reminders_tomorrow">غدًا</string>
+    <string name="reminders_remove">إزالة</string>
+    <string name="reminders_exact">التذكير في الوقت المحدد</string>
+    <string name="reminders_exact_desc">بدون هذا الإذن، قد يعرض Android التذكيرات متأخرة بضع دقائق.</string>
+    <string name="reminders_found">تذكيرات من الرسائل</string>
+    <string name="reminders_found_desc">عندما يطلب منك شخص القيام بشيء، مثل الاتصال به. يصبح تذكيرًا وليس حدثًا في التقويم.</string>
+    <string name="reminders_snooze">تأجيل</string>
+    <string name="reminders_empty_short">عرضها وإضافتها وتأجيلها وإنهاؤها</string>
+</resources>
