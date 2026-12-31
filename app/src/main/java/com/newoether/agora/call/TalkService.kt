@@ -32,6 +32,12 @@ import com.newoether.agora.viewmodel.transcribeVoiceUtterance
 import dev.k80.noir.talk.INoirTalk
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +45,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Lets the agent speak on the phone through NOIR Dialer. The person on the line is a stranger, so this gives away nothing of
@@ -57,14 +63,26 @@ class TalkService : Service() {
         if (packages.getPackagesForUid(uid)?.contains(PHONE) != true || packages.checkSignatures(uid, Process.myUid()) != PackageManager.SIGNATURE_MATCH) throw SecurityException("Only for NOIR Dialer")
     }
 
-    private fun <T> work(seconds: Long, job: suspend (AppContainer) -> T): T = runBlocking(Dispatchers.Default) {
-        withTimeout(seconds * 1000) {
-            val container = (application as NoirApplication).awaitContainer() ?: throw IOException("NOIR could not start")
-            container.settingsRepository.awaitInitialLoad()
-            container.providerRegistry.awaitInitialSync()
-            job(container)
+    /** TalkService's own threads. The conversation runs on the pool this app uses for everything else; a call handshake must never queue up behind it. */
+    private val workPool = Executors.newFixedThreadPool(TALK_WORKERS) { made -> Thread(made, "noir-talk").apply { isDaemon = true } }
+
+    /**
+     * Runs one binder job with a hard deadline. The job runs on [workPool] — never starved by the
+     * conversation — and [withHardDeadline] gives up on the clock rather than on the job's
+     * cooperation, so NOIR Dialer is never left waiting in silence: it gets an answer, or a clean
+     * problem it can act on and let the phone ring for.
+     */
+    private fun <T> work(seconds: Long, job: suspend (AppContainer) -> T): T =
+        withHardDeadline(workPool, seconds, HARD_DEADLINE_GRACE_SECONDS) {
+            runBlocking {
+                withTimeoutOrNull(seconds * 1000) {
+                    val container = (application as NoirApplication).awaitContainer() ?: throw IOException("NOIR could not start")
+                    container.settingsRepository.awaitInitialLoad()
+                    container.providerRegistry.awaitInitialSync()
+                    job(container)
+                } ?: throw IOException("NOIR ran out of time getting ready")
+            }
         }
-    }
 
     private fun answer(what: String, seconds: Long, job: suspend (AppContainer) -> String): Bundle {
         check()
@@ -81,7 +99,8 @@ class TalkService : Service() {
 
         override fun about(): Bundle {
             check()
-            return work(20) { container ->
+            // Kept under NOIR Dialer's 12s wait for this handshake, so even a slow answer arrives in time to act on.
+            return work(8) { container ->
                 val ears = ears(container)
                 val voice = voice(container)
                 val model = container.settingsRepository.selectedModel.value
@@ -176,6 +195,7 @@ class TalkService : Service() {
         if (localVoice.isInitialized()) localVoice.value.second.releaseNow()
         if (systemVoice.isInitialized()) systemVoice.value.shutdown()
         scope.cancel()
+        workPool.shutdownNow()
         super.onDestroy()
     }
 
@@ -183,5 +203,27 @@ class TalkService : Service() {
         const val PHONE = "dev.k80.noir.dialer"
         /** Two minutes. NOIR Dialer sends one sentence or a few. */
         const val MOST_SOUND = 2 * 60 * 16_000 * 2
+        /** TalkService's own worker threads — phone calls never queue up behind the conversation. */
+        const val TALK_WORKERS = 4
+        /** Slack past a job's own timeout, for the hard deadline to fire when the job cannot be cancelled. */
+        const val HARD_DEADLINE_GRACE_SECONDS = 2L
+    }
+}
+
+/**
+ * Runs [block] on [pool] and always returns within `seconds + graceSeconds` — even if [block] is
+ * stuck on something no cancellation can reach. The deadline is hard because [java.util.concurrent.Future.get]
+ * gives up on the clock, not on the block's cooperation. This is what keeps a binder call from ever
+ * leaving NOIR Dialer hanging when NOIR is busy carrying a conversation.
+ */
+internal fun <T> withHardDeadline(pool: ExecutorService, seconds: Long, graceSeconds: Long, block: () -> T): T {
+    val future = pool.submit(Callable { block() })
+    return try {
+        future.get(seconds + graceSeconds, TimeUnit.SECONDS)
+    } catch (lost: TimeoutException) {
+        future.cancel(true)
+        throw IOException("NOIR is busy and could not answer in time")
+    } catch (lost: ExecutionException) {
+        throw lost.cause ?: IOException("NOIR could not answer", lost)
     }
 }
