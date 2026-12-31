@@ -126,7 +126,8 @@ internal class ShellDurableJobExecutor(
                 }
             }
             val elapsed = System.currentTimeMillis() - start
-            if (elapsed >= waitMs) {
+            val written = elapsed >= LEAST_FOREGROUND_MS && userHasWritten()
+            if (elapsed >= waitMs || written) {
                 return buildJsonObject {
                     put("type", "shell_exec")
                     put("server", backend.serverName)
@@ -137,13 +138,14 @@ internal class ShellDurableJobExecutor(
                     put("waited_ms", elapsed)
                     put(
                         "note",
-                        "Foreground wait expired; the same durable job is still running. Use " +
+                        (if (written) USER_WROTE + "The" else "Foreground wait expired; the") + " same durable job is still running. Use " +
                             "shell_job_wait to await it. The command was not killed or restarted.",
                     )
                 }.toString()
             }
             val remaining = (waitMs - elapsed).toInt()
-            kotlinx.coroutines.delay(pollIntervalMs.coerceAtMost(remaining).toLong())
+            untilUserWrites { kotlinx.coroutines.delay(pollIntervalMs.coerceAtMost(remaining).toLong()) }
+                ?: kotlinx.coroutines.delay((LEAST_FOREGROUND_MS - elapsed).coerceIn(0, remaining.toLong()))
         }
         } catch (cancelled: CancellationException) {
             // A wait expiry intentionally leaves the durable job running. An explicit generation
@@ -328,7 +330,8 @@ internal class ShellDurableJobExecutor(
                 }.toString()
             }
             val elapsed = nowMs() - start
-            if (elapsed >= timeoutMs) {
+            val written = userHasWritten()
+            if (elapsed >= timeoutMs || written) {
                 val clampNote = clampedFrom?.let {
                     " The requested timeout_ms=$it exceeded this tool call's ceiling of ${ceilingMs}ms and was clamped, so the job has only been waited on for that long."
                 } ?: ""
@@ -337,7 +340,7 @@ internal class ShellDurableJobExecutor(
                     put("job_id", jobId)
                     put("state", "running")
                     put("waited_ms", elapsed)
-                    put("timed_out", true)
+                    if (!written) put("timed_out", true)
                     latestSnapshot?.let { snapshot ->
                         put("output", snapshot.text)
                         put("output_bytes", snapshot.outputBytes)
@@ -345,14 +348,14 @@ internal class ShellDurableJobExecutor(
                     }
                     put(
                         "note",
-                        "Job still running. Call shell_job_wait again to keep waiting, or " +
+                        (if (written) USER_WROTE else "") + "Job still running. Call shell_job_wait again to keep waiting, or " +
                             "shell_job_get for a one-shot look.$clampNote",
                     )
                 }.toString()
             }
             // Back off so a long wait does not hammer the device, but never overshoot the deadline.
             val remaining = (timeoutMs - elapsed).toInt()
-            delayMs(pollIntervalMs.coerceAtMost(remaining).toLong())
+            untilUserWrites { delayMs(pollIntervalMs.coerceAtMost(remaining).toLong()) }
             pollIntervalMs = (pollIntervalMs * 2).coerceAtMost(MAX_WAIT_POLL_MS)
         }
         return jsonError("shell_job_wait", "cancelled", server = serverName)
@@ -393,6 +396,9 @@ internal class ShellDurableJobExecutor(
                 .coerceAtLeast(MIN_WAIT_JOB_MS.toLong())
                 .toInt()
 
+        /** A command that is nearly done may still end by itself. */
+        private const val LEAST_FOREGROUND_MS = 3_000L
+        private const val USER_WROTE = "The user has written a new message, so the wait ended early. "
         private const val INITIAL_WAIT_POLL_MS = 500
         private const val MAX_WAIT_POLL_MS = 5_000
         private const val MAX_WAIT_POLL_FAILURES = 5

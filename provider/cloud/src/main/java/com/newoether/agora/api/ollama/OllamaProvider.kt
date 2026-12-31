@@ -273,15 +273,17 @@ class OllamaProvider : LlmProvider {
                         "tools=${config.tools?.size ?: 0}",
                 )
                 val handle = try {
-                    if (streamingRequest != null) {
-                        HttpClient.streamPostBody(
-                            url,
-                            streamingRequest.body,
-                            headers,
-                            streamingRequest.diagnosticJson,
-                        )
-                    } else {
-                        HttpClient.streamPost(url, requestBodyJson, headers)
+                    FirstAnswer.during(url, config.modelId, first = attempt == 1) {
+                        if (streamingRequest != null) {
+                            HttpClient.streamPostBody(
+                                url,
+                                streamingRequest.body,
+                                headers,
+                                streamingRequest.diagnosticJson,
+                            )
+                        } else {
+                            HttpClient.streamPost(url, requestBodyJson, headers)
+                        }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e

@@ -15,7 +15,7 @@ internal suspend fun Planner.todoTool(input: JSONObject): String {
     val list = input.optString("list").trim()
     val due = input.optString("due").trim().let { if (it.isEmpty()) "" else moment(it) ?: return "Error: due has to be a day such as 2026-05-01, or with a time, 2026-05-01T14:30." }
     val all = load().todos
-    fun chosen(): Todo? = all.find { it.id == input.optLong("id", 0) } ?: if (words.isEmpty() || input.has("id")) null else all.filter { !it.done && it.text.contains(words, true) }.singleOrNull()
+    fun chosen(): Todo? = all.find { it.id == input.optLong("id", 0) } ?: if (words.isEmpty() || input.has("id")) null else all.filter { it.done == (input.optString("action") == "open") && it.text.contains(words, true) }.singleOrNull()
     val answer = when (val action = input.optString("action").ifBlank { "list" }) {
         "list" -> all.filter { (!it.done || input.optBoolean("with_done")) && (list.isEmpty() || it.list.equals(list, true)) }.let { found -> if (found.isEmpty()) "Nothing is open." else found.take(200).joinToString("\n", transform = ::line) }
         "add" -> {
@@ -51,28 +51,58 @@ internal suspend fun Planner.addTool(input: JSONObject): String {
     return "\"${event.title}\" is saved in NOIR's own calendar, with a reminder 30 minutes before. Its id is $id."
 }
 
-/** Moves or removes one of NOIR's own events. */
+/** Moves or removes one of NOIR's own events, or one day of it. Which of the two is never guessed. */
 internal suspend fun Planner.changeTool(input: JSONObject): String {
     val event = load().events.find { it.id == input.optLong("id", 0) } ?: return "Error: only an event of NOIR's own calendar can be changed. agenda gives its id."
-    val start = input.optString("start").let { if (it.isBlank()) event.start else moment(it) ?: return "Error: times look like 2026-01-31T14:30." }
-    val answer = when (input.optString("action")) {
-        "remove" -> {
-            val day = input.optString("day").trim()
-            if (event.rule.isNotEmpty() && day.isNotEmpty()) { skip(event.id, runCatching { LocalDate.parse(day) }.getOrNull() ?: return "Error: day looks like 2026-01-31."); "\"${event.title}\" is left out on $day." }
-            else { remove(event.id); "\"${event.title}\" is removed." }
+    val action = input.optString("action")
+    if (action != "remove" && action != "change") return "Error: action has to be change or remove."
+    val day = input.optString("day").trim()
+    val one = if (event.rule.isEmpty() || day.equals("all", true)) null else {
+        if (day.isEmpty()) return "Error: \"${event.title}\" repeats. day has to be the one day that is meant, such as 2026-01-31, or all for every day of it. Ask the user if that is not clear."
+        val date = runCatching { LocalDate.parse(day) }.getOrNull() ?: return "Error: day looks like 2026-01-31, or is all."
+        listOf(event).between(date.atStartOfDay(), date.plusDays(1).atStartOfDay()).find { it.start.startsWith(date.toString()) } ?: return "Error: \"${event.title}\" is not on $day. agenda shows its days."
+    }
+    val answer = if (action == "remove") {
+        if (one != null) { skip(event.id, LocalDate.parse(day)); "\"${event.title}\" is left out on $day." }
+        else { remove(event.id); "\"${event.title}\" is removed." }
+    } else {
+        val old = one ?: event
+        val start = input.optString("start").let { if (it.isBlank()) old.start else moment(it) ?: return "Error: times look like 2026-01-31T14:30." }
+        val end = input.optString("end").let { given -> if (given.isBlank()) null else moment(given) ?: return "Error: times look like 2026-01-31T14:30." }
+        val moved = when {
+            start == old.start -> old
+            one == null && event.rule.isNotEmpty() -> event.series(start) ?: return "Error: this event repeats on fixed days, so only its time can be changed here. The user can set it up anew in the planner."
+            start.length == old.start.length -> old.on(Appointment("", start).begin())
+            else -> old.copy(start = start, end = "")
         }
-        "change" -> {
-            val end = input.optString("end").let { given -> if (given.isBlank()) null else moment(given) ?: return "Error: times look like 2026-01-31T14:30." }
-            val moved = if (start.length == event.start.length) event.on(Appointment("", start).begin()) else event.copy(start = start, end = "")
-            val new = moved.copy(end = end?.takeIf { it.length == start.length } ?: moved.end, title = input.optString("title").ifBlank { event.title }, place = input.optString("location").ifBlank { event.place })
-            if (!new.valid()) return "Error: the event ends before it starts."
-            put(new)
-            "Now: \"${new.title}\", ${new.start}${if (new.end.isEmpty()) "" else " to ${new.end}"}."
+        val until = end?.takeIf { it.length == moved.start.length }?.let { given ->
+            // For all days, the end is given for one of them.
+            if (one == null && event.rule.isNotEmpty() && !moved.wholeDay) moved.start.take(10) + given.drop(10) else given
         }
-        else -> return "Error: action has to be change or remove."
+        val new = moved.copy(end = until ?: moved.end, title = input.optString("title").ifBlank { event.title }, place = input.optString("location").ifBlank { event.place })
+        if (!new.valid()) return "Error: the event ends before it starts."
+        if (one == null) put(new) else {
+            // This day becomes an event of its own.
+            put(new.copy(id = 0, rule = "", skip = emptySet(), uid = ""))
+            skip(event.id, LocalDate.parse(day))
+        }
+        "Now: \"${new.title}\", ${new.start}${if (new.end.isEmpty()) "" else " to ${new.end}"}${if (one == null && event.rule.isNotEmpty()) ", and all other days of it" else ""}."
     }
     plan()
     return answer
+}
+
+/** All days of an event that repeats, moved so that one of them is at [start]. Null if the rule names days that would not fit any more. */
+private fun PlanEvent.series(start: String): PlanEvent? {
+    val given = Appointment("", start).begin()
+    if (start.length != this.start.length) return null
+    val first = time.begin()
+    val rule = PlanRule.of(rule, first.toLocalDate(), wholeDay) ?: return null
+    val dates = rule.starts(first, first, given.toLocalDate().plusDays(1).atStartOfDay(), Int.MAX_VALUE).map { it.toLocalDate() }
+    if (given.toLocalDate() in dates) return on(first.toLocalDate().atTime(given.toLocalTime()))
+    if ("BY" in this.rule || given.isBefore(first)) return null
+    val days = java.time.temporal.ChronoUnit.DAYS.between(dates.lastOrNull() ?: return null, given.toLocalDate())
+    return on(first.toLocalDate().plusDays(days).atTime(given.toLocalTime())).copy(skip = skip.mapTo(mutableSetOf()) { LocalDate.parse(it).plusDays(days).toString() })
 }
 
 /** Own events for the agent, or null if there are none. */

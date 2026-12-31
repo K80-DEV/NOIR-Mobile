@@ -285,11 +285,18 @@ object HttpClient {
         }
     }
 
+    /**
+     * A connection that nobody uses can die without a word, for example in a VPN or on a mobile network. The next request then
+     * waits for an answer that never comes. So one is only used again within a short time.
+     */
+    private fun connections() = okhttp3.ConnectionPool(5, 30, TimeUnit.SECONDS)
+
     val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .eventListenerFactory(traceEventListenerFactory)
         .readTimeout(5, TimeUnit.MINUTES)
         .writeTimeout(30, TimeUnit.SECONDS)
+        .connectionPool(connections())
         .proxySelector(proxySelector)
         .proxyAuthenticator(proxyAuthenticator)
         .build()
@@ -297,8 +304,15 @@ object HttpClient {
     private fun Request.isGoInference() =
         url.host == "opencode.ai" && url.encodedPath.startsWith("/inference/go/v1/")
 
-    private val goCalls by lazy { providerCalls.newBuilder().followRedirects(false).build() }
-    private val providerCalls by lazy { client.newBuilder().retryOnConnectionFailure(false).build() }
+    private class ProviderCalls(base: OkHttpClient) {
+        val usual: OkHttpClient = base.newBuilder().retryOnConnectionFailure(false).build()
+        val go: OkHttpClient = usual.newBuilder().followRedirects(false).build()
+    }
+
+    @Volatile private var providers = ProviderCalls(client)
+
+    /** With HTTP/2, a request that was given up leaves its connection open, and the next one would wait on the same dead line. */
+    private fun useNewConnections() { providers = ProviderCalls(client.newBuilder().connectionPool(connections()).build()) }
 
     /** Every currently-live streaming handle in the process. Per-conversation scopes additionally
      * index their own handles for targeted Stop; this global set remains the process-shutdown
@@ -313,6 +327,7 @@ object HttpClient {
         private val diagnosticContext: DiagnosticRequestContext?,
         private val maxLineBytes: Long? = null,
         private val maxErrorBytes: Long? = null,
+        private val firstAnswer: FirstAnswer.Wait? = null,
     ) : com.newoether.agora.viewmodel.GenerationCancelHandle {
         private val response = AtomicReference<okhttp3.Response?>(null)
         private val cancelled = AtomicBoolean(false)
@@ -361,6 +376,7 @@ object HttpClient {
             if (!closed.compareAndSet(false, true)) return
             HttpClient.liveHandles.remove(this)
             scope?.unregister(this)
+            firstAnswer?.end()
             // Cancel the Call even on normal completion: a no-op when already done,
             // but guarantees any blocked readLine() on this handle is woken the moment
             // the response is torn down rather than waiting on the read timeout.
@@ -369,8 +385,10 @@ object HttpClient {
         }
 
         fun readLine(): String? {
-            val line = source?.let { input ->
-                if (maxLineBytes != null) input.readBoundedWireLine(maxLineBytes) else input.readUtf8Line()
+            val line = try {
+                source?.let { input -> if (maxLineBytes != null) input.readBoundedWireLine(maxLineBytes) else input.readUtf8Line() }
+            } catch (failure: IOException) {
+                throw firstAnswer?.reason(failure) ?: failure
             }
             if (line != null) {
                 trace?.recordWireLine(
@@ -380,6 +398,7 @@ object HttpClient {
                 )
                 if (firstLineObserved.compareAndSet(false, true)) {
                     trace?.mark("first_wire_line", "chars=${line.length}")
+                    firstAnswer?.answered()
                 }
             }
             return line
@@ -420,7 +439,7 @@ object HttpClient {
         jsonBody: String,
         headers: Map<String, String> = emptyMap(),
         scope: com.newoether.agora.viewmodel.StreamScope?,
-        callClient: okhttp3.Call.Factory = providerCalls,
+        callClient: okhttp3.Call.Factory? = null,
         maxLineBytes: Long? = null,
         maxErrorBytes: Long? = null,
     ): StreamHandle = streamPostBody(
@@ -453,7 +472,7 @@ object HttpClient {
         headers: Map<String, String> = emptyMap(),
         diagnosticBody: String? = null,
         scope: com.newoether.agora.viewmodel.StreamScope?,
-        callClient: okhttp3.Call.Factory = providerCalls,
+        callClient: okhttp3.Call.Factory? = null,
         maxLineBytes: Long? = null,
         maxErrorBytes: Long? = null,
     ): StreamHandle {
@@ -472,8 +491,9 @@ object HttpClient {
         val request = requestBuilder.build().newBuilder()
             .tag(RequestTrace::class.java, trace)
             .build()
-        val call = (if (callClient === providerCalls && request.isGoInference()) goCalls else callClient).newCall(request)
-        val handle = StreamHandle(call, scope, trace, diagnosticContext, maxLineBytes, maxErrorBytes)
+        val firstAnswer = FirstAnswer.bound()
+        val call = (callClient ?: providers.let { if (request.isGoInference()) it.go else it.usual }).newCall(request)
+        val handle = StreamHandle(call, scope, trace, diagnosticContext, maxLineBytes, maxErrorBytes, firstAnswer)
         // Register before execute(): Stop must be able to cancel DNS, connect, TLS, request upload,
         // and response-header wait rather than only an already-open response body.
         if (scope != null) scope.register(handle)
@@ -484,13 +504,15 @@ object HttpClient {
                 "http_execute",
                 "bodyBytes=$bodyBytes",
             )
+            firstAnswer?.begin(bodyBytes, call::cancel)
             val response = call.execute()
             handle.attach(response)
             trace?.mark("response_headers", "code=${response.code}")
             handle
         } catch (t: Throwable) {
             handle.close()
-            throw t
+            if (callClient == null) useNewConnections()
+            throw firstAnswer?.reason(t) ?: t
         }
     }
 
@@ -533,7 +555,7 @@ object HttpClient {
             require(timeoutMillis > 0L)
             client.newBuilder().readTimeout(timeoutMillis, TimeUnit.MILLISECONDS).build()
         } ?: client
-        return (if (request.isGoInference()) goCalls else callClient).executeWithNetworkRetry(
+        return (if (request.isGoInference()) providers.go else callClient).executeWithNetworkRetry(
             request, replaySafe = replaySafe, callTimeoutMillis = callTimeoutMillis, read = read,
         )
     }

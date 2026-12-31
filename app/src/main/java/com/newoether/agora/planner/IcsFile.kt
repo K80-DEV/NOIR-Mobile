@@ -47,7 +47,7 @@ internal object Ics {
             val end = field("DTEND")?.let { time(it, zone) }?.let { if ('T' in it) it else LocalDate.parse(it).minusDays(1).toString() }
                 ?: field("DURATION")?.let { length(it.value) }?.let { if ('T' in start) LocalDateTime.parse(start).plus(it).format(FORM) else LocalDate.parse(start).plusDays(it.toDays() - 1).toString() }
             val rule = field("RRULE")?.value.orEmpty()
-            val known = rule.isEmpty() || PlanRule.of(rule, LocalDate.parse(start.take(10))) != null
+            val known = rule.isEmpty() || PlanRule.of(rule, LocalDate.parse(start.take(10)), 'T' !in start, zone) != null
             if (!known) odd++
             PlanEvent(
                 0, plain(field("SUMMARY")).ifBlank { "\u2013" }.take(300), start, end?.takeIf { it.length == start.length && it > start }.orEmpty(), plain(field("LOCATION")).take(300), plain(field("DESCRIPTION")).take(4000),

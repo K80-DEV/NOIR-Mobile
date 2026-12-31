@@ -237,15 +237,12 @@ abstract class BaseOpenAiProvider : LlmProvider {
                     // so a single flaky connection became a hard failure. Nothing has streamed at
                     // this point, so replaying is always safe.
                     val handle = try {
-                        if (streamingRequest != null) {
-                            HttpClient.streamPostBody(
-                                endpointUrl,
-                                streamingRequest.body,
-                                headers,
-                                streamingRequest.diagnosticJson,
-                            )
-                        } else {
-                            HttpClient.streamPost(endpointUrl, requestBodyJson, headers)
+                        FirstAnswer.during(endpointUrl, config.modelId, first = attempt == 1) {
+                            if (streamingRequest != null) {
+                                HttpClient.streamPostBody(endpointUrl, streamingRequest.body, headers, streamingRequest.diagnosticJson)
+                            } else {
+                                HttpClient.streamPost(endpointUrl, requestBodyJson, headers)
+                            }
                         }
                     } catch (e: CancellationException) {
                         throw e

@@ -482,15 +482,17 @@ class GeminiProvider(
                         "thinking=${config.thinkingEnabled} tools=${tools.size}",
                 )
                 val handle = try {
-                    if (streamingRequest != null) {
-                        HttpClient.streamPostBody(
-                            finalUrlString,
-                            streamingRequest.body,
-                            headers,
-                            streamingRequest.diagnosticJson,
-                        )
-                    } else {
-                        HttpClient.streamPost(finalUrlString, requestJson, headers)
+                    FirstAnswer.during(finalUrlString, config.modelId, first = attempt == 1) {
+                        if (streamingRequest != null) {
+                            HttpClient.streamPostBody(
+                                finalUrlString,
+                                streamingRequest.body,
+                                headers,
+                                streamingRequest.diagnosticJson,
+                            )
+                        } else {
+                            HttpClient.streamPost(finalUrlString, requestJson, headers)
+                        }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e

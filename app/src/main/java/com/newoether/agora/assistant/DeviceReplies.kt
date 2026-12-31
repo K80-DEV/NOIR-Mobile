@@ -116,7 +116,9 @@ internal class DeviceReplies(
             putCharSequence(inputs.first { it.allowFreeFormInput }.resultKey, text)
         })
         RemoteInput.setResultsSource(filled, RemoteInput.SOURCE_FREE_FORM_INPUT)
-        val before = messages(chat.notification).size
+        // Only the last messages are shown, so their number says nothing once there are many.
+        fun mine(notification: Notification) = messages(notification).count { it.optString("text") == text.take(MOST_TEXT) }
+        val before = mine(chat.notification)
         try {
             target.send(context, 0, filled)
         } catch (_: PendingIntent.CanceledException) {
@@ -126,9 +128,8 @@ internal class DeviceReplies(
         repeat(CONFIRM_TRIES) {
             delay(WAIT_MS)
             val now = open()?.firstOrNull { it.key == chat.key }?.notification ?: return "Sent to ${chat.name}."
-            val shown = messages(now)
             val history = now.extras.getCharSequenceArray(Notification.EXTRA_REMOTE_INPUT_HISTORY).orEmpty()
-            if (history.any { it.toString() == text } || shown.size > before && shown.any { it.optString("text") == text.take(MOST_TEXT) }) {
+            if (history.any { it.toString() == text } || mine(now) > before) {
                 return "Sent to ${chat.name}."
             }
         }

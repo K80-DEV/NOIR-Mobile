@@ -19,6 +19,8 @@ internal data class PlanEvent(
     val agent: Boolean = false,
     /** The name in a calendar file, so that nothing is brought in twice. */
     val uid: String = "",
+    /** It was too late for [alert] when this was written down, so the reminder comes at the start. */
+    val late: Boolean = false,
 ) {
     val time get() = Appointment(title, start, end, place)
     val wholeDay get() = time.wholeDay
@@ -32,7 +34,7 @@ internal data class PlanEvent(
         return copy(start = if (old.wholeDay) day.toLocalDate().toString() else day.format(FORM), end = until)
     }
 
-    fun alertAt(): LocalDateTime? = alert?.let { (if (wholeDay) time.begin().withHour(9) else time.begin()).minusMinutes(it.toLong()) }
+    fun alertAt(): LocalDateTime? = (if (late) 0 else alert)?.let { (if (wholeDay) time.begin().withHour(9) else time.begin()).minusMinutes(it.toLong()) }
 }
 
 /** Something the user wants to do. This is not the agent's own list for its work. */

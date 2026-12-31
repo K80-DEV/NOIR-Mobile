@@ -33,14 +33,16 @@ internal class ReminderNotifier(private val context: Context) {
         }
     }
 
-    fun show(reminder: Reminder) {
+    fun show(reminder: Reminder) = show(reminder, quiet = false)
+
+    fun show(reminder: Reminder, quiet: Boolean) {
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, ReminderActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val builder = NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_notification).setContentTitle(reminder.text)
             .setContentText(reminder.from.ifEmpty { context.getString(R.string.reminders_title) }).setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(reminder.text).bigText(reminder.from))
             .setContentIntent(open).setAutoCancel(false).setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setSilent(quiet)
             .addAction(0, context.getString(R.string.reminders_done), press(reminder.id, DONE))
             .addAction(0, context.getString(R.string.reminders_hour), press(reminder.id, HOUR))
             .addAction(0, context.getString(R.string.reminders_tomorrow), press(reminder.id, TOMORROW))

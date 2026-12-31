@@ -5,10 +5,15 @@ import com.newoether.agora.data.ShellDeviceConfig
 import com.newoether.agora.viewmodel.GenerationContext
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -157,6 +162,45 @@ class ShellDurableJobExecutorTest {
         assertEquals("running", json.getValue("state").jsonPrimitive.content)
         assertTrue(json.getValue("timed_out").jsonPrimitive.content.toBoolean())
         assertEquals("one\ntwo\n", json.getValue("output").jsonPrimitive.content)
+    }
+
+    @Test
+    fun aNewMessageEndsOnlyTheWait() = runTest {
+        var written = false
+        var polls = 0
+        val result = withContext(NewMessage { written }) {
+            executor.waitForShellJobPolling(
+                jobId = "live-job",
+                serverName = "server",
+                timeoutMs = 600_000,
+                poller = ShellJobPoller { if (++polls == 2) written = true; jobSnapshot("half\n") },
+                nowMs = { testScheduler.currentTime },
+            )
+        }
+        val json = Json.parseToJsonElement(result).jsonObject
+
+        assertTrue("within a moment", testScheduler.currentTime < 3_000)
+        assertEquals("running", json.getValue("state").jsonPrimitive.content)
+        assertEquals("half\n", json.getValue("output").jsonPrimitive.content)
+        assertFalse("timed_out" in json)
+        assertTrue(json.getValue("note").jsonPrimitive.content.startsWith("The user has written"))
+    }
+
+    @Test
+    fun aNewMessageLetsTheCommandGoOnInTheBackground() = runBlocking {
+        val backend = mockk<Backend>()
+        every { backend.serverName } returns "server"
+        coEvery { backend.startJob(any(), any(), any(), any()) } returns """{"job_id":"j1","state":"running"}"""
+        coEvery { backend.getJob("j1") } returns jobSnapshot("half\n")
+        val result = withTimeout(20_000) {
+            withContext(NewMessage { true }) { executor.executeDurableForeground(backend, "build", "", 600_000) }
+        }
+        val json = Json.parseToJsonElement(result).jsonObject
+
+        assertEquals("j1", json.getValue("job_id").jsonPrimitive.content)
+        assertEquals("running", json.getValue("state").jsonPrimitive.content)
+        assertTrue("a command that is nearly done still ends by itself", json.getValue("waited_ms").jsonPrimitive.content.toLong() >= 3_000)
+        coVerify(exactly = 0) { backend.stopJob(any(), any()) }
     }
 
     @Test

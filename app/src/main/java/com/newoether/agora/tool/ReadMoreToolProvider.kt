@@ -41,7 +41,7 @@ internal class ReadMoreToolProvider(
         val one = slow.find(chat, id) ?: return ToolExecutionResult(execute(name, arguments, ctx))
         slow.asked(one)
         val result = try {
-            withTimeoutOrNull((ctx.toolTimeoutMs - 5_000).coerceIn(1_000, WAIT_MS)) { one.result.await() }
+            withTimeoutOrNull((ctx.toolTimeoutMs - 5_000).coerceIn(1_000, WAIT_MS)) { untilUserWrites { one.result.await() } }
         } catch (stopped: CancellationException) {
             currentCoroutineContext().ensureActive()
             return ToolExecutionResult("Error: this was stopped.", isError = true)

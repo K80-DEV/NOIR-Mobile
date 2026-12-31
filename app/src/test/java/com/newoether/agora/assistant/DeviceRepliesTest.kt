@@ -40,7 +40,9 @@ class DeviceRepliesTest {
         { chosen }, { locked }, { true }, { open },
     )
 
-    private fun shown(name: String, from: String, text: String, mutable: Boolean = true, canReply: Boolean = true): StatusBarNotification {
+    private fun shown(
+        name: String, from: String, text: String, mutable: Boolean = true, canReply: Boolean = true, more: List<String> = emptyList(),
+    ): StatusBarNotification {
         app.getSystemService(NotificationManager::class.java)
             .createNotificationChannel(NotificationChannel("c", "c", NotificationManager.IMPORTANCE_DEFAULT))
         val answer = PendingIntent.getBroadcast(
@@ -50,7 +52,8 @@ class DeviceRepliesTest {
         val notification = NotificationCompat.Builder(app, "c").setSmallIcon(android.R.drawable.ic_dialog_email)
             .setStyle(
                 NotificationCompat.MessagingStyle(Person.Builder().setName("Me").build())
-                    .addMessage(text, 1_000L, Person.Builder().setName(from).build()),
+                    .addMessage(text, 1_000L, Person.Builder().setName(from).build())
+                    .also { style -> more.forEachIndexed { index, next -> style.addMessage(next, 2_000L + index, null as Person?) } },
             )
             .setContentTitle(from)
             .apply {
@@ -102,6 +105,20 @@ class DeviceRepliesTest {
             { chosen }, { false }, { true }, { if (asked++ < 2) listOf(anna) else emptyList() },
         )
         assertTrue(leaving.reply(JSONObject().put("to", "Anna Lee").put("text", "Hi"), chat).startsWith("Sent to Anna Lee"))
+    }
+
+    @Test
+    fun aLongChatConfirmsTheReplyToo() = runBlocking {
+        val many = List(12) { "Message $it" }
+        val before = shown(TALK, "Anna Lee", "Where are you?", more = many)
+        val after = shown(TALK, "Anna Lee", "Where are you?", more = many + "Hi")
+        val chatty = DeviceReplies(
+            app, DeviceContacts(app), DeviceQuestion(null, askUser, { false }) { id, arguments -> app.getString(id, *arguments) },
+            { chosen }, { false }, { true }, { listOf(if (sent().isEmpty()) before else after) },
+        )
+        assertEquals("Sent to Anna Lee in $TALK.", chatty.reply(JSONObject().put("to", "Anna Lee").put("text", "Hi"), chat))
+        // The same words were there before, so they prove nothing.
+        assertTrue(chatty.reply(JSONObject().put("to", "Anna Lee").put("text", "Message 11"), chat).contains("has not confirmed"))
     }
 
     @Test

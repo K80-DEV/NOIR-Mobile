@@ -18,6 +18,14 @@ class TalkDeadlineTest {
         assertTrue("gave up after ${elapsedMillis}ms; the 2s deadline should fire long before the 60s jam", elapsedMillis < 15_000)
     }
 
+    /** Android turns every other kind into an empty answer. */
+    @Test
+    fun theOtherAppLearnsWhatWentWrong() {
+        val wrong = runCatching { handshake { throw IOException("NOIR is busy") } }.exceptionOrNull()
+        assertTrue("got $wrong", wrong is IllegalStateException && wrong.message == "NOIR is busy")
+        assertTrue(runCatching { handshake { throw SecurityException("no") } }.exceptionOrNull() is SecurityException)
+    }
+
     @Test
     fun aJobThatFinishesReturnsItsAnswer() {
         val pool = Executors.newSingleThreadExecutor()

@@ -13,6 +13,8 @@ class UpdateCheckerTest {
         assertEquals(0, UpdateChecker.compareVersions("2.5", "2.5.0"))
         assertTrue(UpdateChecker.compareVersions("0.8.6.1", "0.8.6") > 0)
         assertTrue(UpdateChecker.compareVersions("0.8.7", "0.8.6.1") > 0)
+        assertTrue(UpdateChecker.compareVersions("0.9.4.8.1", "0.9.4.8") > 0)
+        assertTrue(UpdateChecker.compareVersions("0.9.5", "0.9.4.8.1") > 0)
     }
 
     @Test

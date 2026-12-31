@@ -33,7 +33,12 @@ internal data class Reminder(
     val day: Int = 0,
     /** The event or to-do of the planner that it belongs to. */
     val link: String = "",
+    /** One that comes again was told, and that time is not done. */
+    val open: Boolean = false,
 ) {
+    /** What the agent calls it. It stays the same whatever happens to the others. */
+    val number get() = 10_000 + Math.floorMod(id.hashCode(), 90_000)
+
     /** Follows from the planner, where it can be seen and changed. */
     val planned get() = link.isNotEmpty() && '@' in id && !told
     fun time(): LocalDateTime = LocalDateTime.parse(at)
@@ -43,6 +48,7 @@ internal data class Reminder(
 internal class Reminders(
     private val file: File, private val arm: (Long?) -> Unit, private val show: (Reminder) -> Unit, private val hide: (String) -> Unit,
     private val now: () -> Long = System::currentTimeMillis, private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val showAgain: (Reminder) -> Unit = show,
 ) {
     private val one = Mutex()
     private var loaded = false
@@ -76,7 +82,7 @@ internal class Reminders(
     /** One that comes again goes on with its next time. */
     suspend fun done(id: String): String {
         val link = all().find { it.id == id }?.link.orEmpty()
-        change { old -> old.filter { it.id != id || it.repeat != Repeat.NONE } }
+        change { old -> old.filter { it.id != id || it.repeat != Repeat.NONE }.map { if (it.id == id) it.copy(open = false) else it } }
         hide(id)
         return link
     }
@@ -96,7 +102,7 @@ internal class Reminders(
         change { old ->
             val it = old.find { it.id == id } ?: return@change old
             if (it.repeat == Repeat.NONE) old - it + it.copy(id = if (it.link.isEmpty()) it.id else UUID.randomUUID().toString(), at = at.format(FORM), told = false)
-            else old + it.copy(id = UUID.randomUUID().toString(), at = at.format(FORM), repeat = Repeat.NONE, told = false)
+            else old - it + it.copy(open = false) + it.copy(id = UUID.randomUUID().toString(), at = at.format(FORM), repeat = Repeat.NONE, told = false, open = false)
         }
         hide(id)
     }
@@ -107,10 +113,13 @@ internal class Reminders(
         val told = mutableListOf<Reminder>()
         change { old ->
             told.clear()
-            old.map { if (it.told || it.time().isAfter(time)) it else { told += it; if (it.repeat == Repeat.NONE) it.copy(told = true) else it.copy(at = next(it, time).format(FORM)) } }
+            old.map { if (it.told || it.time().isAfter(time)) it else { told += it; if (it.repeat == Repeat.NONE) it.copy(told = true) else it.copy(at = next(it, time).format(FORM), open = true) } }
         }
         told.forEach(show)
     }
+
+    /** Android forgets every notification when the phone restarts or the app is updated. What is not done comes back, without a sound. */
+    suspend fun again() = all().filter { it.told || it.open }.takeLast(MOST_AGAIN).forEach(showAgain)
 
     private fun next(it: Reminder, after: LocalDateTime): LocalDateTime {
         val first = it.time()
@@ -127,8 +136,13 @@ internal class Reminders(
         }
     }
 
-    /** From a backup. What is there already stays. */
-    suspend fun restore(saved: List<Reminder>) = change { old -> old + saved.filter { new -> runCatching { new.time() }.isSuccess && old.none { it.id == new.id } }.take(MOST - old.size) }
+    /** From a backup. What is there already stays. What was due before that is in the list again, but does not ring. */
+    suspend fun restore(saved: List<Reminder>) = change { old ->
+        val time = here()
+        old + saved.filter { new -> runCatching { new.time() }.isSuccess && old.none { it.id == new.id } }.take((MOST - old.size).coerceAtLeast(0)).map {
+            if (it.told || it.time().isAfter(time)) it else if (it.repeat == Repeat.NONE) it.copy(told = true) else it.copy(at = next(it, time).format(FORM))
+        }
+    }
 
     private suspend fun read(): List<Reminder> {
         if (!loaded) {
@@ -171,12 +185,13 @@ internal class Reminders(
     internal companion object {
         val FORM: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
         private const val MOST = 5000
+        private const val MOST_AGAIN = 20
         private val json = Json { ignoreUnknownKeys = true }
         @Volatile private var made: Reminders? = null
 
         /** Needs nothing else of NOIR, so that a reminder also comes when the rest cannot start. */
         fun of(context: Context): Reminders = made ?: synchronized(this) {
-            made ?: ReminderNotifier(context.applicationContext).let { phone -> Reminders(File(context.noBackupFilesDir, "reminders.json"), phone::arm, phone::show, phone::hide) }.also { made = it }
+            made ?: ReminderNotifier(context.applicationContext).let { phone -> Reminders(File(context.noBackupFilesDir, "reminders.json"), phone::arm, phone::show, phone::hide, showAgain = { phone.show(it, quiet = true) }) }.also { made = it }
         }
 
         /** Without a time of day: nine in the morning. */

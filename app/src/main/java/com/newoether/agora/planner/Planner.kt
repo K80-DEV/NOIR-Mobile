@@ -60,8 +60,8 @@ internal class Planner(private val file: File, private val reminders: Reminders)
         require(event.valid()) { "The event has no title, or ends before it starts." }
         val id = if (event.id == 0L) newId() else event.id
         // Too late for the reminder, but not for the event.
-        val soon = event.rule.isEmpty() && event.alertAt()?.isBefore(reminders.here()) == true && event.time.begin().isAfter(reminders.here())
-        val kept = event.copy(id = id, title = event.title.trim().take(300), place = event.place.trim().take(300), notes = event.notes.take(4000), alert = if (soon && !event.wholeDay) 0 else event.alert)
+        val soon = event.rule.isEmpty() && event.copy(late = false).alertAt()?.isBefore(reminders.here()) == true && event.time.begin().isAfter(reminders.here())
+        val kept = event.copy(id = id, title = event.title.trim().take(300), place = event.place.trim().take(300), notes = event.notes.take(4000), late = soon && !event.wholeDay)
         update { old -> old.copy(events = old.events.filter { it.id != id } + kept) }
         return id
     }

@@ -165,10 +165,12 @@ class SubagentManager(
         val selected = ids.ifEmpty { conversations.getSubagentIds(identity.conversationId) }.distinct()
         selected.forEach { ownedChild(identity, it) }
         withTimeoutOrNull(timeoutMs.coerceIn(1, 300_000)) {
-            selected.forEach { id ->
-                jobs.value[id]?.join()
-                registry.get(id)?.awaitSendAvailable()
-                coordinator.admittedGenerationIds.first { id !in it }
+            com.newoether.agora.tool.untilUserWrites {
+                selected.forEach { id ->
+                    jobs.value[id]?.join()
+                    registry.get(id)?.awaitSendAvailable()
+                    coordinator.admittedGenerationIds.first { id !in it }
+                }
             }
         }
         authorized(ctx)

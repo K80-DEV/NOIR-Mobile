@@ -400,15 +400,17 @@ class AnthropicProvider(
                 // single flaky connection became a hard failure. Nothing has streamed at this
                 // point, so replaying is always safe.
                 val handle = try {
-                    if (streamingRequest != null) {
-                        HttpClient.streamPostBody(
-                            url,
-                            streamingRequest.body,
-                            headers,
-                            streamingRequest.diagnosticJson,
-                        )
-                    } else {
-                        HttpClient.streamPost(url, requestBodyJson, headers)
+                    FirstAnswer.during(url, config.modelId, first = attempt == 1) {
+                        if (streamingRequest != null) {
+                            HttpClient.streamPostBody(
+                                url,
+                                streamingRequest.body,
+                                headers,
+                                streamingRequest.diagnosticJson,
+                            )
+                        } else {
+                            HttpClient.streamPost(url, requestBodyJson, headers)
+                        }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e

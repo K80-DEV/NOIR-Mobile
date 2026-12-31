@@ -99,8 +99,8 @@ class TalkService : Service() {
 
         override fun about(): Bundle {
             check()
-            // Kept under NOIR Dialer's 12s wait for this handshake, so even a slow answer arrives in time to act on.
-            return work(8) { container ->
+            // Kept under NOIR Dialer's wait for this handshake, so even a slow answer arrives in time to act on.
+            return handshake { work(ABOUT_SECONDS) { container ->
                 val ears = ears(container)
                 val voice = voice(container)
                 val model = container.settingsRepository.selectedModel.value
@@ -124,7 +124,7 @@ class TalkService : Service() {
                     putStringArrayList("missing", ArrayList(missing))
                     putStringArrayList("online", ArrayList(online.distinct()))
                 }
-            }
+            } }
         }
 
         override fun hear(sound: ParcelFileDescriptor): Bundle = ParcelFileDescriptor.AutoCloseInputStream(sound).use { input ->
@@ -206,8 +206,22 @@ class TalkService : Service() {
         /** TalkService's own worker threads — phone calls never queue up behind the conversation. */
         const val TALK_WORKERS = 4
         /** Slack past a job's own timeout, for the hard deadline to fire when the job cannot be cancelled. */
-        const val HARD_DEADLINE_GRACE_SECONDS = 2L
+        const val HARD_DEADLINE_GRACE_SECONDS = 1L
+        /** NOIR may have to start first, which takes some seconds. */
+        const val ABOUT_SECONDS = 10L
     }
+}
+
+/**
+ * Android hands only a few kinds of errors to the other app. Any other one, such as an IOException, arrives there as an
+ * empty answer that says nothing.
+ */
+internal fun <T> handshake(block: () -> T): T = try {
+    block()
+} catch (known: SecurityException) {
+    throw known
+} catch (wrong: Exception) {
+    throw IllegalStateException(wrong.message ?: wrong.javaClass.simpleName)
 }
 
 /**

@@ -161,4 +161,52 @@ class PlannerTest {
         assertTrue(planner.load().events.isEmpty())
         assertNull(planner.agenda(JSONObject(), LocalDate.parse("2030-01-07")))
     }
+
+    @Test fun theLastMomentOfARuleIsMeantInItsOwnTimeZone() {
+        val york = ZoneId.of("America/New_York")
+        fun last(rule: String, whole: Boolean = false) = PlanRule.of(rule, LocalDate.parse("2030-01-07"), whole, york)!!
+            .starts(at(if (whole) "2030-01-07T00:00" else "2030-01-07T18:00"), at("2030-01-01T00:00"), at("2030-02-01T00:00")).last().toLocalDate().toString()
+        assertEquals("the end of the 9th in New York", "2030-01-09", last("FREQ=DAILY;UNTIL=20300110T045959Z"))
+        assertEquals("exactly the last one", "2030-01-09", last("FREQ=DAILY;UNTIL=20300109T230000Z"))
+        assertEquals("2030-01-10", last("FREQ=DAILY;UNTIL=20300110"))
+        assertEquals("2030-01-10", last("FREQ=DAILY;UNTIL=20300110T000000Z", whole = true))
+    }
+
+    @Test fun theAgentMovesOneDayOrAllButNeverGuessesWhich() = runTest {
+        val planner = make()
+        val id = planner.put(PlanEvent(0, "Class", "2030-01-07T18:00", "2030-01-07T19:00", rule = "FREQ=WEEKLY", uid = "x"))
+        suspend fun ask(more: String) = planner.changeTool(JSONObject("""{"id":$id,$more}"""))
+        fun month() = planner.load().events.between(at("2030-01-01T00:00"), at("2030-02-01T00:00")).map { it.start }
+        val before = month()
+        for (unclear in listOf(""""action":"change","start":"2030-01-22T18:00"""", """"action":"remove"""", """"action":"change","day":"2030-01-08","start":"2030-01-22T18:00"""")) assertTrue(unclear, ask(unclear).startsWith("Error"))
+        assertEquals(before, month())
+        ask(""""action":"change","day":"2030-01-21","start":"2030-01-22T17:00"""")
+        assertEquals(listOf("2030-01-07T18:00", "2030-01-14T18:00", "2030-01-22T17:00", "2030-01-28T18:00"), month())
+        assertEquals("2030-01-22T18:00", planner.load().events.single { it.rule.isEmpty() }.end)
+        ask(""""action":"change","day":"all","start":"2030-01-28T20:00","end":"2030-01-28T21:30"""")
+        assertEquals(listOf("2030-01-07T20:00", "2030-01-14T20:00", "2030-01-22T17:00", "2030-01-28T20:00"), month())
+        assertEquals("2030-01-07T21:30", planner.load().events.single { it.rule.isNotEmpty() }.end)
+        ask(""""action":"change","day":"all","start":"2030-01-15T20:00"""")
+        assertEquals("all on Tuesday, and the one left out stays left out", listOf("2030-01-08T20:00", "2030-01-15T20:00", "2030-01-22T17:00", "2030-01-29T20:00"), month())
+        ask(""""action":"remove","day":"all"""")
+        assertEquals(listOf("2030-01-22T17:00"), month())
+        val fixed = planner.put(PlanEvent(0, "Gym", "2030-01-07T18:00", rule = "FREQ=WEEKLY;BYDAY=MO,WE"))
+        assertTrue(planner.changeTool(JSONObject("""{"action":"change","id":$fixed,"day":"all","start":"2030-01-08T18:00"}""")).startsWith("Error"))
+    }
+
+    @Test fun anEventThatWasWrittenDownLateGetsItsOwnReminderBackWhenItMoves() = runTest {
+        val planner = make()
+        val id = planner.put(PlanEvent(0, "Visit", "2030-01-07T08:20", alert = 30))
+        planner.plan()
+        assertEquals("2030-01-07T08:20", reminders.all().single().at)
+        planner.changeTool(JSONObject("""{"action":"change","id":$id,"start":"2030-01-09T10:00"}"""))
+        assertEquals("2030-01-09T09:30", reminders.all().single().at)
+    }
+
+    @Test fun aToDoCanBeOpenedAgainByName() = runTest {
+        val planner = make()
+        planner.put(Todo(0, "Milk", done = true))
+        planner.todoTool(JSONObject("""{"action":"open","text":"milk"}"""))
+        assertFalse(planner.load().todos.single().done)
+    }
 }

@@ -280,7 +280,9 @@ class ConversationGenerationState(
         retainHandoff: Boolean = false,
         block: suspend CoroutineScope.() -> Unit,
     ): Job? {
-        val job = scope.launch(start = CoroutineStart.LAZY, block = block)
+        // Its tools learn from this that the user has written in the meantime.
+        val written = com.newoether.agora.tool.NewMessage { queuedSends.value.any { it.source == null } }
+        val job = scope.launch(written, start = CoroutineStart.LAZY, block = block)
         val installed = AtomicBoolean(false)
         job.invokeOnCompletion {
             if (installed.get()) settleCoroutineAsync(uiToken)

@@ -220,7 +220,7 @@ internal class DeviceToolProvider(
                 Triple("in_minutes", "integer", "For set and snooze: from now"),
                 Triple("at", "string", "For set and snooze, instead: local time, yyyy-MM-dd'T'HH:mm"),
                 Triple("repeat", "string", "Optional: daily, weekly, monthly or yearly"),
-                Triple("number", "integer", "For snooze, done and remove"),
+                Triple("number", "integer", "For snooze, done and remove: the one from list"),
             ),
             tool(
                 "todo",
@@ -241,7 +241,7 @@ internal class DeviceToolProvider(
                 Triple("end", "string", "New end"),
                 Triple("title", "string", "New title"),
                 Triple("location", "string", "New place"),
-                Triple("day", "string", "For remove: only this day of an event that repeats, yyyy-MM-dd"),
+                Triple("day", "string", "For an event that repeats: the one day that is meant, yyyy-MM-dd, or all"),
             ),
             tool(
                 "listen",

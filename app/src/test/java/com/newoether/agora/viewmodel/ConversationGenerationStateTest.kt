@@ -47,6 +47,20 @@ class ConversationGenerationStateTest {
     }
 
     @Test
+    fun aRunLearnsThatTheUserHasWritten() = runBlocking {
+        val state = ConversationGenerationState("conversation", reclaimQueuedAttachments = {})
+        val token = state.acquireForSend()!!
+        state.bindRun(token, "run")
+        val seen = mutableListOf<Boolean>()
+        state.launchGenerationJob(token) {
+            seen += com.newoether.agora.tool.userHasWritten()
+            state.enqueueSend(QueuedSend("typed", "text", "model", emptyList(), "typed-run"))
+            seen += com.newoether.agora.tool.userHasWritten()
+        }!!.join()
+        assertEquals(listOf(false, true), seen)
+    }
+
+    @Test
     fun stop_waitsForCoroutineAndFinalizerBeforeReleasing() = runBlocking {
         val active = activeStateWithStreamingMessage()
         val state = active.state

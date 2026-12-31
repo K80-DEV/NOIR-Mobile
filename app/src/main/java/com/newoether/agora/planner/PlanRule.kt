@@ -3,12 +3,16 @@ package com.newoether.agora.planner
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.YearMonth
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 
 /** The part of the calendar standard's rules for repeating that people use. [of] gives null for anything else, so it is never guessed. */
 internal class PlanRule private constructor(
-    private val every: String, private val step: Int, private val count: Int, private val until: LocalDate?, private val days: List<Pair<Int, DayOfWeek>>, private val monthDays: List<Int>,
+    private val every: String, private val step: Int, private val count: Int, private val until: LocalDateTime?, private val days: List<Pair<Int, DayOfWeek>>, private val monthDays: List<Int>,
 ) {
     /** The starts from [from] until before [to], oldest first. */
     fun starts(start: LocalDateTime, from: LocalDateTime, to: LocalDateTime, most: Int = 400): List<LocalDateTime> {
@@ -27,10 +31,10 @@ internal class PlanRule private constructor(
             }.distinct().sorted()
             for (date in dates) {
                 if (date.isBefore(day)) continue
-                if (until != null && date.isAfter(until)) return found
+                val at = date.atTime(start.toLocalTime())
+                if (until != null && at.isAfter(until)) return found
                 if (count > 0 && number >= count) return found
                 number++
-                val at = date.atTime(start.toLocalTime())
                 if (!at.isBefore(to) || found.size >= most) return found
                 if (!at.isBefore(from)) found += at
             }
@@ -51,7 +55,15 @@ internal class PlanRule private constructor(
         private val DAYS = mapOf("MO" to DayOfWeek.MONDAY, "TU" to DayOfWeek.TUESDAY, "WE" to DayOfWeek.WEDNESDAY, "TH" to DayOfWeek.THURSDAY, "FR" to DayOfWeek.FRIDAY, "SA" to DayOfWeek.SATURDAY, "SU" to DayOfWeek.SUNDAY)
         private val KNOWN = setOf("FREQ", "INTERVAL", "COUNT", "UNTIL", "BYDAY", "BYMONTHDAY", "BYMONTH", "WKST")
 
-        fun of(rule: String, start: LocalDate): PlanRule? = runCatching {
+        /** The last moment. Google writes it in UTC, where the evening in America is the next day already. */
+        private fun until(text: String, wholeDay: Boolean, zone: ZoneId): LocalDateTime {
+            val day = LocalDate.parse(text.take(8), DateTimeFormatter.BASIC_ISO_DATE)
+            if (wholeDay || text.length == 8) return day.atTime(LocalTime.MAX)
+            val clock = LocalDateTime.parse(text.take(15), DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss"))
+            return if (text.endsWith("Z")) clock.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDateTime() else clock
+        }
+
+        fun of(rule: String, start: LocalDate, wholeDay: Boolean = false, zone: ZoneId = ZoneId.systemDefault()): PlanRule? = runCatching {
             val parts = rule.removePrefix("RRULE:").split(';').filter { it.isNotBlank() }.associate { it.substringBefore('=').uppercase() to it.substringAfter('=').uppercase() }
             val every = parts["FREQ"].orEmpty()
             require(every in setOf("DAILY", "WEEKLY", "MONTHLY", "YEARLY") && parts.keys.all { it in KNOWN })
@@ -64,7 +76,7 @@ internal class PlanRule private constructor(
             require(every in setOf("MONTHLY", "YEARLY") || monthDays.isEmpty() && days.all { it.first == 0 })
             // Counted from the whole year, unless a month is named.
             require(every != "YEARLY" || days.isEmpty() && monthDays.isEmpty() || parts["BYMONTH"] != null)
-            PlanRule(every, step, parts["COUNT"]?.toInt() ?: 0, parts["UNTIL"]?.take(8)?.let { LocalDate.parse(it, java.time.format.DateTimeFormatter.BASIC_ISO_DATE) }, days, monthDays)
+            PlanRule(every, step, parts["COUNT"]?.toInt() ?: 0, parts["UNTIL"]?.let { until(it, wholeDay, zone) }, days, monthDays)
         }.getOrNull()
     }
 }
@@ -73,7 +85,7 @@ internal class PlanRule private constructor(
 internal fun List<PlanEvent>.between(from: LocalDateTime, to: LocalDateTime): List<PlanEvent> = flatMap { event ->
     val time = event.time
     val length = java.time.Duration.between(time.begin(), time.finish())
-    val rule = if (event.rule.isEmpty()) null else PlanRule.of(event.rule, time.begin().toLocalDate())
+    val rule = if (event.rule.isEmpty()) null else PlanRule.of(event.rule, time.begin().toLocalDate(), event.wholeDay)
     val starts = rule?.starts(time.begin(), from.minus(length), to)?.filter { it.toLocalDate().toString() !in event.skip } ?: listOf(time.begin())
     starts.filter { it.isBefore(to) && (it.plus(length).isAfter(from) || it == from) }.map(event::on)
 }.sortedWith(compareBy({ it.start.take(10) }, { !it.wholeDay }, { it.start }))
