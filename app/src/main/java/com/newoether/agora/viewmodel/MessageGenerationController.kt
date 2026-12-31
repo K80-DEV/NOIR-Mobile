@@ -100,10 +100,10 @@ internal class MessageGenerationController(
         terminalSettlement = terminalSettlement,
         toUiMessage = { it.toUiChatMessage(appContext) },
         isConversationVisible = ::isConversationVisible,
-        onAutomaticCompactContinuation = ::scheduleAutomaticCompactContinuation,
+        onAutomaticCompactContinuation = { request, state -> compactInWork.goOn(request, state) },
         onAnswered = { request, config, state -> early.afterAnswer(request.conversationId, request.snapshot.config.maxContextWindow, config, state) },
     )
-    internal val standardContinuationLauncher = StandardGenerationContinuationLauncher(
+    internal val standardContinuationLauncher: StandardGenerationContinuationLauncher = StandardGenerationContinuationLauncher(
         conversations = convRepo,
         executionCoordinator = executionCoordinator,
         terminalSettlement = terminalSettlement,
@@ -119,7 +119,8 @@ internal class MessageGenerationController(
             )
         },
     )
-    private val compactController = ConversationCompactController(
+    private val compactInWork: CompactInWork = CompactInWork(convRepo, executionCoordinator, { compactController }, { standardContinuationLauncher })
+    private val compactController: ConversationCompactController = ConversationCompactController(
         conversations = convRepo,
         operation = contextCompactor,
         requestBuilder = requestBuilder,
@@ -684,7 +685,7 @@ internal class MessageGenerationController(
         text: String,
         modelId: String,
         requestKind: String,
-    ): AutomationSendOutcome {
+    ): AutomationSendOutcome = compactInWork.inStep(genId) { step ->
         var generationJob: kotlinx.coroutines.Job? = null
         var createdModelMessageId: String? = null
         val acceptance = sendInto(
@@ -703,7 +704,7 @@ internal class MessageGenerationController(
             directOnly = true,
             onModelMessageCreated = { createdModelMessageId = it },
             onGenerationJob = { generationJob = it },
-        ) ?: return AutomationSendOutcome.SlotBusy
+        ) ?: return@inStep AutomationSendOutcome.SlotBusy
         // directOnly makes Queued unreachable. Assert rather than reporting a cycle this call
         // never actually ran.
         check(acceptance is SendAcceptance.Direct) {
@@ -711,7 +712,7 @@ internal class MessageGenerationController(
         }
         // launchGenerationJob returns null when the slot was revoked between claim and launch (a
         // Stop landing in that window). Nothing generated, so the cycle did not run.
-        val job = generationJob ?: return AutomationSendOutcome.SlotBusy
+        val job = generationJob ?: return@inStep AutomationSendOutcome.SlotBusy
         try {
             job.join()
         } catch (e: CancellationException) {
@@ -720,67 +721,10 @@ internal class MessageGenerationController(
             job.cancel()
             throw e
         }
-        val modelMessageId = createdModelMessageId ?: return AutomationSendOutcome.SlotBusy
-        return AutomationSendOutcome.Delivered(modelMessageId)
-    }
-
-    private fun scheduleAutomaticCompactContinuation(
-        request: AutomaticCompactContinuationRequest,
-        state: ConversationGenerationState,
-    ) {
-        val guidanceClaimRevision = state.guidanceClaimRevision()
-        val originOwnerToken = request.generationRequest.uiToken
-        state.retainRunHandoff(originOwnerToken)
-        // The current Assistant must release first. Suppress exactly that release's ordinary queue
-        // drain so the already-decided Compact generation owns the next standard slot.
-        state.deferNextQueueDrain()
-        state.scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            try {
-                executionCoordinator.withGenerationAdmission(state.conversationId) admission@ {
-                    state.awaitSendAvailable()
-                    val compactLaunch = compactController.startAutomaticStandard(
-                        conversationId = request.generationRequest.conversationId,
-                        contextLimit = request.generationRequest.snapshot.config.maxContextWindow,
-                        config = request.config,
-                        state = state,
-                        continuesAfterSuccess = true,
-                    ) ?: return@admission
-                    try {
-                        compactLaunch.job.join()
-                        state.awaitSendAvailable()
-                        val compactMessageId = compactLaunch.messageId
-                        val compactStatus = convRepo.getMessage(compactMessageId)?.status
-                        if (!automaticCompactAllowsHandoff(compactStatus)) {
-                            state.finishRunHandoff(compactLaunch.uiToken)
-                            return@admission
-                        }
-
-                        // Guidance inspection and continuation admission share the ordinary queue boundary.
-                        val continuation = launchStandardContinuationAfterGuidance(
-                            state = state,
-                            guidanceClaimRevision = guidanceClaimRevision,
-                            handoffOwnerToken = compactLaunch.uiToken,
-                        ) {
-                            standardContinuationLauncher.launch(
-                                request = StandardGenerationContinuationRequest(
-                                    conversationId = request.generationRequest.conversationId,
-                                    parentMessageId = compactMessageId,
-                                    snapshot = request.generationRequest.snapshot,
-                                    touchConversationOnAdmission = false,
-                                ),
-                                state = state,
-                            )
-                        }
-                        continuation?.job?.join()
-                    } catch (error: Exception) {
-                        state.finishRunHandoff(compactLaunch.uiToken)
-                        throw error
-                    }
-                }
-            } finally {
-                state.finishRunHandoff(originOwnerToken)
-            }
-        }
+        val modelMessageId = createdModelMessageId ?: return@inStep AutomationSendOutcome.SlotBusy
+        // Compacting and what follows on it belong to the same step.
+        step.awaitRest()
+        AutomationSendOutcome.Delivered(step.lastMessageId ?: modelMessageId)
     }
 
     /**

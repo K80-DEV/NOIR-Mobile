@@ -26,4 +26,6 @@
     <string name="keep_going_desc">Khi câu trả lời chạm giới hạn đầu ra, hoặc AI chỉ nói sẽ làm gì tiếp theo, nó tiếp tục mà không cần tin nhắn của bạn.</string>
     <string name="own_number">Số khác…</string>
     <string name="own_number_tokens_desc">Nếu mô hình cho phép ít hơn, nhà cung cấp có thể từ chối yêu cầu.</string>
+    <string name="long_task_no_limit">Để trống cả hai để làm việc cho đến khi xong. Giới hạn chi tiêu của bạn vẫn áp dụng.</string>
+    <string name="long_task_step_only">Bước %1$d</string>
 </resources>

@@ -11,8 +11,8 @@ object LoopPolicy {
     const val MIN_MAX_CYCLES = 1
     const val MAX_MAX_CYCLES = 100
 
-    /** Long tasks use the same table and may take more steps than a Loop. */
-    const val STORED_MAX_CYCLES = 1000
+    /** Long tasks use the same table. This stands for one that goes on until it is finished. */
+    const val STORED_MAX_CYCLES = 1_000_000
 
     const val DEFAULT_PROMPT = "Continue."
 

@@ -147,6 +147,9 @@ internal class ForegroundOwnerLeases {
         }
     }
 
+    /** True if nobody but [keeper] is left after [owner]. */
+    fun isLast(owner: String, keeper: String): Boolean = synchronized(lock) { owner in owners && owners.all { it == owner || it == keeper } }
+
     fun size(): Int = synchronized(lock) { owners.size }
 
     fun lifecycleState(): ForegroundServiceLifecycleState = synchronized(lock) { lifecycleState }
@@ -241,6 +244,7 @@ class NoirForegroundService : Service() {
          * that is still starting is allowed to promote first and stops from onStartCommand().
          */
         fun release(owner: String) {
+            if (owner != HANDOVER && !AppForegroundTracker.isInForeground && ownerLeases.isLast(owner, HANDOVER)) stayAwhile()
             val transition = ownerLeases.release(owner)
             val hadConversation = synchronized(ownerConversations) {
                 ownerConversations.remove(owner) != null
@@ -259,6 +263,20 @@ class NoirForegroundService : Service() {
                     "state=${ownerLeases.lifecycleState()}"
             )
         }
+
+        /**
+         * In the background Android does not let the service start again. So it stays for a moment after an answer: compacting,
+         * the rest of the work after it, or a message that waited begin right then.
+         */
+        private fun stayAwhile() {
+            mainHandler.removeCallbacks(endStay)
+            ownerLeases.acquire(HANDOVER)
+            mainHandler.postDelayed(endStay, HANDOVER_MS)
+        }
+
+        private val endStay = Runnable { release(HANDOVER) }
+        private const val HANDOVER = "handover"
+        internal const val HANDOVER_MS = 20_000L
 
         private fun notificationConversationId(): String? =
             synchronized(ownerConversations) { ownerConversations.values.lastOrNull() }

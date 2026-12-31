@@ -37,6 +37,18 @@ class NoirForegroundServiceLeaseTest {
     }
 
     @Test
+    fun lastWorkIsToldApartFromTheKeeper() {
+        val leases = ForegroundOwnerLeases()
+        leases.acquire("a"); leases.acquire("b")
+        assertFalse(leases.isLast("a", "keeper"))
+        leases.release("b")
+        assertTrue(leases.isLast("a", "keeper"))
+        leases.acquire("keeper")
+        assertTrue(leases.isLast("a", "keeper"))
+        assertFalse(leases.isLast("unknown", "keeper"))
+    }
+
+    @Test
     fun duplicateAcquireAndRelease_areIdempotent() {
         val leases = ForegroundOwnerLeases()
 

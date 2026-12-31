@@ -26,4 +26,6 @@
     <string name="keep_going_desc">Wenn eine Antwort das Ausgabelimit erreicht oder die KI nur ankündigt, was sie als Nächstes tut, macht sie ohne eine Nachricht von dir weiter.</string>
     <string name="own_number">Eigene Zahl…</string>
     <string name="own_number_tokens_desc">Erlaubt ein Modell weniger, kann sein Anbieter die Anfrage ablehnen.</string>
+    <string name="long_task_no_limit">Lass beides leer, dann arbeitet die KI, bis alles fertig ist. Deine Ausgabenlimits gelten weiter.</string>
+    <string name="long_task_step_only">Schritt %1$d</string>
 </resources>

@@ -147,7 +147,7 @@ class LoopManager(
         if (goal.isBlank() || goal.length > LongTasks.GOAL_CHARS) return LongStart.NO_GOAL
         return beginLong(conversationId, tasks) { row ->
             tasks.open(conversationId, goal, notes, steps, hours)
-            0 to steps.also { check(row?.active != true) }
+            0 to lastOf(0, steps).also { check(row?.active != true) }
         }
     }
 
@@ -159,9 +159,12 @@ class LoopManager(
             val task = checkNotNull(tasks.reopen(conversationId))
             val done = row?.cycleCount ?: 0
             // The row counts all steps. After very many of them it starts at one again.
-            if (done + task.steps <= LoopPolicy.STORED_MAX_CYCLES) done to done + task.steps else 0 to task.steps
+            if (done + task.steps < LoopPolicy.STORED_MAX_CYCLES) done to lastOf(done, task.steps) else 0 to lastOf(0, task.steps)
         }
     }
+
+    /** 0 steps: until it is finished. */
+    private fun lastOf(done: Int, steps: Int) = if (steps == 0) LoopPolicy.STORED_MAX_CYCLES else done + steps
 
     /** If the app ended at a bad moment, or a chat was replaced, a task can lack its timer. Then it waits for the user. */
     internal suspend fun repairLong() = stateMutex.withLock { repairLongHeld() }
@@ -231,15 +234,18 @@ class LoopManager(
         stopTimer(conversationId)
     }
 
+    private suspend fun usedTools(modelMessageId: String?): Boolean {
+        val run = modelMessageId?.let { conversationRepository.getMessage(it) }?.runId ?: return false
+        return conversationRepository.getMessagesForRuns(listOf(run)).any { it.id.startsWith(Constants.TOOL_MSG_PREFIX) }
+    }
+
     private suspend fun describe(result: TaskExecutionEngine.Result): LongStep = when (result) {
         is TaskExecutionEngine.Result.Success -> {
-            val run = conversationRepository.getMessage(result.modelMessageId)?.runId
-            val used = run != null && conversationRepository.getMessagesForRuns(listOf(run))
-                .any { it.id.startsWith(Constants.TOOL_MSG_PREFIX) }
-            LongStep(answered = true, usedTools = used)
+            LongStep(answered = true, usedTools = usedTools(result.modelMessageId))
         }
         is TaskExecutionEngine.Result.Failure -> LongStep(
             answered = false,
+            usedTools = usedTools(result.modelMessageId),
             stopped = result.modelMessageId?.let { conversationRepository.getMessage(it)?.status } == MessageStatus.STOPPED,
             error = result.reason,
         )

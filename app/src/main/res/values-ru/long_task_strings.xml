@@ -26,4 +26,6 @@
     <string name="keep_going_desc">Если ответ достиг лимита вывода или ИИ лишь сообщил, что сделает дальше, он продолжает без вашего сообщения.</string>
     <string name="own_number">Своё число…</string>
     <string name="own_number_tokens_desc">Если модель допускает меньше, провайдер может отклонить запрос.</string>
+    <string name="long_task_no_limit">Оставьте оба поля пустыми, чтобы работать до завершения. Ваши лимиты расходов продолжают действовать.</string>
+    <string name="long_task_step_only">Шаг %1$d</string>
 </resources>

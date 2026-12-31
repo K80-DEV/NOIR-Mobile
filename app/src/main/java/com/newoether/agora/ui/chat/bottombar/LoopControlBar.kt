@@ -198,7 +198,8 @@ internal fun LoopControlBar(
         stringResource(R.string.loop_next_in, remainingText)
     }
     val cycle = loop.maxCycles?.let {
-        if (longTask != null) stringResource(R.string.long_task_step, loop.cycleCount, it)
+        if (longTask?.steps == 0) stringResource(R.string.long_task_step_only, loop.cycleCount)
+        else if (longTask != null) stringResource(R.string.long_task_step, loop.cycleCount, it)
         else stringResource(R.string.loop_cycle, loop.cycleCount, it)
     }?.takeUnless { waits }
 

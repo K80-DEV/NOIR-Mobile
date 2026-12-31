@@ -29,10 +29,10 @@ import com.newoether.agora.automation.LongTasks
 @Composable
 internal fun LongTaskDialog(onStart: (goal: String, steps: Int, hours: Int) -> Unit, onDismiss: () -> Unit) {
     var goal by rememberSaveable { mutableStateOf("") }
-    var steps by rememberSaveable { mutableStateOf(LongTasks.STEPS.toString()) }
-    var hours by rememberSaveable { mutableStateOf(LongTasks.HOURS.toString()) }
-    val mostSteps = steps.toIntOrNull()?.takeIf { it in 1..LongTasks.MOST_STEPS }
-    val mostHours = hours.toIntOrNull()?.takeIf { it in 1..LongTasks.MOST_HOURS }
+    var steps by rememberSaveable { mutableStateOf("") }
+    var hours by rememberSaveable { mutableStateOf("") }
+    val mostSteps = limit(steps, LongTasks.MOST_STEPS)
+    val mostHours = limit(hours, LongTasks.MOST_HOURS)
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = onDismiss,
@@ -51,6 +51,7 @@ internal fun LongTaskDialog(onStart: (goal: String, steps: Int, hours: Int) -> U
                     LimitField(steps, stringResource(R.string.long_task_steps), mostSteps == null, "1\u2013${LongTasks.MOST_STEPS}", Modifier.weight(1f)) { steps = it }
                     LimitField(hours, stringResource(R.string.long_task_hours), mostHours == null, "1\u2013${LongTasks.MOST_HOURS}", Modifier.weight(1f)) { hours = it }
                 }
+                Text(stringResource(R.string.long_task_no_limit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         confirmButton = {
@@ -62,6 +63,9 @@ internal fun LongTaskDialog(onStart: (goal: String, steps: Int, hours: Int) -> U
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.provider_cancel)) } },
     )
 }
+
+/** 0 without a limit, null if it is not possible. */
+private fun limit(typed: String, most: Int): Int? = if (typed.isEmpty()) 0 else typed.toIntOrNull()?.takeIf { it in 1..most }
 
 @Composable
 private fun LimitField(value: String, label: String, wrong: Boolean, range: String, modifier: Modifier, onChange: (String) -> Unit) =

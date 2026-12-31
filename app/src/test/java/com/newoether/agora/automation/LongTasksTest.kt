@@ -165,7 +165,36 @@ class LongTasksTest {
     }
 
     @Test
+    fun `without limits it goes on until it is done`() = runTest {
+        assertEquals("Started.", say("""{"status":"start","goal":"Sort everything"}""").substringBefore(" "))
+        var seen = ""
+        step = { seen = tasks.addTo("chat", listOf(ChatMessage(id = "u", text = sent.last(), participant = Participant.USER))).single().text; answer() }
+        repeat(1_200) { run(); now += hour }
+        assertNull(tasks.of("chat")?.waits)
+        assertEquals(1_200, stored.value!!.cycleCount)
+        assertTrue(seen, "step 1200 of a long task. You" in seen)
+        step = { say("""{"status":"blocked","notes":"?"}"""); answer() }
+        run()
+        assertEquals(LoopManager.LongStart.STARTED, loops.continueLong("chat"))
+        assertEquals(LoopPolicy.STORED_MAX_CYCLES, stored.value!!.maxCycles)
+        step = { say("""{"status":"done","notes":"Sorted."}"""); answer() }
+        assertFalse(run().active)
+    }
+
+    @Test
+    fun `a step that worked before it failed is no silent model`() = runTest {
+        loops.startLong("chat", "x", 0, 0)
+        step = { TaskExecutionEngine.Result.Failure("cut off", "answer") }
+        repeat(20) { run() }
+        assertNull(tasks.of("chat")?.waits)
+        toolRows = false
+        repeat(LongTasks.RETRY_MINUTES.size + 1) { run() }
+        assertEquals(LongTaskWait.MODEL, tasks.of("chat")?.waits)
+    }
+
+    @Test
     fun `it asks a silent model again with growing pauses`() = runTest {
+        toolRows = false
         loops.startLong("chat", "x", 50, 100)
         step = { TaskExecutionEngine.Result.Failure("no credit", "answer") }
         for (minutes in LongTasks.RETRY_MINUTES) assertEquals(minutes * 60_000L, pause())

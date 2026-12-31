@@ -43,9 +43,9 @@ internal class LongTaskToolProvider(
         return when (val status = args.text("status").lowercase()) {
             "start" -> {
                 if (!mayStart(ctx) || !isCurrentlyEnabled()) return "Error: automation tools are disabled."
-                val steps = args.whole("max_steps", LongTasks.STEPS, LongTasks.MOST_STEPS)
+                val steps = args.whole("max_steps", 0, LongTasks.MOST_STEPS)
                     ?: return "Error: max_steps must be between 1 and ${LongTasks.MOST_STEPS}."
-                val hours = args.whole("hours", LongTasks.HOURS, LongTasks.MOST_HOURS)
+                val hours = args.whole("hours", 0, LongTasks.MOST_HOURS)
                     ?: return "Error: hours must be between 1 and ${LongTasks.MOST_HOURS}."
                 when (loops.startLong(conversation, args.text("goal"), steps, hours, notes)) {
                     LoopManager.LongStart.STARTED ->
@@ -99,11 +99,11 @@ internal class LongTaskToolProvider(
                         "wait_minutes" to ToolProperty("number", "Only for working: pause this long before the next step."),
                         "max_steps" to ToolProperty(
                             "integer",
-                            "Only for start: steps until the user is asked whether it should go on, 1-${LongTasks.MOST_STEPS} (default ${LongTasks.STEPS}).",
+                            "Only for start, and only if the user wants a limit: steps until the user is asked whether it should go on, 1-${LongTasks.MOST_STEPS}.",
                         ),
                         "hours" to ToolProperty(
                             "integer",
-                            "Only for start: hours until the user is asked, 1-${LongTasks.MOST_HOURS} (default ${LongTasks.HOURS}).",
+                            "Only for start, and only if the user wants a limit: hours until the user is asked, 1-${LongTasks.MOST_HOURS}.",
                         ),
                     ),
                     required = listOf("status"),

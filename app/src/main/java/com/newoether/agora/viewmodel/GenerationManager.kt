@@ -223,7 +223,7 @@ class GenerationManager(
         try {
             requireRegisteredProvider(providerInstances, config.providerName)
             onLoadingChange(true)
-            if (!config.rejectToolCalls) toolExecutor.turnBegins(conversationId)
+            if (isOwnTurn(config, modelMessageId)) toolExecutor.turnBegins(conversationId)
             // Slot ownership (generating flag / active set) is claimed synchronously by the
             // controller before this coroutine runs — GenerationManager no longer touches it.
             com.newoether.agora.util.CrashReporter.note("generate")
@@ -681,7 +681,7 @@ class GenerationManager(
             }
         } finally {
             early.end()
-            if (!config.rejectToolCalls) toolExecutor.turnEnds(conversationId, runId, onLookupDone.takeIf { output.currentStatus != MessageStatus.STOPPED })
+            if (isOwnTurn(config, modelMessageId) && (!endedForFollowUp || output.currentStatus == MessageStatus.STOPPED)) toolExecutor.turnEnds(conversationId, runId, onLookupDone.takeIf { output.currentStatus != MessageStatus.STOPPED })
             // Fence the asynchronous checkpoint lane before any terminal transaction. Without
             // this join, an older SENDING snapshot could finish after SUCCESS/STOPPED and revive
             // the exact UI state the terminal write just closed.

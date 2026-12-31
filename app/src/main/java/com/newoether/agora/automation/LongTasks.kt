@@ -31,8 +31,11 @@ data class LongTask(
     val goal: String,
     val notes: String = "",
     val started: Long,
+    /** 0: whenever it is finished. */
     val ends: Long,
+    /** 0: as many as it takes. */
     val steps: Int,
+    /** 0: as long as it takes. */
     val hours: Int,
     val fails: Int = 0,
     val idle: Int = 0,
@@ -78,7 +81,7 @@ class LongTasks(
 
     suspend fun open(conversationId: String, goal: String, notes: String, steps: Int, hours: Int): LongTask {
         val now = clock()
-        val task = LongTask(conversationId, goal.trim(), notes.trim().take(NOTES_CHARS), now, now + hours * HOUR_MS, steps, hours)
+        val task = LongTask(conversationId, goal.trim(), notes.trim().take(NOTES_CHARS), now, endOf(now, hours), steps, hours)
         change(conversationId) { task }
         return task
     }
@@ -86,9 +89,11 @@ class LongTasks(
     suspend fun reopen(conversationId: String): LongTask? {
         val now = clock()
         return change(conversationId) {
-            it?.copy(started = now, ends = now + it.hours * HOUR_MS, fails = 0, idle = 0, waits = null, why = "")
+            it?.copy(started = now, ends = endOf(now, it.hours), fails = 0, idle = 0, waits = null, why = "")
         }
     }
+
+    private fun endOf(now: Long, hours: Int) = if (hours == 0) 0L else now + hours * HOUR_MS
 
     suspend fun drop(conversationId: String) {
         said.remove(conversationId)
@@ -126,7 +131,8 @@ class LongTasks(
         val report = said.remove(conversationId)
         val task = working(conversationId) ?: return null
         val now = clock()
-        val fails = if (result.answered) 0 else task.fails + 1
+        // A step that did something before it failed was not for nothing.
+        val fails = if (result.answered) 0 else if (result.usedTools) 1 else task.fails + 1
         val idle = when {
             !result.answered || result.usedTools || report?.noted == true || (report?.waitMs ?: 0) > 0 -> 0
             else -> task.idle + 1
@@ -143,7 +149,7 @@ class LongTasks(
             fails > RETRY_MINUTES.size -> pause(conversationId, LongTaskWait.MODEL, result.error)
             idle >= IDLE_STEPS -> pause(conversationId, LongTaskWait.IDLE, "")
             step >= mostSteps -> pause(conversationId, LongTaskWait.STEPS, "")
-            now >= task.ends -> pause(conversationId, LongTaskWait.HOURS, "")
+            task.ends > 0 && now >= task.ends -> pause(conversationId, LongTaskWait.HOURS, "")
             fails > 0 -> return now + RETRY_MINUTES[fails - 1] * 60_000L
             now - task.started >= DAY_MS && updateWaitsSince?.let { now - it in 0..HOUR_MS / 2 } == true -> return now + UPDATE_GAP_MS
             else -> return now + maxOf(report?.waitMs ?: 0L, GAP_MS)
@@ -164,9 +170,10 @@ class LongTasks(
 
     private fun instructions(task: LongTask, step: Int, mostSteps: Int): String {
         val minutes = ((task.ends - clock()) / 60_000).coerceAtLeast(0)
-        val left = if (minutes >= 120) "${minutes / 60} hours" else "$minutes minutes"
+        val left = if (task.ends == 0L) "" else if (minutes >= 120) "; ${minutes / 60} hours left" else "; $minutes minutes left"
+        val most = if (task.steps == 0) "" else " of at most $mostSteps"
         return """
-            [NOIR: This is step $step of at most $mostSteps of a long task; $left left. You work alone, the user may be away. After your answer the next step starts by itself, so you do not have to finish now.
+            [NOIR: This is step $step$most of a long task$left. You work alone, the user may be away. After your answer the next step starts by itself, so you do not have to finish now. A full answer or a full chat does not end the task: NOIR goes on by itself. Never stop or ask to go on because of a length, token or output limit.
             - Work on the task with your tools. Do not only announce what you will do.
             - Call long_task with status "working" and your notes whenever something is finished, and before a step gets long: what is done, what is left, where files are, what did not work. Older parts of this chat may be missing later; the notes are always there.
             - Call long_task with status "done" only when everything is finished and you have checked it. Then write the result for the user.
@@ -205,9 +212,7 @@ class LongTasks(
         const val DONE = "done"
         const val BLOCKED = "blocked"
 
-        const val STEPS = 50
-        const val MOST_STEPS = LoopPolicy.STORED_MAX_CYCLES
-        const val HOURS = 24
+        const val MOST_STEPS = 1000
         const val MOST_HOURS = 720
         const val AT_ONCE = 5
         const val GOAL_CHARS = 20_000

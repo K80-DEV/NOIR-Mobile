@@ -91,6 +91,14 @@ class TaskBackupsTest {
         coVerify(exactly = 0) { conversations.deleteConversation(any()) }
     }
 
+    @Test fun theLastModelGoesOnWithWorkThatHasBegun() = runTest {
+        plan["a"] = failed
+        usesTool += "a"
+        assertTrue(manager("a").executeById("task", "run", minute) is TaskManager.ExecutionResult.Failure)
+        assertEquals(listOf("Do it") + List(3) { "go on: over the limit" }, asked.map { it.second })
+        coVerify(exactly = 0) { conversations.deleteConversation(any()) }
+    }
+
     @Test fun aRunThatAnUpdateCutOffGoesOnInItsChat() = runTest {
         plan["a"] = done
         val manager = manager("a")

@@ -10,12 +10,14 @@ import com.newoether.agora.model.Participant
 import com.newoether.agora.util.Constants
 import com.newoether.agora.util.DebugLog
 import com.newoether.agora.viewmodel.AnswerGoesOn
+import com.newoether.agora.viewmodel.KeepGoing
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -107,6 +109,8 @@ class TaskManager(
      *  "9am daily" from firing at 3am after the phone was off; a few-minute Doze lag still runs. */
     private companion object {
         const val MAX_OCCURRENCE_LATENCY_MS = 15L * 60_000L
+        /** Pauses before the same model goes on with work that it could not finish. */
+        val AGAIN_MS = longArrayOf(2_000, 30_000, 120_000)
     }
 
     /** Observes both tables so a message status transition refreshes the execution log instantly. */
@@ -547,6 +551,7 @@ class TaskManager(
         val models = modelOrder(task).ifEmpty { listOf(task.modelId) }
         var text = if (goesOn) AnswerGoesOn.NOTE else task.prompt
         var attempt = 0
+        var again = 0
         var outcome: ExecutionResult
         if (!goesOn) createExecution(task, conversationId, models.first())
         while (true) {
@@ -556,7 +561,14 @@ class TaskManager(
                 is ExecutionResult.Success -> if (last.response.isBlank()) "Empty reply" else null
                 else -> null
             }
-            if (reason == null || attempt == models.lastIndex || !allowsAnotherModel(conversationId, reason)) break
+            if (reason == null || !allowsAnotherModel(conversationId, reason)) break
+            if (attempt == models.lastIndex) {
+                // Work that has begun is not left half done. The same model reads what is there and goes on.
+                if (again >= AGAIN_MS.size || !KeepGoing.isOn || !usedTools(conversationId)) break
+                delay(AGAIN_MS[again++])
+                text = continuation(reason)
+                continue
+            }
             attempt++
             DebugLog.w("TaskManager", "Model ${attempt - 1} of the task failed, trying the next one")
             if (usedTools(conversationId)) {

@@ -73,12 +73,14 @@ internal class ConversationCompactController(
         alreadyHoldsConversationLock: Boolean = false,
         continuesAfterSuccess: Boolean = false,
         inBackground: Boolean = false,
+        /** A try that failed. The new one takes its place in the chat. */
+        replaceMessageId: String? = null,
     ): StandardCompactLaunch? {
         if (!operation.automaticNeeded(conversationId, contextLimit, config)) return null
         val snapshot = automaticSnapshot(conversationId, config)
         return launch(
             conversationId = conversationId,
-            request = config.request,
+            request = replaceMessageId?.let { config.request.copy(replaceMessageId = it) } ?: config.request,
             snapshot = snapshot,
             state = state,
             awaitCompletion = false,

@@ -26,4 +26,6 @@
     <string name="keep_going_desc">Cuando una respuesta llega al límite de salida, o la IA solo dice lo que hará después, continúa sin un mensaje tuyo.</string>
     <string name="own_number">Otro número…</string>
     <string name="own_number_tokens_desc">Si un modelo permite menos, su proveedor puede rechazar la solicitud.</string>
+    <string name="long_task_no_limit">Deja ambos vacíos para trabajar hasta terminar. Tus límites de gasto siguen valiendo.</string>
+    <string name="long_task_step_only">Paso %1$d</string>
 </resources>

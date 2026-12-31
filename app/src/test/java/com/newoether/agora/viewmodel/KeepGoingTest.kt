@@ -22,6 +22,7 @@ class KeepGoingTest {
     private val asked = mutableListOf<List<ChatMessage>>()
     private val answers = ArrayDeque<List<StreamEvent>>()
     private var chosen = 0
+    private var seen: (ProviderConfig) -> Unit = {}
     private val full = StreamEvent.Error(GenerationError.OutputTruncated("p", "length"))
     private val call = StreamEvent.ToolCallRequest(id = "c1", name = "look", arguments = "{}")
     private val question = ChatMessage(id = "u", text = "do it", participant = Participant.USER)
@@ -33,6 +34,7 @@ class KeepGoingTest {
         override suspend fun fetchModels(apiKey: String, baseUrl: String?) = emptyList<String>()
         override fun generateResponse(messages: List<ChatMessage>, config: ProviderConfig): Flow<StreamEvent> = flow {
             asked += messages
+            seen(config)
             answers.removeFirst().forEach { emit(it) }
         }
     }
@@ -45,11 +47,12 @@ class KeepGoingTest {
         vararg parts: List<StreamEvent>,
         messages: List<ChatMessage> = listOf(question),
         offered: List<ToolDefinition>? = tools,
+        limit: Int? = null,
     ): List<StreamEvent> {
         answers.clear()
         answers += parts
         asked.clear()
-        return generateResponse(messages, ProviderConfig(apiKey = "", modelId = "m", tools = offered)).toList()
+        return generateResponse(messages, ProviderConfig(apiKey = "", modelId = "m", tools = offered, maxTokens = limit)).toList()
     }
 
     private fun List<StreamEvent>.text(): String {
@@ -83,6 +86,62 @@ class KeepGoingTest {
         assertEquals("x".repeat(KeepGoing.MAX_CUTS + 1), events.text())
         assertEquals(full, events.last())
         assertEquals(listOf(full), turn().ask(listOf(full)))
+    }
+
+    @Test
+    fun `there is no end as long as something new comes`() = runTest {
+        val parts = List(60) { n -> (1..60).joinToString(" ") { "word${n * 100 + it}" } }
+        val events = turn().ask(*parts.map { listOf(text(it), full) }.toTypedArray(), listOf(text("end")))
+        assertEquals(parts.joinToString("") + "end", events.text())
+        assertTrue(events.none { it is StreamEvent.Error })
+        // A model that is stuck writes the same again and again. That ends soon.
+        val same = Array(20) { listOf(text("the same line once more, nothing else. ".repeat(20)), full) }
+        assertEquals(full, turn().ask(*same).last())
+        assertTrue(asked.size < 6)
+    }
+
+    @Test
+    fun `a finished tool call starts the count anew and a stuck one gets more room`() = runTest {
+        val open = StreamEvent.ToolCallUpdate("s1", "c1", "write", "{")
+        val turn = turn()
+        val limits = mutableListOf<Pair<Int?, String>>()
+        seen = { limits += it.maxTokens to it.thinkingLevel }
+        repeat(5) { turn.ask(listOf(open, full), limit = 100) }
+        turn.ask(listOf(call), limit = 100)
+        turn.ask(listOf(call), limit = 100)
+        assertEquals(listOf(100, 100, null, null, null, null, 100), limits.map { it.first })
+        assertEquals(listOf("medium", "low", "low", "medium"), limits.drop(3).map { it.second })
+    }
+
+    @Test
+    fun `only thinking is no end after all`() = runTest {
+        val empty = StreamEvent.Error(GenerationError.Api(null, "empty_answer", "p stopped"))
+        val thought = StreamEvent.ThoughtChunk("hm")
+        val events = turn().ask(listOf(thought, empty), listOf(text("42")))
+        assertEquals("42", events.text())
+        assertTrue(events.none { it is StreamEvent.Error })
+        assertEquals(empty, turn().ask(*Array(9) { listOf(thought, empty) }).last())
+        assertEquals(empty, turn(remind = false).ask(listOf(thought, empty)).last())
+    }
+
+    @Test
+    fun `who stops because of a budget is told to go on`() = runTest {
+        val events = turn().ask(listOf(text("Half is done. I'm running low on my output budget, so tell me to continue.")), listOf(call))
+        assertEquals(call, events.last())
+        assertTrue(asked[1].last().text.contains("no limit for the whole work"))
+        listOf(
+            "I've reached the output limit for this turn. I will continue in the next message.",
+            "Due to length constraints I'll stop here.",
+            "I have used up most of my token budget.",
+            "My context window is nearly full, my context limit is almost reached.",
+            "Ich h\u00f6re hier auf, weil mein Token-Limit erreicht ist.",
+        ).forEach { assertTrue(it, KeepGoing.endsForRoom(it)) }
+        listOf(
+            "The API allows 100 requests per minute.",
+            "All files are sorted. The build used 3 GB of space.",
+            "Your monthly budget is 200 dollars, and I put it in the table.",
+            "The model has an output limit of 8192 tokens.",
+        ).forEach { assertFalse(it, KeepGoing.endsForRoom(it)) }
     }
 
     @Test

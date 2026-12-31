@@ -16,7 +16,10 @@ import kotlinx.coroutines.flow.flow
  * Keeps one turn going when the AI stopped too early, without a new message from the user:
  *  - The answer reached the output limit. The AI goes on where it stopped.
  *  - The AI only wrote what it is about to do and called no tool. It is reminded once. If it then only repeats itself, nobody sees that.
- *  - The AI used tools and then wrote nothing.
+ *  - The AI used tools and then wrote nothing, or only thought.
+ *  - The AI says that it stops because its output or its space is used up. There is no such end here, so it is told to go on.
+ *
+ * There is no limit for how often this happens, as long as something new comes out.
  *
  * The extra requests belong to the same answer, so everything after this class sees one stream.
  * One object serves all requests of one turn.
@@ -29,8 +32,9 @@ internal class KeepGoing(
     private val mayRemind: Boolean,
     private val enabled: () -> Boolean = { isOn },
 ) : LlmProvider by models {
-    private enum class Why { LENGTH, THOUGHT, SAID, EMPTY }
+    private enum class Why { LENGTH, THOUGHT, SAID, ROOM, EMPTY }
 
+    /** Requests in a row that reached the limit without getting any further. */
     private var cuts = 0
     private var reminders = 0
     private var requests = 0
@@ -62,7 +66,7 @@ internal class KeepGoing(
                 again = saysAgain(before.toString(), withoutThinking(held.toString()))
                 if (!again) emit(StreamEvent.TextChunk(gap + held.trimStart()))
             }
-            models.generateResponse(path, config).collect { event ->
+            models.generateResponse(path, config.roomier()).collect { event ->
                 when (event) {
                     is StreamEvent.TextChunk -> {
                         part.append(event.text)
@@ -105,7 +109,10 @@ internal class KeepGoing(
             }
             letOut()
             val failure = error
-            if (failure != null && failure !is GenerationError.OutputTruncated) {
+            // It thought until its turn was over. Nobody would be there to press Retry in a task.
+            val onlyThought = mayRemind && thought && !called && open.isEmpty() && cuts < MAX_CUTS / 3 &&
+                failure is GenerationError.Api && failure.type == "empty_answer"
+            if (failure != null && failure !is GenerationError.OutputTruncated && !onlyThought) {
                 emit(StreamEvent.Error(failure))
                 return@flow
             }
@@ -114,22 +121,28 @@ internal class KeepGoing(
             val why = when {
                 failure != null -> {
                     val on = cuts < MAX_CUTS && (visible.isNotBlank() || thought || part.isNotBlank() || open.isNotEmpty() || called)
-                    cuts++
+                    cuts = when {
+                        open.isNotEmpty() || called || visible.length < PROGRESS -> cuts + 1
+                        repeats(before.toString(), visible) -> cuts + MAX_CUTS / 3
+                        else -> 0
+                    }
                     when {
                         !on -> { emit(StreamEvent.Error(failure)); return@flow }
                         // The unfinished call gets an error as its result, and the AI sends it again in smaller parts.
                         open.isNotEmpty() || called -> return@flow
+                        onlyThought -> Why.EMPTY
                         visible.isBlank() -> Why.THOUGHT
                         else -> Why.LENGTH
                     }
                 }
-                called || open.isNotEmpty() -> { reminders = 0; return@flow }
+                called || open.isNotEmpty() -> { reminders = 0; cuts = 0; return@flow }
                 !mayRemind || config.tools.isNullOrEmpty() || reminders >= MAX_REMINDERS -> return@flow
                 onlyAnnounced(visible) -> Why.SAID
+                endsForRoom(visible) -> Why.ROOM
                 visible.isBlank() && before.isBlank() && messages.lastOrNull()?.id.orEmpty().startsWith(Constants.RESULT_MSG_PREFIX) -> Why.EMPTY
                 else -> return@flow
             }
-            if (why == Why.SAID || why == Why.EMPTY) reminders++
+            if (why == Why.SAID || why == Why.ROOM || why == Why.EMPTY && failure == null) reminders++
             if (failure != null && part.lastIndexOf("<think>") > part.lastIndexOf("</think>")) {
                 emit(StreamEvent.TextChunk("</think>\n"))
             }
@@ -137,9 +150,16 @@ internal class KeepGoing(
             path = path + note(path, Participant.USER, why.text())
             before.append(gap).append(part)
             used = usage?.let { used?.plusRequest(it) ?: it } ?: used
-            hold = StringBuilder().takeIf { why == Why.SAID }
+            hold = StringBuilder().takeIf { why == Why.SAID || why == Why.ROOM }
             beforeRequest()
         }
+    }
+
+    /** If the AI gets nowhere within its limit, the user's own limit is left away, and then it thinks less. */
+    private fun ProviderConfig.roomier(): ProviderConfig = when {
+        cuts < 2 -> this
+        cuts < 4 -> copy(maxTokens = null)
+        else -> copy(maxTokens = null, thinkingLevel = "low", thinkingBudgetTokens = minOf(thinkingBudgetTokens, 2048))
     }
 
     /** Only for this request. The prefix keeps the user's templates away from it. */
@@ -161,6 +181,9 @@ internal class KeepGoing(
             "Think only briefly now, and write the answer or call the tool.]"
         Why.SAID -> "[NOIR, not the user: Your turn is about to end because you called no tool, but you wrote that you would go on. " +
             "Do it now by calling the tool. If nothing is left to do, or you need the user first, answer only $DONE.]"
+        Why.ROOM -> "[NOIR, not the user: You wrote that you stop because of a limit. There is no limit for the whole work: " +
+            "when an answer gets too long, NOIR lets you go on by itself, and old parts of the chat are summarized. " +
+            "So go on now by calling the next tool, until everything is finished. If nothing is left to do, or you need the user first, answer only $DONE.]"
         Why.EMPTY -> "[NOIR, not the user: You ended your turn without writing an answer. Go on with the work if something is left, " +
             "or write the answer now.]"
     }
@@ -173,6 +196,8 @@ internal class KeepGoing(
         internal const val LOOSE_ENDS = "noir:loose_ends"
 
         internal const val MAX_CUTS = 12
+        /** Characters. Less than this is not worth a request of its own. */
+        private const val PROGRESS = 200
         internal const val MAX_REMINDERS = 1
         private const val HELD_MOST = 240
         private const val DONE = "[done]"
@@ -233,6 +258,31 @@ internal class KeepGoing(
                 GOES_ON_OTHER.containsMatchIn(sentence) && WORK_OTHER.containsMatchIn(sentence)
         }
 
+        private const val LIMIT_WORD = "(?:output|token|response|message|context|length|space|turn|step|reply|answer)s?(?:[ -](?:output|token|length|size|context|window|space))?[ -]" +
+            "(?:budget|limit|constraint|allowance|capacity|window)s?"
+        private val ENDS_FOR_ROOM = Regex(
+            "\\b(?:i|i['\u2019]m|i['\u2019]ve|i['\u2019]ll|my|this (?:turn|response|reply|message|step|session))\\b[^.!?\\n]{0,80}(?:" +
+                "(?:reach|hit|ran out|run(?:ning)? (?:out|low|short)|exceed|exhaust|us(?:ed|ing) up|close to|near|due to|because of|given|out of|low on)[^.!?\\n]{0,40}\\b$LIMIT_WORD" +
+                "|\\b$LIMIT_WORD[^.!?\\n]{0,40}\\b(?:reach|hit|exceed|exhaust|used up|running (?:out|low)|nearly|almost|spent))" +
+                "|\\b(?:due to|because of|given) (?:the |my )?$LIMIT_WORD\\b[^.!?\\n]{0,60}\\b(?:i|continue|stop|pause)\\b" +
+                "|\\bich\\b[^.!?\\n]{0,80}\\b(?:ausgabe|token|kontext|antwort)[- ]?(?:budget|limit|grenze|l\u00e4nge)",
+            RegexOption.IGNORE_CASE,
+        )
+
+        /** True if [text] ends because the AI thinks that it has no room left. The same rules as on the NOIR server. */
+        internal fun endsForRoom(text: String): Boolean {
+            val said = text.trimEnd()
+            return !said.endsWith("```") && ENDS_FOR_ROOM.containsMatchIn(said.takeLast(500))
+        }
+
+        /** True if most of [part] was written before, in [before] or in itself. A model that is stuck writes the same without end. */
+        internal fun repeats(before: String, part: String): Boolean {
+            val all = before + part
+            val starts = (before.length..all.length - PIECE step maxOf(PIECE, part.length / 40)).toList()
+            return starts.size >= 4 && 10 * starts.count { all.indexOf(all.substring(it, it + PIECE)) < it } >= 7 * starts.size
+        }
+
+        private const val PIECE = 40
         private val NO_WORD = Regex("[^\\p{L}\\p{N}_]+")
 
         /** True if [text] brings nothing new after [before]: only [DONE], or mostly the same once more. As on the NOIR server. */

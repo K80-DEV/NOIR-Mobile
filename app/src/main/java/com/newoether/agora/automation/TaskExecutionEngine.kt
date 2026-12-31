@@ -29,7 +29,7 @@ import com.newoether.agora.viewmodel.ConversationStateRegistry
 import com.newoether.agora.viewmodel.ConversationGenerationState
 import com.newoether.agora.viewmodel.GenerationRequestBuilder
 import com.newoether.agora.viewmodel.ToolRoundBoundaryDecision
-import com.newoether.agora.viewmodel.automaticCompactAllowsHandoff
+import com.newoether.agora.viewmodel.compactForWork
 import com.newoether.agora.viewmodel.ProviderRegistry
 import com.newoether.agora.viewmodel.RagManager
 import com.newoether.agora.viewmodel.RunFinalizationEffectCoordinator
@@ -389,49 +389,36 @@ class TaskExecutionEngine(
                 generationSnapshot.config,
                 generationSnapshot.context,
             )
-            val automaticCompactConfig = generationSnapshot.automaticCompact.copy(
+            val compactConfig = generationSnapshot.automaticCompact.copy(
                 fixedTokenCost = fixedTokenCost,
                 mainModelId = generationSnapshot.config.modelId,
             )
 
-            // Pre-send Compact is an isolated standard generation. Only a fresh durable SUCCESS
-            // may hand off to the ordinary direct Send; every launch/status anomaly stops here.
-            val preCompactNeeded = compactController.automaticNeeded(
+            // Pre-send Compact is an isolated standard generation. If it fails for good, the step
+            // still runs with the full chat. Only a Stop by the user ends it here.
+            val preCompacted = compactController.compactForWork(
                 conversationId = conversationId,
                 contextLimit = generationSnapshot.config.maxContextWindow,
-                config = automaticCompactConfig,
-            )
-            val preCompactLaunch = if (preCompactNeeded) {
-                compactController.startAutomaticStandard(
-                    conversationId = conversationId,
-                    contextLimit = generationSnapshot.config.maxContextWindow,
-                    config = automaticCompactConfig,
-                    state = generationState,
-                    // runOnce already holds this conversation's automation lease.
-                    alreadyHoldsConversationLock = true,
-                ) ?: return Result.Failure("Compact generation did not start")
-            } else {
-                null
-            }
-            try {
-                preCompactLaunch?.job?.join()
-            } catch (cancelled: CancellationException) {
-                withContext(NonCancellable) {
-                    preCompactLaunch?.job?.cancel(cancelled)
-                    preCompactLaunch?.job?.join()
-                }
-                throw cancelled
-            }
-            val preCompactMessageId = preCompactLaunch?.messageId
-            if (preCompactMessageId != null) {
-                val preCompactMessage = convRepo.getMessage(preCompactMessageId)
-                if (!automaticCompactAllowsHandoff(preCompactMessage?.status)) {
-                    return Result.Failure(
-                        preCompactMessage?.text?.takeIf(String::isNotBlank)
-                            ?: "Compact generation did not complete successfully",
-                    )
+                config = compactConfig,
+                state = generationState,
+                conversations = convRepo,
+                // runOnce already holds this conversation's automation lease.
+                alreadyHoldsConversationLock = true,
+                continuesAfterSuccess = false,
+            ) { launch ->
+                try {
+                    launch.job.join()
+                    generationState.awaitGenerationSettled(launch.uiToken)
+                } catch (cancelled: CancellationException) {
+                    withContext(NonCancellable) {
+                        launch.job.cancel(cancelled)
+                        launch.job.join()
+                    }
+                    throw cancelled
                 }
             }
+            if (preCompacted.stopped) return Result.Failure("Stopped while compacting", preCompacted.messageId)
+            val automaticCompactConfig = preCompacted.next(compactConfig)
 
             // Headless Task/Loop uses the same direct-only Send command as the foreground bridge.
             // The queue mutex keeps pending guidance from being overtaken between inspection and
@@ -605,7 +592,7 @@ class TaskExecutionEngine(
                     state = generationState,
                 )
                 if (continuationResult.aborted) {
-                    return Result.Failure("Compact generation did not complete successfully")
+                    return Result.Failure("Stopped while compacting", continuationResult.modelMessageId)
                 }
                 continuationResult.modelMessageId?.let { finalModelMessageId = it }
             }

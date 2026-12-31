@@ -58,11 +58,13 @@ class LongTaskScreenTest {
         compose.onNodeWithText("Start").assertIsNotEnabled()
         compose.onNodeWithText("Task").performTextInput("Sort")
         compose.onNodeWithText("Start").assertIsEnabled()
+        compose.onNodeWithText("Start").performClick()
+        assertEquals(Triple("Sort", 0, 0), started)
         compose.onNodeWithText("Steps").performTextReplacement("1001")
         compose.onNodeWithText("Start").assertIsNotEnabled()
         compose.onNodeWithText("Steps").performTextReplacement("80")
         compose.onNodeWithText("Start").performClick()
-        assertEquals(Triple("Sort", 80, LongTasks.HOURS), started)
+        assertEquals(Triple("Sort", 80, 0), started)
     }
 
     @Test

@@ -32,7 +32,7 @@ A long task goes on step by step until the AI says that it is finished. Tap the 
 
 Every step is a new answer in the same chat. If one reaches the output limit or the chat gets very long, that does not matter: the AI keeps notes, and every step gets the task and the notes again. The bar above the message field shows the step, and lets you stop.
 
-It stops and asks you when it needs you, when nothing happened in three steps in a row, when the model does not answer several times, or when the steps or hours you set are used up. The limits are 50 steps and 24 hours at first, and at most 1,000 steps and 720 hours. **Go on** gives it the same number again. You get a notification when it is finished or waits. At most 5 long tasks run at the same time.
+It stops and asks you when it needs you, when nothing happened in three steps in a row, when the model does not answer several times, when your spending limit is reached, or when the steps or hours you set are used up. Without your own numbers there is no such limit. You can set up to 1,000 steps and 720 hours, and **Go on** gives it the same number again. You get a notification when it is finished or waits. At most 5 long tasks run at the same time.
 
 !!! warning
     Every step costs tokens like a normal message. Commands and other tools still ask you if you set them to ask, so a task can wait for your answer.

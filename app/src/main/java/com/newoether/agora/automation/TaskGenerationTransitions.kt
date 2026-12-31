@@ -15,7 +15,7 @@ import com.newoether.agora.viewmodel.GenerationTerminalSettlementController
 import com.newoether.agora.viewmodel.ConversationGenerationState
 import com.newoether.agora.viewmodel.StandardGenerationContinuationLauncher
 import com.newoether.agora.viewmodel.StandardGenerationContinuationRequest
-import com.newoether.agora.viewmodel.automaticCompactAllowsHandoff
+import com.newoether.agora.viewmodel.compactForWork
 import com.newoether.agora.viewmodel.launchStandardContinuationAfterGuidance
 import com.newoether.agora.viewmodel.toUiChatMessage
 import kotlinx.coroutines.CancellationException
@@ -91,43 +91,44 @@ internal suspend fun ConversationCompactController.continueTaskGenerations(
             val current = request
             originOwnerToken = current.generationRequest.uiToken
             val guidanceClaimRevision = state.guidanceClaimRevision()
-            val compactLaunch = startAutomaticStandard(
+            val compacted = compactForWork(
                 conversationId = current.generationRequest.conversationId,
                 contextLimit = current.generationRequest.snapshot.config.maxContextWindow,
                 config = current.config,
                 state = state,
+                conversations = convRepo,
                 // The Task run already holds this conversation's automation lease.
                 alreadyHoldsConversationLock = true,
                 continuesAfterSuccess = true,
-            ) ?: return StandardCompactContinuationResult(lastModelMessageId, aborted = true)
-            try {
-                compactLaunch.job.join()
-                state.awaitGenerationSettled(compactLaunch.uiToken)
-            } catch (cancelled: CancellationException) {
-                withContext(NonCancellable) {
-                    compactLaunch.job.cancel(cancelled)
+            ) { compactLaunch ->
+                try {
                     compactLaunch.job.join()
+                    state.awaitGenerationSettled(compactLaunch.uiToken)
+                } catch (cancelled: CancellationException) {
+                    withContext(NonCancellable) {
+                        compactLaunch.job.cancel(cancelled)
+                        compactLaunch.job.join()
+                    }
+                    throw cancelled
                 }
-                state.finishRunHandoff(compactLaunch.uiToken)
-                throw cancelled
+            }
+            if (compacted.stopped) {
+                state.finishRunHandoff(compacted.ownerToken)
+                return StandardCompactContinuationResult(compacted.messageId, aborted = true)
             }
             val launch = try {
-                val compactStatus = convRepo.getMessage(compactLaunch.messageId)?.status
-                if (!automaticCompactAllowsHandoff(compactStatus)) {
-                    state.finishRunHandoff(compactLaunch.uiToken)
-                    return StandardCompactContinuationResult(lastModelMessageId, aborted = true)
-                }
                 launchStandardContinuationAfterGuidance(
                     state = state,
                     guidanceClaimRevision = guidanceClaimRevision,
-                    handoffOwnerToken = compactLaunch.uiToken,
+                    handoffOwnerToken = compacted.ownerToken ?: originOwnerToken,
                 ) {
                     pendingRequest.set(null)
+                    val snapshot = current.generationRequest.snapshot
                     continuationLauncher.launch(
                         request = StandardGenerationContinuationRequest(
                             conversationId = current.generationRequest.conversationId,
-                            parentMessageId = compactLaunch.messageId,
-                            snapshot = current.generationRequest.snapshot,
+                            parentMessageId = compacted.messageId ?: current.parentMessageId,
+                            snapshot = snapshot.copy(automaticCompact = compacted.next(snapshot.automaticCompact)),
                             alreadyHoldsConversationLock = true,
                             touchConversationOnAdmission = false,
                         ),
@@ -135,7 +136,7 @@ internal suspend fun ConversationCompactController.continueTaskGenerations(
                     )
                 }
             } catch (error: Exception) {
-                state.finishRunHandoff(compactLaunch.uiToken)
+                state.finishRunHandoff(compacted.ownerToken)
                 throw error
             } ?: return StandardCompactContinuationResult(lastModelMessageId)
             try {
@@ -151,7 +152,7 @@ internal suspend fun ConversationCompactController.continueTaskGenerations(
             }
             val continuationMessage = convRepo.getMessage(launch.modelMessageId)
             if (continuationMessage?.status == MessageStatus.STOPPED) {
-                return StandardCompactContinuationResult(lastModelMessageId, aborted = true)
+                return StandardCompactContinuationResult(launch.modelMessageId, aborted = true)
             }
             if (continuationMessage != null) lastModelMessageId = launch.modelMessageId
             request = pendingRequest.getAndSet(null)

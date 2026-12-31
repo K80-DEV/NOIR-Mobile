@@ -26,7 +26,7 @@ internal fun automaticMessageApiText(source: MessageSource, text: String): Strin
     MessageSource.Kind.TASK -> element("task_prompt", text)
     MessageSource.Kind.LOOP -> element("loop_prompt", text)
     MessageSource.Kind.SUBAGENT -> element("subagent_result", text)
-    MessageSource.Kind.BACKGROUND -> element("background_done", "$text\n${if (JOB.containsMatchIn(text)) "This command has ended. shell_job_get with the job_id in brackets shows its output." else "This lookup is done. read_more with the id in brackets shows the result."} Then finish what you could not say before, in a few words.")
+    MessageSource.Kind.BACKGROUND -> element("background_done", "$text\n${if (JOB.containsMatchIn(text)) "This command has ended. shell_job_get with the job_id in brackets shows its output." else "This lookup is done. read_more with the id in brackets shows the result."} If your work was not finished, go on with it now. Otherwise finish what you could not say before, in a few words.")
     MessageSource.Kind.ASK_USER -> buildString {
         append("<ask_user_answers>\n")
         source.askUser.forEach { item ->

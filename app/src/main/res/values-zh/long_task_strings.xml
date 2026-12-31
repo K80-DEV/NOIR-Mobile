@@ -26,4 +26,6 @@
     <string name="keep_going_desc">当回答达到输出上限，或 AI 只说了接下来要做什么时，无需你发消息也会继续。</string>
     <string name="own_number">自定义数值…</string>
     <string name="own_number_tokens_desc">如果模型允许的更少，提供商可能会拒绝请求。</string>
+    <string name="long_task_no_limit">两项都留空，则一直工作到完成。您的支出限额仍然有效。</string>
+    <string name="long_task_step_only">第 %1$d 步</string>
 </resources>

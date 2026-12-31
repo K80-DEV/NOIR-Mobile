@@ -26,4 +26,6 @@
     <string name="keep_going_desc">回答が出力上限に達したとき、または AI が次の作業を予告しただけのとき、メッセージなしで続けます。</string>
     <string name="own_number">数値を入力…</string>
     <string name="own_number_tokens_desc">モデルの上限がこれより低い場合、プロバイダーが拒否することがあります。</string>
+    <string name="long_task_no_limit">両方を空にすると、完了するまで作業します。支出の上限は引き続き適用されます。</string>
+    <string name="long_task_step_only">ステップ %1$d</string>
 </resources>

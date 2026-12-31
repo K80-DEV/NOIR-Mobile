@@ -26,4 +26,6 @@
     <string name="keep_going_desc">When an answer reaches the output limit, or the AI only says what it will do next, it goes on without a message from you.</string>
     <string name="own_number">Own number…</string>
     <string name="own_number_tokens_desc">If a model allows less, its provider may refuse the request.</string>
+    <string name="long_task_no_limit">Leave both empty to work until it is finished. Your spending limits still count.</string>
+    <string name="long_task_step_only">Step %1$d</string>
 </resources>

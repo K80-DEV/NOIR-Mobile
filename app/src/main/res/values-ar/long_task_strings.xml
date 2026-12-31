@@ -26,4 +26,6 @@
     <string name="keep_going_desc">عندما تصل الإجابة إلى حد الإخراج، أو يكتفي الذكاء الاصطناعي بذكر ما سيفعله، فإنه يتابع دون رسالة منك.</string>
     <string name="own_number">رقم آخر…</string>
     <string name="own_number_tokens_desc">إذا كان النموذج يسمح بأقل من ذلك، فقد يرفض المزوّد الطلب.</string>
+    <string name="long_task_no_limit">اترك الحقلين فارغين للعمل حتى الانتهاء. تبقى حدود الإنفاق سارية.</string>
+    <string name="long_task_step_only">الخطوة %1$d</string>
 </resources>
