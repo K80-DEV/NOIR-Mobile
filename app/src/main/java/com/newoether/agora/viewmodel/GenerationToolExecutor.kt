@@ -272,7 +272,11 @@ internal class GenerationToolExecutor private constructor(
         val provider = provider(tool) ?: return null
         if (tool == READ_MORE || !provider.startsEarly(tool) || offered.none { BuiltInToolNames.canonical(it) == tool }) return null
         if (refusal(provider, name, context) != null || !onlyReads(name, arguments, context)) return null
-        return attempt(provider, name, tool, fitted(readArguments(arguments) ?: return null, tool, provider, context).toString(), context)
+        val definition = definition(tool, provider, context)
+        val call = settled(readArguments(arguments) ?: return null, tool, definition, context)
+        // The question for the server comes in its turn.
+        if (onServer(tool) && definition != null && "server" in definition.required() && "server" !in call) return null
+        return attempt(provider, name, tool, call.toString(), context)
     }
 
     fun turnBegins(chat: String) {
@@ -300,7 +304,19 @@ internal class GenerationToolExecutor private constructor(
         provider.definitions(context).firstOrNull { BuiltInToolNames.canonical(it.function.name) == tool }
 
     private fun fitted(input: JsonObject, tool: String, provider: ToolProvider, context: GenerationContext): JsonObject =
-        definition(tool, provider, context)?.let { fitArguments(input, it) } ?: input
+        settled(input, tool, definition(tool, provider, context), context)
+
+    private val servers = CallServers()
+
+    private fun settled(input: JsonObject, tool: String, definition: ToolDefinition?, context: GenerationContext): JsonObject {
+        val arguments = fitArguments(input, definition ?: return input)
+        return if (onServer(tool)) servers.settle(context.conversationId, tool, arguments, definition.required(), serverNames(tool, context)) else arguments
+    }
+
+    private fun onServer(tool: String) = tool.startsWith("shell_") || tool.startsWith("file_")
+    private fun serverNames(tool: String, context: GenerationContext) = com.newoether.agora.tool.shellServerNames(
+        context, standardOnly = tool.startsWith("shell_job_") || tool == "file_view_image",
+    )
 
     /** Why this provider may not run now. */
     private fun refusal(provider: ToolProvider, name: String, context: GenerationContext): String? =
@@ -358,7 +374,11 @@ internal class GenerationToolExecutor private constructor(
                     if (asksFirst) com.newoether.agora.connectors.ConnectorToolProvider.QUESTION_MS else 0,
             )
             val definition = definition(toolName, provider, call.context)
-            val arguments = definition?.let { fitArguments(input, it) } ?: input
+            val arguments = settled(input, toolName, definition, call.context)
+            if (definition != null && onServer(toolName)) {
+                servers.ask(call.context.conversationId, toolName, arguments, definition.required(), serverNames(toolName, call.context))
+                    ?.let { return call.result(it) }
+            }
             val chat = call.context.conversationId
             fun ToolExecutionResult.fitted() = fitted(toolName, asksFirst, call, authorizedNames)
             val result = try {
@@ -475,6 +495,7 @@ internal fun finalToolState(result: ToolExecutionResult, originalToolName: Strin
     }.getOrNull()
     val jobTool = toolName in setOf("shell_exec", "shell_job_get", "shell_job_wait", "shell_job_stop")
     val payload = if (jobTool) resultObject?.get("result") as? JsonObject ?: resultObject else resultObject
+    if (result.structuredContent == CallServers.ASKS_SERVER) return ToolExecutionStates.EMPTY
     val errorCode = (payload?.get("error") as? JsonPrimitive)?.contentOrNull
         ?: (resultObject?.get("error") as? JsonPrimitive)?.contentOrNull
     if (errorCode == "no_results") return ToolExecutionStates.EMPTY

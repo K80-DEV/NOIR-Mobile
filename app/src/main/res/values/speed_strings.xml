@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">Speed</string>
+    <string name="speed_show">Speed counter</string>
+    <string name="speed_show_desc">Shows above the input how fast the model reads and writes on average, how much came from the cache, and the time to first token (TTFT)</string>
+    <string name="speed_window">Average over</string>
+    <string name="speed_window_desc">Only requests from this time count. The numbers start anew when NOIR restarts.</string>
+    <string name="speed_line">Reads %1$s t/s · writes %2$s t/s · %3$s cached</string>
+    <string name="speed_over">Average over %1$s, requests: %2$d</string>
+    <string name="speed_read">Reading (prefill): %1$s tokens/s</string>
+    <string name="speed_write">Writing (decode): %1$s tokens/s</string>
+    <string name="speed_cached">From the cache: %1$s</string>
+    <string name="speed_wait">Time to first token (TTFT): %1$s on average</string>
+    <string name="speed_note">Reading counts only new text. Text from the cache needs almost no time and would make the number far too high. Requests with less than 1,000 new tokens are left out, because their wait is mostly the network.</string>
+    <string name="speed_all_cached">Nearly everything came from the cache, so there was too little new text to measure reading.</string>
+    <string name="speed_cache_unknown">This provider does not say what came from its cache, so reading may look faster than it is.</string>
+</resources>

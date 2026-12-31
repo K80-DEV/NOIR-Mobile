@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">속도</string>
+    <string name="speed_show">속도 표시</string>
+    <string name="speed_show_desc">모델이 평균적으로 읽고 쓰는 속도와 캐시에서 가져온 비율을 입력창 위에 표시합니다</string>
+    <string name="speed_window">평균 기간</string>
+    <string name="speed_window_desc">이 시간 안의 요청만 계산합니다. NOIR를 다시 시작하면 새로 시작합니다.</string>
+    <string name="speed_line">읽기 %1$s t/s · 쓰기 %2$s t/s · 캐시 %3$s</string>
+    <string name="speed_over">%1$s 평균, 요청 수: %2$d</string>
+    <string name="speed_read">읽기(prefill): %1$s 토큰/초</string>
+    <string name="speed_write">쓰기(decode): %1$s 토큰/초</string>
+    <string name="speed_cached">캐시에서: %1$s</string>
+    <string name="speed_wait">첫 토큰까지의 시간(TTFT): 평균 %1$s</string>
+    <string name="speed_note">읽기에는 새 텍스트만 계산합니다. 캐시의 텍스트는 시간이 거의 들지 않아 숫자가 지나치게 높아집니다. 새 토큰이 1,000개보다 적은 요청은 대기 시간이 주로 네트워크 때문이므로 제외합니다.</string>
+    <string name="speed_all_cached">거의 모두 캐시에서 가져와 읽기를 측정할 새 텍스트가 너무 적었습니다.</string>
+    <string name="speed_cache_unknown">이 제공자는 캐시에서 가져온 양을 알려 주지 않으므로 읽기가 실제보다 빨라 보일 수 있습니다.</string>
+</resources>

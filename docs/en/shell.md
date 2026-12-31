@@ -20,6 +20,12 @@ Conch devices need the transfer endpoints; an older server returns an update-req
 
 Configure the host, port, and username, then choose password authentication or select **Private Key** and **Import Private Key** to import a file no larger than 256 KiB. For an encrypted key, enter its passphrase. Use **Verify & Pin Host Key** to review the server fingerprint, then select **Save** to store the device and credentials. Once pinned, later connections must match that host key. Credentials are stored encrypted on the device. Structural Settings exports exclude passwords, private keys, and key passphrases; native `.agora` backups include them only with the explicit include-secrets option. Direct SSH transport is separate from NOIR's shared HTTP proxy.
 
+## Several servers
+
+With several servers, drag the handle of one to change their order. It is the order in which the AI sees them. It does not choose a server.
+
+NOIR never chooses a server for the AI. If a call does not name one, or names one that does not exist, nothing runs and NOIR asks the AI which server it is for. The call is kept meanwhile, so the AI only has to add the server and does not write everything again.
+
 ## Confirmation
 
 Commands can require confirmation or be always allowed per configured server. Treat both shell types as high-trust capabilities: the remote account's permissions define what the model can change.

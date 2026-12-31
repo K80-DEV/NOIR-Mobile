@@ -156,7 +156,7 @@ class ShellToolProviderTest {
         val cmdTool = defs.find { it.function.name == "shell_exec" }
         assertNotNull(cmdTool)
         assertEquals(
-            listOf("description", "command", "server", "timeout_ms"),
+            listOf("server", "description", "command", "timeout_ms"),
             cmdTool!!.function.parameters.required,
         )
     }

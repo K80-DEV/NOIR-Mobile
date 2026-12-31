@@ -153,7 +153,7 @@ internal class GenerationOutputAccumulator(
         }
         when (event) {
             is StreamEvent.TextChunk -> if (event.text.isNotEmpty()) tokenUsageAccumulator.observeGenerationContent()
-            is StreamEvent.ThoughtChunk -> if (event.thought.isNotEmpty()) tokenUsageAccumulator.observeGenerationContent()
+            is StreamEvent.ThoughtChunk -> if (event.thought.isNotEmpty()) tokenUsageAccumulator.observeGenerationContent(thought = true)
             is StreamEvent.ToolCallUpdate -> if (event.arguments.isNotEmpty()) tokenUsageAccumulator.observeGenerationContent()
             is StreamEvent.HostedToolCallUpdate -> tokenUsageAccumulator.pauseGeneration()
             is StreamEvent.Retrying -> {

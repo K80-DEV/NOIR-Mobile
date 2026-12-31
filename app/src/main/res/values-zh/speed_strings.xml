@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">速度</string>
+    <string name="speed_show">速度计数器</string>
+    <string name="speed_show_desc">在输入框上方显示模型平均的读取和写入速度，以及来自缓存的比例</string>
+    <string name="speed_window">平均时长</string>
+    <string name="speed_window_desc">只计算这段时间内的请求。NOIR 重启后重新开始。</string>
+    <string name="speed_line">读取 %1$s t/s · 写入 %2$s t/s · 缓存 %3$s</string>
+    <string name="speed_over">%1$s内的平均值，请求数：%2$d</string>
+    <string name="speed_read">读取（prefill）：%1$s token/秒</string>
+    <string name="speed_write">写入（decode）：%1$s token/秒</string>
+    <string name="speed_cached">来自缓存：%1$s</string>
+    <string name="speed_wait">首个 token 的时间（TTFT）：平均 %1$s</string>
+    <string name="speed_note">读取只计算新文本。来自缓存的文本几乎不花时间，会让数字高得离谱。新 token 少于 1,000 的请求不计入，因为等待的主要是网络。</string>
+    <string name="speed_all_cached">几乎全部来自缓存，新文本太少，无法测量读取速度。</string>
+    <string name="speed_cache_unknown">该提供商不说明哪些来自缓存，因此读取速度可能看起来比实际快。</string>
+</resources>

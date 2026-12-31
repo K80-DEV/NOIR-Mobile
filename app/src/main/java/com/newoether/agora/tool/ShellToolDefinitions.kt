@@ -37,7 +37,7 @@ internal object ShellToolDefinitions {
         if (names.size == 1) {
             "Shell server name (optional; defaults to ${names.single()})."
         } else {
-            "Shell server name (see shell_list)."
+            "Always give this. Shell server name (see shell_list)."
         }
 
     fun build(ctx: GenerationContext): List<ToolDefinition> {
@@ -274,7 +274,7 @@ internal object ShellToolDefinitions {
             )
         }
 
-        return shellTools + fileTools + imageTools + fileTransferDefinition()
+        return (shellTools + fileTools + imageTools + fileTransferDefinition()).map(::serverFirst)
     }
 
     /**
@@ -332,6 +332,17 @@ internal object ShellToolDefinitions {
                 ),
             ))
         }
-        return tools
+        return tools.map(::serverFirst)
+    }
+
+    /** Models write the arguments in this order, and one that comes after a long text is easily forgotten. */
+    private fun serverFirst(tool: ToolDefinition): ToolDefinition {
+        val parameters = tool.function.parameters
+        if ("server" !in parameters.required) return tool
+        val server = parameters.properties.getValue("server")
+        return tool.copy(function = tool.function.copy(parameters = parameters.copy(
+            properties = linkedMapOf("server" to server) + (parameters.properties - "server"),
+            required = listOf("server") + (parameters.required - "server"),
+        )))
     }
 }

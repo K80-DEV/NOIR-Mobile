@@ -87,6 +87,12 @@ class NoirApplication : Application() {
         }
     }
 
+    /** Android needs memory, or NOIR is no longer on screen. What goes here is made again when it is shown. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        com.newoether.agora.ui.chat.message.ToolPresentationResolver.forget()
+    }
+
     suspend fun awaitDatabaseStartup(): DatabaseStartupState =
         startupGate.awaitState()
 

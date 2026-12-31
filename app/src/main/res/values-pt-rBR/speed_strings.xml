@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">Velocidade</string>
+    <string name="speed_show">Contador de velocidade</string>
+    <string name="speed_show_desc">Mostra acima da entrada a velocidade média com que o modelo lê e escreve, e quanto veio do cache</string>
+    <string name="speed_window">Média de</string>
+    <string name="speed_window_desc">Só contam as solicitações deste período. Os números recomeçam quando o NOIR reinicia.</string>
+    <string name="speed_line">Lê %1$s t/s · escreve %2$s t/s · %3$s em cache</string>
+    <string name="speed_over">Média de %1$s, solicitações: %2$d</string>
+    <string name="speed_read">Leitura (prefill): %1$s tokens/s</string>
+    <string name="speed_write">Escrita (decode): %1$s tokens/s</string>
+    <string name="speed_cached">Do cache: %1$s</string>
+    <string name="speed_wait">Tempo até o primeiro token (TTFT): %1$s em média</string>
+    <string name="speed_note">A leitura conta só o texto novo. O texto do cache quase não leva tempo e deixaria o número alto demais. Solicitações com menos de 1.000 tokens novos ficam de fora, porque a espera delas é principalmente a rede.</string>
+    <string name="speed_all_cached">Quase tudo veio do cache, então havia pouco texto novo para medir a leitura.</string>
+    <string name="speed_cache_unknown">Este provedor não informa o que veio do cache, então a leitura pode parecer mais rápida do que é.</string>
+</resources>

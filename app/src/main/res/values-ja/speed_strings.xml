@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">速度</string>
+    <string name="speed_show">速度カウンター</string>
+    <string name="speed_show_desc">モデルの平均の読み書きの速さと、キャッシュの割合を入力欄の上に表示します</string>
+    <string name="speed_window">平均する時間</string>
+    <string name="speed_window_desc">この時間内のリクエストだけを数えます。NOIR を再起動すると最初からになります。</string>
+    <string name="speed_line">読み %1$s t/s · 書き %2$s t/s · キャッシュ %3$s</string>
+    <string name="speed_over">%1$sの平均、リクエスト数: %2$d</string>
+    <string name="speed_read">読み(prefill): %1$s トークン/秒</string>
+    <string name="speed_write">書き(decode): %1$s トークン/秒</string>
+    <string name="speed_cached">キャッシュから: %1$s</string>
+    <string name="speed_wait">最初のトークンまでの時間 (TTFT): 平均 %1$s</string>
+    <string name="speed_note">読みは新しいテキストだけを数えます。キャッシュのテキストはほとんど時間がかからず、数字が大きくなりすぎます。新しいトークンが 1,000 未満のリクエストは、待ち時間の大半がネットワークなので除きます。</string>
+    <string name="speed_all_cached">ほとんどがキャッシュから来たため、読みを測るには新しいテキストが足りませんでした。</string>
+    <string name="speed_cache_unknown">このプロバイダーはキャッシュの量を知らせないため、読みが実際より速く見えることがあります。</string>
+</resources>

@@ -38,6 +38,17 @@ class ShellDeviceNameTest {
     }
 
     @Test
+    fun theOrderIsKeptAndLosesNoServer() = runTest {
+        withStore { store, devices ->
+            for (name in listOf("A", "B", "C")) devices.add(ShellDeviceConfig(id = name, name = name, apiKey = "key $name"))
+            suspend fun saved() = decodeEncryptedShellDevices(store.data.first(), json)
+            devices.reorder(listOf("C", "gone", "A"))
+            assertEquals(listOf("C", "A", "B"), saved().map { it.id })
+            assertEquals(listOf("key C", "key A", "key B"), saved().map { it.apiKey })
+        }
+    }
+
+    @Test
     fun competingCreatesAdmitOnlyOneNameAndKeepUnrelatedPreferences() = runTest {
         withStore { store, devices ->
             store.edit { it[ASK_USER_ENABLED] = false }

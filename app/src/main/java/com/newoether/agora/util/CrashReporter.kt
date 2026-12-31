@@ -108,6 +108,7 @@ object CrashReporter {
                 put("traceFormat", FRAME_FORMAT)
                 put("trace", trace)
                 put("breadcrumbs", source.optJSONArray("breadcrumbs"))
+                source.optString("memoryMb").takeIf(memoryText::matches)?.let { put("memoryMb", it) }
             } else {
                 val type = trace.lineSequence().first().substringBefore(':')
                 put("trace", type.takeIf(typeName::matches) ?: "Throwable")
@@ -134,6 +135,11 @@ object CrashReporter {
         }
     }.take(MAX_TRACE_CHARS)
 
+    private val memoryText = Regex("\\d{1,6}/\\d{1,6}")
+
+    /** Used and allowed, so that a report about too little memory says how much there was. */
+    private fun memory(): String = Runtime.getRuntime().let { "${(it.totalMemory() - it.freeMemory()) shr 20}/${it.maxMemory() shr 20}" }
+
     internal fun writeReport(context: Context, throwable: Throwable) {
         val json = JSONObject().apply {
             put("packageName", appInfo.packageName)
@@ -146,6 +152,7 @@ object CrashReporter {
             put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             put("ts", System.currentTimeMillis())
             put("breadcrumbs", JSONArray(breadcrumbs.toList()))
+            put("memoryMb", memory())
         }
         val dir = File(context.filesDir, DIR).apply { mkdirs() }
         File(dir, FILE).writeText(json.toString())

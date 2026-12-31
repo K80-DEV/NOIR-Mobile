@@ -316,6 +316,7 @@ internal fun ChatBottomBar(
                 onRemoveQueuedSend = onRemoveQueuedSend,
                 modifier = Modifier.zIndex(0f),
             )
+            SpeedLine(composerOwnerId)
         },
         attachmentContent = {
         if (composerSnapshot.attachments.isNotEmpty()) {

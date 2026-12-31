@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">Velocidad</string>
+    <string name="speed_show">Contador de velocidad</string>
+    <string name="speed_show_desc">Muestra encima de la entrada a qué velocidad lee y escribe el modelo de media, y cuánto vino de la caché</string>
+    <string name="speed_window">Media de</string>
+    <string name="speed_window_desc">Solo cuentan las solicitudes de este tiempo. Las cifras empiezan de nuevo al reiniciar NOIR.</string>
+    <string name="speed_line">Lee %1$s t/s · escribe %2$s t/s · %3$s en caché</string>
+    <string name="speed_over">Media de %1$s, solicitudes: %2$d</string>
+    <string name="speed_read">Lectura (prefill): %1$s tokens/s</string>
+    <string name="speed_write">Escritura (decode): %1$s tokens/s</string>
+    <string name="speed_cached">De la caché: %1$s</string>
+    <string name="speed_wait">Tiempo hasta el primer token (TTFT): %1$s de media</string>
+    <string name="speed_note">En la lectura solo cuenta el texto nuevo. El texto de la caché casi no tarda y haría la cifra demasiado alta. Las solicitudes con menos de 1000 tokens nuevos no cuentan, porque su espera es sobre todo la red.</string>
+    <string name="speed_all_cached">Casi todo vino de la caché, así que había muy poco texto nuevo para medir la lectura.</string>
+    <string name="speed_cache_unknown">Este proveedor no dice qué vino de su caché, así que la lectura puede parecer más rápida de lo que es.</string>
+</resources>

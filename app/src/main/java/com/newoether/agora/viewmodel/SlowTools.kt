@@ -71,7 +71,7 @@ internal class Patience(private val alone: Long = ALONE_MS, private val others: 
  * result. What nobody has asked for when the answer ends comes to the chat by itself.
  */
 internal class SlowTools(private val most: Int = 4, private val limitMs: Long = 600_000L) {
-    class Slow(val id: String, val chat: String, val what: String, val attempt: ToolAttempt) {
+    class Slow(val id: String, val chat: String, val what: String, @Volatile var attempt: ToolAttempt?) {
         lateinit var result: Deferred<ToolExecutionResult>
         /** The model knows that it is done. */
         var told = false
@@ -97,7 +97,11 @@ internal class SlowTools(private val most: Int = 4, private val limitMs: Long = 
             }
         }
         all[slow.id] = slow
-        slow.result.invokeOnCompletion { if (it == null) finished(slow) }
+        slow.result.invokeOnCompletion {
+            // It holds the whole output, and only the shortened one is needed from here on.
+            slow.attempt = null
+            if (it == null) finished(slow)
+        }
         return slow
     }
 
@@ -136,7 +140,7 @@ internal class SlowTools(private val most: Int = 4, private val limitMs: Long = 
     fun stop(chat: String) = synchronized(this) {
         idle.remove(chat)
         all.values.filter { it.chat == chat && !it.result.isCompleted }.onEach { all.remove(it.id) }
-    }.forEach { it.attempt.cancel() }
+    }.forEach { it.attempt?.cancel() }
 
     private companion object {
         const val KEPT = 24

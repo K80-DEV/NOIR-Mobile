@@ -55,6 +55,7 @@ class CrashReportTest {
             assertTrue(trace.contains("example.Job.send(SourceFile:42)"))
             assertTrue(trace.contains("Caused by: java.io.IOException"))
             assertTrue(report.getJSONArray("breadcrumbs").toString().contains("FGS.acquire"))
+            assertTrue(report.getString("memoryMb").matches(Regex("\\d+/\\d+")))
             assertFalse(report.has("traceFormat"))
         } finally {
             CrashReporter.clear(context)

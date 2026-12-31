@@ -24,7 +24,7 @@ Data leaves the device only through features you use:
 - Remote sends session requests, answers and selected uploads to the configured Filo computer. History and requested images travel back to the device;
 - OpenAI and ChatGPT Account receive the conversation ID as a prompt cache key. Custom OpenAI-compatible endpoints receive it when their cache switch is on;
 - new versions of NOIR are looked up on GitHub when you ask. While security updates (on from the start) or automatic updates are on, NOIR also looks every few hours on Wi-Fi and downloads them from there;
-- after a crash, NOIR keeps one report on the phone and asks about it at the next start. If you agree, your email app opens with a draft addressed to `Kat@K80.DEV`. Nothing leaves the phone until you send that email, which also shows your email address. The report contains the stack trace, app and Android versions, device manufacturer and model, time and limited diagnostic tags. It contains no conversation text or credentials.
+- after a crash, NOIR keeps one report on the phone and asks about it at the next start. If you agree, your email app opens with a draft addressed to `Kat@K80.DEV`. Nothing leaves the phone until you send that email, which also shows your email address. The report contains the stack trace, app and Android versions, device manufacturer and model, time, how much memory NOIR used, and limited diagnostic tags. It contains no conversation text or credentials.
 
 Crash reports are never submitted automatically. NOIR does not include a general analytics path. Third-party endpoints have their own privacy and retention policies.
 

@@ -482,10 +482,8 @@ class GenerationManager(
                     // A request the provider never answered is not counted as usage.
                     if (providerResponded) {
                         com.newoether.agora.data.UsageRecorder.record(
-                            provider = models.current.service,
-                            model = models.current.id,
-                            usage = requestUsage,
-                            conversationId = conversationId,
+                            provider = models.current.service, model = models.current.id, usage = requestUsage,
+                            conversationId = conversationId, pace = output.tokenUsageAccumulator.pace,
                         )
                     }
                     output.totalTokenUsage = output.tokenUsageAccumulator.snapshot()

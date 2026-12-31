@@ -45,6 +45,15 @@ internal class SettingsShellDeviceStore(
         return saved
     }
 
+    /** Puts the servers into the order of [ids]. One that is not in it stays at the end. */
+    suspend fun reorder(ids: List<String>) {
+        store.edit { preferences ->
+            val devices = decodeEncryptedShellDevices(preferences, json)
+            val sorted = devices.sortedBy { device -> ids.indexOf(device.id).let { if (it < 0) Int.MAX_VALUE else it } }
+            if (sorted != devices) preferences[SHELL_DEVICES_JSON] = encryptShellDevices(sorted, json)
+        }
+    }
+
     suspend fun remove(deviceId: String) {
         store.edit { preferences ->
             val devices = decodeEncryptedShellDevices(preferences, json)

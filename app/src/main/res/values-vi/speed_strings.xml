@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">Tốc độ</string>
+    <string name="speed_show">Bộ đếm tốc độ</string>
+    <string name="speed_show_desc">Hiển thị phía trên ô nhập tốc độ đọc và viết trung bình của mô hình, và tỷ lệ lấy từ bộ nhớ đệm</string>
+    <string name="speed_window">Trung bình trong</string>
+    <string name="speed_window_desc">Chỉ tính các yêu cầu trong khoảng thời gian này. Số liệu bắt đầu lại khi NOIR khởi động lại.</string>
+    <string name="speed_line">Đọc %1$s t/s · viết %2$s t/s · %3$s bộ nhớ đệm</string>
+    <string name="speed_over">Trung bình trong %1$s, số yêu cầu: %2$d</string>
+    <string name="speed_read">Đọc (prefill): %1$s token/giây</string>
+    <string name="speed_write">Viết (decode): %1$s token/giây</string>
+    <string name="speed_cached">Từ bộ nhớ đệm: %1$s</string>
+    <string name="speed_wait">Thời gian đến token đầu tiên (TTFT): trung bình %1$s</string>
+    <string name="speed_note">Tốc độ đọc chỉ tính văn bản mới. Văn bản từ bộ nhớ đệm gần như không mất thời gian và sẽ làm con số quá cao. Các yêu cầu có dưới 1.000 token mới không được tính vì thời gian chờ chủ yếu là do mạng.</string>
+    <string name="speed_all_cached">Hầu như tất cả lấy từ bộ nhớ đệm nên có quá ít văn bản mới để đo tốc độ đọc.</string>
+    <string name="speed_cache_unknown">Nhà cung cấp này không cho biết phần nào lấy từ bộ nhớ đệm, nên tốc độ đọc có thể trông nhanh hơn thực tế.</string>
+</resources>

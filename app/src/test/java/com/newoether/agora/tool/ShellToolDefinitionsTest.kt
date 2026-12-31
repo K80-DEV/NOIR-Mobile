@@ -84,9 +84,9 @@ class ShellToolDefinitionsTest {
         assertEquals(allTools, defs.keys)
         assertShellList(defs, listOf(local, conch.name), listOf(local, conch.name))
         assertServers(defs, standardTools + ordinaryTools, listOf(local, conch.name))
-        assertEquals(listOf("description", "command", "server", "timeout_ms"), defs.getValue("shell_exec").parameters.required)
-        assertEquals(listOf("job_id", "description", "server"), defs.getValue("shell_job_get").parameters.required)
-        assertEquals(listOf("path", "server"), defs.getValue("file_view_image").parameters.required)
+        assertEquals(listOf("server", "description", "command", "timeout_ms"), defs.getValue("shell_exec").parameters.required)
+        assertEquals(listOf("server", "job_id", "description"), defs.getValue("shell_job_get").parameters.required)
+        assertEquals(listOf("server", "path"), defs.getValue("file_view_image").parameters.required)
     }
 
     @Test fun sshAndLocalOnlyRequireServerForOrdinaryTools() {

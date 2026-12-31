@@ -508,6 +508,7 @@ class SettingsRepository(
     fun removeImageTranscriptionModel(model: String) = scope.launch { settingsManager.saveImageTranscriptionEnabledModels(imageTranscriptionEnabledModels.value - model) }
 
     // Shell devices
+    fun reorderShellDevices(ids: List<String>) = scope.launch { settingsManager.shellDeviceStore.reorder(ids) }
     fun removeShellDevice(deviceId: String) = scope.launch { settingsManager.shellDeviceStore.remove(deviceId) }
     fun removeMcpServer(serverId: String) =
         scope.launch { settingsManager.saveMcpServers(mcpServers.value.filter { it.id != serverId }) }

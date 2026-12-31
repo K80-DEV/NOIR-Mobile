@@ -100,6 +100,30 @@ class SettingsShellDevicePresentationTest {
     private fun menu(label: Int) = compose.onNode(hasText(strings.getValue(label)) and hasClickAction())
 
     @Test
+    fun serversCanBeSortedByDragOnlyWhenThereAreSeveral() {
+        val other = ShellDeviceConfig(id = "other", name = "Other host")
+        val order = mutableListOf<List<String>>()
+        every { settings.reorderShellDevices(any()) } answers { order += firstArg<List<String>>(); Job().apply { complete() } }
+        showList(devices = listOf(host, other))
+        compose.onNodeWithTag("shell-device-drag:${host.id}", useUnmergedTree = true).performScrollTo().performTouchInput {
+            down(center)
+            repeat(12) { moveBy(androidx.compose.ui.geometry.Offset(0f, 12.dp.toPx())) }
+            up()
+        }
+        compose.waitForIdle()
+        assertTrue(order.toString(), order == listOf(listOf(other.id, host.id)))
+        // The rest of the row still works.
+        more().performScrollTo().performClick()
+        menu(R.string.edit).assertIsDisplayed()
+    }
+
+    @Test
+    fun oneServerHasNothingToSort() {
+        showList()
+        compose.onNodeWithTag("shell-device-drag:${host.id}", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
     fun wholeCardOpensEditDeleteMenuAndEditActionDoesNotOpenTheEditorUntilSelected() {
         showList()
         row().performScrollTo().performClick()

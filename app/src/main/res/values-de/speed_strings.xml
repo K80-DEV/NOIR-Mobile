@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">Geschwindigkeit</string>
+    <string name="speed_show">Geschwindigkeit anzeigen</string>
+    <string name="speed_show_desc">Zeigt über der Eingabe, wie schnell das Modell im Schnitt liest und schreibt und wie viel aus dem Cache kam</string>
+    <string name="speed_window">Durchschnitt über</string>
+    <string name="speed_window_desc">Nur Anfragen aus dieser Zeit zählen. Nach einem Neustart von NOIR beginnen die Zahlen neu.</string>
+    <string name="speed_line">Liest %1$s t/s · schreibt %2$s t/s · %3$s Cache</string>
+    <string name="speed_over">Durchschnitt über %1$s, Anfragen: %2$d</string>
+    <string name="speed_read">Lesen (Prefill): %1$s Token/s</string>
+    <string name="speed_write">Schreiben (Decode): %1$s Token/s</string>
+    <string name="speed_cached">Aus dem Cache: %1$s</string>
+    <string name="speed_wait">Zeit bis zum ersten Token (TTFT): im Schnitt %1$s</string>
+    <string name="speed_note">Beim Lesen zählt nur neuer Text. Text aus dem Cache braucht fast keine Zeit und würde die Zahl viel zu hoch machen. Anfragen mit weniger als 1.000 neuen Token bleiben außen vor, weil dort vor allem das Netz wartet.</string>
+    <string name="speed_all_cached">Fast alles kam aus dem Cache. Es gab zu wenig neuen Text, um das Lesen zu messen.</string>
+    <string name="speed_cache_unknown">Dieser Anbieter sagt nicht, was aus seinem Cache kam. Das Lesen kann schneller aussehen, als es ist.</string>
+</resources>

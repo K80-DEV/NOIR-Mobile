@@ -213,4 +213,16 @@ class SlowToolsTest {
         assertEquals(31_000, waits(30_000))
         assertEquals(46_000, waits(600_000))
     }
+
+    @Test
+    fun `a lookup that is done no longer holds its whole output`() = runTest {
+        val slow = SlowTools()
+        val attempt = ToolAttempt(coroutineContext) { delay(1_000); com.newoether.agora.tool.ToolExecutionResult("x".repeat(500_000)) }
+        val one = checkNotNull(slow.put("c", "a lookup", attempt) { it.copy(text = it.text.take(10)) })
+        assertNotNull(one.attempt)
+        advanceTimeBy(2_000)
+        assertNull(one.attempt)
+        assertEquals(10, one.result.await().text.length)
+        slow.stop("c")
+    }
 }

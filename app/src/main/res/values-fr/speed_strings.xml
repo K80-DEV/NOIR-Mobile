@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">Vitesse</string>
+    <string name="speed_show">Compteur de vitesse</string>
+    <string name="speed_show_desc">Affiche au-dessus de la saisie la vitesse moyenne de lecture et d’écriture du modèle, et la part venue du cache</string>
+    <string name="speed_window">Moyenne sur</string>
+    <string name="speed_window_desc">Seules les requêtes de cette durée comptent. Les chiffres repartent de zéro au redémarrage de NOIR.</string>
+    <string name="speed_line">Lit %1$s t/s · écrit %2$s t/s · %3$s en cache</string>
+    <string name="speed_over">Moyenne sur %1$s, requêtes : %2$d</string>
+    <string name="speed_read">Lecture (prefill) : %1$s tokens/s</string>
+    <string name="speed_write">Écriture (decode) : %1$s tokens/s</string>
+    <string name="speed_cached">Depuis le cache : %1$s</string>
+    <string name="speed_wait">Temps jusqu’au premier token (TTFT) : %1$s en moyenne</string>
+    <string name="speed_note">La lecture ne compte que le texte nouveau. Le texte du cache ne prend presque pas de temps et fausserait le chiffre. Les requêtes de moins de 1 000 nouveaux tokens sont ignorées, car leur attente vient surtout du réseau.</string>
+    <string name="speed_all_cached">Presque tout venait du cache : il y avait trop peu de texte nouveau pour mesurer la lecture.</string>
+    <string name="speed_cache_unknown">Ce fournisseur n’indique pas ce qui vient de son cache : la lecture peut paraître plus rapide qu’elle ne l’est.</string>
+</resources>

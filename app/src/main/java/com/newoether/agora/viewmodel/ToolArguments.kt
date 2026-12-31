@@ -83,7 +83,7 @@ private fun ToolDefinition.fields(): Map<String, Field> {
     return (schema["properties"] as? JsonObject).orEmpty().mapValues { (_, field) -> Field(type(field), type((field as? JsonObject)?.get("items"))) }
 }
 
-private fun ToolDefinition.required(): List<String> = function.parameters.schema?.let { schema ->
+internal fun ToolDefinition.required(): List<String> = function.parameters.schema?.let { schema ->
     (schema["required"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
 } ?: function.parameters.required
 

@@ -1,5 +1,8 @@
 package com.newoether.agora.model
 
+/** How long the first word of one request took, and whether its thinking could be seen. */
+data class RequestPace(val waitMs: Long?, val thoughtSeen: Boolean)
+
 /**
  * Aggregates provider usage without double-counting cumulative stream snapshots.
  *
@@ -14,9 +17,18 @@ internal class RequestTokenUsageAccumulator(
     private var lastContentNanos: Long? = null
     private var completedGenerationNanos = 0L
 
-    fun observeGenerationContent() {
+    /** Of the request that ended last. */
+    var pace: RequestPace? = null
+        private set
+    private var askedNanos: Long? = null
+    private var waitNanos: Long? = null
+    private var thoughtSeen = false
+
+    fun observeGenerationContent(thought: Boolean = false) {
         if (!requestActive) return
         val now = nowNanos()
+        if (thought) thoughtSeen = true
+        if (waitNanos == null) waitNanos = askedNanos?.let { now - it }
         if (firstContentNanos == null) firstContentNanos = now
         lastContentNanos = now
     }
@@ -43,6 +55,10 @@ internal class RequestTokenUsageAccumulator(
         check(!requestActive) { "A token-usage request is already active" }
         currentRequestUsage = null
         resetGenerationTiming()
+        pace = null
+        waitNanos = null
+        thoughtSeen = false
+        askedNanos = nowNanos()
         requestActive = true
     }
 
@@ -50,6 +66,10 @@ internal class RequestTokenUsageAccumulator(
     fun resetCurrentAttempt() {
         currentRequestUsage = null
         resetGenerationTiming()
+        // When the next attempt really began is not known here.
+        askedNanos = null
+        waitNanos = null
+        thoughtSeen = false
     }
 
     fun observeRequestSnapshot(usage: TokenUsage) {
@@ -61,6 +81,7 @@ internal class RequestTokenUsageAccumulator(
     fun finishRequest(cacheLoss: (TokenUsage) -> PromptCacheLoss? = { null }): TokenUsage? {
         if (!requestActive) return null
         pauseGeneration()
+        pace = RequestPace(waitNanos?.div(1_000_000L), thoughtSeen)
         val requestUsage = currentRequestUsage?.let { usage ->
             usage.copy(
                 generationDurationMs = usage.generationDurationMs

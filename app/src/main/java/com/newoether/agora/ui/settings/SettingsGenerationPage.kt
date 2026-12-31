@@ -173,6 +173,7 @@ fun SettingsGenerationPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     ),
                 )
 
+                SpeedGroup()
                 // ── Section 4: Generation Parameters ──
                 SettingsGroup(
                     title = stringResource(R.string.generation_params),

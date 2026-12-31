@@ -57,4 +57,10 @@ Turning off the sandbox preserves your preferences and limits new attachments to
 
 ## Answers That Go On by Themselves
 
-With **Settings → Models → Go on by itself**, an answer that reaches the output limit goes on in the same message. The same happens when the AI only says what it will do next and does not do it. NOIR goes on at most 12 times after the limit, and reminds the AI at most twice in one turn. Every time costs tokens.
+With **Settings → Models → Go on by itself**, an answer that reaches the output limit goes on in the same message. The same happens when the AI only says what it will do next and does not do it. NOIR goes on as long as something new comes out, and reminds the AI at most twice in one turn. Every time costs tokens.
+
+## Speed counter
+
+Settings > Generation > Speed can show a line above the input: how many tokens per second the model reads (prefill) and writes (decode) on average, and what share of the input came from the provider's cache, and the time to first token (TTFT). You choose the time it looks back, from 1 minute to 4 hours. Tap the line for details.
+
+Reading counts only new text. Text from the cache needs almost no time, so counting it would show speeds that no model has. Requests with less than 1,000 new tokens are left out of reading, because their wait is mostly the network. Requests whose thinking the provider hides are left out of both, but count for the TTFT. If a provider does not report its cache, the details say that reading may look too fast. The numbers are kept in memory only.

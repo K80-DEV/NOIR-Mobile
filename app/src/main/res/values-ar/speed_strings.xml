@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">السرعة</string>
+    <string name="speed_show">عداد السرعة</string>
+    <string name="speed_show_desc">يعرض فوق حقل الإدخال متوسط سرعة قراءة النموذج وكتابته ونسبة ما جاء من ذاكرة التخزين المؤقت</string>
+    <string name="speed_window">المتوسط خلال</string>
+    <string name="speed_window_desc">تُحسب الطلبات من هذه المدة فقط. تبدأ الأرقام من جديد عند إعادة تشغيل NOIR.</string>
+    <string name="speed_line">قراءة %1$s t/s · كتابة %2$s t/s · %3$s من المؤقت</string>
+    <string name="speed_over">المتوسط خلال %1$s، عدد الطلبات: %2$d</string>
+    <string name="speed_read">القراءة (prefill): %1$s رمز/ث</string>
+    <string name="speed_write">الكتابة (decode): %1$s رمز/ث</string>
+    <string name="speed_cached">من ذاكرة التخزين المؤقت: %1$s</string>
+    <string name="speed_wait">الوقت حتى أول رمز (TTFT): %1$s في المتوسط</string>
+    <string name="speed_note">تُحسب القراءة للنص الجديد فقط. النص القادم من ذاكرة التخزين المؤقت لا يستغرق وقتًا يُذكر وكان سيجعل الرقم مرتفعًا جدًا. لا تُحسب الطلبات التي فيها أقل من 1000 رمز جديد لأن انتظارها يعود غالبًا إلى الشبكة.</string>
+    <string name="speed_all_cached">جاء كل شيء تقريبًا من ذاكرة التخزين المؤقت، فلم يكن هناك نص جديد كافٍ لقياس القراءة.</string>
+    <string name="speed_cache_unknown">لا يذكر هذا المزوّد ما جاء من ذاكرته المؤقتة، لذلك قد تبدو القراءة أسرع مما هي عليه.</string>
+</resources>

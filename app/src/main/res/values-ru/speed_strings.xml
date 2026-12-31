@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_title">Скорость</string>
+    <string name="speed_show">Счётчик скорости</string>
+    <string name="speed_show_desc">Показывает над полем ввода, как быстро модель в среднем читает и пишет и сколько взято из кэша</string>
+    <string name="speed_window">Среднее за</string>
+    <string name="speed_window_desc">Учитываются только запросы за это время. После перезапуска NOIR счёт начинается заново.</string>
+    <string name="speed_line">Чтение %1$s т/с · письмо %2$s т/с · кэш %3$s</string>
+    <string name="speed_over">Среднее за %1$s, запросов: %2$d</string>
+    <string name="speed_read">Чтение (prefill): %1$s токенов/с</string>
+    <string name="speed_write">Письмо (decode): %1$s токенов/с</string>
+    <string name="speed_cached">Из кэша: %1$s</string>
+    <string name="speed_wait">Время до первого токена (TTFT): в среднем %1$s</string>
+    <string name="speed_note">При чтении учитывается только новый текст. Текст из кэша почти не требует времени и сильно завысил бы число. Запросы, где меньше 1000 новых токенов, не учитываются: там ожидание — это в основном сеть.</string>
+    <string name="speed_all_cached">Почти всё взято из кэша, нового текста слишком мало, чтобы измерить чтение.</string>
+    <string name="speed_cache_unknown">Этот провайдер не сообщает, что взято из кэша, поэтому чтение может казаться быстрее, чем есть.</string>
+</resources>

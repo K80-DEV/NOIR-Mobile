@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Delete
@@ -150,50 +151,53 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                 } else {
                                     SandboxNotSupportedSection()
                                 }
-                                SettingsGroup(
-                                    title = stringResource(R.string.shell_devices),
-                                    items = buildList {
-                                        if (shellDevices.isEmpty()) {
-                                            add {
-                                                SettingsItem(
-                                                    headlineContent = {
-                                                        Text(stringResource(R.string.shell_no_devices), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                    },
-                                                    leadingContent = {
-                                                        Icon(Icons.Rounded.Devices, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                    },
-                                                    modifier = Modifier.heightIn(min = 64.dp),
-                                                )
-                                            }
-                                        }
-                                        shellDevices.forEach { device ->
-                                            add {
-                                                key(device.id) {
-                                                    ShellDeviceRow(
-                                                        device = device,
-                                                        active = ownsDeviceList(),
-                                                        onEdit = {
-                                                            if (ownsDeviceList()) editorRoute = ShellDeviceEditorRoute(device, isNew = false)
+                                val addItem: @Composable () -> Unit = {
+                                    SettingsAddItem(
+                                        label = stringResource(R.string.shell_add_device),
+                                        onClick = {
+                                            if (ownsDeviceList()) editorRoute = ShellDeviceEditorRoute(ShellDeviceConfig(name = ""), isNew = true)
+                                        },
+                                    )
+                                }
+                                val deviceRow: @Composable (ShellDeviceConfig, Modifier?) -> Unit = { device, dragHandle ->
+                                    ShellDeviceRow(
+                                        device = device,
+                                        active = ownsDeviceList(),
+                                        dragHandle = dragHandle,
+                                        onEdit = { if (ownsDeviceList()) editorRoute = ShellDeviceEditorRoute(device, isNew = false) },
+                                        onDelete = { if (ownsDeviceList()) deleteTarget = device },
+                                    )
+                                }
+                                if (shellDevices.size > 1) {
+                                    ReorderableSettingsGroup(
+                                        title = stringResource(R.string.shell_devices),
+                                        items = shellDevices,
+                                        keyOf = { it.id },
+                                        onMove = { order -> viewModel.settings.reorderShellDevices(order.map { it.id }) },
+                                        footer = listOf(addItem),
+                                    ) { device, dragHandle -> deviceRow(device, dragHandle) }
+                                } else {
+                                    SettingsGroup(
+                                        title = stringResource(R.string.shell_devices),
+                                        items = buildList {
+                                            if (shellDevices.isEmpty()) {
+                                                add {
+                                                    SettingsItem(
+                                                        headlineContent = {
+                                                            Text(stringResource(R.string.shell_no_devices), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                         },
-                                                        onDelete = { if (ownsDeviceList()) deleteTarget = device },
+                                                        leadingContent = {
+                                                            Icon(Icons.Rounded.Devices, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                        },
+                                                        modifier = Modifier.heightIn(min = 64.dp),
                                                     )
                                                 }
                                             }
-                                        }
-                                        add {
-                                            SettingsAddItem(
-                                                label = stringResource(R.string.shell_add_device),
-                                                onClick = {
-                                                    if (ownsDeviceList()) {
-                                                        editorRoute = ShellDeviceEditorRoute(
-                                                            ShellDeviceConfig(name = ""), isNew = true,
-                                                        )
-                                                    }
-                                                },
-                                            )
-                                        }
-                                    },
-                                )
+                                            shellDevices.forEach { device -> add { key(device.id) { deviceRow(device, null) } } }
+                                            add(addItem)
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
@@ -231,6 +235,8 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
 private fun ShellDeviceRow(
     device: ShellDeviceConfig,
     active: Boolean,
+    /** Null while there is nothing to sort. */
+    dragHandle: Modifier?,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -270,31 +276,39 @@ private fun ShellDeviceRow(
         }) else null,
         leadingContent = { Icon(Icons.Rounded.Devices, null, tint = MaterialTheme.colorScheme.primary) },
         trailingContent = {
-            Box(Modifier.testTag("shell-device-menu-anchor:${device.id}")) {
-                IconButton(
-                    onClick = { if (active) menuExpanded = true },
-                    enabled = active,
-                    modifier = Modifier.testTag("shell-device-menu:${device.id}"),
-                ) {
-                    Icon(Icons.Rounded.MoreVert, stringResource(R.string.options), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                NoirDropdownMenu(
-                    expanded = active && menuExpanded,
-                    onDismissRequest = { menuExpanded = false },
-                    modifier = Modifier.testTag("shell-device-dropdown:${device.id}"),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    tonalElevation = 16.dp,
-                ) {
-                    NoirDropdownMenuItem(
-                        text = { Text(stringResource(R.string.edit)) },
-                        leadingIcon = { Icon(Icons.Rounded.Edit, null) },
-                        onClick = { if (active) { menuExpanded = false; onEdit() } },
-                    )
-                    NoirDropdownMenuItem(
-                        text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
-                        leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
-                        onClick = { if (active) { menuExpanded = false; onDelete() } },
-                    )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (dragHandle != null) Icon(
+                    Icons.Rounded.DragHandle,
+                    contentDescription = stringResource(R.string.provider_reorder),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = dragHandle.testTag("shell-device-drag:${device.id}").size(24.dp),
+                )
+                Box(Modifier.testTag("shell-device-menu-anchor:${device.id}")) {
+                    IconButton(
+                        onClick = { if (active) menuExpanded = true },
+                        enabled = active,
+                        modifier = Modifier.testTag("shell-device-menu:${device.id}"),
+                    ) {
+                        Icon(Icons.Rounded.MoreVert, stringResource(R.string.options), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    NoirDropdownMenu(
+                        expanded = active && menuExpanded,
+                        onDismissRequest = { menuExpanded = false },
+                        modifier = Modifier.testTag("shell-device-dropdown:${device.id}"),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        tonalElevation = 16.dp,
+                    ) {
+                        NoirDropdownMenuItem(
+                            text = { Text(stringResource(R.string.edit)) },
+                            leadingIcon = { Icon(Icons.Rounded.Edit, null) },
+                            onClick = { if (active) { menuExpanded = false; onEdit() } },
+                        )
+                        NoirDropdownMenuItem(
+                            text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+                            leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                            onClick = { if (active) { menuExpanded = false; onDelete() } },
+                        )
+                    }
                 }
             }
         },

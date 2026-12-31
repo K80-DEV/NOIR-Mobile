@@ -146,22 +146,25 @@ internal object ToolPresentationResolver {
         kindFor(com.newoether.agora.tool.BuiltInToolNames.canonical(toolName.orEmpty()))
 
     private const val RESOLVED_CACHE_SIZE = 64
+    /** In characters. Every open chat shares this, and one written file can have a million. */
+    private const val RESOLVED_CACHE_WEIGHT = 6_000_000L
 
     // Composition resolves every visible tool row on each stream snapshot. A finished segment no
     // longer changes, so its presentation is computed once instead of re-parsing its result JSON.
-    private val resolvedFinished = object : LinkedHashMap<MessageSegment, ToolPresentation>(
-        RESOLVED_CACHE_SIZE, 0.75f, true,
-    ) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<MessageSegment, ToolPresentation>) =
-            size > RESOLVED_CACHE_SIZE
+    private val resolvedFinished = com.newoether.agora.util.WeighedCache<MessageSegment, ToolPresentation>(
+        RESOLVED_CACHE_SIZE, RESOLVED_CACHE_WEIGHT,
+    ) { segment, _ ->
+        // The arguments and the result are there as text and once more as parsed JSON.
+        2L * ((segment.toolArgs?.length ?: 0) + (segment.toolStructuredResult ?: segment.toolResult).orEmpty().length) +
+            (segment.toolResultText?.length ?: 0) + segment.content.length
     }
+
+    /** Everything here can be made again from the chat. */
+    fun forget() = resolvedFinished.clear()
 
     fun resolve(segment: MessageSegment): ToolPresentation {
         if (segment.toolResult == null) return compute(segment)
-        synchronized(resolvedFinished) { resolvedFinished[segment] }?.let { return it }
-        val presentation = compute(segment)
-        synchronized(resolvedFinished) { resolvedFinished[segment] = presentation }
-        return presentation
+        return resolvedFinished[segment] ?: compute(segment).also { resolvedFinished[segment] = it }
     }
 
     private fun compute(segment: MessageSegment): ToolPresentation {

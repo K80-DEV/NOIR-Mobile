@@ -75,7 +75,9 @@ object UsageRecorder {
         conversationId: String? = null,
         source: String? = null,
         atMillis: Long = System.currentTimeMillis(),
+        pace: com.newoether.agora.model.RequestPace? = null,
     ) {
+        if (pace != null) Speeds.add("$provider: $model", conversationId, usage, pace, atMillis)
         queue?.trySend(Pending(atMillis, provider, model, source, conversationId, usage))
     }
 
