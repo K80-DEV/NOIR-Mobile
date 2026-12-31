@@ -14,6 +14,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     testOptions.unitTests.isIncludeAndroidResources = true
+    // Plain (non-Robolectric) tests in this module reach android.util.Log through the
+    // provider recovery paths; without this the unmocked call throws and the test dies
+    // on the logging line instead of exercising the logic it means to test.
+    testOptions.unitTests.isReturnDefaultValues = true
     testOptions.unitTests.all {
         it.jvmArgs("--add-opens=java.base/java.net=ALL-UNNAMED")
         it.forkEvery = 16
