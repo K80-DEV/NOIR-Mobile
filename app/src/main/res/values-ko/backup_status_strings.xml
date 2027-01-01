@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_last">마지막 백업: %1$s</string>
+    <string name="backup_none">아직 백업이 없습니다</string>
+    <string name="backup_failing_since">실패 시작: %1$s</string>
+    <string name="backup_trouble_folder">백업 폴더를 사용할 수 없습니다. 아래에서 다시 선택하세요.</string>
+    <string name="backup_trouble_nothing">백업할 항목이 선택되지 않았습니다. 아래에서 선택하세요.</string>
+    <string name="backup_trouble_space">백업할 여유 공간이 부족합니다.</string>
+    <string name="backup_trouble_password">백업 비밀번호를 더 이상 읽을 수 없습니다. 다시 설정하세요.</string>
+    <string name="backup_trouble_other">백업을 저장하지 못했습니다. NOIR가 자동으로 다시 시도합니다.</string>
+</resources>

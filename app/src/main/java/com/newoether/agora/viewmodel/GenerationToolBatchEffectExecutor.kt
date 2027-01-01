@@ -41,6 +41,9 @@ internal class GenerationToolOverlay(
     fun snapshot(): List<MessageSegment> =
         segments.toList() + citations.map { it.toMessageSegment() }
 
+    /** Some services number their calls anew in every answer, so a number of the last one says nothing about this one. */
+    fun beginRequest() = streamIndices.clear()
+
     /** Request-boundary rollback includes merged citations and live stream-to-segment indices. */
     fun capture(): () -> Unit {
         val savedSegments = segments.toList()

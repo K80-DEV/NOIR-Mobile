@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">Terminal</string>
     <string name="fold_text_face">Un petit visage dans les discussions écrites</string>
     <string name="fold_text_face_desc">Pendant la réponse, le visage montre si l\'IA réfléchit, utilise un outil ou écrit.</string>
+    <string name="fold_face_size">Taille du petit visage</string>
     <string name="fold_face_page_desc">Yeux, robot, chat, un personnage ou votre propre image</string>
     <string name="fold_feelings">Montrer des émotions</string>
     <string name="fold_feelings_desc">Le visage montre ce que ressent l\'IA. NOIR lui demande de l\'indiquer par une marque cachée dans sa réponse, sans requête supplémentaire. Sans marque, il suit les emojis et les mots.</string>

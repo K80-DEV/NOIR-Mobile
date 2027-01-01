@@ -2,6 +2,7 @@ package com.newoether.agora.ui.settings.datacontrol
 
 import android.content.Intent
 import android.net.Uri
+import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -17,6 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
+import com.newoether.agora.data.AutoBackupManager
+import com.newoether.agora.data.BackupStatus
 import com.newoether.agora.ui.settings.SettingsGroup
 import com.newoether.agora.ui.settings.SettingsItem
 import com.newoether.agora.viewmodel.ChatViewModel
@@ -60,6 +63,8 @@ internal fun AutoBackupSection(viewModel: ChatViewModel) {
     val autoDeleteEnabled by viewModel.settings.autoDeleteEnabled.collectAsState()
     val autoDeletePeriodHours by viewModel.settings.autoDeletePeriodHours.collectAsState()
 
+    val status by viewModel.dataControl.backupStatus.collectAsState(BackupStatus())
+
     SettingsGroup(title = stringResource(R.string.auto_backup_title), items = buildList {
         // Toggle
         add {
@@ -81,6 +86,8 @@ internal fun AutoBackupSection(viewModel: ChatViewModel) {
         add { ServerBackupItem(viewModel, autoBackupEnabled) }
 
         if (autoBackupEnabled) {
+            add { AutoBackupStatusItem(status, viewModel.dataControl::tryBackupAgain) }
+
             // Backup period
             add {
                 AutoBackupPeriodDropdown(
@@ -128,6 +135,32 @@ internal fun AutoBackupSection(viewModel: ChatViewModel) {
             }
         }
     })
+}
+
+/** When the last one was made, or why there is none. */
+@Composable
+internal fun AutoBackupStatusItem(status: BackupStatus, onAgain: () -> Unit) {
+    fun ago(at: Long) = DateUtils.getRelativeTimeSpanString(at).toString()
+    val trouble = status.trouble
+    val last = if (status.lastBackup > 0) stringResource(R.string.backup_last, ago(status.lastBackup)) else stringResource(R.string.backup_none)
+    SettingsItem(
+        headlineContent = { Text(if (trouble == null) last else stringResource(R.string.auto_backup_failed_title)) },
+        supportingContent = if (trouble == null) null else {
+            {
+                Text(
+                    stringResource(AutoBackupManager.troubleText(trouble)) + "\n" + stringResource(R.string.backup_failing_since, ago(status.failingSince)) + "\n" + last,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        leadingContent = {
+            Icon(
+                if (trouble == null) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline, null,
+                tint = if (trouble == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            )
+        },
+        trailingContent = if (trouble == null) null else { { TextButton(onAgain) { Text(stringResource(R.string.retry)) } } },
+    )
 }
 
 @Composable

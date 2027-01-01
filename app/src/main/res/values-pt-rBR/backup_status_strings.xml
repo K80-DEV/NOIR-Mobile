@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_last">Último backup: %1$s</string>
+    <string name="backup_none">Nenhum backup feito ainda</string>
+    <string name="backup_failing_since">Falhando desde: %1$s</string>
+    <string name="backup_trouble_folder">A pasta de backup não pode ser usada. Escolha-a de novo abaixo.</string>
+    <string name="backup_trouble_nothing">Nada foi escolhido para o backup. Escolha algo abaixo.</string>
+    <string name="backup_trouble_space">Não há espaço livre suficiente para o backup.</string>
+    <string name="backup_trouble_password">A senha do backup não pode mais ser lida. Defina-a de novo.</string>
+    <string name="backup_trouble_other">Não foi possível gravar o backup. O NOIR tenta de novo sozinho.</string>
+</resources>

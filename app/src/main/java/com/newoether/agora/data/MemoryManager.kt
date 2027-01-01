@@ -52,12 +52,12 @@ class MemoryManager(context: Context) {
     ): String {
         val result = when (mode) {
             "append" -> {
-                activeMemoryFile.appendText("\n$content")
+                activeMemoryFile.replaceWith("${getActiveMemory()}\n$content")
                 "Appended to active memory."
             }
             "prepend" -> {
                 val existing = getActiveMemory()
-                activeMemoryFile.writeText("$content\n$existing")
+                activeMemoryFile.replaceWith("$content\n$existing")
                 "Prepended to active memory."
             }
             "patch" -> {
@@ -70,11 +70,11 @@ class MemoryManager(context: Context) {
                     if (count == 0) "old_string not found in active memory"
                     else "old_string matches $count times in active memory; it must be unique"
                 }
-                activeMemoryFile.writeText(existing.replace(oldString, newString.orEmpty()))
+                activeMemoryFile.replaceWith(existing.replace(oldString, newString.orEmpty()))
                 "Active memory patched."
             }
             "replace" -> {
-                activeMemoryFile.writeText(content)
+                activeMemoryFile.replaceWith(content)
                 "Active memory updated."
             }
             else -> throw IllegalArgumentException("mode must be replace, append, prepend, or patch")
@@ -145,7 +145,7 @@ class MemoryManager(context: Context) {
         require(!file.exists()) { "File already exists: ${file.name}" }
         val values = description.takeIf(String::isNotBlank)?.let { metadata.read() }
         try {
-            file.writeText(content)
+            file.replaceWith(content)
             if (values != null) {
                 values[file.name] = description
                 metadata.write(values)
@@ -220,7 +220,7 @@ class MemoryManager(context: Context) {
         try {
             if (replacementContent != null) {
                 contentTouched = true
-                file.writeText(replacementContent)
+                file.replaceWith(replacementContent)
             }
             if (renameTarget != null) {
                 if (!file.renameTo(renameTarget)) {
@@ -237,7 +237,7 @@ class MemoryManager(context: Context) {
             val rollbackFile = if (renamed) target else file
             if (contentTouched) {
                 try {
-                    rollbackFile.writeBytes(requireNotNull(originalContent))
+                    rollbackFile.replaceWith(requireNotNull(originalContent))
                 } catch (restoreError: Exception) {
                     error.addSuppressed(restoreError)
                 }
@@ -273,7 +273,7 @@ class MemoryManager(context: Context) {
                 metadata.write(values)
             } catch (error: Exception) {
                 try {
-                    file.writeBytes(content)
+                    file.replaceWith(content)
                 } catch (restoreError: Exception) {
                     error.addSuppressed(restoreError)
                 }

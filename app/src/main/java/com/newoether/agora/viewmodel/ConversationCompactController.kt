@@ -301,6 +301,7 @@ internal class ConversationCompactController(
             // Keep the admitted reasoning and sampling controls, including explicit thinking-off.
         ),
         context = context.copy(
+            noTools = true,
             phoneEnabled = false,
             todoEnabled = false,
             goalEnabled = false,

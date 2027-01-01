@@ -18,6 +18,10 @@ A `.noir` file is a versioned ZIP archive. Backups of version 0.8.7.8 and earlie
 !!! warning "Protect archives that contain secrets"
     Without a password, everything in the archive can be read by anyone who gets the file, also included secrets. Store and transfer such a file as carefully as the original credentials.
 
+## See Whether Automatic Backups Work
+
+**Automatic backup** shows when the last one was made. If one fails, it says why and since when, for example because the folder is gone or the storage is full, and offers **Retry**. NOIR also sends a notification: at the first failure, when the reason changes, and again every three days.
+
 ## Protect a Backup with a Password
 
 **Protect with a password** is on when you export. Choose at least 8 characters; a few random words are better than a short complicated password. The whole file is then encrypted, also its list of contents. When you import it, NOIR asks for the password.

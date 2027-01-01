@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">Terminal</string>
     <string name="fold_text_face">Ein kleines Gesicht in Textchats</string>
     <string name="fold_text_face_desc">Während die KI antwortet, zeigt das Gesicht, ob sie nachdenkt, ein Werkzeug nutzt oder schreibt.</string>
+    <string name="fold_face_size">Größe des kleinen Gesichts</string>
     <string name="fold_face_page_desc">Augen, Roboter, Katze, eine Figur oder dein eigenes Bild</string>
     <string name="fold_feelings">Gefühle zeigen</string>
     <string name="fold_feelings_desc">Das Gesicht zeigt, wie sich die KI fühlt. NOIR bittet sie, das mit einer unsichtbaren Markierung in der Antwort zu sagen. Das kostet keine zusätzliche Anfrage. Ohne Markierung zählen Emojis und Wörter.</string>

@@ -90,7 +90,7 @@ class SkillManager(context: Context) {
         require(!file.exists()) { "File already exists: ${file.name}" }
         val values = description.takeIf(String::isNotBlank)?.let { metadata.read() }
         try {
-            file.writeText(content)
+            file.replaceWith(content)
             if (values != null) {
                 values[file.name] = description
                 metadata.write(values)
@@ -165,7 +165,7 @@ class SkillManager(context: Context) {
         try {
             if (replacementContent != null) {
                 contentTouched = true
-                file.writeText(replacementContent)
+                file.replaceWith(replacementContent)
             }
             if (renameTarget != null) {
                 if (!file.renameTo(renameTarget)) {
@@ -182,7 +182,7 @@ class SkillManager(context: Context) {
             val rollbackFile = if (renamed) target else file
             if (contentTouched) {
                 try {
-                    rollbackFile.writeBytes(requireNotNull(originalContent))
+                    rollbackFile.replaceWith(requireNotNull(originalContent))
                 } catch (restoreError: Exception) {
                     error.addSuppressed(restoreError)
                 }
@@ -218,7 +218,7 @@ class SkillManager(context: Context) {
                 metadata.write(values)
             } catch (error: Exception) {
                 try {
-                    file.writeBytes(content)
+                    file.replaceWith(content)
                 } catch (restoreError: Exception) {
                     error.addSuppressed(restoreError)
                 }

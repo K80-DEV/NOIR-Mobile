@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.io.IOException
 import java.util.UUID
 
 @Serializable
@@ -145,6 +146,9 @@ internal class NoirSyncCoordinator(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
+            if ((failure as? NoirHttpException)?.status == HTTP_SIGNED_OUT) throw failure
+            // Without a connection every other chat would fail too, each after a long wait. That is nothing to review.
+            if (failure is IOException && failure !is NoirHttpException) api.list()
             failures += failure.message.orEmpty()
             if (failure is NoirReviewException) {
                 review += failure.chats
@@ -280,5 +284,6 @@ internal class NoirSyncCoordinator(
 
     private companion object {
         const val HTTP_CONFLICT = 412
+        const val HTTP_SIGNED_OUT = 401
     }
 }

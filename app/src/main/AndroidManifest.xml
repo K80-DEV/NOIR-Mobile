@@ -309,8 +309,12 @@
 
         <service
             android:name=".service.NoirForegroundService"
-            android:foregroundServiceType="dataSync"
-            android:exported="false" />
+            android:foregroundServiceType="dataSync|specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="The user's own AI works on an answer or a long task that the user gave it, which can take many hours and must not be cut off" />
+        </service>
 
         <!-- Finishes an import when the user leaves the app. -->
         <service
@@ -451,8 +455,12 @@
         <!-- WorkManager owns the foreground lifecycle for scheduled automation runs. -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
-            android:foregroundServiceType="dataSync"
-            tools:node="merge" />
+            android:foregroundServiceType="dataSync|specialUse"
+            tools:node="merge">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="The user's own AI carries out tasks at the times the user chose, and makes the user's backups, also when the app was not opened for days" />
+        </service>
 
         <!-- Fires a scheduled task; internal only. -->
         <receiver

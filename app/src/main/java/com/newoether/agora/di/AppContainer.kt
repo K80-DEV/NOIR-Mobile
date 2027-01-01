@@ -425,14 +425,13 @@ class AppContainer(
             deleteIdleChild = { id, parentId -> chatRuntime.deleteIdleSubagent(id, parentId) },
         )
     }
-    val subagentToolProvider: com.newoether.agora.tool.SubagentToolProvider by lazy {
-        com.newoether.agora.tool.SubagentToolProvider(subagentManager)
-    }
+    val subagentToolProvider by lazy { com.newoether.agora.tool.SubagentToolProvider(subagentManager) }
 
     internal val afterUpdate by lazy { com.newoether.agora.update.AfterUpdate.of(this) }
     val taskManager: TaskManager by lazy {
         TaskManager(
             cutOff = afterUpdate,
+            openRuns = com.newoether.agora.automation.OpenRuns(appContext.getSharedPreferences("open_task_runs", 0)),
             taskRepository = taskRepository,
             conversationRepository = conversationRepository,
             engine = taskExecutionEngine,

@@ -562,7 +562,7 @@ class RagToolProvider(
         } else {
             // Use the same credential precedence as the worker that built this model's cache.
             val apiKey = config.remoteApiKey.ifBlank { ctx.embeddingApiKey }
-            if (apiKey.isBlank()) {
+            if (apiKey.isBlank() && ProviderDefaults.embeddingNeedsKey(config.remoteBaseUrl)) {
                 DebugLog.w("NoirVM", "GM RAG: no API key")
                 return@withContext emptyList()
             }

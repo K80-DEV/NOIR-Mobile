@@ -144,6 +144,7 @@ class ConversationCompactControllerTest {
             effectiveSystemPrompt = disabledControls.effectiveSystemPrompt,
             initialUserPrompt = disabledControls.initialUserPrompt,
         ))
+        assertTrue(launchRequest.captured.snapshot.context.noTools)
         assertFalse(launchRequest.captured.snapshot.context.webSearchEnabled)
         assertFalse(launchRequest.captured.snapshot.context.shellEnabled)
         val finalText = launchRequest.captured.transformFinalText(

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_last">Последняя копия: %1$s</string>
+    <string name="backup_none">Копий ещё нет</string>
+    <string name="backup_failing_since">Не удаётся с: %1$s</string>
+    <string name="backup_trouble_folder">Папка для копий недоступна. Выберите её заново ниже.</string>
+    <string name="backup_trouble_nothing">Для копирования ничего не выбрано. Выберите что-нибудь ниже.</string>
+    <string name="backup_trouble_space">Недостаточно свободного места для копии.</string>
+    <string name="backup_trouble_password">Пароль копий больше не читается. Задайте его заново.</string>
+    <string name="backup_trouble_other">Не удалось записать копию. NOIR попробует снова сам.</string>
+</resources>

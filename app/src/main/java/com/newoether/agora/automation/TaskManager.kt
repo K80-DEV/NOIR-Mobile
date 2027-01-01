@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * App-scoped orchestrator for saved automation [TaskEntity]s.
@@ -55,6 +57,7 @@ class TaskManager(
     /** What a backup model reads when it takes over halfway. */
     private val continuation: (reason: String) -> String = { it },
     private val cutOff: CutOffRuns? = null,
+    private val openRuns: OpenRuns? = null,
 ) {
     data class ExecutionSummary(
         val conversation: ChatConversation,
@@ -96,6 +99,9 @@ class TaskManager(
             taskRepository.getAllTasks().collect { mutableTasks.value = it }
         }
     }
+
+    /** Held only for a moment, while a task is read and written again. */
+    private val storing = Mutex()
 
     private val reservationMonitor = Any()
     private val reservedTaskIds = mutableSetOf<String>()
@@ -150,6 +156,7 @@ class TaskManager(
         // edited anything, even an unrelated field; and reading `previous` outside the lock could
         // miss a concurrent cron change. The stale-occurrence check in executeById still makes a
         // queued Worker harmless, but cancelling here also frees the running slot promptly.
+        if (isRunning(task.id)) return saveTaskLocked(task, cloudAllowed)
         withTaskLock(task.id) {
             val previous = taskRepository.getTask(task.id)
             val scheduleChanged = !task.enabled || !task.hasSchedule() ||
@@ -177,17 +184,20 @@ class TaskManager(
     private fun requireServer(): TaskServer = server ?: throw TaskServerException("No NOIR server is connected")
 
     /** Takes over what the server says about a task, unless this phone has saved a newer version in the meantime. */
-    suspend fun storeShared(task: TaskEntity) = withTaskLock(task.id) {
+    suspend fun storeShared(task: TaskEntity) =
+        if (isRunning(task.id)) storeSharedHeld(task, running = true) else withTaskLock(task.id) { storeSharedHeld(task, running = false) }
+
+    private suspend fun storeSharedHeld(task: TaskEntity, running: Boolean) {
         val previous = taskRepository.getTask(task.id)
         val known = previous?.link
         val told = task.link
         if (known != null && known.account == told.account &&
-            (known.task.updatedAt ?: 0.0) > (told.task.updatedAt ?: 0.0)) return@withTaskLock
+            (known.task.updatedAt ?: 0.0) > (told.task.updatedAt ?: 0.0)) return
         val current = previous?.copy(name = task.name, prompt = task.prompt, cronExpr = task.cronExpr, runAt = task.runAt,
             enabled = task.enabled, runsOn = task.runsOn, serverJson = task.serverJson) ?: task
         val waiting = current.enabled && current.runsOn == TaskPlace.SERVER && current.nextRunAt <= System.currentTimeMillis()
-        if (current == previous && !waiting) return@withTaskLock
-        if (previous != null && !previous.sameSchedule(current)) cancelExecutions(task.id)
+        if (current == previous && !waiting) return
+        if (!running && previous != null && !previous.sameSchedule(current)) cancelExecutions(task.id)
         store(current, previous)
     }
 
@@ -197,7 +207,13 @@ class TaskManager(
         withTaskLock(id) { taskRepository.getTask(id)?.let { deleteTaskAndExecutionsLocked(it) } }
     }
 
-    private suspend fun store(task: TaskEntity, previous: TaskEntity?) {
+    /**
+     * A run can take hours, and holds the lock of its task until it ends. Changing the task does not wait for that: the
+     * run goes on with what it was given, and what was saved meanwhile counts from the next time on.
+     */
+    private fun isRunning(id: String) = id in _runningTaskIds.value
+
+    private suspend fun store(task: TaskEntity, previous: TaskEntity?) = storing.withLock {
         val now = System.currentTimeMillis()
         val nextRunAt = when {
             !task.enabled || !task.hasSchedule() -> 0L
@@ -214,6 +230,7 @@ class TaskManager(
                 cronExpr = task.cronExpr.trim(),
                 modelId = task.modelId?.trim()?.takeIf { it.isNotEmpty() },
                 nextRunAt = nextRunAt,
+                lastRunAt = listOfNotNull(task.lastRunAt, taskRepository.getTask(task.id)?.lastRunAt).maxOrNull(),
             )
         )
     }
@@ -405,7 +422,8 @@ class TaskManager(
             if (!task.enabled || !task.hasSchedule()) {
                 return@withTaskLock ExecutionResult.Skipped("Task is disabled", advancesSchedule = true)
             }
-            if (expectedRunAt > 0L && task.nextRunAt != expectedRunAt) {
+            // Saved while it ran, then cut off: it still goes on.
+            if (expectedRunAt > 0L && task.nextRunAt != expectedRunAt && openRuns?.has(executionId) != true) {
                 return@withTaskLock ExecutionResult.Skipped(
                     "Scheduled occurrence is stale", advancesSchedule = true,
                 )
@@ -416,7 +434,7 @@ class TaskManager(
             // still runs, so a few-minute Doze lag doesn't silently drop a legitimate firing.
             if (expectedRunAt > 0L) {
                 val lateByMs = System.currentTimeMillis() - expectedRunAt
-                if (lateByMs > MAX_OCCURRENCE_LATENCY_MS && cutOff?.has(executionId) != true) {
+                if (lateByMs > MAX_OCCURRENCE_LATENCY_MS && cutOff?.has(executionId) != true && openRuns?.has(executionId) != true) {
                     return@withTaskLock ExecutionResult.Skipped(
                         "Scheduled occurrence is too late ($lateByMs ms)", advancesSchedule = true,
                     )
@@ -451,6 +469,13 @@ class TaskManager(
         withTaskLock(taskId) {
             val fresh = taskRepository.getTask(taskId) ?: return@withTaskLock
             if (report != null) server?.finish(fresh, report.first, report(report.second))
+            retire(taskId, expectedRunAt)
+        }
+    }
+
+    private suspend fun retire(taskId: String, expectedRunAt: Long) {
+        storing.withLock {
+            val fresh = taskRepository.getTask(taskId) ?: return@withLock
             val now = System.currentTimeMillis()
             val next = when {
                 // The expected occurrence ran (or was skipped-as-stale after the alarm fired).
@@ -489,8 +514,8 @@ class TaskManager(
         reader.getProviderContextTopologySnapshot(conversationId)?.messages.orEmpty().any { isSyntheticToolMessageId(it.id) }
     }
 
-    private suspend fun finishManualRunLocked(taskId: String) {
-        val fresh = taskRepository.getTask(taskId) ?: return
+    private suspend fun finishManualRunLocked(taskId: String) = storing.withLock {
+        val fresh = taskRepository.getTask(taskId) ?: return@withLock
         val now = System.currentTimeMillis()
         val next = fresh.nextRunAt.takeIf { it > now } ?: nextRunFor(fresh, now)
         taskRepository.upsertTask(fresh.copy(lastRunAt = now, nextRunAt = next))
@@ -541,7 +566,10 @@ class TaskManager(
         finishManualSchedule: Boolean,
     ): ExecutionResult {
         // Cut off by an update of the app: the run goes on, and what is done already stays done.
-        val goesOn = existing != null && cutOff?.take(conversationId) == true
+        val updated = existing != null && cutOff?.take(conversationId) == true
+        // Or by Android, which starts the worker again. A run by hand has nobody who starts it again.
+        val scheduled = !finishManualSchedule
+        val goesOn = updated || existing != null && scheduled && openRuns?.has(conversationId) == true
         if (existing != null && !goesOn) {
             val recovery = recoverExistingExecution(existing)
             if (recovery != null) return recovery
@@ -549,11 +577,14 @@ class TaskManager(
         }
 
         val models = modelOrder(task).ifEmpty { listOf(task.modelId) }
-        var text = if (goesOn) AnswerGoesOn.NOTE else task.prompt
+        var text = if (updated) AnswerGoesOn.NOTE else if (goesOn) OpenRuns.NOTE else task.prompt
         var attempt = 0
         var again = 0
         var outcome: ExecutionResult
         if (!goesOn) createExecution(task, conversationId, models.first())
+        if (scheduled) openRuns?.begin(conversationId)
+        // What Android or an update cut off reads as stopped too. Only a stop after this is one by the user.
+        val cutBefore = if (goesOn) stoppedMessages(conversationId) else emptySet()
         while (true) {
             outcome = runModel(task, conversationId, text, models[attempt], foregroundServiceManagedExternally)
             val reason = when (val last = outcome) {
@@ -561,7 +592,7 @@ class TaskManager(
                 is ExecutionResult.Success -> if (last.response.isBlank()) "Empty reply" else null
                 else -> null
             }
-            if (reason == null || !allowsAnotherModel(conversationId, reason)) break
+            if (reason == null || !allowsAnotherModel(conversationId, reason, cutBefore)) break
             if (attempt == models.lastIndex) {
                 // Work that has begun is not left half done. The same model reads what is there and goes on.
                 if (again >= AGAIN_MS.size || !KeepGoing.isOn || !usedTools(conversationId)) break
@@ -580,6 +611,7 @@ class TaskManager(
                 createExecution(task, conversationId, models[attempt])
             }
         }
+        if (scheduled) openRuns?.end(conversationId)
         if (finishManualSchedule) finishManualRunLocked(task.id)
         val success = outcome as? ExecutionResult.Success ?: return outcome
         // Title generation is post-processing, not part of the Task's running reservation.
@@ -600,12 +632,14 @@ class TaskManager(
     }
 
     /** Stopped by the user, or gone: then no other model may go on either. */
-    private suspend fun allowsAnotherModel(conversationId: String, reason: String): Boolean {
+    private suspend fun allowsAnotherModel(conversationId: String, reason: String, cutBefore: Set<String>): Boolean {
         if (reason.startsWith("Execution cancelled") || reason.startsWith("Conversation not found")) return false
-        return conversationRepository.withReadSnapshot { reader ->
-            reader.getProviderContextTopologySnapshot(conversationId)?.messages.orEmpty()
-                .none { it.status == MessageStatus.STOPPED }
-        }
+        return cutBefore.containsAll(stoppedMessages(conversationId))
+    }
+
+    private suspend fun stoppedMessages(conversationId: String): Set<String> = conversationRepository.withReadSnapshot { reader ->
+        reader.getProviderContextTopologySnapshot(conversationId)?.messages.orEmpty()
+            .filter { it.status == MessageStatus.STOPPED }.mapTo(mutableSetOf()) { it.id }
     }
 
     private suspend fun createExecution(task: TaskEntity, conversationId: String, modelId: String?) =

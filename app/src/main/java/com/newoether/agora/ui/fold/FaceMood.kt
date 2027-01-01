@@ -96,6 +96,10 @@ internal fun latestFeeling(): Feeling = FaceMarks.latest?.let(Feeling::of) ?: Fe
 @Composable
 internal fun showsChatFace(): Boolean = foldFeature(FoldFeature.TEXT_FACE)
 
+/** As tall as the user wants it. */
+@Composable
+internal fun chatFaceHeight(): Dp = LocalFoldSettings.current.textFaceSize.dp
+
 /** The face at the end of a running answer, with a sign for what it does right now. */
 @Composable
 internal fun ChatFace(message: ChatMessage, height: Dp, modifier: Modifier = Modifier) {

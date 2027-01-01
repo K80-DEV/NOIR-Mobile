@@ -27,6 +27,12 @@ internal data class BackupSettingsSnapshot(
     fun due(now: Long) = enabled && now - lastBackup >= periodHours * 3600_000L
 }
 
+/** Why no backup could be made. Kept by name. */
+enum class BackupTrouble { FOLDER, NOTHING, SPACE, PASSWORD, OTHER }
+
+/** [failingSince] is 0 while all is well. */
+data class BackupStatus(val lastBackup: Long = 0, val failingSince: Long = 0, val trouble: BackupTrouble? = null)
+
 /**
  * Owns the scheduled-backup and retention preferences: whether the periodic backup runs, how often,
  * what it covers, where it writes, and when it last succeeded. The worker and the Data Control page
@@ -42,6 +48,27 @@ internal class SettingsBackupPreferenceStore(private val dataStore: DataStore<Pr
     val autoDeletePeriodHours: Flow<Int> = dataStore.data.map { it[AUTO_DELETE_PERIOD_HOURS] ?: DEFAULT_DELETE_PERIOD_HOURS }
     val autoBackupEncrypted: Flow<Boolean> = dataStore.data.map { !it[AUTO_BACKUP_PASSWORD].isNullOrEmpty() }
     val lastBackupTimestamp: Flow<Long> = dataStore.data.map { it[LAST_BACKUP_TIMESTAMP] ?: 0L }
+
+    val status: Flow<BackupStatus> = dataStore.data.map { prefs ->
+        val since = prefs[FAILING_SINCE] ?: 0L
+        BackupStatus(
+            prefs[LAST_BACKUP_TIMESTAMP] ?: 0L, since,
+            if (since == 0L) null else BackupTrouble.entries.firstOrNull { it.name == prefs[FAILING_WHY] } ?: BackupTrouble.OTHER,
+        )
+    }
+
+    /** True if the user has to hear of it: at first, when the reason changes, and every three days. Every hour would be a nuisance. */
+    suspend fun saveFailure(trouble: BackupTrouble, now: Long): Boolean {
+        var tell = false
+        dataStore.edit {
+            val told = it[FAILING_TOLD] ?: 0L
+            tell = it[FAILING_SINCE] == null || it[FAILING_WHY] != trouble.name || now - told !in 0 until TELL_AGAIN_MS
+            if (it[FAILING_SINCE] == null) it[FAILING_SINCE] = now
+            it[FAILING_WHY] = trouble.name
+            if (tell) it[FAILING_TOLD] = now
+        }
+        return tell
+    }
 
     suspend fun snapshot(): BackupSettingsSnapshot = dataStore.data.first().let { prefs ->
         BackupSettingsSnapshot(
@@ -97,10 +124,14 @@ internal class SettingsBackupPreferenceStore(private val dataStore: DataStore<Pr
     }
 
     suspend fun saveLastBackupTimestamp(timestamp: Long) {
-        dataStore.edit { it[LAST_BACKUP_TIMESTAMP] = timestamp }
+        dataStore.edit {
+            it[LAST_BACKUP_TIMESTAMP] = timestamp
+            it.remove(FAILING_SINCE); it.remove(FAILING_WHY); it.remove(FAILING_TOLD)
+        }
     }
 
     companion object {
+        const val TELL_AGAIN_MS = 3 * 24 * 3600_000L
         const val DEFAULT_PERIOD_HOURS = 24
         const val DEFAULT_DELETE_PERIOD_HOURS = 168
         const val DEFAULT_CATEGORIES = "conversations,memories,system_prompts,settings"

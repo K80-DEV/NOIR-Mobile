@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_last">آخر نسخة احتياطية: %1$s</string>
+    <string name="backup_none">لا توجد نسخة احتياطية بعد</string>
+    <string name="backup_failing_since">يفشل منذ: %1$s</string>
+    <string name="backup_trouble_folder">لا يمكن استخدام مجلد النسخ الاحتياطي. اختره من جديد في الأسفل.</string>
+    <string name="backup_trouble_nothing">لم يتم اختيار شيء للنسخ الاحتياطي. اختر شيئًا في الأسفل.</string>
+    <string name="backup_trouble_space">لا توجد مساحة خالية كافية للنسخة الاحتياطية.</string>
+    <string name="backup_trouble_password">لم يعد بالإمكان قراءة كلمة مرور النسخ الاحتياطي. عيّنها من جديد.</string>
+    <string name="backup_trouble_other">تعذّرت كتابة النسخة الاحتياطية. سيحاول NOIR مجددًا من تلقاء نفسه.</string>
+</resources>

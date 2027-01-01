@@ -111,6 +111,35 @@ class MemorySkillManagerPersistenceTest {
     }
 
     @Test
+    fun aWriteThatDoesNotFinishLeavesTheOldText() {
+        harnesses("unfinished").forEach { harness ->
+            harness.create("entry.md", "everything the user ever said", "")
+            // Like a full storage: the new text cannot be written.
+            val blocked = File(harness.metaFile.parentFile, ".saving/x").apply { mkdirs() }
+            assertThrows(java.io.IOException::class.java) { harness.replace("entry.md", "new") }
+            assertThrows(java.io.IOException::class.java) { harness.create("other.md", "new", "") }
+            assertEquals("everything the user ever said", harness.read("entry.md"))
+            assertFalse(harness.exists("other.md"))
+            blocked.parentFile!!.deleteRecursively()
+            harness.replace("entry.md", "new")
+            assertEquals("new", harness.read("entry.md"))
+            assertFalse(blocked.parentFile!!.exists())
+        }
+        val folder = temporaryFolder.newFolder("unfinished-active")
+        val memory = MemoryManager(context(folder))
+        memory.updateActiveMemory("first", "replace")
+        memory.updateActiveMemory("second", "append")
+        val blocked = File(folder, ".saving/x").apply { mkdirs() }
+        listOf("replace", "append", "prepend").forEach { mode ->
+            assertThrows(java.io.IOException::class.java) { memory.updateActiveMemory("third", mode) }
+        }
+        assertEquals("first\nsecond", memory.getActiveMemory())
+        blocked.parentFile!!.deleteRecursively()
+        memory.updateActiveMemory("zero", "prepend")
+        assertEquals("zero\nfirst\nsecond", memory.getActiveMemory())
+    }
+
+    @Test
     fun noOpDescriptionDoesNotRewriteMetadataOrAdvanceRevision() {
         harnesses("no-op").forEach { harness ->
             harness.create("entry.md", "body", "description")

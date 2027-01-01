@@ -22,6 +22,12 @@ Tasks that existed before stay where they were. If only the phone's connection i
 
 When a model cannot be reached, is over its limit or gives no answer, a backup model goes on where it stopped. Tool calls that already ran are not repeated. Set backup models for all Tasks, or give one Task its own list. NOIR asks before a cloud model may take over from a local one, because the prompt then leaves your device.
 
+### When a Task is cut off
+
+If the connection is lost, or Android ends the app in the middle of a scheduled Task, the Task goes on in the same chat as soon as that is possible. The AI is told to check first what is already done. A Task that ends the app again and again within minutes is given up after a few times.
+
+You can change a Task while it runs, or turn it off. The run goes on with what it was given, and the change counts from the next time on. To end the run itself, press Stop in its chat.
+
 ## Conversation Loops
 
 A Loop belongs to one conversation and starts another generation after a configured interval. It may inject a prompt on each cycle and has a maximum-cycle safety limit. Only one active Loop can belong to a conversation.

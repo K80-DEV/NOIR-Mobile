@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_last">Bản sao lưu gần nhất: %1$s</string>
+    <string name="backup_none">Chưa có bản sao lưu nào</string>
+    <string name="backup_failing_since">Thất bại từ: %1$s</string>
+    <string name="backup_trouble_folder">Không dùng được thư mục sao lưu. Hãy chọn lại ở bên dưới.</string>
+    <string name="backup_trouble_nothing">Chưa chọn gì để sao lưu. Hãy chọn ở bên dưới.</string>
+    <string name="backup_trouble_space">Không đủ dung lượng trống để sao lưu.</string>
+    <string name="backup_trouble_password">Không còn đọc được mật khẩu sao lưu. Hãy đặt lại.</string>
+    <string name="backup_trouble_other">Không ghi được bản sao lưu. NOIR sẽ tự thử lại.</string>
+</resources>

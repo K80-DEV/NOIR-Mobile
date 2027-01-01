@@ -29,6 +29,9 @@ private const val INITIAL_CONVERSATION_TITLE_MAX_CODE_POINTS = 32
 /** A reply can run to thousands of characters; the title prompt only needs its opening. */
 private const val TITLE_SOURCE_REPLY_MAX_CODE_POINTS = 1_200
 
+/** What the user wrote comes first, the text of attached files after it. */
+private const val TITLE_SOURCE_PROMPT_MAX_CODE_POINTS = 4_000
+
 private fun String.excerptCodePoints(limit: Int): String {
     if (codePointCount(0, length) <= limit) return this
     return substring(0, offsetByCodePoints(0, limit - 1)).trimEnd() + "…"
@@ -213,7 +216,7 @@ class ConversationTitleGenerator(
         val promptText = sourceEntity?.let { entity ->
             projectProviderMessages(listOf(entity), includeStoredTranscriptions = true)
                 .singleOrNull()?.let(::titleSourceText)
-        }.orEmpty()
+        }.orEmpty().excerptCodePoints(TITLE_SOURCE_PROMPT_MAX_CODE_POINTS)
         val replyText = replyEntity?.let { entity ->
             projectProviderMessages(listOf(entity), includeStoredTranscriptions = true)
                 .singleOrNull()?.let(::titleSourceText)

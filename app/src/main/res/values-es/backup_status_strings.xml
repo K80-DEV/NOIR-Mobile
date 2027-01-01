@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_last">Última copia: %1$s</string>
+    <string name="backup_none">Aún no hay ninguna copia</string>
+    <string name="backup_failing_since">Falla desde: %1$s</string>
+    <string name="backup_trouble_folder">No se puede usar la carpeta de copias. Elígela de nuevo abajo.</string>
+    <string name="backup_trouble_nothing">No hay nada elegido para la copia. Elige algo abajo.</string>
+    <string name="backup_trouble_space">No hay suficiente espacio libre para la copia.</string>
+    <string name="backup_trouble_password">Ya no se puede leer la contraseña de las copias. Defínela de nuevo.</string>
+    <string name="backup_trouble_other">No se pudo escribir la copia. NOIR lo intenta de nuevo por sí solo.</string>
+</resources>

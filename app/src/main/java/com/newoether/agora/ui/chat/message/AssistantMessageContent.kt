@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -48,6 +49,7 @@ import com.newoether.agora.model.citationRecords
 import com.newoether.agora.ui.chat.GenerationActivityDot
 import com.newoether.agora.ui.fold.ChatFace
 import com.newoether.agora.ui.fold.SpeakingFace
+import com.newoether.agora.ui.fold.chatFaceHeight
 import com.newoether.agora.ui.fold.showsChatFace
 import com.newoether.agora.ui.chat.shouldShowStreamingTailIndicator
 import com.newoether.agora.ui.common.LocalNoirHaptics
@@ -744,12 +746,14 @@ internal fun AssistantMessageContent(
                         }
                     }
                     if (showsChatFace()) SpeakingFace(message, actionCopyText.orEmpty(), speechOutput, ttsState)
+                    val face = generationActive && !isStopping && inlineActivityMode == AssistantInlineActivityMode.NONE && showsChatFace()
+                    val row by animateDpAsState(if (face) maxOf(32.dp, chatFaceHeight()) else 32.dp, label = "face")
                     Box(
-                        modifier = Modifier.fillMaxWidth().height(44.dp).padding(top = 12.dp),
+                        modifier = Modifier.fillMaxWidth().height(12.dp + row).padding(top = 12.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        if (generationActive && !isStopping && inlineActivityMode == AssistantInlineActivityMode.NONE && showsChatFace()) {
-                            ChatFace(message, 32.dp)
+                        if (face) {
+                            ChatFace(message, chatFaceHeight())
                         } else if (answerTailVisible) GenerationActivityDot()
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(2.dp),

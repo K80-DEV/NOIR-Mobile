@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_last">Letztes Backup: %1$s</string>
+    <string name="backup_none">Noch kein Backup gemacht</string>
+    <string name="backup_failing_since">Schlägt fehl seit: %1$s</string>
+    <string name="backup_trouble_folder">Der Backup-Ordner lässt sich nicht nutzen. Wähle ihn unten neu.</string>
+    <string name="backup_trouble_nothing">Es ist nichts für das Backup ausgewählt. Wähle unten etwas aus.</string>
+    <string name="backup_trouble_space">Für das Backup ist nicht genug Speicher frei.</string>
+    <string name="backup_trouble_password">Das Backup-Passwort lässt sich nicht mehr lesen. Lege es neu fest.</string>
+    <string name="backup_trouble_other">Das Backup konnte nicht geschrieben werden. NOIR versucht es von selbst wieder.</string>
+</resources>

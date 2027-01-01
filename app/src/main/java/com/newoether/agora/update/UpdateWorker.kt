@@ -12,7 +12,7 @@ import androidx.work.WorkerParameters
 import com.newoether.agora.NoirApplication
 import com.newoether.agora.R
 import com.newoether.agora.service.AutomationForegroundInfo
-import com.newoether.agora.util.DebugLog
+import com.newoether.agora.service.AutomationForegroundInfo.keepRunning
 import java.util.concurrent.TimeUnit
 
 /** Looks for a version that may be installed automatically. Exists only while something of that is turned on. */
@@ -21,17 +21,12 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val updater = (applicationContext as NoirApplication).awaitContainer()?.appUpdater ?: return Result.success()
         val info = updater.due() ?: return Result.success()
         // A download and a backup can take longer than Android allows in the background.
-        runCatching {
-            setForeground(
-                AutomationForegroundInfo.create(
-                    applicationContext, applicationContext.getString(R.string.noir_update_running),
-                    AutomationForegroundInfo.notificationId("app-update"),
-                ),
-            )
-        }.onFailure {
-            if (it is kotlinx.coroutines.CancellationException) throw it
-            DebugLog.w("Update", "No foreground service: ${it.message}")
-        }
+        keepRunning(
+            AutomationForegroundInfo.create(
+                applicationContext, applicationContext.getString(R.string.noir_update_running),
+                AutomationForegroundInfo.notificationId("app-update"),
+            ),
+        )
         return if (updater.automatic(info) || runAttemptCount >= 3) Result.success() else Result.retry()
     }
 

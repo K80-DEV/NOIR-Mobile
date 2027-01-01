@@ -613,6 +613,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                             ?: pendingToolCalls.keys.singleOrNull()
                             ?: pendingToolCalls.size
                         val pending = pendingToolCalls.getOrPut(index) { PendingToolCall() }
+                        val before = pending.id to pending.name
                         tc.id?.takeIf(String::isNotBlank)?.let { pending.id = it }
                         tc.function?.name?.takeIf(String::isNotBlank)?.let { pending.name = it }
                         tc.function?.arguments?.let {
@@ -623,7 +624,7 @@ abstract class BaseOpenAiProvider : LlmProvider {
                                 if (it is JsonPrimitive) it.content else it.toString()
                             )
                         }
-                        emitTracked(
+                        if (pending.args.isDue() || before != pending.id to pending.name) emitTracked(
                             StreamEvent.ToolCallUpdate(
                                 streamKey = pending.streamKey,
                                 id = pending.id.ifBlank { null },

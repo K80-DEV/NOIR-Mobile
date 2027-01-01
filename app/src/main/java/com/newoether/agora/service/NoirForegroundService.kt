@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
@@ -446,7 +445,7 @@ class NoirForegroundService : Service() {
             this,
             NOTIFICATION_ID,
             notification,
-            foregroundServiceType()
+            AutomationForegroundInfo.serviceType()
         )
         foregroundStarted = true
         CrashReporter.note("FGS.startForeground ok")
@@ -526,14 +525,6 @@ class NoirForegroundService : Service() {
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setContentIntent(createPendingIntent(this, 0, notificationConversationId()))
             .build()
-    }
-
-    private fun foregroundServiceType(): Int {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-        } else {
-            0
-        }
     }
 
     override fun onTimeout(type: Int, reason: Int) {

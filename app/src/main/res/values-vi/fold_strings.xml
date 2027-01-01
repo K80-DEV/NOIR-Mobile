@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">Terminal</string>
     <string name="fold_text_face">Khuôn mặt nhỏ trong chat văn bản</string>
     <string name="fold_text_face_desc">Khi AI trả lời, khuôn mặt cho biết AI đang nghĩ, dùng công cụ hay viết.</string>
+    <string name="fold_face_size">Kích thước khuôn mặt nhỏ</string>
     <string name="fold_face_page_desc">Mắt, robot, mèo, nhân vật hoặc ảnh của bạn</string>
     <string name="fold_feelings">Thể hiện cảm xúc</string>
     <string name="fold_feelings_desc">Khuôn mặt cho thấy cảm xúc của AI. NOIR yêu cầu AI ghi điều đó bằng một dấu ẩn trong câu trả lời, không cần thêm yêu cầu nào. Nếu không có dấu, khuôn mặt dựa vào emoji và từ ngữ.</string>

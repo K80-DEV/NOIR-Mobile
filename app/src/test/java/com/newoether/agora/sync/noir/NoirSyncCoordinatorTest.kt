@@ -234,6 +234,43 @@ class NoirSyncCoordinatorTest {
         assertEquals(1, sync.syncLocal(server.api, ACCOUNT, CHAT))
     }
 
+    @Test fun aFullSyncStopsOnlyWhenTheConnectionIsReallyGone() = runBlocking {
+        createChat()
+        val chats = listOf("a", "b", "c", "d")
+        chats.forEach { database.chatDao().upsertConversation(ChatEntity(it, it, lastUpdated = 1L, dataChangedAt = 1L)) }
+        var asked = 0
+        var status: Int? = null
+        coEvery { server.api.archiveState(match { it in chats }) } answers {
+            asked++
+            throw status?.let { NoirHttpException(it, "no") } ?: java.io.IOException("broken")
+        }
+        // One chat breaks off, and the server is there: the others go on, and the broken ones are named.
+        try {
+            sync.syncAll(server.api, ACCOUNT, chats + CHAT, withLibrary = false)
+            fail("Four chats did not sync")
+        } catch (_: NoirReviewException) {
+            assertEquals(4, asked)
+            assertTrue(server.manifest != null)
+        }
+        // The connection is gone after the list was read. Nobody waits for every other chat.
+        asked = 0
+        var lists = 0
+        coEvery { server.api.list(any()) } answers {
+            if (++lists > 1) throw java.io.IOException("offline")
+            NoirPage(ACCOUNT, emptyList())
+        }
+        val gone = runCatching { sync.syncAll(server.api, ACCOUNT, chats, withLibrary = false) }.exceptionOrNull()
+        assertEquals("offline", gone?.message)
+        assertEquals(1, asked)
+        // The session ended in the middle.
+        asked = 0
+        lists = 0
+        status = 401
+        val ended = runCatching { sync.syncAll(server.api, ACCOUNT, chats, withLibrary = false) }.exceptionOrNull()
+        assertEquals(401, (ended as? NoirHttpException)?.status)
+        assertEquals(1, asked)
+    }
+
     /** Attaches [file] to the question, or marks its file as missing like version 2 did. */
     private suspend fun attach(file: File?) {
         val item = AttachmentItem(originalUri = file?.let { "file://" + it.path }, type = "file", fileName = "report.pdf",

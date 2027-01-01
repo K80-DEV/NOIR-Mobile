@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_last">上次备份：%1$s</string>
+    <string name="backup_none">还没有备份</string>
+    <string name="backup_failing_since">失败开始于：%1$s</string>
+    <string name="backup_trouble_folder">无法使用备份文件夹。请在下方重新选择。</string>
+    <string name="backup_trouble_nothing">没有选择要备份的内容。请在下方选择。</string>
+    <string name="backup_trouble_space">可用空间不足，无法备份。</string>
+    <string name="backup_trouble_password">无法再读取备份密码。请重新设置。</string>
+    <string name="backup_trouble_other">无法写入备份。NOIR 会自动重试。</string>
+</resources>

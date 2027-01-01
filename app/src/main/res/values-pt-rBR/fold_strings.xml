@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">Terminal</string>
     <string name="fold_text_face">Um rostinho nas conversas por texto</string>
     <string name="fold_text_face_desc">Enquanto a IA responde, o rosto mostra se ela pensa, usa uma ferramenta ou escreve.</string>
+    <string name="fold_face_size">Tamanho do rosto pequeno</string>
     <string name="fold_face_page_desc">Olhos, robô, gato, um personagem ou sua própria imagem</string>
     <string name="fold_feelings">Mostrar emoções</string>
     <string name="fold_feelings_desc">O rosto mostra como a IA se sente. O NOIR pede que ela diga isso com uma marca oculta na resposta, sem solicitação extra. Sem a marca, o rosto segue os emojis e as palavras.</string>

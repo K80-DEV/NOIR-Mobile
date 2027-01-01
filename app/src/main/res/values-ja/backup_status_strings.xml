@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_last">最後のバックアップ: %1$s</string>
+    <string name="backup_none">バックアップはまだありません</string>
+    <string name="backup_failing_since">失敗の開始: %1$s</string>
+    <string name="backup_trouble_folder">バックアップ用フォルダーを使えません。下で選び直してください。</string>
+    <string name="backup_trouble_nothing">バックアップする項目が選ばれていません。下で選んでください。</string>
+    <string name="backup_trouble_space">バックアップに必要な空き容量がありません。</string>
+    <string name="backup_trouble_password">バックアップのパスワードを読み取れなくなりました。設定し直してください。</string>
+    <string name="backup_trouble_other">バックアップを書き込めませんでした。NOIR が自動で再試行します。</string>
+</resources>

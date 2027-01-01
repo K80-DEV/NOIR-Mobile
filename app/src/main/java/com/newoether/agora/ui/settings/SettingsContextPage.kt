@@ -84,11 +84,14 @@ fun SettingsContextPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                             steps = presets.size - 2,
                             onValueChange = sliderGate::updateFromGesture,
                             onValueChangeFinished = {
-                                if (draft != window) {
-                                    sliderGate.expectPersisted(draft, draftIndex)
-                                    viewModel.settings.setMaxContextWindow(draft)
+                                // After a tap nothing has been drawn yet, so the values above are still the old ones.
+                                val index = sliderGate.displayed
+                                val committed = presets[index.toInt().coerceIn(0, presets.lastIndex)]
+                                if (committed != window) {
+                                    sliderGate.expectPersisted(committed, index)
+                                    viewModel.settings.setMaxContextWindow(committed)
                                 } else {
-                                    sliderGate.settleWithoutWrite(window, draftIndex)
+                                    sliderGate.settleWithoutWrite(window, index)
                                 }
                             },
                         )
@@ -199,7 +202,7 @@ fun SettingsContextPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                                 steps = 0,
                                 onValueChange = { sliderGate.updateFromGesture(kotlin.math.round(it)) },
                                 onValueChangeFinished = {
-                                    val committed = draft.toInt().coerceIn(50, 100)
+                                    val committed = sliderGate.displayed.toInt().coerceIn(50, 100)
                                     if (committed != thresholdPercent) {
                                         sliderGate.expectPersisted(
                                             committed,
@@ -236,7 +239,7 @@ fun SettingsContextPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                             steps = 19,
                             onValueChange = sliderGate::updateFromGesture,
                             onValueChangeFinished = {
-                                val committed = draft.toInt()
+                                val committed = sliderGate.displayed.toInt()
                                 if (committed != retainCount) {
                                     sliderGate.expectPersisted(committed, committed.toFloat())
                                     viewModel.settings.setContextCompactRetainCount(committed)

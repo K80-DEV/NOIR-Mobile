@@ -1,6 +1,8 @@
 package com.newoether.agora.tool
 
 import com.newoether.agora.api.ToolDefinition
+import com.newoether.agora.api.ToolFunction
+import com.newoether.agora.api.ToolParameters
 import com.newoether.agora.viewmodel.GenerationContext
 import com.newoether.agora.viewmodel.GenerationToolExecutor
 import kotlinx.serialization.encodeToString
@@ -34,6 +36,19 @@ class ShellToolMinimalDefinitionsTest {
             setOf("shell_list", "shell_exec", "file_view_image", "web_search", "web_fetch"),
             names.toSet(),
         )
+    }
+
+    @Test
+    fun `a request that only writes gets no tool, also none without a switch`() {
+        val always = object : ToolProvider {
+            override fun definitions(ctx: GenerationContext) = listOf(ToolDefinition(function = ToolFunction("mail", "", ToolParameters(properties = emptyMap()))))
+            override fun handles(name: String) = name == "mail"
+            override suspend fun execute(name: String, arguments: String, ctx: GenerationContext) = "sent"
+        }
+        val executor = GenerationToolExecutor.forTest(listOf(ShellToolProvider(), WebSearchToolProvider(), always))
+        assertTrue(executor.definitions(context()).any { it.function.name == "mail" })
+        assertEquals(emptyList<ToolDefinition>(), executor.definitions(context().copy(noTools = true)))
+        assertEquals(emptyList<ToolDefinition>(), executor.minimalDefinitions(context().copy(noTools = true)))
     }
 
     @Test

@@ -26,6 +26,18 @@ class AutomationWorkerPolicyTest {
     }
 
     @Test
+    fun workIsNotOfTheKindThatEndsAfterSixHours() {
+        val special = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        listOf(34, 35, 36, 37).forEach { assertEquals(special, AutomationForegroundInfo.serviceType(it)) }
+        assertEquals(android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, AutomationForegroundInfo.serviceType(33))
+        val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
+        listOf(".service.NoirForegroundService", "androidx.work.impl.foreground.SystemForegroundService").forEach { name ->
+            val service = manifest.substringAfter("android:name=\"$name\"").substringBefore("</service>")
+            assertTrue(name, "dataSync|specialUse" in service && "PROPERTY_SPECIAL_USE_FGS_SUBTYPE" in service)
+        }
+    }
+
+    @Test
     fun automationWaitsForNetworkConnectivity() {
         assertEquals(
             NetworkType.CONNECTED,

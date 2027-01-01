@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 
 internal interface AutoBackupSchedulePort {
     fun schedule()
+    fun again()
     fun cancel()
 }
 
@@ -29,6 +30,7 @@ internal class AndroidAutoBackupSchedulePort(
     private val application: Application,
 ) : AutoBackupSchedulePort {
     override fun schedule() = AutoBackupWorker.schedule(application)
+    override fun again() = AutoBackupWorker.check(application, now = true)
     override fun cancel() = AutoBackupWorker.cancel(application)
 }
 
@@ -49,6 +51,8 @@ class DataControlController internal constructor(
 ) {
     internal val cloud get() = backupManager.cloud
     internal val server get() = backupManager.server
+    internal val backupStatus get() = backupManager.status
+    internal fun tryBackupAgain() = backupSchedule.again()
     internal fun backUpToServer() = backupManager.backUpToServer()
 
     private val _usageRows = MutableStateFlow<List<UsageLedgerRow>?>(null)

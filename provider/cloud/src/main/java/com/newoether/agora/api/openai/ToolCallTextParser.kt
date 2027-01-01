@@ -458,7 +458,7 @@ internal class OpenAiResponsesEventRouter(
         val call = findCall(event) ?: return fail(event.type, "function call item was not added")
         if (call.completed) return fail(event.type, "function call already completed")
         call.arguments.append(event.delta)
-        return listOf(call.updateEvent())
+        return if (call.arguments.isDue()) listOf(call.updateEvent()) else emptyList()
     }
 
     private fun completeArguments(event: OpenAiResponseStreamEvent): List<StreamEvent> {

@@ -17,6 +17,7 @@ import com.newoether.agora.ui.chat.GenerationActivityDot
 import com.newoether.agora.ui.fold.ChatFace
 import com.newoether.agora.ui.fold.ChatMood
 import com.newoether.agora.ui.fold.Feeling
+import com.newoether.agora.ui.fold.chatFaceHeight
 import com.newoether.agora.ui.fold.showsChatFace
 import com.newoether.agora.viewmodel.RunningJobs
 
@@ -30,7 +31,7 @@ internal fun BackgroundCommandNote(runId: String?) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showsChatFace()) ChatFace(ChatMood.WORKS, Feeling.CALM, 32.dp) else GenerationActivityDot()
+        if (showsChatFace()) ChatFace(ChatMood.WORKS, Feeling.CALM, chatFaceHeight()) else GenerationActivityDot()
         Text(
             stringResource(R.string.tool_background_job_running_default),
             style = MaterialTheme.typography.bodyMedium,

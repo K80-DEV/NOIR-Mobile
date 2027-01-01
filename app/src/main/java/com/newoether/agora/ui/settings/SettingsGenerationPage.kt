@@ -350,7 +350,7 @@ private fun GenParamSlider(
                     value = sliderPos,
                     onValueChange = sliderGate::updateFromGesture,
                     onValueChangeFinished = {
-                        val committed = sliderPos.coerceIn(valueRange.start, valueRange.endInclusive)
+                        val committed = sliderGate.displayed.coerceIn(valueRange.start, valueRange.endInclusive)
                         val shouldCommit = value != null || kotlin.math.abs(committed - defaultSliderPos) > 0.0001f
                         if (shouldCommit) {
                             if (value == null || kotlin.math.abs(value - committed) > 0.0001f) {
@@ -468,7 +468,7 @@ private fun GenParamSlider(
                     value = sliderPos,
                     onValueChange = sliderGate::updateFromGesture,
                     onValueChangeFinished = {
-                        val committedIndex = sliderPos.roundToInt().coerceIn(0, presets.lastIndex)
+                        val committedIndex = sliderGate.displayed.roundToInt().coerceIn(0, presets.lastIndex)
                         val committedValue = presets[committedIndex]
                         val shouldCommit = value != null || committedIndex != defaultIndex
                         if (shouldCommit) {

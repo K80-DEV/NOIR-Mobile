@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">터미널</string>
     <string name="fold_text_face">텍스트 채팅의 작은 얼굴</string>
     <string name="fold_text_face_desc">AI가 답하는 동안 생각 중인지, 도구를 쓰는지, 쓰고 있는지 얼굴로 보여 줍니다.</string>
+    <string name="fold_face_size">작은 얼굴 크기</string>
     <string name="fold_face_page_desc">눈, 로봇, 고양이, 캐릭터 또는 내 사진</string>
     <string name="fold_feelings">감정 표현</string>
     <string name="fold_feelings_desc">얼굴은 AI의 기분을 보여 줍니다. NOIR는 AI에게 답변 속 숨은 표시로 기분을 알려 달라고 합니다. 추가 요청은 필요하지 않습니다. 표시가 없으면 이모지와 단어를 따릅니다.</string>

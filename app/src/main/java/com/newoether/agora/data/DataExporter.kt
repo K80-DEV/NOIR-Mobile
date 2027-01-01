@@ -4,8 +4,6 @@ import android.content.Context
 import android.net.Uri
 import com.newoether.agora.automation.LoopPolicy
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable

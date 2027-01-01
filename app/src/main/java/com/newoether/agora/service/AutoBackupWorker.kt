@@ -12,6 +12,7 @@ import androidx.work.WorkerParameters
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.ExistingWorkPolicy
 import com.newoether.agora.NoirApplication
+import com.newoether.agora.service.AutomationForegroundInfo.keepRunning
 import com.newoether.agora.data.BackupResult
 import com.newoether.agora.util.DebugLog
 import java.util.concurrent.TimeUnit
@@ -35,7 +36,7 @@ class AutoBackupWorker(
 
             // A full export can exceed the background execution window on large databases,
             // so promote to a foreground service before starting it.
-            setForeground(AutomationForegroundInfo.forAutoBackup(applicationContext))
+            keepRunning(AutomationForegroundInfo.forAutoBackup(applicationContext))
 
             when (manager.checkAndBackup()) {
                 BackupResult.FAILED -> {
@@ -56,13 +57,18 @@ class AutoBackupWorker(
         private const val WORK_NAME = "auto_backup_periodic"
         private const val TAG = "auto_backup"
 
-        fun schedule(context: Context) {
+        /** [now] does not wait for the pause after a failure. */
+        fun check(context: Context, now: Boolean) {
             // Startup checks use the same foreground execution owner as periodic backups.
             WorkManager.getInstance(context).enqueueUniqueWork(
                 "auto_backup_startup",
-                ExistingWorkPolicy.KEEP,
+                if (now) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequestBuilder<AutoBackupWorker>().addTag(TAG).build(),
             )
+        }
+
+        fun schedule(context: Context) {
+            check(context, now = false)
             val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(1, TimeUnit.HOURS)
                 .setConstraints(
                     Constraints.Builder()

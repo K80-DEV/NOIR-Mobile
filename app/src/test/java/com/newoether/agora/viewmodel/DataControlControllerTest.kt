@@ -183,6 +183,7 @@ class DataControlControllerTest {
     }
 
     private class FakeAutoBackupSchedule : AutoBackupSchedulePort {
+        override fun again() = Unit
         var scheduleCount = 0
         var cancelCount = 0
 

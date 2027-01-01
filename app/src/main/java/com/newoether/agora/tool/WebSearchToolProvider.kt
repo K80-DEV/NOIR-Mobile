@@ -679,7 +679,7 @@ class WebSearchToolProvider internal constructor(private val guard: LinkCheck?) 
             )
             val page = HttpClient.fetchPage(url, headers, Constants.NETWORK_TOOL_TIMEOUT_MS, open.mayFollow, open.agreed)
                 ?: return buildJsonObject { put("type", "web_fetch"); put("url", url); put("error", "no_response") }.toString()
-            val fullText = htmlToReadableText(page.text)
+            val fullText = if (isMarkup(page.text)) htmlToReadableText(page.text) else page.text.trim()
             val text = fullText.take(maxChars)
             buildJsonObject {
                 put("type", "web_fetch")
@@ -697,6 +697,12 @@ class WebSearchToolProvider internal constructor(private val guard: LinkCheck?) 
                 put("message", e.message ?: "")
             }.toString()
         }
+    }
+
+    /** Code, JSON and Markdown stay as they are: their lines, their indents and what stands in <...> belong to them. */
+    internal fun isMarkup(text: String): Boolean {
+        val start = text.trimStart('\uFEFF', ' ', '\t', '\r', '\n').take(2000)
+        return start.startsWith("<") || Regex("<(!doctype html|html|body)\\b", RegexOption.IGNORE_CASE).containsMatchIn(start)
     }
 
     /**

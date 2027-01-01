@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 
 /** Executes one non-persisting embedding connectivity probe for the settings UI. */
 internal class RemoteEmbeddingConnectionTester(
-    private val resolveApiKey: () -> String?,
+    private val resolveApiKey: (url: String) -> String?,
     private val resolveBaseUrl: () -> String,
     private val computeEmbedding: suspend (
         text: String,
@@ -22,8 +22,8 @@ internal class RemoteEmbeddingConnectionTester(
         baseUrl: String,
         apiKey: String = "",
     ): String? {
-        val effectiveKey = apiKey.ifBlank { resolveApiKey().orEmpty() }
         val effectiveUrl = baseUrl.ifBlank(resolveBaseUrl)
+        val effectiveKey = apiKey.ifBlank { resolveApiKey(effectiveUrl).orEmpty() }
         return withContext(ioDispatcher) {
             try {
                 val result = computeEmbedding(

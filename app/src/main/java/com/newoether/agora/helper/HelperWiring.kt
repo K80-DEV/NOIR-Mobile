@@ -111,8 +111,9 @@ internal class HelperService(
                 }
             }
             if (failed.isNotEmpty()) whole = false
-            helper.store.update { old -> old.copy(seen = old.seen + (unread.keys - failed).associate { mark(it) to time }, since = old.since + (box to (old.since[box] ?: time))) }
+            // Taken in first: if Android stops NOIR in between, a mail is read twice instead of never.
             helper.offer(read)
+            helper.store.update { old -> old.copy(seen = old.seen + (unread.keys - failed).associate { mark(it) to time }, since = old.since + (box to (old.since[box] ?: time))) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {

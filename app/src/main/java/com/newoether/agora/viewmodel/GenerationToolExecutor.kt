@@ -192,6 +192,7 @@ internal class GenerationToolExecutor private constructor(
      * provider added by an extension keeps behaving exactly as it did before grouping existed.
      */
     private fun enabledProviders(context: GenerationContext): List<ToolProvider> {
+        if (context.noTools) return emptyList()
         val disabled = SessionToolGroup.fromIds(context.disabledToolGroups)
         if (disabled.isEmpty()) return providers
         return providers.filter { provider ->

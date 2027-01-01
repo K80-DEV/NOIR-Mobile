@@ -8,7 +8,6 @@ import com.newoether.agora.model.SelectedAttachment
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.File
-import java.io.IOException
 import java.io.InputStream
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap

@@ -11,24 +11,19 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import androidx.work.WorkerParameters
 import com.newoether.agora.NoirApplication
+import com.newoether.agora.service.AutomationForegroundInfo.keepRunning
 import com.newoether.agora.R
 import com.newoether.agora.data.cloud.CloudProblem
 import com.newoether.agora.data.cloud.ServerProblem
 import com.newoether.agora.ui.settings.datacontrol.cloudProblemText
 import com.newoether.agora.ui.settings.datacontrol.serverProblemText
-import com.newoether.agora.util.DebugLog
 import java.util.concurrent.TimeUnit
 
 /** Sends the newest automatic backup to Nextcloud or to the NOIR server. When Android stops it, the next run goes on with the parts that are missing. */
 class CloudBackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val manager = (applicationContext as NoirApplication).awaitContainer()?.autoBackupManager ?: return Result.failure()
-        try {
-            setForeground(AutomationForegroundInfo.forAutoBackup(applicationContext))
-        } catch (refused: IllegalStateException) {
-            // Android does not always allow it from the background. Then there are ten minutes for each run.
-            DebugLog.w("CloudBackup", "Without a foreground service: ${refused.javaClass.simpleName}")
-        }
+        keepRunning(AutomationForegroundInfo.forAutoBackup(applicationContext))
         if (inputData.getString(TARGET) == SERVER) {
             val problem = manager.sendToServer() ?: return Result.success()
             val lasting = problem !in setOf(ServerProblem.UNREACHABLE, ServerProblem.OTHER)

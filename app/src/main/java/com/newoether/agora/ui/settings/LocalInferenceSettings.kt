@@ -88,7 +88,7 @@ internal fun LocalInferenceThreadsSlider(
                     value = sliderPosition,
                     onValueChange = sliderGate::updateFromGesture,
                     onValueChangeFinished = {
-                        val committedIndex = sliderPosition.roundToInt()
+                        val committedIndex = sliderGate.displayed.roundToInt()
                             .coerceIn(presets.indices)
                         val committedValue = presets[committedIndex]
                         if (committedValue != value) {

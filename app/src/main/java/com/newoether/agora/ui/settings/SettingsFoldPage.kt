@@ -10,6 +10,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -21,11 +22,18 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.newoether.agora.R
 import com.newoether.agora.data.FoldFeature
 import com.newoether.agora.data.FoldFeature.*
 import com.newoether.agora.data.FoldSettings
 import com.newoether.agora.data.FoldSettingsStore
+import com.newoether.agora.ui.fold.ChatFace
+import com.newoether.agora.ui.fold.ChatMood
+import com.newoether.agora.ui.fold.Feeling
+import com.newoether.agora.ui.fold.LocalFoldSettings
 import com.newoether.agora.widget.setWidgetsOffered
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -166,6 +174,9 @@ internal fun SettingsFacePage(store: FoldSettingsStore, onBack: () -> Unit) {
                 }
                 faceFeatures.forEach { feature ->
                     add { FoldSwitch(feature, shown.on(feature), enabled = true) { on -> scope.launch { store.change { it.with(feature, on) } } } }
+                    if (feature == TEXT_FACE && shown.on(feature)) add {
+                        FaceSizeRow(shown) { size -> scope.launch { store.change { it.copy(textFaceSize = size) } } }
+                    }
                 }
             })
         }
@@ -184,6 +195,28 @@ internal fun FoldSwitch(feature: FoldFeature, on: Boolean, enabled: Boolean, cha
     )
 }
 
+/** The face below the slider is as big as in the chat. It is below, so that the slider stays under the finger. */
+@Composable
+internal fun FaceSizeRow(settings: FoldSettings, save: (Int) -> Unit) {
+    var moved by remember(settings.textFaceSize) { mutableFloatStateOf(settings.textFaceSize.toFloat()) }
+    val now = moved.roundToInt()
+    val title = stringResource(R.string.fold_face_size)
+    SettingsItem(
+        headlineContent = { Text(title) },
+        supportingContent = {
+            Column {
+                Slider(
+                    value = moved, onValueChange = { moved = (it / 4).roundToInt() * 4f }, onValueChangeFinished = { save(moved.roundToInt()) },
+                    valueRange = FoldSettings.TEXT_FACES.first.toFloat()..FoldSettings.TEXT_FACES.last.toFloat(), steps = 17,
+                    modifier = Modifier.semantics { contentDescription = title },
+                )
+                CompositionLocalProvider(LocalFoldSettings provides settings) { ChatFace(ChatMood.WRITES, Feeling.CALM, now.dp) }
+            }
+        },
+        leadingContent = { Icon(Icons.Rounded.PhotoSizeSelectLarge, null, tint = MaterialTheme.colorScheme.primary) },
+    )
+}
+
 /** When the layout follows the hinge: from a tenth closed to a right angle. */
 @Composable
 private fun BendRow(bend: Int, save: (Int) -> Unit) {
@@ -195,7 +228,7 @@ private fun BendRow(bend: Int, save: (Int) -> Unit) {
             Column {
                 Text(stringResource(R.string.fold_bend_desc, now, 180 - now * 180 / 100))
                 Slider(
-                    value = moved, onValueChange = { moved = (it / 5).roundToInt() * 5f }, onValueChangeFinished = { save(now) },
+                    value = moved, onValueChange = { moved = (it / 5).roundToInt() * 5f }, onValueChangeFinished = { save(moved.roundToInt()) },
                     valueRange = FoldSettings.BENDS.first.toFloat()..FoldSettings.BENDS.last.toFloat(), steps = 7,
                 )
             }

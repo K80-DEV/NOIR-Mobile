@@ -5,6 +5,8 @@ import androidx.work.WorkManager
 import com.newoether.agora.R
 import com.newoether.agora.api.ProviderDefaults
 import com.newoether.agora.data.EmbeddingCacheLocks
+import com.newoether.agora.data.ApiKeyEntry
+import com.newoether.agora.data.CustomProviderConfig
 import com.newoether.agora.data.providerReference
 import com.newoether.agora.data.EmbeddingModelConfig
 import com.newoether.agora.data.EmbeddingModelType
@@ -61,10 +63,10 @@ class RagManager(
     private val emitSnackbar: suspend (SnackbarEvent) -> Unit,
 ) {
     val activeEmbeddingModel: StateFlow<EmbeddingModelConfig?> =
-        combine(settings.embeddingModels, settings.activeEmbeddingModelId, settings.providerBaseUrls) { models, id, urls ->
+        combine(settings.embeddingModels, settings.activeEmbeddingModelId, settings.providerBaseUrls, settings.apiKeys, settings.providersOff) { models, id, _, _, _ ->
             val model = models.find { it.id == id } ?: return@combine null
             if (model.type == EmbeddingModelType.REMOTE && model.remoteBaseUrl.isBlank()) {
-                model.copy(remoteBaseUrl = ProviderDefaults.openAiCompatibleBaseUrl(urls))
+                model.copy(remoteBaseUrl = resolveEmbeddingBaseUrl())
             } else model
         }.stateIn(scope, SharingStarted.Eagerly, null)
 
@@ -689,17 +691,18 @@ class RagManager(
     // -- Embedding key / base-URL resolution ------------------------------------------------
 
     fun resolveEmbeddingApiKey(): String? {
-        val off = settings.providersOff.value
-        val customs = settings.customProviders.value
-        val keys = settings.apiKeys.value.filter { providerReference(it.provider, customs) !in off }
-        for (entry in keys) {
-            if (ProviderDefaults.isOpenAiCompatibleEmbedding(entry.provider)) return entry.key
-        }
-        return keys.firstOrNull()?.key
+        return embeddingKeyFor(activeEmbeddingModel.value?.remoteBaseUrl.orEmpty())
     }
 
+    /** The key of the provider at [url], or an empty text: no other provider may get it. */
+    fun embeddingKeyFor(url: String): String = ProviderDefaults.embeddingKey(
+        url.ifBlank(::resolveEmbeddingBaseUrl), usableKeys(), embeddingAddresses(settings.providerBaseUrls.value, settings.customProviders.value),
+    )
+
+    private fun usableKeys() = usableEmbeddingKeys(settings.apiKeys.value, settings.providersOff.value, settings.customProviders.value)
+
     fun resolveEmbeddingBaseUrl(): String =
-        ProviderDefaults.openAiCompatibleBaseUrl(settings.providerBaseUrls.value)
+        ProviderDefaults.embeddingUrl(usableKeys(), settings.providerBaseUrls.value)
 
     data class EmbeddingKeyInfo(val provider: String, val key: String, val baseUrl: String)
 
@@ -713,3 +716,13 @@ class RagManager(
         return EmbeddingKeyInfo(match.provider, match.key, baseUrl)
     }
 }
+
+/** By provider, the first key each. */
+internal fun usableEmbeddingKeys(keys: List<ApiKeyEntry>, off: Collection<String>, customs: List<CustomProviderConfig>): Map<String, String> =
+    keys.filter { it.key.isNotBlank() && providerReference(it.provider, customs) !in off }.asReversed().associate { it.provider to it.key }
+
+internal fun embeddingAddresses(baseUrls: Map<String, String>, customs: List<CustomProviderConfig>): Map<String, String> =
+    baseUrls + customs.flatMap { custom ->
+        val url = baseUrls[custom.name] ?: baseUrls[custom.providerId] ?: return@flatMap emptyList()
+        listOf(custom.name to url, custom.providerId to url)
+    }

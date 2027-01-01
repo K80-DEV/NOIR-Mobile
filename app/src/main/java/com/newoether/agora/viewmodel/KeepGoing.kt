@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.flow
  * Keeps one turn going when the AI stopped too early, without a new message from the user:
  *  - The answer reached the output limit. The AI goes on where it stopped.
  *  - The AI only wrote what it is about to do and called no tool. It is reminded once. If it then only repeats itself, nobody sees that.
+ *    "I'll get the blankets" in a friendly chat sounds the same as work. So where nothing is being worked on, it has to be clearly work,
+ *    and what the AI answers to the reminder is seen only if it then really calls a tool.
  *  - The AI used tools and then wrote nothing, or only thought.
  *  - The AI says that it stops because its output or its space is used up. There is no such end here, so it is told to go on.
  *
@@ -47,8 +49,14 @@ internal class KeepGoing(
         var path = messages
         val before = StringBuilder()
         var used: TokenUsage? = null
+        var cut: GenerationError = GenerationError.OutputTruncated(models.name, "length")
         // What is written after a reminder, until it is clear that it says something new.
         var hold: StringBuilder? = null
+        // After this reminder a tool call is what counts. Another answer would only be a second one.
+        var onlyCalls = false
+        // After the output limit some models begin their whole answer anew.
+        var mayStartOver = false
+        val working = messages.lastOrNull().belongsToWork()
         while (true) {
             val part = StringBuilder()
             var thought = false
@@ -56,14 +64,24 @@ internal class KeepGoing(
             val open = mutableSetOf<String>()
             var usage: TokenUsage? = null
             var error: GenerationError? = null
-            val gap = if (hold != null && before.isNotBlank()) "\n\n" else ""
+            val gap = if (hold != null && !mayStartOver && before.isNotBlank()) "\n\n" else ""
             val offset = before.length + gap.length
             var again = false
             /** Shows what was held back, unless it is only [DONE] or the same answer once more. */
             suspend fun letOut() {
                 val held = hold ?: return
                 hold = null
-                again = saysAgain(before.toString(), withoutThinking(held.toString()))
+                if (mayStartOver) {
+                    if (!startsOver(before.toString(), held.toString())) return emit(StreamEvent.TextChunk(held.toString()))
+                    // Only what comes after the place where the limit was is new.
+                    val rest = held.toString().substringAfter(before.takeLast(PIECE).toString(), "")
+                    part.clear()
+                    part.append(rest)
+                    again = rest.isEmpty()
+                    if (!again) emit(StreamEvent.TextChunk(rest))
+                    return
+                }
+                again = onlyCalls || saysAgain(before.toString(), withoutThinking(held.toString()))
                 if (!again) emit(StreamEvent.TextChunk(gap + held.trimStart()))
             }
             models.generateResponse(path, config.roomier()).collect { event ->
@@ -74,18 +92,21 @@ internal class KeepGoing(
                         if (held == null) emit(event)
                         else {
                             held.append(event.text)
-                            if (held.length > HELD_MOST && !saysAgain(before.toString(), withoutThinking(held.toString()))) letOut()
+                            if (!onlyCalls && held.length > HELD_MOST &&
+                                !(if (mayStartOver) startsOver(before.toString(), held.toString()) else saysAgain(before.toString(), withoutThinking(held.toString())))
+                            ) letOut()
                         }
                     }
-                    is StreamEvent.ThoughtChunk -> { thought = thought || event.thought.isNotBlank(); emit(if (hold == null) event else event.copy(title = LOOSE_ENDS)) }
+                    is StreamEvent.ThoughtChunk -> { thought = thought || event.thought.isNotBlank(); emit(if (hold == null || mayStartOver) event else event.copy(title = LOOSE_ENDS)) }
                     is StreamEvent.CitationUpdate -> emit(if (offset == 0) event else event.movedBy(offset))
                     is StreamEvent.UsageUpdate -> {
                         usage = event.usage
                         emit(StreamEvent.UsageUpdate(used?.plusRequest(event.usage) ?: event.usage))
                     }
-                    is StreamEvent.ToolCallUpdate -> { letOut(); open += event.streamKey; emit(event) }
-                    is StreamEvent.ToolCallRequest -> { letOut(); called = true; open -= event.streamKey; emit(event) }
+                    is StreamEvent.ToolCallUpdate -> { onlyCalls = false; letOut(); open += event.streamKey; emit(event) }
+                    is StreamEvent.ToolCallRequest -> { onlyCalls = false; letOut(); called = true; open -= event.streamKey; emit(event) }
                     is StreamEvent.ToolCallsRequest -> {
+                        onlyCalls = false
                         letOut()
                         called = true
                         event.calls.forEach { open -= it.streamKey }
@@ -99,7 +120,7 @@ internal class KeepGoing(
                             open.clear()
                             thought = false
                             called = false
-                            if (gap.isNotEmpty()) hold = StringBuilder()
+                            if (gap.isNotEmpty() || mayStartOver) hold = StringBuilder()
                             // The reset took back the whole answer, but only this part is written again.
                             if (before.isNotEmpty()) emit(StreamEvent.TextChunk(before.toString()))
                         }
@@ -116,7 +137,10 @@ internal class KeepGoing(
                 emit(StreamEvent.Error(failure))
                 return@flow
             }
-            if (again && !called && open.isEmpty()) return@flow
+            if (again && !called && open.isEmpty()) {
+                if (mayStartOver) emit(StreamEvent.Error(cut))
+                return@flow
+            }
             val visible = withoutThinking(part.toString())
             val why = when {
                 failure != null -> {
@@ -137,8 +161,8 @@ internal class KeepGoing(
                 }
                 called || open.isNotEmpty() -> { reminders = 0; cuts = 0; return@flow }
                 !mayRemind || config.tools.isNullOrEmpty() || reminders >= MAX_REMINDERS -> return@flow
-                onlyAnnounced(visible) -> Why.SAID
-                endsForRoom(visible) -> Why.ROOM
+                onlyAnnounced(visible, working) -> Why.SAID
+                endsForRoom(visible, working) -> Why.ROOM
                 visible.isBlank() && before.isBlank() && messages.lastOrNull()?.id.orEmpty().startsWith(Constants.RESULT_MSG_PREFIX) -> Why.EMPTY
                 else -> return@flow
             }
@@ -150,7 +174,14 @@ internal class KeepGoing(
             path = path + note(path, Participant.USER, why.text())
             before.append(gap).append(part)
             used = usage?.let { used?.plusRequest(it) ?: it } ?: used
-            hold = StringBuilder().takeIf { why == Why.SAID || why == Why.ROOM }
+            mayStartOver = why == Why.LENGTH && !working
+            if (failure != null) cut = failure
+            hold = StringBuilder().takeIf { why == Why.SAID || why == Why.ROOM || mayStartOver }
+            onlyCalls = when (why) {
+                Why.SAID -> !working && !promisesText(visible)
+                Why.ROOM -> !endsForRoom(visible, working = false)
+                else -> false
+            }
             beforeRequest()
         }
     }
@@ -161,6 +192,10 @@ internal class KeepGoing(
         cuts < 4 -> copy(maxTokens = null)
         else -> copy(maxTokens = null, thinkingLevel = "low", thinkingBudgetTokens = minOf(thinkingBudgetTokens, 2048))
     }
+
+    /** A task, a loop, or an answer in which tools have run. In any other chat the user is there and simply talks. */
+    private fun ChatMessage?.belongsToWork() = this != null &&
+        (source != null || id.startsWith(Constants.RESULT_MSG_PREFIX) || id.startsWith(Constants.COMPACT_MSG_PREFIX))
 
     /** Only for this request. The prefix keeps the user's templates away from it. */
     private fun note(path: List<ChatMessage>, from: Participant, text: String): ChatMessage {
@@ -236,6 +271,15 @@ internal class KeepGoing(
                 "|verific|procur|l(?:er|endo)\\b|escrev|execut|come\u00e7|controll|cerc|legg|scriv|apr[io]|esegu|inizi)",
             RegexOption.IGNORE_CASE,
         )
+        // Where nothing is being worked on. "I'll get the blankets" or "I'll check on you later" is no work.
+        private val CLEAR_WORK = Regex(
+            "\\b(?:check|inspect|examin|investigat|analy[sz]|review|verif|test|run(?:ning)? (?:the|a|an|it|that|this|these|those|some|all)\\b|search|look|fetch|download|upload|install|updat|fix|edit|delet|renam|build|compil|deploy|configur|set up|continu|proceed|query|scan|convert|calculat|moving on|get started|start (?:with|by)|write|writing|draft|creat|generat|call the|use the)",
+            RegexOption.IGNORE_CASE,
+        )
+        private val TO_SOMEBODY = Regex("\\b(?:check|look|test|fix|build|writ|draft|creat|updat|review|search)\\w*(?:\\s+(?:at|on|in on|after|to))?\\s+(?:you|us|me|him|her)\\b(?!r)", RegexOption.IGNORE_CASE)
+        private val TO_SOMEBODY_OTHER = Regex("\\b(?:dir|dich|euch|uns|te|ti|vous|toi|voc[\\u00ea]|nos|tu)\\b", RegexOption.IGNORE_CASE)
+        /** For these, the text itself can be what is still missing. */
+        private val WRITES = Regex("\\b(?:write|writing|draft|creat|generat|continu|proceed|moving on|calculat|convert|schreib|erstell|mache? weiter|escrib|\\u00e9cri|escrev|scriv)", RegexOption.IGNORE_CASE)
         private val WAITS = Regex(
             "\\?|\\b(?:if you|when you|once you|whenever|as soon as you|after you|unless|let me know|tell me" +
                 "|your (?:reply|answer|go|ok|approval|call)|wait(?:ing)? (?:for|until)|be here|remember" +
@@ -247,16 +291,27 @@ internal class KeepGoing(
         private val SENTENCES = Regex("(?<=[.!?\u3002\uff01\uff1f])\\s+")
         private val CALL_AS_TEXT = Regex("<\\W{0,3}(?:tool_call|function|invoke|DSML)|\\{\\s*\"name\"\\s*:", RegexOption.IGNORE_CASE)
 
-        /** True if [text] ends with something the AI is about to do. The same rules as on the NOIR server. */
-        internal fun onlyAnnounced(text: String): Boolean {
+        private fun lastSentence(text: String) =
+            text.trimEnd().split(LAST_BLOCK).last().trim().split(SENTENCES).last().trim(' ', '*', '_', '`')
+
+        private fun hasColon(sentence: String) = sentence.endsWith(":") || sentence.endsWith("\uff1a")
+
+        /**
+         * True if [text] ends with something the AI is about to do. Where nothing is being worked on, it has to be clearly work.
+         * The same rules as on the NOIR server.
+         */
+        internal fun onlyAnnounced(text: String, working: Boolean = true): Boolean {
             val said = text.trimEnd()
             if (said.isEmpty() || said.endsWith("```") || CALL_AS_TEXT.containsMatchIn(said)) return false
-            val last = said.split(LAST_BLOCK).last().trim()
-            val sentence = last.split(SENTENCES).last().trim(' ', '*', '_', '`')
+            val sentence = lastSentence(said)
             if (WAITS.containsMatchIn(sentence)) return false
-            return listOf(":", "\uff1a").any(sentence::endsWith) || GOES_ON.containsMatchIn(sentence) ||
-                GOES_ON_OTHER.containsMatchIn(sentence) && WORK_OTHER.containsMatchIn(sentence)
+            return hasColon(sentence) ||
+                GOES_ON.containsMatchIn(sentence) && (working || CLEAR_WORK.containsMatchIn(sentence) && !TO_SOMEBODY.containsMatchIn(sentence)) ||
+                GOES_ON_OTHER.containsMatchIn(sentence) && WORK_OTHER.containsMatchIn(sentence) && (working || !TO_SOMEBODY_OTHER.containsMatchIn(sentence))
         }
+
+        /** True if what comes after [text] can be meant for the user, and not only a tool call. */
+        internal fun promisesText(text: String): Boolean = lastSentence(text).let { hasColon(it) || WRITES.containsMatchIn(it) }
 
         private const val LIMIT_WORD = "(?:output|token|response|message|context|length|space|turn|step|reply|answer)s?(?:[ -](?:output|token|length|size|context|window|space))?[ -]" +
             "(?:budget|limit|constraint|allowance|capacity|window)s?"
@@ -269,10 +324,19 @@ internal class KeepGoing(
             RegexOption.IGNORE_CASE,
         )
 
-        /** True if [text] ends because the AI thinks that it has no room left. The same rules as on the NOIR server. */
-        internal fun endsForRoom(text: String): Boolean {
+        private val STOPS = Regex("\\b(?:continue|stop|pause|pick (?:it|this|that) up|(?:next|new) (?:message|turn|response|reply|session)|remaining|weiter|h\\u00f6re|pausier)", RegexOption.IGNORE_CASE)
+        private val NOT_FULL = Regex("\\b(?:nowhere|no longer|never|nothing|not|far|\\w+n['\\u2019]t)\\b(?:\\s+\\w+){0,2}?\\s+(?:near|close|from|hit|reach|run|ran|exceed|out)\\b", RegexOption.IGNORE_CASE)
+
+        /**
+         * True if [text] ends because the AI thinks that it has no room left. Many chats are about limits, so where nothing is being
+         * worked on, it also has to say that it stops. The same rules as on the NOIR server.
+         */
+        internal fun endsForRoom(text: String, working: Boolean = true): Boolean {
             val said = text.trimEnd()
-            return !said.endsWith("```") && ENDS_FOR_ROOM.containsMatchIn(said.takeLast(500))
+            if (said.endsWith("```")) return false
+            val end = said.takeLast(500)
+            val found = ENDS_FOR_ROOM.find(end) ?: return false
+            return !NOT_FULL.containsMatchIn(found.value) && (working || STOPS.containsMatchIn(end.substring(found.range.first)))
         }
 
         /** True if most of [part] was written before, in [before] or in itself. A model that is stuck writes the same without end. */
@@ -280,6 +344,15 @@ internal class KeepGoing(
             val all = before + part
             val starts = (before.length..all.length - PIECE step maxOf(PIECE, part.length / 40)).toList()
             return starts.size >= 4 && 10 * starts.count { all.indexOf(all.substring(it, it + PIECE)) < it } >= 7 * starts.size
+        }
+
+        /** True if [text] begins like [before] did, instead of going on where that ended. */
+        internal fun startsOver(before: String, text: String): Boolean {
+            val new = withoutThinking(text).lowercase().replace(NO_WORD, "").take(200)
+            val old = withoutThinking(before).lowercase().replace(NO_WORD, "").take(new.length * 3 / 2)
+            if (new.length < 60 || old.length < 60) return false
+            val pieces = new.windowed(8)
+            return 10 * pieces.count { it in old } >= 6 * pieces.size
         }
 
         private const val PIECE = 40

@@ -680,7 +680,7 @@ class ChatViewModel internal constructor(
     internal val sshHostKeyVerifier = SshHostKeyVerifier()
     internal val remoteEmbeddingConnectionTester by lazy {
         RemoteEmbeddingConnectionTester(
-            resolveApiKey = ragManager::resolveEmbeddingApiKey,
+            resolveApiKey = ragManager::embeddingKeyFor,
             resolveBaseUrl = ragManager::resolveEmbeddingBaseUrl,
         )
     }

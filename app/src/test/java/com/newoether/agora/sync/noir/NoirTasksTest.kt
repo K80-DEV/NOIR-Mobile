@@ -20,6 +20,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -117,6 +120,28 @@ class NoirTasksTest {
         there.remove("mine")
         noir.sync()
         assertTrue("mine" in there)
+    }
+
+    @Test fun whatChangesDuringARoundIsSentRightAfterIt() = runBlocking {
+        val asked = CompletableDeferred<Unit>()
+        val answer = CompletableDeferred<Unit>()
+        var lists = 0
+        coEvery { api.tasks() } coAnswers {
+            val list = NoirTaskList(there.values.toList(), "UTC")
+            if (++lists == 1) { asked.complete(Unit); answer.await() }
+            list
+        }
+        // Unconfined: the wish is noted before refresh() returns.
+        val here = NoirTasks(connection, tasks, CoroutineScope(scope.coroutineContext + Dispatchers.Unconfined), "Phone (1a2b)", kept,
+            storeShared = { tasks.upsertTask(it) }, dropShared = { tasks.deleteTask(it) })
+        val round = scope.async { here.sync() }
+        asked.await()
+        here.refresh()
+        answer.complete(Unit)
+        withTimeout(10_000) { round.await() }
+        assertEquals(2, lists)
+        here.sync()
+        assertEquals("only one more round", 3, lists)
     }
 
     @Test fun withoutTheServerNothingIsLost() = runBlocking {

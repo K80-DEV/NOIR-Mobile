@@ -13,6 +13,8 @@ import com.newoether.agora.util.Constants
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -44,6 +46,9 @@ class TaskBackupsTest {
         override suspend fun has(conversationId: String) = conversationId in cutOff
         override suspend fun take(conversationId: String) = cutOff.remove(conversationId)
     }
+    private var now = 1_000_000L
+    private val open = OpenRuns(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
+        .getSharedPreferences("open", 0)) { now }
     private val messages = mutableListOf<MessageContextTopology>()
 
     private fun message(id: String, status: MessageStatus) = MessageContextTopology(
@@ -67,7 +72,7 @@ class TaskBackupsTest {
             plan.getValue(model)
         }
         return TaskManager(repository, conversations, engine, backgroundScope, server = server,
-            modelOrder = { models.toList() }, continuation = { "go on: $it" }, cutOff = cut)
+            modelOrder = { models.toList() }, continuation = { "go on: $it" }, cutOff = cut, openRuns = open)
     }
 
     private val failed = TaskExecutionEngine.Result.Failure("over the limit")
@@ -112,6 +117,44 @@ class TaskBackupsTest {
         assertTrue(manager.executeById("task", "run", stored.nextRunAt) is TaskManager.ExecutionResult.Success)
         assertEquals(listOf<Pair<String?, String>>("a" to com.newoether.agora.viewmodel.AnswerGoesOn.NOTE), asked)
         coVerify(exactly = 0) { conversations.deleteConversation(any()) }
+    }
+
+    @Test fun aRunThatAndroidStoppedGoesOnInItsChat() = runTest {
+        val manager = manager("a")
+        val working = kotlinx.coroutines.CompletableDeferred<Unit>()
+        coEvery { engine.runOnceWithAutomationGuardsHeld(any(), any(), any(), any(), any(), any(), any()) } coAnswers {
+            asked += arg<String?>(2) to arg<String>(1)
+            coEvery { conversations.getConversation("run") } returns ChatEntity("run", "Task", taskId = "task")
+            messages += message(Constants.TOOL_MSG_PREFIX + asked.size, MessageStatus.SUCCESS)
+            working.complete(Unit)
+            try { if (asked.size == 1) kotlinx.coroutines.awaitCancellation() } catch (stopped: kotlinx.coroutines.CancellationException) {
+                messages += message("half", MessageStatus.STOPPED); throw stopped
+            }
+            // The first try after that fails: what Android stopped must not count as stopped by the user.
+            if (asked.size == 2) failed else done
+        }
+        val worker = backgroundScope.launch { manager.executeById("task", "run", minute) }
+        working.await()
+        // Saved while it runs, with another time, and nobody waits for the run to end.
+        manager.saveTask(stored.copy(cronExpr = "0 9 * * *", prompt = "New"))
+        assertEquals("New", stored.prompt)
+        assertTrue(worker.isActive)
+        worker.cancelAndJoin()
+        now += 3 * 3600_000
+        assertTrue(manager.executeById("task", "run", minute) is TaskManager.ExecutionResult.Success)
+        assertEquals(listOf("Do it", OpenRuns.NOTE, "go on: over the limit"), asked.map { it.second })
+        coVerify(exactly = 0) { conversations.deleteConversation(any()) }
+        assertEquals("finished, so it is over", false, open.has("run"))
+    }
+
+    @Test fun aRunThatAlwaysEndsTheAppAtOnceIsGivenUp() {
+        repeat(6) { open.begin("x"); now += 1_000 }
+        assertEquals(false, open.has("x"))
+        now += 10 * 60_000
+        assertTrue("it worked for a while", open.has("x"))
+        now += 15L * 24 * 3600_000
+        open.begin("y")
+        assertEquals(false, open.has("x"))
     }
 
     @Test fun aRunByHandGoesOnButAScheduledOneIsLeftToItsWorker() = runTest {

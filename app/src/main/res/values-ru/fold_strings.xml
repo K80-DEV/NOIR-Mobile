@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">Терминал</string>
     <string name="fold_text_face">Маленькое лицо в текстовых чатах</string>
     <string name="fold_text_face_desc">Пока ИИ отвечает, лицо показывает, думает ли он, использует инструмент или пишет.</string>
+    <string name="fold_face_size">Размер маленького лица</string>
     <string name="fold_face_page_desc">Глаза, робот, кошка, персонаж или своя картинка</string>
     <string name="fold_feelings">Показывать чувства</string>
     <string name="fold_feelings_desc">Лицо показывает, что чувствует ИИ. NOIR просит отмечать это скрытой меткой в ответе, без дополнительного запроса. Если метки нет, лицо следует за эмодзи и словами.</string>

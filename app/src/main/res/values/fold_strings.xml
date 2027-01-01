@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">Terminal</string>
     <string name="fold_text_face">A small face in text chats</string>
     <string name="fold_text_face_desc">While the AI answers, the face shows whether it thinks, uses a tool or writes.</string>
+    <string name="fold_face_size">Size of the small face</string>
     <string name="fold_face_page_desc">Eyes, robot, cat, a character or your own picture</string>
     <string name="fold_feelings">Show feelings</string>
     <string name="fold_feelings_desc">The face follows how the AI feels. NOIR asks it to say so with a hidden mark in its answer, which needs no extra request. Without a mark, the face goes by emojis and words.</string>

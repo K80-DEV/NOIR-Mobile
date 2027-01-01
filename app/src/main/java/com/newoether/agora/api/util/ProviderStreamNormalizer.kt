@@ -47,8 +47,9 @@ internal class ProviderStreamNormalizer(
     private val nativeFingerprintsById = mutableMapOf<String, ToolFingerprint?>()
     private val inlineThought = StringBuilder()
     private val nativeThought = StringBuilder()
-    private var inlineVisibleProjection = ""
-    private var nativeVisibleProjection = ""
+    /** What was passed on of each. Null while that is all of it, as long as thinking comes in one way only. */
+    private var inlineVisibleProjection: String? = null
+    private var nativeVisibleProjection: String? = null
     private var structuredMetadata = ThoughtMetadata(null, null)
     private var toolProbe = ToolProbe.UNDECIDED
     private var malformedTextTool = false
@@ -222,6 +223,13 @@ internal class ProviderStreamNormalizer(
         downstream: suspend (StreamEvent) -> Unit,
     ) {
         if (content.isEmpty()) return
+        // The usual case. Comparing everything with everything for each word would copy it all again and again.
+        if (nativeThought.isEmpty()) {
+            inlineThought.append(content)
+            downstream(StreamEvent.ThoughtChunk(content))
+            return
+        }
+        val shown = inlineVisibleProjection ?: inlineThought.toString()
         inlineThought.append(content)
         val inline = inlineThought.toString()
         val native = nativeThought.toString()
@@ -231,7 +239,7 @@ internal class ProviderStreamNormalizer(
             inline.startsWith(native) -> inline.removePrefix(native)
             else -> inline
         }
-        extension(target, inlineVisibleProjection).takeIf(String::isNotEmpty)?.let {
+        extension(target, shown).takeIf(String::isNotEmpty)?.let {
             downstream(StreamEvent.ThoughtChunk(it))
         }
         inlineVisibleProjection = target
@@ -243,6 +251,12 @@ internal class ProviderStreamNormalizer(
         signature: String?,
         downstream: suspend (StreamEvent) -> Unit,
     ) {
+        if (inlineThought.isEmpty()) {
+            nativeThought.append(content)
+            if (content.isNotEmpty() || title != null || signature != null) downstream(StreamEvent.ThoughtChunk(content, title, signature))
+            return
+        }
+        val shown = nativeVisibleProjection ?: nativeThought.toString()
         if (content.isNotEmpty()) nativeThought.append(content)
         val native = nativeThought.toString()
         val inline = inlineThought.toString()
@@ -252,7 +266,7 @@ internal class ProviderStreamNormalizer(
             native.startsWith(inline) -> native.removePrefix(inline)
             else -> native
         }
-        val delta = extension(target, nativeVisibleProjection)
+        val delta = extension(target, shown)
         if (delta.isNotEmpty()) {
             downstream(StreamEvent.ThoughtChunk(delta, title, signature))
         } else if (title != null || signature != null) {

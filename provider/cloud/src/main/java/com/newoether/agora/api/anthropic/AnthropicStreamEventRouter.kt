@@ -134,7 +134,7 @@ internal class AnthropicStreamEventRouter {
                     "input_json_delta" -> {
                         val tool = toolBlocks[index] ?: return@buildList
                         tool.arguments.append(delta.partialJson)
-                        add(tool.updateEvent())
+                        if (tool.arguments.isDue()) add(tool.updateEvent())
                     }
 
                     "signature_delta" -> {
@@ -313,7 +313,7 @@ internal class AnthropicStreamEventRouter {
             "tool_use" -> {
                 val tool = toolBlocks[index] ?: return
                 tool.arguments.append(delta.partialJson)
-                output += tool.updateEvent()
+                if (tool.arguments.isDue()) output += tool.updateEvent()
             }
 
             "thinking" -> {

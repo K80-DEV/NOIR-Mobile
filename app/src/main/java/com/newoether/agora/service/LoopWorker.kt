@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.newoether.agora.NoirApplication
+import com.newoether.agora.service.AutomationForegroundInfo.keepRunning
 import com.newoether.agora.data.CustomProviderConfig
 import com.newoether.agora.data.replaceCustomProviderIdsForDisplay
 import com.newoether.agora.util.DebugLog
@@ -37,14 +38,17 @@ class LoopWorker(
         var customProviders = emptyList<CustomProviderConfig>()
 
         return try {
-            setForeground(getForegroundInfo())
+            keepRunning(getForegroundInfo())
             val container = (applicationContext as NoirApplication)
                 .awaitContainer()
                 ?: return Result.failure(workDataOf(KEY_ERROR to "Database unavailable"))
             customProviders = container.settingsRepository.customProviders.value
             // A model-level Failure is a completed attempt: LoopManager counts it and schedules
             // the next cycle. Retrying it here could append a duplicate turn to the conversation.
-            var outcome = container.loopManager.executeByConversationId(conversationId, scheduledAt)
+            // Android stopped this worker in the middle of a step, for example because the connection was lost: the next step
+            // of the long task begins now and not only when the timer set for that case rings.
+            val again = runAttemptCount > 0 && container.loopManager.hurryLong(conversationId)
+            var outcome = container.loopManager.executeByConversationId(conversationId, if (again) 0L else scheduledAt)
             // The steps of a long task follow on each other here. Between two alarms Android may wait for minutes.
             while (true) {
                 val finished = outcome as? com.newoether.agora.automation.LoopManager.ExecutionResult.Finished ?: break

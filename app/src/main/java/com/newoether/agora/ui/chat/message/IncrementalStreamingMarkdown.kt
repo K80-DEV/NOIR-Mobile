@@ -202,7 +202,8 @@ internal class StreamingTailFadeTracker {
         require(nowMs >= 0L)
         pruneSolidPrefix(nowMs)
         val textCodePoints = text.codePointCount(0, text.length)
-        val newDeltas = textDeltas.orEmpty().filter { delta ->
+        // New ones are always at the end, so a long answer is not searched from its beginning every time.
+        val newDeltas = textDeltas.orEmpty().takeLastWhile { delta ->
             delta.sequence !in publishedDeltaSequences
         }
         val newDeltaCodePoints = newDeltas.fold(0) { total, delta ->

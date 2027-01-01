@@ -9,6 +9,8 @@ data class GenerationContext(
     val phoneAllowAutomation: Boolean = false,
     val phoneReady: Boolean = false,
     val automationCaller: Boolean = false,
+    /** For a request that only writes, such as a summary. Also counts for tools that have no switch in here. */
+    val noTools: Boolean = false,
     val conversationId: String? = null,
     /** For the tool that opens what was compacted out of this chat. Null without it. */
     val lookBack: NotebookSettings? = null,

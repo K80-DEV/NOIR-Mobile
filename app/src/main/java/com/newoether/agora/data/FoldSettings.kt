@@ -71,6 +71,8 @@ data class FoldSettings(
     val share: Float = 0.5f,
     /** How far the phone has to be closed, in percent, until it counts as bent. 0 is flat, 100 is shut. */
     val bend: Int = 20,
+    /** How tall the small face in text chats is, in dp. */
+    @SerialName("text_face_size") val textFaceSize: Int = 32,
     @SerialName("face") val faceKey: String = FaceKind.EYES.key,
     @SerialName("face_color") val faceColorKey: String = FaceColor.NEON.key,
     /** When the own picture was chosen. 0 if there is none. */
@@ -93,11 +95,13 @@ data class FoldSettings(
     fun checked(): FoldSettings = copy(
         share = if (share.isNaN()) 0.5f else share.coerceIn(SHARES),
         bend = bend.coerceIn(BENDS),
+        textFaceSize = textFaceSize.coerceIn(TEXT_FACES),
     )
 
     companion object {
         val SHARES = 0.3f..0.7f
         val BENDS = 10..50
+        val TEXT_FACES = 24..96
     }
 }
 

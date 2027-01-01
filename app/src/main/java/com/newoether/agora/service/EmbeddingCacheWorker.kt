@@ -15,7 +15,8 @@ import com.newoether.agora.api.EmbeddingClient
 import com.newoether.agora.api.LlamaEngine
 import com.newoether.agora.api.ProviderDefaults
 import com.newoether.agora.data.EmbeddingIndexer
-import com.newoether.agora.data.providerReference
+import com.newoether.agora.viewmodel.embeddingAddresses
+import com.newoether.agora.viewmodel.usableEmbeddingKeys
 import com.newoether.agora.data.EmbeddingModelConfig
 import com.newoether.agora.data.EmbeddingModelType
 import com.newoether.agora.data.SettingsManager
@@ -622,21 +623,15 @@ class EmbeddingCacheWorker(
             check(localModelReady(model.localFilePath)) { "Local model file not found" }
             return null
         }
-        val apiKey = model.remoteApiKey.ifBlank { resolveApiKey(settingsManager) ?: "" }
-        check(apiKey.isNotBlank()) { "No API key configured" }
-        return apiKey to model.remoteBaseUrl.ifBlank { resolveBaseUrl(settingsManager) }
-    }
-
-    private suspend fun resolveApiKey(settingsManager: SettingsManager): String? {
-        val off = settingsManager.providerListStore.providersOff.first()
+        if (model.remoteApiKey.isNotBlank() && model.remoteBaseUrl.isNotBlank()) return model.remoteApiKey to model.remoteBaseUrl
         val customs = settingsManager.customProviders.first()
-        val keys = settingsManager.apiKeys.first().filter { providerReference(it.provider, customs) !in off }
-        return keys.firstOrNull { ProviderDefaults.isOpenAiCompatibleEmbedding(it.provider) }?.key
-            ?: keys.firstOrNull()?.key
+        val keys = usableEmbeddingKeys(settingsManager.apiKeys.first(), settingsManager.providerListStore.providersOff.first(), customs)
+        val urls = settingsManager.providerBaseUrls.first()
+        val url = model.remoteBaseUrl.ifBlank { ProviderDefaults.embeddingUrl(keys, urls) }
+        val apiKey = model.remoteApiKey.ifBlank { ProviderDefaults.embeddingKey(url, keys, embeddingAddresses(urls, customs)) }
+        check(apiKey.isNotBlank() || !ProviderDefaults.embeddingNeedsKey(url)) { "No API key configured" }
+        return apiKey to url
     }
-
-    private suspend fun resolveBaseUrl(settingsManager: SettingsManager): String =
-        ProviderDefaults.openAiCompatibleBaseUrl(settingsManager.providerBaseUrls.first())
 
     companion object {
         const val KEY_MODEL_ID = "model_id"

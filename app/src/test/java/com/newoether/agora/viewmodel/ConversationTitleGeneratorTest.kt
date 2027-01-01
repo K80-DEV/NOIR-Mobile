@@ -305,5 +305,12 @@ class ConversationTitleGeneratorTest {
         assertTrue(!automatic.contains("Assistant:"))
         assertTrue(manual.contains("User: Hello"))
         assertTrue(manual.contains("Assistant: The reply body"))
+
+        // The whole text of an attached book costs a lot and does not make a better title.
+        coEvery { dao.getMessage("user") } returns user.copy(text = "What is this book about?" + " word".repeat(100_000))
+        generator.generateAndPersist("conversation")
+        val long = prompts[2].single().text
+        assertTrue(long.contains("What is this book about?"))
+        assertTrue("${long.length}", long.length < 5_000)
     }
 }

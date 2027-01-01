@@ -29,6 +29,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+internal class BackupFailed(val trouble: BackupTrouble, cause: Throwable? = null) : java.io.IOException(trouble.name, cause)
+
 enum class BackupResult { NOT_DUE, SUCCESS, FAILED }
 
 class AutoBackupManager internal constructor(
@@ -43,6 +45,21 @@ class AutoBackupManager internal constructor(
         private val backupMutex = Mutex()
         private const val NOTIFICATION_ID = 1001
         private const val CHANNEL_ID = "auto_backup"
+
+        internal fun troubleText(trouble: BackupTrouble): Int = when (trouble) {
+            BackupTrouble.FOLDER -> R.string.backup_trouble_folder
+            BackupTrouble.NOTHING -> R.string.backup_trouble_nothing
+            BackupTrouble.SPACE -> R.string.backup_trouble_space
+            BackupTrouble.PASSWORD -> R.string.backup_trouble_password
+            BackupTrouble.OTHER -> R.string.backup_trouble_other
+        }
+
+        internal fun troubleOf(error: Throwable): BackupTrouble {
+            val causes = generateSequence(error) { it.cause }.take(8).toList()
+            return causes.firstNotNullOfOrNull { (it as? BackupFailed)?.trouble }
+                ?: if (causes.any { (it as? android.system.ErrnoException)?.errno == android.system.OsConstants.ENOSPC || "ENOSPC" in it.message.orEmpty() }) BackupTrouble.SPACE
+                else BackupTrouble.OTHER
+        }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -67,6 +84,8 @@ class AutoBackupManager internal constructor(
             folder = ServerBackup.folder(context),
         )
     }
+
+    internal val status get() = settingsManager.backupPreferenceStore.status
 
     private suspend fun newestBackup(): BackupEntry? {
         val directory = settingsManager.backupPreferenceStore.snapshot().directory.trim()
@@ -160,11 +179,20 @@ class AutoBackupManager internal constructor(
     private suspend fun performBackup(config: BackupSettingsSnapshot, prefix: String = NOIR_BACKUP_PREFIX): BackupOutcome? =
         com.newoether.agora.service.WorkInProgress.during { writeBackup(config, prefix) }
 
+    /** The one before an update is told of every time, because the user waits for it. */
+    private suspend fun failed(error: Throwable, prefix: String) {
+        val trouble = troubleOf(error)
+        DebugLog.e("AutoBackup", "Backup failed: $trouble", error)
+        val tell = prefix != NOIR_BACKUP_PREFIX ||
+            try { settingsManager.backupPreferenceStore.saveFailure(trouble, System.currentTimeMillis()) } catch (_: java.io.IOException) { true }
+        if (tell) sendNotification(context.getString(R.string.auto_backup_failed_title), context.getString(troubleText(trouble)))
+    }
+
     private suspend fun writeBackup(config: BackupSettingsSnapshot, prefix: String): BackupOutcome? =
         withContext(Dispatchers.IO) {
             try {
-                val target = resolveBackupTarget(config.directory.trim()) ?: return@withContext null
-                val password = config.password()
+                val target = resolveBackupTarget(config.directory.trim())
+                val password = try { config.password() } catch (error: Exception) { throw BackupFailed(BackupTrouble.PASSWORD, error) }
                 val baseline = target.baseline()
                 try {
                     exportBackup(target, baseline, config.categories, prefix, password)
@@ -174,8 +202,10 @@ class AutoBackupManager internal constructor(
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                DebugLog.e("AutoBackup", "Backup failed", e)
-                sendFailureNotification(e.localizedMessage ?: "Auto backup failed")
+                failed(e, prefix)
+                null
+            } catch (e: OutOfMemoryError) {
+                failed(e, prefix)
                 null
             }
         }
@@ -186,7 +216,7 @@ class AutoBackupManager internal constructor(
         selection: String,
         prefix: String,
         password: String?,
-    ): BackupOutcome? {
+    ): BackupOutcome {
         val categoryKeys = selection
             .split(",").map { it.trim() }.filter { it.isNotBlank() }.toSet()
 
@@ -194,7 +224,7 @@ class AutoBackupManager internal constructor(
             .mapNotNull { DataExporter.ExportCategory.fromManifestKey(it) }
             .toSet()
 
-        if (categories.isEmpty()) return null
+        if (categories.isEmpty()) throw BackupFailed(BackupTrouble.NOTHING)
 
         // Honor the user's auto-backup category selection, including API keys (the dialog
         // shows an explicit warning when that box is checked).
@@ -230,10 +260,7 @@ class AutoBackupManager internal constructor(
             writeWith(null)
         }
         val export = result.takeIf { written }
-        if (export == null) {
-            sendFailureNotification("Failed to finalize backup file")
-            return null
-        }
+        if (export == null) throw BackupFailed(BackupTrouble.FOLDER)
         DebugLog.d(
             "AutoBackup",
             "Backup created in ${System.currentTimeMillis() - startedAt} ms " +
@@ -243,12 +270,12 @@ class AutoBackupManager internal constructor(
         return BackupOutcome(export, target)
     }
 
-    private fun resolveBackupTarget(stored: String): AutoBackupTarget? {
+    private fun resolveBackupTarget(stored: String): AutoBackupTarget {
         // Storage Access Framework tree picked in settings.
         if (stored.startsWith("content://")) {
             val tree = runCatching { SafBackupTarget(context, Uri.parse(stored)) }.getOrNull()
             if (tree != null && runCatching { tree.entries() }.isSuccess) return tree
-            return backupDirectoryUnavailable()
+            throw BackupFailed(BackupTrouble.FOLDER)
         }
 
         // Filesystem path
@@ -261,12 +288,7 @@ class AutoBackupManager internal constructor(
         val fallback = FileBackupTarget(defaultBackupDir())
         if (fallback.prepare()) return fallback
 
-        return backupDirectoryUnavailable()
-    }
-
-    private fun backupDirectoryUnavailable(): AutoBackupTarget? {
-        sendFailureNotification("Backup directory unavailable")
-        return null
+        throw BackupFailed(BackupTrouble.FOLDER)
     }
 
     private fun defaultBackupDir(): File {
@@ -294,13 +316,6 @@ class AutoBackupManager internal constructor(
             .filter { it.name != kept }
             .filter { entry -> entry.lastModified != null && entry.lastModified < cutoffTime }
             .forEach(target::delete)
-    }
-
-    private fun sendFailureNotification(message: String) {
-        sendNotification(
-            title = context.getString(R.string.auto_backup_failed_title),
-            message = message,
-        )
     }
 
     private fun sendMissingResourceNotification(count: Int) {

@@ -219,25 +219,29 @@ internal class NoirTasks(
         }
     }
 
-    /** Does not wait: a task that is running on this phone cannot be changed until it is done. */
+    /** Does not wait. If a round is running, another one follows it. */
     override fun refresh() {
         scope.launch {
             asked = true
-            if (syncing.tryLock()) try {
-                while (asked) {
-                    asked = false
-                    syncOnce()
-                }
-            } finally {
-                syncing.unlock()
-            }
+            while (asked && syncing.tryLock()) try { rounds() } finally { syncing.unlock() }
         }
     }
 
     @Volatile private var asked = false
 
     /** Never throws: without a connection both sides keep what they have. */
-    suspend fun sync() = syncing.withLock { syncOnce() }
+    suspend fun sync() {
+        syncing.withLock { rounds() }
+        if (asked) refresh()
+    }
+
+    /** What was changed during a round may have come too late for it. */
+    private suspend fun rounds() {
+        do {
+            asked = false
+            syncOnce()
+        } while (asked)
+    }
 
     private suspend fun syncOnce() {
         val account = connection.account.value ?: return

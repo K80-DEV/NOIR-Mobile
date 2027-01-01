@@ -17,7 +17,11 @@ internal class GenerationOutputAccumulator(
     providerName: String,
 ) {
     val totalText = StringBuilder()
-    var totalThoughts = ""
+    private val allThoughts = StringBuilder()
+    /** Reading it copies all of it, so not for every word. */
+    var totalThoughts: String
+        get() = allThoughts.toString()
+        set(value) { allThoughts.setLength(0); allThoughts.append(value) }
     var thinkingPlaceholder = ""
     var totalThoughtTitle: String? = null
     var totalTokenCount = 0
@@ -44,6 +48,7 @@ internal class GenerationOutputAccumulator(
     /** One baseline per Provider request; transport retries never replace completed tool rounds. */
     fun beginProviderRequest() {
         tokenUsageAccumulator.beginRequest()
+        toolOverlay.beginRequest()
         val text = totalText.toString()
         val thoughts = totalThoughts
         val title = totalThoughtTitle
@@ -214,12 +219,12 @@ internal class GenerationOutputAccumulator(
                 currentStatus = MessageStatus.THINKING
                 retryText = null
                 thoughtTiming.ensureStarted()
-                if (totalThoughts.isEmpty()) totalThoughts = thinkingPlaceholder
+                if (allThoughts.isEmpty()) totalThoughts = thinkingPlaceholder
                 if (event.thought.isNotEmpty()) {
                     currentThoughtBuf.append(event.thought)
                     currentThoughtName = event.title.takeIf { it == KeepGoing.LOOSE_ENDS }
-                    if (totalThoughts == thinkingPlaceholder) totalThoughts = event.thought
-                    else totalThoughts += event.thought
+                    if (allThoughts.length == thinkingPlaceholder.length && totalThoughts == thinkingPlaceholder) allThoughts.setLength(0)
+                    allThoughts.append(event.thought)
                 }
                 if (event.title != null && event.title != KeepGoing.LOOSE_ENDS) totalThoughtTitle = event.title
                 if (event.signature != null) {
@@ -234,7 +239,7 @@ internal class GenerationOutputAccumulator(
                 if (totalText.isEmpty() && event.thoughtsTokenCount > 0) {
                     currentStatus = MessageStatus.THINKING
                     thoughtTiming.ensureStarted()
-                    if (totalThoughts.isEmpty()) totalThoughts = thinkingPlaceholder
+                    if (allThoughts.isEmpty()) totalThoughts = thinkingPlaceholder
                 }
             }
             is StreamEvent.Retrying -> {

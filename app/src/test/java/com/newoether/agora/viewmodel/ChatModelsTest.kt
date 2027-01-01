@@ -175,6 +175,18 @@ class ChatModelsTest {
     }
 
     @Test
+    fun `a backup that reaches its output limit goes on, without asking the broken model again`() = runTest {
+        main.failure = busy
+        first.failure = GenerationError.OutputTruncated("p", "length"); first.retries = 0
+        val models = models(first)
+        assertEquals(StreamEvent.Error(first.failure!!), models.ask().last())
+        assertEquals(listOf("main", "first"), asked)
+        first.failure = null
+        assertEquals("answer from first", models.ask().answer())
+        assertEquals(listOf("first"), asked)
+    }
+
+    @Test
     fun `a thrown failure switches too, and is thrown when nothing is left`() = runTest {
         main.thrown = IllegalStateException("broken")
         assertEquals("answer from first", models(first).ask().answer())

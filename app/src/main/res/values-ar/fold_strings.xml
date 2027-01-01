@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">طرفية</string>
     <string name="fold_text_face">وجه صغير في المحادثات النصية</string>
     <string name="fold_text_face_desc">أثناء الرد يوضح الوجه هل يفكر الذكاء الاصطناعي أم يستخدم أداة أم يكتب.</string>
+    <string name="fold_face_size">حجم الوجه الصغير</string>
     <string name="fold_face_page_desc">عينان أو روبوت أو قطة أو شخصية أو صورتك</string>
     <string name="fold_feelings">إظهار المشاعر</string>
     <string name="fold_feelings_desc">يُظهر الوجه شعور الذكاء الاصطناعي. يطلب منه NOIR أن يذكر ذلك بعلامة مخفية في إجابته، دون طلب إضافي. وعند غياب العلامة يتبع الوجه الرموز التعبيرية والكلمات.</string>

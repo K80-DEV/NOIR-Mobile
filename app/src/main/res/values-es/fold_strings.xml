@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">Terminal</string>
     <string name="fold_text_face">Una carita en los chats de texto</string>
     <string name="fold_text_face_desc">Mientras la IA responde, la cara muestra si piensa, usa una herramienta o escribe.</string>
+    <string name="fold_face_size">Tamaño de la cara pequeña</string>
     <string name="fold_face_page_desc">Ojos, robot, gato, un personaje o tu propia imagen</string>
     <string name="fold_feelings">Mostrar emociones</string>
     <string name="fold_feelings_desc">La cara muestra cómo se siente la IA. NOIR le pide que lo diga con una marca oculta en su respuesta, sin solicitudes extra. Sin marca, la cara sigue los emojis y las palabras.</string>

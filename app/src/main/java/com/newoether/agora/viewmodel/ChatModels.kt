@@ -143,9 +143,11 @@ internal class ChatModels(
                 }
                 .collect { emit(it) }
             val error = failure
-            if (error == null) {
+            // An answer that reached the output limit is an answer. The next request goes on with this model.
+            if (error == null || error is GenerationError.OutputTruncated) {
                 if (model === main) standIns.clear(chat, main.id)
                 else standIns.put(chat, main.id, model.id, restart = mainFailed)
+                if (error != null) emit(StreamEvent.Error(error))
                 return@flow
             }
             if (model === main) {

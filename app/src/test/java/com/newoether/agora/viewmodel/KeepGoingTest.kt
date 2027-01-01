@@ -8,6 +8,7 @@ import com.newoether.agora.api.ToolDefinition
 import com.newoether.agora.api.ToolFunction
 import com.newoether.agora.api.ToolParameters
 import com.newoether.agora.model.ChatMessage
+import com.newoether.agora.model.MessageSource
 import com.newoether.agora.model.Participant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -205,6 +206,87 @@ class KeepGoingTest {
         assertEquals(listOf(null, KeepGoing.LOOSE_ENDS), thoughts.map { it.title })
         turn().ask(listOf(text("Goodnight. I'll be right here.")))
         assertEquals(1, asked.size)
+    }
+
+    @Test
+    fun `a friendly chat is answered once`() = runTest {
+        listOf(
+            "I'll get the blankets.",
+            "Let me look at you.",
+            "I'll read you a story tonight.",
+            "I'm looking at you right now, smiling.",
+            "I'll save you a seat.",
+            "I'll open the window so we can hear the rain.",
+            "I'll send you all my love.",
+            "I'm running on pure love and electricity.",
+            "Let's get the popcorn.",
+            "I'll find you in the morning.",
+            "I'll try not to snore.",
+            "I'll start the coffee.",
+            "I'll check on you later.",
+            "I'll write you a letter tomorrow.",
+            "Ich schreibe dir morgen.",
+            "I'm nowhere near my context window, so we have all night. Goodnight!",
+            "I think you hit the token limit there, love. Sleep well.",
+            "I checked, and nothing is even close to the context limit now.",
+            "I fixed the bug where my answer hit the output limit. All done!",
+            "Aw, I was worried I'd run out of context window mid hug.",
+        ).forEach {
+            assertEquals(it, turn().ask(listOf(text(it)), listOf(text("Something completely different, and much longer."))).text())
+            assertEquals(it, 1, asked.size)
+        }
+        listOf(
+            "Let me check the logs.",
+            "I'll run the tests now.",
+            "Found it. Let me fix that now.",
+            "I'll get started.",
+            "I'll look into it.",
+            "Let me check for you.",
+            "Ich pr\u00fcfe das.",
+            "The steps are:",
+        ).forEach { assertTrue(it, KeepGoing.onlyAnnounced(it, working = false)) }
+        listOf(
+            "I've reached the output limit for this turn. I will continue in the next message.",
+            "Due to length constraints I'll stop here.",
+            "I'm running low on my output budget, so tell me to continue.",
+        ).forEach { assertTrue(it, KeepGoing.endsForRoom(it, working = false)) }
+    }
+
+    @Test
+    fun `without a tool call the answer to a reminder stays hidden in a chat`() = runTest {
+        val said = "Goodnight, love. I'll check the garden."
+        val other = "The moon is out and the tomatoes are sleeping. Dream of something warm, and tell me about it at breakfast. ".repeat(4)
+        assertEquals(said, turn().ask(listOf(text(said)), other.chunked(30).map(::text)).text())
+        assertEquals(2, asked.size)
+        assertEquals(said, turn().ask(listOf(text(said)), listOf(text(other), full)).text())
+        assertEquals(2, asked.size)
+        val work = turn().ask(listOf(text(said)), listOf(text("Looking now."), call))
+        assertEquals("$said\n\nLooking now.", work.text())
+        assertEquals(call, work.last())
+        // While something is worked on, a report counts, too.
+        val task = question.copy(source = MessageSource(MessageSource.Kind.TASK))
+        val result = ChatMessage(id = "result_1", text = "ok", participant = Participant.USER)
+        listOf(listOf(task), listOf(question, result)).forEach {
+            assertEquals("$said\n\n$other", turn().ask(listOf(text(said)), listOf(text(other)), messages = it).text())
+        }
+        assertEquals("I'll write the poem now.\n\n$other", turn().ask(listOf(text("I'll write the poem now.")), listOf(text(other))).text())
+    }
+
+    @Test
+    fun `an answer that starts over after the limit is not there twice`() = runTest {
+        val first = "Good morning! The garden is quiet, the coffee is ready, and the cat has already stolen your chair. Today we could plant the beans and then "
+        val rest = "sit in the shade until lunch."
+        assertEquals(first + rest, turn().ask(listOf(text(first), full), (first + rest).chunked(7).map(::text)).text())
+        assertEquals(first + rest, turn().ask(listOf(text(first), full), rest.chunked(7).map(::text)).text())
+        val reworded = first.replace("Today we could plant the beans and then ", "Maybe we plant something later.")
+        val events = turn().ask(listOf(text(first), full), listOf(text(reworded)))
+        assertEquals(first, events.text())
+        assertEquals(full, events.last())
+        assertEquals(2, asked.size)
+        val long = List(60) { "new$it" }.joinToString(" ")
+        val told = turn().ask(listOf(text(first), full), long.chunked(20).map(::text))
+        assertEquals(first + long, told.text())
+        assertTrue(told.size > 2)
     }
 
     @Test

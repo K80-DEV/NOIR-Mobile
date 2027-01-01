@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">ターミナル</string>
     <string name="fold_text_face">テキストチャットの小さな顔</string>
     <string name="fold_text_face_desc">AIの回答中、考えている、ツールを使っている、書いている様子を顔で示します。</string>
+    <string name="fold_face_size">小さな顔の大きさ</string>
     <string name="fold_face_page_desc">目、ロボット、ネコ、キャラクター、または自分の画像</string>
     <string name="fold_feelings">感情を表す</string>
     <string name="fold_feelings_desc">顔はAIの気持ちを表します。NOIRは回答の中の見えない印で気持ちを伝えるようAIに頼みます。追加のリクエストは不要です。印がないときは絵文字と言葉に従います。</string>

@@ -10,15 +10,42 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import androidx.work.Constraints
+import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.NetworkType
 import com.newoether.agora.MainActivity
 import com.newoether.agora.R
+import com.newoether.agora.util.DebugLog
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 
 /** Builds the foreground notification used by durable automation workers. */
 object AutomationForegroundInfo {
     const val CHANNEL_ID = "agora_automation"
+
+    /**
+     * From Android 15 on, dataSync ends after six hours a day until the user opens the app again, and starting it
+     * then is an error. A task the user gave can take longer. Before Android 14 there is only dataSync.
+     */
+    internal fun serviceType(sdk: Int = Build.VERSION.SDK_INT): Int = when {
+        sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        sdk >= Build.VERSION_CODES.Q -> ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        else -> 0
+    }
+
+    /**
+     * Android does not always allow a foreground service from the background. The work is then done without one, in
+     * the about ten minutes there are for that, instead of not at all.
+     */
+    internal suspend fun CoroutineWorker.keepRunning(info: ForegroundInfo) {
+        try {
+            setForeground(info)
+        } catch (stopped: CancellationException) {
+            throw stopped
+        } catch (refused: IllegalStateException) {
+            DebugLog.w("Automation", "Without a foreground service: ${refused.javaClass.simpleName}")
+        }
+    }
     private const val NOTIFICATION_BASE = 0x3500_0000
 
     /**
@@ -83,7 +110,7 @@ object AutomationForegroundInfo {
             .build()
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(notificationId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            ForegroundInfo(notificationId, notification, serviceType())
         } else {
             ForegroundInfo(notificationId, notification)
         }

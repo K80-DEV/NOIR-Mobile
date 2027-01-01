@@ -61,8 +61,10 @@ internal fun SettingsSshAuthenticationEditor(
         }
         if (acceptsResult() && latestDevice.sshPrivateKey == key) encrypted = result
     }
+    // Read here and not only in the effect, so that every change is seen. Otherwise a key that is picked too late could still count.
+    val currentNow = isCurrent()
     SideEffect {
-        if (!latestIsCurrent()) closed = true
+        if (!currentNow) closed = true
     }
     DisposableEffect(Unit) {
         onDispose { closed = true }

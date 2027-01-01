@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.newoether.agora.NoirApplication
+import com.newoether.agora.service.AutomationForegroundInfo.keepRunning
 import com.newoether.agora.R
 import com.newoether.agora.automation.TaskManager
 import com.newoether.agora.data.replaceCustomProviderIdsForDisplay
@@ -51,7 +52,7 @@ class TaskWorker(
             container.settingsRepository.customProviders.value,
         )
         return try {
-            setForeground(getForegroundInfo())
+            keepRunning(getForegroundInfo())
             when (val outcome = container.taskManager.executeById(taskId, executionId, scheduledAt)) {
                 is TaskManager.ExecutionResult.Success -> {
                     container.taskManager.finishScheduledRun(taskId, scheduledAt)

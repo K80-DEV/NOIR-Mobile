@@ -19,14 +19,28 @@ package com.newoether.agora.api.util
  * relay bug is documented. It is NOT applied to answer text, where a legitimately repeated short
  * phrase would otherwise be dropped.
  */
-class ToolArgumentAccumulator(initial: String = "") {
+class ToolArgumentAccumulator(initial: String = "", private val now: () -> Long = { System.nanoTime() / 1_000_000 }) {
     private val builder = StringBuilder(initial)
+    private var shownAt: Long? = null
+
+    /**
+     * Whether it is time to show again what was written so far. Every showing copies all of it. A file comes in tens of
+     * thousands of pieces, so a copy for each of them would add up to gigabytes. Short arguments are always due.
+     */
+    fun isDue(): Boolean {
+        val time = now()
+        val before = shownAt
+        if (before != null && builder.length > SHORT && time - before in 0 until minOf(80L + builder.length / 500, 1_000L)) return false
+        shownAt = time
+        return true
+    }
 
     val isEmpty: Boolean get() = builder.isEmpty()
 
     fun append(fragment: String?) {
         if (fragment.isNullOrEmpty()) return
-        val current = builder.toString()
+        // Not turned into a string: this runs for every piece of a long file.
+        val current: CharSequence = builder
         if (current.isEmpty()) {
             builder.append(fragment)
             return
@@ -37,7 +51,7 @@ class ToolArgumentAccumulator(initial: String = "") {
             current.length >= MIN_SNAPSHOT_OVERLAP &&
             fragment.length >= MIN_SNAPSHOT_OVERLAP
         ) {
-            if (fragment == current) return
+            if (fragment.contentEquals(builder)) return
             if (fragment.length > current.length && fragment.startsWith(current)) {
                 builder.setLength(0)
                 builder.append(fragment)
@@ -66,6 +80,7 @@ class ToolArgumentAccumulator(initial: String = "") {
     override fun toString(): String = builder.toString()
 
     private companion object {
+        const val SHORT = 4_000
         const val MIN_SNAPSHOT_OVERLAP = 2
         const val MIN_STALE_SNAPSHOT_LENGTH = 16
     }

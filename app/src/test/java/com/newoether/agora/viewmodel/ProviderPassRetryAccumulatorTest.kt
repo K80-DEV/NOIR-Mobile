@@ -93,7 +93,7 @@ class ProviderPassRetryAccumulatorTest {
             assertEquals(baselineUsage, output.totalTokenUsage)
             assertEquals(PRIOR_USAGE.totalTokenCount, output.totalTokenCount)
             assertEquals(baselineSegments, output.toolOverlay.snapshot())
-            assertTrue(output.toolOverlay.hasStream(previousCall.streamKey))
+            assertFalse("a call of an earlier request is finished", output.toolOverlay.hasStream(previousCall.streamKey))
             assertFalse(output.toolOverlay.hasStream("failed_stream"))
             assertFalse(output.toolOverlay.hasStream("failed_hosted"))
             assertEquals("Retrying", output.retryText)
@@ -424,6 +424,24 @@ class ProviderPassRetryAccumulatorTest {
             assertEquals(listOf("source_5"), segments.mapNotNull { it.toCitationRecord() }.map { it.providerSourceId })
             assertEquals(ToolExecutionStates.FAILED, segments.single { it.type == "tool" }.toolState)
         }
+    }
+
+    @Test
+    fun `a service that numbers its calls anew in every answer gets a card for each of them`() = runTest {
+        val harness = AccumulatorHarness()
+        val output = harness.output
+        fun call(arguments: String) = StreamEvent.ToolCallRequest(id = "call_0", name = "file_read", arguments = arguments, streamKey = "response_tool_0")
+        for ((round, path) in listOf("""{"path":"a"}""", """{"path":"b"}""").withIndex()) {
+            harness.run(listOf(StreamEvent.TextChunk("Text $round."), call(path)))
+            output.toolOverlay.start(call(path))
+            output.toolOverlay.complete(call(path), ToolExecutionResult("result $round"))
+            output.toolOverlay.markCommittedRound(setOf("call_0"), "round_$round")
+        }
+        val tools = output.toolOverlay.snapshot().filter { it.type == "tool" }
+        assertEquals(listOf("""{"path":"a"}""", """{"path":"b"}"""), tools.map { it.toolArgs })
+        assertEquals(listOf("result 0", "result 1"), tools.map { it.toolResult })
+        assertEquals(listOf("round_0", "round_1"), tools.map { it.toolRoundId })
+        assertEquals(listOf("answer", "tool", "answer", "tool"), output.toolOverlay.snapshot().filter { it.content.isNotEmpty() || it.type == "tool" }.map { it.type })
     }
 
     private class AccumulatorHarness {

@@ -98,6 +98,7 @@
     <string name="fold_face_terminal">終端機</string>
     <string name="fold_text_face">文字聊天中的小臉孔</string>
     <string name="fold_text_face_desc">AI 回答時，臉孔會顯示它在思考、使用工具還是書寫。</string>
+    <string name="fold_face_size">小臉的大小</string>
     <string name="fold_face_page_desc">眼睛、機器人、貓、角色或你自己的圖片</string>
     <string name="fold_feelings">表達情緒</string>
     <string name="fold_feelings_desc">臉孔會顯示 AI 的心情。NOIR 讓它在回答中用隱藏標記說明心情，不需要額外的請求。沒有標記時，臉孔依據表情符號和詞語變化。</string>

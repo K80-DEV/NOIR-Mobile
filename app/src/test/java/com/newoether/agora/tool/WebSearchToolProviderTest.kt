@@ -6,6 +6,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SearxngSearchUrlTest {
@@ -161,5 +162,19 @@ class WebSearchProviderEnvelopeTest {
     fun leavesPayloadsThatAreNotObjectsAlone() {
         assertEquals("not json", withSearchProvider("not json", "Exa"))
         assertEquals("[1,2]", withSearchProvider("[1,2]", "Exa"))
+    }
+}
+
+class WebFetchMarkupTest {
+    private val web = WebSearchToolProvider()
+
+    @Test
+    fun codeJsonAndMarkdownAreNotTreatedAsPages() {
+        assertFalse(web.isMarkup("#include <stdio.h>\nint main() {\n    vector<int> a;\n}"))
+        assertFalse(web.isMarkup("def f():\n    return a < b"))
+        assertFalse(web.isMarkup("{\"text\":\"<b>bold</b>\"}"))
+        assertTrue(web.isMarkup("\uFEFF\n <!DOCTYPE html><p>x</p>"))
+        assertTrue(web.isMarkup("<div>x</div>"))
+        assertTrue(web.isMarkup("Notice\n<html><body>x</body></html>"))
     }
 }
