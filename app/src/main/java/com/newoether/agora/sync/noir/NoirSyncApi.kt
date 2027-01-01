@@ -3,6 +3,7 @@ package com.newoether.agora.sync.noir
 import android.annotation.SuppressLint
 import com.newoether.agora.assistant.NoirKinds
 import com.newoether.agora.profile.ProfileFields
+import com.newoether.agora.data.FaceKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -375,11 +376,40 @@ internal class NoirSyncApi private constructor(
             call("$syncPath/thread", "id" to id, json.encodeToString(NoirAppend(base, title, messages))),
         ).count
 
-    suspend fun library(): NoirLibrarySnapshot = json.decodeFromString(call("$syncPath/library", "skills" to "1"))
+    suspend fun library(): NoirLibrarySnapshot = json.decodeFromString(call("$syncPath/library", params = mapOf("skills" to "1", "face" to "1")))
 
-    /** [skills] as in the snapshot that the patch is for. */
-    suspend fun patchLibrary(patch: NoirLibraryPatch, skills: Boolean) {
-        call("$syncPath/library", if (skills) "skills" to "1" else null, json.encodeToString(patch))
+    /** [skills] and [face] as in the snapshot that the patch is for. */
+    suspend fun patchLibrary(patch: NoirLibraryPatch, skills: Boolean, face: Boolean) {
+        val flags = mapOf("skills" to skills, "face" to face).filterValues { it }.mapValues { "1" }
+        call("$syncPath/library", params = flags, body = json.encodeToString(patch))
+    }
+
+    /** Throws HTTP 404 on an older server. */
+    suspend fun partsOff(): NoirPartsOff = json.decodeFromString(call("$syncPath/parts"))
+
+    suspend fun setPartsOff(parts: NoirPartsOff) {
+        call("$syncPath/parts", body = json.encodeToString(parts))
+    }
+
+    /** Throws HTTP 404 on an older server. */
+    suspend fun faceFile(kind: FaceKind): NoirStoredFile = json.decodeFromString(call("$syncPath/face/${kind.key}"))
+
+    suspend fun removeFaceFile(kind: FaceKind) {
+        call("$syncPath/face/${kind.key}", "gone" to "1", "{}")
+    }
+
+    suspend fun sendFaceFile(kind: FaceKind, bytes: ByteArray, sha256: String): Unit = withContext(Dispatchers.IO) {
+        val request = archiveRequest(url("$syncPath/face/${kind.key}", null)).header("X-Noir-Sha256", sha256).post(bytes.toRequestBody(binaryType)).build()
+        client.newCall(request).answer().use(::archiveError)
+    }
+
+    suspend fun fetchFaceFile(kind: FaceKind): ByteArray = withContext(Dispatchers.IO) {
+        client.newCall(archiveRequest(url("$syncPath/face/${kind.key}", "file" to "1")).build()).answer().use { response ->
+            archiveError(response)
+            val body = response.body.source()
+            if (body.request(FACE_FILE_BYTES + 1)) throw IOException("NOIR returned too much data.")
+            body.readByteArray()
+        }
     }
 
     suspend fun secrets(): NoirSecretsReply = json.decodeFromString(call("$syncPath/secrets"))
@@ -561,6 +591,7 @@ internal class NoirSyncApi private constructor(
     companion object {
         private const val sessionCookie = "cairn-session"
         private const val approvalPath = "api/cmd-approvals"
+        private const val FACE_FILE_BYTES = 24L * 1024 * 1024
         private const val syncPath = "api/mobile-sync/v1"
         private const val responseLimit = 7L * 1024 * 1024
         private const val libraryLimit = 24L * 1024 * 1024

@@ -221,4 +221,6 @@
     <string name="export_hide">Chạy nền</string>
     <string name="export_cancelled">Đã hủy xuất. Tệp chưa hoàn chỉnh đã bị xóa.</string>
     <string name="export_interrupted">NOIR đã bị đóng trong lần xuất trước. Tệp chưa hoàn chỉnh. Hãy xóa tệp và xuất lại.</string>
+    <string name="noir_parts">Những gì được đồng bộ</string>
+    <string name="noir_parts_info">Danh sách này giống trên trang web. Mục đã tắt được giữ nguyên ở cả hai bên và không có gì bị xóa.</string>
 </resources>

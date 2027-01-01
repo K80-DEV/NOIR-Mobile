@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
@@ -63,8 +64,10 @@ internal class NoirSyncCoordinator(
     private val archive = NoirArchiveHistory(context, repository, settings, memory, skills, transfers)
     private val transfer = NoirTransfer(context, archive)
     private val legacy = NoirLocalHistory(repository)
-    private val library = NoirSyncLibrary(memory, settings, skills)
     private val metadata = context.getSharedPreferences("noir_sync_links", Context.MODE_PRIVATE)
+    val parts = NoirSyncParts(metadata)
+    private val library = NoirSyncLibrary(memory, settings, skills, parts::syncs)
+    private val faceFiles by lazy { settings.foldables.let { store -> NoirFaceFiles(metadata, { store.settings.first().face }, faceParts(context, store)) } }
     private val lock = Mutex()
 
     /** Never asks the server, so a change that was made there shows only after the next sync. */
@@ -105,7 +108,11 @@ internal class NoirSyncCoordinator(
 
     /** [keep] replaces one version of the account data that changed on both sides with the other. */
     suspend fun syncAccount(api: NoirSyncApi, account: String, keep: NoirKeep? = null): Int =
-        syncLibrary(api, account, keep) + syncSecrets(api, account, keep)
+        syncLibrary(api, account, keep) + syncSecrets(api, account, keep) + syncFaceFiles(api, account)
+
+    private suspend fun syncFaceFiles(api: NoirSyncApi, account: String): Int = withContext(Dispatchers.IO) {
+        if (parts.syncs(NoirSyncPart.FACE)) lock.withLock { faceFiles.sync(api, key(account)) } else 0
+    }
 
     suspend fun syncSecrets(api: NoirSyncApi, account: String, keep: NoirKeep? = null): Int = withContext(Dispatchers.IO) {
         lock.withLock { secrets.sync(api, account, keep) }
@@ -123,12 +130,16 @@ internal class NoirSyncCoordinator(
         }
     }
 
+    /** Before anything else, so that what was turned off on the website does not move any more. */
+    suspend fun syncParts(api: NoirSyncApi, account: String) = withContext(Dispatchers.IO) { parts.sync(api, key(account)) }
+
     suspend fun syncAll(
         api: NoirSyncApi,
         account: String,
         localIds: List<String>,
         withLibrary: Boolean = true,
     ): Int {
+        val chats = parts.syncs(NoirSyncPart.CHATS)
         val existing = links(account)
         val revisions = mutableMapOf<String, String?>()
         var cursor: String? = null
@@ -136,7 +147,7 @@ internal class NoirSyncCoordinator(
             val page = api.list(cursor)
             check(page.account == account)
             page.items.associateTo(revisions) { it.id to it.revision }
-            cursor = page.next
+            cursor = page.next.takeIf { chats }
         } while (cursor != null)
         val failures = mutableListOf<String>()
         val review = mutableSetOf<String>()
@@ -164,11 +175,12 @@ internal class NoirSyncCoordinator(
             link.revision != null && link.pending == null && link.revision == revisions[link.remoteId] &&
                 link.stamp != null && runCatching { archive.change(link.localId) }.getOrNull() == link.stamp
         }.mapTo(mutableSetOf()) { it.localId }
-        for (id in localIds - current) updated += attempt { syncLocal(api, account, id) }
-        for (id in revisions.keys - covered) updated += attempt { syncRemote(api, account, id) }
+        if (chats) for (id in localIds - current) updated += attempt { syncLocal(api, account, id) }
+        if (chats) for (id in revisions.keys - covered) updated += attempt { syncRemote(api, account, id) }
         if (withLibrary) {
             updated += attempt { syncLibrary(api, account) }
             updated += attempt { syncSecrets(api, account) }
+            updated += attempt { syncFaceFiles(api, account) }
         }
         if (failures.isNotEmpty()) {
             throw NoirReviewException(

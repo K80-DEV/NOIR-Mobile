@@ -234,4 +234,6 @@
     <string name="export_hide">In the background</string>
     <string name="export_cancelled">Export cancelled. The unfinished file was deleted.</string>
     <string name="export_interrupted">NOIR was closed during the last export. The file is incomplete. Delete it and export again.</string>
+    <string name="noir_parts">What syncs</string>
+    <string name="noir_parts_info">This list is the same on the website. What is off stays as it is on both sides, and nothing is deleted.</string>
 </resources>

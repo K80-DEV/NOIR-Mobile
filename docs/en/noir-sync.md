@@ -37,6 +37,14 @@ While you are signed in, an icon in the chat list shows the state of each chat s
 
 Turn on **Sync automatically** to do this while the app is open and once more when you leave it.
 
+## Choose what syncs { #what-syncs }
+
+**What syncs** has a switch for each part: chats, memories, system prompts, skills, settings, profiles, tasks, and the face with your own picture or the character that is chosen. Everything is on at first. The website has the same list under **Settings → Connections → NOIR app**, and a change on one side reaches the other with the next sync.
+
+What is off stays as it is on both sides, and nothing is deleted. When you turn it on again, the sync goes on from where it was. You can still send or fetch a single chat by hand.
+
+If the face was changed on both sides, the one on the phone wins. API keys and the files of the sandbox have their own switches.
+
 ## Sync API keys and connections { #sync-keys }
 
 This is off by default. Turn on **Sync API keys and connections** and enter the password of your NOIR account. Then these are the same on the phone and in your account on the server:

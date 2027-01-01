@@ -62,6 +62,10 @@ enum class FoldFeature(val key: String, val default: Boolean = true) {
 enum class FaceKind(val key: String) { EYES("eyes"), VISOR("visor"), ROBOT("robot"), CAT("cat"), CHARACTER("character"), PICTURE("picture") }
 enum class FaceColor(val key: String) { NEON("neon"), THEME("theme"), ICE("ice"), TERMINAL("terminal") }
 
+/** The order of the fields is the order in the text. */
+@Serializable
+private class SyncedFace(val face: String, val color: String, val small: Boolean, val size: Int)
+
 /** [switches] holds only what differs from the default, so a default can still change for everyone else. */
 @Immutable
 @Serializable
@@ -91,6 +95,23 @@ data class FoldSettings(
     fun with(feature: FoldFeature, on: Boolean): FoldSettings =
         copy(switches = if (on == feature.default) switches - feature.key else switches + (feature.key to on))
 
+    /**
+     * The face as the one text that the NOIR server writes for it, too. Null for the usual face. The files of an
+     * own picture and of a character are synced by NoirFaceFiles.
+     */
+    internal fun faceText(): String? =
+        Json.encodeToString(SyncedFace(face.key, faceColor.key, on(FoldFeature.TEXT_FACE), checked().textFaceSize)).takeIf { it != USUAL_FACE }
+
+    /** With the face in [text]. Null is the usual face. What this version does not know stays as it is. */
+    internal fun withFace(text: String?): FoldSettings {
+        val new = runCatching { SYNCED.decodeFromString<SyncedFace>(text ?: USUAL_FACE) }.getOrNull() ?: return this
+        return copy(
+            faceKey = new.face.takeIf { key -> FaceKind.entries.any { it.key == key } } ?: faceKey,
+            faceColorKey = new.color.takeIf { key -> FaceColor.entries.any { it.key == key } } ?: faceColorKey,
+            textFaceSize = new.size,
+        ).with(FoldFeature.TEXT_FACE, new.small).checked()
+    }
+
     /** An imported file may contain anything. */
     fun checked(): FoldSettings = copy(
         share = if (share.isNaN()) 0.5f else share.coerceIn(SHARES),
@@ -102,6 +123,8 @@ data class FoldSettings(
         val SHARES = 0.3f..0.7f
         val BENDS = 10..50
         val TEXT_FACES = 24..96
+        private val SYNCED = Json { ignoreUnknownKeys = true }
+        private val USUAL_FACE = Json.encodeToString(SyncedFace("eyes", "neon", true, 32))
     }
 }
 

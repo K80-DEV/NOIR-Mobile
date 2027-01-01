@@ -30,7 +30,7 @@ Open **Settings → Appearance** to configure NOIR's theme, motion, chat present
 
 **Side panel.** Under Appearance, next to the sidebar width, **Side panel on the other side** puts the chat list on the right. It then opens from there too. **Face in the side panel** adds a second tab above the chats. It shows the face large, with what the AI does and how it feels.
 
-**Settings → A face for the AI** sets how the AI looks: eyes, visor, robot, cat, an imported character, or your own picture. The drawn faces come in four color sets. Your own picture tilts, breathes, and has a ring that follows the voice. It stays on the phone and is not part of backups.
+**Settings → A face for the AI** sets how the AI looks: eyes, visor, robot, cat, an imported character, or your own picture. The drawn faces come in four color sets. Your own picture tilts, breathes, and has a ring that follows the voice. It is not part of the backups of the app. With [NOIR Sync](noir-sync.md#what-syncs), your own server and its website have it too.
 
 - **A small face in text chats** sits at the end of a running answer and shows whether the AI thinks, uses a tool, or writes. It listens while you dictate, and it speaks when you have an answer read aloud. Turn it off to get the plain dot back.
 - **In voice chats** shows the face in the bar of a voice chat, and a large one on the front screen of a flip and when a foldable stands on a table.
@@ -40,7 +40,7 @@ There are 35 feelings, from happy, loving and playful to confused, scared and ti
 
 ### Characters
 
-A character is a painted picture that moves: it blinks, talks, breathes, tilts its head, and shows feelings. Tap **Import** and choose a `.noirface` file. You can import as many as you like, and each one gets a tile. Below the tiles you can rename or delete the character that is chosen. NOIR checks the file first and keeps it on the phone only. Characters are not part of backups, so keep the files.
+A character is a painted picture that moves: it blinks, talks, breathes, tilts its head, and shows feelings. Tap **Import** and choose a `.noirface` file. You can import as many as you like, and each one gets a tile. Below the tiles you can rename or delete the character that is chosen. NOIR checks the file first. With [NOIR Sync](noir-sync.md#what-syncs), the character that is chosen is on your own server too, and the others stay on the phone. Characters are not part of the backups of the app, so keep the files.
 
 A `.noirface` file is a ZIP file without a password:
 

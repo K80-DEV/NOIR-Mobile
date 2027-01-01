@@ -221,4 +221,6 @@
     <string name="export_hide">バックグラウンドで続行</string>
     <string name="export_cancelled">エクスポートをキャンセルしました。未完成のファイルは削除されました。</string>
     <string name="export_interrupted">前回のエクスポート中に NOIR が終了しました。ファイルは不完全です。削除してもう一度エクスポートしてください。</string>
+    <string name="noir_parts">同期する項目</string>
+    <string name="noir_parts_info">このリストはウェブサイトと共通です。オフにした項目は両方でそのまま残り、何も削除されません。</string>
 </resources>

@@ -358,6 +358,9 @@ internal class NoirConnection(
         }
     }
 
+    /** Whether the user left [part] out of the sync. */
+    fun leavesOut(part: NoirSyncPart): Boolean = !sync.parts.syncs(part)
+
     /** The chats that have another id on the server of [account]. */
     suspend fun names(account: NoirAccount): Map<String, String> =
         sync.links(account.id).filter { it.localId != it.remoteId }.associate { it.localId to it.remoteId }
@@ -367,10 +370,11 @@ internal class NoirConnection(
         var withLibrary = visible
         while (true) {
             _autoStatus.update { it.copy(running = true) }
-            syncTasks()
             var review: NoirReviewException? = null
             val library = withLibrary
             try {
+                sync.syncParts(account.api, account.id)
+                syncTasks()
                 sync.syncAll(account.api, account.id, localIds(), withLibrary)
                 withLibrary = false
                 replaceReview(null, library)

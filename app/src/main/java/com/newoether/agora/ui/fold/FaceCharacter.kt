@@ -95,8 +95,7 @@ internal data class FriendRig(
     val jump: Float = 145f, val hidden: Float = 50f,
 )
 
-/** A character that was read and checked. */
-/** [reduced] if its pictures were read in a quarter of their size, which is enough for a small face. */
+/** A character that was read and checked. [reduced] if its pictures were read in a quarter of their size, which is enough for a small face. */
 internal class FaceCharacter(val rig: CharacterRig, val body: Bitmap, val back: ImageBitmap?, val friend: Bitmap?, val reduced: Boolean = false) {
     val name: String = characterName(rig.name)
 }
@@ -124,9 +123,9 @@ internal object CharacterFile {
     /** What was read last. The same face is often on the screen many times. */
     @Volatile private var last: Pair<Long, FaceCharacter?>? = null
 
-    /** They stay on this phone, like the own picture. The name of a file is the moment when it was imported. */
+    /** They stay on this phone, like the own picture. Only the chosen one goes to the own NOIR server, see NoirFaceFiles. The name of a file is the moment when it was imported. */
     private fun folder(context: Context) = File(context.filesDir, "characters")
-    private fun of(context: Context, id: Long) = File(folder(context), "$id.noirface")
+    internal fun of(context: Context, id: Long) = File(folder(context), "$id.noirface")
 
     /** All of them for a list, the oldest first, with small pictures. */
     suspend fun all(context: Context): List<Pair<Long, FaceCharacter>> = withContext(Dispatchers.IO) {
@@ -141,18 +140,28 @@ internal object CharacterFile {
 
     /** Keeps the character in [source] if it can be shown. Null if not. */
     suspend fun save(context: Context, source: Uri): Long? = withContext(Dispatchers.IO) {
+        try {
+            context.contentResolver.openInputStream(source)?.use { it.upTo(LARGEST_FILE) }?.let { keep(context, it) }
+        } catch (_: IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
+    }
+
+    /** The number of the one in [bytes]. One that is here already is not kept twice. Null if it cannot be shown. */
+    suspend fun keep(context: Context, bytes: ByteArray): Long? = withContext(Dispatchers.IO) {
         folder(context).mkdirs()
         val next = File(folder(context), "next.tmp")
         try {
-            val bytes = context.contentResolver.openInputStream(source)?.use { it.upTo(LARGEST_FILE) } ?: return@withContext null
+            folder(context).listFiles().orEmpty().firstOrNull { it.length() == bytes.size.toLong() && it.extension == "noirface" && it.readBytes().contentEquals(bytes) }
+                ?.name?.removeSuffix(".noirface")?.toLongOrNull()?.let { return@withContext it }
             next.writeBytes(bytes)
             if (read(next) == null) return@withContext null
             var id = System.currentTimeMillis()
             while (of(context, id).exists()) id++
             if (next.renameTo(of(context, id))) id else null
         } catch (_: IOException) {
-            null
-        } catch (_: SecurityException) {
             null
         } finally {
             next.delete()

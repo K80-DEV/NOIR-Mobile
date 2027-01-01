@@ -245,6 +245,7 @@ internal class NoirTasks(
 
     private suspend fun syncOnce() {
         val account = connection.account.value ?: return
+        if (connection.leavesOut(NoirSyncPart.TASKS)) return
         try {
             sendReports(account)
             exchange(account)

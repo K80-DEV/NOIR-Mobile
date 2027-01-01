@@ -221,4 +221,6 @@
     <string name="export_hide">在背景繼續</string>
     <string name="export_cancelled">已取消匯出。未完成的檔案已刪除。</string>
     <string name="export_interrupted">上次匯出時 NOIR 被關閉。檔案不完整。請刪除它並重新匯出。</string>
+    <string name="noir_parts">同步內容</string>
+    <string name="noir_parts_info">此清單與網站上的相同。關閉的項目在兩邊都保持原樣，不會刪除任何內容。</string>
 </resources>

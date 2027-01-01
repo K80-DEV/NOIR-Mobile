@@ -22,6 +22,8 @@ internal data class NoirLibrarySnapshot(
     val entries: Map<String, NoirLibraryEntry>,
     /** False for a server from before skills were synced. */
     val skills: Boolean = false,
+    /** False for a server from before the face was synced. */
+    val face: Boolean = false,
 )
 
 @Serializable
@@ -31,6 +33,7 @@ internal class NoirSyncLibrary(
     private val memory: MemoryManager,
     private val settings: SettingsManager,
     private val skills: SkillManager,
+    private val syncs: (NoirSyncPart) -> Boolean = { true },
 ) {
     /** [keep] is the user's choice for the items that changed on both sides. */
     suspend fun sync(
@@ -41,7 +44,7 @@ internal class NoirSyncLibrary(
     ): Int {
         val prompts = settings.systemPrompts.first()
         val remote = api.library()
-        val local = snapshot(prompts, remote.skills)
+        val local = snapshot(prompts, remote.skills, remote.face)
         val phoneOnly = if (remote.skills) skillsOnlyHere() else emptySet()
         val download = mutableMapOf<String, NoirLibraryEntry?>()
         val upload = mutableMapOf<String, NoirLibraryEntry?>()
@@ -51,8 +54,16 @@ internal class NoirSyncLibrary(
             val here = local[key]
             val there = remote.entries[key]
             val before = base[key]
+            if (!syncs(part(key))) {
+                if (before != null) settled[key] = before
+                continue
+            }
             // An older server says nothing about skills, and one that is too long for NOIR is not gone.
             if (key.startsWith(skillPrefix) && (!remote.skills || key in phoneOnly)) {
+                if (before != null) settled[key] = before
+                continue
+            }
+            if (key == faceKey && !remote.face) {
                 if (before != null) settled[key] = before
                 continue
             }
@@ -80,7 +91,8 @@ internal class NoirSyncLibrary(
                     upload[key] = here
                     here
                 }
-                keep == NoirKeep.PHONE -> {
+                // Nobody wants to be asked about a face. The one on the phone wins.
+                keep == NoirKeep.PHONE || key == faceKey && keep == null -> {
                     upload[key] = here
                     here
                 }
@@ -96,13 +108,21 @@ internal class NoirSyncLibrary(
             }
             if (after != null) settled[key] = after.fingerprint()
         }
-        if (upload.isNotEmpty()) api.patchLibrary(NoirLibraryPatch(remote.revision, upload), remote.skills)
-        if (download.isNotEmpty()) apply(local, download, remote.skills)
+        if (upload.isNotEmpty()) api.patchLibrary(NoirLibraryPatch(remote.revision, upload), remote.skills, remote.face)
+        if (download.isNotEmpty()) apply(local, download, remote.skills, remote.face)
         save(settled)
         if (conflicts.isNotEmpty()) throw NoirReviewException(
             emptySet(), "${conflicts.size} account item(s) need review. Both versions of those items were kept.", conflicts,
         )
         return download.size + upload.size
+    }
+
+    private fun part(key: String) = when {
+        key == faceKey -> NoirSyncPart.FACE
+        key.startsWith(memoryPrefix) -> NoirSyncPart.MEMORIES
+        key.startsWith(skillPrefix) -> NoirSyncPart.SKILLS
+        key.startsWith(promptPrefix) -> NoirSyncPart.PROMPTS
+        else -> NoirSyncPart.SETTINGS
     }
 
     private fun name(key: String, entry: NoirLibraryEntry?): String =
@@ -115,11 +135,12 @@ internal class NoirSyncLibrary(
     private fun String.isPortableSkill() = isPortableMemoryName() && this != "skills.json.md" &&
         skills.readFile(this).encodeToByteArray().size <= SKILL_BYTES && skills.getDescription(this).length <= DESCRIPTION_CHARS
 
-    private suspend fun snapshot(prompts: List<SystemPromptEntry>, withSkills: Boolean): Map<String, NoirLibraryEntry> = buildMap {
+    private suspend fun snapshot(prompts: List<SystemPromptEntry>, withSkills: Boolean, withFace: Boolean): Map<String, NoirLibraryEntry> = buildMap {
         val compactionPrompt = settings.contextCompactPrompt.first()
         if (compactionPrompt.isNotBlank() && compactionPrompt != BuiltInPrompts.CONTEXT_COMPACT_SYSTEM) {
             put(compactionKey, NoirLibraryEntry("", compactionPrompt))
         }
+        if (withFace) settings.foldables.settings.first().faceText()?.let { put(faceKey, NoirLibraryEntry("", it)) }
         synchronized(memory) {
             memory.listFiles().filter { it.name.isPortableMemoryName() }.forEach { file ->
                 put(memoryPrefix + file.name, NoirLibraryEntry(file.description, memory.readFile(file.name)))
@@ -136,9 +157,9 @@ internal class NoirSyncLibrary(
         }
     }
 
-    private suspend fun apply(before: Map<String, NoirLibraryEntry>, changes: Map<String, NoirLibraryEntry?>, withSkills: Boolean) {
+    private suspend fun apply(before: Map<String, NoirLibraryEntry>, changes: Map<String, NoirLibraryEntry?>, withSkills: Boolean, withFace: Boolean) {
         val prompts = settings.systemPrompts.first()
-        check(snapshot(prompts, withSkills) == before) { "Android account data changed during sync. Retry to reconcile it." }
+        check(snapshot(prompts, withSkills, withFace) == before) { "Android account data changed during sync. Retry to reconcile it." }
         synchronized(memory) {
             changes.filterKeys { it.startsWith(memoryPrefix) }.forEach { (key, value) ->
                 val name = key.removePrefix(memoryPrefix)
@@ -164,6 +185,7 @@ internal class NoirSyncLibrary(
         if (compactionKey in changes) {
             settings.saveContextCompactPrompt(changes[compactionKey]?.text.orEmpty())
         }
+        if (faceKey in changes) settings.foldables.change { it.withFace(changes[faceKey]?.text) }
         val promptChanges = changes.filterKeys { it.startsWith(promptPrefix) }
         if (promptChanges.isNotEmpty()) {
             val updated = prompts.mapNotNull { prompt ->
@@ -209,6 +231,7 @@ internal class NoirSyncLibrary(
         const val memoryPrefix = "memory:"
         const val skillPrefix = "skill:"
         const val promptPrefix = "prompt:"
+        const val faceKey = "setting:face"
         const val compactionKey = "setting:compaction_prompt"
     }
 }

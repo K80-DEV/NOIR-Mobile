@@ -221,4 +221,6 @@
     <string name="export_hide">백그라운드에서 계속</string>
     <string name="export_cancelled">내보내기를 취소했습니다. 완성되지 않은 파일은 삭제되었습니다.</string>
     <string name="export_interrupted">지난번 내보내기 중에 NOIR가 종료되었습니다. 파일이 불완전합니다. 삭제하고 다시 내보내세요.</string>
+    <string name="noir_parts">동기화할 항목</string>
+    <string name="noir_parts_info">이 목록은 웹사이트에서도 같습니다. 끈 항목은 양쪽 모두 그대로 유지되며 아무것도 삭제되지 않습니다.</string>
 </resources>

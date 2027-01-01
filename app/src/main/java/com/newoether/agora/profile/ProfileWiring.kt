@@ -72,6 +72,7 @@ internal class ProfileService(
     suspend fun sync() = one.withLock {
         val connection = connection()
         val account = connection.account.value ?: return@withLock
+        if (connection.leavesOut(com.newoether.agora.sync.noir.NoirSyncPart.PROFILE)) return@withLock
         try {
             profiles.sync(account.id) { account.api.profile(it) }
         } catch (cancelled: CancellationException) {

@@ -362,6 +362,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     NoirAction(Icons.Rounded.Sync, R.string.noir_sync_all, null, ready && local != null) {
                         work {
                             try {
+                                noir.sync.syncParts(connection, account)
                                 changed = noir.sync.syncAll(connection, account, local.orEmpty().map { it.id })
                                 noir.replaceReview(null, withItems = true)
                             } catch (failure: NoirReviewException) {
@@ -379,6 +380,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 }, {
                     NoirAction(Icons.Rounded.ManageAccounts, R.string.noir_sync_library, null, ready) {
                         work {
+                            noir.sync.syncParts(connection, account)
                             changed = noir.sync.syncAccount(connection, account)
                             noir.settleItems()
                         }
@@ -392,6 +394,7 @@ internal fun NoirSyncPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     NoirNote(if (it == 0) stringResource(R.string.noir_sync_current)
                     else pluralStringResource(R.plurals.noir_sync_updated, it, it))
                 }
+                NoirPartsOptions(noir.sync.parts)
                 NoirSecretsOptions(noir.sync.secrets, !busy,
                     onPassword = { typed -> work {
                         noir.sync.secrets.turnOn(connection, account, typed)

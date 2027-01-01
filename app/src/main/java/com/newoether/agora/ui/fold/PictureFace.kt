@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.newoether.agora.data.replaceWith
 import java.io.File
 import java.io.IOException
 import kotlin.math.PI
@@ -36,8 +37,23 @@ import kotlinx.coroutines.withContext
 
 private const val PICTURE_SIDE = 768
 
-/** The picture stays on this phone. It is neither exported nor sent to a model. */
+/** The picture goes to the own NOIR server only, see NoirFaceFiles. It is neither exported nor sent to a model. */
 internal fun faceFile(context: Context): File = File(context.filesDir, "voice_face.png")
+
+/** The same for a picture that comes from the own NOIR server. It is written anew, so that only a picture can end up here. */
+internal suspend fun keepFacePicture(context: Context, bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
+    try {
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, size)
+        if (size.outWidth <= 0) return@withContext false
+        val sample = sampleFor(size.outWidth, size.outHeight)
+        if (BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) == null) return@withContext false
+        faceFile(context).replaceWith(bytes)
+        true
+    } catch (_: IOException) {
+        false
+    }
+}
 
 /** Keeps a small copy of [picture]. False if it cannot be read as one. */
 internal suspend fun saveFacePicture(context: Context, picture: Uri): Boolean = withContext(Dispatchers.IO) {

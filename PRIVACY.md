@@ -17,7 +17,7 @@ Data leaves the device only through features you use:
 - messages and attachments go to the selected AI provider;
 - title, transcription, image-generation, and embedding requests go to their selected providers;
 - search queries go to the selected web-search service;
-- NOIR Sync exchanges chats, account data and command approvals with the NOIR server you sign in to;
+- NOIR Sync exchanges chats, account data, the look of the face with the picture or character you chose for it, and command approvals with the NOIR server you sign in to;
 - MCP calls go to enabled MCP servers;
 - connections go to the services you connected, and only when the assistant uses their tools;
 - Conch and SSH operations go to configured remote devices;

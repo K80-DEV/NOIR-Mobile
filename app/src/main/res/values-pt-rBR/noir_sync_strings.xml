@@ -223,4 +223,6 @@
     <string name="export_hide">Em segundo plano</string>
     <string name="export_cancelled">Exportação cancelada. O arquivo incompleto foi excluído.</string>
     <string name="export_interrupted">O NOIR foi fechado durante a última exportação. O arquivo está incompleto. Exclua-o e exporte novamente.</string>
+    <string name="noir_parts">O que é sincronizado</string>
+    <string name="noir_parts_info">Esta lista é a mesma no site. O que está desativado fica como está nos dois lados, e nada é apagado.</string>
 </resources>

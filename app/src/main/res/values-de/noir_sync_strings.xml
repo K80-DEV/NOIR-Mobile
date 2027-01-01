@@ -222,4 +222,6 @@
     <string name="export_hide">Im Hintergrund</string>
     <string name="export_cancelled">Export abgebrochen. Die unfertige Datei wurde gelöscht.</string>
     <string name="export_interrupted">NOIR wurde beim letzten Export beendet. Die Datei ist unvollständig. Lösche sie und exportiere noch einmal.</string>
+    <string name="noir_parts">Was synchronisiert wird</string>
+    <string name="noir_parts_info">Diese Liste ist auf der Website dieselbe. Was aus ist, bleibt auf beiden Seiten, wie es ist, und nichts wird gelöscht.</string>
 </resources>

@@ -224,4 +224,6 @@
     <string name="export_hide">В фоне</string>
     <string name="export_cancelled">Экспорт отменён. Незавершённый файл удалён.</string>
     <string name="export_interrupted">NOIR был закрыт во время последнего экспорта. Файл неполный. Удалите его и экспортируйте снова.</string>
+    <string name="noir_parts">Что синхронизируется</string>
+    <string name="noir_parts_info">Этот список одинаков и на сайте. То, что выключено, остаётся на обеих сторонах как есть, и ничего не удаляется.</string>
 </resources>

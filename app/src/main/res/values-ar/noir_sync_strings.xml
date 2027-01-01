@@ -226,4 +226,6 @@
     <string name="export_hide">في الخلفية</string>
     <string name="export_cancelled">أُلغي التصدير. حُذف الملف غير المكتمل.</string>
     <string name="export_interrupted">أُغلق NOIR أثناء التصدير الأخير. الملف غير مكتمل. احذفه وصدّر مرة أخرى.</string>
+    <string name="noir_parts">ما تتم مزامنته</string>
+    <string name="noir_parts_info">هذه القائمة هي نفسها على الموقع. ما هو متوقف يبقى كما هو على الجانبين، ولا يُحذف أي شيء.</string>
 </resources>
