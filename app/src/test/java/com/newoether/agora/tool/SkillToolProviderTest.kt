@@ -103,6 +103,16 @@ class SkillToolProviderTest {
     }
 
     @Test
+    fun oneSectionCanBeRead() = runTest {
+        every { skillManager.readFile("review.md") } returns "# Review\n\n## Before\n\nRead.\n\n## After\n\nTest."
+        assertEquals("## After\n\nTest.", provider.execute("skill_read", """{"name":"review.md","section":"after"}""", enabled))
+        assertEquals("## Before\n\nRead.", provider.execute("skill_read", """{"names":["review.md"],"section":"before"}""", enabled))
+        assertTrue(
+            provider.executeOneShotResult("skill_read", """{"names":["review.md","b.md"],"section":"after"}""", enabled).isError,
+        )
+    }
+
+    @Test
     fun editSupportsFullReplacementIncludingEmptyContent() = runTest {
         assertEquals(
             "Updated",

@@ -29,11 +29,11 @@ class NoirLibraryRequestTest {
         )
 
     @Test fun theAppAsksForSkillsAndFace() = runBlocking {
-        answer = """{"revision":"r","entries":{},"skills":true,"face":true}"""
-        assertTrue(api.library().run { skills && face })
+        answer = """{"revision":"r","entries":{},"skills":true,"skill_bytes":262144,"face":true}"""
+        assertTrue(api.library().run { skills && face && skillBytes == 262144 })
         // An older server does not name what it does not know.
         answer = """{"revision":"r","entries":{}}"""
-        assertTrue(api.library().run { !skills && !face })
+        assertTrue(api.library().run { !skills && !face && skillBytes == 65536 })
         assertEquals("https://noir.example/home/api/mobile-sync/v1/library?skills=1&face=1", asked.first().toString())
     }
 

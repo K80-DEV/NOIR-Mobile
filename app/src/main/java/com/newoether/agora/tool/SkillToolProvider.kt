@@ -5,6 +5,7 @@ import com.newoether.agora.api.ToolFunction
 import com.newoether.agora.api.ToolParameters
 import com.newoether.agora.api.ToolProperty
 import com.newoether.agora.data.SkillManager
+import com.newoether.agora.data.SkillSections
 import com.newoether.agora.viewmodel.GenerationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,7 +29,7 @@ class SkillToolProvider(
                 ),
                 tool(
                     name = "skill_read",
-                    description = "Read one or more saved skill files. Read a relevant skill before applying it.",
+                    description = "Read saved skill files, or one section of a long one. Read a relevant skill before applying it.",
                     properties = mapOf(
                         "name" to ToolProperty("string", "One skill file name."),
                         "names" to ToolProperty(
@@ -36,6 +37,7 @@ class SkillToolProvider(
                             "Multiple skill file names.",
                             items = ToolProperty("string", "A skill file name."),
                         ),
+                        "section" to ToolProperty("string", "Only this section: its heading or the start of it."),
                     ),
                 ),
             )
@@ -146,10 +148,13 @@ class SkillToolProvider(
                     ?.mapNotNull { (it as? JsonPrimitive)?.content?.takeIf(String::isNotBlank) }
                     .orEmpty()
                 when {
+                    arg("section").isNotBlank() && names.size > 1 ->
+                        return@withContext ToolExecutionResult("Error: section needs exactly one name.", isError = true)
+                    names.size == 1 -> SkillSections.read(skillManager.readFile(names[0]), arg("section"))
                     names.isNotEmpty() -> names.joinToString("\n\n") { fileName ->
-                        "--- $fileName ---\n${skillManager.readFile(fileName)}"
+                        "--- $fileName ---\n${SkillSections.read(skillManager.readFile(fileName), "")}"
                     }
-                    arg("name").isNotBlank() -> skillManager.readFile(arg("name"))
+                    arg("name").isNotBlank() -> SkillSections.read(skillManager.readFile(arg("name")), arg("section"))
                     else -> return@withContext ToolExecutionResult("Error: Provide name or names.", isError = true)
                 }
             }

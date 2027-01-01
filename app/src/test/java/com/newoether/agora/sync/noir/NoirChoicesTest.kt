@@ -39,6 +39,7 @@ class NoirChoicesTest {
     private var server = mapOf<String, NoirLibraryEntry>()
     private var skillful = true
     private var faced = true
+    private var longest = 256 * 1024
     private val files = sortedMapOf<String, Pair<String, String>>()
     private val skills = mockk<SkillManager> {
         every { listFiles() } answers { files.map { SkillManager.SkillFileInfo(it.key, it.value.second) } }
@@ -49,7 +50,7 @@ class NoirChoicesTest {
         every { deleteFile(any()) } answers { files.remove(firstArg<String>()); "" }
     }
     private val api = mockk<NoirSyncApi> {
-        coEvery { library() } answers { NoirLibrarySnapshot("r", server.filterKeys { (skillful || !it.startsWith("skill:")) && (faced || it != "setting:face") }, skillful, faced) }
+        coEvery { library() } answers { NoirLibrarySnapshot("r", server.filterKeys { (skillful || !it.startsWith("skill:")) && (faced || it != "setting:face") }, skillful, faced, longest) }
         coEvery { patchLibrary(any(), any(), any()) } answers {
             if (!secondArg<Boolean>()) assertTrue(firstArg<NoirLibraryPatch>().changes.keys.none { it.startsWith("skill:") })
             firstArg<NoirLibraryPatch>().changes.forEach { (key, value) -> server = if (value == null) server - key else server + (key to value) }
@@ -80,6 +81,23 @@ class NoirChoicesTest {
         expectChoice()
         assertEquals("phone", prompts.value.single().content)
         assertEquals("noir", server.getValue("prompt:p").text)
+    }
+
+    @Test fun aLongSkillWaitsForAServerThatTakesIt() = runBlocking {
+        longest = 64 * 1024
+        files["long.md"] = "a".repeat(100_000) to ""
+        files["short.md"] = "b" to ""
+        sync()
+        assertEquals(setOf("skill:short.md"), server.keys.filter { it.startsWith("skill:") }.toSet())
+        longest = 256 * 1024
+        sync()
+        assertEquals(100_000, server.getValue("skill:long.md").text.length)
+        // Back on the older server it stays where it is.
+        longest = 64 * 1024
+        server = server - "skill:long.md"
+        sync()
+        assertTrue("long.md" in files)
+        assertEquals(0, sync())
     }
 
     @Test fun accountDataCanKeepThePhoneVersion() = runBlocking {
@@ -209,7 +227,7 @@ class NoirChoicesTest {
         skillful = true
         assertEquals(1, sync())
         assertEquals("# Baking", server.getValue("skill:cook.md").text)
-        files["cook.md"] = "x".repeat(70_000) to ""
+        files["cook.md"] = "x".repeat(300_000) to ""
         assertEquals(0, sync())
         assertEquals("# Baking", server.getValue("skill:cook.md").text)
         assertEquals(1, files.size)

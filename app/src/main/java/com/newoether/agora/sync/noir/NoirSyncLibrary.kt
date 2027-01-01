@@ -8,6 +8,7 @@ import com.newoether.agora.data.SettingsManager
 import com.newoether.agora.data.SkillManager
 import com.newoether.agora.data.SystemPromptEntry
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -24,6 +25,8 @@ internal data class NoirLibrarySnapshot(
     val skills: Boolean = false,
     /** False for a server from before the face was synced. */
     val face: Boolean = false,
+    /** How long a skill can be on this server. One from before 0.9.4.8.6 does not say it. */
+    @SerialName("skill_bytes") val skillBytes: Int = 64 * 1024,
 )
 
 @Serializable
@@ -44,8 +47,8 @@ internal class NoirSyncLibrary(
     ): Int {
         val prompts = settings.systemPrompts.first()
         val remote = api.library()
-        val local = snapshot(prompts, remote.skills, remote.face)
-        val phoneOnly = if (remote.skills) skillsOnlyHere() else emptySet()
+        val local = snapshot(prompts, remote)
+        val phoneOnly = if (remote.skills) skillsOnlyHere(remote.skillBytes) else emptySet()
         val download = mutableMapOf<String, NoirLibraryEntry?>()
         val upload = mutableMapOf<String, NoirLibraryEntry?>()
         val settled = mutableMapOf<String, String>()
@@ -109,7 +112,7 @@ internal class NoirSyncLibrary(
             if (after != null) settled[key] = after.fingerprint()
         }
         if (upload.isNotEmpty()) api.patchLibrary(NoirLibraryPatch(remote.revision, upload), remote.skills, remote.face)
-        if (download.isNotEmpty()) apply(local, download, remote.skills, remote.face)
+        if (download.isNotEmpty()) apply(local, download, remote)
         save(settled)
         if (conflicts.isNotEmpty()) throw NoirReviewException(
             emptySet(), "${conflicts.size} account item(s) need review. Both versions of those items were kept.", conflicts,
@@ -128,26 +131,26 @@ internal class NoirSyncLibrary(
     private fun name(key: String, entry: NoirLibraryEntry?): String =
         if (key.startsWith(memoryPrefix) || key.startsWith(skillPrefix)) key.substringAfter(':') else entry?.label.orEmpty().ifBlank { "Compact" }
 
-    private fun skillsOnlyHere(): Set<String> = synchronized(skills) {
-        skills.listFiles().filterNot { it.name.isPortableSkill() }.mapTo(mutableSetOf()) { skillPrefix + it.name }
+    private fun skillsOnlyHere(most: Int): Set<String> = synchronized(skills) {
+        skills.listFiles().filterNot { it.name.isPortableSkill(most) }.mapTo(mutableSetOf()) { skillPrefix + it.name }
     }
 
-    private fun String.isPortableSkill() = isPortableMemoryName() && this != "skills.json.md" &&
-        skills.readFile(this).encodeToByteArray().size <= SKILL_BYTES && skills.getDescription(this).length <= DESCRIPTION_CHARS
+    private fun String.isPortableSkill(most: Int) = isPortableMemoryName() && this != "skills.json.md" &&
+        skills.readFile(this).encodeToByteArray().size <= most && skills.getDescription(this).length <= DESCRIPTION_CHARS
 
-    private suspend fun snapshot(prompts: List<SystemPromptEntry>, withSkills: Boolean, withFace: Boolean): Map<String, NoirLibraryEntry> = buildMap {
+    private suspend fun snapshot(prompts: List<SystemPromptEntry>, remote: NoirLibrarySnapshot): Map<String, NoirLibraryEntry> = buildMap {
         val compactionPrompt = settings.contextCompactPrompt.first()
         if (compactionPrompt.isNotBlank() && compactionPrompt != BuiltInPrompts.CONTEXT_COMPACT_SYSTEM) {
             put(compactionKey, NoirLibraryEntry("", compactionPrompt))
         }
-        if (withFace) settings.foldables.settings.first().faceText()?.let { put(faceKey, NoirLibraryEntry("", it)) }
+        if (remote.face) settings.foldables.settings.first().faceText()?.let { put(faceKey, NoirLibraryEntry("", it)) }
         synchronized(memory) {
             memory.listFiles().filter { it.name.isPortableMemoryName() }.forEach { file ->
                 put(memoryPrefix + file.name, NoirLibraryEntry(file.description, memory.readFile(file.name)))
             }
         }
-        if (withSkills) synchronized(skills) {
-            skills.listFiles().filter { it.name.isPortableSkill() }.forEach { file ->
+        if (remote.skills) synchronized(skills) {
+            skills.listFiles().filter { it.name.isPortableSkill(remote.skillBytes) }.forEach { file ->
                 put(skillPrefix + file.name, NoirLibraryEntry(file.description, skills.readFile(file.name)))
             }
         }
@@ -157,9 +160,9 @@ internal class NoirSyncLibrary(
         }
     }
 
-    private suspend fun apply(before: Map<String, NoirLibraryEntry>, changes: Map<String, NoirLibraryEntry?>, withSkills: Boolean, withFace: Boolean) {
+    private suspend fun apply(before: Map<String, NoirLibraryEntry>, changes: Map<String, NoirLibraryEntry?>, remote: NoirLibrarySnapshot) {
         val prompts = settings.systemPrompts.first()
-        check(snapshot(prompts, withSkills, withFace) == before) { "Android account data changed during sync. Retry to reconcile it." }
+        check(snapshot(prompts, remote) == before) { "Android account data changed during sync. Retry to reconcile it." }
         synchronized(memory) {
             changes.filterKeys { it.startsWith(memoryPrefix) }.forEach { (key, value) ->
                 val name = key.removePrefix(memoryPrefix)
@@ -226,7 +229,6 @@ internal class NoirSyncLibrary(
 
     private companion object {
         const val PHONE_ONLY = "phone:"
-        const val SKILL_BYTES = 64 * 1024
         const val DESCRIPTION_CHARS = 512
         const val memoryPrefix = "memory:"
         const val skillPrefix = "skill:"
