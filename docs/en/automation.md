@@ -47,7 +47,9 @@ Android may limit how long an app works in the background each day. The steps th
 
 ## Tools
 
-**Access Tasks and Loops** is disabled by default. When enabled, the model can create, list, and delete Tasks and can start or stop the current conversation's Loop. The permission is checked again when a tool executes, so turning it off blocks a previously proposed call from changing automation state.
+**Access Tasks and Loops** is disabled by default. When enabled, the model can create, list, change, pause and delete Tasks and can start or stop the current conversation's Loop. The permission is checked again when a tool executes, so turning it off blocks a previously proposed call from changing automation state.
+
+You can ask in your own words, such as "every weekday at nine" or "once, tomorrow evening". The model reads back when the Task runs first.
 
 !!! warning
     Enable automation access only when you want the model to change persistent schedules. A scheduled prompt can call providers and enabled tools in the background.

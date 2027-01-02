@@ -95,16 +95,20 @@ object PdfPageRenderer {
         return paths
     }
 
+    /** Throws for a file that is damaged or needs a password. */
+    fun pageCount(context: Context, source: String): Int =
+        openDescriptor(context, source)?.let { descriptor -> runCatching { PdfRenderer(descriptor) }.onFailure { descriptor.close() }.getOrThrow().use { it.pageCount } } ?: 0
+
     // Visible page-picker thumbnails are display-only. Dispatch still uses the shared image processor.
     private val thumbnailDispatcher = kotlinx.coroutines.Dispatchers.IO.limitedParallelism(2)
 
-    suspend fun thumbnail(context: Context, source: String, index: Int): Bitmap? =
+    suspend fun thumbnail(context: Context, source: String, index: Int, longEdge: Int = 320): Bitmap? =
         kotlinx.coroutines.withContext(thumbnailDispatcher) {
             val descriptor = openDescriptor(context, source) ?: return@withContext null
             try {
                 PdfRenderer(descriptor).use { renderer ->
                     renderer.openPage(index).use { page ->
-                        val scale = 320.0 / maxOf(page.width, page.height)
+                        val scale = longEdge.toDouble() / maxOf(page.width, page.height)
                         createPageBitmap((scale * page.width).roundToInt().coerceAtLeast(1),
                             (scale * page.height).roundToInt().coerceAtLeast(1)).also {
                             page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)

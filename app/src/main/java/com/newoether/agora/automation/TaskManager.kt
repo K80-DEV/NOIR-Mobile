@@ -241,6 +241,7 @@ class TaskManager(
         cronExpr: String,
         modelId: String?,
         systemPromptId: String? = null,
+        runAt: Long? = null,
     ): TaskEntity {
         require(name.isNotBlank()) { "Task name is required" }
         require(prompt.isNotBlank()) { "Task prompt is required" }
@@ -254,6 +255,7 @@ class TaskManager(
             modelId = modelId?.trim()?.takeIf { it.isNotEmpty() },
             systemPromptId = systemPromptId?.trim()?.takeIf { it.isNotEmpty() },
             cronExpr = cronExpr.trim(),
+            runAt = runAt,
             nextRunAt = 0L,
             // A model or prompt of this phone does not exist on the server.
             runsOn = if (server?.connected == true && modelId.isNullOrBlank() && systemPromptId.isNullOrBlank()) {

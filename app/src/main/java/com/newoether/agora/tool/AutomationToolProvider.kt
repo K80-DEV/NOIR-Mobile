@@ -4,14 +4,22 @@ import com.newoether.agora.api.ToolDefinition
 import com.newoether.agora.api.ToolFunction
 import com.newoether.agora.api.ToolParameters
 import com.newoether.agora.api.ToolProperty
-import com.newoether.agora.automation.CronExpression
 import com.newoether.agora.automation.LoopManager
 import com.newoether.agora.automation.LoopPolicy
+import com.newoether.agora.automation.ScheduleWords
 import com.newoether.agora.automation.TaskManager
+import com.newoether.agora.automation.TaskPlace
+import com.newoether.agora.automation.nextFireAfter
+import com.newoether.agora.automation.zone
 import com.newoether.agora.data.SystemPromptEntry
 import com.newoether.agora.data.local.LoopEntity
 import com.newoether.agora.data.local.TaskEntity
 import com.newoether.agora.viewmodel.GenerationContext
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.TimeZone
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -45,30 +53,51 @@ class AutomationToolProvider(
             ToolDefinition(
                 function = ToolFunction(
                     name = CREATE_TASK,
-                    description = "Create an enabled recurring background task. Use only when the user explicitly asks.",
+                    description = "Create a task: NOIR starts you with the prompt in a chat of its own, once at a later time or regularly. Only when the user asks. " +
+                        "To go on in this chat use $START_LOOP, for long work right now a long task. Tell the user when it runs first, as the answer says.",
                     parameters = ToolParameters(
                         properties = mapOf(
-                            "name" to ToolProperty("string", "Short descriptive task name."),
-                            "prompt" to ToolProperty("string", "Complete prompt run on every occurrence."),
-                            "cron" to ToolProperty("string", "5-field cron expression: minute hour day-of-month month day-of-week."),
-                            "model" to ToolProperty("string", "Optional provider-prefixed model id (omit for app default)."),
-                            "system_prompt" to ToolProperty("string", "Optional saved system prompt id or exact title (omit for app default)."),
+                            "name" to ToolProperty("string", "A short name."),
+                            "prompt" to ToolProperty("string", "What to do, complete in itself: the task does not see this chat. Without the schedule."),
+                            "schedule" to ToolProperty(
+                                "string",
+                                "Local time. Once: \"2027-01-05 09:00\", \"tomorrow 09:00\", \"in 30 minutes\". Again and again: \"every 15 minutes\", " +
+                                    "\"every 2 hours\", \"daily 09:00\", \"weekdays 09:00\", \"mon,thu 18:30\", \"monthly 1 09:00\", \"yearly 12-24 09:00\", or five cron fields.",
+                            ),
+                            "model" to ToolProperty("string", "Only if the user names one: its id with the provider in front."),
+                            "system_prompt" to ToolProperty("string", "Only if the user names one: the title or id of a saved system prompt."),
                         ),
-                        required = listOf("name", "prompt", "cron"),
+                        required = listOf("name", "prompt", "schedule"),
                     ),
                 ),
             ),
             ToolDefinition(
                 function = ToolFunction(
                     name = LIST_TASKS,
-                    description = "List saved background tasks with ids, schedules, enabled state, and next run times.",
+                    description = "List the tasks: schedule, next run and last run.",
                     parameters = ToolParameters(properties = emptyMap()),
                 ),
             ),
             ToolDefinition(
                 function = ToolFunction(
+                    name = UPDATE_TASK,
+                    description = "Change, pause or resume a task. What you leave out stays.",
+                    parameters = ToolParameters(
+                        properties = mapOf(
+                            "id_or_name" to ToolProperty("string", "Exact task id or unique task name."),
+                            "name" to ToolProperty("string", "New name."),
+                            "prompt" to ToolProperty("string", "The whole new prompt."),
+                            "schedule" to ToolProperty("string", "As for $CREATE_TASK."),
+                            "enabled" to ToolProperty("boolean", "false pauses the task, true resumes it."),
+                        ),
+                        required = listOf("id_or_name"),
+                    ),
+                ),
+            ),
+            ToolDefinition(
+                function = ToolFunction(
                     name = DELETE_TASK,
-                    description = "Delete a saved task. Destructive; use only when the user explicitly asks.",
+                    description = "Delete a task for good. Only when the user clearly asks.",
                     parameters = ToolParameters(
                         properties = mapOf(
                             "id_or_name" to ToolProperty("string", "Exact task id or unique task name."),
@@ -80,7 +109,7 @@ class AutomationToolProvider(
             ToolDefinition(
                 function = ToolFunction(
                     name = START_LOOP,
-                    description = "Start a Loop in the current conversation.",
+                    description = "Let this chat go on by itself: the prompt is posted here again and again, and you answer it each time. One per chat. For a time of day use $CREATE_TASK.",
                     parameters = ToolParameters(
                         properties = mapOf(
                             "interval_seconds" to ToolProperty("integer", "Seconds between cycles (${LoopPolicy.MIN_INTERVAL_SECONDS}-${LoopPolicy.MAX_INTERVAL_SECONDS}, up to 7 days)."),
@@ -115,6 +144,7 @@ class AutomationToolProvider(
             val args = Json.parseToJsonElement(arguments.ifBlank { "{}" }).jsonObject
             when (BuiltInToolNames.canonical(name)) {
                 CREATE_TASK -> createTask(args)
+                UPDATE_TASK -> updateTask(args)
                 LIST_TASKS -> listTasks()
                 DELETE_TASK -> deleteTask(args)
                 START_LOOP -> startLoop(args, ctx)
@@ -133,9 +163,8 @@ class AutomationToolProvider(
         if (name.isEmpty()) return error("name is required")
         val prompt = args.string("prompt")?.trim().orEmpty()
         if (prompt.isEmpty()) return error("prompt is required")
-        val cron = args.string("cron")?.trim().orEmpty()
-        if (cron.isEmpty()) return error("cron is required")
-        if (!CronExpression.isValid(cron)) return error("Invalid 5-field cron expression: $cron")
+        // Called cron until tasks could also run once.
+        val (cron, runAt) = schedule(args.string("schedule") ?: args.string("cron").orEmpty(), TimeZone.getDefault())
         val model = args.string("model")?.trim()?.takeIf { it.isNotEmpty() }
 
         val requestedPrompt = args.string("system_prompt")?.trim()?.takeIf { it.isNotEmpty() }
@@ -154,10 +183,52 @@ class AutomationToolProvider(
             }
         }
 
-        val task = taskManager.createTask(name, prompt, cron, model, systemPromptId)
+        val task = taskManager.createTask(name, prompt, cron, model, systemPromptId, runAt)
         return buildJsonObject {
             put("type", CREATE_TASK)
             put("task", task.toJson())
+        }.toString()
+    }
+
+    /** Cron fields or the time of a single run, which has to be a whole minute. */
+    private fun schedule(words: String, zone: TimeZone): Pair<String, Long?> {
+        val now = System.currentTimeMillis()
+        return when (val read = ScheduleWords.read(words, LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone.toZoneId()))) {
+            is ScheduleWords.Read.Cron -> read.fields to null
+            is ScheduleWords.Read.In -> "" to (now + read.minutes * 60_000L + 59_999L) / 60_000L * 60_000L
+            is ScheduleWords.Read.Once -> {
+                val at = read.at.atZone(zone.toZoneId()).toInstant().toEpochMilli()
+                require(at > now) { "That time has passed. It is now ${clock(now, zone)}." }
+                "" to at
+            }
+        }
+    }
+
+    private fun clock(at: Long, zone: TimeZone): String =
+        DateTimeFormatter.ofPattern("EEEE yyyy-MM-dd HH:mm zzz", Locale.ENGLISH).format(Instant.ofEpochMilli(at).atZone(zone.toZoneId()))
+
+    private suspend fun updateTask(args: JsonObject): String {
+        val idOrName = args.string("id_or_name")?.trim().orEmpty()
+        if (idOrName.isEmpty()) return error("id_or_name is required. $LIST_TASKS shows the tasks.")
+        val all = taskManager.listTasksSnapshot()
+        val matches = all.filter { it.id == idOrName }.ifEmpty { all.filter { it.name == idOrName } }.ifEmpty { all.filter { it.name.equals(idOrName, ignoreCase = true) } }
+        if (matches.size > 1) return error("Multiple tasks match '$idOrName': ${matches.joinToString { "${it.name} (${it.id})" }}")
+        val old = matches.singleOrNull()
+            ?: return error("Task not found: $idOrName. " + if (all.isEmpty()) "There are no tasks." else "The tasks are: ${all.joinToString("; ") { "${it.name} (${it.id})" }}")
+        if (old.runsOn == TaskPlace.OTHER_PHONE) return error("This task belongs to another phone and can only be changed there.")
+        val name = args.string("name")?.trim()?.takeIf { it.isNotEmpty() }
+        val prompt = args.string("prompt")?.trim()?.takeIf { it.isNotEmpty() }
+        val time = (args.string("schedule") ?: args.string("cron"))?.takeIf { it.isNotBlank() }?.let { schedule(it, old.zone) }
+        val enabled = (args["enabled"] as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull()
+        if (name == null && prompt == null && time == null && enabled == null) return error("Nothing to change. Give name, prompt, schedule or enabled.")
+        val timed = if (time == null) old else old.copy(cronExpr = time.first, runAt = time.second)
+        if (enabled == true && !old.enabled && timed.nextFireAfter(System.currentTimeMillis()) == null) {
+            return error("This task has no time to come. Give a schedule as well.")
+        }
+        taskManager.saveTask(timed.copy(name = name ?: old.name, prompt = prompt ?: old.prompt, enabled = enabled ?: (old.enabled || time != null)))
+        return buildJsonObject {
+            put("type", UPDATE_TASK)
+            put("task", (taskManager.getTask(old.id) ?: return error("The task was deleted in the meantime.")).toJson())
         }.toString()
     }
 
@@ -165,6 +236,7 @@ class AutomationToolProvider(
         val tasks = taskManager.listTasksSnapshot()
         return buildJsonObject {
             put("type", LIST_TASKS)
+            put("now", clock(System.currentTimeMillis(), TimeZone.getDefault()))
             putJsonArray("tasks") {
                 tasks.forEach { add(it.toJson()) }
             }
@@ -250,11 +322,17 @@ class AutomationToolProvider(
         put("prompt", prompt)
         modelId?.let { put("model", it) }
         systemPromptId?.let { put("system_prompt_id", it) }
-        put("cron", cronExpr)
+        // In words, because models read numbers for times wrongly.
+        put("schedule", runAt?.let { "once ${clock(it, zone)}" } ?: ScheduleWords.say(cronExpr))
         put("enabled", enabled)
-        put("created_at", createdAt)
-        lastRunAt?.let { put("last_run_at", it) }
-        put("next_run_at", nextRunAt)
+        put("next_run", nextRunAt.takeIf { enabled && it > 0L }?.let { clock(it, zone) })
+        lastRunAt?.let { put("last_run", clock(it, zone)) }
+        put("runs_on", when (runsOn) {
+            TaskPlace.PHONE -> "this phone"
+            TaskPlace.SERVER -> "the NOIR server"
+            TaskPlace.SERVER_PHONE -> "the NOIR server, or this phone if the server is down"
+            else -> "another phone"
+        })
     }
 
     private fun LoopEntity.toJson(): JsonObject = buildJsonObject {
@@ -281,10 +359,11 @@ class AutomationToolProvider(
     private companion object {
         const val CREATE_TASK = "task_create"
         const val LIST_TASKS = "task_list"
+        const val UPDATE_TASK = "task_update"
         const val DELETE_TASK = "task_delete"
         const val START_LOOP = "loop_start"
         const val STOP_LOOP = "loop_stop"
 
-        val TOOL_NAMES = setOf(CREATE_TASK, LIST_TASKS, DELETE_TASK, START_LOOP, STOP_LOOP)
+        val TOOL_NAMES = setOf(CREATE_TASK, LIST_TASKS, UPDATE_TASK, DELETE_TASK, START_LOOP, STOP_LOOP)
     }
 }

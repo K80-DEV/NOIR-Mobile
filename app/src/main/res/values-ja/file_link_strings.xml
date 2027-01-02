@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">タスクを変更</string>
+    <string name="tool_updated_task">タスクを変更しました</string>
+    <string name="link_preview">プレビュー</string>
+    <string name="link_no_preview">この種類のファイルはプレビューできません。</string>
+    <string name="link_preview_cut">先頭部分のみ表示しています。全体を見るにはファイルを保存してください。</string>
+    <string name="link_open_app">別のアプリで開く</string>
+</resources>

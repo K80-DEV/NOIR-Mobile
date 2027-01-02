@@ -22,6 +22,16 @@ The dashboard shows approximate private file usage for the selected Linux system
 
 **Browse Files** opens the sandbox in the system file manager. To mount device shared files at `/mnt/shared`, turn on **Shared Storage**, review the warning and tap **Grant Storage Access**. After Android grants access, sandbox commands can read and modify these files.
 
+## Links to files
+
+The AI can link a file of the sandbox in its answer, such as `[report.pdf](/home/noir/report.pdf)`. Tap the link to save the file where you want. Hold it for a **Preview** inside NOIR (pictures, videos, PDF, text, code and web pages) or to open it in another app. A file in the shared storage is already on your phone, so a tap opens it. On the website, a click downloads the file, and the eye next to it shows a preview of text and pictures, and opens a PDF in a new tab.
+
+Pictures appear in the answer itself when the AI writes `![chart](/home/noir/chart.png)`.
+
+A file or picture that is only in the sandbox of your NOIR server is fetched from there, up to 64 MB.
+
+The link leads to the file as it is now. If the file is changed or deleted, so is what the link gives you.
+
 ## Sync files with the NOIR server
 
 With **Settings > Shell > Sandbox > Sync with the NOIR server**, the home folder of the sandbox on the phone and the one on your NOIR server hold the same files. It needs NOIR 0.9.4.1 or newer on the server, with its sandbox turned on, and automatic sync in the app. It is off until you turn it on.

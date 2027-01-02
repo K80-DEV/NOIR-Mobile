@@ -46,6 +46,7 @@ internal enum class ToolKind {
     IMAGE_GENERATE,
     TASK_CREATE,
     TASK_LIST,
+    TASK_UPDATE,
     TASK_DELETE,
     LOOP_START,
     LOOP_STOP,
@@ -381,6 +382,7 @@ internal object ToolPresentationResolver {
         "image_generate" -> ToolKind.IMAGE_GENERATE
         "task_create" -> ToolKind.TASK_CREATE
         "task_list" -> ToolKind.TASK_LIST
+        "task_update" -> ToolKind.TASK_UPDATE
         "task_delete" -> ToolKind.TASK_DELETE
         "loop_start" -> ToolKind.LOOP_START
         "loop_stop" -> ToolKind.LOOP_STOP
@@ -511,7 +513,7 @@ internal object ToolPresentationResolver {
             ?: result.string("pattern")
         ToolKind.IMAGE_GENERATE -> arguments.string("prompt")
         ToolKind.TASK_CREATE -> arguments.string("name")
-        ToolKind.TASK_DELETE -> arguments.string("id_or_name")
+        ToolKind.TASK_UPDATE, ToolKind.TASK_DELETE -> arguments.string("id_or_name")
             ?: arguments.string("name")
             ?: arguments.string("task_id")
         else -> null

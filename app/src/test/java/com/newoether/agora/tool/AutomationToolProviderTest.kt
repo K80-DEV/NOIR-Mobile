@@ -9,6 +9,7 @@ import com.newoether.agora.viewmodel.GenerationContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -36,13 +37,13 @@ class AutomationToolProviderTest {
 
         val definitions = provider.definitions(enabledContext)
         assertEquals(
-            setOf("task_create", "task_list", "task_delete", "loop_start", "loop_stop"),
+            setOf("task_create", "task_list", "task_update", "task_delete", "loop_start", "loop_stop"),
             definitions.map { it.function.name }.toSet(),
         )
         val create = definitions.single { it.function.name == "task_create" }.function
-        assertEquals(listOf("name", "prompt", "cron"), create.parameters.required)
+        assertEquals(listOf("name", "prompt", "schedule"), create.parameters.required)
         assertFalse(create.description.contains("5-field"))
-        assertTrue(create.parameters.properties.getValue("cron").description.contains("5-field"))
+        assertTrue(create.parameters.properties.getValue("schedule").description.contains("five cron fields"))
 
         val delete = definitions.single { it.function.name == "task_delete" }.function
         assertFalse(delete.description.contains("unique task name"))
@@ -130,6 +131,44 @@ class AutomationToolProviderTest {
         coVerify(exactly = 1) {
             taskManager.createTask("Morning", "Summarize", "0 9 * * *", null)
         }
+    }
+
+    @Test
+    fun createTask_takesWordsAndSaysWhenItRuns() = runTest {
+        val at = slot<Long>()
+        coEvery { taskManager.createTask(any(), any(), any(), any(), any(), any()) } returns task("t", "Morning", cron = "0 9 * * 1-5")
+        val made = provider.execute("task_create", """{"name":"Morning","prompt":"p","schedule":"weekdays at 9am"}""", enabledContext).json()["task"]!!.jsonObject
+        coVerify { taskManager.createTask("Morning", "p", "0 9 * * 1-5", null, null, null) }
+        assertEquals("weekdays 09:00", made["schedule"]!!.jsonPrimitive.content)
+        assertTrue(made["next_run"]!!.jsonPrimitive.content.contains("day 1970-01-01") || made["next_run"]!!.jsonPrimitive.content.contains("day 1969-12-31"))
+        provider.execute("task_create", """{"name":"Once","prompt":"p","schedule":"in 30 minutes"}""", enabledContext)
+        coVerify { taskManager.createTask("Once", "p", "", null, null, capture(at)) }
+        assertEquals(0L, at.captured % 60_000L)
+        assertTrue(at.captured - System.currentTimeMillis() in 1_790_000L..1_860_000L)
+        assertTrue(provider.execute("task_create", """{"name":"x","prompt":"p","schedule":"2020-01-01 09:00"}""", enabledContext).contains("It is now"))
+        assertTrue(provider.execute("task_create", """{"name":"x","prompt":"p"}""", enabledContext).contains("daily 09:00"))
+    }
+
+    @Test
+    fun updateTask_changesOnlyWhatIsNamed() = runTest {
+        val old = task("t1", "News").copy(modelId = "m")
+        val once = task("t2", "Once", cron = "").copy(runAt = 1_000L, enabled = false)
+        val saved = mutableListOf<TaskEntity>()
+        coEvery { taskManager.listTasksSnapshot() } returns listOf(old, once, task("t3", "Far").copy(runsOn = "other_phone"))
+        coEvery { taskManager.saveTask(capture(saved), any()) } returns Unit
+        coEvery { taskManager.getTask(any()) } answers { saved.last() }
+        suspend fun update(args: String) = provider.execute("task_update", args, enabledContext)
+        assertEquals("daily 18:30", update("""{"id_or_name":"news","schedule":"daily 18:30"}""").json()["task"]!!.jsonObject["schedule"]!!.jsonPrimitive.content)
+        assertEquals(old.copy(cronExpr = "30 18 * * *"), saved.last())
+        update("""{"id_or_name":"t1","enabled":false}""")
+        assertEquals(old.copy(enabled = false), saved.last())
+        assertTrue(update("""{"id_or_name":"Once","enabled":true}""").contains("schedule"))
+        assertTrue(update("""{"id_or_name":"Far","enabled":false}""").contains("another phone"))
+        assertTrue(update("""{"id_or_name":"News"}""").contains("Nothing to change"))
+        assertTrue(update("""{"id_or_name":"none","enabled":false}""").contains("News (t1)"))
+        assertEquals(2, saved.size)
+        update("""{"id_or_name":"Once","schedule":"every 2 hours"}""")
+        assertEquals(once.copy(cronExpr = "0 */2 * * *", runAt = null, enabled = true), saved.last())
     }
 
     @Test

@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">變更任務</string>
+    <string name="tool_updated_task">已變更任務</string>
+    <string name="link_preview">預覽</string>
+    <string name="link_no_preview">無法預覽此類檔案。</string>
+    <string name="link_preview_cut">僅顯示開頭部分。儲存檔案即可查看全部內容。</string>
+    <string name="link_open_app">用其他應用程式開啟</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">작업 변경</string>
+    <string name="tool_updated_task">작업을 변경했습니다</string>
+    <string name="link_preview">미리보기</string>
+    <string name="link_no_preview">이 종류의 파일은 미리 볼 수 없습니다.</string>
+    <string name="link_preview_cut">앞부분만 표시됩니다. 전체를 보려면 파일을 저장하세요.</string>
+    <string name="link_open_app">다른 앱에서 열기</string>
+</resources>

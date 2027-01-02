@@ -97,7 +97,7 @@ class ChatViewModel internal constructor(
         devices = { settingsRepository.shellDevices.value },
         sandboxEnabled = { settingsRepository.sandboxEnabled.value },
         sandbox = { sandboxFactory?.takeIf { it.isAvailable() }?.create() },
-        scope = viewModelScope,
+        scope = viewModelScope, serverFile = { noir.account.value?.api?.sandboxFile(it) },
     )
     private val attachmentProcessor = AttachmentImportProcessor(application)
     private val composerDrafts = ComposerDraftController(

@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">Thay đổi tác vụ</string>
+    <string name="tool_updated_task">Đã thay đổi tác vụ</string>
+    <string name="link_preview">Xem trước</string>
+    <string name="link_no_preview">Không thể xem trước loại tệp này.</string>
+    <string name="link_preview_cut">Chỉ hiển thị phần đầu. Hãy lưu tệp để xem toàn bộ.</string>
+    <string name="link_open_app">Mở bằng ứng dụng khác</string>
+</resources>

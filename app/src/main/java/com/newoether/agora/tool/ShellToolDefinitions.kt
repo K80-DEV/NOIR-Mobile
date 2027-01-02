@@ -163,7 +163,7 @@ internal object ShellToolDefinitions {
             )),
             ToolDefinition(function = ToolFunction(
                 name = "file_write",
-                description = "Write UTF-8 content to a file. Returns the new sha256.",
+                description = "Write a file, new or completely replaced. To change part of a file use file_edit. Returns the new sha256.",
                 parameters = ToolParameters(
                     properties = mapOf(
                         "path" to ToolProperty("string", "Absolute file path."),

@@ -163,6 +163,7 @@ private fun Resources.toolBaseDisplayName(
     ToolKind.IMAGE_GENERATE -> getString(R.string.tool_generate_image)
     ToolKind.TASK_CREATE -> getString(R.string.tool_create_task)
     ToolKind.TASK_LIST -> getString(R.string.tool_list_tasks)
+    ToolKind.TASK_UPDATE -> getString(R.string.tool_update_task)
     ToolKind.TASK_DELETE -> getString(R.string.tool_delete_task)
     ToolKind.LOOP_START -> getString(R.string.tool_start_loop)
     ToolKind.LOOP_STOP -> getString(R.string.tool_stop_loop)
@@ -353,6 +354,7 @@ private fun Resources.runningSummary(
         R.string.tool_progress_creating,
     )
     ToolKind.TASK_LIST -> getString(R.string.tool_listing_tasks)
+    ToolKind.TASK_UPDATE -> optionalSubjectSummary(subject, R.string.tool_editing_skill_subject, R.string.tool_update_task)
     ToolKind.TASK_DELETE -> optionalSubjectSummary(
         subject,
         R.string.tool_deleting_task_subject,
@@ -701,6 +703,7 @@ private fun Resources.completedSummary(
     ToolKind.TASK_LIST -> presentation.count?.let {
         getQuantityString(R.plurals.tool_listed_task_count, it, it)
     } ?: getString(R.string.tool_listed_tasks)
+    ToolKind.TASK_UPDATE -> optionalSubjectSummary(subject, R.string.tool_edited_skill, R.string.tool_updated_task)
     ToolKind.TASK_DELETE -> optionalSubjectSummary(
         subject,
         R.string.tool_deleted_task_subject,
@@ -743,7 +746,7 @@ private fun Resources.failedSummary(
         ToolKind.MEMORY_CREATE, ToolKind.SKILL_CREATE, ToolKind.TASK_CREATE ->
             target?.let { getString(R.string.tool_failed_to_create, it) }
                 ?: getString(R.string.tool_create_failed_default)
-        ToolKind.MEMORY_EDIT, ToolKind.SKILL_EDIT, ToolKind.FILE_EDIT,
+        ToolKind.MEMORY_EDIT, ToolKind.SKILL_EDIT, ToolKind.FILE_EDIT, ToolKind.TASK_UPDATE,
         ToolKind.MEMORY_UPDATE_ACTIVE ->
             target?.let { getString(R.string.tool_failed_to_update, it) }
                 ?: getString(R.string.tool_update_failed_default)

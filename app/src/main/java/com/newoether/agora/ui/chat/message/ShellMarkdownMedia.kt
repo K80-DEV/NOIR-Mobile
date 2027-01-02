@@ -56,6 +56,8 @@ internal class ShellMarkdownMedia(
     private val sandbox: () -> SandboxManager?,
     /** Lives as long as the ViewModel; work started here survives the message that asked for it. */
     val scope: CoroutineScope,
+    /** A file from the sandbox of the NOIR server, by its path in the home folder. Null without a server. */
+    private val serverFile: suspend (String) -> ByteArray? = { null },
 ) {
     // Created on the first rendered image, never during ViewModel construction.
     private val directory by lazy { File(context.applicationContext.filesDir, "markdown-media") }
@@ -274,7 +276,7 @@ internal class ShellMarkdownMedia(
     private suspend fun fetchLocal(target: LocalFileTarget, imageStore: ToolImageStore = store): ToolImageAttachment {
         val file = when (val resolved = resolveLocalFileTarget(context, target)) {
             is LocalFileResolution.Ready -> resolved.file
-            LocalFileResolution.NotFound -> throw IOException("Not a regular file")
+            LocalFileResolution.NotFound -> serverCopy(target) ?: throw IOException("Not a regular file")
             LocalFileResolution.NeedsSharedStorageAccess -> throw IOException("Shared storage access is required")
             LocalFileResolution.Unavailable -> throw IOException("File is unavailable")
         }
@@ -396,8 +398,8 @@ internal class ShellMarkdownMedia(
                 val file = when (destination) {
                     is MarkdownDestination.File -> when (val resolved = resolveLocalFileTarget(context, destination.target)) {
                         is LocalFileResolution.Ready -> resolved.file
-                        LocalFileResolution.NotFound ->
-                            return@withContext HtmlPreviewFileResult.Failed(com.newoether.agora.R.string.markdown_link_file_missing)
+                        LocalFileResolution.NotFound -> serverCopy(destination.target)
+                            ?: return@withContext HtmlPreviewFileResult.Failed(com.newoether.agora.R.string.markdown_link_file_missing)
                         LocalFileResolution.NeedsSharedStorageAccess ->
                             return@withContext HtmlPreviewFileResult.Failed(com.newoether.agora.R.string.markdown_link_shared_storage_required)
                         LocalFileResolution.Unavailable ->
@@ -567,6 +569,30 @@ internal class ShellMarkdownMedia(
     }
 
     /** `cache/shared` is declared for the app FileProvider, so the copy can reach a system app. */
+    private suspend fun serverCopy(target: LocalFileTarget): File? =
+        if (target.root == LocalFileRoot.SANDBOX_HOME) downloadServerFile(target.relativePath) else null
+
+    /** A copy of a file that is only in the sandbox of the server, where a synced chat has its links from. Null if it is not there either. */
+    suspend fun downloadServerFile(path: String): File? = withContext(Dispatchers.IO) {
+        try {
+            val bytes = serverFile(path) ?: return@withContext null
+            val name = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }.take(16)
+            val file = File(sharedFileDirectory(), "${name}_${downloadFileName(path)}")
+            val staging = File.createTempFile(".markdown-file-", ".tmp", file.parentFile)
+            try {
+                staging.writeBytes(bytes)
+                if (!staging.renameTo(file)) throw IOException("The file could not be stored")
+            } finally {
+                staging.delete()
+            }
+            file
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private fun sharedFileDirectory(): File =
         File(context.applicationContext.cacheDir, "shared").apply { mkdirs() }
 }

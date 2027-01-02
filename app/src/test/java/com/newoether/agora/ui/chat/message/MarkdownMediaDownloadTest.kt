@@ -150,6 +150,84 @@ class MarkdownMediaDownloadTest {
     }
 
     @Test
+    fun aFileOfTheSandboxCanBeSavedAlsoIfOnlyTheServerHasIt() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val messages = mutableListOf<Int>()
+        val saved = mutableListOf<Pair<String, String>>()
+        val asked = mutableListOf<String>()
+        val here = File(context.filesDir, "sandbox-home/out/here.zip").apply { parentFile!!.mkdirs(); writeText("phone") }
+        val there = temporary.newFile("copy.bin").apply { writeText("server") }
+        try {
+            val opener = MarkdownLinkOpener(
+                context, scope, fetchDeviceFile = null, openRemote = {}, showMedia = {}, notify = { messages += it },
+                fetchServerFile = { path -> asked += path; there.takeIf { path == "my dir/there.pdf" } },
+                saveAs = { file, name -> saved += name to file.readText() },
+            )
+            opener.activate("/home/noir/out/here.zip")
+            assertEquals(emptyList<String>(), asked)
+            opener.save("/home/noir/my%20dir/there.pdf")
+            assertEquals(listOf("here.zip" to "phone", "there.pdf" to "server"), saved)
+            opener.save("/home/noir/gone.txt")
+            opener.activate("/home/noir/gone.txt")
+            assertEquals(List(2) { R.string.markdown_link_file_missing }, messages)
+            assertTrue(opener.isFile("shell://Local%20Sandbox/tmp/x") && !opener.isFile("https://example.com/a.zip"))
+        } finally {
+            scope.cancel()
+            here.delete()
+        }
+    }
+
+    @Test
+    fun aPictureThatOnlyTheServerHasIsShownInTheChat() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val media = ShellMarkdownMedia(RuntimeEnvironment.getApplication(), { emptyList() }, { false }, { null }, scope) { if (it == "out/chart.png") png(Color.MAGENTA) else null }
+        try {
+            suspend fun seen(link: String, occurrence: String): MarkdownImage {
+                media.preload(link, occurrence)
+                repeat(100) {
+                    ShadowLooper.idleMainLooper()
+                    media.peek(link, occurrence)?.takeIf { it.attachment != null || it.failed }?.let { return it }
+                    delay(20)
+                }
+                error("The picture did not come")
+            }
+            assertTrue(File(seen("/home/noir/out/chart.png", "m:a:0").attachment!!.path).isFile)
+            assertTrue(seen("/home/noir/out/none.png", "m:a:1").failed)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun thePreviewGoesByWhatAFileHolds() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        suspend fun of(name: String, bytes: ByteArray) = readFilePreview(context, temporary.newFile(name).apply { writeBytes(bytes) }, name)
+        assertEquals(FilePreview.Words("hällo", false), of("a.unknown", "hällo".toByteArray()))
+        assertEquals(FilePreview.Page("<p>x</p>"), of("a.html", "<p>x</p>".toByteArray()))
+        assertEquals(FilePreview.Markdown("# x"), of("a.md", "# x".toByteArray()))
+        assertEquals(FilePreview.Media, of("picture.txt", png(Color.MAGENTA)))
+        assertEquals(null, of("a.zip", byteArrayOf(80, 75, 3, 4, 0, 0)))
+        assertEquals(null, of("b.txt", byteArrayOf(-1, -2, 65)))
+        val long = of("long.txt", "x".plus("ä".repeat(150_000)).toByteArray()) as FilePreview.Words
+        assertTrue(long.cut && long.text.length > 99_000)
+    }
+
+    @Test
+    fun aFileFromTheServerIsKeptInTheCacheAndAFailureIsNone() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        fun media(server: suspend (String) -> ByteArray?) = ShellMarkdownMedia(RuntimeEnvironment.getApplication(), { emptyList() }, { false }, { null }, scope, server)
+        try {
+            val file = media { "data of $it".toByteArray() }.downloadServerFile("a/report.pdf")!!
+            assertEquals("data of a/report.pdf" to true, file.readText() to file.name.endsWith("_report.pdf"))
+            assertEquals(null, media { throw IOException("offline") }.downloadServerFile("x"))
+            assertEquals(null, media { null }.downloadServerFile("x"))
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
     fun imageThumbnailShowsProgressRingAndRetrySnackbarOnlyOnExplicitRetryFailure() {
         val downloadState = mutableStateOf<MarkdownImageDownload>(MarkdownImageDownload.Downloading(50L, 100L))
         val snackbars = mutableListOf<String>()

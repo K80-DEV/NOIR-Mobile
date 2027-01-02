@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">Change task</string>
+    <string name="tool_updated_task">Changed task</string>
+    <string name="link_preview">Preview</string>
+    <string name="link_no_preview">There is no preview for this kind of file.</string>
+    <string name="link_preview_cut">Only the beginning is shown. Save the file to see all of it.</string>
+    <string name="link_open_app">Open in another app</string>
+</resources>

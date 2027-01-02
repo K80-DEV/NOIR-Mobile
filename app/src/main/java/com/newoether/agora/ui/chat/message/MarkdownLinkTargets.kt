@@ -78,7 +78,14 @@ internal fun resolveMarkdownDestination(raw: String): MarkdownDestination? {
         return MarkdownDestination.Web(link)
     }
     // `file:` names a path on this device; any authority in the URL is dropped like Android does.
-    return localPathDestination(if (lower.startsWith("file:")) fileUrlPath(link) else link)
+    return localPathDestination(
+        when {
+            lower.startsWith("file:") -> fileUrlPath(link)
+            // Some models learned to write links to their files like this.
+            lower.startsWith("sandbox:/") -> link.substring("sandbox:".length)
+            else -> link
+        },
+    )
 }
 
 /** A hand-written path may percent-encode a space; a malformed escape keeps its literal `%`. */
@@ -98,6 +105,7 @@ internal fun fileUrlPath(link: String): String {
 /** Cheap check before parsing: some supported destination spelling appears in [text]. */
 internal fun mentionsMarkdownDestination(text: String): Boolean =
     text.contains("shell://", ignoreCase = true) ||
+        text.contains("sandbox:/", ignoreCase = true) ||
         text.contains("file://", ignoreCase = true) ||
         text.contains("http://", ignoreCase = true) ||
         text.contains("https://", ignoreCase = true) ||

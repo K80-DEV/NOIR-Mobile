@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">Изменить задачу</string>
+    <string name="tool_updated_task">Задача изменена</string>
+    <string name="link_preview">Просмотр</string>
+    <string name="link_no_preview">Для файлов этого типа нет просмотра.</string>
+    <string name="link_preview_cut">Показано только начало. Сохраните файл, чтобы увидеть всё.</string>
+    <string name="link_open_app">Открыть в другом приложении</string>
+</resources>

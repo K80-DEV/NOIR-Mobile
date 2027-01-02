@@ -1,0 +1,135 @@
+{
+ "now": "2027-01-02T10:30",
+ "read": {
+  "0 9 * * 1-5": {
+   "cron": "0 9 * * 1-5",
+   "say": "weekdays 09:00"
+  },
+  "  */15 9-17 * * *": {
+   "cron": "*/15 9-17 * * *",
+   "say": "*/15 9-17 * * *"
+  },
+  "in 30 minutes": {
+   "in": 30
+  },
+  "In an hour": {
+   "in": 60
+  },
+  "in 2 days": {
+   "in": 2880
+  },
+  "every 15 minutes": {
+   "cron": "*/15 * * * *",
+   "say": "every 15 minutes"
+  },
+  "every minute": {
+   "cron": "* * * * *",
+   "say": "every minute"
+  },
+  "every 60 minutes": {
+   "cron": "0 * * * *",
+   "say": "every hour"
+  },
+  "hourly": {
+   "cron": "0 * * * *"
+  },
+  "every 2 hours": {
+   "cron": "0 */2 * * *",
+   "say": "every 2 hours"
+  },
+  "daily 09:00": {
+   "cron": "0 9 * * *",
+   "say": "daily 09:00"
+  },
+  "every day at 9am": {
+   "cron": "0 9 * * *"
+  },
+  "Daily at 12 AM": {
+   "cron": "0 0 * * *",
+   "say": "daily 00:00"
+  },
+  "daily 12:05 pm": {
+   "cron": "5 12 * * *"
+  },
+  "weekdays 7:30": {
+   "cron": "30 7 * * 1-5"
+  },
+  "weekends at 10:00": {
+   "cron": "0 10 * * 0,6",
+   "say": "sun,sat 10:00"
+  },
+  "mon,thu 18:30": {
+   "cron": "30 18 * * 1,4",
+   "say": "mon,thu 18:30"
+  },
+  "every Monday and Thursday at 6:30pm": {
+   "cron": "30 18 * * 1,4"
+  },
+  "weekly on Sunday 08:00": {
+   "cron": "0 8 * * 0",
+   "say": "sun 08:00"
+  },
+  "fri-mon 08:00": {
+   "cron": "0 8 * * 0,1,5,6"
+  },
+  "Tuesdays 08:00": {
+   "cron": "0 8 * * 2"
+  },
+  "monthly 1 09:00": {
+   "cron": "0 9 1 * *",
+   "say": "monthly 1 09:00"
+  },
+  "every month on the 15th at 9:00": {
+   "cron": "0 9 15 * *"
+  },
+  "yearly 12-24 09:00": {
+   "cron": "0 9 24 12 *",
+   "say": "yearly 12-24 09:00"
+  },
+  "yearly 02-29 09:00": {
+   "cron": "0 9 29 2 *"
+  },
+  "2027-01-05 09:00": {
+   "once": "2027-01-05T09:00"
+  },
+  "2027-01-05T09:00:00": {
+   "once": "2027-01-05T09:00"
+  },
+  "tomorrow at 9am": {
+   "once": "2027-01-03T09:00"
+  },
+  "today 18:00": {
+   "once": "2027-01-02T18:00"
+  }
+ },
+ "unclear": [
+  "",
+  "daily",
+  "09:00",
+  "soon",
+  "every 7 minutes",
+  "every 90 minutes",
+  "every 5 hours",
+  "every 24 hours",
+  "every 0 minutes",
+  "in 0 minutes",
+  "monday",
+  "next monday 09:00",
+  "daily 25:00",
+  "daily 13pm",
+  "daily 9:75",
+  "2027-02-30 09:00",
+  "2027-01-05",
+  "2027-01-05T09:00:00Z",
+  "2027-01-05 09:00 +02:00",
+  "monthly 32 09:00",
+  "monthly 09:00",
+  "yearly 02-30 09:00",
+  "daily 9am and 5pm",
+  "mo 09:00",
+  "60 9 * * *",
+  "0 9 * *",
+  "weekly 09:00",
+  "daily monday 09:00"
+ ]
+}

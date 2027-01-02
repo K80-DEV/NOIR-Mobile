@@ -30,6 +30,8 @@ class MarkdownLinkTargetsTest {
         )
         // Links from chats before 0.9.3.
         assertEquals(resolveMarkdownDestination("/home/noir/notes.md"), resolveMarkdownDestination("/home/agora/notes.md"))
+        assertEquals(resolveMarkdownDestination("/home/noir/a b.md"), resolveMarkdownDestination("sandbox:/home/noir/a%20b.md"))
+        assertNull(resolveMarkdownDestination("sandbox:/home/noir/../x"))
     }
 
     @Test

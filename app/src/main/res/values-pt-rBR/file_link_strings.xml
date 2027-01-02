@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">Alterar tarefa</string>
+    <string name="tool_updated_task">Tarefa alterada</string>
+    <string name="link_preview">Prévia</string>
+    <string name="link_no_preview">Não há prévia para este tipo de arquivo.</string>
+    <string name="link_preview_cut">Só o início é mostrado. Salve o arquivo para ver tudo.</string>
+    <string name="link_open_app">Abrir em outro app</string>
+</resources>

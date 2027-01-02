@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">Cambiar tarea</string>
+    <string name="tool_updated_task">Tarea cambiada</string>
+    <string name="link_preview">Vista previa</string>
+    <string name="link_no_preview">No hay vista previa para este tipo de archivo.</string>
+    <string name="link_preview_cut">Solo se muestra el principio. Guarda el archivo para verlo entero.</string>
+    <string name="link_open_app">Abrir en otra aplicación</string>
+</resources>

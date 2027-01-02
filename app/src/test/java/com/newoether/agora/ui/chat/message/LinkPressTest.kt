@@ -37,13 +37,28 @@ class LinkPressTest {
     private val opened = mutableListOf<String>()
     private var menus = 0
 
-    private fun show() = compose.setContent {
+    @Test fun holdingAFileOffersAPreviewThatShowsIt() {
+        val file = java.io.File(ApplicationProvider.getApplicationContext<Application>().filesDir, "sandbox-home/notes.md").apply { parentFile!!.mkdirs(); writeText("# A heading\n\nand **words**") }
+        show("[the notes](/home/noir/notes.md)")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("the notes").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("the notes").performTouchInput { longClick(Offset(24f, centerY)) }
+        compose.onNodeWithText("notes.md").assertExists()
+        listOf("Save", "Open in another app", "Copy link").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onNodeWithText("Preview").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("A heading").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("and words").assertExists()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText("and words").assertDoesNotExist()
+        file.delete()
+    }
+
+    private fun show(text: String = "[a link in the chat]($url)") = compose.setContent {
         CompositionLocalProvider(LocalUriHandler provides object : UriHandler { override fun openUri(uri: String) { opened += uri } }) {
             MaterialTheme {
                 val assets = rememberChatMarkdownAssets(MaterialTheme.colorScheme.onSurface)
                 Box(Modifier.combinedClickable(onLongClick = { menus++ }) {}) {
                     CompositionLocalProvider(LocalMarkdownColors provides assets.renderContext.colors) {
-                        IncrementalStreamingMarkdownContent(content = "[a link in the chat]($url)", isStreaming = false, renderContext = assets.renderContext)
+                        IncrementalStreamingMarkdownContent(content = text, isStreaming = false, renderContext = assets.renderContext)
                     }
                 }
             }

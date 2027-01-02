@@ -72,7 +72,7 @@ internal object StreamingToolArgumentHintResolver {
             ToolKind.FILE_GREP -> root.scalar("pattern")
             ToolKind.IMAGE_GENERATE -> root.scalar("prompt")
             ToolKind.TASK_CREATE -> root.scalar("name")
-            ToolKind.TASK_DELETE -> root.scalar("id_or_name")
+            ToolKind.TASK_UPDATE, ToolKind.TASK_DELETE -> root.scalar("id_or_name")
                 ?: root.scalar("name")
                 ?: root.scalar("task_id")
             else -> null

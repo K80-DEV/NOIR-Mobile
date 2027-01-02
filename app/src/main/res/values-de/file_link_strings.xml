@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">Aufgabe ändern</string>
+    <string name="tool_updated_task">Aufgabe geändert</string>
+    <string name="link_preview">Vorschau</string>
+    <string name="link_no_preview">Für diese Art von Datei gibt es keine Vorschau.</string>
+    <string name="link_preview_cut">Nur der Anfang wird gezeigt. Speichere die Datei, um alles zu sehen.</string>
+    <string name="link_open_app">In einer anderen App öffnen</string>
+</resources>

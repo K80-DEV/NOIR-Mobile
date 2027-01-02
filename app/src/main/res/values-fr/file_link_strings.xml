@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">Modifier la tâche</string>
+    <string name="tool_updated_task">Tâche modifiée</string>
+    <string name="link_preview">Aperçu</string>
+    <string name="link_no_preview">Aucun aperçu pour ce type de fichier.</string>
+    <string name="link_preview_cut">Seul le début est affiché. Enregistrez le fichier pour tout voir.</string>
+    <string name="link_open_app">Ouvrir dans une autre application</string>
+</resources>

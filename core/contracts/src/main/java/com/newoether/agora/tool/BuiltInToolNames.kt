@@ -35,6 +35,7 @@ object BuiltInToolNames {
         "delete_agent" to "agent_delete",
         "create_task" to "task_create",
         "list_tasks" to "task_list",
+        "update_task" to "task_update",
         "delete_task" to "task_delete",
         "start_loop" to "loop_start",
         "stop_loop" to "loop_stop",

@@ -1,0 +1,8 @@
+<resources>
+    <string name="tool_update_task">تعديل المهمة</string>
+    <string name="tool_updated_task">تم تعديل المهمة</string>
+    <string name="link_preview">معاينة</string>
+    <string name="link_no_preview">لا تتوفر معاينة لهذا النوع من الملفات.</string>
+    <string name="link_preview_cut">يظهر الجزء الأول فقط. احفظ الملف لرؤيته كاملًا.</string>
+    <string name="link_open_app">فتح في تطبيق آخر</string>
+</resources>
