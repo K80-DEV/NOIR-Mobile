@@ -5,6 +5,7 @@ import com.newoether.agora.data.BackupParts
 import com.newoether.agora.data.repository.ConversationRepository
 import com.newoether.agora.sync.noir.NoirConnection
 import com.newoether.agora.sync.noir.NoirHttpException
+import com.newoether.agora.sync.noir.NoirSyncPart
 import com.newoether.agora.util.DebugLog
 import com.newoether.agora.viewmodel.ChatRuntime
 import kotlinx.coroutines.CancellationException
@@ -37,6 +38,7 @@ internal class ChatKindsService(
     private val connection: () -> NoirConnection,
     private val runtime: () -> ChatRuntime,
     private val backups: BackupParts,
+    private val reviews: ChatReviews,
 ) {
     private val one = Mutex()
 
@@ -67,7 +69,10 @@ internal class ChatKindsService(
         val connection = connection()
         val account = connection.account.value ?: return@withLock
         try {
-            kinds.sync(account.id, connection.names(account)) { account.api.kinds(it) }
+            kinds.sync(account.id, connection.names(account)) { new ->
+                if (connection.leavesOut(NoirSyncPart.HARNESS)) account.api.kinds(new)
+                else reviews.sync(account.id, connection.names(account)) { account.api.kinds(new.copy(reviews = it)) }
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {

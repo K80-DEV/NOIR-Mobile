@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
 /** What the user can leave out. API keys and the files of the sandbox have switches of their own. */
 internal enum class NoirSyncPart(val key: String) {
     CHATS("chats"), MEMORIES("memories"), PROMPTS("prompts"), SKILLS("skills"), SETTINGS("settings"), PROFILE("profile"), TASKS("tasks"), FACE("face"),
+    HARNESS("harness"), DEVELOPER("developer"),
 }
 
 /** The keys of the parts that do not sync. */

@@ -66,7 +66,7 @@ internal class NoirSyncCoordinator(
     private val legacy = NoirLocalHistory(repository)
     private val metadata = context.getSharedPreferences("noir_sync_links", Context.MODE_PRIVATE)
     val parts = NoirSyncParts(metadata)
-    private val library = NoirSyncLibrary(memory, settings, skills, parts::syncs)
+    private val library = NoirSyncLibrary(memory, settings, skills, syncs = parts::syncs)
     private val faceFiles by lazy { settings.foldables.let { store -> NoirFaceFiles(metadata, { store.settings.first().face }, faceParts(context, store)) } }
     private val lock = Mutex()
 

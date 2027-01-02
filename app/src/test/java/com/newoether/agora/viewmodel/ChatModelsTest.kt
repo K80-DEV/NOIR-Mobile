@@ -222,4 +222,27 @@ class ChatModelsTest {
         assertEquals(StreamEvent.Error(busy), models(first, online = false).ask().last())
         assertEquals(listOf("main"), asked)
     }
+
+    @Test
+    fun `a request on the side is what it was made to be and asks only one model`() = runTest {
+        val seen = mutableListOf<ProviderConfig>()
+        fun listening(name: String) = ModelChoice("cloud:$name", "cloud", object : LlmProvider {
+            override val name = name
+            override val defaultBaseUrl = ""
+            override suspend fun fetchModels(apiKey: String, baseUrl: String?) = emptyList<String>()
+            override fun generateResponse(messages: List<ChatMessage>, config: ProviderConfig): Flow<StreamEvent> = flow { seen += config; emit(StreamEvent.TextChunk("ok")) }
+        }, { ProviderConfig(apiKey = "", modelId = name, systemPrompt = "the agent", maxTokens = 100, thinkingBudgetTokens = 5000) })
+        val own = ChatModels("c", listening("main"), emptyList(), null, standIns = standIns)
+        own.aside(emptyList()) { it.copy(systemPrompt = "the reviewer") }.toList()
+        assertEquals("main" to "the reviewer", seen.single().let { it.modelId to it.systemPrompt })
+        ChatModels("c", listening("main"), emptyList(), null, standIns = standIns, reviewer = listening("other")).aside(emptyList()) { it.copy(systemPrompt = "the reviewer") }.toList()
+        assertEquals("other" to "the reviewer", seen.last().let { it.modelId to it.systemPrompt })
+        // More room for an answer that does not get anywhere, and nothing else of the request.
+        val usual = ProviderConfig(apiKey = "", modelId = "main", systemPrompt = "ignored", maxTokens = 100, thinkingBudgetTokens = 5000)
+        own.startRequest()
+        own.generateResponse(emptyList(), usual).toList()
+        assertEquals(Triple(100, 5000, "the agent"), seen.last().let { Triple(it.maxTokens, it.thinkingBudgetTokens, it.systemPrompt) })
+        own.generateResponse(emptyList(), usual.copy(maxTokens = null, thinkingBudgetTokens = 2048)).toList()
+        assertEquals(Triple(null, 2048, "the agent"), seen.last().let { Triple(it.maxTokens, it.thinkingBudgetTokens, it.systemPrompt) })
+    }
 }

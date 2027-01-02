@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">Harness</string>
+    <string name="harness_about">這些預設全部開啟，對大多數模型有幫助。只有想了解某一項對你的模型有何作用時才關閉它。</string>
+    <string name="harness_all_on">全部開啟</string>
+    <string name="harness_remind">提醒繼續</string>
+    <string name="harness_together">同時查找</string>
+    <string name="harness_background">在背景進行耗時查找</string>
+    <string name="harness_repeated">提示重複的呼叫</string>
+    <string name="harness_tidy">整理終端機輸出</string>
+    <string name="harness_error_lines">保留長輸出中的錯誤行</string>
+    <string name="harness_unchecked">未經檢查的變更</string>
+    <string name="harness_worse">變差的檢查</string>
+    <string name="harness_left_over">遺留的內容</string>
+    <string name="harness_cut_off">過早結束的檔案</string>
+    <string name="harness_loose_types">被關閉的型別檢查</string>
+    <string name="harness_output_hints">已知錯誤的提示</string>
+    <string name="harness_wide_search">不搜尋整個磁碟</string>
+    <string name="harness_use_edit_tools">用編輯工具修改檔案</string>
+    <string name="harness_one_by_one">一次查找多項內容</string>
+    <string name="harness_on_again">Harness 的所有部分會重新開啟。</string>
+    <string name="harness_desc">AI 的工作方式：繼續、長對話和再看一遍</string>
+    <string name="harness_speak">告知 AI</string>
+    <string name="noir_part_page">與 NOIR 同步</string>
+    <string name="noir_part_page_desc">伺服器和應用程式使用相同的設定。</string>
+    <string name="work_checks_model">使用的模型</string>
+    <string name="notebook_result">工具結果的最大長度</string>
+    <string name="notebook_result_desc">以字元計。更長的結果會從中間截斷，AI 可以開啟其餘部分。</string>
+</resources>

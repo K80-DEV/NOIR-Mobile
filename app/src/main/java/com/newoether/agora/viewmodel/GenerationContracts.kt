@@ -81,6 +81,8 @@ data class GenerationConfig(
     val server: com.newoether.agora.data.ServerPlan = com.newoether.agora.data.ServerPlan(),
     /** The models that take over when this one fails, frozen with the Run. */
     val backups: ChatBackups? = null,
+    /** The model that looks at the changes before an answer ends, if it is not the one of the chat. */
+    val reviewer: BackupModel? = null,
 )
 
 /** Frozen automatic-Compact policy and provider access captured with one generation. */

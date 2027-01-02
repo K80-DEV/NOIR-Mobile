@@ -25,6 +25,8 @@ internal data class NoirLibrarySnapshot(
     val skills: Boolean = false,
     /** False for a server from before the face was synced. */
     val face: Boolean = false,
+    /** False for a server from before the settings of the harness were synced. */
+    val harness: Boolean = false,
     /** How long a skill can be on this server. One from before 0.9.4.8.6 does not say it. */
     @SerialName("skill_bytes") val skillBytes: Int = 64 * 1024,
 )
@@ -36,6 +38,7 @@ internal class NoirSyncLibrary(
     private val memory: MemoryManager,
     private val settings: SettingsManager,
     private val skills: SkillManager,
+    private val harness: NoirHarnessStore = NoirHarnessSettings(settings),
     private val syncs: (NoirSyncPart) -> Boolean = { true },
 ) {
     /** [keep] is the user's choice for the items that changed on both sides. */
@@ -66,7 +69,7 @@ internal class NoirSyncLibrary(
                 if (before != null) settled[key] = before
                 continue
             }
-            if (key == faceKey && !remote.face) {
+            if (key == faceKey && !remote.face || key.startsWith(harnessPrefix) && !remote.harness) {
                 if (before != null) settled[key] = before
                 continue
             }
@@ -94,8 +97,8 @@ internal class NoirSyncLibrary(
                     upload[key] = here
                     here
                 }
-                // Nobody wants to be asked about a face. The one on the phone wins.
-                keep == NoirKeep.PHONE || key == faceKey && keep == null -> {
+                // Nobody wants to be asked about a face or a switch. The one on the phone wins. Rules are something the user wrote.
+                keep == NoirKeep.PHONE || keep == null && (key == faceKey || key.startsWith(harnessPrefix) && key != rulesKey) -> {
                     upload[key] = here
                     here
                 }
@@ -111,7 +114,7 @@ internal class NoirSyncLibrary(
             }
             if (after != null) settled[key] = after.fingerprint()
         }
-        if (upload.isNotEmpty()) api.patchLibrary(NoirLibraryPatch(remote.revision, upload), remote.skills, remote.face)
+        if (upload.isNotEmpty()) api.patchLibrary(NoirLibraryPatch(remote.revision, upload), remote.skills, remote.face, remote.harness)
         if (download.isNotEmpty()) apply(local, download, remote)
         save(settled)
         if (conflicts.isNotEmpty()) throw NoirReviewException(
@@ -122,6 +125,8 @@ internal class NoirSyncLibrary(
 
     private fun part(key: String) = when {
         key == faceKey -> NoirSyncPart.FACE
+        key == developerKey -> NoirSyncPart.DEVELOPER
+        key.startsWith(harnessPrefix) -> NoirSyncPart.HARNESS
         key.startsWith(memoryPrefix) -> NoirSyncPart.MEMORIES
         key.startsWith(skillPrefix) -> NoirSyncPart.SKILLS
         key.startsWith(promptPrefix) -> NoirSyncPart.PROMPTS
@@ -129,7 +134,7 @@ internal class NoirSyncLibrary(
     }
 
     private fun name(key: String, entry: NoirLibraryEntry?): String =
-        if (key.startsWith(memoryPrefix) || key.startsWith(skillPrefix)) key.substringAfter(':') else entry?.label.orEmpty().ifBlank { "Compact" }
+        if (key.startsWith(memoryPrefix) || key.startsWith(skillPrefix)) key.substringAfter(':') else entry?.label.orEmpty().ifBlank { if (key == rulesKey) "Harness" else "Compact" }
 
     private fun skillsOnlyHere(most: Int): Set<String> = synchronized(skills) {
         skills.listFiles().filterNot { it.name.isPortableSkill(most) }.mapTo(mutableSetOf()) { skillPrefix + it.name }
@@ -144,6 +149,7 @@ internal class NoirSyncLibrary(
             put(compactionKey, NoirLibraryEntry("", compactionPrompt))
         }
         if (remote.face) settings.foldables.settings.first().faceText()?.let { put(faceKey, NoirLibraryEntry("", it)) }
+        if (remote.harness) harness.read().entries().forEach { (name, text) -> put(harnessPrefix + name, NoirLibraryEntry("", text)) }
         synchronized(memory) {
             memory.listFiles().filter { it.name.isPortableMemoryName() }.forEach { file ->
                 put(memoryPrefix + file.name, NoirLibraryEntry(file.description, memory.readFile(file.name)))
@@ -189,6 +195,8 @@ internal class NoirSyncLibrary(
             settings.saveContextCompactPrompt(changes[compactionKey]?.text.orEmpty())
         }
         if (faceKey in changes) settings.foldables.change { it.withFace(changes[faceKey]?.text) }
+        val works = changes.filterKeys { it.startsWith(harnessPrefix) }
+        if (works.isNotEmpty()) harness.change { works.entries.fold(it) { all, (key, value) -> all.with(key.removePrefix(harnessPrefix), value?.text) } }
         val promptChanges = changes.filterKeys { it.startsWith(promptPrefix) }
         if (promptChanges.isNotEmpty()) {
             val updated = prompts.mapNotNull { prompt ->
@@ -234,6 +242,9 @@ internal class NoirSyncLibrary(
         const val skillPrefix = "skill:"
         const val promptPrefix = "prompt:"
         const val faceKey = "setting:face"
+        const val harnessPrefix = "setting:harness."
+        const val rulesKey = "setting:harness.rules"
+        const val developerKey = "setting:harness.dev"
         const val compactionKey = "setting:compaction_prompt"
     }
 }

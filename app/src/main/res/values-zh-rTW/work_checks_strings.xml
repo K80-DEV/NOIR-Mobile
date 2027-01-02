@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">檔案工作</string>
+    <string name="work_checks">檢查工作</string>
+    <string name="work_checks_desc">AI 變更檔案時，NOIR 會查看每一步。只有測試、型別檢查或建置檢查過變更，或 AI 說明為何不適用，回答才會結束。</string>
+    <string name="work_checks_look">再看一遍</string>
+    <string name="work_checks_look_desc">包含較大變更的回答結束前，由沒有參與這項工作的模型尋找問題。最多需要三次額外請求。</string>
+    <string name="work_checks_look_off">永不</string>
+    <string name="work_checks_look_own">使用自己的伺服器時</string>
+    <string name="work_checks_look_always">一律</string>
+    <string name="work_checks_rules">你自己的規則</string>
+    <string name="work_checks_rules_desc">變更後必須通過哪項檢查，或不執行哪個指令</string>
+    <string name="work_checks_rules_how">JSON 清單。* 代表任意文字。每條規則包含 files 或 command，以及 tell、require（必須通過的指令）或 refuse。規則只是給 AI 的提醒，並不是保護措施。</string>
+    <string name="work_checks_rules_wrong">這不是有效的規則清單。</string>
+</resources>

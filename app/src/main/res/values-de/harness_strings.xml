@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">Harness</string>
+    <string name="harness_about">Alles hier ist von Anfang an eingeschaltet und hilft den meisten Modellen. Schalte einen Teil nur aus, um herauszufinden, was er bei deinem bewirkt.</string>
+    <string name="harness_all_on">Alles einschalten</string>
+    <string name="harness_remind">Ans Weitermachen erinnern</string>
+    <string name="harness_together">Gleichzeitig nachschlagen</string>
+    <string name="harness_background">Langes Nachschlagen im Hintergrund</string>
+    <string name="harness_repeated">Sagen, wenn sich ein Aufruf wiederholt</string>
+    <string name="harness_tidy">Terminalausgabe aufräumen</string>
+    <string name="harness_error_lines">Fehlerzeilen langer Ausgaben behalten</string>
+    <string name="harness_unchecked">Änderungen, die nichts geprüft hat</string>
+    <string name="harness_worse">Prüfungen, die schlechter wurden</string>
+    <string name="harness_left_over">Was liegen geblieben ist</string>
+    <string name="harness_cut_off">Dateien, die zu früh enden</string>
+    <string name="harness_loose_types">Stummgeschaltete Typprüfungen</string>
+    <string name="harness_output_hints">Hinweise zu bekannten Fehlern</string>
+    <string name="harness_wide_search">Keine Suche durch die ganze Festplatte</string>
+    <string name="harness_use_edit_tools">Dateien mit den Werkzeugen dafür bearbeiten</string>
+    <string name="harness_one_by_one">Mehreres auf einmal nachschlagen</string>
+    <string name="harness_on_again">Alle Teile des Harness sind danach wieder eingeschaltet.</string>
+    <string name="harness_desc">Wie die KI arbeitet: Weitermachen, lange Chats und ein zweiter Blick</string>
+    <string name="harness_speak">Der KI davon berichten</string>
+    <string name="noir_part_page">Mit NOIR synchronisieren</string>
+    <string name="noir_part_page_desc">Die gleichen Einstellungen auf deinem Server und in der App.</string>
+    <string name="work_checks_model">Modell dafür</string>
+    <string name="notebook_result">Längstes Werkzeugergebnis</string>
+    <string name="notebook_result_desc">In Zeichen. Längere werden in der Mitte gekürzt, und die KI kann den Rest öffnen.</string>
+</resources>

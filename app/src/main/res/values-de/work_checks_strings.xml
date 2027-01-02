@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">Arbeit an Dateien</string>
+    <string name="work_checks">Arbeit prüfen</string>
+    <string name="work_checks_desc">Wenn die KI Dateien ändert, sieht sich NOIR jeden Schritt an. Eine Antwort endet erst, wenn ein Test, ein Typecheck oder ein Build die Änderungen gesehen hat oder die KI sagt, warum das hier nicht passt.</string>
+    <string name="work_checks_look">Ein zweiter Blick</string>
+    <string name="work_checks_look_desc">Bevor eine Antwort mit größeren Änderungen endet, sucht ein Modell nach Fehlern, das die Arbeit nicht gemacht hat. Das braucht bis zu drei weitere Anfragen.</string>
+    <string name="work_checks_look_off">Nie</string>
+    <string name="work_checks_look_own">Mit deinem eigenen Server</string>
+    <string name="work_checks_look_always">Immer</string>
+    <string name="work_checks_rules">Deine eigenen Regeln</string>
+    <string name="work_checks_rules_desc">Welche Prüfung nach einer Änderung gelingen muss oder welcher Befehl nicht läuft</string>
+    <string name="work_checks_rules_how">Eine Liste in JSON. * steht für beliebigen Text. Jede Regel hat files oder command, dazu tell, require (ein Befehl, der gelingen muss) oder refuse. Eine Regel erinnert die KI, sie ist kein Schutz.</string>
+    <string name="work_checks_rules_wrong">Das ist keine gültige Liste von Regeln.</string>
+</resources>

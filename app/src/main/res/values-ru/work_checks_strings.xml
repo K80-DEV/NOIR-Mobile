@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">Работа с файлами</string>
+    <string name="work_checks">Проверять работу</string>
+    <string name="work_checks_desc">Когда ИИ меняет файлы, NOIR следит за каждым шагом. Ответ завершается, только когда изменения проверил тест, проверка типов или сборка либо ИИ объяснил, почему это не подходит.</string>
+    <string name="work_checks_look">Второй взгляд</string>
+    <string name="work_checks_look_desc">Перед завершением ответа с большими изменениями модель, которая не делала эту работу, ищет ошибки. Это до трёх дополнительных запросов.</string>
+    <string name="work_checks_look_off">Никогда</string>
+    <string name="work_checks_look_own">С вашим собственным сервером</string>
+    <string name="work_checks_look_always">Всегда</string>
+    <string name="work_checks_rules">Ваши правила</string>
+    <string name="work_checks_rules_desc">Какая проверка должна пройти после изменения или какая команда не выполняется</string>
+    <string name="work_checks_rules_how">Список в JSON. * означает любой текст. В каждом правиле есть files или command, а также tell, require (команда, которая должна пройти) или refuse. Правило — напоминание для ИИ, а не защита.</string>
+    <string name="work_checks_rules_wrong">Это недопустимый список правил.</string>
+</resources>

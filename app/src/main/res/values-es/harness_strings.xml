@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">Harness</string>
+    <string name="harness_about">Todo esto está activado de forma predeterminada y ayuda a la mayoría de los modelos. Desactiva una parte solo para averiguar qué aporta al tuyo.</string>
+    <string name="harness_all_on">Activar todo</string>
+    <string name="harness_remind">Recordarle que continúe</string>
+    <string name="harness_together">Consultas al mismo tiempo</string>
+    <string name="harness_background">Consultas largas en segundo plano</string>
+    <string name="harness_repeated">Avisar cuando una llamada se repite</string>
+    <string name="harness_tidy">Limpiar la salida del terminal</string>
+    <string name="harness_error_lines">Conservar líneas de error de salidas largas</string>
+    <string name="harness_unchecked">Cambios que nada ha comprobado</string>
+    <string name="harness_worse">Comprobaciones que empeoraron</string>
+    <string name="harness_left_over">Lo que quedó olvidado</string>
+    <string name="harness_cut_off">Archivos que terminan demasiado pronto</string>
+    <string name="harness_loose_types">Comprobaciones de tipos silenciadas</string>
+    <string name="harness_output_hints">Consejos para errores conocidos</string>
+    <string name="harness_wide_search">No buscar en todo el disco</string>
+    <string name="harness_use_edit_tools">Editar archivos con las herramientas de edición</string>
+    <string name="harness_one_by_one">Consultar varias cosas a la vez</string>
+    <string name="harness_on_again">Todas las partes del harness se activan de nuevo.</string>
+    <string name="harness_desc">Cómo trabaja la IA: continuar, chats largos y una segunda mirada</string>
+    <string name="harness_speak">Avisar a la IA</string>
+    <string name="noir_part_page">Sincronizar con NOIR</string>
+    <string name="noir_part_page_desc">Los mismos ajustes en tu servidor y en la aplicación.</string>
+    <string name="work_checks_model">Modelo para ello</string>
+    <string name="notebook_result">Resultado de herramienta más largo</string>
+    <string name="notebook_result_desc">En caracteres. Los más largos se cortan por la mitad y la IA puede abrir el resto.</string>
+</resources>

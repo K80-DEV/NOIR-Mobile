@@ -76,6 +76,7 @@ object ExportExtraSettings {
                     ?.jsonArray
                     ?.mapNotNull { it.jsonPrimitive.contentOrNull }
                     ?.toSet(),
+                secondLook = s["secondLook"]?.jsonPrimitive?.boolean,
             )
             if (!cs.isAllNull()) sm.saveConversationSettings(convId, cs)
         }

@@ -259,6 +259,7 @@ internal val baseSettingsGroups = listOf(
         SettingsCategory("prompts", R.string.settings_prompts, R.string.settings_prompts_desc, Icons.Rounded.Psychology),
         SettingsCategory("generation", R.string.settings_generation, R.string.settings_generation_desc, Icons.Rounded.Tune),
         SettingsCategory("context", R.string.context_title, R.string.context_desc, Icons.Rounded.Memory),
+        SettingsCategory("harness", R.string.harness_group, R.string.harness_desc, Icons.Rounded.SettingsSuggest),
         SettingsCategory("titlegen", R.string.settings_title_gen, R.string.settings_title_gen_desc, Icons.Rounded.Edit),
     )),
     SettingsGroupData(titleRes = R.string.settings_group_multimodal, items = listOf(

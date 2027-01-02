@@ -29,6 +29,7 @@ import com.newoether.agora.tool.LinkGuard
 import com.newoether.agora.tool.LinkSites
 import com.newoether.agora.tool.WebSearchToolProvider
 import com.newoether.agora.util.Constants
+import com.newoether.agora.viewmodel.work.HarnessPart
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
@@ -271,7 +272,7 @@ internal class GenerationToolExecutor private constructor(
     suspend fun early(name: String, arguments: String, context: GenerationContext, offered: Set<String>): ToolAttempt? {
         val tool = BuiltInToolNames.canonical(name)
         val provider = provider(tool) ?: return null
-        if (tool == READ_MORE || !provider.startsEarly(tool) || offered.none { BuiltInToolNames.canonical(it) == tool }) return null
+        if (!HarnessPart.TOGETHER.isOn || tool == READ_MORE || !provider.startsEarly(tool) || offered.none { BuiltInToolNames.canonical(it) == tool }) return null
         if (refusal(provider, name, context) != null || !onlyReads(name, arguments, context)) return null
         val definition = definition(tool, provider, context)
         val call = settled(readArguments(arguments) ?: return null, tool, definition, context)
@@ -387,7 +388,7 @@ internal class GenerationToolExecutor private constructor(
                     provider, call.name, toolName, arguments.toString(), call.context.copy(toolEffectIdentity = call.batchIdentity),
                 ).also { attempt = it }
                 running.listen(onEvent)
-                if (patience == null || chat == null || toolName == READ_MORE || READ_MORE !in authorizedNames) {
+                if (patience == null || !HarnessPart.BACKGROUND.isOn || chat == null || toolName == READ_MORE || READ_MORE !in authorizedNames) {
                     withTimeout(executionTimeoutMs) { running.result.await() }
                 } else {
                     // Who stays with it still does not lose it if it takes longer than a tool may.
@@ -446,9 +447,9 @@ internal class GenerationToolExecutor private constructor(
     private fun ToolExecutionResult.fitted(tool: String, connection: Boolean, call: AuthorizedToolCall, offered: Set<String>): ToolExecutionResult {
         val terminal = tool in TERMINAL_TOOLS
         if (!terminal && !connection && tool != com.newoether.agora.tool.McpToolProvider.CALL) return this
-        val tidy = if (terminal) tidyTerminal(text) else text
+        val tidy = if (terminal && HarnessPart.TIDY.isOn) tidyTerminal(text) else text
         val chat = call.context.conversationId
-        val fitted = fitResult(tidy) { if (chat != null && "read_more" in offered) longResults.keep(chat, it) else null }
+        val fitted = fitResult(tidy, errors = terminal && HarnessPart.ERROR_LINES.isOn) { if (chat != null && "read_more" in offered) longResults.keep(chat, it) else null }
         // The user still sees all of it.
         return if (fitted == text) this else copy(text = fitted, displayText = displayText ?: text)
     }

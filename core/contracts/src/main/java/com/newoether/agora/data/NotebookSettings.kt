@@ -16,11 +16,14 @@ data class NotebookSettings(
     val shortenResults: Boolean = false,
     /** A server of one's own reads the chat while the user still types. */
     val readAhead: Boolean = false,
+    /** So many characters of one result of a tool go to the AI. It can open the rest. */
+    val result: Int = 24_000,
 ) {
-    fun checked() = copy(tools = tools.coerceIn(0, MOST_TOOLS), thinking = thinking.coerceIn(0, MOST_THINKING))
+    fun checked() = copy(tools = tools.coerceIn(0, MOST_TOOLS), thinking = thinking.coerceIn(0, MOST_THINKING), result = result.coerceIn(4_000, 100_000))
 
     companion object {
-        const val MOST_TOOLS = 200
-        const val MOST_THINKING = 100
+        // The same limits as on the NOIR server.
+        const val MOST_TOOLS = 500
+        const val MOST_THINKING = 200
     }
 }

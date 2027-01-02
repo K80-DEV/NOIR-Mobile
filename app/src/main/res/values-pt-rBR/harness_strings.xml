@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">Harness</string>
+    <string name="harness_about">Tudo isto vem ativado por padrão e ajuda a maioria dos modelos. Desative uma parte apenas para descobrir o que ela faz pelo seu.</string>
+    <string name="harness_all_on">Ativar tudo</string>
+    <string name="harness_remind">Lembrar de continuar</string>
+    <string name="harness_together">Consultas ao mesmo tempo</string>
+    <string name="harness_background">Consultas longas em segundo plano</string>
+    <string name="harness_repeated">Avisar quando uma chamada se repete</string>
+    <string name="harness_tidy">Limpar a saída do terminal</string>
+    <string name="harness_error_lines">Manter linhas de erro de saídas longas</string>
+    <string name="harness_unchecked">Alterações que nada verificou</string>
+    <string name="harness_worse">Verificações que pioraram</string>
+    <string name="harness_left_over">O que ficou para trás</string>
+    <string name="harness_cut_off">Arquivos que terminam cedo demais</string>
+    <string name="harness_loose_types">Verificações de tipos silenciadas</string>
+    <string name="harness_output_hints">Dicas para erros conhecidos</string>
+    <string name="harness_wide_search">Não pesquisar no disco inteiro</string>
+    <string name="harness_use_edit_tools">Editar arquivos com as ferramentas de edição</string>
+    <string name="harness_one_by_one">Consultar várias coisas de uma vez</string>
+    <string name="harness_on_again">Todas as partes do harness são ativadas novamente.</string>
+    <string name="harness_desc">Como a IA trabalha: continuar, conversas longas e um segundo olhar</string>
+    <string name="harness_speak">Avisar a IA</string>
+    <string name="noir_part_page">Sincronizar com o NOIR</string>
+    <string name="noir_part_page_desc">As mesmas configurações no seu servidor e no aplicativo.</string>
+    <string name="work_checks_model">Modelo para isso</string>
+    <string name="notebook_result">Maior resultado de ferramenta</string>
+    <string name="notebook_result_desc">Em caracteres. Os mais longos são cortados no meio, e a IA pode abrir o restante.</string>
+</resources>

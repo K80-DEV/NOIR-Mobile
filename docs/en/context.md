@@ -28,7 +28,7 @@ Enable **Visualize Context Roll-Out** to dim messages that are outside the curre
 
 ## Context Compact
 
-Context Compact summarizes older context into a durable Compact capsule while keeping recent messages verbatim. Original messages are not deleted.
+You find these settings under **Settings → Harness**. Context Compact summarizes older context into a durable Compact capsule while keeping recent messages verbatim. Original messages are not deleted.
 
 - **Automatic compact** starts before a send would overflow the active budget.
 - **Compact model** chooses a dedicated enabled model. Leave it on the current model to follow the conversation.
@@ -43,7 +43,7 @@ A summary of a summary slowly forgets. So the model that compacts also writes do
 
 - Open **Notebook of this chat** in the menu of a chat to read, correct, add or delete lines. The model never drops lines that you wrote.
 - The AI gets a tool, `look_back`, to open the notebook, every earlier tool call, its earlier thinking and the original messages of the same chat.
-- Under **Settings → Context → Memory and speed of long chats** you set how many tool calls are listed and how much earlier thinking may be opened, or switch the notebook off. A chat can have its own choice, in its notebook window.
+- Under **Settings → Harness → Memory and speed of long chats** you set how many tool calls are listed and how much earlier thinking may be opened, or switch the notebook off. A chat can have its own choice, in its notebook window.
 
 The notebook is part of the compacted message. Backups and [sync](noir-sync.md) contain it.
 

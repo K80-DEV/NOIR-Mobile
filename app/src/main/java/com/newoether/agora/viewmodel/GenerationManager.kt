@@ -303,7 +303,8 @@ class GenerationManager(
                 ?: currentPath
             val rejectToolCalls = config.rejectToolCalls
             if (!rejectToolCalls) offered = providerConfig.tools.orEmpty().mapTo(linkedSetOf()) { it.function.name }
-            val goingOn = KeepGoing(models, models::startRequest, mayRemind = !rejectToolCalls)
+            val work = if (rejectToolCalls) null else com.newoether.agora.viewmodel.work.WorkWatch.start(providerConfig, modelName, offered, conversationId)
+            val goingOn = KeepGoing(models, models::startRequest, mayRemind = !rejectToolCalls, work, models::aside)
 
             var toolCallData: ToolCallData? = null
             var toolCallDataList: List<ToolCallData> = emptyList()
@@ -371,7 +372,7 @@ class GenerationManager(
                         authorizedToolNames = providerConfig.tools.orEmpty()
                             .mapTo(linkedSetOf()) { it.function.name },
                         early = early,
-                        repeated = repeated,
+                        repeated = repeated, work = work,
                         rejectionText = COMPACT_TOOL_CALL_REJECTED.takeIf { rejectToolCalls },
                         // file_view_image results reuse this generation's transcription flow when
                         // image transcription is enabled for the current model.

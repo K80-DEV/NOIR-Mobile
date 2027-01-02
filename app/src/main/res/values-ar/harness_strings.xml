@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">Harness</string>
+    <string name="harness_about">كل هذا مفعّل افتراضيًا ويساعد معظم النماذج. أوقف جزءًا فقط لتعرف ما يفعله لنموذجك.</string>
+    <string name="harness_all_on">تفعيل الكل</string>
+    <string name="harness_remind">تذكيره بالمتابعة</string>
+    <string name="harness_together">عمليات بحث متزامنة</string>
+    <string name="harness_background">عمليات البحث الطويلة في الخلفية</string>
+    <string name="harness_repeated">التنبيه عند تكرار الاستدعاء</string>
+    <string name="harness_tidy">تنظيف مخرجات الطرفية</string>
+    <string name="harness_error_lines">الاحتفاظ بأسطر الأخطاء في المخرجات الطويلة</string>
+    <string name="harness_unchecked">تغييرات لم يفحصها شيء</string>
+    <string name="harness_worse">فحوص ساءت نتائجها</string>
+    <string name="harness_left_over">ما تُرك سهوًا</string>
+    <string name="harness_cut_off">ملفات تنتهي مبكرًا</string>
+    <string name="harness_loose_types">فحوص أنواع تم إسكاتها</string>
+    <string name="harness_output_hints">تلميحات للأخطاء المعروفة</string>
+    <string name="harness_wide_search">عدم البحث في القرص كله</string>
+    <string name="harness_use_edit_tools">تعديل الملفات بأدوات التعديل</string>
+    <string name="harness_one_by_one">البحث عن عدة أشياء دفعة واحدة</string>
+    <string name="harness_on_again">تُفعَّل جميع أجزاء Harness من جديد.</string>
+    <string name="harness_desc">كيف يعمل الذكاء الاصطناعي: المتابعة والمحادثات الطويلة ونظرة ثانية</string>
+    <string name="harness_speak">إبلاغ الذكاء الاصطناعي بذلك</string>
+    <string name="noir_part_page">المزامنة مع NOIR</string>
+    <string name="noir_part_page_desc">الإعدادات نفسها على خادمك وفي التطبيق.</string>
+    <string name="work_checks_model">النموذج المستخدم</string>
+    <string name="notebook_result">أطول نتيجة أداة</string>
+    <string name="notebook_result_desc">بعدد الأحرف. تُقتطع النتائج الأطول من الوسط ويمكن للذكاء الاصطناعي فتح الباقي.</string>
+</resources>

@@ -18,7 +18,7 @@ Tap a link to open it. Press it longer to see where it leads and to copy or shar
 
 The bottom bar selects the model and shows estimated context occupancy. During a normal generation—including Compact—the send control follows the same generation state: it becomes **Stop** when no draft or attachment is waiting, and remains **Send** when content can be queued. Queued content is sent automatically after the active generation finishes.
 
-Long conversations use the budget and Compact behavior configured in **Settings → Context**. See [Context](context.md).
+Long conversations use the budget and Compact behavior configured in **Settings → Context** and **Settings → Harness**. See [Context](context.md).
 
 ## Titles and prompts
 

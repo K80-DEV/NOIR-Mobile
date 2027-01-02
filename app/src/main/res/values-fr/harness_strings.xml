@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">Harness</string>
+    <string name="harness_about">Tout ceci est activé par défaut et aide la plupart des modèles. Ne désactivez un élément que pour découvrir ce qu’il apporte au vôtre.</string>
+    <string name="harness_all_on">Tout activer</string>
+    <string name="harness_remind">Lui rappeler de continuer</string>
+    <string name="harness_together">Recherches simultanées</string>
+    <string name="harness_background">Recherches longues en arrière-plan</string>
+    <string name="harness_repeated">Signaler un appel qui se répète</string>
+    <string name="harness_tidy">Nettoyer la sortie du terminal</string>
+    <string name="harness_error_lines">Garder les lignes d’erreur des longues sorties</string>
+    <string name="harness_unchecked">Changements que rien n’a vérifiés</string>
+    <string name="harness_worse">Vérifications qui ont empiré</string>
+    <string name="harness_left_over">Ce qui a été oublié</string>
+    <string name="harness_cut_off">Fichiers qui se terminent trop tôt</string>
+    <string name="harness_loose_types">Vérifications de types masquées</string>
+    <string name="harness_output_hints">Conseils pour les erreurs connues</string>
+    <string name="harness_wide_search">Pas de recherche sur tout le disque</string>
+    <string name="harness_use_edit_tools">Modifier les fichiers avec les outils d’édition</string>
+    <string name="harness_one_by_one">Chercher plusieurs choses à la fois</string>
+    <string name="harness_on_again">Toutes les parties du harness sont réactivées.</string>
+    <string name="harness_desc">Comment travaille l’IA : continuer, longues discussions et second regard</string>
+    <string name="harness_speak">En informer l’IA</string>
+    <string name="noir_part_page">Synchroniser avec NOIR</string>
+    <string name="noir_part_page_desc">Les mêmes réglages sur votre serveur et dans l’application.</string>
+    <string name="work_checks_model">Modèle utilisé</string>
+    <string name="notebook_result">Résultat d’outil le plus long</string>
+    <string name="notebook_result_desc">En caractères. Les plus longs sont coupés au milieu, et l’IA peut ouvrir le reste.</string>
+</resources>

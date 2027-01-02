@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">파일 작업</string>
+    <string name="work_checks">작업 확인</string>
+    <string name="work_checks_desc">AI가 파일을 변경하면 NOIR가 각 단계를 살펴봅니다. 테스트, 타입 검사 또는 빌드가 변경 사항을 확인하거나 AI가 해당되지 않는 이유를 말해야 답변이 끝납니다.</string>
+    <string name="work_checks_look">두 번째 검토</string>
+    <string name="work_checks_look_desc">큰 변경이 있는 답변이 끝나기 전에 작업하지 않은 모델이 문제를 찾습니다. 요청이 최대 세 번 더 필요합니다.</string>
+    <string name="work_checks_look_off">안 함</string>
+    <string name="work_checks_look_own">내 서버를 쓸 때</string>
+    <string name="work_checks_look_always">항상</string>
+    <string name="work_checks_rules">나만의 규칙</string>
+    <string name="work_checks_rules_desc">변경 후 통과해야 하는 검사 또는 실행하지 않을 명령</string>
+    <string name="work_checks_rules_how">JSON 목록입니다. *는 임의의 텍스트를 뜻합니다. 각 규칙에는 files 또는 command와 tell, require(통과해야 하는 명령) 또는 refuse가 있습니다. 규칙은 AI를 위한 알림이며 보호 수단이 아닙니다.</string>
+    <string name="work_checks_rules_wrong">올바른 규칙 목록이 아닙니다.</string>
+</resources>

@@ -28,8 +28,11 @@ internal class LongResults(private val most: Int = 12, private val characters: I
 /** Longest result of a terminal, an MCP server or a connection that the model gets at once, about 6,000 tokens. */
 internal const val LONG_RESULT = 24_000
 
-/** [keep] returns the id for `read_more`, or null where the model does not have that tool. */
-internal fun fitResult(text: String, limit: Int = LONG_RESULT, keep: (String) -> String?): String {
+/** The user's choice, kept up to date by the app. */
+@Volatile internal var longestResult = LONG_RESULT
+
+/** With [errors], lines from the middle that name an error stay visible. [keep] returns the id for `read_more`, or null where the model does not have that tool. */
+internal fun fitResult(text: String, limit: Int = longestResult, errors: Boolean = false, keep: (String) -> String?): String {
     if (text.length <= limit) return text
     var head = text.lastIndexOf('\n', limit * 2 / 3).takeIf { it > limit / 3 }?.plus(1) ?: (limit * 2 / 3)
     var tail = text.indexOf('\n', text.length - limit / 4).takeIf { it in 0 until text.length - limit / 8 }?.plus(1) ?: (text.length - limit / 4)
@@ -38,7 +41,9 @@ internal fun fitResult(text: String, limit: Int = LONG_RESULT, keep: (String) ->
     val id = keep(text)
     val how = if (id != null) "Read them with read_more, id=$id, offset=$head, or look for words with find."
         else "Ask for a smaller part if you need them."
-    return text.substring(0, head).trimEnd('\n') + "\n\n[… ${tail - head} of ${text.length} characters left out here. $how]\n\n" + text.substring(tail)
+    val lines = if (errors) com.newoether.agora.viewmodel.work.WorkRules.errors(text.substring(head, tail)) else emptyList()
+    val there = if (lines.isEmpty()) "" else " In there:\n" + lines.joinToString("\n")
+    return text.substring(0, head).trimEnd('\n') + "\n\n[… ${tail - head} of ${text.length} characters left out here. $how$there]\n\n" + text.substring(tail)
 }
 
 private val ESCAPES = Regex("\u001B(?:\\[[0-?]*[ -/]*[@-~]|\\][^\u0007\u001B]*(?:\u0007|\u001B\\\\)?|[@-Z\\\\-_])")

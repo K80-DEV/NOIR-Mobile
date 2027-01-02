@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">Travail sur les fichiers</string>
+    <string name="work_checks">Vérifier le travail</string>
+    <string name="work_checks_desc">Quand l’IA modifie des fichiers, NOIR regarde chaque étape. Une réponse ne se termine que lorsqu’un test, une vérification de types ou une compilation a vu les changements, ou que l’IA explique pourquoi cela ne s’applique pas.</string>
+    <string name="work_checks_look">Un second regard</string>
+    <string name="work_checks_look_desc">Avant la fin d’une réponse avec de grands changements, un modèle qui n’a pas fait le travail cherche des défauts. Cela demande jusqu’à trois requêtes de plus.</string>
+    <string name="work_checks_look_off">Jamais</string>
+    <string name="work_checks_look_own">Avec votre propre serveur</string>
+    <string name="work_checks_look_always">Toujours</string>
+    <string name="work_checks_rules">Vos propres règles</string>
+    <string name="work_checks_rules_desc">Quelle vérification doit réussir après un changement, ou quelle commande n’est pas exécutée</string>
+    <string name="work_checks_rules_how">Une liste en JSON. * remplace n’importe quel texte. Chaque règle a files ou command, et tell, require (une commande qui doit réussir) ou refuse. Une règle est un rappel pour l’IA, pas une protection.</string>
+    <string name="work_checks_rules_wrong">Cette liste de règles n’est pas valide.</string>
+</resources>

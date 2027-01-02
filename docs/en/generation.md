@@ -57,7 +57,21 @@ Turning off the sandbox preserves your preferences and limits new attachments to
 
 ## Answers That Go On by Themselves
 
-With **Settings → Models → Go on by itself**, an answer that reaches the output limit goes on in the same message. The same happens when the AI only says what it will do next and does not do it. NOIR goes on as long as something new comes out, and reminds the AI at most twice in one turn. Every time costs tokens.
+With **Settings → Harness → Go on by itself**, an answer that reaches the output limit goes on in the same message. The same happens when the AI only says what it will do next and does not do it. NOIR goes on as long as something new comes out, and reminds the AI at most twice in one turn. Every time costs tokens.
+
+## Checks on the work
+
+When the AI changes files, NOIR looks at each step. An answer ends only once a test, typecheck or build has passed after the last change, or the AI says why that does not apply. NOIR also speaks up when a check that passed before fails twice, when a file ends too early, and when a merge conflict marker or a `.only` stays behind. It does this at most three times in one answer.
+
+**Settings → Harness → A second look** asks a model that did not do the work: the one of the chat, or another one that you choose. To do without it in one chat, turn off **A second look** in the tools menu of that chat. It gets your request, the changes and the answer, and it cannot use tools. If it finds something and your AI fixes it, the same model looks again. That takes up to three more requests, so by default it happens only with a model on your own network.
+
+**Your own rules**, in the same place, is a list in JSON, the same as on the NOIR server. `*` stands for any text:
+
+- `{"files": "db/migrations/*", "require": "*migrate*--check*"}`: after a change to these files, such a command has to pass.
+- `{"files": "*.css", "tell": "Use the colors from theme.css."}`: the AI is told this once in each answer.
+- `{"command": "git push --force*", "refuse": "Ask me first."}`: NOIR does not run such a command. This is a reminder for the AI and no protection, because a command can be written in many ways.
+
+**Developer options** (seven taps on the version under About) have a switch for each of these checks and for other parts of the harness. All of them are on. They are there to find out what helps a model. When you turn the developer options off, every part is on again.
 
 ## Speed counter
 

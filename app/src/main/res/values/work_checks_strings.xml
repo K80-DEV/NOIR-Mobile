@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">Work on files</string>
+    <string name="work_checks">Check the work</string>
+    <string name="work_checks_desc">When the AI changes files, NOIR looks at each step. An answer ends only once a test, typecheck or build has seen the changes, or the AI says why that does not apply.</string>
+    <string name="work_checks_look">A second look</string>
+    <string name="work_checks_look_desc">Before an answer with larger changes ends, a model that did not do the work looks for faults. That takes up to three more requests.</string>
+    <string name="work_checks_look_off">Never</string>
+    <string name="work_checks_look_own">With your own server</string>
+    <string name="work_checks_look_always">Always</string>
+    <string name="work_checks_rules">Your own rules</string>
+    <string name="work_checks_rules_desc">Which check has to pass after a change, or which command is not run</string>
+    <string name="work_checks_rules_how">A list in JSON. * stands for any text. Each rule has files or command, and tell, require (a command that has to pass) or refuse. A rule is a reminder for the AI and no protection.</string>
+    <string name="work_checks_rules_wrong">This is not a valid list of rules.</string>
+</resources>

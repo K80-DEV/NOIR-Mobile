@@ -357,6 +357,13 @@ class GenerationRequestBuilder(
                 applyLowContextMode = true, includeSkillCatalog = false, automationCaller = automationCaller,
             )
         }
+        val reviewer = com.newoether.agora.viewmodel.work.WorkWatch.options.reviewModel?.let(providerRegistry::canonicalModelId)?.takeIf { it != selectedModelId }?.let { id ->
+            val provider = providerRegistry.providerForModel(id)
+            val key = settings.resolveActiveKey(provider).orEmpty()
+            if (!providerRegistry.isConfigured(provider, key)) null else BackupModel(
+                id, buildGenerationPair(provider, id, key, null, null, null, effectiveSettings, conversationId, applyLowContextMode = false, includeSkillCatalog = false, phoneToolsEnabled = false).first, false,
+            )
+        }
         val titleGenerationEnabled = settings.titleGenerationEnabled.value
         val (compactGenerationConfig, compactGenerationContext) = if (compactPreserveSystemPrompt) {
             // Identical to an ordinary turn: system prompt, templates, tools, sampling, history.
@@ -408,7 +415,7 @@ class GenerationRequestBuilder(
             conversationId = conversationId,
             runId = runId,
             selectedModelId = selectedModelId,
-            config = ordinaryConfig.copy(backups = backups),
+            config = ordinaryConfig.copy(backups = backups, reviewer = reviewer),
             context = context.copy(
                 plan = conversation?.planSnapshot(),
                 automationCaller = automationCaller,

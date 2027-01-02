@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Compress
+import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Schedule
@@ -19,6 +20,8 @@ import com.newoether.agora.data.NotebookStore
 import com.newoether.agora.ui.chat.THINKING_COUNTS
 import com.newoether.agora.ui.chat.TOOL_COUNTS
 import kotlinx.coroutines.launch
+
+private val RESULT_LENGTHS = listOf(8_000, 16_000, 24_000, 50_000, 100_000)
 
 /** How a long chat stays quick and still remembers. */
 @Composable
@@ -45,6 +48,13 @@ internal fun NotebookGroup(store: NotebookStore) {
             }
         }
         add { SwitchRow(R.string.notebook_early, R.string.notebook_early_desc, Icons.Rounded.Schedule, settings.early) { on -> change { it.copy(early = on) } } }
+        add {
+            SpeechDropdownItem(
+                title = stringResource(R.string.notebook_result), description = stringResource(R.string.notebook_result_desc), icon = Icons.Rounded.DataObject,
+                selectedLabel = settings.result.toString(), options = RESULT_LENGTHS.map { it.toString() to it.toString() }, selectedKey = settings.result.toString(),
+                onSelect = { n -> change { it.copy(result = n.toInt()) } },
+            )
+        }
         add { SwitchRow(R.string.notebook_shorten, R.string.notebook_shorten_desc, Icons.Rounded.Compress, settings.shortenResults) { on -> change { it.copy(shortenResults = on) } } }
         add { SwitchRow(R.string.notebook_ahead, R.string.notebook_ahead_desc, Icons.Rounded.Bolt, settings.readAhead) { on -> change { it.copy(readAhead = on) } } }
     })

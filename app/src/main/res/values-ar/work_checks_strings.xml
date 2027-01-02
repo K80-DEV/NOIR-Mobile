@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">العمل على الملفات</string>
+    <string name="work_checks">فحص العمل</string>
+    <string name="work_checks_desc">عندما يغيّر الذكاء الاصطناعي الملفات، يراقب NOIR كل خطوة. لا تنتهي الإجابة إلا بعد أن يفحص التغييرات اختبار أو فحص أنواع أو بناء، أو يوضح الذكاء الاصطناعي سبب عدم انطباق ذلك.</string>
+    <string name="work_checks_look">نظرة ثانية</string>
+    <string name="work_checks_look_desc">قبل انتهاء إجابة فيها تغييرات كبيرة، يبحث نموذج لم يقم بالعمل عن الأخطاء. يتطلب ذلك ما يصل إلى ثلاثة طلبات إضافية.</string>
+    <string name="work_checks_look_off">أبدًا</string>
+    <string name="work_checks_look_own">مع خادمك الخاص</string>
+    <string name="work_checks_look_always">دائمًا</string>
+    <string name="work_checks_rules">قواعدك الخاصة</string>
+    <string name="work_checks_rules_desc">أي فحص يجب أن ينجح بعد تغيير، أو أي أمر لا يُنفَّذ</string>
+    <string name="work_checks_rules_how">قائمة بصيغة JSON. يرمز * إلى أي نص. تحتوي كل قاعدة على files أو command، وعلى tell أو require (أمر يجب أن ينجح) أو refuse. القاعدة تذكير للذكاء الاصطناعي وليست حماية.</string>
+    <string name="work_checks_rules_wrong">هذه ليست قائمة قواعد صالحة.</string>
+</resources>

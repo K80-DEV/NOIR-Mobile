@@ -3,6 +3,7 @@ package com.newoether.agora.ui.chat.bottombar
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Compress
 import androidx.compose.material.icons.rounded.Language
@@ -80,6 +81,9 @@ internal fun ComposerToolsMenuContent(
     showLowContextMode: Boolean,
     lowContextModeEnabled: Boolean,
     onLowContextModeToggle: (Boolean) -> Unit,
+    /** Null where nobody would look at the work again anyway. */
+    secondLook: Boolean?,
+    onSecondLookToggle: (Boolean) -> Unit,
     thinking: ResolvedThinking,
     onThinkingToggle: (Boolean) -> Unit,
     selectedProvider: String,
@@ -281,6 +285,19 @@ internal fun ComposerToolsMenuContent(
             },
             enabled = toolControlsEnabled,
             onClick = { onShellToggle(!shellEnabled) }
+        )
+    }
+    if (secondLook != null) {
+        NoirDropdownMenuItem(
+            text = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Rounded.FactCheck, null, modifier = Modifier.size(CHAT_DROPDOWN_MENU_ICON_SIZE_DP.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(stringResource(R.string.work_checks_look))
+                }
+            },
+            trailingIcon = { Switch(secondLook, onSecondLookToggle, modifier = Modifier.scale(0.7f)) },
+            onClick = { onSecondLookToggle(!secondLook) },
         )
     }
     // Tools sits with the other session controls, above Context Compact: it edits what the next

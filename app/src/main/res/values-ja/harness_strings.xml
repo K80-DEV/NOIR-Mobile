@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">ハーネス</string>
+    <string name="harness_about">すべて初期設定でオンで、ほとんどのモデルに役立ちます。自分のモデルへの効果を調べるときだけオフにしてください。</string>
+    <string name="harness_all_on">すべてオンにする</string>
+    <string name="harness_remind">続けるよう促す</string>
+    <string name="harness_together">同時に調べる</string>
+    <string name="harness_background">長い検索をバックグラウンドで実行</string>
+    <string name="harness_repeated">呼び出しの繰り返しを知らせる</string>
+    <string name="harness_tidy">ターミナル出力を整える</string>
+    <string name="harness_error_lines">長い出力のエラー行を残す</string>
+    <string name="harness_unchecked">確認されていない変更</string>
+    <string name="harness_worse">悪化した確認</string>
+    <string name="harness_left_over">残された不要なもの</string>
+    <string name="harness_cut_off">途中で終わるファイル</string>
+    <string name="harness_loose_types">無効にされた型チェック</string>
+    <string name="harness_output_hints">既知のエラーへのヒント</string>
+    <string name="harness_wide_search">ディスク全体を検索しない</string>
+    <string name="harness_use_edit_tools">編集ツールでファイルを編集する</string>
+    <string name="harness_one_by_one">複数の項目を一度に調べる</string>
+    <string name="harness_on_again">ハーネスのすべての項目が再びオンになります。</string>
+    <string name="harness_desc">AI の働き方：継続、長いチャット、もう一度の見直し</string>
+    <string name="harness_speak">AI に伝える</string>
+    <string name="noir_part_page">NOIR と同期</string>
+    <string name="noir_part_page_desc">サーバーとアプリで同じ設定にします。</string>
+    <string name="work_checks_model">使用するモデル</string>
+    <string name="notebook_result">ツール結果の最大の長さ</string>
+    <string name="notebook_result_desc">文字数です。長い結果は途中が省かれ、残りは AI が開けます。</string>
+</resources>

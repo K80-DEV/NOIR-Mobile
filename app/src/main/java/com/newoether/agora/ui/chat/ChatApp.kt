@@ -721,6 +721,8 @@ fun ChatApp(
                         onShellToggle = { enabled -> haptics.toggle(enabled); viewModel.updateConversationSetting(conversationControls.settingsOwnerId) { it.copy(shellEnabled = enabled) } },
                         showLowContextMode = conversationControls.showLowContextMode,
                         lowContextModeEnabled = conversationControls.lowContextModeEnabled,
+                        secondLook = conversationControls.secondLook,
+                        onSecondLookToggle = { on -> haptics.toggle(on); viewModel.updateConversationSetting(conversationControls.settingsOwnerId) { it.copy(secondLook = false.takeUnless { on }) } },
                         selectedModelToolIncapable = selectedModelToolIncapable,
                         onLowContextModeToggle = { enabled ->
                             haptics.toggle(enabled)

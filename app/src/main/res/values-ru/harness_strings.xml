@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">Harness</string>
+    <string name="harness_about">Всё это включено по умолчанию и помогает большинству моделей. Отключайте часть, только чтобы выяснить, что она даёт вашей.</string>
+    <string name="harness_all_on">Включить всё</string>
+    <string name="harness_remind">Напоминать продолжать</string>
+    <string name="harness_together">Одновременный поиск</string>
+    <string name="harness_background">Долгий поиск в фоне</string>
+    <string name="harness_repeated">Сообщать о повторяющемся вызове</string>
+    <string name="harness_tidy">Очищать вывод терминала</string>
+    <string name="harness_error_lines">Сохранять строки ошибок длинного вывода</string>
+    <string name="harness_unchecked">Изменения, которые ничто не проверило</string>
+    <string name="harness_worse">Проверки, ставшие хуже</string>
+    <string name="harness_left_over">Что было забыто</string>
+    <string name="harness_cut_off">Файлы, которые обрываются</string>
+    <string name="harness_loose_types">Отключённые проверки типов</string>
+    <string name="harness_output_hints">Подсказки по известным ошибкам</string>
+    <string name="harness_wide_search">Не искать по всему диску</string>
+    <string name="harness_use_edit_tools">Менять файлы инструментами правки</string>
+    <string name="harness_one_by_one">Искать сразу несколько вещей</string>
+    <string name="harness_on_again">Все части harness снова включаются.</string>
+    <string name="harness_desc">Как работает ИИ: продолжение, длинные чаты и второй взгляд</string>
+    <string name="harness_speak">Сообщать об этом ИИ</string>
+    <string name="noir_part_page">Синхронизировать с NOIR</string>
+    <string name="noir_part_page_desc">Одинаковые настройки на сервере и в приложении.</string>
+    <string name="work_checks_model">Модель для этого</string>
+    <string name="notebook_result">Самый длинный результат инструмента</string>
+    <string name="notebook_result_desc">В символах. Более длинные обрезаются в середине, и ИИ может открыть остальное.</string>
+</resources>

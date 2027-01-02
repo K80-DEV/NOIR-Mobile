@@ -30,6 +30,8 @@ internal data class EffectiveConversationControls(
     val contextWindow: Int,
     /** Tool groups this conversation hides; a save in the tool selector changes request cost. */
     val disabledToolGroups: Set<String>,
+    /** Whether somebody looks at the work again. Null where that would not happen anyway. */
+    val secondLook: Boolean? = null,
 )
 
 /** New Chat owns its settings even while the previous conversation id remains under transition. */
@@ -113,6 +115,7 @@ internal fun resolveEffectiveConversationControls(
             conversationOverride?.contextWindow, contextLimits.forModel(selectedModel, customProviders), requireNotNull(global.contextWindow),
         ),
         disabledToolGroups = conversationOverride?.disabledToolGroups.orEmpty(),
+        secondLook = if (global.secondLook == true) conversationOverride?.secondLook ?: true else null,
     )
 }
 

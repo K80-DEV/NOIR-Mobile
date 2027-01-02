@@ -34,7 +34,7 @@ class NoirLibraryRequestTest {
         // An older server does not name what it does not know.
         answer = """{"revision":"r","entries":{}}"""
         assertTrue(api.library().run { !skills && !face && skillBytes == 65536 })
-        assertEquals("https://noir.example/home/api/mobile-sync/v1/library?skills=1&face=1", asked.first().toString())
+        assertEquals("https://noir.example/home/api/mobile-sync/v1/library?skills=1&face=1&harness=1", asked.first().toString())
     }
 
     @Test fun aPictureHasAnAddressOfItsOwn() = runBlocking {

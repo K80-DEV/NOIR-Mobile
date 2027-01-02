@@ -15,6 +15,7 @@ import com.newoether.agora.tool.BuiltInToolNames
 import com.newoether.agora.tool.ToolExecutionEvent
 import com.newoether.agora.tool.ToolExecutionResult
 import com.newoether.agora.util.Constants
+import com.newoether.agora.viewmodel.work.WorkWatch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -374,6 +375,7 @@ internal data class AuthorizedToolBatchRequest(
     /** Lookups of this batch that have already begun. */
     val early: EarlyReads? = null,
     val repeated: RepeatedCalls? = null,
+    val work: WorkWatch? = null,
 ) {
     init {
         require(calls.isNotEmpty())
@@ -426,7 +428,7 @@ internal class GenerationToolBatchEffectExecutor(
             check(executed.callId == call.id)
             val result = executed.result.let { result ->
                 val notes = listOfNotNull(
-                    result.note, request.repeated?.note(BuiltInToolNames.canonical(call.name), call.arguments, result.text), tools.news(request.context),
+                    result.note, *request.work?.after(call, result).orEmpty().toTypedArray(), request.repeated?.note(BuiltInToolNames.canonical(call.name), call.arguments, result.text), tools.news(request.context),
                 )
                 if (notes.isEmpty()) result else result.copy(note = notes.joinToString(" "))
             }
@@ -477,7 +479,7 @@ internal class GenerationToolBatchEffectExecutor(
                     arguments = call.arguments,
                     context = request.context,
                     authorizedToolNames = request.authorizedToolNames,
-                    rejectionText = request.rejectionText,
+                    rejectionText = request.rejectionText ?: request.work?.before(call),
                     toolImageTranscriber = request.toolImageTranscriber,
                 ),
                 early = request.early?.take(call),
@@ -497,12 +499,13 @@ internal class GenerationToolBatchEffectExecutor(
             return turn.withLock { finish(call, executed) }
         }
 
+        request.work?.round(request.calls)
         val completed = mutableListOf<CompletedToolCall>()
         // Asked before the tools run, so that only the model's own time counts.
         val fitting = request.early?.patience()
         val waiting = ArrayDeque(request.calls)
         while (waiting.isNotEmpty()) {
-            val reads = waiting.take(MOST_TOGETHER).takeWhile { tools.onlyReads(it.name, it.arguments, request.context) }
+            val reads = waiting.take(if (com.newoether.agora.viewmodel.work.HarnessPart.TOGETHER.isOn) MOST_TOGETHER else 1).takeWhile { tools.onlyReads(it.name, it.arguments, request.context) }
             val together = reads.ifEmpty { listOf(waiting.first()) }
             repeat(together.size) { waiting.removeFirst() }
             together.forEach { start(it) }

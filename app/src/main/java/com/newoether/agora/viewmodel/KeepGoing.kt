@@ -8,8 +8,13 @@ import com.newoether.agora.model.ChatMessage
 import com.newoether.agora.model.Participant
 import com.newoether.agora.model.TokenUsage
 import com.newoether.agora.util.Constants
+import com.newoether.agora.viewmodel.work.HarnessPart
+import com.newoether.agora.viewmodel.work.WorkRules
+import com.newoether.agora.viewmodel.work.WorkWatch
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 
 /**
@@ -20,6 +25,8 @@ import kotlinx.coroutines.flow.flow
  *    and what the AI answers to the reminder is seen only if it then really calls a tool.
  *  - The AI used tools and then wrote nothing, or only thought.
  *  - The AI says that it stops because its output or its space is used up. There is no such end here, so it is told to go on.
+ *  - It changed files and nothing has checked that, or somebody else found a fault in it (see [WorkWatch]). Its answer was complete
+ *    then, and it stays the answer: of everything that comes later in this turn, only what is new is shown.
  *
  * There is no limit for how often this happens, as long as something new comes out.
  *
@@ -32,17 +39,24 @@ internal class KeepGoing(
     private val beforeRequest: () -> Unit,
     /** False when tool calls are refused, as while a chat is summarized. */
     private val mayRemind: Boolean,
+    /** The checks on the work of this turn. */
+    private val work: WorkWatch? = null,
+    /** A request that is not part of the chat. It gets a request of its own, which [models] would not do. */
+    private val aside: ((List<ChatMessage>, (ProviderConfig) -> ProviderConfig) -> Flow<StreamEvent>)? = null,
     private val enabled: () -> Boolean = { isOn },
 ) : LlmProvider by models {
-    private enum class Why { LENGTH, THOUGHT, SAID, ROOM, EMPTY }
+    private enum class Why { LENGTH, THOUGHT, SAID, ROOM, EMPTY, WORK }
 
     /** Requests in a row that reached the limit without getting any further. */
     private var cuts = 0
     private var reminders = 0
     private var requests = 0
+    /** An answer that was complete before the AI was asked for a check. The tools it then uses come in requests of their own. */
+    private var answered = ""
 
     override fun generateResponse(messages: List<ChatMessage>, config: ProviderConfig): Flow<StreamEvent> = flow {
-        if (!enabled()) {
+        val mayGoOn = enabled()
+        if (!mayGoOn && work == null) {
             emitAll(models.generateResponse(messages, config))
             return@flow
         }
@@ -57,6 +71,12 @@ internal class KeepGoing(
         // After the output limit some models begin their whole answer anew.
         var mayStartOver = false
         val working = messages.lastOrNull().belongsToWork()
+        val earlier = answered
+        if (answered.isNotEmpty()) {
+            path = path + note(path, Participant.MODEL, answered)
+            path = path + note(path, Participant.USER, ALREADY)
+            hold = StringBuilder()
+        }
         while (true) {
             val part = StringBuilder()
             var thought = false
@@ -64,13 +84,22 @@ internal class KeepGoing(
             val open = mutableSetOf<String>()
             var usage: TokenUsage? = null
             var error: GenerationError? = null
-            val gap = if (hold != null && !mayStartOver && before.isNotBlank()) "\n\n" else ""
+            val gap = if (hold != null && !mayStartOver && (before.isNotBlank() || answered.isNotEmpty())) "\n\n" else ""
             val offset = before.length + gap.length
             var again = false
             /** Shows what was held back, unless it is only [DONE] or the same answer once more. */
             suspend fun letOut() {
                 val held = hold ?: return
                 hold = null
+                if (answered.isNotEmpty()) {
+                    val known = answered + before
+                    val rest = if (onlyCalls) "" else WorkRules.onlyNew(withoutThinking(held.toString())) { saysAgain(known, it) }
+                    part.clear()
+                    part.append(rest)
+                    again = rest.isEmpty()
+                    if (!again) emit(StreamEvent.TextChunk(gap + rest))
+                    return
+                }
                 if (mayStartOver) {
                     if (!startsOver(before.toString(), held.toString())) return emit(StreamEvent.TextChunk(held.toString()))
                     // Only what comes after the place where the limit was is new.
@@ -92,13 +121,20 @@ internal class KeepGoing(
                         if (held == null) emit(event)
                         else {
                             held.append(event.text)
-                            if (!onlyCalls && held.length > HELD_MOST &&
+                            if (!onlyCalls && answered.isEmpty() && held.length > HELD_MOST &&
                                 !(if (mayStartOver) startsOver(before.toString(), held.toString()) else saysAgain(before.toString(), withoutThinking(held.toString())))
                             ) letOut()
                         }
                     }
                     is StreamEvent.ThoughtChunk -> { thought = thought || event.thought.isNotBlank(); emit(if (hold == null || mayStartOver) event else event.copy(title = LOOSE_ENDS)) }
-                    is StreamEvent.CitationUpdate -> emit(if (offset == 0) event else event.movedBy(offset))
+                    is StreamEvent.CitationUpdate -> emit(
+                        when {
+                            // Nobody knows where in the text it belongs once a part of the text is left out.
+                            answered.isNotEmpty() -> event.copy(citation = event.citation.copy(anchors = emptyList()))
+                            offset == 0 -> event
+                            else -> event.movedBy(offset)
+                        },
+                    )
                     is StreamEvent.UsageUpdate -> {
                         usage = event.usage
                         emit(StreamEvent.UsageUpdate(used?.plusRequest(event.usage) ?: event.usage))
@@ -131,20 +167,25 @@ internal class KeepGoing(
             letOut()
             val failure = error
             // It thought until its turn was over. Nobody would be there to press Retry in a task.
-            val onlyThought = mayRemind && thought && !called && open.isEmpty() && cuts < MAX_CUTS / 3 &&
+            val onlyThought = mayGoOn && mayRemind && thought && !called && open.isEmpty() && cuts < MAX_CUTS / 3 &&
                 failure is GenerationError.Api && failure.type == "empty_answer"
+            // The answer was there before the check, so a check that fails takes nothing away from it.
+            if (failure != null && answered.isNotEmpty() && !called && open.isEmpty() && (again || failure !is GenerationError.OutputTruncated)) return@flow
             if (failure != null && failure !is GenerationError.OutputTruncated && !onlyThought) {
                 emit(StreamEvent.Error(failure))
                 return@flow
             }
-            if (again && !called && open.isEmpty()) {
+            val repeated = again && !called && open.isEmpty()
+            if (repeated) {
                 if (mayStartOver) emit(StreamEvent.Error(cut))
-                return@flow
+                if (mayStartOver || failure != null) return@flow
+                part.clear()
             }
             val visible = withoutThinking(part.toString())
-            val why = when {
+            var why = when {
+                repeated -> null
                 failure != null -> {
-                    val on = cuts < MAX_CUTS && (visible.isNotBlank() || thought || part.isNotBlank() || open.isNotEmpty() || called)
+                    val on = mayGoOn && cuts < MAX_CUTS && (visible.isNotBlank() || thought || part.isNotBlank() || open.isNotEmpty() || called)
                     cuts = when {
                         open.isNotEmpty() || called || visible.length < PROGRESS -> cuts + 1
                         repeats(before.toString(), visible) -> cuts + MAX_CUTS / 3
@@ -160,23 +201,41 @@ internal class KeepGoing(
                     }
                 }
                 called || open.isNotEmpty() -> { reminders = 0; cuts = 0; return@flow }
-                !mayRemind || config.tools.isNullOrEmpty() || reminders >= MAX_REMINDERS -> return@flow
+                !mayGoOn || !mayRemind || !HarnessPart.REMIND.isOn || config.tools.isNullOrEmpty() || reminders >= MAX_REMINDERS -> null
                 onlyAnnounced(visible, working) -> Why.SAID
                 endsForRoom(visible, working) -> Why.ROOM
                 visible.isBlank() && before.isBlank() && messages.lastOrNull()?.id.orEmpty().startsWith(Constants.RESULT_MSG_PREFIX) -> Why.EMPTY
-                else -> return@flow
+                else -> null
+            }
+            var asks: String? = null
+            if (why == null) {
+                // It wants to end. Only now is it clear what was never checked.
+                val checks = work ?: return@flow
+                asks = checks.finish()
+                if (asks == null) {
+                    val look = checks.review(messages, earlier + before + visible) ?: return@flow
+                    val (said, cost) = secondLook(look, config)
+                    used = listOfNotNull(used, usage, cost).reduceOrNull { all, one -> all.plusRequest(one) }
+                    usage = null
+                    used?.let { emit(StreamEvent.UsageUpdate(it)) }
+                    asks = checks.findings(said) ?: return@flow
+                }
+                why = Why.WORK
             }
             if (why == Why.SAID || why == Why.ROOM || why == Why.EMPTY && failure == null) reminders++
             if (failure != null && part.lastIndexOf("<think>") > part.lastIndexOf("</think>")) {
                 emit(StreamEvent.TextChunk("</think>\n"))
             }
             if (visible.isNotBlank()) path = path + note(path, Participant.MODEL, visible)
-            path = path + note(path, Participant.USER, why.text())
-            before.append(gap).append(part)
+            path = path + note(path, Participant.USER, asks ?: why.text())
+            if (part.isNotEmpty()) before.append(gap).append(part)
+            if (why == Why.WORK) {
+                answered = (earlier + "\n\n" + before).trim().ifEmpty { NOTHING }
+            }
             used = usage?.let { used?.plusRequest(it) ?: it } ?: used
-            mayStartOver = why == Why.LENGTH && !working
+            mayStartOver = why == Why.LENGTH && !working && answered.isEmpty()
             if (failure != null) cut = failure
-            hold = StringBuilder().takeIf { why == Why.SAID || why == Why.ROOM || mayStartOver }
+            hold = StringBuilder().takeIf { why == Why.SAID || why == Why.ROOM || mayStartOver || answered.isNotEmpty() }
             onlyCalls = when (why) {
                 Why.SAID -> !working && !promisesText(visible)
                 Why.ROOM -> !endsForRoom(visible, working = false)
@@ -184,6 +243,25 @@ internal class KeepGoing(
             }
             beforeRequest()
         }
+    }
+
+    /** What somebody says who did not do the work, and what it cost. Whatever goes wrong here ends only the second look. */
+    private suspend fun FlowCollector<StreamEvent>.secondLook(messages: List<ChatMessage>, config: ProviderConfig): Pair<String, TokenUsage?> {
+        val said = StringBuilder()
+        var cost: TokenUsage? = null
+        var failed = false
+        val request = aside?.invoke(messages, WorkWatch::asReviewer) ?: models.generateResponse(messages, WorkWatch.asReviewer(config))
+        request.catch { failed = true }.collect { event ->
+            when (event) {
+                is StreamEvent.TextChunk -> said.append(event.text)
+                is StreamEvent.ThoughtChunk -> emit(StreamEvent.ThoughtChunk(event.thought, LOOSE_ENDS))
+                is StreamEvent.UsageUpdate -> cost = event.usage
+                is StreamEvent.Retrying -> if (event.resetCurrentAttempt) said.clear()
+                is StreamEvent.Error -> failed = true
+                else -> Unit
+            }
+        }
+        return (if (failed) "" else withoutThinking(said.toString())) to cost
     }
 
     /** If the AI gets nowhere within its limit, the user's own limit is left away, and then it thinks less. */
@@ -221,6 +299,7 @@ internal class KeepGoing(
             "So go on now by calling the next tool, until everything is finished. If nothing is left to do, or you need the user first, answer only $DONE.]"
         Why.EMPTY -> "[NOIR, not the user: You ended your turn without writing an answer. Go on with the work if something is left, " +
             "or write the answer now.]"
+        Why.WORK -> "" // has a text of its own
     }
 
     companion object {
@@ -236,6 +315,10 @@ internal class KeepGoing(
         internal const val MAX_REMINDERS = 1
         private const val HELD_MOST = 240
         private const val DONE = "[done]"
+        /** Stands for an answer without any text. */
+        private const val NOTHING = "(no answer yet)"
+        private const val ALREADY = "[NOIR, not the user: The user already sees what you wrote above. Go on with what is open. When you are through with it, " +
+            "add only what is new since then, in one or two sentences, or answer only $DONE if nothing is.]"
 
         private fun StreamEvent.CitationUpdate.movedBy(offset: Int) = copy(
             citation = citation.copy(

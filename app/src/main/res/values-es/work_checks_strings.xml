@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">Trabajo con archivos</string>
+    <string name="work_checks">Comprobar el trabajo</string>
+    <string name="work_checks_desc">Cuando la IA cambia archivos, NOIR mira cada paso. Una respuesta termina solo cuando una prueba, una comprobación de tipos o una compilación ha visto los cambios, o la IA dice por qué no corresponde.</string>
+    <string name="work_checks_look">Una segunda mirada</string>
+    <string name="work_checks_look_desc">Antes de que termine una respuesta con cambios grandes, un modelo que no hizo el trabajo busca fallos. Eso requiere hasta tres solicitudes más.</string>
+    <string name="work_checks_look_off">Nunca</string>
+    <string name="work_checks_look_own">Con tu propio servidor</string>
+    <string name="work_checks_look_always">Siempre</string>
+    <string name="work_checks_rules">Tus propias reglas</string>
+    <string name="work_checks_rules_desc">Qué comprobación debe pasar tras un cambio o qué comando no se ejecuta</string>
+    <string name="work_checks_rules_how">Una lista en JSON. * representa cualquier texto. Cada regla tiene files o command, y tell, require (un comando que debe pasar) o refuse. Una regla es un recordatorio para la IA, no una protección.</string>
+    <string name="work_checks_rules_wrong">Esta no es una lista de reglas válida.</string>
+</resources>

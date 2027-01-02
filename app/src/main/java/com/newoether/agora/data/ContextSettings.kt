@@ -41,6 +41,13 @@ interface ContextSettings {
             ?: DEFAULT_CONTEXT_COMPACT_THRESHOLD_PERCENT
     }
 
+    /** Null if the user never chose one. */
+    val chosenCompactThreshold: Flow<Int?> get() = dataStore.data.map { it[CONTEXT_COMPACT_THRESHOLD_PERCENT]?.takeIf(CONTEXT_COMPACT_THRESHOLD_PERCENT_RANGE::contains) }
+
+    suspend fun chooseCompactThreshold(percent: Int?) {
+        if (percent != null) saveContextCompactThresholdPercent(percent) else dataStore.edit { it.remove(CONTEXT_COMPACT_THRESHOLD_PERCENT) }
+    }
+
     suspend fun saveMaxContextWindow(window: Int) {
         dataStore.edit {
             it[CONTEXT_TOKEN_BUDGET] = ContextBudget.normalize(window).toString()

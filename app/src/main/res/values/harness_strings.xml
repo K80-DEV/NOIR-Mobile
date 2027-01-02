@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">Harness</string>
+    <string name="harness_about">All of this is on by default and helps most models. Turn a part off only to find out what it does for yours.</string>
+    <string name="harness_all_on">Turn everything on</string>
+    <string name="harness_remind">Remind it to go on</string>
+    <string name="harness_together">Lookups at the same time</string>
+    <string name="harness_background">Long lookups in the background</string>
+    <string name="harness_repeated">Say when a call repeats itself</string>
+    <string name="harness_tidy">Clean terminal output</string>
+    <string name="harness_error_lines">Keep error lines of long outputs</string>
+    <string name="harness_unchecked">Changes that nothing has checked</string>
+    <string name="harness_worse">Checks that got worse</string>
+    <string name="harness_left_over">What was left behind</string>
+    <string name="harness_cut_off">Files that end too early</string>
+    <string name="harness_loose_types">Silenced type checks</string>
+    <string name="harness_output_hints">Hints for known errors</string>
+    <string name="harness_wide_search">No search through the whole disk</string>
+    <string name="harness_use_edit_tools">Edit files with the edit tools</string>
+    <string name="harness_one_by_one">Look up several things at once</string>
+    <string name="harness_on_again">Every part of the harness is turned on again.</string>
+    <string name="harness_desc">How the AI works: going on, long chats and a second look</string>
+    <string name="harness_speak">Tell the AI about it</string>
+    <string name="noir_part_page">Sync with NOIR</string>
+    <string name="noir_part_page_desc">The same settings on your server and in the app.</string>
+    <string name="work_checks_model">Model for it</string>
+    <string name="notebook_result">Longest tool result</string>
+    <string name="notebook_result_desc">In characters. Longer ones are cut in the middle, and the AI can open the rest.</string>
+</resources>

@@ -1,0 +1,28 @@
+<resources>
+    <string name="harness_group">Harness</string>
+    <string name="harness_about">Tất cả đều bật theo mặc định và giúp ích cho hầu hết mô hình. Chỉ tắt một phần để tìm hiểu tác dụng của nó với mô hình của bạn.</string>
+    <string name="harness_all_on">Bật tất cả</string>
+    <string name="harness_remind">Nhắc tiếp tục</string>
+    <string name="harness_together">Tra cứu cùng lúc</string>
+    <string name="harness_background">Tra cứu lâu chạy trong nền</string>
+    <string name="harness_repeated">Báo khi một lệnh gọi lặp lại</string>
+    <string name="harness_tidy">Làm gọn đầu ra terminal</string>
+    <string name="harness_error_lines">Giữ dòng lỗi của đầu ra dài</string>
+    <string name="harness_unchecked">Thay đổi chưa được kiểm tra</string>
+    <string name="harness_worse">Kiểm tra trở nên tệ hơn</string>
+    <string name="harness_left_over">Những gì bị bỏ sót</string>
+    <string name="harness_cut_off">Tệp kết thúc quá sớm</string>
+    <string name="harness_loose_types">Kiểm tra kiểu bị tắt tiếng</string>
+    <string name="harness_output_hints">Gợi ý cho lỗi đã biết</string>
+    <string name="harness_wide_search">Không tìm trên toàn bộ ổ đĩa</string>
+    <string name="harness_use_edit_tools">Sửa tệp bằng công cụ chỉnh sửa</string>
+    <string name="harness_one_by_one">Tra cứu nhiều thứ cùng lúc</string>
+    <string name="harness_on_again">Mọi phần của harness sẽ được bật lại.</string>
+    <string name="harness_desc">Cách AI làm việc: tiếp tục, trò chuyện dài và xem lại lần hai</string>
+    <string name="harness_speak">Cho AI biết</string>
+    <string name="noir_part_page">Đồng bộ với NOIR</string>
+    <string name="noir_part_page_desc">Cùng một cài đặt trên máy chủ và trong ứng dụng.</string>
+    <string name="work_checks_model">Mô hình cho việc này</string>
+    <string name="notebook_result">Kết quả công cụ dài nhất</string>
+    <string name="notebook_result_desc">Tính bằng ký tự. Kết quả dài hơn bị cắt ở giữa và AI có thể mở phần còn lại.</string>
+</resources>

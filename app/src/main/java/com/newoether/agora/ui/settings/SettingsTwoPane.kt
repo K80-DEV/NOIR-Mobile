@@ -367,6 +367,7 @@ internal fun SettingsDestination(
         "hardware" -> SettingsHardwarePage(viewModel, onBack)
         "generation" -> SettingsGenerationPage(viewModel, onBack)
         "context" -> SettingsContextPage(viewModel, onBack)
+        "harness" -> SettingsHarnessPage(viewModel, onBack)
         "websearch" -> SettingsWebSearchPage(viewModel, onBack)
         "imagegen" -> SettingsImageGenPage(viewModel, onBack)
         "voice", "speechrecognition" -> SettingsVoicePage(viewModel, onBack)

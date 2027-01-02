@@ -376,11 +376,11 @@ internal class NoirSyncApi private constructor(
             call("$syncPath/thread", "id" to id, json.encodeToString(NoirAppend(base, title, messages))),
         ).count
 
-    suspend fun library(): NoirLibrarySnapshot = json.decodeFromString(call("$syncPath/library", params = mapOf("skills" to "1", "face" to "1")))
+    suspend fun library(): NoirLibrarySnapshot = json.decodeFromString(call("$syncPath/library", params = mapOf("skills" to "1", "face" to "1", "harness" to "1")))
 
-    /** [skills] and [face] as in the snapshot that the patch is for. */
-    suspend fun patchLibrary(patch: NoirLibraryPatch, skills: Boolean, face: Boolean) {
-        val flags = mapOf("skills" to skills, "face" to face).filterValues { it }.mapValues { "1" }
+    /** [skills], [face] and [harness] as in the snapshot that the patch is for. */
+    suspend fun patchLibrary(patch: NoirLibraryPatch, skills: Boolean, face: Boolean, harness: Boolean = false) {
+        val flags = mapOf("skills" to skills, "face" to face, "harness" to harness).filterValues { it }.mapValues { "1" }
         call("$syncPath/library", params = flags, body = json.encodeToString(patch))
     }
 

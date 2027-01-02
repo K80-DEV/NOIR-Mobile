@@ -3,11 +3,13 @@ package com.newoether.agora.ui.settings.datacontrol
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SettingsSuggest
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,6 +35,8 @@ internal fun NoirPartsOptions(parts: NoirSyncParts) {
                 NoirSyncPart.PROFILE -> Icons.Rounded.Groups to R.string.profile_title
                 NoirSyncPart.TASKS -> Icons.Rounded.Event to R.string.tasks
                 NoirSyncPart.FACE -> Icons.Rounded.Face to R.string.fold_face
+                NoirSyncPart.HARNESS -> Icons.Rounded.SettingsSuggest to R.string.harness_group
+                NoirSyncPart.DEVELOPER -> Icons.Rounded.BugReport to R.string.settings_developer
             }
             NoirSwitch(icon, title, null, part.key !in off) { parts.turn(part, it) }
         }

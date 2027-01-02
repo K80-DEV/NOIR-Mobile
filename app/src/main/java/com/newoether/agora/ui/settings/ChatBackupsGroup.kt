@@ -78,11 +78,11 @@ internal fun ChatBackupsGroup(viewModel: ChatViewModel, modifier: Modifier = Mod
 
 /** Whether an answer goes on by itself instead of ending halfway. */
 @Composable
-internal fun KeepGoingGroup(viewModel: ChatViewModel, modifier: Modifier = Modifier) {
+internal fun KeepGoingGroup(viewModel: ChatViewModel) {
     val store = viewModel.settings.settingsManager.keepGoing
     val on by store.enabled.collectAsState(true)
     val scope = rememberCoroutineScope()
-    SettingsGroup(title = stringResource(R.string.keep_going_group), modifier = modifier, bottomPadding = 0.dp, items = listOf({
+    SettingsGroup(title = stringResource(R.string.keep_going_group), items = listOf({
         SettingsItem(
             headlineContent = { Text(stringResource(R.string.keep_going)) },
             supportingContent = { Text(stringResource(R.string.keep_going_desc)) },

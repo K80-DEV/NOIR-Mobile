@@ -83,6 +83,8 @@ internal class ChatModels(
     /** False leaves a model out, because the phone is offline. */
     private val reachable: (ModelChoice) -> Boolean = { true },
     private val standIns: StandIns = StandIns.shared,
+    /** Looks at the changes of the others. */
+    private val reviewer: ModelChoice? = null,
 ) : LlmProvider {
     private class Turn(val model: ModelChoice, val probe: Boolean = false)
 
@@ -113,6 +115,21 @@ internal class ChatModels(
         current = turns.first().model
     }
 
+    /** A request on the side, which has nothing to do with the chat: no backup takes over, and [change] makes it what it should be. */
+    fun aside(messages: List<ChatMessage>, change: (ProviderConfig) -> ProviderConfig): Flow<StreamEvent> = flow {
+        val model = reviewer ?: current
+        emitAll(SpendingGuard.guard(model.id, model.provider.generateResponse(messages, change(model.config()))))
+    }
+
+    /** Each model has a request of its own. If the caller gives an answer more room than usual, that counts for all of them. */
+    private suspend fun ProviderConfig.withRoomOf(asked: ProviderConfig): ProviderConfig {
+        val usual = main.config()
+        if (asked.modelId != usual.modelId) return this
+        val roomy = if (asked.maxTokens == null && usual.maxTokens != null) copy(maxTokens = null) else this
+        return if (asked.thinkingLevel == usual.thinkingLevel && asked.thinkingBudgetTokens == usual.thinkingBudgetTokens) roomy
+        else roomy.copy(thinkingLevel = asked.thinkingLevel, thinkingBudgetTokens = minOf(thinkingBudgetTokens, asked.thinkingBudgetTokens))
+    }
+
     fun countToolCalls(calls: Int) {
         if (current !== main) standIns.count(chat, main.id, calls)
     }
@@ -128,7 +145,7 @@ internal class ChatModels(
             var failure: GenerationError? = null
             var thrown: Throwable? = null
             var retried = false
-            flow { model.config().let { emitAll(SpendingGuard.guard(model.id, model.provider.generateResponse(model.project(messages, it), it))) } }
+            flow { model.config().withRoomOf(config).let { emitAll(SpendingGuard.guard(model.id, model.provider.generateResponse(model.project(messages, it), it))) } }
                 .catch { thrown = it; failure = GenerationError.Unknown(it) }
                 .transformWhile { event ->
                     when {
@@ -218,12 +235,19 @@ internal fun chatModels(provider: LlmProvider, request: ChatModelsRequest, paths
                 .also { ready = it }
         }, project = config::project)
     }
+    val reviewer = main.reviewer?.let { other ->
+        val service = request.providers[other.config.providerName] ?: return@let null
+        ModelChoice(other.id, other.config.providerName, service, {
+            paths.providerConfig(GenerationApiPathRequest(null, request.conversationId, other.config, request.context))
+        })
+    }
     return ChatModels(
         chat = request.conversationId,
         main = ModelChoice(request.modelName, main.providerName, provider, { request.providerConfig }, main::project),
         backups = backups,
         rules = main.backups,
         reachable = { it.id.startsWith("${Constants.PROVIDER_LOCAL}:") || request.online() },
+        reviewer = reviewer,
     )
 }
 

@@ -84,6 +84,7 @@ internal object PortableSettingsArchive {
         putEncoded("taskBackupModels", sm.taskBackups.models.first())
         putEncoded("chatBackups", sm.chatBackups.settings.first())
         put("keepGoing", JsonPrimitive(sm.keepGoing.enabled.first()))
+        putEncoded("workChecks", sm.workChecks.options.first())
         putEncoded("customProviders", sm.customProviders.first())
         putEncoded("providerList", sm.providerListStore.providerList.first())
         putEncoded("hiddenProviderModels", sm.providerListStore.hiddenProviderModels.first())
@@ -354,6 +355,7 @@ internal object PortableSettingsArchive {
             }
         }
         obj.boolean("keepGoing")?.let { sm.keepGoing.save(it) }
+        obj.decode<com.newoether.agora.viewmodel.work.WorkOptions>("workChecks")?.let { imported -> sm.workChecks.change { imported } }
         if (obj.containsKey("customProviders")) {
             val value = if (replace) {
                 importedProviderIdentities.providers

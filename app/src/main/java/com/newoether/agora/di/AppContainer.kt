@@ -175,7 +175,7 @@ class AppContainer(
         processServicesStarted = true
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) { noirPush }
         appUpdater.watch { com.newoether.agora.update.UpdateWorker.schedule(appContext, it) }
-        appScope.launch { settingsManager.keepGoing.enabled.collect { com.newoether.agora.viewmodel.KeepGoing.isOn = it } }
+        com.newoether.agora.viewmodel.work.startHarness(settingsManager, appScope)
         appScope.launch { settingsManager.shownAgentName.collect { com.newoether.agora.data.AgentName.current = it } }; profile.start(); chatKinds.start(appScope); helper.start()
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (peerSync.state.value.enabled) peerSync.resume()
@@ -518,7 +518,7 @@ class AppContainer(
     internal val connectors by lazy { com.newoether.agora.connectors.Connectors(appContext, appScope) }
     internal val assistantPreferences by lazy { com.newoether.agora.assistant.AssistantPreferences(appContext.dataStore, appScope) }
     private val chatKinds: com.newoether.agora.assistant.ChatKindsService by lazy {
-        com.newoether.agora.assistant.ChatKindsService(checkNotNull(conversationRepository.kinds), { assistantPreferences }, { noir }, { chatRuntime }, settingsManager.backupParts)
+        com.newoether.agora.assistant.ChatKindsService(checkNotNull(conversationRepository.kinds), { assistantPreferences }, { noir }, { chatRuntime }, settingsManager.backupParts, com.newoether.agora.assistant.ChatReviews(settingsRepository, conversationRepository, appContext))
     }
     internal val helper by lazy { com.newoether.agora.helper.HelperService(this, appContext, appScope) }
     internal val ears by lazy { com.newoether.agora.ears.Ears(this, appContext, kotlinx.coroutines.MainScope()).also { com.newoether.agora.ears.EarsGate.ears = it } }

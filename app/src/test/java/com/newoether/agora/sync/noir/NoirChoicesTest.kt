@@ -50,8 +50,8 @@ class NoirChoicesTest {
         every { deleteFile(any()) } answers { files.remove(firstArg<String>()); "" }
     }
     private val api = mockk<NoirSyncApi> {
-        coEvery { library() } answers { NoirLibrarySnapshot("r", server.filterKeys { (skillful || !it.startsWith("skill:")) && (faced || it != "setting:face") }, skillful, faced, longest) }
-        coEvery { patchLibrary(any(), any(), any()) } answers {
+        coEvery { library() } answers { NoirLibrarySnapshot("r", server.filterKeys { (skillful || !it.startsWith("skill:")) && (faced || it != "setting:face") }, skillful, faced, skillBytes = longest) }
+        coEvery { patchLibrary(any(), any(), any(), any()) } answers {
             if (!secondArg<Boolean>()) assertTrue(firstArg<NoirLibraryPatch>().changes.keys.none { it.startsWith("skill:") })
             firstArg<NoirLibraryPatch>().changes.forEach { (key, value) -> server = if (value == null) server - key else server + (key to value) }
             mockk(relaxed = true)

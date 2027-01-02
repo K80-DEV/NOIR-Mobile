@@ -9,6 +9,7 @@ import com.newoether.agora.presentation.EffectiveConversationControls
 import com.newoether.agora.presentation.conversationSettingsOwnerId
 import com.newoether.agora.presentation.resolveEffectiveConversationControls
 import com.newoether.agora.viewmodel.ChatViewModel
+import com.newoether.agora.viewmodel.work.WorkOptions
 
 @Composable
 internal fun effectiveConversationControls(
@@ -39,6 +40,9 @@ internal fun effectiveConversationControls(
     val selectedProviderName = viewModel.getProviderForModel(selectedModel)
     val globalTierEnabled by viewModel.settings.openAiServiceTierEnabled.collectAsState()
     val globalTier by viewModel.settings.openAiServiceTier.collectAsState()
+    val work by viewModel.settings.settingsManager.workChecks.options.collectAsState(WorkOptions())
+    val developer by viewModel.settings.settingsManager.developerOptionsEnabled.collectAsState(false)
+    val looks = work.inUse(developer).looksAt(viewModel.serverAddress(selectedProviderName))
     return resolveEffectiveConversationControls(
         settingsOwnerId, conversationOverride,
         ConversationSettings(
@@ -47,7 +51,7 @@ internal fun effectiveConversationControls(
             thinkingLevel = globalThinkingLevel, thinkingBudgetEnabled = globalThinkingBudgetEnabled,
             thinkingBudgetTokens = globalThinkingBudgetTokens, webSearchEnabled = globalWebSearch,
             shellEnabled = globalShell, lowContextModeEnabled = globalLocalLowContextModeEnabled,
-            openAiServiceTierEnabled = globalTierEnabled, openAiServiceTier = globalTier,
+            openAiServiceTierEnabled = globalTierEnabled, openAiServiceTier = globalTier, secondLook = looks,
         ),
         selectedProviderName, openAiResponsesApiEnabled, customProviders, selectedModel, contextLimits,
     )

@@ -25,9 +25,9 @@ import java.util.concurrent.TimeUnit
 @Serializable
 internal data class KeepDays(val days: Int = 0, val at: Long = 0, val unsent: Boolean = false, val account: String? = null)
 
-/** What the app and the NOIR server tell each other: chat to [assistant, time], and [days, time]. */
+/** What the app and the NOIR server tell each other: chat to [assistant, time], [days, time], and chat to [no second look, time]. */
 @Serializable
-internal data class NoirKinds(val kinds: Map<String, JsonArray> = emptyMap(), val days: List<Long>? = null)
+internal data class NoirKinds(val kinds: Map<String, JsonArray> = emptyMap(), val days: List<Long>? = null, val reviews: Map<String, JsonArray>? = null)
 
 /**
  * The chats with the phone's assistant, apart from the others: many short questions that would fill the list and every search.

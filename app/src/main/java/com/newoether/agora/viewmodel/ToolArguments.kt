@@ -143,7 +143,7 @@ internal class RepeatedCalls {
         val before = seen[name to arguments]
         val times = if (before?.first == result.hashCode()) before.second + 1 else 1
         seen[name to arguments] = result.hashCode() to times
-        if (times < 3 || name in WAITING || name.startsWith("agent_")) return null
+        if (times < 3 || !com.newoether.agora.viewmodel.work.HarnessPart.REPEATED.isOn || name in WAITING || name.startsWith("agent_")) return null
         return "The same call gave the same result $times times now. Do something else, or tell the user what is in the way."
     }
 

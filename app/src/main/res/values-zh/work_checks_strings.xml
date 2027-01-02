@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">文件工作</string>
+    <string name="work_checks">检查工作</string>
+    <string name="work_checks_desc">AI 更改文件时，NOIR 会查看每一步。只有测试、类型检查或构建检查过更改，或 AI 说明为何不适用，回答才会结束。</string>
+    <string name="work_checks_look">再看一遍</string>
+    <string name="work_checks_look_desc">包含较大更改的回答结束前，由没有参与这项工作的模型查找问题。最多需要三次额外请求。</string>
+    <string name="work_checks_look_off">从不</string>
+    <string name="work_checks_look_own">使用自己的服务器时</string>
+    <string name="work_checks_look_always">始终</string>
+    <string name="work_checks_rules">你自己的规则</string>
+    <string name="work_checks_rules_desc">更改后必须通过哪项检查，或不运行哪条命令</string>
+    <string name="work_checks_rules_how">JSON 列表。* 代表任意文本。每条规则包含 files 或 command，以及 tell、require（必须通过的命令）或 refuse。规则只是对 AI 的提醒，并不是保护措施。</string>
+    <string name="work_checks_rules_wrong">这不是有效的规则列表。</string>
+</resources>

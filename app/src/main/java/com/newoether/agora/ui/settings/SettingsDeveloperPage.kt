@@ -49,13 +49,14 @@ fun SettingsDeveloperPage(
             onDismissRequest = { showDisableDialog = false },
             icon = { Icon(Icons.Rounded.BugReport, contentDescription = null) },
             title = { Text(stringResource(R.string.developer_options_disable_title)) },
-            text = { Text(stringResource(R.string.developer_options_disable_message)) },
+            text = { Text(stringResource(R.string.developer_options_disable_message) + "\n\n" + stringResource(R.string.harness_on_again)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         showDisableDialog = false
                         coroutineScope.launch {
                             DeveloperDiagnostics.disableAndClear()
+                            viewModel.settings.settingsManager.workChecks.change { it.copy(off = emptySet()) }
                             viewModel.settings
                                 .setDeveloperOptionsEnabled(false)
                                 .join()
@@ -208,6 +209,8 @@ fun SettingsDeveloperPage(
                             },
                         ),
                     )
+                    HarnessGroups(viewModel)
+                    com.newoether.agora.ui.settings.datacontrol.NoirPartSwitch(viewModel, com.newoether.agora.sync.noir.NoirSyncPart.DEVELOPER)
                 }
             }
         }

@@ -1,0 +1,14 @@
+<resources>
+    <string name="work_checks_group">Làm việc với tệp</string>
+    <string name="work_checks">Kiểm tra công việc</string>
+    <string name="work_checks_desc">Khi AI thay đổi tệp, NOIR xem từng bước. Câu trả lời chỉ kết thúc khi một bài kiểm thử, kiểm tra kiểu hoặc bản dựng đã xem các thay đổi, hoặc AI nói vì sao điều đó không áp dụng.</string>
+    <string name="work_checks_look">Xem lại lần hai</string>
+    <string name="work_checks_look_desc">Trước khi kết thúc câu trả lời có thay đổi lớn, một mô hình không làm việc đó sẽ tìm lỗi. Việc này cần thêm tối đa ba yêu cầu.</string>
+    <string name="work_checks_look_off">Không bao giờ</string>
+    <string name="work_checks_look_own">Với máy chủ của riêng bạn</string>
+    <string name="work_checks_look_always">Luôn luôn</string>
+    <string name="work_checks_rules">Quy tắc của riêng bạn</string>
+    <string name="work_checks_rules_desc">Kiểm tra nào phải đạt sau một thay đổi, hoặc lệnh nào không được chạy</string>
+    <string name="work_checks_rules_how">Một danh sách JSON. * thay cho văn bản bất kỳ. Mỗi quy tắc có files hoặc command, và tell, require (một lệnh phải đạt) hoặc refuse. Quy tắc là lời nhắc cho AI, không phải sự bảo vệ.</string>
+    <string name="work_checks_rules_wrong">Đây không phải là danh sách quy tắc hợp lệ.</string>
+</resources>
