@@ -28,6 +28,7 @@ class SettingsManager(internal val context: Context) :
     val chatBackups = ChatBackupStore(context.dataStore)
     val keepGoing = KeepGoingStore(context.dataStore)
     val workChecks = WorkChecksStore(context.dataStore)
+    val supportCard = SupportCardStore(context.dataStore)
     val contextLimits = ContextLimitStore(context.dataStore)
     val spending = SpendingStore(context.dataStore)
     val compactMedia = CompactMediaStore(context.dataStore)

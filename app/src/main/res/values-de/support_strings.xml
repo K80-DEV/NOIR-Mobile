@@ -1,0 +1,6 @@
+<resources>
+    <string name="support_noir">NOIR unterstützen</string>
+    <string name="support_noir_desc">NOIR ist kostenlos. Hier kannst du K80.DEV unterstützen.</string>
+    <string name="support_noir_hint">Gefällt dir NOIR? Es ist kostenlos, und du kannst helfen, dass es weitergeht.</string>
+    <string name="support_noir_hide">Nicht mehr anzeigen</string>
+</resources>

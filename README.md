@@ -142,6 +142,11 @@ For GPL releases, redistributors must keep the copyright and license notices, st
 
 Bundled third-party payloads keep their own licenses. Speech runs with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache License 2.0). The voice engine [Phonon](https://github.com/gradium-ai/xn-ptts) by Gradium (MIT or Apache License 2.0) is inside too; its notices are in `app/src/main/assets/licenses/phonon-NOTICE.txt`. NOIR contains no speech models. If you choose to, it downloads the voice separation models pyannote segmentation 3.0 (MIT, © CNRS) and CAM++ from 3D-Speaker (Apache License 2.0), GTCRN by Rong Xiaobin (MIT) against noise, and Zipformer KWS zh-en 3M by the authors of icefall and sherpa-onnx (Apache License 2.0) to hear the name of the assistant. The checks on the work of the AI are based on [Modulator](https://github.com/PathGuided/modulator) by PathGuided (Apache License 2.0), see `app/src/main/assets/licenses/modulator-NOTICE.txt`. Push messages use the UnifiedPush connector and Google Tink, both under the Apache License 2.0. The Termux bootstrap and toolchain that NOIR provisions (see `build-proot.sh` and `thirdparty/`) include GPLv3 components, and their corresponding source is available from the upstream projects they come from.
 
+## Support NOIR
+
+NOIR is free. If it helps you, you can support K80.DEV on
+[GitHub Sponsors](https://github.com/sponsors/K80-DEV) or [Buy Me a Coffee](https://buymeacoffee.com/k80.dev).
+
 ## Thanks
 
 NOIR for Android started from [Agora](https://github.com/newo-ether/Agora) by **Newo Ether**. Thank you for the foundation, and for the license that makes projects like this one possible. Thank you also to everyone who tries beta versions and reports what breaks.

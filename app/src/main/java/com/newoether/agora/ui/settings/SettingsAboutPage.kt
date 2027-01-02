@@ -142,6 +142,8 @@ fun SettingsAboutPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 )
             }))
 
+            SupportNoirGroup(::openUrl)
+
             // -- Updates --
             SettingsGroup(title = stringResource(R.string.noir_updates), items = buildList {
                 add {

@@ -1,0 +1,6 @@
+<resources>
+    <string name="support_noir">Ủng hộ NOIR</string>
+    <string name="support_noir_desc">NOIR miễn phí. Bạn có thể ủng hộ K80.DEV tại đây.</string>
+    <string name="support_noir_hint">Bạn thích NOIR chứ? NOIR miễn phí, và bạn có thể giúp duy trì nó.</string>
+    <string name="support_noir_hide">Không hiển thị lại</string>
+</resources>

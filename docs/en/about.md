@@ -46,3 +46,8 @@ NOIR Android: Copyright (c) 2026 K80-DEV, released under the [GNU General Public
 NOIR is a modified version of [Agora](https://github.com/newo-ether/Agora) by Newo Ether and is not an official Agora release. Upstream license history (Agora, not NOIR): v2.2.0 and later are released under the [GNU General Public License v3.0](https://github.com/newo-ether/Agora/blob/master/LICENSE), and versions up to v2.1.0 remain available under their [original MIT License](https://github.com/newo-ether/Agora/blob/9fc92fc3518c880158111ae1e9534ed8ffd09c6d/LICENSE). That is a version-based history of the upstream project; NOIR's own license is the GPL-3.0 stated above.
 
 Redistributors must keep the copyright and license notices, state that they changed the files, and make the corresponding source available under the same license.
+
+## Support NOIR
+
+NOIR is free. If it helps you, you can support K80.DEV on
+[GitHub Sponsors](https://github.com/sponsors/K80-DEV) or [Buy Me a Coffee](https://buymeacoffee.com/k80.dev).

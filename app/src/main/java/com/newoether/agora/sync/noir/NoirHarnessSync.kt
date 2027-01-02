@@ -20,6 +20,8 @@ internal data class NoirHarness(
     val media: CompactMedia = CompactMedia(),
     /** Null if the user never chose it. The two sides do not have the same usual value. */
     val summaryAt: Int? = null,
+    /** Closed once is closed on both sides. */
+    val supportCard: Boolean = true,
 ) {
     /**
      * Each setting is an entry of its own, so that a change of one here and of another one on the server do not get in each other's way.
@@ -40,6 +42,7 @@ internal data class NoirHarness(
         if (MEDIA.any { media.leavesOut(it) != it.leftOut }) put("media", MEDIA.filter(media::leavesOut).joinToString(",") { it.key }.ifEmpty { "none" })
         // The server takes 50 to 95 percent from the app. What it cannot do stays here.
         summaryAt?.takeIf { it in 50..95 }?.let { put("summary_at", "$it") }
+        if (!supportCard) put("support_card", "off")
     }
 
     /** With the entry [name] from the server. Null is the usual. What this version does not understand changes nothing. */
@@ -60,6 +63,7 @@ internal data class NoirHarness(
             "read_ahead" -> copy(notebook = notebook.copy(readAhead = text == "on"))
             "media" -> text?.split(',').let { left -> copy(media = MEDIA.fold(media) { all, kind -> all.with(kind, if (left == null) kind.leftOut else kind.key in left) }) }
             "summary_at" -> if (text == null) copy(summaryAt = null) else text.toIntOrNull()?.takeIf { it in 50..95 }?.let { copy(summaryAt = it) }
+            "support_card" -> copy(supportCard = text != "off")
             else -> null
         } ?: this
     }
@@ -80,12 +84,14 @@ internal class NoirHarnessSettings(private val settings: SettingsManager) : Noir
     override suspend fun read() = NoirHarness(
         settings.keepGoing.enabled.first(), settings.workChecks.options.first(), settings.developerOptionsEnabled.first(),
         settings.notebook.settings.first(), settings.compactMedia.settings.first(), settings.chosenCompactThreshold.first(),
+        settings.supportCard.wanted.first(),
     )
 
     override suspend fun change(change: (NoirHarness) -> NoirHarness) {
         val before = read()
         val after = change(before)
         if (after.keepGoing != before.keepGoing) settings.keepGoing.save(after.keepGoing)
+        if (after.supportCard != before.supportCard) settings.supportCard.save(after.supportCard)
         if (after.work != before.work) settings.workChecks.change { it.copy(review = after.work.review, rules = after.work.rules, off = after.work.off) }
         if (after.notebook != before.notebook) settings.notebook.change { after.notebook }
         if (after.media != before.media) settings.compactMedia.change { after.media }

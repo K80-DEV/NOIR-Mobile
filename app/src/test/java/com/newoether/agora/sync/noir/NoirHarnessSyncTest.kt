@@ -23,7 +23,7 @@ class NoirHarnessSyncTest {
         "keep_going" to "off", "review" to "always",
         "rules" to """[{"files":"db/*","tell":"Grüße \"du\"\n\u0001","require":"*check*"},{"command":"rm *","refuse":"No."}]""",
         "dev" to """["new-in-app","tidy"]""", "notebook" to "off", "notebook_early" to "off", "notebook_tools" to "100", "notebook_thinking" to "50",
-        "result" to "50000", "read_ahead" to "on", "media" to "pictures,files", "summary_at" to "70",
+        "result" to "50000", "read_ahead" to "on", "media" to "pictures,files", "summary_at" to "70", "support_card" to "off",
     )
 
     private var here = NoirHarness()

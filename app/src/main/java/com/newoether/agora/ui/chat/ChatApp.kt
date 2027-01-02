@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import com.newoether.agora.ui.settings.SupportNoirHint
 import com.newoether.agora.ui.theme.LocalAmoled
 import com.newoether.agora.TopLevelPresentation
 import com.newoether.agora.api.DebugProvider
@@ -613,9 +614,10 @@ fun ChatApp(
                             )
                             }
                         } else if (targetShowLaunch) {
-                            ChatWelcomeContent(
-                                bottomBarHeight, windowHeightDp, topBarH, newChatEntryId, newChatMotion,
-                            )
+                            Box(Modifier.fillMaxSize()) {
+                                ChatWelcomeContent(bottomBarHeight, windowHeightDp, topBarH, newChatEntryId, newChatMotion)
+                                SupportNoirHint(viewModel.settings.settingsManager.supportCard, displayConversations.size, bottomBarHeight)
+                            }
                         } else {
                             Box(modifier = Modifier.fillMaxSize())
                         }
